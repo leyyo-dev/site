@@ -3,13 +3,7 @@
     "widecolumn-connect": [
       {
         "label": "bike",
-        "code": "{\n  \"key\": \"b-17\",\n  \"cells\": {\n    \"info\": {\n      \"model\": \"Trail Blazer\",\n      \"shop\": \"kadikoy\"\n    },\n    \"state\": {\n      \"battery\": \"64\",\n      \"lock\": \"closed\"\n    }\n  }\n}"
-      }
-    ],
-    "widecolumn-connect-delete": [
-      {
-        "label": "state",
-        "code": "{\n  \"battery\": \"64\"\n}"
+        "code": "{\n  \"key\": \"b-17\",\n  \"cells\": {\n    \"info\": {\n      \"model\": \"Trail Blazer\",\n      \"shop\": \"kadikoy\"\n    },\n    \"state\": {\n      \"battery\": \"64\"\n    }\n  }\n}"
       },
       {
         "label": "b-99",
@@ -48,9 +42,7 @@
       {
         "label": "bora",
         "code": "false"
-      }
-    ],
-    "widecolumn-conditional-release": [
+      },
       {
         "label": "freed by bora",
         "code": "false"

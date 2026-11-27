@@ -52,12 +52,8 @@
     ],
     "email-limits": [
       {
-        "label": "batches",
-        "code": "3"
-      },
-      {
-        "label": "shouldLink",
-        "code": "true"
+        "label": "plan",
+        "code": "{\n  \"batches\": 3,\n  \"shouldLink\": true\n}"
       }
     ],
     "email-errors": [
@@ -78,12 +74,8 @@
     ],
     "email-operations": [
       {
-        "label": "alerts",
-        "code": "\"EmailUnavailableError\""
-      },
-      {
-        "label": "main",
-        "code": "\"memory-1\""
+        "label": "sentThrough",
+        "code": "\"main\""
       }
     ],
     "email-at-a-time": [

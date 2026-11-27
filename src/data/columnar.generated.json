@@ -14,18 +14,12 @@
     ],
     "columnar-params": [
       {
-        "label": "by name",
-        "code": "[\n  {\n    \"n\": \"0\"\n  }\n]"
+        "label": "kadikoy",
+        "code": "{\n  \"rentals\": \"1\"\n}"
       },
       {
-        "label": "by position",
-        "code": "[\n  {\n    \"shop\": \"kadikoy\"\n  },\n  {\n    \"shop\": \"moda\"\n  }\n]"
-      }
-    ],
-    "columnar-params-wide": [
-      {
-        "label": "total",
-        "code": "\"18014398509481986\""
+        "label": "typed",
+        "code": "{\n  \"rentals\": \"0\"\n}"
       }
     ],
     "columnar-loads": [
@@ -70,12 +64,6 @@
       {
         "label": "released",
         "code": "true"
-      }
-    ],
-    "columnar-errors": [
-      {
-        "label": "refused",
-        "code": "\"Columnar database main could not run the statement (execute)\""
       }
     ],
     "columnar-errors-lost": [

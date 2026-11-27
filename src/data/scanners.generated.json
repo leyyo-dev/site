@@ -2,42 +2,32 @@
   "outputs": {
     "scanners-connect": [
       {
-        "label": "result",
+        "label": "licence",
         "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      }
-    ],
-    "scanners-connect-eicar": [
-      {
-        "label": "verdict",
-        "code": "\"infected\""
       },
       {
-        "label": "threats",
-        "code": "[\n  \"Eicar-Test-Signature\"\n]"
+        "label": "attachment",
+        "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
       }
     ],
     "scanners-validator": [
       {
         "label": "uploaded",
         "code": "{\n  \"key\": \"licences/u-7.pdf\",\n  \"scan\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  }\n}"
-      }
-    ],
-    "scanners-validator-pending": [
+      },
       {
-        "label": "problems",
+        "label": "still scanning",
         "code": "[\n  \"Is still being scanned for viruses\"\n]"
       }
     ],
     "scanners-objects": [
       {
-        "label": "result",
-        "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      }
-    ],
-    "scanners-objects-pending": [
-      {
-        "label": "verdict",
+        "label": "after 20 ms",
         "code": "\"pending\""
+      },
+      {
+        "label": "waiting up to 5 s",
+        "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
       }
     ],
     "scanners-inject": [
@@ -52,14 +42,8 @@
     ],
     "scanners-streams": [
       {
-        "label": "result",
+        "label": "export",
         "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\"\n  ]\n}"
-      }
-    ],
-    "scanners-streams-one": [
-      {
-        "label": "result",
-        "code": "{\n  \"verdict\": \"clean\",\n  \"threats\": [],\n  \"engines\": [\n    \"main\"\n  ]\n}"
       }
     ],
     "scanners-engines": [
@@ -70,16 +54,6 @@
       {
         "label": "attachment",
         "code": "{\n  \"verdict\": \"infected\",\n  \"threats\": [\n    \"Eicar-Test-Signature\"\n  ],\n  \"engines\": [\n    \"main\",\n    \"second-opinion\"\n  ]\n}"
-      }
-    ],
-    "scanners-content-and-objects": [
-      {
-        "label": "clamd",
-        "code": "{\n  \"canScan\": true,\n  \"canScanObject\": false\n}"
-      },
-      {
-        "label": "guardDuty",
-        "code": "{\n  \"canScan\": false,\n  \"canScanObject\": true\n}"
       }
     ],
     "scanners-content-and-objects-merge": [
@@ -114,30 +88,22 @@
     ],
     "scanners-events-cloud": [
       {
-        "label": "verdict",
+        "label": "infected",
         "code": "{\n  \"object\": {\n    \"bucket\": \"velo-uploads\",\n    \"key\": \"licences/u-8.pdf\",\n    \"version\": \"d41d8cd98f00b204e9800998eEXAMPLE\"\n  },\n  \"engine\": \"guardduty\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"EICAR-Test-File (not a virus)\"\n    ],\n    \"engines\": [\n      \"guardduty\"\n    ]\n  }\n}"
-      }
-    ],
-    "scanners-events-cloud-skipped": [
-      {
-        "label": "error",
-        "code": "\"ScannerSystemError\""
       },
       {
-        "label": "params",
-        "code": "{\n  \"connection\": \"guardduty\",\n  \"op\": \"event\",\n  \"reason\": \"UNSUPPORTED\",\n  \"detail\": \"PASSWORD_PROTECTED\"\n}"
+        "label": "skipped",
+        "code": "{\n  \"error\": \"ScannerSystemError\",\n  \"params\": {\n    \"connection\": \"guardduty\",\n    \"op\": \"event\",\n    \"reason\": \"UNSUPPORTED\",\n    \"detail\": \"PASSWORD_PROTECTED\"\n  }\n}"
       }
     ],
     "scanners-events-defender": [
       {
+        "label": "handshake",
+        "code": "{\n  \"validationResponse\": \"512d38b6-c7b8-40c8-89fe-f46f9e9622b6\"\n}"
+      },
+      {
         "label": "verdict",
         "code": "{\n  \"object\": {\n    \"bucket\": \"uploads\",\n    \"key\": \"licences/u-7 front.pdf\",\n    \"version\": \"2026-11-26T10:00:00.0000000Z\"\n  },\n  \"engine\": \"defender\",\n  \"result\": {\n    \"verdict\": \"infected\",\n    \"threats\": [\n      \"DOS/EICAR_Test_File\"\n    ],\n    \"engines\": [\n      \"defender\"\n    ]\n  }\n}"
-      }
-    ],
-    "scanners-events-handshake": [
-      {
-        "label": "answer",
-        "code": "{\n  \"validationResponse\": \"512d38b6-c7b8-40c8-89fe-f46f9e9622b6\"\n}"
       }
     ],
     "scanners-fail-closed": [

@@ -8,7 +8,7 @@
  * The examples start a test application of `@leyyo/test` with the controller and send each call
  * with `app.inject` the way a sender does: the bytes of the body as they came (`rawBody`, taken
  * by the in-memory server of `@leyyo/server` since 2.0.36), which the server also parses as JSON.
- * A hidden `send` helper does that in the examples with several calls, and the senders' signatures
+ * A hidden `request` helper does that, and the senders' signatures
  * are made in the example at the current time; the outputs hold only statuses, error names and
  * what the handlers saw, so they are the same on every run. The page draws them `natural`
  * (`src/components/natural.ts`), one scenario each. Each example runs in a process of its own
@@ -20,9 +20,13 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
-/** A call as a sender makes it, hidden on the page: the bytes of the body as they came. */
+/**
+ * A call as a sender makes it, hidden on the page: `request('POST /path', body, headers)` posts
+ * the bytes of the body as they came and answers the status (and the error's name).
+ */
 const SEND = `// hide-start
-const send = async (path: string, body: string, headers: Record<string, string>): Promise<string> => {
+const request = async (line: string, body: string, headers: Record<string, string>): Promise<string> => {
+  const path = line.split(' ')[1];
   const answer = await app.inject({ method: 'POST', path, headers: { 'content-type': 'application/json', ...headers }, rawBody: body });
   return answer.status < 300 ? String(answer.status) : \`\${answer.status} \${(answer.body as { name: string }).name}\`;
 };
@@ -34,11 +38,6 @@ import { HttpApi, Post, Status } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { HttpServerHost } from '@leyyo/server'; // hide
 import { testKit } from '@leyyo/test'; // hide`;
-
-/** The same imports, hidden on the page (an example that repeats the route of the one before). */
-const HIDDEN_IMPORTS = IMPORTS.split('\n')
-  .map((line) => (line.endsWith('// hide') ? line : `${line} // hide`))
-  .join('\n');
 
 export const WEBHOOK_RECEIVERS_SECTIONS: readonly PiiSink[] = [
   {
@@ -53,10 +52,10 @@ export const WEBHOOK_RECEIVERS_SECTIONS: readonly PiiSink[] = [
         id: 'webhook-receivers-verify',
         title: 'Only Velo can tell the insurer a rental ended',
         intro:
-          'Velo signs each call with the secret the insurer got when it registered; the test sends the call as Velo does, the bytes of the body as they came.',
+          'The insurer opens a policy file for every ride that ends, and its route was public: anyone who found the URL could post “rental ended” for any rental. Now the route checks Velo’s signature over the raw body before anything else runs, so a forged or changed call never reaches a validator or the handler. Why an interceptor that wraps the whole call: it runs before the input pipeline, and the signature is over the bytes as they came, which only exist before parsing. `request` posts a call the way Velo does, signed with the secret the insurer got when it registered; the second one was changed on the way.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/velo-hooks.controller.ts
 ${IMPORTS}
 import { webhookSignature } from '@leyyo/webhook-signature';
 import { VerifyWebhook } from '@leyyo/webhook-receiver';
@@ -67,9 +66,9 @@ const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'; // in production: 
 @HttpApi('/hooks')
 class VeloHooksApi {
   @Post('/velo')
-  @VerifyWebhook({ secrets: [VELO_SECRET] })
+  @VerifyWebhook({ secrets: [VELO_SECRET] }) // before anything reads the call
   @Input('unknown')
-  @Output('undefined')
+  @Output('undefined') // nothing to answer, so a repeat can be answered without running
   @Status(204)
   async rentalEnded(event: unknown): Promise<void> {
     out('event', event);
@@ -82,52 +81,18 @@ class VeloHooksController extends VeloHooksApi {}
 
 const app = await testKit.app({ classes: [VeloHooksController, HttpServerHost] }); // hide
 ${SEND}
-
-// What Velo sends: the body as it wrote it, and the three signature headers.
+// hide-start
 const body = '{ "type": "rentals.rental-ended", "data": { "rentalId": "r-1001" } }';
 const headers = webhookSignature.sign({ id: 'msg_r-1001-ended', body, secrets: [VELO_SECRET] });
-
-const answer = await send('/hooks/velo', body, headers); // POST /hooks/velo
-out('answer', answer);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'webhook-receivers-verify-changed',
-        title: 'A call changed on the way never reaches the handler',
-        intro:
-          'The same route; someone between Velo and the insurer changed the rental id. The handler never runs.',
-        kind: 'run',
-        logs: false,
-        code: `${HIDDEN_IMPORTS}
-import { webhookSignature } from '@leyyo/webhook-signature';
-import { VerifyWebhook } from '@leyyo/webhook-receiver'; // hide
-// hide-start
-const FQN = defineNamespace('insurer.hooks');
-const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-@HttpApi('/hooks')
-class VeloHooksApi {
-  @Post('/velo')
-  @VerifyWebhook({ secrets: [VELO_SECRET] })
-  @Input('unknown')
-  @Output('undefined')
-  @Status(204)
-  async rentalEnded(event: unknown): Promise<void> {
-    out('event', event);
-  }
-}
-@Fqn(FQN)
-@Controller()
-class VeloHooksController extends VeloHooksApi {}
-const app = await testKit.app({ classes: [VeloHooksController, HttpServerHost] }); // hide
+const changed = body.replace('r-1001', 'r-1002');
 // hide-end
-${SEND}
-
-const signedBody = '{"type":"rentals.rental-ended","data":{"rentalId":"r-1001"}}';
-const headers = webhookSignature.sign({ id: 'msg_r-1001-ended', body: signedBody, secrets: [VELO_SECRET] });
-const arrived = signedBody.replace('r-1001', 'r-1002');
-
-const answer = await send('/hooks/velo', arrived, headers);
+// Velo's call, the body as Velo wrote it and the three signature headers
+const answer = await request('POST /hooks/velo', body, headers);
 out('answer', answer);
+
+// the same headers, the rental id changed by someone on the way
+const forged = await request('POST /hooks/velo', changed, headers);
+out('forged', forged);
 await app.stop(); // hide`,
       },
     ],
@@ -145,10 +110,10 @@ await app.stop(); // hide`,
         id: 'webhook-receivers-secrets',
         title: 'Rotate the shared secret without a failed call',
         intro:
-          'A variable stands for the config of the insurer, changed while it runs; `send` posts a call as Velo does, signed with the secrets given.',
+          'Velo’s secret for the insurer leaked, and the insurer’s ops team wants to rotate it without a restart and without a single failed call. The route reads its secrets on every call, from config, and a call passes when any of them matches: the insurer adds the new secret next to the old one, Velo switches, and the old one goes. A variable stands for the insurer’s config, changed while it runs; `request` posts a call as Velo does, signed with the secrets it holds at that moment.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/velo-hooks.controller.ts
 ${IMPORTS}
 import { webhookSignature } from '@leyyo/webhook-signature';
 import { VerifyWebhook } from '@leyyo/webhook-receiver';
@@ -161,7 +126,7 @@ let veloSecrets = [oldSecret]; // stands for the config of the service
 @HttpApi('/hooks')
 class VeloHooksApi {
   @Post('/velo')
-  @VerifyWebhook({ secrets: () => veloSecrets }) // read on every call
+  @VerifyWebhook({ secrets: () => veloSecrets }) // read on every call: no restart to rotate
   @Input('unknown')
   @Output('undefined')
   @Status(204)
@@ -174,15 +139,19 @@ class VeloHooksController extends VeloHooksApi {}
 
 const app = await testKit.app({ classes: [VeloHooksController, HttpServerHost] }); // hide
 ${SEND}
+// hide-start
 const body = '{"type":"rentals.rental-ended","data":{"rentalId":"r-1001"}}';
-const callSignedWith = (id: string, ...secrets: string[]) => send('/hooks/velo', body, webhookSignature.sign({ id, body, secrets }));
-
+const signed = (id: string, ...secrets: string[]) => webhookSignature.sign({ id, body, secrets });
+// hide-end
 veloSecrets = [newSecret, oldSecret]; // the rotation starts: the insurer holds both
-out('signed with the old secret', await callSignedWith('msg_1', oldSecret));
-out('Velo switched', await callSignedWith('msg_2', newSecret, oldSecret));
+const beforeSwitch = await request('POST /hooks/velo', body, signed('msg_1', oldSecret));
+out('beforeSwitch', beforeSwitch);
+const duringSwitch = await request('POST /hooks/velo', body, signed('msg_2', newSecret, oldSecret));
+out('duringSwitch', duringSwitch);
 
 veloSecrets = [newSecret]; // the rotation is over
-out('signed with the new secret', await callSignedWith('msg_3', newSecret));
+const afterSwitch = await request('POST /hooks/velo', body, signed('msg_3', newSecret));
+out('afterSwitch', afterSwitch);
 await app.stop(); // hide`,
       },
     ],
@@ -198,19 +167,21 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'webhook-receivers-once',
-        title: 'Velo retries, the claim is opened once',
+        title: 'Velo retries, and the insurer opens one claim',
         intro:
-          'Velo got no answer to its first try, so it sends the message again with a new timestamp and signature; `send` posts a call as Velo does.',
+          'The insurer’s claims system once opened two claims for one ride: Velo got no answer to its first try, so it sent the message again with a new timestamp and signature but the same id. Now the route claims the id before the handler runs and marks it done after, so the second try is answered 204 at once and Velo stops trying. A handler that fails frees the id: the refund route below failed while the claims service was down, and Velo’s next try ran it again. Why claim before and not only remember after: two tries that arrive together would both run otherwise. `request` posts a call as Velo does.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/velo-hooks.controller.ts
 ${IMPORTS}
+import { ServiceUnavailableError } from '@leyyo/core';
 import { webhookSignature } from '@leyyo/webhook-signature';
 import { VerifyWebhook } from '@leyyo/webhook-receiver';
 
 const FQN = defineNamespace('insurer.hooks');
 const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-let timesHandled = 0;
+let claimsOpened = 0;
+let isClaimServiceDown = true; // stands for a service the refund handler calls
 
 @HttpApi('/hooks')
 class VeloHooksApi {
@@ -220,7 +191,16 @@ class VeloHooksApi {
   @Output('undefined')
   @Status(204)
   async rentalEnded(_event: unknown): Promise<void> {
-    timesHandled++;
+    claimsOpened++;
+  }
+
+  @Post('/refund-requested')
+  @VerifyWebhook({ secrets: [VELO_SECRET] })
+  @Input('unknown')
+  @Output('undefined')
+  @Status(204)
+  async refundRequested(_event: unknown): Promise<void> {
+    if (isClaimServiceDown) throw new ServiceUnavailableError();
   }
 }
 
@@ -230,21 +210,33 @@ class VeloHooksController extends VeloHooksApi {}
 
 const app = await testKit.app({ classes: [VeloHooksController, HttpServerHost] }); // hide
 ${SEND}
+// hide-start
 const body = '{"data":{"rentalId":"r-1001"}}';
+const tryOf = (id: string) => webhookSignature.sign({ id, body, secrets: [VELO_SECRET] }); // a new signature each try
+// hide-end
+// Two tries of one message: new timestamp and signature, the same id
+const firstTry = await request('POST /hooks/rental-ended', body, tryOf('msg_1'));
+out('firstTry', firstTry);
+const secondTry = await request('POST /hooks/rental-ended', body, tryOf('msg_1'));
+out('secondTry', secondTry);
+out('claimsOpened', claimsOpened);
 
-out('first try', await send('/hooks/rental-ended', body, webhookSignature.sign({ id: 'msg_1', body, secrets: [VELO_SECRET] })));
-out('second try', await send('/hooks/rental-ended', body, webhookSignature.sign({ id: 'msg_1', body, secrets: [VELO_SECRET] })));
-out('timesHandled', timesHandled);
+// The refund handler fails while the claims service is down; the next try runs it again
+const refund = await request('POST /hooks/refund-requested', body, tryOf('msg_3'));
+out('refund', refund);
+isClaimServiceDown = false; // hide
+const refundAgain = await request('POST /hooks/refund-requested', body, tryOf('msg_3'));
+out('refundAgain', refundAgain);
 await app.stop(); // hide`,
       },
       {
         id: 'webhook-receivers-once-running',
         title: 'A slow handler and an impatient sender',
         intro:
-          'Opening a damage claim is slow; Velo’s timeout ends first and it tries again. The example lets the handler finish after the second try.',
+          'Opening a damage claim takes the insurer half a minute, and Velo’s 15-second timeout ends first, so Velo tries again while the first try still runs. The second try gets 409 and runs nothing; Velo tries later and by then the id is done. Why 409 and not 200: the work is not finished, and a 2xx would tell Velo to stop trying for a message that might still fail. The example lets the handler finish after the second try.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/velo-hooks.controller.ts
 ${IMPORTS}
 import { testTool } from '@leyyo/core/testing'; // hide
 import { webhookSignature } from '@leyyo/webhook-signature';
@@ -272,55 +264,17 @@ class VeloHooksController extends VeloHooksApi {}
 
 const app = await testKit.app({ classes: [VeloHooksController, HttpServerHost] }); // hide
 ${SEND}
+// hide-start
 const body = '{"data":{"rentalId":"r-1001","damage":"brake"}}';
-
-const firstTry = send('/hooks/damage-reported', body, webhookSignature.sign({ id: 'msg_2', body, secrets: [VELO_SECRET] }));
-await testTool.until(() => finishClaim !== undefined); // hide
-out('second try', await send('/hooks/damage-reported', body, webhookSignature.sign({ id: 'msg_2', body, secrets: [VELO_SECRET] })));
+const tryOf = () => webhookSignature.sign({ id: 'msg_2', body, secrets: [VELO_SECRET] });
+const firstTry = request('POST /hooks/damage-reported', body, tryOf());
+await testTool.until(() => finishClaim !== undefined);
+// hide-end
+// Velo's second try, while the first still runs
+const secondTry = await request('POST /hooks/damage-reported', body, tryOf());
+out('secondTry', secondTry);
 finishClaim?.(); // hide
-out('first try', await firstTry);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'webhook-receivers-once-failed',
-        title: 'A failed handler gets the next try',
-        intro:
-          'The claims service is down at the first try; Velo’s next try runs the handler again.',
-        kind: 'run',
-        logs: false,
-        code: `// src/hooks/hooks.controller.ts
-${IMPORTS}
-import { ServiceUnavailableError } from '@leyyo/core';
-import { webhookSignature } from '@leyyo/webhook-signature';
-import { VerifyWebhook } from '@leyyo/webhook-receiver';
-
-const FQN = defineNamespace('insurer.hooks');
-const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-let isClaimServiceDown = true; // stands for a service the handler calls
-
-@HttpApi('/hooks')
-class VeloHooksApi {
-  @Post('/refund-requested')
-  @VerifyWebhook({ secrets: [VELO_SECRET] })
-  @Input('unknown')
-  @Output('undefined')
-  @Status(204)
-  async refundRequested(_event: unknown): Promise<void> {
-    if (isClaimServiceDown) throw new ServiceUnavailableError();
-  }
-}
-
-@Fqn(FQN)
-@Controller()
-class VeloHooksController extends VeloHooksApi {}
-
-const app = await testKit.app({ classes: [VeloHooksController, HttpServerHost] }); // hide
-${SEND}
-const body = '{"data":{"rentalId":"r-1001"}}';
-
-out('first try', await send('/hooks/refund-requested', body, webhookSignature.sign({ id: 'msg_3', body, secrets: [VELO_SECRET] })));
-isClaimServiceDown = false;
-out('next try', await send('/hooks/refund-requested', body, webhookSignature.sign({ id: 'msg_3', body, secrets: [VELO_SECRET] })));
+out('await firstTry', await firstTry);
 await app.stop(); // hide`,
       },
     ],
@@ -338,18 +292,15 @@ await app.stop(); // hide`,
         id: 'webhook-receivers-stores',
         title: 'Every pod sees the handled ids',
         intro:
-          'A store of your own; here it keeps the ids in the memory store and writes down what it is asked, where a real one talks to Redis. Velo retries for a week, so the ids are kept that long, and its handler may take up to 15 minutes. Velo sends one message twice.',
+          'The insurer runs its hooks service on four pods. With the default store each pod keeps its own ids, so Velo’s second try landed on another pod and ran again. The ids go into one store every pod shares, on Redis, with an atomic claim. Velo retries for a week, so the ids are kept that long, and its handler may take up to 15 minutes. The store here wraps the memory store and writes down what it is asked, where a real one talks to Redis; Velo sends one message twice.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/velo-ids.store.ts
 ${IMPORTS}
 import { webhookSignature } from '@leyyo/webhook-signature';
 import { memoryWebhookIdStore, VerifyWebhook, type WebhookIdStore } from '@leyyo/webhook-receiver';
 
-const FQN = defineNamespace('insurer.hooks');
-const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-
-// In production: one store on Redis or a table that every pod shares, with an atomic claim.
+// In production one store on Redis that every pod shares; here it wraps the memory store
 const kept = memoryWebhookIdStore();
 const asked: string[] = [];
 const veloIds: WebhookIdStore = {
@@ -368,6 +319,10 @@ const veloIds: WebhookIdStore = {
   },
 };
 
+// src/hooks/velo-hooks.controller.ts
+const FQN = defineNamespace('insurer.hooks');
+const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
+
 @HttpApi('/hooks')
 class VeloHooksApi {
   @Post('/velo')
@@ -384,10 +339,9 @@ class VeloHooksController extends VeloHooksApi {}
 
 const app = await testKit.app({ classes: [VeloHooksController, HttpServerHost] }); // hide
 ${SEND}
-const body = '{"data":{"rentalId":"r-1001"}}';
-await send('/hooks/velo', body, webhookSignature.sign({ id: 'msg_1', body, secrets: [VELO_SECRET] }));
-await send('/hooks/velo', body, webhookSignature.sign({ id: 'msg_1', body, secrets: [VELO_SECRET] }));
-
+const body = '{"data":{"rentalId":"r-1001"}}'; // hide
+await request('POST /hooks/velo', body, webhookSignature.sign({ id: 'msg_1', body, secrets: [VELO_SECRET] }));
+await request('POST /hooks/velo', body, webhookSignature.sign({ id: 'msg_1', body, secrets: [VELO_SECRET] }));
 out('asked', asked);
 await app.stop(); // hide`,
       },
@@ -404,89 +358,65 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'webhook-receivers-schemes',
-        title: 'Take GitHub’s pull request events',
+        title: 'GitHub and Stripe on one controller',
         intro:
-          'GitHub tells Velo’s release service about pull requests; the delivery is signed here the way GitHub signs it, with a secret of the example, and sent twice.',
+          'Velo’s release bot hears about pull requests from GitHub, and its billing hears about payments from Stripe; each signs its own way, and the team did not want two SDKs and two ways to get at the raw body. The `scheme` says how the sender signs. GitHub sends an id (`X-GitHub-Delivery`), so the route runs each delivery once by itself; Stripe sends none in its headers, so its handler keeps the ids of the events it handled (a set stands for that table). Each call is signed here the way the provider signs it, with secrets of the example, and sent twice.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/velo-hooks.controller.ts
 ${IMPORTS}
 import { webhookHmac } from '@leyyo/webhook-signature';
 import { VerifyWebhook } from '@leyyo/webhook-receiver';
 
 const FQN = defineNamespace('velo.hooks');
 const GITHUB_SECRET = 'gh-secret-of-the-example'; // from config in production
+const STRIPE_SECRET = 'whsec_stripe_example'; // as the Stripe dashboard shows it
+const handledStripeEvents = new Set<string>(); // in production: a table
 
 @HttpApi('/hooks')
-class GithubHooksApi {
+class ProviderHooksApi {
   @Post('/github')
-  @VerifyWebhook({ scheme: 'github', secrets: [GITHUB_SECRET] })
+  @VerifyWebhook({ scheme: 'github', secrets: [GITHUB_SECRET] }) // runs each X-GitHub-Delivery once
   @Input('unknown')
   @Output('undefined')
   @Status(204)
   async pullRequest(event: unknown): Promise<void> {
-    out('action', (event as { action: string }).action);
+    out('pull request', (event as { action: string }).action);
   }
-}
 
-@Fqn(FQN)
-@Controller()
-class GithubHooksController extends GithubHooksApi {}
-
-const app = await testKit.app({ classes: [GithubHooksController, HttpServerHost] }); // hide
-${SEND}
-// What GitHub sends: the HMAC of the body in hex, and the id of the delivery.
-const delivery = '{"action":"opened","number":42}';
-const headers = { 'X-Hub-Signature-256': 'sha256=' + webhookHmac.hmac('sha256', GITHUB_SECRET, delivery, 'hex'), 'X-GitHub-Delivery': 'd-42' };
-
-out('delivered', await send('/hooks/github', delivery, headers));
-out('delivered again', await send('/hooks/github', delivery, headers));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'webhook-receivers-schemes-stripe',
-        title: 'Stop handling a Stripe event twice',
-        intro:
-          'Stripe sends no id in its headers, so the handler keeps the ids of the events it handled; a set stands for that table. The event is signed here as Stripe signs it.',
-        kind: 'run',
-        logs: false,
-        code: `// src/hooks/hooks.controller.ts
-${IMPORTS}
-import { webhookHmac } from '@leyyo/webhook-signature';
-import { VerifyWebhook } from '@leyyo/webhook-receiver';
-
-const FQN = defineNamespace('velo.hooks');
-const STRIPE_SECRET = 'whsec_stripe_example'; // as the Stripe dashboard shows it
-const handledEvents = new Set<string>();
-
-@HttpApi('/hooks')
-class StripeHooksApi {
   @Post('/stripe')
-  @VerifyWebhook({ scheme: 'stripe', secrets: [STRIPE_SECRET] })
+  @VerifyWebhook({ scheme: 'stripe', secrets: [STRIPE_SECRET] }) // Stripe's id is in the body
   @Input('unknown')
   @Output('undefined')
   @Status(204)
-  async stripe(event: unknown): Promise<void> {
+  async payment(event: unknown): Promise<void> {
     const { id, type } = event as { id: string; type: string };
-    if (handledEvents.has(id)) return;
-    handledEvents.add(id);
-    out('handled', \`\${id} \${type}\`);
+    if (handledStripeEvents.has(id)) return;
+    handledStripeEvents.add(id);
+    out('payment', \`\${id} \${type}\`);
   }
 }
 
 @Fqn(FQN)
 @Controller()
-class StripeHooksController extends StripeHooksApi {}
+class ProviderHooksController extends ProviderHooksApi {}
 
-const app = await testKit.app({ classes: [StripeHooksController, HttpServerHost] }); // hide
+const app = await testKit.app({ classes: [ProviderHooksController, HttpServerHost] }); // hide
 ${SEND}
-// What Stripe sends: t=<seconds>,v1=<hex of "{t}.{body}">.
+// hide-start
+const delivery = '{"action":"opened","number":42}';
+const githubHeaders = { 'X-Hub-Signature-256': 'sha256=' + webhookHmac.hmac('sha256', GITHUB_SECRET, delivery, 'hex'), 'X-GitHub-Delivery': 'd-42' };
 const event = '{"id":"evt_1","type":"payment_intent.succeeded"}';
 const t = Math.floor(Date.now() / 1000);
-const headers = { 'Stripe-Signature': \`t=\${t},v1=\` + webhookHmac.hmac('sha256', STRIPE_SECRET, \`\${t}.\${event}\`, 'hex') };
-
-out('delivered', await send('/hooks/stripe', event, headers));
-out('delivered again', await send('/hooks/stripe', event, headers));
+const stripeHeaders = { 'Stripe-Signature': \`t=\${t},v1=\` + webhookHmac.hmac('sha256', STRIPE_SECRET, \`\${t}.\${event}\`, 'hex') };
+// hide-end
+// GitHub delivers a pull request twice, Stripe a payment twice
+await request('POST /hooks/github', delivery, githubHeaders);
+const githubAgain = await request('POST /hooks/github', delivery, githubHeaders);
+out('githubAgain', githubAgain);
+await request('POST /hooks/stripe', event, stripeHeaders);
+const stripeAgain = await request('POST /hooks/stripe', event, stripeHeaders);
+out('stripeAgain', stripeAgain);
 await app.stop(); // hide`,
       },
       {
@@ -496,7 +426,7 @@ await app.stop(); // hide`,
           'A QStash schedule calls Velo every night to close the rentals left open. The same Upstash keys also sign the reminder messages of another route, so the route names its own public address in `url`: a message QStash signed for `/hooks/send-reminders` is refused here. A hidden helper signs the calls as QStash does: a JWT under the current signing key, with the address in `sub` and the SHA-256 of the body.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/nightly-hooks.controller.ts
 ${IMPORTS}
 import { createHash, createHmac } from 'node:crypto'; // hide
 import { VerifyWebhook } from '@leyyo/webhook-receiver';
@@ -538,17 +468,17 @@ const signedByQstash = (url: string, rawBody: string): string => {
   return head + '.' + claims + '.' + createHmac('sha256', QSTASH_CURRENT_SIGNING_KEY).update(head + '.' + claims).digest('base64url');
 };
 // hide-end
-// The nightly schedule: QStash's JWT for this address, and the id of the message.
+// The nightly schedule: QStash's JWT for this address, and the id of the message
 const body = '{"olderThanHours":24}';
-const nightly = await send('/hooks/close-open-rentals', body, {
+const nightly = await request('POST /hooks/close-open-rentals', body, {
   'Upstash-Signature': signedByQstash('https://api.velo.example/hooks/close-open-rentals', body),
   'Upstash-Message-Id': 'msg_26hZCxZCuWyyTWPmSVBrNB882AMR',
 });
 out('nightly', nightly);
 
-// A reminder message, signed by the same keys for another route, sent here instead.
+// A reminder message, signed by the same keys for another route, sent here instead
 const reminder = '{"rentalId":"r-1001","remind":"return-bike"}';
-const misrouted = await send('/hooks/close-open-rentals', reminder, {
+const misrouted = await request('POST /hooks/close-open-rentals', reminder, {
   'Upstash-Signature': signedByQstash('https://api.velo.example/hooks/send-reminders', reminder),
   'Upstash-Message-Id': 'msg_3JTmb2kq9XRsUuA5hZ1cn2GmQ8Lp',
 });
@@ -573,12 +503,12 @@ await app.stop(); // hide`,
           'Nobody set `GITHUB_WEBHOOK_SECRET` in staging. The route loads, and its first call fails as a 500 with `leyyo.webhook.no-secret` in the log, never as a pass.',
         kind: 'run',
         logs: false,
-        code: `// src/hooks/hooks.controller.ts
+        code: `// src/hooks/github-hooks.controller.ts
 ${IMPORTS}
 import { VerifyWebhook } from '@leyyo/webhook-receiver';
 
 const FQN = defineNamespace('velo.hooks');
-const config = { githubSecret: '' }; // GITHUB_WEBHOOK_SECRET was never set
+const config = { githubSecret: '' }; // stands for the config: GITHUB_WEBHOOK_SECRET was never set
 
 @HttpApi('/hooks')
 class GithubHooksApi {
@@ -597,7 +527,8 @@ class GithubHooksController extends GithubHooksApi {}
 const app = await testKit.app({ classes: [GithubHooksController, HttpServerHost] }); // hide
 ${SEND}
 
-const answer = await send('/hooks/github', '{"action":"opened"}', { 'X-Hub-Signature-256': 'sha256=00' });
+// GitHub's first call after the deploy to staging
+const answer = await request('POST /hooks/github', '{"action":"opened"}', { 'X-Hub-Signature-256': 'sha256=00' });
 out('answer', answer);
 await app.stop(); // hide`,
       },

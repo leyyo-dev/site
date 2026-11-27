@@ -28,10 +28,12 @@ const inline = (text: string) => partsOf(text);
   headings={partHeadings(SMS_SECTIONS)}
 >
   <p>
-    The examples send through the memory connection of <code>@leyyo/sms/testing</code>, and through
-    real drivers pointed at a fake provider in the process, so the requests are the ones a provider
-    gets (nothing to install). The examples run as they are shown; a <code>// →</code> comment shows
-    what a line printed when they were run, and a longer value is shown next to the code.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. Where the
+    provider would be, a memory connection of <code>@leyyo/sms/testing</code> stands in, or a real
+    driver pointed at a small fake provider in the process, so the requests shown are the ones a
+    provider gets. A <code>// →</code> comment shows what a line printed when the examples were run;
+    a longer value or a log line is shown under the code.
   </p>
 
   <PartedSections sections={SMS_SECTIONS} outputs={outputs} page="sms" natural>

@@ -21,27 +21,27 @@ export const MIGRATE_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'Migrations, once each, in order',
     summary:
-      'A migration is a versioned change of a data source: a table, a column, an index, a collection, a constraint. Every data source area of Leyyo runs them the same way, in Flyway’s model: forward only, each step once, in the order of its version, recorded in a history on the data source itself. A step is a file in the application’s assets (`migrations/{tech}/{connection}/V001__name.sql`) or code (`migrations.define({ connection, version, name, up })`); both run in one order. A second run finds every step applied and does nothing (a step in code has no checksum in the history), so the same command runs at every deploy. A mistake is fixed with a new step, never by editing one that ran.',
+      'A migration is a versioned change of a data source: a table, a column, an index, a collection, a constraint. Every data source area of Leyyo runs them the same way, in Flyway’s model: forward only, each step once, in the order of its version, recorded in a history on the data source itself. A step is a file in the application’s assets (`migrations/{tech}/{connection}/V001__name.sql`) or code (`migrations.define({ connection, version, name, up })`); both run in one order. A second run finds every step applied and does nothing (a step in code has no checksum in the history), so the same command runs at every deploy. A mistake is fixed with a new step, never by editing one that ran. Why forward only, with no down steps: a down step is code that runs only on the worst day, is rarely tested, and cannot give back the data an up step dropped; a new step that fixes the mistake is tested like every other.',
     examples: [
       {
         id: 'migrate-connect',
-        title: 'Two steps, at two deploys',
+        title: 'A price column, added at Tuesday’s deploy',
         intro:
-          'The SQL area on SQLite in memory; `sqlMigrate.migrate()` is what `leyyo run sql.migrate` runs at each deploy.',
+          'The bikes table needed an hourly price. The developer wrote it as a second step instead of editing the first, and the deploy job ran the migrations as it does every time. The next deploy found both applied and did nothing, so the same command runs at every deploy. SQLite in memory stands for the service’s database; `sqlMigrate.migrate()` is what `leyyo run sql.migrate` runs.',
         kind: 'run',
         logs: false,
         code: `import { SqlHost, sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { migrations, sqlMigrate } from '@leyyo/sql-migrate';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
-  },
-});
+// src/main.ts
+function main(): void {
+  SqlSqlite.create().configure({ file: ':memory:' });
+}
+const app = await testKit.app({ classes: [SqlHost], setup: main }); // hide
 
+// src/migrations/fleet.ts: steps in code; a file V001__bikes.sql would do the same
 migrations.define({
   connection: 'main',
   version: 1,
@@ -52,21 +52,21 @@ migrations.define({
 });
 migrations.define({
   connection: 'main',
-  version: 2,
+  version: 2, // a new step, never an edit of V1
   name: 'bikes-hourly-eur',
   up: async (db) => {
     await db.execute('ALTER TABLE bikes ADD COLUMN hourly_eur INTEGER NOT NULL DEFAULT 0');
   },
 });
 
-const [first] = await sqlMigrate.migrate();
-out('applied', first!.applied.map((step) => \`V\${step.version} \${step.name}\`));
-
-const [next] = await sqlMigrate.migrate(); // the next deploy
-out('applied next time', next!.applied);
+// commands/deploy.ts: Tuesday's deploy, then Wednesday's
+const [tuesday] = await sqlMigrate.migrate();
+out('applied', tuesday!.applied.map((step) => \`V\${step.version} \${step.name}\`));
+const [wednesday] = await sqlMigrate.migrate();
+out('applied next time', wednesday!.applied);
 
 const { rows } = await sqls.get().execute('SELECT kind, version, name, checksum FROM leyyo_migrations ORDER BY version');
-out('history', rows);
+out('history', rows); // a step in code has no checksum
 await app.stop(); // hide`,
       },
     ],
@@ -77,40 +77,26 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'SQL files, and the statements in them',
     summary:
-      'A SQL area keeps its steps as files in the database’s own dialect, by the connection’s type and name, so a project with PostgreSQL and MySQL keeps them apart: `src/assets/migrations/postgres/main/V001__create_orders.sql`. The version and the name come from the file name; a file of another form is a developer error. A file may hold several statements: it is cut at the `;` that ends each, outside quotes, comments, PostgreSQL’s dollar quotes and `BEGIN ... END` blocks, with the batch separators of SQL Server (`GO`) and Oracle (`/`). The history keeps the SHA-256 of each file, so a changed file is caught.',
+      'A SQL area keeps its steps as files in the database’s own dialect, by the connection’s type and name, so a project with PostgreSQL and MySQL keeps them apart: `src/assets/migrations/postgres/main/V001__create_orders.sql`. The version and the name come from the file name; a file of another form is a developer error. A file may hold several statements: it is cut at the `;` that ends each, outside quotes, comments, PostgreSQL’s dollar quotes and `BEGIN ... END` blocks, with the batch separators of SQL Server (`GO`) and Oracle (`/`). The history keeps the SHA-256 of each file, so a changed file is caught. SQL Server’s batches are cut at `GO` on a line of its own (`CREATE TABLE shops (...)`, `GO`, `CREATE VIEW open_shops ...`, `GO` are two statements), Oracle’s at `/`. Why the engine cuts the file itself: most drivers run one statement per call, and a naive split at every `;` breaks the first trigger or function you write.',
     examples: [
       {
         id: 'migrate-files',
-        title: 'A PostgreSQL file with a function',
+        title: 'A trigger that touches updated_at, in a migration file',
         intro:
-          'The splitter of `@leyyo/migrate` cuts it at the `;` that end statements, not those in a string, a comment or a function body.',
+          'A PostgreSQL step adds the rentals table, a trigger function and an index. An older tool split it at every `;` and broke the function in half; here it is cut only at the `;` that ends a statement, not one in a string, a comment or the function body.',
         kind: 'run',
         logs: false,
         code: `import { sqlSplitter } from '@leyyo/migrate';
 
+// src/assets/migrations/postgres/main/V004__rentals.sql
 const file = \`CREATE TABLE rentals (id TEXT PRIMARY KEY, note TEXT DEFAULT 'a; b');
 CREATE FUNCTION touch() RETURNS trigger AS $$
 BEGIN NEW.updated_at := now(); RETURN NEW; END;
 $$ LANGUAGE plpgsql;
 /* done; */ CREATE INDEX ix_rentals_note ON rentals (note);\`;
 
+// what the engine sends to the database, one statement at a time
 const statements = sqlSplitter.split(file, 'postgres');
-out('statements', statements);`,
-      },
-      {
-        id: 'migrate-files-mssql',
-        title: 'A SQL Server batch',
-        intro: 'Cut at `GO`.',
-        kind: 'run',
-        logs: false,
-        code: `import { sqlSplitter } from '@leyyo/migrate';
-
-const file = \`CREATE TABLE shops (id INT PRIMARY KEY)
-GO
-CREATE VIEW open_shops AS SELECT id FROM shops
-GO\`;
-
-const statements = sqlSplitter.split(file, 'mssql');
 out('statements', statements);`,
       },
     ],
@@ -122,12 +108,13 @@ out('statements', statements);`,
     level: 'scale',
     label: 'A file that changed after it ran',
     summary:
-      'A step that ran is never run again, so editing it changes nothing on the databases where it ran, and something else on a new one: the environments drift apart silently. So a file whose SHA-256 differs from the one in the history stops the run with a `DeveloperError` before any step runs (`leyyo.migrate.changed-checksum`, line ends read as `\\n`, so a checkout on Windows is the same file). A step in the history whose file is gone is a warning. The engine of `@leyyo/migrate` does this for every area; the example gives it a file step as the SQL area reads one.',
+      'A step that ran is never run again, so editing it changes nothing on the databases where it ran, and something else on a new one: the environments drift apart silently. So a file whose SHA-256 differs from the one in the history stops the run with a `DeveloperError` before any step runs (`leyyo.migrate.changed-checksum`, line ends read as `\\n`, so a checkout on Windows is the same file). A step in the history whose file is gone is a warning. The engine of `@leyyo/migrate` does this for every area; the example gives it a file step as the SQL area reads one. Why a checksum: the history says a step ran, not what it was; without the checksum the edit above would be invisible. Prisma Migrate keeps one too (in `_prisma_migrations`), Flyway as well; knex and TypeORM keep none, so an edited migration goes unnoticed there.',
     examples: [
       {
         id: 'migrate-checksums',
-        title: 'V001 edited after it ran',
-        intro: 'Someone adds a column to the file instead of writing V002.',
+        title: 'Someone edited V001 instead of writing V002',
+        intro:
+          'A developer needed a city on the shops and added it to V001, which had run in production weeks ago. Their laptop got the column, production would never have: the deploy stopped before any step ran, naming the file. The same file checked out on Windows, with `\\r\\n` line ends, is not a change. The engine of `@leyyo/migrate` is given the file as the SQL area reads it from the assets.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError } from '@leyyo/core';
@@ -135,16 +122,10 @@ import { migrateEngine, stepFiles } from '@leyyo/migrate';
 import { SqlHost, sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { sqlArea } from '@leyyo/sql-migrate';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
-  },
-});
-
-/** V001__shops.sql, as the SQL area reads it: its text and its checksum. */
+const app = await testKit.app({ classes: [SqlHost], setup: () => { SqlSqlite.create().configure({ file: ':memory:' }); } }); // hide
+// src/assets/migrations/sqlite/main/V001__shops.sql, as the SQL area reads it
 function shopsFile(text: string) {
   return {
     kind: 'migration' as const,
@@ -153,60 +134,22 @@ function shopsFile(text: string) {
     name: 'shops',
     origin: 'migrations/sqlite/main/V001__shops.sql',
     text,
-    checksum: stepFiles.checksum(text),
+    checksum: stepFiles.checksum(text), // SHA-256, line ends read as \\n
   };
 }
 
-await migrateEngine.run(sqlArea.target(sqls.get()), 'migration', [shopsFile('CREATE TABLE shops (id TEXT PRIMARY KEY);\\n')]);
+// commands/deploy.ts
+const run = (text: string) => migrateEngine.run(sqlArea.target(sqls.get()), 'migration', [shopsFile(text)]);
+await run('CREATE TABLE shops (id TEXT PRIMARY KEY);\\n'); // weeks ago
 
-const edited = shopsFile('CREATE TABLE shops (id TEXT PRIMARY KEY, city TEXT);\\n');
+const windows = await run('CREATE TABLE shops (id TEXT PRIMARY KEY);\\r\\n'); // a checkout on Windows
+out('applied', windows.applied);
+
 try {
-  await migrateEngine.run(sqlArea.target(sqls.get()), 'migration', [edited]);
+  await run('CREATE TABLE shops (id TEXT PRIMARY KEY, city TEXT);\\n'); // the edit
 } catch (e) {
-  if (e instanceof DeveloperError) {
-    out('error', e.message);
-  }
+  if (e instanceof DeveloperError) out('error', e.message);
 }
-await app.stop(); // hide`,
-      },
-      {
-        id: 'migrate-checksums-crlf',
-        title: 'The same file, checked out on Windows',
-        intro: 'Its line ends are read as `\\n`: the same checksum, nothing to apply.',
-        kind: 'run',
-        logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
-import { migrateEngine, stepFiles } from '@leyyo/migrate';
-import { SqlHost, sqls } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { sqlArea } from '@leyyo/sql-migrate';
-import { testKit } from '@leyyo/test';
-
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
-  },
-});
-
-/** V001__shops.sql, as the SQL area reads it: its text and its checksum. */
-function shopsFile(text: string) {
-  return {
-    kind: 'migration' as const,
-    connection: 'main',
-    version: 1,
-    name: 'shops',
-    origin: 'migrations/sqlite/main/V001__shops.sql',
-    text,
-    checksum: stepFiles.checksum(text),
-  };
-}
-
-await migrateEngine.run(sqlArea.target(sqls.get()), 'migration', [shopsFile('CREATE TABLE shops (id TEXT PRIMARY KEY);\\n')]);
-
-const windows = shopsFile('CREATE TABLE shops (id TEXT PRIMARY KEY);\\r\\n');
-const report = await migrateEngine.run(sqlArea.target(sqls.get()), 'migration', [windows]);
-out('applied', report.applied);
 await app.stop(); // hide`,
       },
     ],
@@ -217,27 +160,27 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Seeds: the starting data of an environment',
     summary:
-      'A seed is data an environment starts with: the demo shops of development, the test riders of a staging, the reference rows of production. Seeds are steps too, kept apart from migrations (their own versions, `S001__name`, their own rows in the history, of the kind `seed`), and each says the environments it belongs to; a run takes those of `DEPLOY_ENV`. They run after the migrations of the same connection, at the start (`*_SEED_ON_START`) or as a task (`leyyo run sql.seed`).',
+      'A seed is data an environment starts with: the demo shops of development, the test riders of a staging, the reference rows of production. Seeds are steps too, kept apart from migrations (their own versions, `S001__name`, their own rows in the history, of the kind `seed`), and each says the environments it belongs to; a run takes those of `DEPLOY_ENV`. They run after the migrations of the same connection, at the start (`*_SEED_ON_START`) or as a task (`leyyo run sql.seed`). Why seeds of entity tables are TS steps through the entity repository and never SQL files: an `INSERT` would skip the system fields, the cache invalidation and the outbox events the repository writes (sql-mono’s design, section 13).',
     examples: [
       {
         id: 'migrate-seeds',
-        title: 'Demo shops in development only',
-        intro: '`DEPLOY_ENV` is `development` here; the production seed is left out.',
+        title: 'Demo shops for the developers, the flagship for production',
+        intro:
+          'A new developer opened the app on their laptop and saw no shops at all. The demo shops are now a seed of `development` and `test`; the flagship shop of production is a seed of its own. This run is in development, so the flagship is left out.',
         kind: 'run',
         logs: false,
         code: `import { SqlHost, sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { migrations, seeds, sqlMigrate } from '@leyyo/sql-migrate';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  config: { DEPLOY_ENV: 'development' },
-  setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
-  },
-});
+// src/main.ts: DEPLOY_ENV=development on a laptop
+function main(): void {
+  SqlSqlite.create().configure({ file: ':memory:' });
+}
+const app = await testKit.app({ classes: [SqlHost], config: { DEPLOY_ENV: 'development' }, setup: main }); // hide
 
+// src/migrations/shops.ts
 migrations.define({
   connection: 'main',
   version: 3,
@@ -246,6 +189,8 @@ migrations.define({
     await db.execute('CREATE TABLE shops (id TEXT PRIMARY KEY, name TEXT)');
   },
 });
+
+// src/seeds/shops.ts
 seeds.define({
   connection: 'main',
   environments: ['development', 'test'],
@@ -265,10 +210,10 @@ seeds.define({
   },
 });
 
+// commands/start-dev.ts: the migrations first, then the seeds of this environment
 await sqlMigrate.migrate();
 const [report] = await sqlMigrate.seed();
 out('seeded', report!.applied.map((step) => \`S\${step.version} \${step.name}\`));
-
 const { rows } = await sqls.get().execute('SELECT name FROM shops ORDER BY id');
 out('shops', rows);
 await app.stop(); // hide`,
@@ -282,18 +227,18 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'One pod at a time: locks and leases',
     summary:
-      'Ten pods of a new version start together, and each would run the migrations. So a run holds a lock of its data source: the database’s own where it has one (`pg_advisory_xact_lock` on PostgreSQL, `sp_getapplock`, `GET_LOCK`, the file lock of SQLite), else a lease kept in the data source with its conditional write (a lease document, a cell written with `putIf`, a record written with `setRecordIf`). One pod applies the steps; the others wait, up to 5 minutes (`MigrateLockTimeoutError`), then find them applied. A lease is renewed a third of its time before it ends (60 s by default) and is taken over once its holder’s time is up, so a pod that died does not block the next deploy; a pod that could not renew in time stops before its next step (`MigrateLeaseLostError`).',
+      'Ten pods of a new version start together, and each would run the migrations. So a run holds a lock of its data source: the database’s own where it has one (`pg_advisory_xact_lock` on PostgreSQL, `sp_getapplock`, `GET_LOCK`, the file lock of SQLite), else a lease kept in the data source with its conditional write (a lease document, a cell written with `putIf`, a record written with `setRecordIf`). One pod applies the steps; the others wait, up to 5 minutes (`MigrateLockTimeoutError`), then find them applied. A lease is renewed a third of its time before it ends (60 s by default) and is taken over once its holder’s time is up, so a pod that died does not block the next deploy; a pod that could not renew in time stops before its next step (`MigrateLeaseLostError`). A pod that waits longer than its limit gets `MigrateLockTimeoutError`, naming the connection. Why a lock at all: two pods that both run `ALTER TABLE ... ADD COLUMN` fail at best and leave half a history at worst. Prisma Migrate takes a lock too (an advisory lock on PostgreSQL), and knex keeps a lock table; TypeORM’s `migrationsRun` takes none, so pods that start together run its migrations twice.',
     examples: [
       {
         id: 'migrate-one-pod',
-        title: 'Three pods and one lease',
+        title: 'Ten pods start; one migrates',
         intro:
-          '`migrateLease.hold` over a lease store in memory, as an area without a lock of its own uses it.',
+          'The first deploy with migrations at the start (`SQL_MIGRATE_ON_START`) scaled to ten pods, and the team held its breath. The pods took the lease one after the other, never two at once: the first ran the steps, and each one after it, holding the lease in its turn, found the steps applied and had nothing to do. A lease kept in memory stands in here for the data source’s conditional write, and the work only prints which pod holds the lease; three pods are enough to show it.',
         kind: 'run',
         logs: false,
         code: `import { migrateLease, type LeaseStore } from '@leyyo/migrate';
 
-/** A lease kept in memory; a real store writes it with its conditional write. */
+// hide-start
 let holder: { owner: string; until: number } | undefined;
 const leases: LeaseStore = {
   take: async (owner, until) => {
@@ -310,57 +255,21 @@ const leases: LeaseStore = {
     if (holder?.owner === owner) holder = undefined;
   },
 };
-const alive = setInterval(() => undefined, 1000); // hide
-
+const alive = setInterval(() => undefined, 1000);
+// hide-end
+// what each pod does at its start
 async function startPod(name: string): Promise<void> {
   await migrateLease.hold(
-    leases,
+    leases, // the database's lock where it has one; a lease written with its conditional write otherwise
     async () => {
       out('running', name);
       await new Promise((resolve) => setTimeout(resolve, 30)); // the steps
     },
-    { connection: 'main', waitMs: 2000 },
+    { connection: 'main', waitMs: 2000 }, // 5 minutes by default
   );
 }
 
 await Promise.all([startPod('pod-a'), startPod('pod-b'), startPod('pod-c')]);
-clearInterval(alive); // hide`,
-      },
-      {
-        id: 'migrate-one-pod-timeout',
-        title: 'Waiting longer than allowed',
-        intro: 'Another pod holds the lease for a minute; this one waits 100 ms.',
-        kind: 'run',
-        logs: false,
-        code: `import { MigrateLockTimeoutError, migrateLease, type LeaseStore } from '@leyyo/migrate';
-
-/** A lease kept in memory; a real store writes it with its conditional write. */
-let holder: { owner: string; until: number } | undefined;
-const leases: LeaseStore = {
-  take: async (owner, until) => {
-    if (holder !== undefined && holder.until > Date.now()) return false;
-    holder = { owner, until };
-    return true;
-  },
-  renew: async (owner, until) => {
-    if (holder?.owner !== owner) return false;
-    holder = { owner, until };
-    return true;
-  },
-  release: async (owner) => {
-    if (holder?.owner === owner) holder = undefined;
-  },
-};
-const alive = setInterval(() => undefined, 1000); // hide
-holder = { owner: 'pod-x', until: Date.now() + 60_000 };
-
-try {
-  await migrateLease.hold(leases, async () => undefined, { connection: 'main', waitMs: 100 });
-} catch (e) {
-  if (e instanceof MigrateLockTimeoutError) {
-    out('error', e.message);
-  }
-}
 clearInterval(alive); // hide`,
       },
     ],
@@ -372,22 +281,23 @@ clearInterval(alive); // hide`,
     level: 'scale',
     label: 'How a run is started',
     summary:
-      'Migrations run as a task of the application, `leyyo run sql.migrate` (`leyyo migrate sql`), in a job of the deploy before the new pods take traffic, or at the start of every pod (`SQL_MIGRATE_ON_START`, `leyyo start --migrate`), where the lock keeps them one at a time. `--postgres reports` picks connections, repeated (`main` without a name); without arguments every attached connection with steps runs. Seeds run the same way (`leyyo run sql.seed`, `SQL_SEED_ON_START`), after every other bootstrap hook. A data source that has no conditional write (Meilisearch, Typesense, Algolia, Azure AI Search, Manticore, Pinecone, Qdrant, Druid, Pinot, ...) cannot keep two pods apart, so its migrations run only from a task, one process, and are refused at the start.',
+      'Migrations run as a task of the application, `leyyo run sql.migrate` (`leyyo migrate sql`), in a job of the deploy before the new pods take traffic, or at the start of every pod (`SQL_MIGRATE_ON_START`, `leyyo start --migrate`), where the lock keeps them one at a time. `--postgres reports` picks connections, repeated (`main` without a name); without arguments every attached connection with steps runs. Seeds run the same way (`leyyo run sql.seed`, `SQL_SEED_ON_START`), after every other bootstrap hook. A data source that has no conditional write (Meilisearch, Typesense, Algolia, Azure AI Search, Manticore, Pinecone, Qdrant, Druid, Pinot, ...) cannot keep two pods apart, so its migrations run only from a task, one process, and are refused at the start. Why a task in a deploy job is the default advice: the new pods never take traffic before the schema is ready, and a failed migration stops the deploy instead of a crash-looping pod.',
     examples: [
       {
         id: 'migrate-running',
-        title: 'A deploy job, and a start that migrates',
-        intro: 'The commands and the keys, per area.',
+        title: 'The deploy job of the rental service',
+        intro:
+          'The rental service migrates in a job of its Helm chart, with the environment of its pods, before the new pods take traffic. A smaller service just sets the start keys.',
         kind: 'code',
-        code: `# a job of the deploy, before the new pods take traffic, with the environment of the pods
+        code: `# deploy/migrate-job.env: a job of the deploy, with the environment of the pods
 DEPLOY_ENV=staging
-leyyo run sql.migrate                      # every attached SQL connection with steps
+leyyo run sql.migrate                        # every attached SQL connection with steps
 leyyo run sql.migrate -- --postgres reports  # only the PostgreSQL connection "reports"
 leyyo run document.migrate
-leyyo run search.migrate                   # the only way on Meilisearch, Typesense, ...
-leyyo run sql.seed                         # the seeds of staging
+leyyo run search.migrate                     # the only way on Meilisearch, Typesense, ...
+leyyo run sql.seed                           # the seeds of staging
 
-# or at the start of every pod (the lock keeps them one at a time)
+# deploy/pod.env: or at the start of every pod (the lock keeps them one at a time)
 DEPLOY_ENV=staging
 SQL_MIGRATE_ON_START=true
 SQL_SEED_ON_START=true
@@ -401,16 +311,18 @@ DOCUMENT_MIGRATE_ON_START=true`,
     level: 'scale',
     label: 'Every data source, one engine',
     summary:
-      'Each data source area has its migrate package on the one engine of `@leyyo/migrate`: SQL (and the NewSQL databases, in its pool) with `.sql` files and code, document stores, wide-column databases (`.cql` files on Cassandra), graph databases (files in each database’s language), columnar databases (`.sql` files), search engines, vector stores and time series databases with code. What is the same everywhere: the order by version, the history on the data source, the checksums, the selection of connections, the tasks, the start keys and the errors. What each area adds: how it lists its connections, how it locks one and keeps its history there, and how a step runs (in a transaction where the store has one).',
+      'Each data source area has its migrate package on the one engine of `@leyyo/migrate`: SQL (and the NewSQL databases, in its pool) with `.sql` files and code, document stores, wide-column databases (`.cql` files on Cassandra), graph databases (files in each database’s language), columnar databases (`.sql` files), search engines, vector stores and time series databases with code. What is the same everywhere: the order by version, the history on the data source, the checksums, the selection of connections, the tasks, the start keys and the errors. What each area adds: how it lists its connections, how it locks one and keeps its history there, and how a step runs (in a transaction where the store has one). Why one engine for every area: a service with PostgreSQL, MongoDB and OpenSearch learns one model, one history format and one set of commands, not three tools with three ideas of what “applied” means.',
     examples: [
       {
         id: 'migrate-areas',
-        title: 'A step in four areas',
-        intro: 'The same shape; each `up` gets the connection of its area.',
+        title: 'One release, four kinds of data source',
+        intro:
+          'The release that added order totals also needed a unique frame number on bikes in MongoDB, a new search index and a vector collection for a larger embedding model. Four steps, the same shape; each `up` gets the connection of its area.',
         kind: 'code',
-        code: `import { migrations } from '@leyyo/sql-migrate';
+        code: `// src/migrations/release-14.ts
 import { documentMigrations } from '@leyyo/document-migrate';
 import { searchMigrations } from '@leyyo/search-migrate';
+import { migrations } from '@leyyo/sql-migrate';
 import { vectorMigrations } from '@leyyo/vector-migrate';
 
 migrations.define({ connection: 'main', version: 3, name: 'orders-total', up: (db) => db.execute('ALTER TABLE orders ADD COLUMN total NUMERIC') });
@@ -431,10 +343,14 @@ vectorMigrations.define({ connection: 'docs', version: 2, name: 'large-model', u
     examples: [
       {
         id: 'migrate-own-area',
-        title: 'The shape of an area',
-        intro: 'What `@leyyo/document-migrate` writes, in short.',
+        title: 'Migrations for Acme, a store of another kind',
+        intro:
+          'A partner’s store, Acme, has a pool of its own (`acmes`) and a conditional write. Its migrate package gives the engine only what is Acme’s: its connections, a lease written with that conditional write, and how a step and its history row are written. This is `@leyyo/document-migrate`, in short.',
         kind: 'code',
-        code: `import { createStepBooks, migrateLease, migrateRunner, type MigrateArea, type MigrateTarget } from '@leyyo/migrate';
+        code: `// src/acme-migrate/area.ts
+import { createStepBooks, migrateLease, migrateRunner, type MigrateArea, type MigrateTarget } from '@leyyo/migrate';
+import { acmes, type AcmeStore } from '@acme/store';
+import { acmeLeaseStore, readHistory, writeHistory } from './history.ts';
 
 const books = createStepBooks<AcmeStore>('acme');
 export const acmeMigrations = books.migrations;
@@ -442,7 +358,9 @@ export const acmeSeeds = books.seeds;
 
 class AcmeMigrateTarget implements MigrateTarget<AcmeStore> {
   constructor(private readonly _store: AcmeStore) {}
+
   async hold<T>(work: (session) => Promise<T>): Promise<T> {
+    // One process at a time: a lease written with Acme's conditional write
     return migrateLease.hold(acmeLeaseStore(this._store), () => work({
       applied: () => readHistory(this._store), // rows of kind, version, name, checksum
       apply: async (step) => { await step.run?.(this._store); return writeHistory(this._store, step); },
@@ -457,6 +375,7 @@ export const acmeArea: MigrateArea<AcmeStore, AcmeStore> = {
   connections: () => acmes.list(),
   target: (store) => new AcmeMigrateTarget(store),
 };
+
 migrateRunner.defineTasks(acmeArea); // leyyo run acme.migrate, acme.seed`,
       },
     ],

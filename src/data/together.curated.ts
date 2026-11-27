@@ -25,22 +25,23 @@ export const TOGETHER_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'together-one-contract',
-        title: 'The shop rents a bike from the rentals service',
+        title: 'The shop books a bike without writing a URL',
         intro:
-          'In production the remote reaches the other service over the network; here the test kit sends it to the in-memory server of the same application.',
+          'The shop team used to keep a hand-written client of the rentals API, and every rename on the rentals side became a 404 in the shop a week later. Now both ends extend one class from the rentals service’s types package: the controller fills in the bodies, the remote fills in nothing, and a taken bike comes back to the shop as the same `BikeTakenError` the service threw. Why one class for both ends: the route decorators live in `@leyyo/common-http`, which belongs to neither side, so the server and the remote read the same metadata at run time, with no code generation and no second schema language. Here the test kit runs both services in one process; `app` is that process, and in production the remote goes over the network.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `// packages/rentals-types/src/bike.api.ts
+import { ConflictError, defineNamespace, ErrorDef, Field, Input, NotFoundError, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path, Post, Throws } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { MinLength } from '@leyyo/rule-validator';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
+// The contract, in the rentals service's types package: both sides depend on it
 const FQN = defineNamespace('velo.rentals');
 
-// The contract: in the types package of the rentals service.
 class BikeIdDto {
   @Path() @Field('leyyo.core.PlainText') @MinLength(3) bikeId!: string;
 }
@@ -52,6 +53,7 @@ class RentalDto {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.Integer') totalEur!: number;
 }
+// The message is the default text; errorTexts of the core translates it (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}
 
@@ -62,7 +64,7 @@ class BikeApi {
   @Output(RentalDto)
   @Throws(NotFoundError)
   current(input: BikeIdDto): Promise<RentalDto> {
-    return contract(input);
+    return contract(input); // no body here: the controller or the remote fills it in
   }
   @Post('/:bikeId/rentals')
   @Input(BookDto)
@@ -73,7 +75,7 @@ class BikeApi {
   }
 }
 
-// self.controller: the rentals service serves the contract.
+// src/bikes/bike.controller.ts: the rentals service serves the contract
 @Controller()
 @Public()
 class BikeController extends BikeApi {
@@ -91,30 +93,32 @@ class BikeController extends BikeApi {
   }
 }
 
-// remote.client: the shop calls the same contract.
+// src/shop/bike.remote.ts: the shop calls the same contract, and writes no body at all
 @Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
 class BikeRemote extends BikeApi {}
 
+// hide-start
 const app = await testKit.app({
   classes: [BikeController, BikeRemote, HttpServerHost],
   http: { contextPath: 'rentals-api' },
   remote: true,
 });
-const bikes = app.get(BikeRemote);
-
-const rental = await bikes.current(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }));
-out('rental', rental);
-
-const booked = await bikes.book(Object.assign(new BookDto(), { bikeId: 'b-21', hours: 3 }));
-out('booked', booked);
-
-try {
-  await bikes.book(Object.assign(new BookDto(), { bikeId: 'b-17', hours: 2 }));
-} catch (e) {
-  if (e instanceof BikeTakenError) {
-    out('error', e.message);
+// hide-end
+// src/shop/checkout.ts: the shop's checkout button
+async function bookBike(bikes: BikeRemote, bikeId: string, hours: number): Promise<string> {
+  try {
+    const rental = await bikes.book(Object.assign(new BookDto(), { bikeId, hours }));
+    return \`Booked \${rental.id}: \${rental.totalEur} EUR\`;
+  } catch (e) {
+    // the class the service threw, not a 409 and a body to read
+    if (e instanceof BikeTakenError) return e.message;
+    throw e;
   }
 }
+
+const bikes = app.get(BikeRemote); // the shop's container hands out the remote like any class
+out('booked', await bookBike(bikes, 'b-21', 3));
+out('taken', await bookBike(bikes, 'b-17', 2));
 await app.stop(); // hide`,
       },
     ],
@@ -129,16 +133,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'together-versions',
-        title: 'The price of a rental becomes an object',
+        title: 'The price becomes an object, and the old shop keeps working',
         intro:
-          'One process plays the service, a shop on the new contract and a shop on the old one.',
+          'Finance wants prices in lira too, so `totalEur: 27` becomes `total: { amount, currency }`. The kiosk app is released once a month and will be on the old types package for weeks. The new shape goes in as version 2 of the same route; the kiosk keeps asking for version 1 without knowing there is a 2. One process plays the service (`app`), the shop on the new types package and the kiosk on the old one.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// packages/rentals-types/src/rental.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path, Version } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class RentalIdDto {
@@ -155,7 +160,7 @@ class RentalV2 {
   @Field(Price) total!: Price;
 }
 
-// The contract of the new types package: both versions.
+// Version 2 of the types package: both versions side by side, until the last caller has moved
 @HttpApi('/rentals')
 class RentalApi {
   @Get('/:rentalId')
@@ -172,7 +177,7 @@ class RentalApi {
     return contract(input);
   }
 }
-// The contract as the old types package had it.
+// kiosk/src/old-rental.api.ts: the contract as the kiosk's old types package still has it
 @HttpApi('/rentals')
 class OldRentalApi {
   @Get('/:rentalId')
@@ -183,6 +188,7 @@ class OldRentalApi {
   }
 }
 
+// src/rentals/rental.controller.ts: the service answers both
 @Controller()
 @Public()
 class RentalController extends RentalApi {
@@ -193,20 +199,23 @@ class RentalController extends RentalApi {
     return Object.assign(new RentalV2(), { total: Object.assign(new Price(), { amount: 27, currency: 'EUR' }) });
   }
 }
+// shop/src/rental.remote.ts: the shop, on the new types package
 @Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
 class NewShop extends RentalApi {}
+
+// kiosk/src/rental.remote.ts: the kiosk, still on the old one
 @Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
 class OldShop extends OldRentalApi {}
 
-const app = await testKit.app({ classes: [RentalController, NewShop, OldShop, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true });
+const app = await testKit.app({ classes: [RentalController, NewShop, OldShop, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true }); // hide
+// both screens show rental r-1042
 const id = Object.assign(new RentalIdDto(), { rentalId: 'r-1042' });
 
-const newShop = app.get(NewShop);
-out('v2', await newShop.oneV2(id));
-out('v1', await newShop.one(id));
+const shopRental = await app.get(NewShop).oneV2(id); // sends Accept with version 2
+out('shopRental', shopRental);
 
-const oldShop = app.get(OldShop);
-out('old', await oldShop.one(id));
+const kioskRental = await app.get(OldShop).one(id); // names no version, byte for byte as before
+out('kioskRental', kioskRental);
 await app.stop(); // hide`,
       },
     ],
@@ -222,15 +231,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'together-limits',
-        title: 'A report the shop will not wait for',
-        intro: 'The service takes 300 ms; the shop waits 50 ms for this route, 1 s for the others.',
+        title: 'The shop page stops waiting for a slow report',
+        intro:
+          'The daily report of a shop takes the rentals service 300 ms on a busy morning, and the shop’s dashboard froze with it. The dashboard would rather show “report not ready” than hang, so it waits 50 ms for this one route and 1 s for the rest. Why a limit at each end: the caller pays for the wait of its own user, the service for a connection held by a call nobody waits for any more; the caller’s limit is the shorter one.',
         kind: 'run',
         logs: false,
-        code: `import { BaseError, Field, Input, Output } from '@leyyo/core';
+        code: `// packages/rentals-types/src/report.api.ts
+import { BaseError, Field, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
 import { Remote, Timeout } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class ShopIdDto {
@@ -249,29 +260,32 @@ class ReportApi {
     return contract(input);
   }
 }
+// src/reports/report.controller.ts: a busy morning in the rentals service
 @Controller()
 @Public()
 class ReportController extends ReportApi {
   override async daily(): Promise<ReportDto> {
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 300)); // stands for a slow query
     return Object.assign(new ReportDto(), { rentals: 42 });
   }
 }
+// src/shop/report.remote.ts: 1 s for every route, 50 ms for the report
 @Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
 class ReportRemote extends ReportApi {
-  @Timeout(50) // this route only
+  @Timeout(50) // the method is written again only to carry its own limit
   override daily(input: ShopIdDto): Promise<ReportDto> {
     return contract(input);
   }
 }
 
-const app = await testKit.app({ classes: [ReportController, ReportRemote, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true });
-
+const app = await testKit.app({ classes: [ReportController, ReportRemote, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true }); // hide
+// the dashboard shows “report not ready” instead of hanging
 try {
   await app.get(ReportRemote).daily(Object.assign(new ShopIdDto(), { shopId: 'izmir' }));
 } catch (e) {
-  out('error', (e as BaseError).name);
-  out('status', (e as BaseError).params['$status']);
+  const error = e as BaseError;
+  out('error.name', error.name);
+  out('status', error.params['$status']);
 }
 // hide-start
 await new Promise((resolve) => setTimeout(resolve, 350));
@@ -291,8 +305,9 @@ await app.stop();
     examples: [
       {
         id: 'together-types-package',
-        title: 'The packages of the rentals service and one caller',
-        intro: 'A monorepo of the service; the shop lives in a repository of its own.',
+        title: 'Where each team’s code lives',
+        intro:
+          'The shop team asked whether they could just import the rentals controller. They can’t, and that is the point: the shop depends on the rentals service’s types package only, so it builds without the service’s code and the rentals team can deploy without asking. The remote of the shop is the one-liner of the first example, pointed at a URL from config.',
         kind: 'code',
         source: 'Written for this page, after the layout of the leyyo monorepos (`{name}-types`)',
         result:
@@ -304,12 +319,7 @@ await app.stop();
 
 shop-mono/
   workspaces/
-    api/          @velo/shop-api        remotes extend the contract (depends on @velo/rentals-types)
-
-// @velo/shop-api
-import { RentalApi } from '@velo/rentals-types';
-@Remote({ baseUrl: () => config.get(RentalsConfig).baseUrl, timeoutMs: 3000 })
-export class RentalsRemote extends RentalApi {}`,
+    api/          @velo/shop-api        remotes extend the contract (depends on @velo/rentals-types)`,
       },
     ],
     nest: 'Controllers and their DTOs live in the service; a shared library of DTOs is a convention of your own, and the client is written or generated apart from it.',
@@ -323,16 +333,17 @@ export class RentalsRemote extends RentalApi {}`,
     examples: [
       {
         id: 'together-stream',
-        title: 'The returns of a shop, as they happen',
+        title: 'The shop hears about returned bikes as they come back',
         intro:
-          'Three events; the shop reads them as `ReturnEvent` instances, then connects again after the second.',
+          'The shop polled the rentals service every ten seconds to learn which bikes came back, and staff still walked to the rack for nothing. Now the service streams each return as it happens, and the shop reads them as `ReturnEvent` objects in a `for await`. When the shop’s pod restarts after event 2, it connects again with the last id it saw and gets only what it missed. Why an event id from a field of the item: the browser and the remote both send it back in `Last-Event-ID`, so the service resumes without keeping any state per caller.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// packages/rentals-types/src/return.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { contract, EventStream, Get, Header, HttpApi } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class FeedQuery {
@@ -353,20 +364,23 @@ class ReturnApi {
     return contract(input);
   }
 }
+// src/returns/return.controller.ts
 @Controller()
 @Public()
 class ReturnController extends ReturnApi {
   override async *feed(input: FeedQuery): AsyncIterable<ReturnEvent> {
-    const from = Number(input.lastEventId ?? 0);
+    const from = Number(input.lastEventId ?? 0); // a caller that comes back skips what it saw
     for (const [seq, bikeId] of [[1, 'b-17'], [2, 'b-21'], [3, 'b-04']] as const) {
       if (seq > from) yield Object.assign(new ReturnEvent(), { seq, bikeId });
     }
   }
 }
+// src/shop/return.remote.ts
 @Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
 class ReturnRemote extends ReturnApi {}
 
-const app = await testKit.app({ classes: [ReturnController, ReturnRemote, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true });
+const app = await testKit.app({ classes: [ReturnController, ReturnRemote, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true }); // hide
+// the board at the rack
 const returns = app.get(ReturnRemote);
 
 const events: ReturnEvent[] = [];
@@ -375,6 +389,7 @@ for await (const event of returns.feed(new FeedQuery())) {
 }
 out('events', events);
 
+// after a restart, from the last id the board saw
 const missed: ReturnEvent[] = [];
 for await (const event of returns.feed(Object.assign(new FeedQuery(), { lastEventId: '2' }))) {
   missed.push(event);

@@ -19,24 +19,27 @@ export const PAYMENTS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A hosted checkout, never a card number',
     summary:
-      'An application takes payments through a named connection of `@leyyo/payment`, whatever the provider: Stripe, Adyen, PayPal, iyzico and the other drivers have the same operations, setup, lifecycle, health check, metrics and errors. The platform never takes a card number or a CVC: the customer pays on the provider’s page (`checkout`, which answers the `url` to send them to), or the provider’s browser component makes a token that `create` takes (`paymentMethod`: a Stripe `pm_...`, a Square `cnon:...`; `paymentMethodType` beside it gives the kind of the method where a provider wants it, Mercado Pago’s `visa`, since 0.1.13). So 3-D Secure, wallets and the card data stay with the provider, and the application stays in the scope of PCI DSS SAQ A. A connection is set up once in `main.ts` (`PaymentStripe.configure(PAYMENT_STRIPE_CONFIG)` reads `PAYMENT_STRIPE_*`) and taken with `@InjectPayment()`. `PaymentMemory` of `@leyyo/payment/testing` has every feature and the life of a real payment, for tests.',
+      'An application takes payments through a named connection of `@leyyo/payment`, whatever the provider: Stripe, Adyen, PayPal, iyzico and the other drivers have the same operations, setup, lifecycle, health check, metrics and errors. The platform never takes a card number or a CVC: the customer pays on the provider’s page (`checkout`, which answers the `url` to send them to), or the provider’s browser component makes a token that `create` takes (`paymentMethod`: a Stripe `pm_...`, a Square `cnon:...`; `paymentMethodType` beside it gives the kind of the method where a provider wants it, Mercado Pago’s `visa`, since 0.1.13). So 3-D Secure, wallets and the card data stay with the provider, and the application stays in the scope of PCI DSS SAQ A. A connection is set up once in `main.ts` (`PaymentStripe.configure(PAYMENT_STRIPE_CONFIG)` reads `PAYMENT_STRIPE_*`) and taken with `@InjectPayment()`. `PaymentMemory` of `@leyyo/payment/testing` has every feature and the life of a real payment, for tests. Why one API: Velo takes Turkish cards through iyzico and the rest through Stripe, side by side as two named connections, and the order service is the same code for both. What a driver cannot hide is what its provider does not have: PayPal, Razorpay, Paddle and PayTR take payments only on their own pages (no `create`), Adyen’s Checkout API cannot read a payment back (no `get`); `features` says so, and an operation outside it fails before the call. A wrong key is found where it can be: Stripe’s driver refuses a key that is no secret or restricted key (`pk_...` belongs to the browser) as the connection opens, and makes no call, since a restricted key may read nothing but what it changes.',
     examples: [
       {
         id: 'payments-checkout',
         title: 'Take the payment of an order on the provider’s page',
         intro:
-          'The shop never wants to see a card number. The order service asks for a checkout and sends the customer to its `url`; once they paid there, the payment says so. `main.ts` attached Stripe; a test attaches the memory connection instead.',
+          'Velo’s lawyer asked one question before launch: “do we ever see a card number?” With a hosted checkout the answer is no. The order service asks for a checkout and sends the rider to its `url`; once they paid there, the payment says so. `main.ts` attaches Stripe in production; a memory connection stands in for it here.',
         kind: 'run',
         logs: false,
-        code: `import { Injectable } from '@leyyo/core';
-import { InjectPayment, PaymentHost, payments, type PaymentBase } from '@leyyo/payment';
+        code: `import { container, Injectable } from '@leyyo/core';
+import { InjectPayment, payments, type PaymentBase } from '@leyyo/payment';
+import { PaymentHost } from '@leyyo/payment'; // hide
 import { PaymentMemory } from '@leyyo/payment/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// order-payments.service.ts
+const memory = PaymentMemory.create().configure({}).attach(); // hide
+
+// src/orders/order-payments.service.ts
 @Injectable()
 class OrderPayments {
-  @InjectPayment() accessor payment!: PaymentBase;
+  @InjectPayment() accessor payment!: PaymentBase; // main.ts: PaymentStripe.configure(PAYMENT_STRIPE_CONFIG).attach()
 
   pay(order: { number: string; totalMinor: number }) {
     return this.payment.checkout({
@@ -48,16 +51,13 @@ class OrderPayments {
   }
 }
 
-// main.ts: PaymentStripe.configure(PAYMENT_STRIPE_CONFIG).attach();
-const memory = PaymentMemory.create().configure({}).attach(); // hide
 const app = await testKit.app({ classes: [PaymentHost, OrderPayments] }); // hide
-const orderPayments = app.get(OrderPayments); // hide
-
-const checkout = await orderPayments.pay({ number: 'R-1001', totalMinor: 1050 });
-out('checkout', checkout); // redirect the customer to checkout.url
+// the rider taps “Pay” on order R-1001
+const checkout = await container.get(OrderPayments).pay({ number: 'R-1001', totalMinor: 1050 });
+out('checkout', checkout); // redirect the rider to checkout.url
 memory.complete(checkout.paymentId!); // hide
 
-// later, on the return page
+// later, on the return page: ask the provider, never trust the query of the return address
 const payment = await payments.get().get(checkout.paymentId!);
 out('status', payment.status);
 await app.stop(); // hide`,
@@ -71,25 +71,31 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Checked before anything is sent',
     summary:
-      'Every request is checked before a driver gets it, so no invalid request reaches a provider, and fails with `PaymentInvalidError` (400) naming the `field`: an `amount` that is a safe integer above zero in the minor unit (never a fraction), an active ISO 4217 `currency` in upper case, a `reference` of 1 to 64 characters, `items` whose quantities times unit amounts add up to the amount, absolute `https` return and cancel URLs (`http` only for `localhost`) without credentials, at most 50 `metadata` keys, a BCP 47 `locale`, an `idempotency-key` and a `payment-id` of safe characters (an id goes into a path), an `expires-at` in the future, and a `customer` with a real e-mail, an E.164 phone, an IP and an ISO 3166-1 country. A driver refuses what its provider cannot take the same way, before the call.',
+      'Every request is checked before a driver gets it, so no invalid request reaches a provider, and fails with `PaymentInvalidError` (400) naming the `field`: an `amount` that is a safe integer above zero in the minor unit (never a fraction), an active ISO 4217 `currency` in upper case, a `reference` of 1 to 64 characters, `items` whose quantities times unit amounts add up to the amount, absolute `https` return and cancel URLs (`http` only for `localhost`) without credentials, at most 50 `metadata` keys, a BCP 47 `locale`, an `idempotency-key` and a `payment-id` of safe characters (an id goes into a path), an `expires-at` in the future, and a `customer` with a real e-mail, an E.164 phone, an IP and an ISO 3166-1 country. A driver refuses what its provider cannot take the same way, before the call. Why so strict before the call: a payment request that reaches a provider costs a call, may count against a rate limit and, worse, may be half-understood (a rounded amount, a dropped item); a 400 from the service, with the field, is found in development.',
     examples: [
       {
         id: 'payments-checks',
         title: 'A discount that left half a cent',
         intro:
-          'A 5% discount on 10.50 EUR came out as 997.5 cents. Amounts are whole minor units, so the request is refused before any provider sees it, instead of being rounded somewhere nobody looks.',
+          'Marketing launched a 5% spring discount, and the first rider’s 10.50 EUR came out as 997.5 cents. Amounts are whole minor units, so the request is refused before any provider sees it, instead of being rounded somewhere nobody looks.',
         kind: 'run',
         logs: false,
         code: `import type { BaseError } from '@leyyo/core';
-import { PaymentHost, payments } from '@leyyo/payment';
+import { payments } from '@leyyo/payment';
+import { PaymentHost } from '@leyyo/payment'; // hide
 import { PaymentMemory } from '@leyyo/payment/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 PaymentMemory.create().configure({}).attach(); // hide
 const app = await testKit.app({ classes: [PaymentHost] }); // hide
 
-const total = 1050 * 0.95; // 997.5: the discount code forgot to round
+// src/orders/discount.service.ts
+function discounted(totalMinor: number, percent: number): number {
+  return totalMinor * (1 - percent / 100); // the bug: it should round to a whole cent
+}
+
 try {
+  const total = discounted(1050, 5); // 997.5
   await payments.get().checkout({ amount: { value: total, currency: 'EUR' }, reference: 'R-1', returnUrl: 'https://shop.example/r' });
 } catch (e) {
   out('error', (e as BaseError).name);
@@ -105,23 +111,28 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Money in minor units',
     summary:
-      "Amounts are integers of the minor unit with an ISO 4217 currency (`{ value: 1050, currency: 'EUR' }` is 10.50 EUR), and nothing is computed in floating point. `paymentCurrencyTool` knows the exponent of every active code (0 for JPY, 2 for EUR, 3 for KWD) and converts between minor units and decimal text (`toDecimal`, `toMinor`); `findExponent` answers `undefined` for a code that is no active currency (`XYZ`), and `rescale(value, from, to)` moves an amount between exponents (ISK 5 as Stripe takes it is 500). A driver gets the amount with its exponent and its decimal text, and rescales where its provider’s digits differ from ISO 4217 (Stripe keeps ISK with two digits that are always `00`, Adyen’s CLP, PayPal’s HUF); an amount that does not fit the provider is refused.",
+      "Amounts are integers of the minor unit with an ISO 4217 currency (`{ value: 1050, currency: 'EUR' }` is 10.50 EUR), and nothing is computed in floating point. `paymentCurrencyTool` knows the exponent of every active code (0 for JPY, 2 for EUR, 3 for KWD) and converts between minor units and decimal text (`toDecimal`, `toMinor`); `findExponent` answers `undefined` for a code that is no active currency (`XYZ`), and `rescale(value, from, to)` moves an amount between exponents (ISK 5 as Stripe takes it is 500). A driver gets the amount with its exponent and its decimal text, and rescales where its provider’s digits differ from ISO 4217 (Stripe keeps ISK with two digits that are always `00`, Adyen’s CLP, PayPal’s HUF); an amount that does not fit the provider is refused. Why minor units: `0.1 + 0.2` is not `0.3` in JavaScript, and a refund computed in floating point can give back a cent more than was taken; an integer of cents, yen or fils is exact, and the exponent comes from the currency, never from the caller’s guess. A provider that wants a JSON number (Mercado Pago, Craftgate) gets `Number(decimal text)`, parsed from exact text, never computed.",
     examples: [
       {
         id: 'payments-money',
         title: 'Prices in euros, yen and Kuwaiti dinars',
         intro:
-          'Velo opens in Tokyo and Kuwait City. The same 1050 minor units are 10.50 EUR, 1050 JPY and 1.050 KWD; the tool knows how many digits each currency has, so no price is computed in floating point.',
+          'Velo opens in Tokyo and Kuwait City, and the price list shows the same rental fee in three currencies. The same 1050 minor units are 10.50 EUR, 1050 JPY and 1.050 KWD; the tool knows how many digits each currency has, so no price is computed in floating point. The back office takes prices as people type them and stores them as minor units.',
         kind: 'run',
         logs: false,
         code: `import { paymentCurrencyTool } from '@leyyo/payment';
 
-out('eur', paymentCurrencyTool.toDecimal(1050, 'EUR'));
-out('jpy', paymentCurrencyTool.toDecimal(1050, 'JPY'));
-out('kwd', paymentCurrencyTool.toDecimal(1050, 'KWD'));
+// src/prices/price-label.ts
+function priceLabel(minor: number, currency: string): string {
+  return \`\${paymentCurrencyTool.toDecimal(minor, currency)} \${currency}\`; // digits from ISO 4217, not from us
+}
 
-const typed = '1.25'; // a price typed in the back office, in KWD
-out('minor', paymentCurrencyTool.toMinor(typed, 'KWD'));`,
+out('eur', priceLabel(1050, 'EUR'));
+out('jpy', priceLabel(1050, 'JPY'));
+out('kwd', priceLabel(1050, 'KWD'));
+
+// src/back-office/price-form.ts: a price typed in the back office, in KWD
+out('stored', paymentCurrencyTool.toMinor('1.25', 'KWD'));`,
       },
     ],
     nest: 'Amounts as numbers, often floats; the minor unit of each currency is known by the code that calls.',
@@ -137,29 +148,42 @@ out('minor', paymentCurrencyTool.toMinor(typed, 'KWD'));`,
         id: 'payments-life',
         title: 'A deposit held, then charged for a scratched frame',
         intro:
-          'An e-bike rental holds a 30 EUR deposit. When the bike comes back with a scratch, 25 EUR are taken; support later gives 10 back as a goodwill gesture, and the rest after the insurance paid. The memory connection stands for the provider.',
+          'An e-bike rental holds a 30 EUR deposit on the rider’s card. The bike came back with a scratched frame, so 25 EUR are taken; support later gives 10 back as a goodwill gesture, and the rest once the insurance paid. A memory connection stands in for the provider.',
         kind: 'run',
         logs: false,
-        code: `import { PaymentHost, payments } from '@leyyo/payment';
+        code: `import { payments } from '@leyyo/payment';
+import { PaymentHost } from '@leyyo/payment'; // hide
 import { PaymentMemory } from '@leyyo/payment/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 PaymentMemory.create().configure({}).attach(); // hide
 const app = await testKit.app({ classes: [PaymentHost] }); // hide
-const payment = payments.get();
 
-// deposit.service.ts
-const deposit = await payment.create({ amount: { value: 3000, currency: 'EUR' }, reference: 'R-2001', paymentMethod: 'pm_card_visa', capture: 'manual' });
+// src/rentals/deposit.service.ts
+const eur = (value: number) => ({ value, currency: 'EUR' });
+
+function holdDeposit(rentalId: string, cardToken: string) {
+  // capture 'manual': the money is held on the card, not taken
+  return payments.get().create({ amount: eur(3000), reference: rentalId, paymentMethod: cardToken, capture: 'manual' });
+}
+
+function chargeDamage(paymentId: string, minor: number) {
+  return payments.get().capture({ paymentId, amount: eur(minor) }); // a part of the hold; the rest is released
+}
+
+// the rental starts; pm_card_visa is the token Stripe's card form made in the browser
+const deposit = await holdDeposit('R-2001', 'pm_card_visa');
 out('held', deposit.status);
 
-const charged = await payment.capture({ paymentId: deposit.id, amount: { value: 2500, currency: 'EUR' } });
+// the bike comes back with a scratched frame
+const charged = await chargeDamage(deposit.id, 2500);
 out('charged', charged.capturedAmount);
 
-await payment.refund({ paymentId: deposit.id, amount: { value: 1000, currency: 'EUR' }, reason: 'goodwill' });
-out('after goodwill', (await payment.get(deposit.id)).status);
-
-await payment.refund({ paymentId: deposit.id }); // whatever is left
-out('after insurance', (await payment.get(deposit.id)).status);
+// support's goodwill gesture, and later the rest once the insurance paid
+await payments.get().refund({ paymentId: deposit.id, amount: eur(1000), reason: 'goodwill' });
+out('after goodwill', (await payments.get().get(deposit.id)).status);
+await payments.get().refund({ paymentId: deposit.id }); // whatever is left
+out('after insurance', (await payments.get().get(deposit.id)).status);
 await app.stop(); // hide`,
       },
     ],
@@ -171,31 +195,41 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Idempotency keys',
     summary:
-      'Every operation that changes something (`create`, `checkout`, `capture`, `cancel`, `refund`) carries an idempotency key: the given `idempotencyKey`, else a new UUID. The driver sends it the way its provider takes it (`Idempotency-Key`, `PayPal-Request-Id`, `X-Idempotency-Key`, a body field), and the provider answers the first result again for the same request, or refuses the same key with another request (`PaymentConflictError`). A failed call’s error carries its key in `params.idempotencyKey`: after a `PaymentTimeoutError` the provider may have charged the card, so the call is repeated with that key, never with a new one. No driver retries on its own.',
+      'Every operation that changes something (`create`, `checkout`, `capture`, `cancel`, `refund`) carries an idempotency key: the given `idempotencyKey`, else a new UUID. The driver sends it the way its provider takes it (`Idempotency-Key`, `PayPal-Request-Id`, `X-Idempotency-Key`, a body field), and the provider answers the first result again for the same request, or refuses the same key with another request (`PaymentConflictError`). A failed call’s error carries its key in `params.idempotencyKey`: after a `PaymentTimeoutError` the provider may have charged the card, so the call is repeated with that key, never with a new one. No driver retries on its own: a payment that timed out may have been made, and only a retry with the same key is safe, so the caller decides, with the key in hand.',
     examples: [
       {
         id: 'payments-idempotency',
         title: 'The customer clicked “Pay” twice',
         intro:
-          'The page was slow and the customer clicked again. With the order’s key, the second call answers the first payment instead of charging twice. A bug that reuses the key for another amount is refused.',
+          'On a slow train connection a rider tapped “Pay” twice and wrote to support about two charges. With the order’s number in the key, the second call answers the first payment instead of charging again. A bug that reuses the key for another amount is refused, not quietly answered with the old payment.',
         kind: 'run',
         logs: false,
         code: `import type { BaseError } from '@leyyo/core';
-import { PaymentHost, payments } from '@leyyo/payment';
+import { payments } from '@leyyo/payment';
+import { PaymentHost } from '@leyyo/payment'; // hide
 import { PaymentMemory } from '@leyyo/payment/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 PaymentMemory.create().configure({}).attach(); // hide
 const app = await testKit.app({ classes: [PaymentHost] }); // hide
 
-const request = { amount: { value: 1200, currency: 'EUR' }, reference: 'R-3001', paymentMethod: 'pm_card_visa', idempotencyKey: 'order-R-3001' };
-const first = await payments.get().create(request);
-const again = await payments.get().create(request); // the second click
+// src/orders/order-payments.service.ts
+function payOrder(order: { number: string; totalMinor: number }, cardToken: string) {
+  return payments.get().create({
+    amount: { value: order.totalMinor, currency: 'EUR' },
+    reference: order.number,
+    paymentMethod: cardToken,
+    idempotencyKey: \`order-\${order.number}\`, // the order's key: a second tap is the same request
+  });
+}
+
+const first = await payOrder({ number: 'R-3001', totalMinor: 1200 }, 'pm_card_visa');
+const again = await payOrder({ number: 'R-3001', totalMinor: 1200 }, 'pm_card_visa'); // the second tap
 out('first', first.id);
 out('again', again.id);
 
 try {
-  await payments.get().create({ ...request, amount: { value: 1500, currency: 'EUR' } });
+  await payOrder({ number: 'R-3001', totalMinor: 1500 }, 'pm_card_visa'); // a bug: same order, another amount
 } catch (e) {
   out('error', (e as BaseError).name);
 }
@@ -216,19 +250,20 @@ await app.stop(); // hide`,
         id: 'payments-notifications',
         title: 'Believe Stripe, not whoever posts to the webhook',
         intro:
-          'The order is marked paid only by a notification Stripe signed. `headers` and `body` are a call as Stripe sends it, signed with the endpoint’s secret; then the same call with one byte of the amount changed.',
+          'Anyone who finds the webhook address can post “payment succeeded”, so the order is marked paid only by a notification Stripe signed. `headers` and `body` are a call as Stripe sends it, signed with the endpoint’s secret; then the same call with one byte of the amount changed. Why the raw body: a signature covers the bytes, and JSON parsed and written again is other bytes.',
         kind: 'run',
         logs: false,
         code: `import { createHmac } from 'node:crypto'; // hide
 import type { BaseError } from '@leyyo/core';
-import { PaymentHost, payments } from '@leyyo/payment';
+import { payments } from '@leyyo/payment';
+import { PaymentHost } from '@leyyo/payment'; // hide
 import { PaymentStripe } from '@leyyo/payment-stripe';
 import { FetchProvider } from '@leyyo/http-fetch';
 import { testKit } from '@leyyo/test'; // hide
 
-// main.ts
+// src/main.ts
 FetchProvider.create().attach();
-PaymentStripe.configure({ secretKey: 'sk_test_velo', webhookSecret: 'whsec_test_velo' }).attach();
+PaymentStripe.configure({ secretKey: 'sk_test_velo', webhookSecret: 'whsec_test_velo' }).attach(); // PAYMENT_STRIPE_WEBHOOK_SECRET
 const app = await testKit.app({ classes: [PaymentHost] }); // hide
 // hide-start
 const body = JSON.stringify({
@@ -239,13 +274,18 @@ const t = Math.floor(Date.now() / 1000);
 const headers = { 'stripe-signature': \`t=\${t},v1=\${createHmac('sha256', 'whsec_test_velo').update(\`\${t}.\${body}\`).digest('hex')}\` };
 // hide-end
 
-const [event] = await payments.get().verify({ headers, body }); // the raw body, before any JSON parsing
+// src/orders/stripe-events.consumer.ts: notifications as they came, read from the queue the gateway fills
+function eventsOf(call: { headers: Record<string, string>; body: string }) {
+  return payments.get().verify(call); // the raw body, before any JSON parsing
+}
+
+const [event] = await eventsOf({ headers, body });
 out('type', event?.type);
 out('reference', event?.reference);
 out('amount', event?.amount);
 
 try {
-  await payments.get().verify({ headers, body: body.replace('1050', '1') });
+  await eventsOf({ headers, body: body.replace('1050', '1') }); // someone changed the amount on the way
 } catch (e) {
   out('tampered', (e as BaseError).name);
 }
@@ -255,26 +295,28 @@ await app.stop(); // hide`,
         id: 'payments-webhook-route',
         title: 'The routes that take the notifications',
         intro:
-          'One route for the main provider and one for PayTR, which wants a plain `OK` back or keeps the order in progress. Only verified notifications reach the handlers; a call with one byte changed, or hashed with another key, is refused. The calls are sent to the application in the process, with the bytes of the body as they came.',
+          'Velo takes Turkish cards through PayTR, which wants a plain `OK` back or keeps the order “in progress” and calls again, and the rest through the main provider. One route each; only verified notifications reach the handlers, and a call with one byte changed, or hashed with another key, is refused. The calls are sent to the application in the process here, with the bytes of the body as they came; a memory connection stands in for the main provider.',
         kind: 'run',
         logs: false,
         code: `import { createHmac } from 'node:crypto'; // hide
 import { defineNamespace, Fqn, Input, logger, Output, type HandlerContext } from '@leyyo/core';
 import { HttpApi, Post, Status } from '@leyyo/common-http';
-import { PaymentHost, type PaymentEvent } from '@leyyo/payment';
+import { type PaymentEvent } from '@leyyo/payment';
+import { PaymentHost } from '@leyyo/payment'; // hide
 import { PaymentMemory } from '@leyyo/payment/testing'; // hide
 import { PAYMENT_EVENTS, PaymentWebhook } from '@leyyo/payment-http';
 import { PaymentPaytr } from '@leyyo/payment-paytr';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
-const FQN = defineNamespace('shop.payments');
+// src/payments/payment-notification.api.ts
 const log = logger.named('shop.payments.Notifications');
 const markPaid = (events: readonly PaymentEvent[]) => {
-  for (const event of events) log.info('paid', { type: event.type, paymentId: event.paymentId, status: event.status }); // act on each event.id once
+  // a provider may send an event twice: act on each event.id once
+  for (const event of events) log.info('paid', { type: event.type, paymentId: event.paymentId, status: event.status });
 };
 
-// payment-notification.api.ts
+// the contract of the routes; the controller below serves it
 @HttpApi('/payments')
 class PaymentNotificationApi {
   @Post('/notifications')
@@ -294,11 +336,14 @@ class PaymentNotificationApi {
   }
 }
 
-@Fqn(FQN)
+// src/payments/payment-notification.controller.ts
+const FQN = defineNamespace('shop.payments');
+
+@Fqn(FQN) // a name that lasts: logs and errors name the class by it, through a rename or a minifier
 @Controller()
 class PaymentNotificationController extends PaymentNotificationApi {}
 
-// main.ts
+// src/main.ts
 // PaymentStripe.configure(PAYMENT_STRIPE_CONFIG).attach();
 const memory = PaymentMemory.create().configure({}).attach(); // hide
 PaymentPaytr.create('paytr').configure({ merchantId: '100001', merchantKey: 'velo-key', merchantSalt: 'velo-salt' }).attach();
@@ -326,12 +371,12 @@ await app.stop();
         id: 'payments-constants',
         title: 'PayPal notifications without a call to PayPal',
         intro:
-          'Every notification used to cost a call to PayPal’s verification API. With `shouldVerifyOffline` the driver checks PayPal’s signature itself, with PayPal’s certificate.',
+          'Black Friday doubled the PayPal notifications, and each one cost a call to PayPal’s verification API, which started answering slowly. With `shouldVerifyOffline` the driver checks PayPal’s signature itself, with PayPal’s certificate, kept until it expires.',
         kind: 'code',
         source: 'payment-mono/workspaces/paypal/README.md',
         result:
           '`verify` checks `PAYPAL-TRANSMISSION-SIG` with the certificate of `PAYPAL-CERT-URL` (fetched once, kept until it expires); a certificate from another host, a chain to no trusted root or a transmission time older than 5 minutes is `PaymentSignatureError`',
-        code: `// main.ts: PAYMENT_PAYPAL_SHOULD_VERIFY_OFFLINE=true in the environment does the same
+        code: `// src/main.ts: PAYMENT_PAYPAL_SHOULD_VERIFY_OFFLINE=true in the environment does the same
 PaymentPaypal.configure({
   clientId: config.paypalClientId,
   clientSecret: config.paypalClientSecret,
@@ -353,13 +398,14 @@ PaymentPaypal.configure({
         id: 'payments-drivers',
         title: 'Two bikes and a helmet, and a card without funds',
         intro:
-          'The checkout of a group rental goes to Stripe with one line per item; a card without funds comes back as a decline the caller can show. A fake Stripe in the process stands at `baseUrl`, and the box shows the request it got.',
+          'A family rents two city bikes and a helmet, and Stripe’s page should list them as the shop does, line by line. Then a card without funds: it comes back as a decline the app can explain to the rider, not as a 500. A fake Stripe in the process stands at `baseUrl`, and the box shows the request it got.',
         kind: 'run',
         logs: false,
         code: `import { createServer } from 'node:http'; // hide
 import type { AddressInfo } from 'node:net'; // hide
 import { toErrorResult } from '@leyyo/core';
-import { PaymentDeclinedError, PaymentHost, payments } from '@leyyo/payment';
+import { PaymentDeclinedError, payments } from '@leyyo/payment';
+import { PaymentHost } from '@leyyo/payment'; // hide
 import { PaymentStripe } from '@leyyo/payment-stripe';
 import { FetchProvider } from '@leyyo/http-fetch';
 import { testKit } from '@leyyo/test'; // hide
@@ -380,11 +426,12 @@ const fake = createServer((req, res) => {
 await new Promise<void>((r) => fake.listen(0, '127.0.0.1', () => r()));
 const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;
 // hide-end
-// main.ts
+// src/main.ts
 FetchProvider.create().attach();
 PaymentStripe.configure({ secretKey: 'sk_test_velo', baseUrl }).attach();
 const app = await testKit.app({ classes: [PaymentHost] }); // hide
 
+// src/orders/group-rental.checkout.ts: the items must add up to the amount, or the request is refused
 const checkout = await payments.get().checkout({
   amount: { value: 3500, currency: 'EUR' },
   reference: 'R-4001',
@@ -401,7 +448,7 @@ out('what Stripe got', requests[0]); // hide
 try {
   await payments.get().create({ amount: { value: 1050, currency: 'EUR' }, reference: 'R-4002', paymentMethod: 'pm_card_chargeDeclined' });
 } catch (e) {
-  if (e instanceof PaymentDeclinedError) out('reason', e.params['reason']);
+  if (e instanceof PaymentDeclinedError) out('reason', e.params['reason']); // tell the rider to try another card
   const reply = toErrorResult(e); // what the caller of the service gets
   if (!reply.ok) out('reply', { status: reply.status, name: reply.body.name });
 }
@@ -412,12 +459,12 @@ fake.close(); // hide`,
         id: 'payments-mercadopago',
         title: 'A Visa card in Mercado Pago',
         intro:
-          'Mercado Pago wants the kind of the card beside its token. `paymentMethodType` carries it; the token comes from Mercado Pago’s card form in the browser.',
+          'Velo’s first city in Brazil takes cards through Mercado Pago, which wants the kind of the card beside its token. `paymentMethodType` carries it; the token comes from Mercado Pago’s card form in the browser, so the card number never reaches the service.',
         kind: 'code',
         source: 'payment-mono/workspaces/mercadopago/README.md',
         result:
           'Mercado Pago gets `payment_method_id: "visa"` and `token: "ff8080814c11e237014c1ff593b57b4d"`; without `paymentMethodType`, `paymentMethod` is written `visa:ff8080814c11e237014c1ff593b57b4d`',
-        code: `// rental-payments.service.ts
+        code: `// src/rentals/rental-payments.service.ts
 const payment = await payments.get('mercadopago').create({
   amount: { value: 15000, currency: 'BRL' },
   reference: 'R-5001',
@@ -435,7 +482,7 @@ const payment = await payments.get('mercadopago').create({
     level: 'scale',
     label: 'Errors, optional connections, health and metrics',
     summary:
-      "One class per kind, none carrying a code: `PaymentInvalidError` (400, before anything is sent), `PaymentSignatureError` (401, a notification that cannot be verified), `PaymentDeclinedError` (402, by the issuer or the provider), `PaymentNotFoundError` (404), `PaymentConflictError` (409, a key reused with another request, a call in flight), `PaymentRejectedError` (422, the payment’s state or the provider’s rules), `PaymentCurrencyMismatchError` (422, a capture or a refund in another currency than its payment, found before it is sent: a provider that takes the amount without its currency would give 1000 yen back for 10.00 EUR; `currency` the one asked, `paymentCurrency` the payment’s), `PaymentQuotaError` (429), `PaymentAuthenticationError` (refused credentials: a problem of the setup), `PaymentUnsupportedError` (501), `PaymentProviderError` (502), `PaymentUnavailableError` (503, the only one that marks a connection down) and `PaymentTimeoutError` (504, the work may have been done), and `PaymentOutcomeUnknownError` (502) when the connection broke after a request that changes something was sent and before its answer came: read the payment with `get` first, and repeat the operation only with the key of its `idempotencyKey` param where the driver takes keys for it; a read that breaks so is `PaymentUnavailableError`, and the connection stays up. Connections are named (`PaymentStripe.named('eu')` reads `PAYMENT_STRIPE_EU_*`), opened and closed by `PaymentHost`, `.optional()` lets the application start without one; each has a health check `payment-<name>`, and `payment_operations_total{connection, op, outcome}` and `payment_operation_duration_seconds` count every operation, never by an amount, a currency, an id or a customer. `payments.hook(...)` hears connections open and close.",
+      "Why errors by class: the order service catches `PaymentDeclinedError` the same way for Stripe, iyzico and PayTR, while a 402 of one provider and a `failed` status of another mean the same thing only after the driver mapped them. One class per kind, none carrying a code: `PaymentInvalidError` (400, before anything is sent), `PaymentSignatureError` (401, a notification that cannot be verified), `PaymentDeclinedError` (402, by the issuer or the provider), `PaymentNotFoundError` (404), `PaymentConflictError` (409, a key reused with another request, a call in flight), `PaymentRejectedError` (422, the payment’s state or the provider’s rules), `PaymentCurrencyMismatchError` (422, a capture or a refund in another currency than its payment, found before it is sent: a provider that takes the amount without its currency would give 1000 yen back for 10.00 EUR; `currency` the one asked, `paymentCurrency` the payment’s), `PaymentQuotaError` (429), `PaymentAuthenticationError` (refused credentials: a problem of the setup), `PaymentUnsupportedError` (501), `PaymentProviderError` (502), `PaymentUnavailableError` (503, the only one that marks a connection down) and `PaymentTimeoutError` (504, the work may have been done), and `PaymentOutcomeUnknownError` (502) when the connection broke after a request that changes something was sent and before its answer came: read the payment with `get` first, and repeat the operation only with the key of its `idempotencyKey` param where the driver takes keys for it; a read that breaks so is `PaymentUnavailableError`, and the connection stays up. Connections are named (`PaymentStripe.named('eu')` reads `PAYMENT_STRIPE_EU_*`), opened and closed by `PaymentHost`, `.optional()` lets the application start without one; each has a health check `payment-<name>`, and `payment_operations_total{connection, op, outcome}` and `payment_operation_duration_seconds` count every operation, never by an amount, a currency, an id or a customer. `payments.hook(...)` hears connections open and close.",
     examples: [],
     nest: 'Each SDK throws its own errors; health checks and metrics are written per project.',
   },

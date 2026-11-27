@@ -94,8 +94,8 @@
     ],
     "sms-limits": [
       {
-        "label": "calls",
-        "code": "3"
+        "label": "batchSizes",
+        "code": "[\n  100,\n  100,\n  50\n]"
       }
     ]
   }

@@ -26,18 +26,19 @@ export const GRAPHQL_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'graphql-resolvers',
-        title: 'The bikes of the Velo fleet',
+        title: 'The bikes of the fleet, for the new fleet app',
         intro:
-          '`dayRate` is a field resolver: it is computed from its parent, the bike, and runs only when an operation asks for it. The config is loaded by the lifecycle in a service; the example loads it itself.',
+          'The fleet app’s screens each wanted a slightly different shape of a bike, and the REST API grew a route per screen. GraphQL lets each screen ask for its own fields. A resolver is a class like a controller: a query or a mutation is a method with `@Input` and `@Output`, and `dayRate` is a field resolver, computed from its parent bike and run only when an operation asks for it. Why the same decorators as HTTP: the schema is built from the DTOs and the input pipeline checks the arguments, so a route and a field share one contract and one set of rules. The service runs with `DEPLOY_ENV=development` here (hidden): a resolver without security is closed in production and staging.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, NoInput, NotFoundError, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/fleet/bike.resolver.ts
+import { defineNamespace, Field, Fqn, Input, NoInput, NotFoundError, Output, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlField, GraphqlMutation, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 
 const FQN = defineNamespace('velo.fleet');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(FQN)
 class BikeDto {
@@ -127,10 +128,11 @@ out('errors', missing.errors?.map((e) => e.message));`,
         id: 'graphql-schema',
         title: 'The rentals of a rider, as SDL',
         intro:
-          'The SDL is printed with `printSchema` of graphql-js; nothing of it is written by hand.',
+          'The front-end team asked for the schema file to generate their types. Nobody writes it: the SDL comes from the DTOs and resolvers, so it can’t drift from the code. A literal becomes an enum, a `@Description` a description, a `@Deprecated` field `@deprecated`. The SDL is printed with `printSchema` of graphql-js.',
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `// src/rentals/rental.resolver.ts
+import { defineLiteral, defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { Deprecated, Description } from '@leyyo/doc';
 import { GraphqlMutation, GraphqlQuery, GraphqlResolver, schemaBuilder } from '@leyyo/graphql';
 import { printSchema } from 'graphql';
@@ -205,18 +207,19 @@ out('sdl', sdl.slice(sdl.indexOf('type Query')).split('\\n').filter((l) => l !==
         id: 'graphql-http',
         title: 'The stations of the rentals API, over HTTP',
         intro:
-          '`MemoryHttpProvider` of `@leyyo/server` stands for Fastify: `inject` sends a request through the same routes without a port.',
+          'The station screen of the app sends its queries to `/graphql` of the rentals API, beside its REST routes. `graphqlHttp.mount` serves the runtime there: `POST` for everything, `GET` for queries only (a mutation over `GET` is 405, so a link or a prefetch can never change data), and the media type the client accepts. `MemoryHttpProvider` stands for Fastify: `app.inject` sends a request through the same routes without a port.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `// src/stations/station.resolver.ts
+import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlMutation, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { graphqlHttp } from '@leyyo/graphql-http';
 import { MemoryHttpProvider, type HttpReply } from '@leyyo/server';
 
 const FQN = defineNamespace('velo.stations');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(FQN)
 class StationDto {
@@ -245,9 +248,10 @@ class StationResolver {
   }
 }
 
-const memory = MemoryHttpProvider.create().http({ contextPath: 'rentals-api' }).attach();
+// src/main.ts
+const app = MemoryHttpProvider.create().http({ contextPath: 'rentals-api' }).attach();
 graphqlHttp.mount(graphqlEngine.create({ resolvers: [StationResolver] }));
-const posted = await memory.inject({
+const posted = await app.inject({
   method: 'POST',
   path: '/rentals-api/graphql',
   headers: { 'correlation-id': 'c-7f3a91' },
@@ -256,15 +260,15 @@ const posted = await memory.inject({
 out('Content-Type', posted.contentType);
 out('answer', JSON.parse(String(posted.body)));
 
-const asked = await memory.inject({ method: 'GET', path: '/rentals-api/graphql', query: { query: '{ stations { name } }' } });
+const asked = await app.inject({ method: 'GET', path: '/rentals-api/graphql', query: { query: '{ stations { name } }' } });
 out('answer', JSON.parse(String(asked.body)));
 
-const overGet = await memory.inject({ method: 'GET', path: '/rentals-api/graphql', query: { query: 'mutation { closeStation(name: "Moda Park") }' } });
+const overGet = await app.inject({ method: 'GET', path: '/rentals-api/graphql', query: { query: 'mutation { closeStation(name: "Moda Park") }' } });
 out('status', overGet.status);
 out('Allow', overGet.headers['Allow']);
 out('errors', (JSON.parse(String(overGet.body)) as { errors: unknown[] }).errors);
 
-const older = await memory.inject({ method: 'POST', path: '/rentals-api/graphql', headers: { accept: 'application/json' }, body: { query: '{ nothing }' } });
+const older = await app.inject({ method: 'POST', path: '/rentals-api/graphql', headers: { accept: 'application/json' }, body: { query: '{ nothing }' } });
 out('Content-Type', older.contentType);`,
       },
     ],
@@ -282,16 +286,17 @@ out('Content-Type', older.contentType);`,
         id: 'graphql-errors',
         title: 'One rental is missing, the fleet database is down',
         intro:
-          'Three root fields: one answers, one throws a 404, one fails with a bug. Then the same operation in Turkish, as a caller middleware would set it from `Accept-Language`.',
+          'A rider’s screen asked for three things at once and one of them failed; the old API failed the whole page. Here each root field answers on its own: one answers, one throws a 404, one fails with a bug that is never shown to the caller. Each error carries the `name` of its class in its extensions, so the app tells them apart without parsing a message, and the message comes in the caller’s language: the same operation is run again in Turkish, as a caller middleware would set it from `Accept-Language`.',
         kind: 'run',
         logs: false,
-        code: `import { callLanguage, config, defineEnricher, defineNamespace, envSource, errorTexts, MapErrorTextSource, NotFoundError, Output, PipelineSettings } from '@leyyo/core';
+        code: `// src/rentals/rental.resolver.ts
+import { callLanguage, defineEnricher, defineNamespace, errorTexts, MapErrorTextSource, NotFoundError, Output, PipelineSettings } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 
 const FQN = defineNamespace('velo.rental');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @GraphqlResolver()
 class RentalResolver {
@@ -347,17 +352,18 @@ out('a syntax error', broken.errors?.map((e) => e.message));`,
         id: 'graphql-batch',
         title: 'The riders of ten rentals in one call',
         intro:
-          '`rider` is a batch field, `bike` a plain field resolver: the counts show how often each method ran for one operation.',
+          'The rentals list asked for each rental’s rider, and the logs showed one query to the people service per rental: the N+1 problem. `rider` is a batch field: it is called once with every parent the operation asks it for and returns one result per parent, in their order. Why a batch field and not DataLoader: N+1 is solved where the operation is executed, so nobody writes and wires a loader per field; the calls of one pass wait for the pass to end, as DataLoader does, and run as one call, its middleware once per batch. `bike`, a plain field resolver, runs once per rental; the counts show how often each method ran.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `// src/rentals/rental.resolver.ts
+import { defineNamespace, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 
 const PEOPLE = defineNamespace('velo.people');
 const RENTAL = defineNamespace('velo.rental');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(PEOPLE)
 class RiderDto {
@@ -417,16 +423,18 @@ out('the first three', (result.data?.['rentals'] as unknown[]).slice(0, 3));`,
         id: 'graphql-middleware',
         title: 'A rider’s dashboard, and the public station list',
         intro:
-          'The token comes in through `prepare`, as the HTTP transport passes the request. The guard runs for the dashboard, not for a query whose resolvers are all `@Public`.',
+          'The dashboard query shows a rider’s own rentals, while the station list on the website is public. The same enrichers and checks as on HTTP run on each operation, once per operation and not per field: the guard runs for the dashboard, not for a query whose resolvers are all `@Public`. The token comes in through `prepare`, as the HTTP transport passes the request.',
         kind: 'run',
         logs: false,
-        code: `import { asl, config, defineCheck, defineEnricher, defineNamespace, envSource, ForbiddenError, Output, PipelineSettings, token, type HandlerContext } from '@leyyo/core';
+        code: `// src/rentals/dashboard.resolver.ts
+import { asl, defineCheck, defineEnricher, defineNamespace, ForbiddenError, Output, PipelineSettings, token, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { graphqlCall, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { Public } from '@leyyo/security';
 
 const FQN = defineNamespace('velo.rental');
 
-config.load({ sources: [envSource({ env: {} })] });
+config.load({ sources: [envSource({ env: {} })] }); // hide
 
 const TOKEN = token<string>(FQN.of('Token'));
 const RIDER = token<string>(FQN.of('Rider'));
@@ -496,10 +504,11 @@ out('stations', open.data);`,
         id: 'graphql-limits',
         title: 'A production service with tight limits',
         intro:
-          'The limits are set low so short operations pass them. The query is `@Public`: in production a resolver without security is closed.',
+          'Someone sent the public API a query nested twelve levels deep, and one pod spent a minute on it. In production every operation is measured before it runs: its depth, its fields and its tokens, and introspection is off unless turned on. The limits are set low here so short operations pass them, and the service runs in production (`DEPLOY_ENV`), where a resolver without security is closed; the query is `@Public`.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.resolver.ts
+import { config, envSource, defineNamespace, Field, Fqn, Output } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { Public } from '@leyyo/security';
 
@@ -567,16 +576,18 @@ out('introspection on', opened.data);`,
       {
         id: 'graphql-enums',
         title: 'The status of a rental, in and out',
-        intro: "The client writes `IN_PROGRESS`; the resolver gets and returns `'in-progress'`.",
+        intro:
+          'GraphQL enum values are `IN_PROGRESS`, while the code and the database say `in-progress`. A literal of the core becomes a GraphQL enum, and each value is translated at the edge, both ways, so the resolver only ever sees `in-progress`. Why literals over TypeScript enums: they are plain strings at run time, so the same list validates, iterates and travels as it is.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineLiteral, defineNamespace, DeveloperError, envSource, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `// src/rentals/rental.resolver.ts
+import { defineLiteral, defineNamespace, DeveloperError, Field, Fqn, Input, Output } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { graphqlEnum, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 
 const FQN = defineNamespace('velo.rental');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 // leyyo-define:literal
 const ITEMS = ['booked', 'in-progress', 'returned'] as const;
@@ -628,18 +639,19 @@ try {
         id: 'graphql-field-rules',
         title: 'The wage of a mechanic',
         intro:
-          'Only a fleet manager sees `hourlyWageEur`, which a field resolver computes; the roles come in through `prepare`, where a security middleware would put them.',
+          'The workshop screen lists mechanics, and their hourly wage must only reach fleet managers. The same field rule as on an HTTP answer decides it: a field a caller may not see is `null` and its field resolver never runs, so a resolver can’t give away what the output pipeline hides. Such a field is nullable in the schema for that reason. The roles come in through `prepare`, where a security middleware would put them.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, fieldGuard, Fqn, Output, ROLES, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `// src/workshop/mechanic.resolver.ts
+import { defineNamespace, Field, fieldGuard, Fqn, Output, ROLES, NoInput, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { CanView, fieldAccess } from '@leyyo/security';
 import { printSchema } from 'graphql';
 
 const FQN = defineNamespace('velo.workshop');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 fieldGuard.use(fieldAccess);
 
 @Fqn(FQN)
@@ -692,16 +704,17 @@ out('the type', printSchema(runtime.schema).split('\\n\\n').find((t) => t.starts
         id: 'graphql-subscriptions',
         title: 'Free docks of a station, as they change',
         intro:
-          'In memory through `runtime.subscribe`, as the WebSocket transport calls it. The second client stops after the first event; the source, waiting for the next change, stops on the signal.',
+          'The station screen showed free docks from the last page load, and riders walked to stations that had filled up. A subscription is a method that returns an async iterable: each value is one event, through the same output pipeline as a query. Here it runs in memory through `runtime.subscribe`, as the WebSocket transport calls it. The second client stops after the first event; the source, waiting for the next change, stops on the signal.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/stations/dock.resolver.ts
+import { defineNamespace, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GRAPHQL_SIGNAL, GraphqlQuery, GraphqlResolver, GraphqlSubscription, graphqlEngine, type GraphqlPayload } from '@leyyo/graphql';
 
 const FQN = defineNamespace('velo.stations');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(FQN)
 class StationIdDto {
@@ -773,10 +786,12 @@ out('execute', executed.errors?.map((e) => e.message));`,
         id: 'graphql-websocket',
         title: 'A dashboard follows a station',
         intro:
-          'The Node.js server of `@leyyo/server-node` listens on a free port of 127.0.0.1 and the `WebSocket` of Node.js speaks graphql-transport-ws by hand, as a client library would; the token goes in `connection_init`.',
+          'The operations dashboard follows a station over WebSocket with graphql-transport-ws, the protocol Apollo Client and urql speak. It shares the port of the HTTP server; the token goes in `connection_init`. Here the Node.js server listens on a free port of 127.0.0.1 and the `WebSocket` of Node.js speaks the protocol by hand, as a client library would.',
         kind: 'run',
         logs: false,
-        code: `import { CALL_REQUEST, config, defineNamespace, envSource, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
+        code: `// src/stations/dock.resolver.ts
+import { CALL_REQUEST, defineNamespace, Field, Fqn, Input, Output, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlQuery, GraphqlResolver, GraphqlSubscription, graphqlEngine } from '@leyyo/graphql';
 import { graphqlWs } from '@leyyo/graphql-ws';
 import { httpServer } from '@leyyo/server';
@@ -784,8 +799,7 @@ import { NodeHttpProvider } from '@leyyo/server-node';
 
 const FQN = defineNamespace('velo.stations');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(FQN)
 class StationIdDto {
@@ -814,10 +828,11 @@ class DockResolver {
   }
 }
 
+// src/main.ts
 const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'stations-api' }).attach();
-httpServer.mount({ controllers: [] });
+httpServer.mount({ controllers: [] }); // hide
 const endpoint = graphqlWs.mount(graphqlEngine.create({ resolvers: [DockResolver] }));
-const { port } = await http.listen();
+const { port } = await http.listen(); // hide
 out('the endpoint', endpoint.path);
 
 const messages: unknown[] = [];
@@ -856,18 +871,19 @@ await httpServer.close();`,
         id: 'graphql-defer',
         title: 'A station now, its repair history later',
         intro:
-          'The deferred field takes a while; the station’s name comes first. The HTTP answer is the same in parts.',
+          'The station page waited for the repair history, the slowest part, before it showed anything. With `@defer` the station’s name comes first and the history follows as a second part, on the same request. The deferred field takes a while; the HTTP answer is the same in parts (`multipart/mixed`).',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `// src/stations/station.resolver.ts
+import { defineNamespace, Field, Fqn, Output, NoInput, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine, type GraphqlPayload } from '@leyyo/graphql';
 import { graphqlHttp } from '@leyyo/graphql-http';
 import { MemoryHttpProvider } from '@leyyo/server';
 
 const FQN = defineNamespace('velo.stations');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(FQN)
 class StationDto {
@@ -899,9 +915,10 @@ for await (const part of parts) payloads.push(part);
 out('subscribe gives the parts', payloads);
 out('execute answers once', (await runtime.execute({ query })).errors?.map((e) => e.message));
 
-const memory = MemoryHttpProvider.create().http({ contextPath: 'stations-api' }).attach();
+// src/main.ts
+const app = MemoryHttpProvider.create().http({ contextPath: 'stations-api' }).attach();
 graphqlHttp.mount(runtime);
-const reply = await memory.inject({
+const reply = await app.inject({
   method: 'POST',
   path: '/stations-api/graphql',
   headers: { accept: 'multipart/mixed; deferSpec=20220824, application/json' },
@@ -924,17 +941,18 @@ out('over HTTP', { contentType: reply.contentType, body: String(reply.body).spli
         id: 'graphql-federation',
         title: 'The rental fleet prices the catalog’s bikes',
         intro:
-          'The catalog subgraph owns the bikes and their weight; this subgraph adds `dayRate`, which `@requires` the weight. The router would send the representation; here the example sends it.',
+          'The catalog team owns bikes and their weight; the rentals team prices them by weight. With federation each team serves its own subgraph and the router joins them into one graph for the app: this subgraph adds `dayRate`, which `@requires` the weight from the catalog. The router would send the representation; here the example sends it.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output, NoInput, type HandlerContext } from '@leyyo/core';
+        code: `// src/rentals/bike.resolver.ts
+import { defineNamespace, Field, Fqn, Input, Output, NoInput, type HandlerContext } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlField, GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
 import { GraphqlExternal, GraphqlReference, GraphqlRequires, GraphqlTag, graphqlFederation } from '@leyyo/graphql-federation';
 
 const FQN = defineNamespace('velo.rental');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(FQN)
 class BikeKeyDto {
@@ -988,11 +1006,14 @@ out('without federation', plain.errors?.map((e) => e.message));`,
       },
       {
         id: 'graphql-composition',
-        title: 'Checking the composition in a test',
+        title: 'Checking the composition before a deploy',
+        result:
+          'The supergraph has `dayRate: Float @join__field(graph: RENTAL, requires: "weightGrams")`; a copy of a catalog field in another subgraph without `@shareable` fails the build with `INVALID_FIELD_SHARING`.',
         intro:
-          'The private workspace `federation-compose` of leyyo/graphql-mono composes three Velo subgraphs this way. `@apollo/composition` runs on graphql 16 while `@leyyo/graphql` runs on graphql 17, so it lives in a workspace of its own and the subgraphs go over as SDL text; not run here.',
+          'A deploy of the rentals subgraph once broke the router, because a field clashed with the catalog’s. Now CI composes the subgraphs before a deploy and fails the build on an error. The private workspace `federation-compose` of leyyo/graphql-mono composes three Velo subgraphs this way. `@apollo/composition` runs on graphql 16 while `@leyyo/graphql` runs on graphql 17, so it lives in a workspace of its own and the subgraphs go over as SDL text; not run here.',
         kind: 'code',
-        code: `import { composeServices } from '@apollo/composition';
+        code: `// scripts/check-composition.ts: run by CI before a subgraph is deployed
+import { composeServices } from '@apollo/composition';
 import { parse } from 'graphql'; // graphql 16, of this workspace only
 import { graphqlFederation } from '@leyyo/graphql-federation';
 
@@ -1002,20 +1023,16 @@ const subgraph = (name: string, resolver: AnyClass) => ({
   typeDefs: parse(graphqlFederation.sdl([resolver])),
 });
 
-test('the catalog, rental and people subgraphs compose', () => {
-  const result = composeServices([
-    subgraph('catalog', CatalogResolver),
-    subgraph('rental', RentalResolver),
-    subgraph('people', PeopleResolver),
-  ]);
-  assert.equal(result.errors, undefined);
-  assert.ok(result.supergraphSdl?.includes('dayRate: Float @join__field(graph: RENTAL, requires: "weightGrams")'));
-});
-
-test('a field two subgraphs resolve without @shareable is refused', () => {
-  const result = composeServices([subgraph('catalog', CatalogResolver), subgraph('copy', CopyResolver)]);
-  assert.ok((result.errors ?? []).some((e) => e.extensions['code'] === 'INVALID_FIELD_SHARING'));
-});`,
+const result = composeServices([
+  subgraph('catalog', CatalogResolver),
+  subgraph('rental', RentalResolver),
+  subgraph('people', PeopleResolver),
+]);
+if (result.errors !== undefined) {
+  // e.g. INVALID_FIELD_SHARING: a field two subgraphs resolve without @shareable
+  console.error(result.errors.map((e) => \`\${e.extensions['code']}: \${e.message}\`).join('\\n'));
+  process.exitCode = 1;
+}`,
       },
     ],
     nest: '`ApolloFederationDriver` with `@Directive(\'@key(fields: "id")\')` strings and `@ResolveReference()`; the directives are text the compiler never checks.',
@@ -1031,17 +1048,18 @@ test('a field two subgraphs resolve without @shareable is refused', () => {
         id: 'graphql-shapes',
         title: 'Pairs, a search result and a filter with its own name',
         intro:
-          'The catalog answers brand pairs through the `Pair` interface and a search over bikes and parts as one union.',
+          'The catalog’s search box finds bikes and parts at once, and its pickers show brands as id-and-name pairs. A pair is the `Pair` interface; the search answers one union of bikes and parts, told apart by `__typename`, which `variants` reads. A filter gets a name of its own with `@GraphqlName`.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Input, Output, variants } from '@leyyo/core';
+        code: `// src/catalog/catalog.resolver.ts
+import { defineNamespace, Field, Fqn, Input, Output, variants } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlInterface, GraphqlName, GraphqlQuery, GraphqlResolver, GraphqlValueType, graphqlEngine, graphqlUnions, isGraphqlInterface, isGraphqlValueType } from '@leyyo/graphql';
 import { printSchema } from 'graphql';
 
 const FQN = defineNamespace('velo.catalog');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @GraphqlValueType()
 @GraphqlInterface()
@@ -1118,10 +1136,11 @@ out('the union of Part and Bike', graphqlUnions.nameOf([PartDto, BikeDto]));`,
         id: 'graphql-sdl',
         title: 'The stock service against its published SDL',
         intro:
-          'The first SDL is what the code keeps; the second promises a field the code dropped.',
+          'The stock team dropped a field that the shop’s app still asked for, and found out from the app’s crash reports. Now CI compares the schema of the code with the SDL the team published: the first SDL is what the code keeps; the second promises a field the code dropped, and it is listed as a breaking change.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Output } from '@leyyo/core';
+        code: `// src/stock/stock.resolver.ts
+import { defineNamespace, Field, Fqn, Output } from '@leyyo/core';
 import { GraphqlQuery, GraphqlResolver, graphqlScalars, graphqlSdl, schemaBuilder } from '@leyyo/graphql';
 
 const FQN = defineNamespace('velo.stock');
@@ -1175,17 +1194,18 @@ out('Money', graphqlScalars.typeOf('Money'));`,
         id: 'graphql-extending',
         title: 'A version field every runtime answers',
         intro:
-          'An extension adds `_version` to `Query`, resolved by a method of its own class through `tools.resolverOf`, so the method’s middleware and output cast apply.',
+          'The platform team wanted every service’s graph to answer `_version`, without touching each service’s resolvers. An extension changes the schema of every runtime built after it; `_version` is resolved by a method of its own class through `tools.resolverOf`, so the method’s middleware and output cast apply. The origin of each type and field leads back to the class and member it came from, for tools.',
         kind: 'run',
         logs: false,
-        code: `import { config, defineNamespace, envSource, Field, Fqn, Output } from '@leyyo/core';
+        code: `// src/fleet/bike.resolver.ts
+import { defineNamespace, Field, Fqn, Output } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
 import { GraphqlQuery, GraphqlResolver, graphqlEngine, originOf, resolverClasses, resolversOf, resolverTypeOf, type GraphqlSchemaExtension } from '@leyyo/graphql';
 import { GraphQLObjectType, GraphQLSchema, GraphQLString } from 'graphql';
 
 const FQN = defineNamespace('velo.fleet');
 
-// development: these resolvers have no security, which closes them in production and staging
-config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] });
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
 
 @Fqn(FQN)
 class BikeDto {
@@ -1210,6 +1230,7 @@ class VersionResolver {
   }
 }
 
+// src/platform/version.extension.ts
 const versionExtension: GraphqlSchemaExtension = {
   name: 'velo.version',
   extend(schema, tools) {

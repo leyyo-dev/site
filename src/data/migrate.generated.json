@@ -20,22 +20,14 @@
         "code": "[\n  \"CREATE TABLE rentals (id TEXT PRIMARY KEY, note TEXT DEFAULT 'a; b')\",\n  \"CREATE FUNCTION touch() RETURNS trigger AS $$\\n  BEGIN NEW.updated_at := now(); RETURN NEW; END;\\n  $$ LANGUAGE plpgsql\",\n  \"/* done; */ CREATE INDEX ix_rentals_note ON rentals (note)\"\n]"
       }
     ],
-    "migrate-files-mssql": [
-      {
-        "label": "statements",
-        "code": "[\n  \"CREATE TABLE shops (id INT PRIMARY KEY)\",\n  \"CREATE VIEW open_shops AS SELECT id FROM shops\"\n]"
-      }
-    ],
     "migrate-checksums": [
-      {
-        "label": "error",
-        "code": "\"The migration 1 (shops) of sqlite/main changed after it was applied\""
-      }
-    ],
-    "migrate-checksums-crlf": [
       {
         "label": "applied",
         "code": "[]"
+      },
+      {
+        "label": "error",
+        "code": "\"The migration 1 (shops) of sqlite/main changed after it was applied\""
       }
     ],
     "migrate-seeds": [
@@ -60,12 +52,6 @@
       {
         "label": "running",
         "code": "\"pod-c\""
-      }
-    ],
-    "migrate-one-pod-timeout": [
-      {
-        "label": "error",
-        "code": "\"The migrations of main were locked by another process for longer than 100 ms\""
       }
     ]
   }

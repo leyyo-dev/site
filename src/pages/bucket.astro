@@ -205,10 +205,12 @@ const MORE = [
   headings={partHeadings(BUCKET_SECTIONS)}
 >
   <p>
-    The examples run on the memory bucket of <code>@leyyo/bucket/testing</code> (nothing to install)
-    and on the file system driver in a temporary folder; every driver behaves the same. The outputs
-    come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. The memory
+    bucket of <code>@leyyo/bucket/testing</code> stands in for the storage, and the file system
+    driver runs in a temporary folder; every driver behaves the same. A <code>// →</code> comment
+    shows what a line printed when the examples were run; a longer value or a log line is shown
+    under the code.
   </p>
 
   <PartedSections sections={BUCKET_SECTIONS} outputs={outputs} page="bucket" natural>

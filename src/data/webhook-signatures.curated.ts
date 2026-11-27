@@ -31,24 +31,26 @@ export const WEBHOOK_SIGNATURES_SECTIONS: readonly PiiSink[] = [
         id: 'webhook-signatures-sign',
         title: 'Tell the insurer a rental ended, signed',
         intro:
-          'The secret is the one the insurer’s endpoint got when it registered; the timestamp is fixed here, a service leaves it out and gets the current second.',
+          'Velo’s insurer covers each ride and wants to know when one ends, but it will only act on calls it can prove came from Velo. Velo signs each call by the Standard Webhooks spec with the secret the insurer’s endpoint got when it registered. Why that spec and not a format of Velo’s own: Svix, Resend, Clerk and others use it, so the insurer checks Velo’s calls with any of their libraries and writes no code of its own for it. The timestamp is fixed here; a service leaves it out and gets the current second.',
         kind: 'run',
         logs: false,
-        code: `import { webhookSignature } from '@leyyo/webhook-signature';
+        code: `// src/rentals/insurer-notifier.ts
+import { webhookSignature } from '@leyyo/webhook-signature';
 
-const endpointSecret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-const body = JSON.stringify({
-  type: 'rentals.rental-ended',
-  timestamp: '2026-11-26T10:00:00Z',
-  data: { rentalId: 'r-1001', minutes: 42 },
-});
+const INSURER_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'; // in production: from config
 
-const headers = webhookSignature.sign({
-  id: 'msg_r-1001-ended',
-  body,
-  secrets: [endpointSecret],
-  timestampS: 1795000000,
-});
+function signedRentalEnded(rentalId: string, minutes: number) {
+  const body = JSON.stringify({
+    type: 'rentals.rental-ended',
+    timestamp: '2026-11-26T10:00:00Z',
+    data: { rentalId, minutes },
+  });
+  // the same id on every try of this message, so the insurer can drop repeats
+  const headers = webhookSignature.sign({ id: \`msg_\${rentalId}-ended\`, body, secrets: [INSURER_SECRET], timestampS: 1795000000 });
+  return { body, headers };
+}
+
+const { headers } = signedRentalEnded('r-1001', 42);
 out('headers', headers);`,
       },
     ],
@@ -64,47 +66,36 @@ out('headers', headers);`,
     examples: [
       {
         id: 'webhook-signatures-verify',
-        title: 'Check a call before you trust it',
+        title: 'Check the bytes that arrived, not what the parser left',
         intro:
-          'The call of the spec’s example, with the header names as a proxy may have written them; the receiver’s clock is 20 seconds after the call was signed.',
+          'The insurer’s first version checked the signature over `JSON.stringify(req.body)` and refused every call from Velo. A JSON parser drops the spaces and may reorder the keys, so what is written back is not what was signed. Why the raw bytes: an HMAC is over bytes, and only the bytes as they came are the bytes the sender signed. The call is the spec’s own example, with header names in the case a proxy wrote them (any case is taken); the insurer’s clock is 20 seconds after it was signed.',
         kind: 'run',
         logs: false,
-        code: `import { webhookSignature } from '@leyyo/webhook-signature';
+        code: `// insurer/src/hooks/velo-hooks.ts
+import type { BaseError } from '@leyyo/core';
+import { webhookSignature, type WebhookHeaderSource } from '@leyyo/webhook-signature';
 
-const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
+const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
+
+function checkVeloCall(body: string, headers: WebhookHeaderSource, nowMs: number): string {
+  try {
+    const { id } = webhookSignature.verify({ body, headers, secrets: [VELO_SECRET], nowMs });
+    return \`trusted \${id}\`;
+  } catch (e) {
+    return (e as BaseError).message; // a call that throws is never acted on
+  }
+}
+
 const rawBody = '{"test": 2432232314}'; // the bytes as they arrived
 const headers = {
   'Webhook-Id': 'msg_p5jXN8AQM9LWM0D4loKWxJek',
   'webhook-timestamp': '1614265330',
   'WEBHOOK-SIGNATURE': 'v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=',
 };
+const now = 1614265350_000;
 
-const message = webhookSignature.verify({ body: rawBody, headers, secrets: [secret], nowMs: 1614265350_000 });
-out('message', message);`,
-      },
-      {
-        id: 'webhook-signatures-verify-parsed',
-        title: 'Why the signature fails after a body parser',
-        intro:
-          'The most common mistake: the framework parsed the JSON, and the handler signs what `JSON.stringify` writes back.',
-        kind: 'run',
-        logs: false,
-        code: `import type { BaseError } from '@leyyo/core';
-import { webhookSignature } from '@leyyo/webhook-signature';
-
-const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-const parsedBody = { test: 2432232314 }; // what a JSON body parser left of '{"test": 2432232314}'
-const headers = {
-  'webhook-id': 'msg_p5jXN8AQM9LWM0D4loKWxJek',
-  'webhook-timestamp': '1614265330',
-  'webhook-signature': 'v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=',
-};
-
-try {
-  webhookSignature.verify({ body: JSON.stringify(parsedBody), headers, secrets: [secret], nowMs: 1614265350_000 });
-} catch (e) {
-  out('error', (e as BaseError).message);
-}`,
+out('as it came', checkVeloCall(rawBody, headers, now));
+out('after a body parser', checkVeloCall(JSON.stringify(JSON.parse(rawBody)), headers, now));`,
       },
     ],
     nest: 'A guard of your own that reads the raw body (`rawBody: true` of `NestFactory.create`), computes the HMAC and compares it, too often with `===`.',
@@ -121,20 +112,20 @@ try {
         id: 'webhook-signatures-repeats',
         title: 'Handle each message once, refuse a replay',
         intro:
-          'A set stands for the shared cache of the ids. Velo’s first try gets no answer, so it sends the same message again five seconds later; an hour later someone replays the first call.',
+          'The insurer’s server was slow once and Velo got no answer, so Velo sent the same message again five seconds later, and the insurer opened two claims for one ride. A signature proves who sent a call, not that it is the first one. The insurer keeps the ids it handled (the id is the same on every try), and the timestamp window refuses someone who replays a captured call an hour later. A set stands for the cache the insurer’s pods share.',
         kind: 'run',
         logs: false,
-        code: `import type { BaseError } from '@leyyo/core';
+        code: `// insurer/src/hooks/velo-hooks.ts
+import type { BaseError } from '@leyyo/core';
 import { webhookSignature, type WebhookHeaders } from '@leyyo/webhook-signature';
 
-const secret = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-const body = '{"type":"rentals.rental-ended","data":{"rentalId":"r-1001"}}';
-const handledIds = new Set<string>(); // in production: shared by the pods, kept longer than the sender retries
+const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
+const handledIds = new Set<string>(); // in production: shared by the pods, kept longer than Velo retries
 
-function receive(headers: WebhookHeaders, nowMs: number): string {
+function receive(body: string, headers: WebhookHeaders, nowMs: number): string {
   try {
-    const { id } = webhookSignature.verify({ body, headers, secrets: [secret], nowMs });
-    if (handledIds.has(id)) return '200, already handled';
+    const { id } = webhookSignature.verify({ body, headers, secrets: [VELO_SECRET], nowMs });
+    if (handledIds.has(id)) return '200, already handled'; // 2xx, so Velo stops trying
     handledIds.add(id); // after the work is done
     return '200, handled';
   } catch (e) {
@@ -142,13 +133,16 @@ function receive(headers: WebhookHeaders, nowMs: number): string {
   }
 }
 
+// hide-start
+const body = '{"type":"rentals.rental-ended","data":{"rentalId":"r-1001"}}';
 const sentAt = 1795000000;
-const firstTry = webhookSignature.sign({ id: 'msg_r-1001-ended', timestampS: sentAt, body, secrets: [secret] });
-const secondTry = webhookSignature.sign({ id: 'msg_r-1001-ended', timestampS: sentAt + 5, body, secrets: [secret] });
-
-out('first try', receive(firstTry, sentAt * 1000 + 300));
-out('second try', receive(secondTry, (sentAt + 5) * 1000 + 300));
-out('replayed an hour later', receive(firstTry, (sentAt + 3600) * 1000));`,
+const firstTry = webhookSignature.sign({ id: 'msg_r-1001-ended', timestampS: sentAt, body, secrets: [VELO_SECRET] });
+const secondTry = webhookSignature.sign({ id: 'msg_r-1001-ended', timestampS: sentAt + 5, body, secrets: [VELO_SECRET] });
+// hide-end
+// Velo's first try and its second, five seconds later, then someone replays the first an hour on
+out('first try', receive(body, firstTry, sentAt * 1000 + 300));
+out('second try', receive(body, secondTry, (sentAt + 5) * 1000 + 300));
+out('replayed an hour later', receive(body, firstTry, (sentAt + 3600) * 1000));`,
       },
     ],
     nest: 'Written by hand in every receiver: the window of the timestamp, and a table of the ids seen.',
@@ -164,35 +158,22 @@ out('replayed an hour later', receive(firstTry, (sentAt + 3600) * 1000));`,
       {
         id: 'webhook-signatures-rotation',
         title: 'Change a secret while calls keep flowing',
-        intro: 'Two secrets of fixed bytes, so the signatures are the same on every run.',
+        intro:
+          'The insurer’s secret ended up in a log, and it can deploy its new copy only on Thursday. Until then Velo signs each call with both secrets, one `v1` entry each, and the insurer, still holding only the old one, keeps accepting the calls. Why both and not a switch at an agreed minute: the two sides never deploy at the same moment, and a call passes when any of its signatures matches any secret the receiver holds. Two secrets of fixed bytes keep the signatures the same on every run.',
         kind: 'run',
         logs: false,
-        code: `import { webhookSignature } from '@leyyo/webhook-signature';
+        code: `// src/rentals/insurer-notifier.ts
+import { webhookSignature } from '@leyyo/webhook-signature';
 
 const oldSecret = 'whsec_' + Buffer.alloc(32, 1).toString('base64');
 const newSecret = 'whsec_' + Buffer.alloc(32, 2).toString('base64');
 const body = '{"type":"rentals.rental-ended","data":{"rentalId":"r-1001"}}';
 
+// Both secrets until the insurer has the new one
 const headers = webhookSignature.sign({ id: 'msg_r-1001-ended', timestampS: 1795000000, body, secrets: [newSecret, oldSecret] });
-out('signature', headers['webhook-signature']);`,
-      },
-      {
-        id: 'webhook-signatures-rotation-receiver',
-        title: 'A receiver that still has the old secret',
-        intro: 'The same call, checked by a receiver that still holds only the old secret.',
-        kind: 'run',
-        logs: false,
-        code: `import { webhookSignature } from '@leyyo/webhook-signature';
+out('headers', headers['webhook-signature']);
 
-const oldSecret = 'whsec_' + Buffer.alloc(32, 1).toString('base64');
-const body = '{"type":"rentals.rental-ended","data":{"rentalId":"r-1001"}}';
-const headers = {
-  'webhook-id': 'msg_r-1001-ended',
-  'webhook-timestamp': '1795000000',
-  'webhook-signature':
-    'v1,h8nbTB9nizZrGdv17FbPX9fMcd0oTYAOhOEZh7VD1gU= v1,Q6rY4VePMTSJm5lyyLe5zxQYxo8xp7priqpgRq5J3RI=',
-};
-
+// insurer/src/hooks/velo-hooks.ts: still on the old secret, and the call passes
 const message = webhookSignature.verify({ body, headers, secrets: [oldSecret], nowMs: 1795000000_000 });
 out('message', message);`,
       },
@@ -211,38 +192,23 @@ out('message', message);`,
         id: 'webhook-signatures-asymmetric',
         title: 'Sign with a key the receivers cannot sign with',
         intro:
-          'The secret key and the endpoint of the spec’s example; the receiver gets the public key.',
+          'Velo sends the same rental events to forty partners, and with shared secrets each of them holds a key that could sign calls in Velo’s name. With `v2a`, Velo signs with an ed25519 secret key and every partner checks with the public key, which signs nothing. Why an endpoint id in the signature: the spec signs it in, so a call made for one partner can’t be passed on to another; the partner knows its id from when it registered, never from the call. The keys and the call are those of the spec’s example.',
         kind: 'run',
         logs: false,
-        code: `import { webhookSignature } from '@leyyo/webhook-signature';
+        code: `// src/partners/partner-notifier.ts
+import { webhookSignature } from '@leyyo/webhook-signature';
 
-const secretKey = 'whsk_4uKPjji/dhB8w6GW3YYDnIMYvXcdHrvH6lidTr4Z+EY=';
+const secretKey = 'whsk_4uKPjji/dhB8w6GW3YYDnIMYvXcdHrvH6lidTr4Z+EY='; // Velo's, never shared
 const endpointId = 'ep_2fVZdC8Kx9TR4ZoCqHWt3NnLgRb';
 const body = '{"type":"contact.created","timestamp":"2022-11-03T20:26:10.344522Z","data":{"id":"1f81eb52-5198-4599-803e-771906343485"}}';
 
-const publicKey = webhookSignature.publicKeyOf(secretKey); // given to the receiver
+const publicKey = webhookSignature.publicKeyOf(secretKey); // served at GET /public-keys
 out('publicKey', publicKey);
 
 const headers = webhookSignature.sign({ id: 'msg_2KWPBgLlAfxdpx2AI54pPJ85f4W', timestampS: 1674087231, body, secrets: [secretKey], endpointId });
-out('headers', headers);`,
-      },
-      {
-        id: 'webhook-signatures-asymmetric-verify',
-        title: 'Check a call with the public key',
-        intro: 'It knows the endpoint id from where it registered, not from the call.',
-        kind: 'run',
-        logs: false,
-        code: `import { webhookSignature } from '@leyyo/webhook-signature';
+out('headers', headers);
 
-const publicKey = 'whpk_uWKK13PfwqyOgrqT0OrWKcS2uVD7e89+oUKnkoPjx7w='; // from Velo's GET /public-keys
-const endpointId = 'ep_2fVZdC8Kx9TR4ZoCqHWt3NnLgRb';
-const body = '{"type":"contact.created","timestamp":"2022-11-03T20:26:10.344522Z","data":{"id":"1f81eb52-5198-4599-803e-771906343485"}}';
-const headers = {
-  'webhook-id': 'msg_2KWPBgLlAfxdpx2AI54pPJ85f4W',
-  'webhook-timestamp': '1674087231',
-  'webhook-signature': 'v2a,kG9XaxZjAEpKB8KeQQb5G1Xp73YH5Rf5gxoWe7cg1kYMiyspdtZXe9w+dAwKeOurAwxfqmlOG/QR4m9s37DzAg==',
-};
-
+// partner/src/hooks/velo-hooks.ts: the public key and its own endpoint id
 const message = webhookSignature.verify({ body, headers, secrets: [publicKey], endpointId, nowMs: 1674087231_000 });
 out('message', message);`,
       },
@@ -259,15 +225,16 @@ out('message', message);`,
     examples: [
       {
         id: 'webhook-signatures-sender-keys',
-        title: 'Give the receivers Velo’s public key',
+        title: 'Give the partners Velo’s public key',
         intro:
-          'A partner asks how to check Velo’s calls without holding a secret Velo could leak. The environment of the deploy holds the secret key of the spec’s example; the application runs in a test kit, out of sight.',
+          'A partner asks how to check Velo’s calls without holding a secret Velo could leak. Velo’s deploy sets the secret key in `WEBHOOK_SIGNING_KEYS`, and every call gets a `v2a` signature next to the endpoint’s own; the partner fetches the public key once. The application runs in a test kit, out of sight.',
         kind: 'run',
         logs: false,
-        code: `import { webhooks } from '@leyyo/webhook';
+        code: `// src/partners/public-keys.ts
+import { webhooks } from '@leyyo/webhook';
 import { testKit } from '@leyyo/test'; // hide
 
-// .env of the deploy: WEBHOOK_SIGNING_KEYS=whsk_4uKPjji/dhB8w6GW3YYDnIMYvXcdHrvH6lidTr4Z+EY=
+// deploy environment: WEBHOOK_SIGNING_KEYS=whsk_4uKPjji/dhB8w6GW3YYDnIMYvXcdHrvH6lidTr4Z+EY=
 const app = await testKit.app({ classes: [], config: { WEBHOOK_SIGNING_KEYS: 'whsk_4uKPjji/dhB8w6GW3YYDnIMYvXcdHrvH6lidTr4Z+EY=' } }); // hide
 
 const publicKeys = webhooks.publicKeys(); // what GET /public-keys serves
@@ -287,55 +254,45 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'webhook-signatures-schemes',
-        title: 'Check a Stripe event without the Stripe SDK',
+        title: 'Payments from Stripe, reminders from QStash, without their SDKs',
         intro:
-          'The header Stripe sent, signed with a secret of the example; `nowMs` puts the receiver two seconds after Stripe signed.',
+          'Velo takes payments through Stripe and schedules “bring the bike back” reminders through Upstash QStash. Each signs in its own way, and the team did not want two SDKs only to check two headers. `webhookSchemes.verify` knows both: Stripe’s `t=…,v1=…` header with the signing secret as the dashboard shows it, and QStash’s JWT with the SHA-256 of the body, checked against the current and the next signing key and the address QStash called (so a call for another route is refused). A hidden helper signs the QStash call the way QStash does; `nowMs` puts the receiver a second or two after each was signed.',
         kind: 'run',
         logs: false,
-        code: `import { webhookSchemes } from '@leyyo/webhook-signature';
-
-const stripeSecret = 'whsec_test_velo'; // STRIPE_WEBHOOK_SECRET, as the dashboard shows it
-const rawBody = '{"id":"evt_1","type":"invoice.paid"}';
-const headers = {
-  'Stripe-Signature': 't=1795000000,v1=03cd83e0dc82431a50aff65ea6dafa42be7556434635255c37d26b8c8106e013',
-};
-
-const event = webhookSchemes.verify({ scheme: 'stripe', body: rawBody, headers, secrets: [stripeSecret], nowMs: 1795000002_000 });
-out('event', event);`,
-      },
-      {
-        id: 'webhook-signatures-schemes-qstash',
-        title: 'Check a push of Upstash QStash',
-        intro:
-          'QStash calls Velo’s reminder route. A hidden helper signs the call the way QStash does: a JWT with `iss`, `sub` (the address), `iat`, `nbf`, `exp` five minutes later and the SHA-256 of the body, under the current signing key.',
-        kind: 'run',
-        logs: false,
-        code: `import { createHash, createHmac } from 'node:crypto'; // hide
+        code: `// src/payments/stripe-hooks.ts
+import { createHash, createHmac } from 'node:crypto'; // hide
 import { webhookSchemes } from '@leyyo/webhook-signature';
 
-const currentSigningKey = 'sig_7kYjw48mhY7kAjqNGcy6cr29RJ6r'; // QSTASH_CURRENT_SIGNING_KEY
-const nextSigningKey = 'sig_5ZB6DVzB1wjE8S6rZ7eenA8Pdnhs'; // QSTASH_NEXT_SIGNING_KEY
-const url = 'https://api.velo.example/hooks/reminders'; // the address QStash calls
-const rawBody = '{"rentalId":"r-1001","remind":"return-bike"}';
+const STRIPE_SECRET = 'whsec_test_velo'; // STRIPE_WEBHOOK_SECRET, as the dashboard shows it
+
+function checkStripe(rawBody: string, headers: Record<string, string>) {
+  return webhookSchemes.verify({ scheme: 'stripe', body: rawBody, headers, secrets: [STRIPE_SECRET], nowMs: 1795000002_000 });
+}
+
+// src/reminders/qstash-hooks.ts
+const QSTASH_KEYS = ['sig_7kYjw48mhY7kAjqNGcy6cr29RJ6r', 'sig_5ZB6DVzB1wjE8S6rZ7eenA8Pdnhs']; // current, next
+const REMINDER_URL = 'https://api.velo.example/hooks/reminders'; // the address QStash calls
+
+function checkQstash(rawBody: string, headers: Record<string, string>) {
+  return webhookSchemes.verify({ scheme: 'qstash', body: rawBody, headers, secrets: QSTASH_KEYS, url: REMINDER_URL, nowMs: 1795000001_000 });
+}
+
+const stripeEvent = checkStripe('{"id":"evt_1","type":"invoice.paid"}', {
+  'Stripe-Signature': 't=1795000000,v1=03cd83e0dc82431a50aff65ea6dafa42be7556434635255c37d26b8c8106e013',
+});
+out('stripeEvent', stripeEvent);
+
+const reminderBody = '{"rentalId":"r-1001","remind":"return-bike"}';
 // hide-start
 const signedAt = 1795000000;
 const part = (value: object): string => Buffer.from(JSON.stringify(value)).toString('base64url');
 const head = part({ alg: 'HS256', typ: 'JWT' });
-const claims = part({ iss: 'Upstash', sub: url, iat: signedAt, nbf: signedAt, exp: signedAt + 300, jti: 'jwt_1', body: createHash('sha256').update(rawBody).digest('base64url') });
-const token = head + '.' + claims + '.' + createHmac('sha256', currentSigningKey).update(head + '.' + claims).digest('base64url');
+const claims = part({ iss: 'Upstash', sub: REMINDER_URL, iat: signedAt, nbf: signedAt, exp: signedAt + 300, jti: 'jwt_1', body: createHash('sha256').update(reminderBody).digest('base64url') });
+const token = head + '.' + claims + '.' + createHmac('sha256', QSTASH_KEYS[0]).update(head + '.' + claims).digest('base64url');
 // hide-end
-const headers = {
+const push = checkQstash(reminderBody, {
   'Upstash-Signature': token, // the JWT QStash sent
   'Upstash-Message-Id': 'msg_26hZCxZCuWyyTWPmSVBrNB882AMR',
-};
-
-const push = webhookSchemes.verify({
-  scheme: 'qstash',
-  body: rawBody,
-  headers,
-  secrets: [currentSigningKey, nextSigningKey],
-  url,
-  nowMs: 1795000001_000,
 });
 out('push', push);`,
       },
@@ -343,17 +300,18 @@ out('push', push);`,
         id: 'webhook-signatures-provider-schemes',
         title: 'A provider with a scheme of its own',
         intro:
-          'The check of a driver, in a few lines; the scheme has Stripe’s shape so the parts are familiar.',
+          'Velo’s new local payment provider signs its notifications in a way no library knows. The check is a few lines on the HMAC helpers, which compare in constant time and read the timestamp window, the two parts that hand-written checks most often get wrong. The provider’s header has Stripe’s shape here, so the parts look familiar.',
         kind: 'run',
         logs: false,
-        code: `import { webhookHmac } from '@leyyo/webhook-signature';
+        code: `// src/payments/local-psp-hooks.ts
+import { webhookHmac } from '@leyyo/webhook-signature';
 
-const secret = 'whsec_test_velo';
+const SECRET = 'whsec_test_velo';
 const rawBody = '{"id":"evt_1","type":"payment_intent.succeeded"}';
 
 function checkNotification(header: string | undefined, nowMs: number): 'valid' | 'invalid' | 'stale' {
   const parts = Object.fromEntries((header ?? '').split(',').map((p) => p.split('=') as [string, string]));
-  const expected = webhookHmac.hmac('sha256', secret, parts['t'] + '.' + rawBody, 'hex');
+  const expected = webhookHmac.hmac('sha256', SECRET, parts['t'] + '.' + rawBody, 'hex');
   if (!webhookHmac.isEqual(expected, parts['v1'])) return 'invalid'; // also when v1 is missing
   return webhookHmac.isFresh(parts['t'], 300_000, nowMs) ? 'valid' : 'stale';
 }
@@ -378,21 +336,22 @@ out('tampered', checkNotification(header.slice(0, -1) + '0', 1795000002_000));`,
       {
         id: 'webhook-signatures-mistakes',
         title: 'A placeholder left in the config',
-        intro: 'The second secret of a rotation is still the value of the `.env` template.',
+        intro:
+          'The second secret of a rotation was still `change-me!`, the value of the `.env` template. An HMAC takes any key, so without a check Velo would have sent calls nobody could ever verify. The signature package refuses it at once, as a developer error that names the place of the secret in the list, never its value.',
         kind: 'run',
         logs: false,
-        code: `import type { DeveloperError } from '@leyyo/core';
+        code: `// src/rentals/insurer-notifier.ts
+import type { DeveloperError } from '@leyyo/core';
 import { webhookSignature } from '@leyyo/webhook-signature';
 
-const secrets = ['whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', 'change-me!'];
+const secrets = ['whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', 'change-me!']; // from config, mid-rotation
 
 try {
   webhookSignature.sign({ id: 'msg_r-1001-ended', body: '{}', secrets });
 } catch (e) {
   const error = e as DeveloperError;
-  out('code', error.code);
-  // the place of the secret in the list, never its value
-  out('index', error.params['index']);
+  out('error.code', error.code);
+  out('error.params.index', error.params['index']);
 }`,
       },
     ],

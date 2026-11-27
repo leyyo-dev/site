@@ -50,11 +50,9 @@
       {
         "label": "an injection",
         "code": "\"unknown user\""
-      }
-    ],
-    "legacy-ldap-search": [
+      },
       {
-        "label": "staff",
+        "label": "kadikoy",
         "code": "[\n  \"emma\",\n  \"ali\"\n]"
       }
     ],
@@ -62,9 +60,7 @@
       {
         "label": "verified",
         "code": "true"
-      }
-    ],
-    "legacy-soap-fault": [
+      },
       {
         "label": "error",
         "code": "\"LegacyRequestError\""
@@ -76,12 +72,8 @@
     ],
     "legacy-imap": [
       {
-        "label": "ticket",
-        "code": "{\n  \"from\": \"emma@mail.example\",\n  \"subject\": \"Flat tyre on b-17\"\n}"
-      },
-      {
-        "label": "moved",
-        "code": "{\n  \"1\": 2\n}"
+        "label": "run",
+        "code": "{\n  \"tickets\": [\n    {\n      \"from\": \"emma@mail.example\",\n      \"subject\": \"Flat tyre on b-17\"\n    }\n  ],\n  \"moved\": {\n    \"1\": 2\n  }\n}"
       }
     ],
     "legacy-timeouts": [

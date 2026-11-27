@@ -18,25 +18,26 @@ export const LEGACY_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, its keys and the pool',
     summary:
-      "Each system has a driver: `LegacySftp`, `LegacySsh`, `LegacyFtp`, `LegacyLdap`, `LegacySoap`, `LegacyImap`. A connection is set up once in `main.ts`: `.configure(LEGACY_SFTP_CONFIG)` reads its keys from the environment and the config files (`LEGACY_SFTP_*`; a connection named other than `main` reads `LEGACY_SFTP_<NAME>_*`), `.configure({ ... })` takes the options in code. `.attach()` builds it there and returns it; a setup left without `.attach()` is attached at the start. `LegacyHost` opens every connection at bootstrap and closes it at shutdown; a required connection that cannot open stops the start. A service takes a connection with `@InjectLegacy(LegacySftp, 'partner')` (typed by its class; `@InjectLegacy('partner')` gives `LegacyBase`) or `legacies.get(LegacySftp, 'partner')`; both are read on every access, so the order of setup and bootstrap does not matter. Names are kebab-case and unique in the pool. `legacies.list()` gives every connection with its `name`, `tech` and `isConnected`; after the stop `isConnected` is `false`.",
+      "Each system has a driver: `LegacySftp`, `LegacySsh`, `LegacyFtp`, `LegacyLdap`, `LegacySoap`, `LegacyImap`. A connection is set up once in `main.ts`: `.configure(LEGACY_SFTP_CONFIG)` reads its keys from the environment and the config files (`LEGACY_SFTP_*`; a connection named other than `main` reads `LEGACY_SFTP_<NAME>_*`), `.configure({ ... })` takes the options in code. `.attach()` builds it there and returns it; a setup left without `.attach()` is attached at the start. `LegacyHost` opens every connection at bootstrap and closes it at shutdown; a required connection that cannot open stops the start. A service takes a connection with `@InjectLegacy(LegacySftp, 'partner')` (typed by its class; `@InjectLegacy('partner')` gives `LegacyBase`) or `legacies.get(LegacySftp, 'partner')`; both are read on every access, so the order of setup and bootstrap does not matter. Names are kebab-case and unique in the pool. `legacies.list()` gives every connection with its `name`, `tech` and `isConnected`; after the stop `isConnected` is `false`. Why the base has no operations of its own beyond `connect`, `close` and `ping`: an SFTP server, a SOAP service and a directory have nothing in common to put there, so each driver keeps its own operations and shares only the lifecycle, the pool, the health check, the metrics and the errors. Why one repository for them: they are the old systems an enterprise application still talks to, and they are found by what they are to the platform, not by protocol.",
     examples: [
       {
         id: 'legacy-connect',
         title: 'Pick up a partner’s invoices from their SFTP server',
         intro:
-          'A partner still drops its invoices as CSV files on an SFTP server. Every night the import reads the outbox and moves each file to `done`, so nothing is read twice. In `main.ts` the connection is the real SFTP driver; a test swaps in its memory double and the service does not change.',
+          'A partner still drops its invoices as CSV files on an SFTP server, and once a file was imported twice because a job crashed halfway. Every night the import reads the outbox and moves each file to `done`, so nothing is read twice. In `main.ts` the connection is the real SFTP driver, its keys from the environment; here its memory double stands in, and the service does not change.',
         kind: 'run',
         logs: false,
-        code: `import { Injectable } from '@leyyo/core';
-import { InjectLegacy, LegacyHost } from '@leyyo/legacy';
+        code: `import { container, Injectable } from '@leyyo/core';
+import { InjectLegacy } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacySftp } from '@leyyo/legacy-sftp';
 import { LegacySftpMemory } from '@leyyo/legacy-sftp/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// invoice-import.job.ts
+// src/partners/invoice-import.job.ts
 @Injectable()
 class InvoiceImport {
-  @InjectLegacy(LegacySftp, 'partner') accessor sftp!: LegacySftp;
+  @InjectLegacy(LegacySftp, 'partner') accessor sftp!: LegacySftp; // read on every access, so setup order never matters
 
   async run(): Promise<string[]> {
     const imported: string[] = [];
@@ -49,7 +50,10 @@ class InvoiceImport {
   }
 }
 
-// main.ts: LegacySftp.named('partner').configure(LEGACY_SFTP_CONFIG).attach();
+// src/main.ts: one line per connection; the keys come from the environment
+// LegacySftp.named('partner').configure(LEGACY_SFTP_CONFIG).attach(); // LEGACY_SFTP_PARTNER_HOST, _USER, ...
+// LegacyFtp.configure(LEGACY_FTP_CONFIG).attach();                    // main: LEGACY_FTP_HOST, ...
+// LegacyFtp.named('archive').configure({ host: 'ftp.velo.local', root: '/archive' }).attach(); // options in code
 // hide-start
 const memory = LegacySftpMemory.create('partner').configure({ host: 'memory', user: 'velo' }).attach();
 const app = await testKit.app({ classes: [LegacyHost, InvoiceImport] });
@@ -57,27 +61,12 @@ await memory.files.mkdir('outbox');
 await memory.files.mkdir('done');
 await memory.files.write('outbox/inv-2026-0042.csv', 'r-1001;b-17;240.00');
 await memory.files.write('outbox/inv-2026-0043.csv', 'r-1002;b-21;95.50');
-const invoiceImport = app.get(InvoiceImport);
 // hide-end
 
-const imported = await invoiceImport.run();
-out('imported', imported);
+// src/partners/invoice-import.schedule.ts: every night at two
+out('imported', await container.get(InvoiceImport).run());
 out('done', (await memory.files.list('done')).map((e) => e.path)); // hide
 await app.stop(); // hide`,
-      },
-      {
-        id: 'legacy-connect-main',
-        title: 'The setup in main.ts',
-        intro: 'One line per connection; the keys come from the environment.',
-        kind: 'code',
-        code: `import { LEGACY_FTP_CONFIG, LegacyFtp } from '@leyyo/legacy-ftp';
-import { LEGACY_SFTP_CONFIG, LegacySftp } from '@leyyo/legacy-sftp';
-
-LegacySftp.named('partner').configure(LEGACY_SFTP_CONFIG).attach(); // LEGACY_SFTP_PARTNER_HOST, _USER, ...
-LegacyFtp.configure(LEGACY_FTP_CONFIG).attach();                    // main: LEGACY_FTP_HOST, ...
-LegacyFtp.named('archive').configure({ host: 'ftp.velo.local', root: '/archive' }).attach(); // options in code: anonymous FTP`,
-        result:
-          'Each connection opens at bootstrap and closes at shutdown; a required one that cannot open stops the start.',
       },
     ],
     nest: 'A provider with a token of your own around `ssh2-sftp-client`, `basic-ftp` or `ldapts`, opened in `onModuleInit` and closed in `onModuleDestroy` by hand, its settings read from `ConfigService` key by key.',
@@ -94,29 +83,31 @@ LegacyFtp.named('archive').configure({ host: 'ftp.velo.local', root: '/archive' 
         id: 'legacy-files',
         title: 'One archive job for the SFTP and the FTP server',
         intro:
-          'The rentals of the day are archived on the partner’s SFTP server and on the bank’s FTP server. Both drivers are `LegacyFiles`, so the job is written once. When it runs twice on the same day, `canOverwrite: false` keeps the first archive.',
+          'The rentals of the day are archived on the partner’s SFTP server and on the bank’s FTP server, and the bank will move to SFTP next year. Both drivers are `LegacyFiles`, so the job is written once and survives the move. When it runs twice on the same day, `canOverwrite: false` keeps the first archive. Memory doubles stand in for both servers.',
         kind: 'run',
         logs: false,
         code: `import type { BaseError } from '@leyyo/core';
-import { LegacyHost, legacies, type LegacyFiles } from '@leyyo/legacy';
+import { legacies, type LegacyFiles } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacyFtp } from '@leyyo/legacy-ftp';
 import { LegacyFtpMemory } from '@leyyo/legacy-ftp/testing'; // hide
 import { LegacySftp } from '@leyyo/legacy-sftp';
 import { LegacySftpMemory } from '@leyyo/legacy-sftp/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// archive.job.ts
+// src/archive/archive.job.ts
 async function archive(files: LegacyFiles, day: string) {
+  // the write goes to a temporary file first and is renamed into place: no reader sees half a file
   await files.mkdir(\`archive/\${day}\`); // creates the missing parents, does nothing when it is there
   await files.write(\`archive/\${day}/rentals.csv\`, 'r-1001;b-17\\nr-1002;b-21\\n', { canOverwrite: false });
   return files.stat(\`archive/\${day}/rentals.csv\`);
 }
 
-// main.ts: LegacySftp.named('partner')... and LegacyFtp.named('bank')... from their configs
 LegacySftpMemory.create('partner').configure({ host: 'memory', user: 'velo' }).attach(); // hide
 LegacyFtpMemory.create('bank').configure({ host: 'memory' }).attach(); // hide
 const app = await testKit.app({ classes: [LegacyHost] }); // hide
 
+// the nightly run: main.ts attached LegacySftp 'partner' and LegacyFtp 'bank' from their configs
 const onSftp = await archive(legacies.get(LegacySftp, 'partner'), '2026-11-25');
 out('sftp', { type: onSftp?.type, size: onSftp?.size });
 const onFtp = await archive(legacies.get(LegacyFtp, 'bank'), '2026-11-25');
@@ -144,10 +135,11 @@ await app.stop(); // hide`,
         id: 'legacy-ssh',
         title: 'Run the nightly export of the old booking system',
         intro:
-          'The old booking system has no API, only a shell script on its server. The job runs it over SSH; a date the script does not like ends with exit code 2, which is an answer to read, not an error. The memory double here stands for the server and answers the two commands.',
+          'The old booking system has no API, only a shell script on its server that the night operator used to run by hand. Now the job runs it over SSH; a date the script does not like ends with exit code 2, which is an answer to read, not an error, since only the caller knows what a non-zero code means for its script. The memory double here stands for the server and answers the two commands.',
         kind: 'run',
         logs: false,
-        code: `import { LegacyHost, legacies } from '@leyyo/legacy';
+        code: `import { legacies } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacySsh } from '@leyyo/legacy-ssh';
 import { LegacySshMemory } from '@leyyo/legacy-ssh/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -155,26 +147,31 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 LegacySshMemory.create('booking').configure({ host: 'memory', user: 'velo' }).attach()
   .answer('./export.sh 2026-11-24', { stdout: 'exported 412 rentals\\n' })
-  .answer('./export.sh 2026-13-01', { stderr: 'invalid date\\n', code: 2 });
+  .answer(/export\\.sh 2026-13-01/, { stderr: 'invalid date\\n', code: 2 });
 const app = await testKit.app({ classes: [LegacyHost] });
 // hide-end
-// booking-export.job.ts (in a service: @InjectLegacy(LegacySsh, 'booking'))
-const booking = legacies.get(LegacySsh, 'booking');
+// src/booking/booking-export.job.ts
+function exportDay(day: string) {
+  // in a class, @InjectLegacy(LegacySsh, 'booking') gives the same
+  return legacies.get(LegacySsh, 'booking').exec(\`./export.sh \${day}\`, { cwd: '/opt/booking', env: { LANG: 'C' } });
+}
 
-const run = await booking.exec('./export.sh 2026-11-24', { cwd: '/opt/booking', env: { LANG: 'C' } });
+const run = await exportDay('2026-11-24');
 out('stdout', run.stdout.trim());
 out('code', run.code);
 
-const typo = await booking.exec('./export.sh 2026-13-01');
+const typo = await exportDay('2026-13-01'); // a month nobody has
 if (typo.code !== 0) out('failed', typo.stderr.trim());
 await app.stop(); // hide`,
       },
       {
         id: 'legacy-ssh-setup',
         title: 'A real server, checked by its host key',
-        intro: 'The fingerprint is the one `ssh-keyscan -p 22 host | ssh-keygen -lf -` prints.',
+        intro:
+          'Without a host key check, anyone who can answer on the booking server’s address gets the export user’s password and the data. The fingerprint is the one `ssh-keyscan -p 22 host | ssh-keygen -lf -` prints; ops put it next to the other keys.',
         kind: 'code',
-        code: `import { LEGACY_SSH_CONFIG, LegacySsh } from '@leyyo/legacy-ssh';
+        code: `// src/main.ts
+import { LEGACY_SSH_CONFIG, LegacySsh } from '@leyyo/legacy-ssh';
 
 // LEGACY_SSH_BOOKING_HOST=booking.velo.local
 // LEGACY_SSH_BOOKING_USER=export
@@ -202,10 +199,11 @@ LegacySsh.named('booking')
         id: 'legacy-ldap',
         title: 'Staff sign in with their directory password',
         intro:
-          'Shop staff already have an account in the company directory, and nobody wants a second password. The sign-in finds the user by the name typed into the form, escaped so a name like `emma)(uid=*` matches nobody, then checks the password with a bind.',
+          'Shop staff already have an account in the company directory, and nobody wants a second password to forget. The sign-in finds the user by the name typed into the form, escaped so a name like `emma)(uid=*` matches nobody, then checks the password with a bind: the directory checks it, the service never sees a hash. The shop manager’s screen lists the staff of one shop from the same directory. A memory double stands in for the directory.',
         kind: 'run',
         logs: false,
-        code: `import { LegacyHost, legacies } from '@leyyo/legacy';
+        code: `import { legacies } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacyLdap, ldapts } from '@leyyo/legacy-ldap';
 import { LegacyLdapMemory } from '@leyyo/legacy-ldap/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -221,7 +219,7 @@ for (const [uid, shop] of [['emma', 'kadikoy'], ['zofia', 'besiktas'], ['ali', '
   });
 }
 // hide-end
-// staff-sign-in.service.ts
+// src/staff/staff-sign-in.service.ts
 async function signIn(name: string, password: string) {
   const directory = legacies.get(LegacyLdap, 'staff');
   const user = await directory.findOne(ldapts.escapeFilter\`(&(objectClass=inetOrgPerson)(uid=\${name}))\`, { attributes: ['cn'] });
@@ -229,37 +227,20 @@ async function signIn(name: string, password: string) {
   return (await directory.authenticate(user.dn, password)) ? \`welcome, \${user['cn']}\` : 'wrong password';
 }
 
+// src/staff/shop-staff.service.ts: the manager's screen
+async function staffOf(shop: string) {
+  const staff = await legacies.get(LegacyLdap, 'staff').search(ldapts.escapeFilter\`(departmentNumber=\${shop})\`, {
+    base: 'ou=staff,dc=velo,dc=example',
+    attributes: ['uid'], // only what the screen shows
+  });
+  return staff.map((entry) => entry['uid']);
+}
+
+// POST /staff/sign-in, three times, and the manager's screen of Kadıköy
 out('emma', await signIn('emma', 'emma-secret'));
 out('a guess', await signIn('emma', 'guess'));
 out('an injection', await signIn('emma)(uid=*', 'x'));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'legacy-ldap-search',
-        title: 'Who works at the Kadıköy shop',
-        intro:
-          'The shop manager’s screen lists the staff of one shop, straight from the directory.',
-        kind: 'run',
-        logs: false,
-        code: `import { LegacyHost, legacies } from '@leyyo/legacy';
-import { LegacyLdap } from '@leyyo/legacy-ldap';
-import { LegacyLdapMemory } from '@leyyo/legacy-ldap/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-// hide-start
-const ldap = LegacyLdapMemory.create('staff').configure({ url: 'ldap://memory', baseDn: 'dc=velo,dc=example' }).attach();
-const app = await testKit.app({ classes: [LegacyHost] });
-await ldap.add('dc=velo,dc=example', { objectClass: 'domain', dc: 'velo' });
-await ldap.add('ou=staff,dc=velo,dc=example', { objectClass: 'organizationalUnit', ou: 'staff' });
-for (const [uid, shop] of [['emma', 'kadikoy'], ['zofia', 'besiktas'], ['ali', 'kadikoy']]) {
-  await ldap.add(\`uid=\${uid},ou=staff,dc=velo,dc=example\`, { objectClass: ['inetOrgPerson'], uid, departmentNumber: shop });
-}
-// hide-end
-const staff = await legacies.get(LegacyLdap, 'staff').search('(departmentNumber=kadikoy)', {
-  base: 'ou=staff,dc=velo,dc=example',
-  attributes: ['uid'],
-});
-out('staff', staff.map((entry) => entry['uid']));
+out('kadikoy', await staffOf('kadikoy'));
 await app.stop(); // hide`,
       },
     ],
@@ -270,55 +251,45 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'SOAP services',
     summary:
-      '`LegacySoap` is the client of one WSDL (on the `soap` library): opening loads the WSDL, so a wrong one stops the start. `call(operation, args, { headers, soapHeaders, timeoutMs })` runs an operation by its name and gives `{ result, rawResponse }`, the body of the answer and its XML; an operation the WSDL does not have is a `DeveloperError` (`leyyo.legacy.soap.unknown-operation`). `operations()` lists the WSDL’s operations (`service`, `port`, `operation`, `input`, `output`). `security` is `none`, `basic` (HTTP Basic) or `ws-security` (a UsernameToken, `passwordType` `text` or `digest`); `endpoint` replaces the address in the WSDL. A Fault of the client is `LegacyRequestError` (400), one of the server `LegacySystemError`, a WS-Security Fault or HTTP 401/403 `LegacyAuthenticationError`; the params carry `faultCode`, `faultSubcode`, `faultString` and the HTTP `status`, never the body. The metrics label every call `op="call"`, never with the operation’s name. A Fault of the server (`soap:Server`, `Database offline`) is a `LegacySystemError` with no status of its own: a fault of the service, not of its caller. `LegacySoapMemory` reads no WSDL: `answer(operation, handler)` and `fault(operation, { code, text })` say what an operation answers, and `calls` lists the calls it took.',
+      '`LegacySoap` is the client of one WSDL (on the `soap` library): opening loads the WSDL, so a wrong one stops the start. `call(operation, args, { headers, soapHeaders, timeoutMs })` runs an operation by its name and gives `{ result, rawResponse }`, the body of the answer and its XML; an operation the WSDL does not have is a `DeveloperError` (`leyyo.legacy.soap.unknown-operation`). `operations()` lists the WSDL’s operations (`service`, `port`, `operation`, `input`, `output`). `security` is `none`, `basic` (HTTP Basic) or `ws-security` (a UsernameToken, `passwordType` `text` or `digest`); `endpoint` replaces the address in the WSDL. A Fault of the client is `LegacyRequestError` (400), one of the server `LegacySystemError`, a WS-Security Fault or HTTP 401/403 `LegacyAuthenticationError`; the params carry `faultCode`, `faultSubcode`, `faultString` and the HTTP `status`, never the body. The metrics label every call `op="call"`, never with the operation’s name. A Fault of the server (`soap:Server`, `Database offline`) is a `LegacySystemError` with no status of its own: a fault of the service, not of its caller. `LegacySoapMemory` reads no WSDL: `answer(operation, handler)` and `fault(operation, { code, text })` say what an operation answers, and `calls` lists the calls it took. Why a Fault’s body never reaches the error: it may echo the request, and the request of a registry or a bank holds personal data that must not reach a log.',
     examples: [
       {
         id: 'legacy-soap',
         title: 'Check a rider’s identity number with the government service',
         intro:
-          'A rental contract in Turkey needs a verified identity number, and the population registry (KPS) answers only over SOAP. The memory double here stands for the service: it accepts this number and refuses a malformed one with a client Fault.',
+          'A rental contract in Turkey needs a verified identity number, and the population registry (KPS) answers only over SOAP. A number typed with a digit missing comes back as a client Fault, which reaches the service as a `LegacyRequestError` with the fault’s code and text, never its body. The memory double here stands for the registry: it accepts this number and refuses the short one.',
         kind: 'run',
         logs: false,
-        code: `import { LegacyHost, legacies } from '@leyyo/legacy';
+        code: `import type { BaseError } from '@leyyo/core';
+import { legacies } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacySoap } from '@leyyo/legacy-soap';
 import { LegacySoapMemory } from '@leyyo/legacy-soap/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: LegacySoap.named('kps').configure(LEGACY_SOAP_CONFIG).attach();
 // hide-start
 const kps = LegacySoapMemory.create('kps').configure({ wsdlUrl: 'memory' }).attach();
 kps.answer('TCKimlikNoDogrula', (args) => ({ TCKimlikNoDogrulaResult: (args as { TCKimlikNo: string }).TCKimlikNo === '10000000146' }));
 const app = await testKit.app({ classes: [LegacyHost] });
 // hide-end
-// identity.service.ts
-const registry = legacies.get(LegacySoap, 'kps');
-const { result } = await registry.call<{ TCKimlikNoDogrulaResult: boolean }>(
-  'TCKimlikNoDogrula',
-  { TCKimlikNo: '10000000146', Ad: 'EMMA', Soyad: 'DEMIR', DogumYili: 1990 },
-  { headers: { 'Request-Id': 'rq-7f3a91' } },
-);
-out('verified', result.TCKimlikNoDogrulaResult);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'legacy-soap-fault',
-        title: 'A Fault from the registry',
-        intro:
-          'The number was typed with a digit missing. The registry answers with a client Fault, which reaches the service as a `LegacyRequestError` with the fault’s code and text, never its body. The memory double stands for the registry.',
-        kind: 'run',
-        logs: false,
-        code: `import type { BaseError } from '@leyyo/core';
-import { LegacyHost, legacies } from '@leyyo/legacy';
-import { LegacySoap } from '@leyyo/legacy-soap';
-import { LegacySoapMemory } from '@leyyo/legacy-soap/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
+// src/riders/identity.service.ts
+async function isIdentityVerified(rider: { tckn: string; name: string; surname: string; birthYear: number }) {
+  // main.ts attached LegacySoap.named('kps').configure(LEGACY_SOAP_CONFIG): the WSDL loads at start
+  const { result } = await legacies.get(LegacySoap, 'kps').call<{ TCKimlikNoDogrulaResult: boolean }>(
+    'TCKimlikNoDogrula', // an operation of the WSDL, by its name
+    { TCKimlikNo: rider.tckn, Ad: rider.name, Soyad: rider.surname, DogumYili: rider.birthYear },
+    { headers: { 'Request-Id': 'rq-7f3a91' } },
+  );
+  return result.TCKimlikNoDogrulaResult;
+}
 
-LegacySoapMemory.create('kps').configure({ wsdlUrl: 'memory' }).attach().fault('TCKimlikNoDogrula', { code: 'soap:Client', text: 'Invalid TCKN' }); // hide
-const app = await testKit.app({ classes: [LegacyHost] }); // hide
+out('verified', await isIdentityVerified({ tckn: '10000000146', name: 'EMMA', surname: 'DEMIR', birthYear: 1990 }));
+kps.fault('TCKimlikNoDogrula', { code: 'soap:Client', text: 'Invalid TCKN' }); // hide
 
 try {
-  await legacies.get(LegacySoap, 'kps').call('TCKimlikNoDogrula', { TCKimlikNo: '1000000014' });
+  await isIdentityVerified({ tckn: '1000000014', name: 'EMMA', surname: 'DEMIR', birthYear: 1990 }); // a digit missing
 } catch (e) {
+  // a 400 for the form, with the registry's own words
   out('error', (e as BaseError).name);
   out('params', (e as BaseError).params);
 }
@@ -327,9 +298,11 @@ await app.stop(); // hide`,
       {
         id: 'legacy-soap-setup',
         title: 'A bank service with WS-Security and a client certificate',
-        intro: 'What no environment variable carries goes to the options and to `.native(...)`.',
+        intro:
+          'Refunds above a limit go through the bank’s old SOAP payment service, which wants WS-Security and a client certificate. What no environment variable carries goes to the options and to `.native(...)`.',
         kind: 'code',
-        code: `import { readFileSync } from 'node:fs';
+        code: `// src/main.ts
+import { readFileSync } from 'node:fs';
 import { LEGACY_SOAP_CONFIG, LegacySoap } from '@leyyo/legacy-soap';
 
 // LEGACY_SOAP_BANK_WSDL_URL=https://ws.bank.example/Payments.svc?wsdl
@@ -357,10 +330,11 @@ LegacySoap.named('bank')
         id: 'legacy-imap',
         title: 'Turn damage reports from e-mail into tickets',
         intro:
-          'Riders report damage by writing to damage@velo.example. The job takes the unread mails, opens a ticket for each and moves them to `Archive`. The memory double stands for the mail server and has one unread report and one already read.',
+          'Riders report damage by writing to damage@velo.example, and the mails sat unread for days because nobody owned that inbox. Now a job takes the unread mails, opens a ticket for each and moves them to `Archive`. The memory double stands for the mail server and has one unread report and one already read.',
         kind: 'run',
         logs: false,
-        code: `import { LegacyHost, legacies } from '@leyyo/legacy';
+        code: `import { legacies } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacyImap } from '@leyyo/legacy-imap';
 import { LegacyImapMemory } from '@leyyo/legacy-imap/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -373,15 +347,20 @@ memory.deliver('INBOX', mail('emma@mail.example', 'Flat tyre on b-17'));
 memory.deliver('INBOX', mail('zofia@mail.example', 'Broken bell on b-21'), ['\\\\Seen']);
 memory.deliver('Archive', mail('ali@mail.example', 'Old report'));
 // hide-end
-// damage-mail.job.ts
-const mailbox = legacies.get(LegacyImap, 'damage');
-const unread = await mailbox.search('INBOX', { seen: false });
-for (const message of await mailbox.fetch('INBOX', unread, { envelope: true })) {
-  out('ticket', { from: message.envelope?.from?.[0]?.address, subject: message.envelope?.subject });
+// src/damage/damage-mail.job.ts
+async function ticketsFromMail() {
+  const mailbox = legacies.get(LegacyImap, 'damage');
+  const unread = await mailbox.search('INBOX', { seen: false }); // UIDs, the names of the messages
+  const tickets = (await mailbox.fetch('INBOX', unread, { envelope: true })).map((message) => ({
+    from: message.envelope?.from?.[0]?.address,
+    subject: message.envelope?.subject,
+  }));
+  await mailbox.markSeen('INBOX', unread);
+  const moved = await mailbox.move('INBOX', unread, 'Archive'); // a moved message gets a new UID there
+  return { tickets, moved: Object.fromEntries(moved) };
 }
-await mailbox.markSeen('INBOX', unread);
-const moved = await mailbox.move('INBOX', unread, 'Archive');
-out('moved', Object.fromEntries(moved)); // old UID: new UID
+
+out('run', await ticketsFromMail());
 await app.stop(); // hide`,
       },
     ],
@@ -399,23 +378,27 @@ await app.stop(); // hide`,
         id: 'legacy-timeouts',
         title: 'A download nobody finished reading',
         intro:
-          'A bug left a `readStream` of the partner’s server unread, and with it a file handle on the server. The guard every driver puts around its streams destroys it once it sat idle too long (60 seconds by default, 50 ms here) and gives the handle back. This is the guard as a driver of your own uses it.',
+          'A bug left a `readStream` of the partner’s server unread, and with it a file handle on the server; after a week the partner’s server refused new sessions. The guard every driver puts around its streams destroys it once it sat idle too long (60 seconds by default, 50 ms here) and gives the handle back. This is the guard as a driver of your own uses it.',
         kind: 'run',
         logs: false,
         code: `import { PassThrough } from 'node:stream';
 import type { BaseError } from '@leyyo/core';
 import { legacyDownloadGuard } from '@leyyo/legacy';
 
-// my-legacy.driver.ts: the stream of the library, wrapped before the caller gets it
-const remote = new PassThrough();
-const download = legacyDownloadGuard.wrap(remote, {
-  connection: 'partner',
-  op: 'read-stream',
-  idleTimeoutMs: 50,
-  release: () => remote.destroy(), // give the file handle back; runs once, however the stream ends
-});
+// src/legacy/acme.driver.ts
+function guardedDownload(remote: PassThrough) {
+  // the stream of the library, wrapped before the caller gets it
+  return legacyDownloadGuard.wrap(remote, {
+    connection: 'partner',
+    op: 'read-stream',
+    idleTimeoutMs: 50,
+    release: () => remote.destroy(), // give the file handle back; runs once, however the stream ends
+  });
+}
 
 // the caller forgot to read it
+const remote = new PassThrough();
+const download = guardedDownload(remote);
 const error = await new Promise<BaseError>((resolve) => download.once('error', resolve));
 out('error', error.name);
 out('params', error.params);
@@ -430,16 +413,17 @@ out('released', remote.destroyed);`,
     level: 'scale',
     label: 'The errors of a legacy system, by class',
     summary:
-      'Every driver maps its library’s errors to the same eight classes of `@leyyo/legacy` (the table above), the library’s error as the cause and `connection` and `op` in the params: a caller catches `LegacyNotFoundError`, never an SFTP `NO_SUCH_FILE`, an FTP 550, an LDAP 32 or an IMAP `NONEXISTENT`. Only `LegacyUnavailableError` (503: the system cannot be reached, the connection broke) marks a connection down. A refused login or right is `LegacyAuthenticationError`, 500, a problem of the setup; a timeout of one operation or a refusal for now (FTP 450 and 451, an IMAP `UNAVAILABLE` answer) is `LegacyTimeoutError` (504); a limit, a busy or throttled answer (a SOAP 429, LDAP 51, imapflow’s `ETHROTTLE`, FTP 452 and 552) is `LegacyQuotaError` (429); none of them takes the connection down. Their message names the connection and the operation (`Legacy system bank has no such item (read)`), and the params carry `connection` and `op`. An operation on a connection that was closed is `LegacyUnavailableError` (503). `mapError(e, op)` maps an error of the native client the same way, for code that uses `native`. Mistakes of the code or the setup are `DeveloperError`s with a key (`leyyo.legacy.not-found`, `leyyo.legacy.duplicate-name`, ...), listed below.',
+      'Every driver maps its library’s errors to the same eight classes of `@leyyo/legacy` (the table above), the library’s error as the cause and `connection` and `op` in the params: a caller catches `LegacyNotFoundError`, never an SFTP `NO_SUCH_FILE`, an FTP 550, an LDAP 32 or an IMAP `NONEXISTENT`. Only `LegacyUnavailableError` (503: the system cannot be reached, the connection broke) marks a connection down. A refused login or right is `LegacyAuthenticationError`, 500, a problem of the setup; a timeout of one operation or a refusal for now (FTP 450 and 451, an IMAP `UNAVAILABLE` answer) is `LegacyTimeoutError` (504); a limit, a busy or throttled answer (a SOAP 429, LDAP 51, imapflow’s `ETHROTTLE`, FTP 452 and 552) is `LegacyQuotaError` (429); none of them takes the connection down. Their message names the connection and the operation (`Legacy system bank has no such item (read)`), and the params carry `connection` and `op`. An operation on a connection that was closed is `LegacyUnavailableError` (503). `mapError(e, op)` maps an error of the native client the same way, for code that uses `native`. Mistakes of the code or the setup are `DeveloperError`s with a key (`leyyo.legacy.not-found`, `leyyo.legacy.duplicate-name`, ...), listed below. Why a throttled answer is a 429 and not a 503: a busy system is there and will answer later, so it must not mark the connection down, and the caller can wait and retry, as with any rate limit.',
     examples: [
       {
         id: 'legacy-errors',
         title: 'A statement the bank has not uploaded yet',
         intro:
-          'The bank uploads the monthly statement “some time in the first week”. The job catches the missing file by its class, the same `LegacyNotFoundError` an LDAP entry or an IMAP message would give, and tries again tomorrow. The memory double stands for the bank’s FTP server.',
+          'The bank uploads the monthly statement “some time in the first week”, and the first version of the import paged ops at three in the morning about an FTP 550. The job now catches the missing file by its class, the same `LegacyNotFoundError` an LDAP entry or an IMAP message would give, and tries again tomorrow. The memory double stands for the bank’s FTP server.',
         kind: 'run',
         logs: false,
-        code: `import { LegacyHost, LegacyNotFoundError, legacies } from '@leyyo/legacy';
+        code: `import { LegacyNotFoundError, legacies } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacyFtp } from '@leyyo/legacy-ftp';
 import { LegacyFtpMemory } from '@leyyo/legacy-ftp/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -447,12 +431,13 @@ import { testKit } from '@leyyo/test'; // hide
 LegacyFtpMemory.create('bank').configure({ host: 'memory' }).attach(); // hide
 const app = await testKit.app({ classes: [LegacyHost] }); // hide
 
-// statement-import.job.ts
+// src/billing/statement-import.job.ts
 try {
   await legacies.get(LegacyFtp, 'bank').read('statements/2026-11.csv');
 } catch (e) {
   if (!(e instanceof LegacyNotFoundError)) throw e;
-  out('message', e.message); // not there yet: try again tomorrow
+  // not there yet: try again tomorrow, nobody is paged
+  out('message', e.message);
   out('params', e.params);
 }
 await app.stop(); // hide`,
@@ -472,15 +457,16 @@ await app.stop(); // hide`,
         id: 'legacy-hooks',
         title: 'Log which legacy connections a pod opened',
         intro:
-          'Ops want to see, per pod, which old systems it connected to and with which settings, without a password ever reaching the log. A hook on the area hears every open and close; without a `digestKey` the secret fields are left out.',
+          'After an outage ops asked which pods had connected to the booking server, and with which settings; nobody could say. A hook on the area hears every open and close, and logs the settings without a password ever reaching the log: without a `digestKey` the secret fields are left out. A memory double stands in for the SSH server.',
         kind: 'run',
         logs: false,
         code: `import { logger } from '@leyyo/core';
-import { LegacyHost, legacies } from '@leyyo/legacy';
+import { legacies } from '@leyyo/legacy';
+import { LegacyHost } from '@leyyo/legacy'; // hide
 import { LegacySshMemory } from '@leyyo/legacy-ssh/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// main.ts
+// src/main.ts
 const log = logger.named('velo.ops.LegacyConnections');
 legacies.hook({
   opened: (e) => log.info('legacy opened', { tech: e.tech, name: e.name, given: e.given, fields: e.fields, omitted: e.omitted }),
@@ -495,9 +481,11 @@ out('logged', app.logs.filter((l) => l.logger === 'velo.ops.LegacyConnections').
       {
         id: 'legacy-optional',
         title: 'A mailbox the service can run without',
-        intro: 'Where it is defined, in `main.ts`; the rest of the code is the same.',
+        intro:
+          'The damage mailbox is useful, not vital: a deploy should not fail because the mail server is in maintenance. It is made optional where it is defined, in `main.ts`; the rest of the code is the same.',
         kind: 'code',
-        code: `import { LEGACY_IMAP_CONFIG, LegacyImap } from '@leyyo/legacy-imap';
+        code: `// src/main.ts
+import { LEGACY_IMAP_CONFIG, LegacyImap } from '@leyyo/legacy-imap';
 
 LegacyImap.named('damage').configure(LEGACY_IMAP_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its operations fail at once with
@@ -518,10 +506,12 @@ LegacyImap.named('damage').configure(LEGACY_IMAP_CONFIG).optional().attach();
     examples: [
       {
         id: 'legacy-secure',
-        title: 'TLS of each driver, in main.ts',
-        intro: 'The keys carry what changes per environment; the TLS objects only code gives.',
+        title: 'The corporate CA, for the bank, the directory and the mailbox',
+        intro:
+          'The bank’s FTPS server, the Active Directory and the mail server all show certificates of the company’s own CA, which Node does not trust. The keys carry what changes per environment; the TLS objects, which no environment variable can hold, only code gives.',
         kind: 'code',
-        code: `import { readFileSync } from 'node:fs';
+        code: `// src/main.ts
+import { readFileSync } from 'node:fs';
 import { LEGACY_FTP_CONFIG, LegacyFtp } from '@leyyo/legacy-ftp';
 import { LEGACY_IMAP_CONFIG, LegacyImap } from '@leyyo/legacy-imap';
 import { LEGACY_LDAP_CONFIG, LegacyLdap } from '@leyyo/legacy-ldap';
@@ -554,13 +544,14 @@ LegacyImap.named('damage').configure(LEGACY_IMAP_CONFIG) // LEGACY_IMAP_DAMAGE_A
         id: 'legacy-testing',
         title: 'Test the archive job with no server at all',
         intro:
-          'The archive job takes `LegacyFiles`, so its test needs no driver: `LegacyFilesMemory` keeps the files with the drivers’ path rules, atomic writes and error classes.',
+          'The archive job takes `LegacyFiles`, so its test needs no driver and no server in a container: `LegacyFilesMemory` keeps the files with the drivers’ path rules, atomic writes and error classes.',
         kind: 'run',
         logs: false,
         code: `import { Readable } from 'node:stream';
 import { LegacyFilesMemory } from '@leyyo/legacy/testing';
 
-const files = new LegacyFilesMemory('partner');
+// test/archive.job.test.ts
+const files = new LegacyFilesMemory('partner'); // the file server the job would get, in memory
 await files.mkdir('inbox/2026/11');
 await files.write('inbox/2026/11/a.csv', 'r-1001;b-17');
 await files.write('inbox/2026/11/b.csv', Readable.from(['r-1002;', 'b-21'])); // a stream
@@ -583,9 +574,11 @@ out('b.csv', new TextDecoder().decode(await files.read('inbox/2026/11/b.csv')));
       {
         id: 'legacy-native',
         title: 'Port forwarding on the SSH connection',
-        intro: 'What the driver does not offer, on its open client, with its errors mapped.',
+        intro:
+          'The booking system’s database listens only inside its network, and the reconciliation job needs to read it once a month. The driver has no tunnel, but its open ssh2 client does; the errors still come back as the package’s classes.',
         kind: 'code',
-        code: `import { InjectLegacy } from '@leyyo/legacy';
+        code: `// src/booking/booking-tunnel.ts
+import { InjectLegacy } from '@leyyo/legacy';
 import { LegacySsh } from '@leyyo/legacy-ssh';
 
 class BookingTunnel {
@@ -616,9 +609,11 @@ class BookingTunnel {
       {
         id: 'legacy-own-driver',
         title: 'The shape of a driver',
-        intro: '`LegacySsh` of `@leyyo/legacy-ssh` is a complete one to read.',
+        intro:
+          'The finance team still has an AS/400-era system that speaks its own protocol over a socket, with a small client library. A driver of its own gets the pool, the health check, the metrics and the hooks from the base. `LegacySsh` of `@leyyo/legacy-ssh` is a complete one to read.',
         kind: 'code',
-        code: `import { Config, Field, Sealed, type HookSet } from '@leyyo/core';
+        code: `// src/legacy/acme.driver.ts
+import { Config, Field, Sealed, type HookSet } from '@leyyo/core';
 import { LegacyBase, LegacySetup, LegacyUnavailableError, type LegacyErrorClass, type LegacyHook, type LegacyOptions, type LegacySettings } from '@leyyo/legacy';
 
 export const LEGACY_ACME_CONFIG = 'velo.legacy.LegacyAcmeConfig';

@@ -8,9 +8,10 @@
  * The examples run on `@leyyo/sql-sqlite` with a database in memory, `@leyyo/vector-sqlite` and
  * `VectorMemory`, nothing to install; each example's code is run as it is by
  * `node commands/examples.cjs data-sources`, and its outputs go into `data-sources.generated.json`.
- * The page draws them `natural` (`src/components/natural.ts`): each `out('label', expr);` is shown
- * as `console.log(expr);`, one scenario each; the stop of the test kit is a hidden line. The keys of
- * the setup errors are told in the summaries, not printed.
+ * The page draws them `natural` (`src/components/natural.ts`). Each example starts from a moment of
+ * a Velo developer told in its intro and shows the code where it lives (`main.ts`, a repository, a
+ * health job); the test kit that starts the application is hidden. The keys of the setup errors
+ * are told in the summaries, not printed.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -24,30 +25,30 @@ export const DATA_SOURCES_SECTIONS: readonly PiiSink[] = [
     principles: ['convention-over-configuration'],
     label: 'The names of a driver',
     summary:
-      'Every name of a driver comes from its package, `@leyyo/{provider}-{driver}`: the provider is the area (`sql`, `cache`, `vector`), the driver the rest (`postgres`, `sqlite`, `aws`). `@leyyo/sql-postgres` has the class that goes into DI and the pool, `SqlPostgres`; its setup class, `SqlPostgresSetup`; its options interface, `SqlPostgresOptions`; its config class, `SqlPostgresConfig`, whose FQN `leyyo.sql.postgres.SqlPostgresConfig` is exported as the token `SQL_POSTGRES_CONFIG`; and its environment keys, `SQL_POSTGRES_{FIELD}`, the field in UPPER_SNAKE_CASE with nested fields joined (`pool.max` is `SQL_POSTGRES_POOL_MAX`) and the unit in the name (`connectTimeoutMs` is `SQL_POSTGRES_CONNECT_TIMEOUT_MS`). A driver of several words keeps them all: `@leyyo/document-cosmos` is `DocumentCosmos`, `@leyyo/bucket-fs` `BucketFs`. Knowing one driver, you can name the parts of every other without looking them up.',
+      'Every name of a driver comes from its package, `@leyyo/{provider}-{driver}`: the provider is the area (`sql`, `cache`, `vector`), the driver the rest (`postgres`, `sqlite`, `aws`). `@leyyo/sql-postgres` has the class that goes into DI and the pool, `SqlPostgres`; its setup class, `SqlPostgresSetup`; its options interface, `SqlPostgresOptions`; its config class, `SqlPostgresConfig`, whose FQN `leyyo.sql.postgres.SqlPostgresConfig` is exported as the token `SQL_POSTGRES_CONFIG`; and its environment keys, `SQL_POSTGRES_{FIELD}`, the field in UPPER_SNAKE_CASE with nested fields joined (`pool.max` is `SQL_POSTGRES_POOL_MAX`) and the unit in the name (`connectTimeoutMs` is `SQL_POSTGRES_CONNECT_TIMEOUT_MS`). A driver of several words keeps them all: `@leyyo/document-cosmos` is `DocumentCosmos`, `@leyyo/bucket-fs` `BucketFs`. Why a naming rule and not a free choice per package: an operator who sets `SQL_POSTGRES_HOST` on Monday can guess `CACHE_REDIS_HOST` on Tuesday, and a developer who knows one driver can name the parts of every other without looking them up. The price is long names.',
     examples: [
       {
         id: 'data-sources-names',
-        title: 'The keys `@leyyo/sql-sqlite` reads',
+        title: 'Which keys does the deploy have to set?',
         intro:
-          'Its parts are `SqlSqlite`, `SqlSqliteSetup`, `SqlSqliteOptions`, `SqlSqliteConfig` and the token `SQL_SQLITE_CONFIG`. One connection read from its config; the report of the config lists every key the driver reads, never a value.',
+          'The platform team asked for the list of environment keys the rental service reads before they write its Helm values. Nobody had to grep the code: the driver is `@leyyo/sql-sqlite`, so its keys start with `SQL_SQLITE_`, and the config report lists every one of them with its status, never a value.',
         kind: 'run',
         logs: false,
         code: `import { config } from '@leyyo/core';
 import { SqlHost } from '@leyyo/sql';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  config: { SQL_SQLITE_FILE: ':memory:' },
-  setup: () => {
-    SqlSqlite.configure(SQL_SQLITE_CONFIG);
-  },
-});
+// src/main.ts
+function main(): void {
+  SqlSqlite.configure(SQL_SQLITE_CONFIG); // the token is the FQN of the config class
+}
+// hide-start
+const app = await testKit.app({ classes: [SqlHost], config: { SQL_SQLITE_FILE: ':memory:' }, setup: main });
+// hide-end
 
+// commands/list-keys.ts: what the platform team got
 out('SQL_SQLITE_CONFIG', SQL_SQLITE_CONFIG);
-
 const keys = config.report().filter((entry) => entry.section === SQL_SQLITE_CONFIG);
 out('keys', keys.map((entry) => \`\${entry.key}: \${entry.status}\`));
 await app.stop(); // hide`,
@@ -61,31 +62,38 @@ await app.stop(); // hide`,
     principles: ['12f-3'],
     label: 'Create, configure, attach',
     summary:
-      'A connection is set up in `main.ts` with one chain. `{Driver}.create(name?)` gives the setup object; `.configure(...)`, called once, says where its settings come from; `.attach()` builds it and returns the DI class. The argument of `.configure` decides: an object is the options themselves (nothing is read from the environment); a string is the FQN token (`SQL_POSTGRES_CONFIG`); the config class (`SqlPostgresConfig`) or an arrow returning it (`() => SqlPostgresConfig`, for an import cycle) names the same config. A token, a class or an arrow is resolved at the start, after the config is loaded, never at `.attach()`, so never pass the values yourself (`config.get(...)` before the load fails). The static `{Driver}.configure(...)` is `create().configure(...)` for `main`, and `{Driver}.named(name)` answers only `configure`, so a name always comes first. `.attach()` is optional: a setup left without it is attached when the application starts, before the connections open, in the order the setups were created; `.attach()` is for code that keeps the connection in a variable.',
+      'A connection is set up in `main.ts` with one chain. `{Driver}.create(name?)` gives the setup object; `.configure(...)`, called once, says where its settings come from; `.attach()` builds it and returns the DI class. The argument of `.configure` decides: an object is the options themselves (nothing is read from the environment); a string is the FQN token (`SQL_POSTGRES_CONFIG`); the config class (`SqlPostgresConfig`) or an arrow returning it (`() => SqlPostgresConfig`, for an import cycle) names the same config. A token, a class or an arrow is resolved at the start, after the config is loaded, never at `.attach()`, so never read the values yourself (`config.get(...)` before the load fails). The static `{Driver}.configure(...)` is `create().configure(...)` for `main`, and `{Driver}.named(name)` answers only `configure`, so a name always comes first. `.attach()` is optional: a setup left without it is attached when the application starts, before the connections open, in the order the setups were created; `.attach()` is for code that keeps the connection in a variable. Why a chain in `main.ts` and not a module: the place where an application says which databases it talks to is one file you can read top to bottom, and nothing connects because a package was imported.',
     examples: [
       {
         id: 'data-sources-setup',
-        title: 'Four ways to say where the settings are',
+        title: 'Four databases in one main.ts',
         intro:
-          'Options, the token, the class and an arrow. Only `archive` calls `.attach()`: it is built on its line, so it comes first; the others are attached at the start, in the order they were created.',
+          'Velo’s rental service talks to four SQLite files today: the shop, its reports, an archive and a scratch database for the tests of the day. Each line says where its settings come from in the way that fits it. Only the archive is kept in a variable, because the night job uses it before the container is up; so it is built on its own line and comes first in the pool.',
         kind: 'run',
         logs: false,
         code: `import { SqlHost, sqls } from '@leyyo/sql';
 import { SQL_SQLITE_CONFIG, SqlSqlite, SqlSqliteConfig } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts
 let archive: SqlSqlite | undefined;
+
+function main(): void {
+  SqlSqlite.configure({ file: ':memory:' }); // main: the options in code, no environment key
+  SqlSqlite.named('shop').configure(SQL_SQLITE_CONFIG); // the token: reads SQL_SQLITE_SHOP_*
+  SqlSqlite.named('reports').configure(SqlSqliteConfig); // the class: the same, SQL_SQLITE_REPORTS_*
+  // An arrow when the config class sits in an import cycle; .attach() because the night job keeps it
+  archive = SqlSqlite.named('archive').configure(() => SqlSqliteConfig).attach();
+}
+// hide-start
 const app = await testKit.app({
   classes: [SqlHost],
   config: { SQL_SQLITE_SHOP_FILE: ':memory:', SQL_SQLITE_REPORTS_FILE: ':memory:', SQL_SQLITE_ARCHIVE_FILE: ':memory:' },
-  setup: () => {
-    SqlSqlite.configure({ file: ':memory:' }); // main: the options, no environment
-    SqlSqlite.named('shop').configure(SQL_SQLITE_CONFIG); // the token: SQL_SQLITE_SHOP_*
-    SqlSqlite.named('reports').configure(SqlSqliteConfig); // the class: SQL_SQLITE_REPORTS_*
-    archive = SqlSqlite.named('archive').configure(() => SqlSqliteConfig).attach(); // an arrow, kept in a variable
-  },
+  setup: main,
 });
+// hide-end
 
+// src/health/connections.job.ts: what the start-up check sees
 out('connections', sqls.list().map((connection) => connection.name));
 out('archive.isConnected', archive!.isConnected);
 await app.stop(); // hide`,
@@ -98,28 +106,34 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Named instances',
     summary:
-      "An instance without a name is `main`: `create()` and `create('main')` are the same instance and read `{PROVIDER}_{DRIVER}_*`. Any other name, in kebab-case, joins the prefix: `create('reports')` reads `SQL_POSTGRES_REPORTS_*`, `create('daily-reports')` `SQL_POSTGRES_DAILY_REPORTS_*`. The keys of a name come from a fork of the driver's config class that the driver makes for that name, once, under its own FQN (`leyyo.sql.postgres.SqlPostgresReportsConfig`), with the same fields, types, defaults and secrets, so the application writes no config for a second database. A name that is not kebab-case (`DailyReports`) is refused when the setup is built (`leyyo.{area}.invalid-name`).",
+      "An instance without a name is `main`: `create()` and `create('main')` are the same instance and read `{PROVIDER}_{DRIVER}_*`. Any other name, in kebab-case, joins the prefix: `create('reports')` reads `SQL_POSTGRES_REPORTS_*`, `create('daily-reports')` `SQL_POSTGRES_DAILY_REPORTS_*`. The keys of a name come from a fork of the driver's config class that the driver makes for that name, once, under its own FQN (`leyyo.sql.postgres.SqlPostgresReportsConfig`), with the same fields, types, defaults and secrets, so the application writes no config for a second database. A name that is not kebab-case (`DailyReports`) is refused when the setup is built (`leyyo.{area}.invalid-name`). Why a pool by name rather than one provider per kind: a service often holds two databases of one kind (the shop and its reports), and each needs its own keys and its own health check.",
     examples: [
       {
         id: 'data-sources-named',
-        title: 'The shop and its daily reports',
-        intro: 'The report of the config names the section each key was read for.',
+        title: 'Daily reports on their own database, with no config class written',
+        intro:
+          'Finance wanted a daily report that does not slow the shop down, on a database of its own. The developer wrote one line in `main.ts`; the deploy got one new key, and the config report shows which section read it.',
         kind: 'run',
         logs: false,
         code: `import { config } from '@leyyo/core';
 import { SqlHost } from '@leyyo/sql';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts
+function main(): void {
+  SqlSqlite.configure(SQL_SQLITE_CONFIG); // the shop: SQL_SQLITE_*
+  SqlSqlite.named('daily-reports').configure(SQL_SQLITE_CONFIG); // the reports: SQL_SQLITE_DAILY_REPORTS_*
+}
+// hide-start
 const app = await testKit.app({
   classes: [SqlHost],
   config: { SQL_SQLITE_FILE: ':memory:', SQL_SQLITE_DAILY_REPORTS_FILE: ':memory:' },
-  setup: () => {
-    SqlSqlite.configure(SQL_SQLITE_CONFIG);
-    SqlSqlite.named('daily-reports').configure(SQL_SQLITE_CONFIG);
-  },
+  setup: main,
 });
+// hide-end
 
+// src/health/config.job.ts: each file key and the config it was read for
 const files = config.report().filter((entry) => entry.key.endsWith('_FILE'));
 out('files', files.map((entry) => \`\${entry.key} for \${entry.section}\`));
 await app.stop(); // hide`,
@@ -133,50 +147,29 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Importing a driver needs no keys',
     summary:
-      'The config class of a driver is an on-demand section: `config.load()` skips it, and it is read only when an instance names it in `.configure(...)`. So importing `@leyyo/sql-postgres` makes none of its keys required, an application that gives options sets no variable of the driver, and a service that imports several drivers (one per environment) needs only the keys of the ones it configures. When an instance does name the config, its keys are checked at the start like every config, and a missing one stops the start with the key in the error, before a connection is tried: a `LifecycleHookError` whose cause is a `ConfigLoadError` listing each key and its problem.',
+      'The config class of a driver is an on-demand section: `config.load()` skips it, and it is read only when an instance names it in `.configure(...)`. So importing `@leyyo/sql-postgres` makes none of its keys required, an application that gives options sets no variable of the driver, and a service that imports several drivers (one per environment) needs only the keys of the ones it configures: with only options and an unconfigured `VectorSqlite` imported, the report lists no `SQL_` or `VECTOR_` key at all. When an instance does name the config, its keys are checked at the start like every config, and a missing one stops the start with the key in the error, before a connection is tried: a `LifecycleHookError` whose cause is a `ConfigLoadError` listing each key, its problem, a hint and a fix. Why stop the start: a pod that starts without its database key would only fail at the first request, minutes later, with a less clear error; Kubernetes keeps the old pods while the new one refuses to start.',
     examples: [
       {
-        id: 'data-sources-on-demand',
-        title: 'Two drivers imported, one configured with options',
-        intro: 'No key of either driver is read.',
-        kind: 'run',
-        logs: false,
-        code: `import { config } from '@leyyo/core';
-import { SqlHost } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { VectorSqlite } from '@leyyo/vector-sqlite';
-import { testKit } from '@leyyo/test';
-
-void VectorSqlite; // imported, never configured
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => {
-    SqlSqlite.configure({ file: ':memory:' });
-  },
-});
-
-const read = config.report().filter((entry) => entry.key.startsWith('SQL_') || entry.key.startsWith('VECTOR_'));
-out('read', read);
-await app.stop(); // hide`,
-      },
-      {
         id: 'data-sources-on-demand-missing',
-        title: 'The config named, its file missing',
-        intro: 'The start stops before a connection is tried, with the key in the error.',
+        title: 'The deploy forgot SQL_SQLITE_FILE',
+        intro:
+          'A new environment went up and the rental pod never got ready. The log said why on its first lines: the key, the config it belongs to, and how to fix it. Nothing tried to connect to a database with no file.',
         kind: 'run',
         logs: false,
         code: `import { BaseError, ConfigLoadError } from '@leyyo/core';
 import { SqlHost } from '@leyyo/sql';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts
+function main(): void {
+  SqlSqlite.configure(SQL_SQLITE_CONFIG); // reads SQL_SQLITE_FILE, which the deploy did not set
+}
+
+// src/start.ts: what the pod's log shows
 try {
-  await testKit.app({
-    classes: [SqlHost],
-    setup: () => {
-      SqlSqlite.configure(SQL_SQLITE_CONFIG);
-    },
-  });
+  // the start runs main(), then loads the config, before any connection is tried
+  await testKit.app({ classes: [SqlHost], setup: main }); // hide
 } catch (e) {
   const load = (e as BaseError).$causes.find((cause) => cause instanceof ConfigLoadError);
   out('problems', load?.items.map((item) => BaseError.cast(item).params));
@@ -189,32 +182,46 @@ await testKit.reset(); // hide`,
   {
     id: 'memory',
     level: 'build',
+    principles: ['solid-l'],
     label: 'Memory implementations for tests',
     summary:
-      "Most areas have an implementation in the process, `{ProviderName}Memory`: `BrokerMemory`, `BucketMemory`, `CacheMemory`, `DocumentMemory`, `GraphdbMemory`, `LlmMemory`, `MqttMemory`, `PubsubMemory`, `QueueMemory`, `SearchMemory`, `TimeseriesMemory`, `VectorMemory`, `WidecolumnMemory`, and `LegacyFilesMemory` for the file transfers of legacy systems; SQL uses SQLite in memory (`file: ':memory:'`) instead. A memory implementation extends the base class of its area like every driver, so the code under test takes it through the same `@Inject...` and the same pool, and the shared suite of the area holds it to the same contract. It has no config class and reads no key: `.configure(...)` takes only options, and a config token is refused when the setup is built (`leyyo.{area}.no-config`).",
+      "Most areas have an implementation in the process, `{ProviderName}Memory`: `BrokerMemory`, `BucketMemory`, `CacheMemory`, `DocumentMemory`, `GraphdbMemory`, `LlmMemory`, `MqttMemory`, `PubsubMemory`, `QueueMemory`, `SearchMemory`, `TimeseriesMemory`, `VectorMemory`, `WidecolumnMemory`, and `LegacyFilesMemory` for the file transfers of legacy systems; SQL uses SQLite in memory (`file: ':memory:'`) instead. A memory implementation extends the base class of its area like every driver, so the code under test takes it through the same `@Inject...` and the same pool. It has no config class and reads no key: `.configure(...)` takes only options, and a config token is refused when the setup is built (`leyyo.{area}.no-config`). Why a shared suite: each area ships one set of tests (`@leyyo/sql/testing`, `searchSuite`, ...) that the memory implementation and every driver must pass; a driver that cannot pass a test names it in `gaps`, with the reason. So a test that passes on memory says something true about Qdrant or PostgreSQL, and a fake that drifted from the real thing is caught in the package, not in your production.",
     examples: [
       {
         id: 'data-sources-memory',
-        title: 'A vector store in the process',
-        intro: 'Options only; in production the line names a real driver and its config.',
+        title: 'Testing “similar bikes” without a vector database on the laptop',
+        intro:
+          'The “similar bikes” box runs on Qdrant in production. A new developer should not need Qdrant to run the tests, so the test setup names the memory store; the service code does not know the difference.',
         kind: 'run',
         logs: false,
-        code: `import { VectorHost, VectorMemory, vectors } from '@leyyo/vector';
-import { testKit } from '@leyyo/test';
+        code: `import { InjectVector, VectorHost, VectorMemory, type VectorBase } from '@leyyo/vector';
+import { Injectable } from '@leyyo/core';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [VectorHost],
-  setup: () => {
-    VectorMemory.configure({}); // main.ts in production: VectorQdrant.configure(VECTOR_QDRANT_CONFIG)
-  },
-});
+// src/bikes/similar-bikes.service.ts
+@Injectable()
+class SimilarBikes {
+  @InjectVector() accessor store!: VectorBase; // Qdrant in production, memory in the tests
 
-const store = vectors.get();
-await store.createCollection('bikes', { dimension: 2, metric: 'cosine' });
-await store.upsert('bikes', [{ id: 'b-17', vector: [0.1, 0.9], metadata: {} }]);
+  async remember(bikeId: string, looks: number[]): Promise<number> {
+    await this.store.upsert('bikes', [{ id: bikeId, vector: looks, metadata: {} }]);
+    return this.store.count('bikes');
+  }
+}
 
-out('store.tech', store.tech);
-out('count', await store.count('bikes'));
+// test/setup.ts: main.ts in production says VectorQdrant.configure(VECTOR_QDRANT_CONFIG)
+function testSetup(): void {
+  VectorMemory.configure({}); // options only; a memory store reads no key
+}
+// hide-start
+const app = await testKit.app({ classes: [SimilarBikes, VectorHost], setup: testSetup });
+const similar = app.get(SimilarBikes);
+await similar.store.createCollection('bikes', { dimension: 2, metric: 'cosine' });
+// hide-end
+
+const count = await similar.remember('b-17', [0.1, 0.9]);
+out('store.tech', similar.store.tech);
+out('count', count);
 await app.stop(); // hide`,
       },
     ],
@@ -225,24 +232,27 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Choosing a driver',
     summary:
-      'The contract makes a driver a line of `main.ts`: the repositories, the errors they catch, the health check and the metrics stay the same when SQLite in the tests becomes PostgreSQL in production, or Redis becomes Valkey. Which area fits a kind of data, and which driver fits a server, is a question of its own: the decision guide compares the areas, and each area page lists its drivers with what they can and cannot do.',
+      'The contract makes a driver a line of `main.ts`: the repositories, the errors they catch, the health check and the metrics stay the same when SQLite in the tests becomes PostgreSQL in production, or Redis becomes Valkey. Why one API per kind of store and not one API for every database: a SQL database, a vector store and a time series database answer different questions, and a single API would offer only what they all share. So each kind has its own calls, and inside a kind the drivers agree. Where it stops: a driver never hides what its database is. The statements are written in the database’s own dialect (`$1` on PostgreSQL, `?` on SQLite), features only one database has go through its own client (`native`), and what a driver cannot do is listed on its area’s page and in the `gaps` of its suite, not papered over. Which area fits a kind of data, and which driver fits a server, is a question of its own: the decision guide compares the areas, and each area page lists its drivers with what they can and cannot do.',
     examples: [
       {
         id: 'data-sources-choosing',
-        title: 'The same repository, three environments',
-        intro: 'Only the setup line changes; the key names follow the driver.',
+        title: 'SQLite in the tests, PostgreSQL in production, one repository',
+        intro:
+          'Velo started on SQLite on a laptop and moved to PostgreSQL when the first city went live. The bike repository did not change; the setup line did, and the keys of the deploy followed the driver.',
         kind: 'code',
         source: 'the leyyo dsr rule; the setups of the area pages',
         result:
           'tests: no key · development: SQL_SQLITE_FILE · production: SQL_POSTGRES_HOST, SQL_POSTGRES_DATABASE, SQL_POSTGRES_USER, SQL_POSTGRES_PASSWORD, ...',
-        code: `// test setup
+        code: `// test/setup.ts
 SqlSqlite.configure({ file: ':memory:' });
-// main.ts on a laptop
+
+// src/main.ts, on a laptop
 SqlSqlite.configure(SQL_SQLITE_CONFIG);
-// main.ts in production
+
+// src/main.ts, in production
 SqlPostgres.configure(SQL_POSTGRES_CONFIG);
 
-// the repository, unchanged
+// src/fleet/bike.repo.ts: the same in all three
 @Injectable()
 class BikeRepo {
   @InjectSql() accessor db!: SqlBase;
@@ -256,33 +266,35 @@ class BikeRepo {
     level: 'scale',
     label: 'The library’s own options',
     summary:
-      'What no environment variable carries (a TLS object, `pg`’s `application_name`, a busy `timeout` of `node:sqlite`) goes to the library through `.native(...)` on the setup, typed with the library’s own options type. It is optional, called once, and works with options and with a config alike. Where it sets something the options set too, the options win and a warning names the overridden fields (`readOnly of .native(...) is overridden by isReadOnly`); the values themselves are never logged. A connection given `.native(...)` is never shared by a driver built on it, since the library would see other options. Once open, the library’s client is the `native` property of the connection, for what leyyo does not offer.',
+      'What no environment variable carries (a TLS object, `pg`’s `application_name`, a busy `timeout` of `node:sqlite`) goes to the library through `.native(...)` on the setup, typed with the library’s own options type. It is optional, called once, and works with options and with a config alike. Where it sets something the options set too, the options win and a warning names the overridden fields (`readOnly of .native(...) is overridden by isReadOnly`); the values themselves are never logged. A connection given `.native(...)` is never shared by a driver built on it, since the library would see other options. Once open, the library’s client is the `native` property of the connection, for what leyyo does not offer. Why the options win: the options are what the deploy and the code review see; a flag buried in a library object should never silently turn them around.',
     examples: [
       {
         id: 'data-sources-native',
         title: 'A read-only flag in the wrong place',
         intro:
-          '`readOnly` of `node:sqlite` is what `isReadOnly` of the options sets; the options win, so the insert goes through.',
+          'Someone made the shop database “read-only” by passing `readOnly: true` to `node:sqlite` itself, and was surprised that inserts still worked. The leyyo option for it is `isReadOnly`; when both say something, leyyo’s option wins and the start logs a warning naming the field. The busy `timeout` has no leyyo option, so it goes through as it is.',
         kind: 'run',
         logs: false,
         code: `import { SqlHost, sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  config: { DEPLOY_ENV: 'development' }, // hide
-  setup: () => {
-    SqlSqlite.configure({ file: ':memory:' }).native({ readOnly: true, timeout: 2000 });
-  },
-});
+// src/main.ts
+function main(): void {
+  // readOnly is node:sqlite's spelling of isReadOnly: the options win, with a warning at the start
+  SqlSqlite.configure({ file: ':memory:' }).native({ readOnly: true, timeout: 2000 });
+}
+// hide-start
+const app = await testKit.app({ classes: [SqlHost], config: { DEPLOY_ENV: 'development' }, setup: main });
+// hide-end
 
+// src/fleet/bike-import.job.ts
 const db = sqls.get(SqlSqlite);
 await db.execute('CREATE TABLE bikes (id TEXT PRIMARY KEY)');
 const { affected } = await db.execute("INSERT INTO bikes VALUES ('b-17')");
 out('affected', affected);
 
-// the library's client, for what leyyo does not offer
+// node:sqlite's own client, for what leyyo does not offer
 const count = db.native.prepare('SELECT count(*) AS n FROM bikes').get();
 out('count', count);
 await app.stop(); // hide`,
@@ -296,58 +308,49 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Mistakes the setup refuses',
     summary:
-      "A setup refuses what would make the connection other than the code says, each with a developer error that has a key, a hint and a fix, at the line that made it: a second `.configure(...)` or `.native(...)` (`leyyo.core.setup.repeated-option`: a second call would silently replace the first), a setup method after the setup is built (`leyyo.core.setup.attached`), a name attached twice, also `create()` beside `create('main')` (`leyyo.{area}.duplicate-name`), a setup without `.configure(...)` (`leyyo.{area}.missing-options`, at `.attach()` or at the start for one left unattached), the config of another driver (`leyyo.{area}.wrong-config`, at the start) and reading `native` before the connection is open (`leyyo.{area}.not-open`). The setup is created by the application only: an attach from another package or from a constructor the container runs is refused too.",
+      "A setup refuses what would make the connection other than the code says, each with a developer error that has a key, a hint and a fix, at the line that made it: a second `.configure(...)` or `.native(...)` (`leyyo.core.setup.repeated-option`: a second call would silently replace the first), a setup method after the setup is built (`leyyo.core.setup.attached`), a name attached twice, also `create()` beside `create('main')` (`leyyo.{area}.duplicate-name`), a setup without `.configure(...)` (`leyyo.{area}.missing-options`, at `.attach()` or at the start for one left unattached), the config of another driver (`leyyo.{area}.wrong-config`, at the start) and reading `native` before the connection is open (`leyyo.{area}.not-open`). The setup is created by the application only: an attach from another package or from a constructor the container runs is refused too, so a library you install can never open a connection to your database behind your back.",
     examples: [],
     nest: 'A second `TypeOrmModule.forRoot` with the same name replaces the first without a word; a missing option is the driver’s own error when it connects.',
   },
   {
     id: 'errors',
     level: 'scale',
-    principles: ['fail-fast'],
+    principles: ['fail-fast', 'graceful-degradation', 'timeouts'],
     label: 'Errors and limits of a connection',
     summary:
-      'Every area has the same classes for what goes wrong with its server. Only a failure to reach it (refused, reset, unreachable, DNS, a closed connection) is `{Area}UnavailableError` (503), and only that one marks an optional connection down, so its calls fail at once until a probe in the background opens it again; a required connection is only logged as down, its calls keep reaching the library. The unavailable error is a `ServiceUnavailableError`. Throttling and quotas of the server are `{Area}QuotaError` (429, a `TooManyRequestsError`), a call that took too long `{Area}TimeoutError` (504, a `GatewayTimeoutError`), a conflict between writes or transactions a conflict class (409, `SqlDeadlockError`, `SqlDuplicateError`); none of them takes a connection down, since a busy moment is not an outage. Every connect, pool acquire, call, stream and probe has a default time limit, a generous ceiling that only stops waiting for ever: on SQL 10 s to connect and to wait for a free connection, 5 minutes for a statement, 60 s for a stream nobody reads; each is a field of the options and the config (`{name}TimeoutMs`), and `0` turns it off where the library allows it.',
+      'Every connection is required by default: if it cannot open, the start stops, because a service that runs without its database only fails later and less clearly. `.optional()` on the setup says, on purpose, that the service is useful without it (an archive, a recommendations store): the start goes on, the connection is logged once as `connection down`, tried again in the background (1 s, doubling up to 30 s, with jitter so pods that lost the same server do not all come back at the same moment), and its calls fail at once instead of waiting for a network timeout. Every area has the same classes for what goes wrong with its server. Only a failure to reach it (refused, reset, unreachable, DNS, a closed connection) is `{Area}UnavailableError` (503, a `ServiceUnavailableError`), and only that one marks an optional connection down until a probe opens it again; a required connection is only logged as down, its calls keep reaching the library. Throttling and quotas of the server are `{Area}QuotaError` (429, a `TooManyRequestsError`), a call that took too long `{Area}TimeoutError` (504, a `GatewayTimeoutError`), a conflict between writes or transactions a conflict class (409, `SqlDeadlockError`, `SqlDuplicateError`); none of them takes a connection down, since a busy moment is not an outage. Every connect, pool acquire, call, stream and probe has a default time limit, a generous ceiling that only stops waiting for ever; on SQL (`SQL_TIMEOUT_DEFAULTS`) 10 s to connect and to wait for a free connection, 5 minutes for a statement, 60 s for a stream nobody reads and to wait for the file of a file database, 8 s to close. Each is a field of the options and the config (`{name}TimeoutMs`), and `0` turns it off where the library allows it.',
     examples: [
       {
         id: 'data-sources-errors',
-        title: 'An optional database whose folder does not exist',
+        title: 'The archive disk is gone, and rentals go on',
         intro:
-          'The application starts without it; its statements fail at once with the unavailable error.',
+          'The archive volume of a pod was not mounted after a node move. Before, the whole service refused to start; the archive is only read by the monthly export, so its setup says `.optional()`. The service starts, rentals work, and the export fails at once with a 503 instead of hanging.',
         kind: 'run',
         logs: false,
         code: `import { connections } from '@leyyo/core';
 import { SqlHost, SqlUnavailableError, sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({
-  classes: [SqlHost],
-  setup: () => {
-    SqlSqlite.named('archive').configure({ file: './no-such-folder/archive.db' }).optional();
-  },
-});
+// src/main.ts
+function main(): void {
+  // The service is useful without its archive; everything else stays required
+  SqlSqlite.named('archive').configure({ file: './no-such-folder/archive.db' }).optional();
+}
+// hide-start
+const app = await testKit.app({ classes: [SqlHost], setup: main });
+// hide-end
 
+// src/archive/monthly-export.job.ts
 const archive = connections.find('sql', 'archive');
 out('archive.isUp', archive?.isUp);
 
 try {
   await sqls.get('archive').execute('SELECT 1');
 } catch (e) {
-  if (e instanceof SqlUnavailableError) {
-    out('error', e.name);
-  }
+  if (e instanceof SqlUnavailableError) out('error', e.name); // answered with a 503, at once
 }
 await app.stop(); // hide`,
-      },
-      {
-        id: 'data-sources-errors-limits',
-        title: 'The default limits of SQL',
-        intro: 'In milliseconds; each is a field of the options and the config.',
-        kind: 'run',
-        logs: false,
-        code: `import { SQL_TIMEOUT_DEFAULTS } from '@leyyo/sql';
-
-out('SQL_TIMEOUT_DEFAULTS', SQL_TIMEOUT_DEFAULTS);`,
       },
     ],
     nest: 'Each driver throws its own errors (`QueryFailedError` with a code, `MongoServerSelectionError`, `ECONNREFUSED`); an application maps them to statuses and decides what "down" means in a Terminus health indicator of its own.',
@@ -357,7 +360,7 @@ out('SQL_TIMEOUT_DEFAULTS', SQL_TIMEOUT_DEFAULTS);`,
     level: 'scale',
     label: 'Settings while the service runs',
     summary:
-      'The fields of a driver’s config that say which server and which data (host, database, file, bucket, user, password) are `@Sealed()`: they never change while the service runs. The fields that tune a connection (pool sizes, time limits, retries, batch sizes) are not sealed, so they may one day change in place. Today they do not: a driver’s config has no path, so the core never changes it while running, and `config.onChange(...)` on it is refused (`leyyo.core.config.listen-no-section`). In `SqlSqliteConfig`, `file` and `isReadOnly` are sealed, `acquireTimeoutMs` and `streamIdleTimeoutMs` are not. A driver reads its settings when the connection opens, and a new pool size or time limit applies at the next start.',
+      'The fields of a driver’s config that say which server and which data (host, database, file, bucket, user, password) are `@Sealed()`: they never change while the service runs, because a connection that moved to another database in the middle of a transaction would be a bug nobody could reproduce. The fields that tune a connection (pool sizes, time limits, retries, batch sizes) are not sealed, so they may one day change in place. Today they do not: a driver’s config has no path, so the core never changes it while running, and `config.onChange(...)` on it is refused (`leyyo.core.config.listen-no-section`). In `SqlSqliteConfig`, `file` and `isReadOnly` are sealed, `acquireTimeoutMs` and `streamIdleTimeoutMs` are not. A driver reads its settings when the connection opens, and a new pool size or time limit applies at the next start.',
     examples: [],
     nest: 'A `ConfigService` value is read once; changing a pool size means a restart, and nothing marks which keys may never change.',
   },
@@ -366,28 +369,33 @@ out('SQL_TIMEOUT_DEFAULTS', SQL_TIMEOUT_DEFAULTS);`,
     level: 'extend',
     label: 'Drivers built on another driver',
     summary:
-      'A driver that runs on the driver of another area (`vector-postgres`, `search-postgres`, `timeseries-postgres` and `queue-pgboss` on `sql-postgres`; `vector-sqlite` on `sql-sqlite`; the MongoDB and Couchbase drivers of vector, search and timeseries on those of document; their Redis drivers on `cache-redis`, `queue-bullmq` on `cache-ioredis`) keeps the names of its own package (`VectorSqlite`, `VECTOR_SQLITE_*`, `VECTOR_SQLITE_CONFIG`). Its config class extends the other driver’s config class under its own FQN and prefix, with `fallback` set to the other prefix: `VECTOR_SQLITE_FILE` wins, and without it `SQL_SQLITE_FILE` is read, so one set of keys serves both. A secret never falls back (`VECTOR_POSTGRES_PASSWORD` is set on its own), and the fork of a named instance has no fallback. Its options interface extends the other driver’s options. A driver that only speaks another server’s protocol (CockroachDB and YugabyteDB over `pg`, TiDB over `mysql2`) is not built on it: its config is its own, with no fallback and none of the other library’s aliases.',
+      'A driver that runs on the driver of another area (`vector-postgres`, `search-postgres`, `timeseries-postgres` and `queue-pgboss` on `sql-postgres`; `vector-sqlite` on `sql-sqlite`; the MongoDB and Couchbase drivers of vector, search and timeseries on those of document; their Redis drivers on `cache-redis`, `queue-bullmq` on `cache-ioredis`) keeps the names of its own package (`VectorSqlite`, `VECTOR_SQLITE_*`, `VECTOR_SQLITE_CONFIG`). Its config class extends the other driver’s config class under its own FQN and prefix, with `fallback` set to the other prefix: `VECTOR_SQLITE_FILE` wins, and without it `SQL_SQLITE_FILE` is read, so one set of keys serves both. A secret never falls back (`VECTOR_POSTGRES_PASSWORD` is set on its own), so a password given to one area never reaches another by accident, and the fork of a named instance has no fallback. Its options interface extends the other driver’s options. A driver that only speaks another server’s protocol (CockroachDB and YugabyteDB over `pg`, TiDB over `mysql2`) is not built on it: its config is its own, with no fallback and none of the other library’s aliases.',
     examples: [
       {
         id: 'data-sources-built-on',
-        title: 'A vector store that reads the file of the SQL connection',
+        title: 'Bike vectors in the same SQLite file, with no new key',
         intro:
-          'Only `SQL_SQLITE_FILE` is set; the report says the vector store read it through the fallback.',
+          'The “similar bikes” box moved into the SQLite file the service already had. The deploy sets only `SQL_SQLITE_FILE`; the vector store reads it through its fallback, and the report says so.',
         kind: 'run',
         logs: false,
         code: `import { config } from '@leyyo/core';
 import { VectorHost, vectors } from '@leyyo/vector';
 import { VECTOR_SQLITE_CONFIG, VectorSqlite } from '@leyyo/vector-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts
+function main(): void {
+  VectorSqlite.configure(VECTOR_SQLITE_CONFIG); // VECTOR_SQLITE_FILE, else SQL_SQLITE_FILE
+}
+// hide-start
 const app = await testKit.app({
   classes: [VectorHost],
   config: { SQL_SQLITE_FILE: ':memory:', VECTOR_SQLITE_TIMEOUT_MS: 2000 },
-  setup: () => {
-    VectorSqlite.configure(VECTOR_SQLITE_CONFIG);
-  },
+  setup: main,
 });
+// hide-end
 
+// src/health/config.job.ts: the keys the vector store was given, and through which name
 const given = config.report().filter((entry) => entry.section === VECTOR_SQLITE_CONFIG && entry.status !== 'default');
 out('given', given.map((entry) => ({ key: entry.key, alias: entry.alias, source: entry.source })));
 out('isConnected', vectors.get().isConnected);
@@ -401,49 +409,35 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'One connection when the parameters are equal',
     summary:
-      'When the application has also attached the root driver with the same connection parameters, a driver built on it uses that connection instead of opening its own. The parameters are the fields of the root driver’s options, the password included; the dependent driver’s own fields (`schema`) do not count. They are compared deeply at the start, after the config is read, and never logged. A connection with `.native(...)` on either side is never shared. The sharing instance is not the owner of the connection (`isOwned` is `false`), and the pool holds one connection. The shared connection stays the root’s: its lifecycle opens and closes it, its health check and metrics measure it, and the start logs once which instance shares which (`A knex shares a SQL connection`, with `knex` and `connection`). Parameters equal to those of two root connections stop the start with `leyyo.{area}.ambiguous-share`, naming them. The virtual layers (`@leyyo/sql-knex`, `@leyyo/sql-kysely`) share the same way; `vector-sqlite` never shares, because its connection must allow extensions.',
+      'When the application has also attached the root driver with the same connection parameters, a driver built on it uses that connection instead of opening its own, so one database is not held by two pools that each think they own the connection limit. The parameters are the fields of the root driver’s options, the password included; the dependent driver’s own fields (`schema` of `vector-postgres`) do not count, so a store in another schema still shares, while another `database` opens its own connection. They are compared deeply at the start, after the config is read, and never logged. A connection with `.native(...)` on either side is never shared. The sharing instance is not the owner of the connection (`isOwned` is `false`), and the pool holds one connection. The shared connection stays the root’s: its lifecycle opens and closes it, its health check and metrics measure it, and the start logs once which instance shares which (`A knex shares a SQL connection`, with `knex` and `connection`). Parameters equal to those of two root connections stop the start with `leyyo.{area}.ambiguous-share`, naming them, since guessing which one would be wrong half the time. The virtual layers (`@leyyo/sql-knex`, `@leyyo/sql-kysely`) share the same way; `vector-sqlite` never shares, because its connection must allow extensions.',
     examples: [
       {
         id: 'data-sources-sharing',
-        title: 'knex on the connection of the application',
-        intro: 'One attached SQLite connection with the same options is shared.',
+        title: 'A knex query builder on the connection the service already has',
+        intro:
+          'The reports team likes knex for its query builder. Their knex gets the same options as the service’s SQLite connection, so it rides on that connection: one pool, one health check, and `isOwned` says the knex does not close it.',
         kind: 'run',
         logs: false,
         code: `import { SqlHost, sqls } from '@leyyo/sql';
 import { SqlKnex, SqlKnexHost, knexes } from '@leyyo/sql-knex';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-const options = { file: ':memory:', isReadOnly: false };
-const app = await testKit.app({
-  classes: [SqlHost, SqlKnexHost],
-  setup: () => {
-    SqlSqlite.configure(options);
-    SqlKnex.configure('sqlite', options);
-  },
-});
+// src/main.ts
+const shop = { file: ':memory:', isReadOnly: false };
 
+function main(): void {
+  SqlSqlite.configure(shop);
+  SqlKnex.configure('sqlite', shop); // the same parameters: shared, not a second connection
+}
+// hide-start
+const app = await testKit.app({ classes: [SqlHost, SqlKnexHost], setup: main });
+// hide-end
+
+// src/health/connections.job.ts
 out('knex.isOwned', knexes.get().isOwned);
 out('connections', sqls.list().map((connection) => connection.name));
 await app.stop(); // hide`,
-      },
-      {
-        id: 'data-sources-sharing-postgres',
-        title: 'A PostgreSQL vector store beside the SQL connection',
-        intro: 'The schema is the store’s own field; another database is another connection.',
-        kind: 'code',
-        source: 'vector-mono/workspaces/postgres/test/postgres.test.ts (vector-t160, vector-t161)',
-        result:
-          'shared.database === root · schema.database === root · other: its own connection · two roots: leyyo.vector.ambiguous-share',
-        code: `const root = SqlPostgres.named('app').configure(SERVER).attach();
-const shared = VectorPostgres.named('shared').configure(SERVER).attach();
-const schema = VectorPostgres.named('schema').configure({ ...SERVER, schema: 'vectors' }).attach();
-const other = VectorPostgres.named('other').configure({ ...SERVER, database: 'y' }).attach();
-// at the start: shared and schema run on root's pool; other opens its own
-
-SqlPostgres.named('one').configure(SERVER);
-SqlPostgres.named('two').configure(SERVER);
-VectorPostgres.configure(SERVER); // the start stops: leyyo.vector.ambiguous-share`,
       },
     ],
     nest: 'Two TypeORM data sources on the same database are two pools; sharing one means passing its `DataSource` to the other library by hand.',

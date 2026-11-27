@@ -24,30 +24,35 @@ export const TIMESERIES_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, points written and read back',
     summary:
-      'A time series database keeps points: a measurement (`battery`), tags that say whose it is (`bike`, `shop`), fields with the values (`level`, `voltage`) and a time. It takes millions of points a minute and answers questions over time windows: the battery of a bike over the last hour, the average per shop every five minutes. A connection is set up once in `main.ts` with its driver, `TimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG).attach()`; `TimeseriesHost` opens it at the start and closes it at the end. `write(points)` writes in the model of InfluxDB’s line protocol on every database (a point without a time gets the time of the write), and `range({ measurement, field, from, to })` reads one field back the same way on every driver, as series of points.',
+      'A time series database keeps points: a measurement (`battery`), tags that say whose it is (`bike`, `shop`), fields with the values (`level`, `voltage`) and a time. It takes millions of points a minute and answers questions over time windows: the battery of a bike over the last hour, the average per shop every five minutes. A connection is set up once in `main.ts` with its driver, `TimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG).attach()`; `TimeseriesHost` opens it at the start and closes it at the end. `write(points)` writes in the model of InfluxDB’s line protocol on every database (a point without a time gets the time of the write), and `range({ measurement, field, from, to })` reads one field back the same way on every driver, as series of points. Why a base of its own and not drivers of SQL: InfluxDB and Redis speak no SQL, and points (measurement, tags, fields, time) are the ground they all share; why `range` beside the database’s own language: a chart should not change when the database does (timeseries-mono’s design, decisions 1, 2 and 12).',
     examples: [
       {
         id: 'timeseries-connect',
-        title: 'The battery of a bike over a morning',
+        title: 'How fast does b-17 lose its charge?',
         intro:
-          'The memory database of `@leyyo/timeseries/testing` stands for InfluxDB here; the same calls run on InfluxDB, TimescaleDB, QuestDB, Redis and MongoDB.',
+          'A rider complained that bike b-17 was empty after twenty minutes. The bikes report their battery every ten minutes; the fleet team writes the readings and reads one bike’s morning back. The memory database of `@leyyo/timeseries/testing` stands for InfluxDB here; the same calls run on InfluxDB, TimescaleDB, QuestDB, Redis and MongoDB.',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
-import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
+import { TimeseriesMemory } from '@leyyo/timeseries/testing';
 import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: TimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG).attach();
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}).attach(); } }); // hide
-const db = timeseries.get();
-await db.write([
+// src/main.ts: in production TimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG)
+function main(): void {
+  TimeseriesMemory.configure({});
+}
+const app = await testKit.app({ classes: [TimeseriesHost], setup: main }); // hide
+
+// src/fleet/battery.listener.ts: what the bikes report; a point without a time gets the time of the write
+await timeseries.get().write([
   { measurement: 'battery', tags: { bike: 'b-17', shop: 'kadikoy' }, fields: { level: 92, voltage: 41.8 }, time: new Date('2026-11-22T08:00:00Z') },
   { measurement: 'battery', tags: { bike: 'b-17', shop: 'kadikoy' }, fields: { level: 85, voltage: 41.1 }, time: new Date('2026-11-22T08:10:00Z') },
   { measurement: 'battery', tags: { bike: 'b-17', shop: 'kadikoy' }, fields: { level: 77, voltage: 40.2 }, time: new Date('2026-11-22T08:20:00Z') },
   { measurement: 'battery', tags: { bike: 'b-21', shop: 'moda' }, fields: { level: 64, voltage: 39.5 }, time: new Date('2026-11-22T08:05:00Z') },
 ]);
 
-const series = await db.range({
+// src/fleet/bike-battery.controller.ts: one field of one bike, over the morning
+const series = await timeseries.get().range({
   measurement: 'battery',
   field: 'level',
   from: new Date('2026-11-22T08:00:00Z'),
@@ -69,32 +74,33 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'timeseries-buckets',
-        title: 'The lowest battery per shop, every 15 minutes',
+        title: 'The shop dashboard: the weakest battery every 15 minutes',
         intro:
-          'Six points of three bikes in two shops, read as two series of buckets: one line per shop on a chart.',
+          'Shop managers want one line per shop on their dashboard: the lowest battery of any bike in the shop, every quarter of an hour, so they know when to swap packs. Six readings of three bikes in two shops become two series of buckets.',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
 import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}).attach(); } }); // hide
-const db = timeseries.get();
+const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}); } }); // hide
+// hide-start
 const reading = (bike: string, shop: string, time: string, level: number) =>
   ({ measurement: 'battery', tags: { bike, shop }, fields: { level }, time: new Date(\`2026-11-22T\${time}:00Z\`) });
-await db.write([
+await timeseries.get().write([
   reading('b-17', 'kadikoy', '08:02', 92), reading('b-17', 'kadikoy', '08:20', 77),
   reading('b-30', 'kadikoy', '08:05', 58), reading('b-30', 'kadikoy', '08:25', 51),
   reading('b-21', 'moda', '08:07', 64), reading('b-21', 'moda', '08:40', 49),
 ]);
-
-const chart = await db.range({
+// hide-end
+// src/dashboards/shop-battery.controller.ts
+const chart = await timeseries.get().range({
   measurement: 'battery',
   field: 'level',
   from: new Date('2026-11-22T08:00:00Z'),
   to: new Date('2026-11-22T09:00:00Z'),
-  groupBy: ['shop'],
-  aggregate: { fn: 'min', everyMs: 15 * 60_000 },
+  groupBy: ['shop'], // one line per shop
+  aggregate: { fn: 'min', everyMs: 15 * 60_000 }, // buckets aligned to the epoch; an empty one is left out
 });
 out('chart', chart);
 await app.stop(); // hide`,
@@ -111,28 +117,30 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'timeseries-tags-fields',
-        title: 'Rides as points: the bike as a tag, the ride as a field',
-        intro: 'The ride id would make every point a series of its own, so it is a field.',
+        title: 'Rides as points, and the day InfluxDB slowed down',
+        intro:
+          'The first version made the ride id a tag, and after a month InfluxDB had a million series and every query crawled. A ride id is different on every point, so it is a field; the bike and the shop, which repeat, are tags. Revenue per shop is then one read.',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
 import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}).attach(); } }); // hide
-const db = timeseries.get();
-await db.write([
+const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}); } }); // hide
+// src/rentals/ride-ended.listener.ts: tags say whose, fields say what
+await timeseries.get().write([
   { measurement: 'ride', tags: { bike: 'b-17', shop: 'kadikoy' }, fields: { minutes: 25, eur: 9, rideId: 'r-1001', isElectric: false }, time: new Date('2026-11-22T08:15:00Z') },
   { measurement: 'ride', tags: { bike: 'b-17', shop: 'kadikoy' }, fields: { minutes: 40, eur: 14, rideId: 'r-1007', isElectric: false }, time: new Date('2026-11-22T10:05:00Z') },
   { measurement: 'ride', tags: { bike: 'b-30', shop: 'moda' }, fields: { minutes: 15, eur: 7, rideId: 'r-1004', isElectric: true }, time: new Date('2026-11-22T09:30:00Z') },
 ]);
 
-const revenue = await db.range({
+// src/reports/daily-revenue.report.ts
+const revenue = await timeseries.get().range({
   measurement: 'ride',
   field: 'eur',
   from: new Date('2026-11-22T00:00:00Z'),
   to: new Date('2026-11-23T00:00:00Z'),
-  groupBy: ['shop'],
+  groupBy: ['shop'], // groups and filters take tags only
   aggregate: { fn: 'sum', everyMs: 86_400_000 },
 });
 out('revenue', revenue.map((s) => ({ shop: s.tags.shop, eur: s.points[0]?.value })));
@@ -147,24 +155,27 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Large results, never cut silently',
     summary:
-      'A raw `range` over a long window, or a query without a bound, would hold every row in memory. Each read stops at `maxRows` (100 000 by default) with `TimeseriesTooManyRowsError`, while it reads where the driver can (a stream or a cursor closed at `maxRows + 1`, a `LIMIT`, a count as rows arrive), and never returns the first 100 000 rows as if they were all. To read more: page by time (`[from, from + step)`, then the next step), which works on every driver; aggregate, which on InfluxDB, QuestDB, MongoDB and TimescaleDB gives one row per bucket and series, while on Redis, VictoriaMetrics and the memory database the raw points are read and bucketed by the base, so they still count; or raise `maxRows` where the memory allows it.',
+      'A raw `range` over a long window, or a query without a bound, would hold every row in memory. Each read stops at `maxRows` (100 000 by default) with `TimeseriesTooManyRowsError`, while it reads where the driver can (a stream or a cursor closed at `maxRows + 1`, a `LIMIT`, a count as rows arrive), and never returns the first 100 000 rows as if they were all. To read more: page by time (`[from, from + step)`, then the next step), which works on every driver; aggregate, which on InfluxDB, QuestDB, MongoDB and TimescaleDB gives one row per bucket and series, while on Redis, VictoriaMetrics and the memory database the raw points are read and bucketed by the base, so they still count; or raise `maxRows` where the memory allows it. With a limit of 100 rows, a day of readings every five minutes (288) in windows of six hours reads 72 per window. Why an error and not the first rows: a chart that silently shows the first 100 000 points looks right and is wrong, and nobody notices until a decision was made on it.',
     examples: [
       {
         id: 'timeseries-large',
-        title: 'A day of readings with a limit of 100 rows',
+        title: 'A full day of one bike, and a pod that ran out of memory',
         intro:
-          'A reading every five minutes, 288 in a day; `maxRows` is 100 here (`TIMESERIES_INFLUX_MAX_ROWS` in a service). The raw read of the day stops.',
+          'An export asked for every raw reading of a bike over a month and took a pod down. Reads now stop at `maxRows` with an error instead of filling the heap; the export reads the day in windows of six hours instead. A reading every five minutes is 288 a day; `maxRows` is 100 here (`TIMESERIES_INFLUX_MAX_ROWS` in a service).',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, TimeseriesTooManyRowsError, timeseries } from '@leyyo/timeseries';
-import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
+import { TimeseriesMemory } from '@leyyo/timeseries/testing';
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({ maxRows: 100 }).attach(); } }); // hide
-const db = timeseries.get();
+// src/main.ts
+function main(): void {
+  TimeseriesMemory.configure({ maxRows: 100 }); // 100 000 by default
+}
+const app = await testKit.app({ classes: [TimeseriesHost], setup: main }); // hide
 const start = Date.parse('2026-11-22T00:00:00Z');
 // hide-start
-await db.write(Array.from({ length: 24 * 12 }, (_, index) => ({
+await timeseries.get().write(Array.from({ length: 24 * 12 }, (_, index) => ({
   measurement: 'battery',
   tags: { bike: 'b-17' },
   fields: { level: 100 - Math.floor(index / 3) },
@@ -172,38 +183,17 @@ await db.write(Array.from({ length: 24 * 12 }, (_, index) => ({
 })));
 // hide-end
 
+// src/exports/battery-export.job.ts: the whole day at once is refused, never cut
 try {
-  await db.range({ measurement: 'battery', field: 'level', from: new Date(start), to: new Date(start + 86_400_000) });
+  await timeseries.get().range({ measurement: 'battery', field: 'level', from: new Date(start), to: new Date(start + 86_400_000) });
 } catch (e) {
   if (e instanceof TimeseriesTooManyRowsError) out('too many', e.message);
 }
-await app.stop(); // hide`,
-      },
-      {
-        id: 'timeseries-large-windows',
-        title: 'The same day, in windows of six hours',
-        intro: 'Paging by time works on every driver; each window holds 72 readings.',
-        kind: 'run',
-        logs: false,
-        code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
-import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({ maxRows: 100 }).attach(); } }); // hide
-const db = timeseries.get();
-const start = Date.parse('2026-11-22T00:00:00Z');
-// hide-start
-await db.write(Array.from({ length: 24 * 12 }, (_, index) => ({
-  measurement: 'battery',
-  tags: { bike: 'b-17' },
-  fields: { level: 100 - Math.floor(index / 3) },
-  time: new Date(start + index * 5 * 60_000),
-})));
-// hide-end
-
+// in windows of six hours, which works on every driver
 const step = 6 * 3_600_000;
 for (let from = start; from < start + 86_400_000; from += step) {
-  const [series] = await db.range({ measurement: 'battery', field: 'level', from: new Date(from), to: new Date(from + step) });
+  const [series] = await timeseries.get().range({ measurement: 'battery', field: 'level', from: new Date(from), to: new Date(from + step) });
   out('window', series?.points.length);
 }
 await app.stop(); // hide`,
@@ -216,31 +206,36 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Writes in batches',
     summary:
-      'A device fleet sends points in bursts. `write(points)` sends them in batches of `maxBatchPoints` (5000 by default), one after another, so a write of 50 000 points never becomes one request a server refuses for its size. A write counts once in the metrics, whatever number of batches it sends. Every point is checked before the first batch: a measurement, at least one field, tag names and values, a time that is a valid `Date`; a write with one bad point sends nothing.',
+      'A device fleet sends points in bursts. `write(points)` sends them in batches of `maxBatchPoints` (5000 by default), one after another, so a write of 50 000 points never becomes one request a server refuses for its size. A write counts once in the metrics, whatever number of batches it sends. Every point is checked before the first batch: a measurement, at least one field, tag names and values, a time that is a valid `Date`; a write with one bad point sends nothing. Why check every point before the first batch: a write that fails halfway leaves half a burst in the database and no way to tell which half.',
     examples: [
       {
         id: 'timeseries-batches',
-        title: 'Twelve thousand readings in one write',
+        title: 'The morning burst: twelve thousand readings at once',
         intro:
-          'A burst of the fleet, sent in batches of `maxBatchPoints` (5000); a count per day reads what landed.',
+          'At seven every bike wakes up and reports at once, and the gateway hands the service twelve thousand readings in one call. One request that size was refused by the server; now the write goes in batches of 5000, one after another, and a count per day reads what landed.',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
-import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
+import { TimeseriesMemory } from '@leyyo/timeseries/testing';
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({ maxBatchPoints: 5000 }).attach(); } }); // hide
-const db = timeseries.get();
+// src/main.ts
+function main(): void {
+  TimeseriesMemory.configure({ maxBatchPoints: 5000 }); // the default; TIMESERIES_INFLUX_MAX_BATCH_POINTS
+}
+const app = await testKit.app({ classes: [TimeseriesHost], setup: main }); // hide
 const start = Date.parse('2026-11-22T00:00:00Z');
+
+// src/fleet/morning-burst.listener.ts
 const readings = Array.from({ length: 12_000 }, (_, index) => ({
   measurement: 'battery',
   tags: { bike: \`b-\${index % 400}\` },
   fields: { level: 50 + (index % 50) },
   time: new Date(start + index * 1000),
 }));
-await db.write(readings);
+await timeseries.get().write(readings); // three batches, one write in the metrics
 
-const [day] = await db.range({
+const [day] = await timeseries.get().range({
   measurement: 'battery',
   field: 'level',
   from: new Date(start),
@@ -263,9 +258,9 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'timeseries-checks',
-        title: 'A chart asked backwards',
+        title: 'The date picker sent the range backwards',
         intro:
-          'The date picker of a dashboard sent `to` before `from`; nothing reaches the database.',
+          'A dashboard’s date picker had a bug and sent `to` before `from`. InfluxDB answered an empty chart, and the manager thought the shop had no bikes. Now the range is refused before it reaches any database, with the reason in the log.',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError } from '@leyyo/core';
@@ -273,11 +268,10 @@ import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
 import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}).attach(); } }); // hide
-const db = timeseries.get();
-
+const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}); } }); // hide
+// src/dashboards/shop-battery.controller.ts
 try {
-  await db.range({ measurement: 'battery', field: 'level', from: new Date('2026-11-22T09:00:00Z'), to: new Date('2026-11-22T08:00:00Z') });
+  await timeseries.get().range({ measurement: 'battery', field: 'level', from: new Date('2026-11-22T09:00:00Z'), to: new Date('2026-11-22T08:00:00Z') });
 } catch (e) {
   if (e instanceof DeveloperError) out('refused', e.message);
 }
@@ -296,15 +290,17 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'timeseries-inject',
-        title: 'Bikes to charge',
-        intro: 'The last value of each bike in the last 30 minutes, below 30 %.',
+        title: 'Which bikes need a charge before the evening rush?',
+        intro:
+          'At half past eight the night crew asks which bikes to charge: the last battery reading of each bike in the last 30 minutes, below 30 %. A bike that was charged in the meantime is not on the list. The fleet service writes what the bikes send and answers the crew.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
 import { InjectTimeseries, TimeseriesHost, type TimeseriesBase } from '@leyyo/timeseries';
-import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
+import { TimeseriesMemory } from '@leyyo/timeseries/testing';
 import { testKit } from '@leyyo/test'; // hide
 
+// src/fleet/fleet.service.ts
 @Injectable()
 class Fleet {
   @InjectTimeseries('fleet') accessor db!: TimeseriesBase;
@@ -320,26 +316,29 @@ class Fleet {
       from: new Date(now.getTime() - 30 * 60_000),
       to: now,
       groupBy: ['bike'],
-      aggregate: { fn: 'last', everyMs: 30 * 60_000 },
+      aggregate: { fn: 'last', everyMs: 30 * 60_000 }, // the latest reading counts, not the lowest
     });
     return series.filter((s) => (s.points.at(-1)?.value ?? 100) < below).map((s) => s.tags.bike ?? '').sort();
   }
 }
 
-// main.ts: TimeseriesInflux.named('fleet').configure(TIMESERIES_INFLUX_CONFIG).attach();
+// src/main.ts: in production TimeseriesInflux.named('fleet').configure(TIMESERIES_INFLUX_CONFIG)
+function main(): void {
+  TimeseriesMemory.create('fleet').configure({});
+}
 // hide-start
-const app = await testKit.app({
-  classes: [TimeseriesHost, Fleet],
-  setup: () => { TimeseriesMemory.create('fleet').configure({}).attach(); },
-});
-// hide-end
+const app = await testKit.app({ classes: [TimeseriesHost, Fleet], setup: main });
 const fleet = app.get(Fleet);
+// hide-end
+
+// src/fleet/battery.listener.ts: what the bikes reported
 await fleet.report('b-17', 'kadikoy', 41, new Date('2026-11-22T08:10:00Z'));
 await fleet.report('b-17', 'kadikoy', 28, new Date('2026-11-22T08:25:00Z'));
 await fleet.report('b-21', 'moda', 22, new Date('2026-11-22T08:12:00Z'));
-await fleet.report('b-21', 'moda', 95, new Date('2026-11-22T08:20:00Z')); // charged
+await fleet.report('b-21', 'moda', 95, new Date('2026-11-22T08:20:00Z')); // charged since
 await fleet.report('b-30', 'moda', 18, new Date('2026-11-22T08:28:00Z'));
 
+// src/fleet/night-crew.controller.ts
 const toCharge = await fleet.toCharge(new Date('2026-11-22T08:30:00Z'), 30);
 out('to charge', toCharge);
 await app.stop(); // hide`,
@@ -353,32 +352,34 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Records: leases and histories',
     summary:
-      'A record is a small keyed text the driver keeps beside the series, where no retention removes it: the lease of a downsampling job only one pod runs, the history of migrations. PostgreSQL, MongoDB, Redis and the memory database (which has plain records too) write them atomically (`hasRecords`): `setRecordIf(key, expected, next)` writes only while the record holds `expected`, and a write that lost answers `false`. InfluxDB 3 and QuestDB keep plain records (`hasPlainRecords`): `setRecord` for one writer such as a deploy task. VictoriaMetrics keeps only numbers and has none; they are refused, never faked.',
+      'A record is a small keyed text the driver keeps beside the series, where no retention removes it: the lease of a downsampling job only one pod runs, the history of migrations. PostgreSQL, MongoDB, Redis and the memory database (which has plain records too) write them atomically (`hasRecords`): `setRecordIf(key, expected, next)` writes only while the record holds `expected`, and a write that lost answers `false`. InfluxDB 3 and QuestDB keep plain records (`hasPlainRecords`): `setRecord` for one writer such as a deploy task. VictoriaMetrics keeps only numbers and has none; they are refused, never faked. Why beside the series and not in them: a retention policy deletes old points, and a lease or a migration history that expires with them would run every step again.',
     examples: [
       {
         id: 'timeseries-records',
-        title: 'Two pods want to downsample',
+        title: 'The nightly downsampling runs on one pod',
         intro:
-          'Both start the nightly job at once; one takes the lease, the other is told it lost.',
+          'Every night at three a job rolls the day’s raw readings up into hourly buckets. With four pods it ran four times and every bucket was written four times. Now the job takes a lease first; one pod gets it, the others are told they lost.',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
 import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}).attach(); } }); // hide
-const db = timeseries.get();
+const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}); } }); // hide
+// src/fleet/downsample.job.ts
 const lease = 'lease:downsample';
 
-const [podA, podB] = await Promise.all([
-  db.setRecordIf(lease, undefined, 'pod-a|2026-11-22T03:00:00Z'),
-  db.setRecordIf(lease, undefined, 'pod-b|2026-11-22T03:00:00Z'),
-]);
+async function tryDownsample(pod: string): Promise<boolean> {
+  // Written only while nobody holds the lease; atomic on PostgreSQL, MongoDB, Redis
+  return timeseries.get().setRecordIf(lease, undefined, \`\${pod}|2026-11-22T03:00:00Z\`);
+}
+
+const [podA, podB] = await Promise.all([tryDownsample('pod-a'), tryDownsample('pod-b')]);
 out('pod-a', podA);
 out('pod-b', podB);
-out('holder', await db.getRecord(lease));
+out('holder', await timeseries.get().getRecord(lease));
 
-const released = await db.setRecordIf(lease, 'pod-a|2026-11-22T03:00:00Z', undefined); // pod-a is done
+const released = await timeseries.get().setRecordIf(lease, 'pod-a|2026-11-22T03:00:00Z', undefined); // done
 out('released', released);
 await app.stop(); // hide`,
       },
@@ -394,23 +395,29 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'timeseries-query',
-        title: 'The same question in three languages',
-        intro: 'In a service; each statement is the database’s own.',
+        title: 'Five-minute averages of b-17, in each database’s words',
+        intro:
+          'The battery engineer wanted a five-minute average with a join and a time function `range` does not have. Each database answers in its own language through `query`; the memory database has none, so code that runs on several asks `hasQuery` first.',
         kind: 'code',
-        code: `// TimescaleDB, through @leyyo/timeseries-postgres
-await timeseries.get('fleet').query(
-  "SELECT time_bucket('5 minutes', time) AS bucket, avg(level) FROM battery WHERE bike = $1 AND time > now() - interval '1 hour' GROUP BY bucket ORDER BY bucket",
-  ['b-17'],
-);
+        code: `// src/fleet/battery-analysis.ts
+import { timeseries } from '@leyyo/timeseries';
 
-// InfluxDB 3 (SQL)
-await timeseries.get('metrics').query(
-  "SELECT date_bin(INTERVAL '5 minutes', time) AS bucket, avg(level) FROM battery WHERE bike = $bike AND time > now() - INTERVAL '1 hour' GROUP BY bucket",
-  { bike: 'b-17' },
-);
+export async function fiveMinuteAverages() {
+  // TimescaleDB, through @leyyo/timeseries-postgres
+  await timeseries.get('fleet').query(
+    "SELECT time_bucket('5 minutes', time) AS bucket, avg(level) FROM battery WHERE bike = $1 AND time > now() - interval '1 hour' GROUP BY bucket ORDER BY bucket",
+    ['b-17'],
+  );
 
-// QuestDB
-await timeseries.get('ticks').query('SELECT bike, level FROM battery LATEST ON time PARTITION BY bike');`,
+  // InfluxDB 3 (SQL)
+  await timeseries.get('metrics').query(
+    "SELECT date_bin(INTERVAL '5 minutes', time) AS bucket, avg(level) FROM battery WHERE bike = $bike AND time > now() - INTERVAL '1 hour' GROUP BY bucket",
+    { bike: 'b-17' },
+  );
+
+  // QuestDB: the latest reading of every bike
+  await timeseries.get('ticks').query('SELECT bike, level FROM battery LATEST ON time PARTITION BY bike');
+}`,
       },
     ],
     nest: 'The client of each database, and its language, everywhere; nothing is shared between them.',
@@ -421,39 +428,28 @@ await timeseries.get('ticks').query('SELECT bike, level FROM battery LATEST ON t
     level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes: a database that cannot be reached is `TimeseriesUnavailableError` (503), the only one that marks an optional connection down; a call that ran out of its time `TimeseriesTimeoutError` (504); a limit of the database `TimeseriesQuotaError` (429), common on the cloud plans; refused credentials `TimeseriesAuthenticationError`; a query the database could not run `TimeseriesQueryError` (and `TimeseriesTooManyRowsError`, one of its kind); anything else `TimeseriesDatabaseError`. `.optional()` lets the service start without the database: points that cannot be written fail at once while the rest of the service works.',
+      "Every driver maps its library’s errors to the same classes: a database that cannot be reached is `TimeseriesUnavailableError` (503), the only one that marks an optional connection down; a call that ran out of its time `TimeseriesTimeoutError` (504); a limit of the database `TimeseriesQuotaError` (429), common on the cloud plans; refused credentials `TimeseriesAuthenticationError`; a query the database could not run `TimeseriesQueryError` (and `TimeseriesTooManyRowsError`, one of its kind); anything else `TimeseriesDatabaseError`. `.optional()` lets the service start without the database: points that cannot be written fail at once while the rest of the service works. `TimeseriesInflux.named('sensors').configure(TIMESERIES_INFLUX_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its calls fail at once with `TimeseriesUnavailableError` until it is back, and its health check says `required: false`.",
     examples: [
       {
         id: 'timeseries-errors',
-        title: 'A connection that went away',
-        intro: 'A hidden line closes the connection to stand for a lost one.',
+        title: 'InfluxDB is down; rentals are not',
+        intro:
+          'InfluxDB was moved to a new node and was gone for ten minutes. Battery readings failed at once with a 503 and the gateway kept them to send again; rentals never touched InfluxDB and went on. A hidden line closes the connection to stand for the lost one.',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, TimeseriesUnavailableError, timeseries } from '@leyyo/timeseries';
 import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}).attach(); } }); // hide
-const db = timeseries.get();
-await db.close(); // hide
-
+const app = await testKit.app({ classes: [TimeseriesHost], setup: () => { TimeseriesMemory.configure({}); } }); // hide
+await timeseries.get().close(); // hide
+// src/fleet/battery.listener.ts
 try {
-  await db.write([{ measurement: 'battery', tags: { bike: 'b-17' }, fields: { level: 80 } }]);
+  await timeseries.get().write([{ measurement: 'battery', tags: { bike: 'b-17' }, fields: { level: 80 } }]);
 } catch (e) {
-  if (e instanceof TimeseriesUnavailableError) out('503', e.message);
+  if (e instanceof TimeseriesUnavailableError) out('503', e.message); // at once, no network timeout
 }
 await app.stop(); // hide`,
-      },
-      {
-        id: 'timeseries-optional',
-        title: 'A database the service can run without',
-        intro: 'Where it is defined, in `main.ts`.',
-        kind: 'code',
-        code: `import { TIMESERIES_INFLUX_CONFIG, TimeseriesInflux } from '@leyyo/timeseries-influx';
-
-TimeseriesInflux.named('sensors').configure(TIMESERIES_INFLUX_CONFIG).optional().attach();
-// down at the start: logged once, probed in the background; its calls fail at once with
-// TimeseriesUnavailableError until it is back; its health check says required: false`,
       },
     ],
     nest: 'Each client throws its own errors, mapped by hand; a write that InfluxDB refused and one that never left look alike.',
@@ -467,24 +463,29 @@ TimeseriesInflux.named('sensors').configure(TIMESERIES_INFLUX_CONFIG).optional()
     examples: [
       {
         id: 'timeseries-drivers',
-        title: 'The setup line, per database, and a migration',
-        intro: 'In `main.ts` and in a migration file; the services do not change.',
+        title: 'Three databases, and a hypertable made once',
+        intro:
+          'App metrics on InfluxDB, the fleet’s battery readings on the TimescaleDB of the PostgreSQL the service already has, live positions on Redis. The battery table becomes a hypertable with a 90-day retention through a migration, once, not at every start.',
         kind: 'code',
-        code: `import { TIMESERIES_INFLUX_CONFIG, TimeseriesInflux } from '@leyyo/timeseries-influx';
+        code: `// src/main.ts
+import { TIMESERIES_INFLUX_CONFIG, TimeseriesInflux } from '@leyyo/timeseries-influx';
 import { TIMESERIES_POSTGRES_CONFIG, TimeseriesPostgres } from '@leyyo/timeseries-postgres';
 import { TIMESERIES_REDIS_CONFIG, TimeseriesRedis } from '@leyyo/timeseries-redis';
+
+TimeseriesInflux.named('metrics').configure(TIMESERIES_INFLUX_CONFIG); // _HOST, _TOKEN, _DATABASE
+TimeseriesPostgres.named('fleet').configure(TIMESERIES_POSTGRES_CONFIG); // falls back to SQL_POSTGRES_*, shares its pool
+// Falls back to CACHE_REDIS_*, but its URL is its own: the cache's Redis keeps nothing across a restart
+TimeseriesRedis.named('live').configure(TIMESERIES_REDIS_CONFIG);
+
+// src/migrations/0002-battery-hypertable.ts
 import { timeseriesMigrations } from '@leyyo/timeseries-migrate';
 
-TimeseriesInflux.named('metrics').configure(TIMESERIES_INFLUX_CONFIG).attach(); // _HOST, _TOKEN, _DATABASE
-TimeseriesPostgres.named('fleet').configure(TIMESERIES_POSTGRES_CONFIG).attach(); // falls back to SQL_POSTGRES_*, shares its pool
-TimeseriesRedis.named('live').configure(TIMESERIES_REDIS_CONFIG).attach(); // falls back to CACHE_REDIS_*
-
-// migrations/0002-battery-hypertable.ts
 timeseriesMigrations.define({
   connection: 'fleet',
   version: 2,
   name: 'battery-hypertable',
   up: async (db) => {
+    // if_not_exists: a step may run again after a lost lease
     await db.query("SELECT create_hypertable('battery', 'time', if_not_exists => TRUE)");
     await db.query("SELECT add_retention_policy('battery', INTERVAL '90 days', if_not_exists => TRUE)");
   },
@@ -503,32 +504,29 @@ timeseriesMigrations.define({
     examples: [
       {
         id: 'timeseries-operations',
-        title: 'What a hook hears',
+        title: 'What the platform hears when the fleet database connects',
         intro:
-          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end. The memory database stands for the real one.',
+          'The platform team logs which service connects to which time series database, with which settings. A hook in `main.ts` hears the connection open at the start and close at the end; here it prints what it hears, with the memory database standing for the real one.',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
-import { TimeseriesMemory } from '@leyyo/timeseries/testing'; // hide
+import { TimeseriesMemory } from '@leyyo/timeseries/testing';
 import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts
+function main(): void {
+  timeseries.hook({
+    opened: (e) => {
+      out('opened', { area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields });
+    },
+    closed: (e) => {
+      out('closed', e.name);
+    },
+  });
+  TimeseriesMemory.named('fleet').configure({ maxRows: 50_000 });
+}
 // hide-start
-const app = await testKit.app({
-  classes: [TimeseriesHost],
-  setup: () => {
-// hide-end
-timeseries.hook({
-  opened: (e) => {
-    out('opened', { area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields });
-  },
-  closed: (e) => {
-    out('closed', e.name);
-  },
-});
-// hide-start
-    TimeseriesMemory.named('fleet').configure({ maxRows: 50_000 }).attach();
-  },
-});
+const app = await testKit.app({ classes: [TimeseriesHost], setup: main });
 await app.stop();
 // hide-end`,
       },
@@ -541,20 +539,29 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `TimeseriesBase`, with a setup of `TimeseriesSetup`: the driver opens and closes its client (`open`, `shut`), pings it (`sendPing`), writes a batch of points (`append`), reads the rows of a range (`fetch`), runs a query where it has a language (`run`, `hasQuery`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every point and range, the batches, `maxRows` and the time limit, the bucketing of raw rows (`rangeTool`) for a driver that cannot aggregate itself, metrics, health and hooks; `timeseriesDriverTool` has the socket codes, tag values and SQL names the drivers share. `timeseriesSuite` of `@leyyo/timeseries/testing/suite` is the shared suite every driver passes.',
+      'A database the platform has no driver for gets one by extending `TimeseriesBase`, with a setup of `TimeseriesSetup`: the driver opens and closes its client (`open`, `shut`), pings it (`sendPing`), writes a batch of points (`append`), reads the rows of a range (`fetch`), runs a query where it has a language (`run`, `hasQuery`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every point and range, the batches, `maxRows` and the time limit, the bucketing of raw rows (`rangeTool`) for a driver that cannot aggregate itself, metrics, health and hooks; `timeseriesDriverTool` has the socket codes, tag values and SQL names the drivers share. `timeseriesSuite` of `@leyyo/timeseries/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new database answers ranges, buckets and limits like the others, and a dashboard that moves to it keeps its charts.',
     examples: [
       {
         id: 'timeseries-own-driver',
-        title: 'The shape of a driver',
-        intro: 'What a driver writes; `TimeseriesMemory` is a complete one to read.',
+        title: 'Acme’s sensor database, as a driver',
+        intro:
+          'A partner stores sensor data in a database of its own, Acme, that speaks a line protocol and SQL. The driver writes only what is about Acme; `TimeseriesMemory` is a complete one to read. Its test runs the shared suite against a real Acme server.',
         kind: 'code',
-        code: `import { TimeseriesBase, TimeseriesSetup, TimeseriesUnavailableError, type TimeseriesErrorClass, type TimeseriesStampedPoint } from '@leyyo/timeseries';
+        code: `// src/acme/timeseries-acme.ts
+import { TimeseriesBase, TimeseriesSetup, TimeseriesUnavailableError, type TimeseriesErrorClass, type TimeseriesParams, type TimeseriesRange, type TimeseriesStampedPoint } from '@leyyo/timeseries';
+import { AcmeClient, isConnectionLost, toLineProtocol, type AcmeOptions } from 'acme-sensors';
+
+export interface TimeseriesAcmeOptions extends AcmeOptions {}
 
 export class TimeseriesAcme extends TimeseriesBase<AcmeClient, TimeseriesAcmeOptions> {
   static create(name?: string): TimeseriesSetup<TimeseriesAcme, TimeseriesAcmeOptions> { /* the setup */ }
-  override readonly hasQuery = true;
-  protected async open(): Promise<AcmeClient> { /* the client, from this.options() */ }
-  protected async shut(client: AcmeClient): Promise<void> { /* close it */ }
+  override readonly hasQuery = true; // Acme runs SQL
+  protected async open(): Promise<AcmeClient> {
+    return new AcmeClient(this.options());
+  }
+  protected async shut(client: AcmeClient): Promise<void> {
+    await client.close();
+  }
   protected async sendPing(client: AcmeClient): Promise<void> { /* ... */ }
   protected async append(client: AcmeClient, points: readonly TimeseriesStampedPoint[]): Promise<void> {
     await client.writeLines(points.map(toLineProtocol)); // one batch, maxBatchPoints at most
@@ -562,11 +569,13 @@ export class TimeseriesAcme extends TimeseriesBase<AcmeClient, TimeseriesAcmeOpt
   protected async fetch(client: AcmeClient, range: TimeseriesRange) { /* rows of { time, tags, value }, bucketed when it can */ }
   protected async run<R>(client: AcmeClient, text: string, params?: TimeseriesParams) { /* rows, stopped at maxRows + 1 */ }
   protected errorClassOf(e: unknown): TimeseriesErrorClass | undefined {
-    return isConnectionLost(e) ? TimeseriesUnavailableError : undefined;
+    return isConnectionLost(e) ? TimeseriesUnavailableError : undefined; // the rest: TimeseriesDatabaseError
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts: the contract every driver passes
+import { timeseriesSuite } from '@leyyo/timeseries/testing/suite';
+
 timeseriesSuite(3, () => TimeseriesAcme.create().configure({ url: process.env.TIMESERIES_ACME_URL! }));`,
       },
     ],

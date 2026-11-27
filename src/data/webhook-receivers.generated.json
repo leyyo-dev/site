@@ -8,59 +8,55 @@
       {
         "label": "answer",
         "code": "\"204\""
-      }
-    ],
-    "webhook-receivers-verify-changed": [
+      },
       {
-        "label": "answer",
+        "label": "forged",
         "code": "\"401 leyyo.webhook.signature.WebhookSignatureInvalidError\""
       }
     ],
     "webhook-receivers-secrets": [
       {
-        "label": "signed with the old secret",
+        "label": "beforeSwitch",
         "code": "\"204\""
       },
       {
-        "label": "Velo switched",
+        "label": "duringSwitch",
         "code": "\"204\""
       },
       {
-        "label": "signed with the new secret",
+        "label": "afterSwitch",
         "code": "\"204\""
       }
     ],
     "webhook-receivers-once": [
       {
-        "label": "first try",
+        "label": "firstTry",
         "code": "\"204\""
       },
       {
-        "label": "second try",
+        "label": "secondTry",
         "code": "\"204\""
       },
       {
-        "label": "timesHandled",
+        "label": "claimsOpened",
         "code": "1"
+      },
+      {
+        "label": "refund",
+        "code": "\"503 leyyo.core.InternalError\""
+      },
+      {
+        "label": "refundAgain",
+        "code": "\"204\""
       }
     ],
     "webhook-receivers-once-running": [
       {
-        "label": "second try",
+        "label": "secondTry",
         "code": "\"409 leyyo.webhook.receiver.WebhookInProgressError\""
       },
       {
-        "label": "first try",
-        "code": "\"204\""
-      }
-    ],
-    "webhook-receivers-once-failed": [
-      {
-        "label": "first try",
-        "code": "\"503 leyyo.core.InternalError\""
-      },
-      {
-        "label": "next try",
+        "label": "await firstTry",
         "code": "\"204\""
       }
     ],
@@ -72,29 +68,19 @@
     ],
     "webhook-receivers-schemes": [
       {
-        "label": "action",
+        "label": "pull request",
         "code": "\"opened\""
       },
       {
-        "label": "delivered",
+        "label": "githubAgain",
         "code": "\"204\""
       },
       {
-        "label": "delivered again",
-        "code": "\"204\""
-      }
-    ],
-    "webhook-receivers-schemes-stripe": [
-      {
-        "label": "handled",
+        "label": "payment",
         "code": "\"evt_1 payment_intent.succeeded\""
       },
       {
-        "label": "delivered",
-        "code": "\"204\""
-      },
-      {
-        "label": "delivered again",
+        "label": "stripeAgain",
         "code": "\"204\""
       }
     ],

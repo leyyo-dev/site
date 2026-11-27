@@ -2,35 +2,27 @@
   "outputs": {
     "together-one-contract": [
       {
-        "label": "rental",
-        "code": "{\n  \"id\": \"r-1042\",\n  \"totalEur\": 27\n}"
-      },
-      {
         "label": "booked",
-        "code": "{\n  \"id\": \"r-1043\",\n  \"totalEur\": 27\n}"
+        "code": "\"Booked r-1043: 27 EUR\""
       },
       {
-        "label": "error",
+        "label": "taken",
         "code": "\"Bike b-17 is taken\""
       }
     ],
     "together-versions": [
       {
-        "label": "v2",
+        "label": "shopRental",
         "code": "{\n  \"total\": {\n    \"amount\": 27,\n    \"currency\": \"EUR\"\n  }\n}"
       },
       {
-        "label": "v1",
-        "code": "{\n  \"totalEur\": 27\n}"
-      },
-      {
-        "label": "old",
+        "label": "kioskRental",
         "code": "{\n  \"totalEur\": 27\n}"
       }
     ],
     "together-limits": [
       {
-        "label": "error",
+        "label": "error.name",
         "code": "\"HttpClientTimeoutError\""
       },
       {

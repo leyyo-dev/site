@@ -173,11 +173,12 @@ const MORE = [
   headings={partHeadings(LLM_SECTIONS)}
 >
   <p>
-    The examples run on the memory model of <code>@leyyo/llm/testing</code> in place of a provider
-    (nothing to install, no key, no network), handed the replies a provider would give; the lines
-    that set it up are left out of the code shown. The examples run as they are shown; a{' '}
-    <code>// →</code> comment shows what a line printed when they were run, and a longer value is
-    shown next to the code.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. The memory
+    model of <code>@leyyo/llm/testing</code> stands in for the provider (no key, no network), handed
+    the replies a provider would give; the lines that set it up are left out of the code shown. A{' '}
+    <code>// →</code> comment shows what a line printed when the examples were run; a longer value
+    or a log line is shown under the code.
   </p>
 
   <PartedSections sections={LLM_SECTIONS} outputs={outputs} page="llm" natural>

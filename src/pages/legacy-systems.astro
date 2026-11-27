@@ -37,10 +37,12 @@ const inline = (text: string) => partsOf(text);
   headings={partHeadings(LEGACY_SECTIONS)}
 >
   <p>
-    The examples run on the memory doubles of the drivers (<code>@leyyo/legacy-sftp/testing</code>,
-    ...), which open no socket; what only a real server shows is quoted. The examples run as they
-    are shown; a <code>// →</code> comment shows what a line printed when they were run, and a
-    longer value is shown next to the code.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. The memory
+    doubles of the drivers (<code>@leyyo/legacy-sftp/testing</code>, ...) stand in for the servers
+    and open no socket; what only a real server shows is quoted. A <code>// →</code> comment shows
+    what a line printed when the examples were run; a longer value or a log line is shown under the
+    code.
   </p>
 
   <PartedSections sections={LEGACY_SECTIONS} outputs={outputs} page="legacy-systems" natural>

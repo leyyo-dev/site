@@ -64,12 +64,10 @@
       {
         "label": "the schema the provider got",
         "code": "{\n  \"name\": \"offer\",\n  \"schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"model\": {\n        \"type\": \"string\"\n      },\n      \"hourlyEur\": {\n        \"type\": \"number\",\n        \"minimum\": 1\n      },\n      \"isElectric\": {\n        \"type\": \"boolean\"\n      }\n    },\n    \"required\": [\n      \"model\",\n      \"hourlyEur\",\n      \"isElectric\"\n    ],\n    \"additionalProperties\": false\n  }\n}"
-      }
-    ],
-    "llm-output-misfit": [
+      },
       {
-        "label": "reason",
-        "code": "\"not-of-schema\""
+        "label": "the day it priced a bike at zero",
+        "code": "{\n  \"model\": \"City Glide\",\n  \"hourlyEur\": 6,\n  \"isElectric\": false\n}"
       }
     ],
     "llm-embed": [
@@ -96,9 +94,7 @@
       {
         "label": "picked",
         "code": "\"vision\""
-      }
-    ],
-    "llm-parts-refused": [
+      },
       {
         "label": "key",
         "code": "\"leyyo.llm.not-supported\""

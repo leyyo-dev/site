@@ -105,18 +105,17 @@ const typedOf = (o: { label: string; code: string; lang: string }) => {
 
 /** A line that names the file the code below it lives in: `// src/main.ts`, `// src/main.ts: why`. */
 const FILE_LINE =
-  /^\/\/ ((?:\.?[\w@-]+\/)*[\w@.-]*\.(?:ts|tsx|js|mjs|cjs|json|sql|graphql|ya?ml|env)\b)(?:[:,]\s*(.*)|\s+(\(.*|[a-z].*))?$/;
+  /^(?:\/\/|#) ((?:\.?[\w@-]+\/)*[\w@-][\w@.-]*\.(?:ts|tsx|js|mjs|cjs|json|sql|graphql|proto|ya?ml)\b)(?:[:,]\s*(.*)|\s+(\(.*|[a-z].*))?$/;
 
 /** The first line of the calls an example makes to its running service (`request`, `browser`). */
 const CALL_LINE = /^(?:(?:const|let) [^=]+= )?await (?:request\(|browser\.|app\.inject\()/;
 
 /**
- * A top-level line that belongs to the file it stands in: a declaration, a decorator, the inside
- * or the end of a block, an import, a comment, or a constant made by a definition. Anything else
- * after the declarations of a file is the code that uses them.
+ * A top-level line that uses what the file declares, instead of declaring something: an `await`,
+ * a `const x = await ...`, or what it prints. Everything else at the top level (a class, a constant,
+ * a definition, a call such as `defineUnit(...)`) belongs to the file.
  */
-const DECLARATION_LINE =
-  /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function|async function)\s|^@|^[})\]]|^\s|^$|^\/\/|^import |^(?:export\s+)?(?:const|let)\s+[\w$]+\s*(?::[^=]+)?=\s*(?:define\w*|token|new (?!Container\b)|[\w$]+\.factory|[\w$]+\.of\(|\{|\[|\(|`|'|"|\d|true|false)/;
+const USE_LINE = /^(?:(?:const|let)\s+[^=]+=\s*)?await\s|^console\./;
 
 /** A file whose top-level calls are its own job: the entry point and its setup. */
 const SETUP_FILE =
@@ -144,9 +143,7 @@ const usageSplit = (file: {
     );
   const first = file.lines.findIndex(declares);
   if (first < 0) return [file];
-  let at = file.lines.findIndex(
-    (l, i) => i > first && !DECLARATION_LINE.test(l) && !CALL_LINE.test(l),
-  );
+  let at = file.lines.findIndex((l, i) => i > first && USE_LINE.test(l));
   if (at < 0) return [file];
   while (at > 0 && /^\/\/ /.test(file.lines[at - 1] ?? '')) at -= 1;
   const own = file.lines.slice(0, at);
@@ -173,7 +170,10 @@ const filesOf = (code: string): { title?: string | undefined; code: string }[] =
     if (match !== null) {
       files.push({
         title: match[1],
-        lines: (match[2] ?? match[3]) ? [`// ${match[2] ?? match[3]}`] : [],
+        lines:
+          (match[2] ?? match[3])
+            ? [`${line.startsWith('#') ? '#' : '//'} ${match[2] ?? match[3]}`]
+            : [],
       });
     } else if (files.length === 0) {
       before.push(line);
@@ -185,13 +185,16 @@ const filesOf = (code: string): { title?: string | undefined; code: string }[] =
   if (first === undefined) files.push({ lines: before });
   else if (before.some((l) => l.trim() !== '')) first.lines = [...before, ...first.lines];
   const boxes: { title?: string | undefined; code: string }[] = [];
-  for (const file of files.flatMap(usageSplit)) {
+  for (const file of files) {
+    // the calls to the running service first: they belong to no file, whatever comes after them
     let at = file.lines.findIndex((l) => CALL_LINE.test(l));
     while (at > 0 && /^\/\/ /.test(file.lines[at - 1] ?? '')) at -= 1;
     const own = at > 0 ? file.lines.slice(0, at) : at === 0 ? [] : file.lines;
     const calls = at >= 0 ? file.lines.slice(at) : [];
-    const text = own.join('\n').trim();
-    if (text !== '') boxes.push({ title: file.title, code: text });
+    for (const part of usageSplit({ title: file.title, lines: own })) {
+      const text = part.lines.join('\n').trim();
+      if (text !== '') boxes.push({ title: part.title, code: text });
+    }
     if (calls.length > 0) boxes.push({ title: CALLS_TITLE, code: calls.join('\n').trim() });
   }
   return boxes.length > 1 ? importsSpread(boxes) : boxes.length > 0 ? boxes : [{ code }];
@@ -209,14 +212,23 @@ interface ImportOf {
 const IMPORT = /^import\s+(type\s+)?([\s\S]*?)\s+from\s+(['"][^'"]+['"]);?\s*$/;
 
 /** The imports at the start of a box's code, and the code after them. */
-const importsOf = (code: string): { imports: ImportOf[]; rest: string } => {
+const importsOf = (code: string): { imports: ImportOf[]; rest: string; lead: string[] } => {
   const lines = code.split('\n');
   const imports: ImportOf[] = [];
+  // the comments above the imports (what the file is for) stay above them
+  const lead: string[] = [];
   let at = 0;
+  while (
+    at < lines.length &&
+    /^\s*(\/\/.*)?$/.test(lines[at] ?? '') &&
+    !(lines[at] ?? '').startsWith('import ')
+  ) {
+    if ((lines[at] ?? '').trim() !== '') lead.push(lines[at] ?? '');
+    at += 1;
+  }
   while (at < lines.length) {
     const line = lines[at] ?? '';
-    if (line.trim() === '' || /^\/\/ /.test(line)) {
-      if (imports.length === 0 && /^\/\/ /.test(line)) break;
+    if (line.trim() === '') {
       at += 1;
       continue;
     }
@@ -228,7 +240,7 @@ const importsOf = (code: string): { imports: ImportOf[]; rest: string } => {
     }
     at += 1;
     const match = IMPORT.exec(text.replace(/\n\s*/g, ' '));
-    if (match === null) return { imports: [], rest: code };
+    if (match === null) return { imports: [], rest: code, lead: [] };
     const clause = match[2] ?? '';
     const braces = /\{([^}]*)\}/.exec(clause);
     const names = (braces?.[1] ?? '')
@@ -255,7 +267,7 @@ const importsOf = (code: string): { imports: ImportOf[]; rest: string } => {
       ...(whole !== '' ? { whole: whole.replace(/^\*\s+as\s+/, '') } : {}),
     });
   }
-  return { imports, rest: lines.slice(at).join('\n') };
+  return { imports, rest: lines.slice(at).join('\n'), lead };
 };
 
 /** The code without its comments and the insides of its strings: what can use a name. */
@@ -270,7 +282,7 @@ const codeOnly = (text: string): string =>
 
 /** The names a box declares at its top level: its classes, functions, types and constants. */
 const DECLARED =
-  /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function|const|let)\s+([A-Za-z_$][\w$]*)/gm;
+  /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function|async function|const|let)\s+([A-Za-z_$][\w$]*)/gm;
 
 /** How one file of an example imports another: a package by its name, else a relative path. */
 const moduleOf = (from: string, to: string): string => {
@@ -320,7 +332,7 @@ const importsSpread = (
 ): { title?: string | undefined; code: string }[] => {
   const head = boxes[0];
   if (head === undefined) return boxes;
-  const { imports, rest } = importsOf(head.code);
+  const { imports, rest, lead } = importsOf(head.code);
   if (imports.length === 0) return boxes;
   const bodies = [rest, ...boxes.slice(1).map((b) => b.code)];
   const uses = (body: string, name: string): boolean =>
@@ -380,7 +392,8 @@ const importsSpread = (
         'export $1',
       );
     }
-    return { ...box, code: lines.length > 0 ? `${lines.join('\n')}\n\n${body}` : body };
+    const top = index === 0 && lead.length > 0 ? `${lead.join('\n')}\n` : '';
+    return { ...box, code: top + (lines.length > 0 ? `${lines.join('\n')}\n\n${body}` : body) };
   });
 };
 
@@ -396,6 +409,7 @@ const langOf = (title: string | undefined): string => {
     yaml: 'yaml',
     yml: 'yaml',
     graphql: 'graphql',
+    proto: 'proto',
   };
   return (ext !== undefined ? map[ext] : undefined) ?? 'ts';
 };

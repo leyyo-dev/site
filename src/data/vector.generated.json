@@ -4,16 +4,10 @@
       {
         "label": "similar",
         "code": "[\n  \"b-17 0.009 kadikoy\",\n  \"b-30 0.250 moda\",\n  \"b-21 0.720 moda\"\n]"
-      }
-    ],
-    "vector-connect-get": [
-      {
-        "label": "b-21",
-        "code": "{\n  \"id\": \"b-21\",\n  \"vector\": [\n    0.9,\n    0.1,\n    0\n  ],\n  \"metadata\": {\n    \"shop\": \"moda\"\n  }\n}"
       },
       {
         "label": "count",
-        "code": "1"
+        "code": "3"
       }
     ],
     "vector-metrics": [

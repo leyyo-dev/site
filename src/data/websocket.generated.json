@@ -10,24 +10,12 @@
         "code": "{\n  \"type\": \"bikes.one\",\n  \"replyTo\": \"1\",\n  \"data\": {\n    \"id\": \"b-17\",\n    \"batteryPercent\": 82\n  }\n}"
       },
       {
-        "label": "type",
-        "code": "\"error\""
-      },
-      {
-        "label": "error",
+        "label": "missing.data.name",
         "code": "\"leyyo.core.NotFoundError\""
       },
       {
-        "label": "error",
-        "code": "\"leyyo.core.ValidationError\""
-      },
-      {
-        "label": "error",
-        "code": "\"leyyo.websocket.MessageNotFoundError\""
-      },
-      {
         "label": "ping",
-        "code": "{\n  \"type\": \"ping\",\n  \"replyTo\": \"5\",\n  \"data\": \"are you there?\"\n}"
+        "code": "{\n  \"type\": \"ping\",\n  \"replyTo\": \"3\",\n  \"data\": \"are you there?\"\n}"
       }
     ],
     "websocket-connections": [

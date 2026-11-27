@@ -22,12 +22,13 @@ export const GRPC_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'grpc-first-service',
-        title: 'The bikes of a rental shop, served and called in one process',
+        title: 'The billing service asks the fleet for a bike',
         intro:
-          'An application lets `GrpcServerHost` call `mount` and `listen` at its start; the example calls them itself on a free port of 127.0.0.1 and closes the server at its end.',
+          'Billing needs a bike’s hourly price from the fleet service, and the fleet team also serves a Go service that reads the same data, so the wire contract is a `.proto` both can use. Here the contract is a class with `@GrpcApi` and its DTOs; the controller extends it, and the billing client calls the same class. Why a `.proto` at all and why from the DTOs: services may be called from other languages, so the wire contract is always a `.proto`, and writing it from the DTOs keeps one source of truth for HTTP, GraphQL and gRPC. The field numbers come from a numbers module (see “Field numbers that never change”). In an app `GrpcServerHost` mounts and listens when it gets ready (hidden here); both ends run in one process.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/bikes/bike.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import type { HandlerContext } from '@leyyo/core';
 import { GRPC_CALL, GrpcApi, GrpcClient, GrpcController, grpcCall, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
@@ -71,15 +72,15 @@ class BikeGrpc extends BikeApi {
   }
 }
 
-// main.ts: one provider of each area.
+// src/main.ts: one provider of each area
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
 
-// What GrpcServerHost does when the application gets ready.
-grpcServer.mount({ controllers: [BikeGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [BikeGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
 out('served', grpcServer.paths);
 
+// src/billing/bikes.client.ts
 const bikes = GrpcClient.create('bikes')
   .contract(BikeApi)
   .target(\`127.0.0.1:\${address?.port}\`)
@@ -89,7 +90,7 @@ const bike = await bikes.asContract(BikeApi).getBike(Object.assign(new BikeIdDto
 out('bike', bike);
 
 bikes.close(); // hide
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
     ],
     nest: 'The gRPC transport of `@nestjs/microservices` runs as a hybrid application on a port of its own and loads a hand-written `.proto` at run time; `@GrpcMethod` handlers get guards and pipes, but in another execution context (`switchToRpc()`), so guards written for HTTP need a second branch and the correlation id is read from `Metadata` by hand.',
@@ -106,10 +107,11 @@ await grpcServer.close();`,
         id: 'grpc-code-first',
         title: 'The .proto of a rental contract',
         intro:
-          'A first run without numbers: the numbers module is written with the next free number of every field and value.',
+          'The analytics team writes Python and asked for the `.proto` of the rentals service. It is written from the DTOs, never by hand. A first run without numbers writes the numbers module with the next free number of every field and value, which then keeps them for ever.',
         kind: 'run',
         logs: false,
-        code: `import { defineLiteral, defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+        code: `// packages/rentals-types/src/rental.api.ts
+import { defineLiteral, defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
 import { GrpcApi, grpcContract, Rpc, rpcContract } from '@leyyo/grpc';
 
 const FQN = defineNamespace('velo.rental');
@@ -173,9 +175,9 @@ out('the numbers module', files.numbers.split('\\n').slice(0, 12));`,
     examples: [
       {
         id: 'grpc-proto-first',
-        title: 'buf.gen.yaml, the .proto and the controller',
+        title: 'A service the other team designed, proto first',
         intro:
-          '`leyyo proto` runs `buf generate` for the project; the generated `*_pb.ts` files are not linted, formatted or checked.',
+          'The payments team owns its `.proto` and generates code for three languages. Velo’s side generates TypeScript from it with `buf generate` and `protoc-gen-es`, and the controller implements the generated service: no `@grpc/proto-loader`, no `grpc-tools`.',
         kind: 'code',
         code: `# buf.gen.yaml
 version: v2
@@ -230,10 +232,11 @@ export class BikeGrpc {
         id: 'grpc-clients',
         title: 'The same client, found by name, with the plain calls',
         intro:
-          'A client of a contract sends and gets DTO data, also through `call`; a client of a generated service sends init shapes and gets messages.',
+          'The station screen and the booking job both call the stations service, and nobody wanted two channels to it. A client is created once, by name, in `main.ts`, and any code finds it with `grpcClients.get(name)`. A client of a contract sends and gets DTO data, also through `call`; a client of a generated service sends init shapes and gets messages.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field, Input, Output } from '@leyyo/core';
+        code: `// src/stations/station.api.ts
+import { DeveloperError, Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, grpcClients, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
@@ -270,11 +273,13 @@ class StationGrpc extends StationApi {
   }
 }
 
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().attach();
-grpcServer.mount({ controllers: [StationGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [StationGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
 
+// src/stations/stations.client.ts
 GrpcClient.create('stations')
   .contract(StationApi)
   .target(\`127.0.0.1:\${address?.port}\`)
@@ -299,7 +304,7 @@ try {
 }
 
 stations.close(); // hide
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
     ],
     nest: "`ClientsModule.register([{ transport: Transport.GRPC, options: { package, protoPath, url } }])` and `client.getService<BikeService>('BikeService')`, with `BikeService` an interface written by hand or by ts-proto; methods return Observables, and a deadline is set per call through `Metadata` or a channel option.",
@@ -315,10 +320,11 @@ await grpcServer.close();`,
         id: 'grpc-streams',
         title: 'Free docks as they change, until the client has seen enough',
         intro:
-          'The handler yields forever; the client breaks out of its loop after two messages, which cancels the call and runs the handler’s `finally`.',
+          'The station screen showed free docks from the last refresh. A server stream sends each change as it happens; the client reads it with `for await` and stops when it has seen enough, which cancels the call on the server. Why an async iterable: it is the stream’s shape on both ends, and a `break` is the cancel.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/stations/dock.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import type { HandlerContext } from '@leyyo/core';
 import { GRPC_CALL, GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
@@ -363,10 +369,12 @@ class DockGrpc extends DockApi {
   }
 }
 
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [DockGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [DockGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
+// src/screens/docks.client.ts
 const docks = GrpcClient.create('docks').contract(DockApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 
 let seen = 0;
@@ -377,16 +385,17 @@ for await (const change of docks.asContract(DockApi).watchFree(Object.assign(new
 await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 
 docks.close(); // hide
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
       {
         id: 'grpc-client-bidi-dto',
         title: 'Returned bikes as a client stream and a bidi stream, code first',
         intro:
-          'Both handlers read DTOs, checked one by one; the last bidi run sends a request without a bike id.',
+          'The same two streams as below, in a code-first contract: `@Input` checks each item of the stream as it comes, so a bad item fails the call with the same `ValidationError` as an HTTP body.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output, ValidationError } from '@leyyo/core';
+        code: `// src/returns/return.api.ts
+import { Field, Input, Output, ValidationError } from '@leyyo/core';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
@@ -450,10 +459,12 @@ async function* returns(...bikes: [string, number][]): AsyncIterable<ReturnDto> 
   for (const [bikeId, minutes] of bikes) yield Object.assign(new ReturnDto(), { bikeId, minutes });
 }
 
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [ReturnGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [ReturnGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
+// src/returns/returns.client.ts
 const station = GrpcClient.create('returns').contract(ReturnApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 const api = station.asContract(ReturnApi);
 
@@ -469,14 +480,16 @@ try {
 }
 
 station.close(); // hide
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
       {
         id: 'grpc-client-bidi',
-        title: 'A client stream and a bidi stream, proto first',
-        intro: 'The handlers take the requests as they come and answer once, or as they go.',
+        title: 'Returned bikes in, prices out: the proto-first streams',
+        intro:
+          "The dock terminal at a station reports the bikes riders bring back as one stream, and the kiosk asks prices minute by minute while the rider decides. A client-stream handler takes the requests as they come and answers once; a bidi handler answers as it goes. With `each: true` a bidi handler is called once per request instead. `each: true` calls the handler once per request, each in a fork of the call's context (its own context id; values set for one request never reach the next). What it returns (an answer, an `AsyncIterable` of answers, or nothing) goes to the stream of answers, in order; an error of one request ends the call. In a code-first contract the handler takes one DTO per call, checked by `@Input` as a unary request is.",
         kind: 'code',
-        code: `@GrpcController(DockService)
+        code: `// src/docks/dock.grpc.ts
+@GrpcController(DockService)
 export class DockGrpc {
   @GrpcMethod('returnBikes') // client streaming: requests in, one answer out
   async returnBikes(bikes: AsyncIterable<BikeId>): Promise<MessageInitShape<typeof ReturnedSchema>> {
@@ -491,19 +504,12 @@ export class DockGrpc {
   }
 }
 
-// the client
+// src/returns/returns.client.ts
 const returned = await docks.callClientStream('returnBikes', bikeIds()); // an AsyncIterable of requests
-for await (const price of docks.callBidiStream('quote', asks())) show(price.eur);`,
-        result:
-          'A client or bidi stream that the server ends or fails first stops sending at once and gives its `inputs` back (`return()`); a failure is the error of the server, revived as for a unary call; `inputs` that throw cancel the call, which fails with their error as it is, on every provider.',
-      },
-      {
-        id: 'grpc-each',
-        title: 'A bidi handler per request',
-        intro:
-          "`each: true` calls the handler once per request, each in a fork of the call's context (its own context id; values set for one request never reach the next). What it returns (an answer, an `AsyncIterable` of answers, or nothing) goes to the stream of answers, in order; an error of one request ends the call. In a code-first contract the handler takes one DTO per call, checked by `@Input` as a unary request is.",
-        kind: 'code',
-        code: `@GrpcController(ChatService)
+for await (const price of docks.callBidiStream('quote', asks())) show(price.eur);
+
+// src/support/chat.grpc.ts: one handler call per request, each in a context of its own
+@GrpcController(ChatService)
 export class ChatGrpc {
   @GrpcMethod('chat', { each: true })
   answer(note: Note, ctx: HandlerContext): Promise<MessageInitShape<typeof NoteSchema>> {
@@ -515,7 +521,7 @@ export class ChatGrpc {
 @Rpc({ stream: 'bidi', each: true }) @Input(NoteDto) @Output(NoteDto)
 chat(inputs: AsyncIterable<NoteDto>): AsyncIterable<NoteDto> { return rpcContract(inputs); }`,
         result:
-          'On a method that is not bidi, `each` is the developer error `leyyo.grpc.each-not-bidi` at the mount. A streaming method whose handler returns no stream, or a unary one whose handler returns one, fails the call with `INTERNAL` and logs `leyyo.grpc.wrong-answer`.',
+          'A client or bidi stream that the server ends or fails first stops sending at once and gives its `inputs` back (`return()`); a failure is the error of the server, revived as for a unary call; `inputs` that throw cancel the call, which fails with their error as it is, on every provider.',
       },
     ],
     nest: 'Streams are RxJS `Observable`s (`@GrpcStreamMethod`, `@GrpcStreamCall`); back pressure is not part of that model, interceptors see the stream as one value, and stopping the producer when the client cancels is wired by hand.',
@@ -532,10 +538,11 @@ chat(inputs: AsyncIterable<NoteDto>): AsyncIterable<NoteDto> { return rpcContrac
         id: 'grpc-errors',
         title: 'A rented bike, a missing one, and a mistake in the code',
         intro:
-          'The client catches the class it knows, with its params; the developer error stays in the server’s log.',
+          'The kiosk showed “something went wrong” for every failed rental, because the old gRPC client only saw a status code. Here the error crosses the wire as `google.rpc.ErrorInfo` with the name of its class, and the client throws the same class again: `BikeRentedError` for a rented bike, `NotFoundError` for a missing one, and for a bug only “Internal error”, its details kept in the server’s log. Why by class: errors are told apart by their class everywhere in Leyyo, so the kiosk’s `catch` reads the same on HTTP and on gRPC.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, DeveloperError, ErrorDef, Field, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `// src/rentals/rent.api.ts
+import { ConflictError, defineNamespace, DeveloperError, ErrorDef, Field, Input, NotFoundError, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
@@ -579,10 +586,12 @@ class RentGrpc extends RentApi {
   }
 }
 
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [RentGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [RentGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
+// src/rentals/rentals.client.ts
 const rentals = GrpcClient.create('rentals').contract(RentApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 
 const rent = (bikeId: string) => rentals.asContract(RentApi).rent(Object.assign(new RentDto(), { bikeId }));
@@ -626,10 +635,11 @@ await grpcServer.close(); // hide`,
         id: 'grpc-deadlines',
         title: 'A slow pricing call, a caller that gives up, and a server that is gone',
         intro:
-          'The handler waits until its signal aborts and says so; nothing in the output is a measured time.',
+          'A slow pricing service held the checkout for half a minute. Every call has a deadline (`timeoutMs`); a caller that gives up cancels it with an `AbortSignal`, which the handler sees; and a server that is gone fails fast with an error of its own, so the checkout can say which happened.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/pricing/pricing.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import type { BaseError, HandlerContext } from '@leyyo/core';
 import { GRPC_CALL, GrpcApi, GrpcClient, GrpcClientCanceledError, GrpcClientNetworkError, GrpcClientTimeoutError, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
@@ -671,10 +681,12 @@ class PricingGrpc extends PricingApi {
   }
 }
 
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [PricingGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [PricingGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
+// src/checkout/pricing.client.ts
 const pricing = GrpcClient.create('pricing').contract(PricingApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 const ask = { minutes: 30 };
 
@@ -694,7 +706,7 @@ try {
 }
 await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 
-await grpcServer.close();
+await grpcServer.close(); // hide
 const gone = GrpcClient.create('gone').contract(PricingApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 try {
   await gone.call('price', ask, { timeoutMs: 2_000 });
@@ -706,9 +718,10 @@ try {
         id: 'grpc-deadline-below',
         title: 'The calls below end with the call above',
         intro:
-          'No code passes the deadline or the signal on; the server keeps them in the call’s context for every `GrpcClient` call the handler makes.',
+          'Checkout calls stock and pricing while its own caller waits. A call made inside a handler never outlives the call it serves: its deadline is the shorter of its own and the caller’s, and it is cancelled when the caller cancels. Why: work nobody waits for any more is wasted, and a long deadline below a short one only holds connections.',
         kind: 'code',
-        code: `@GrpcController(CheckoutApi)
+        code: `// src/checkout/checkout.grpc.ts
+@GrpcController(CheckoutApi)
 export class CheckoutGrpc extends CheckoutApi {
   override async checkout(input: CheckoutDto): Promise<ReceiptDto> {
     // never later than the caller's deadline, cancelled when the caller cancels
@@ -734,10 +747,12 @@ export class CheckoutGrpc extends CheckoutApi {
       {
         id: 'grpc-cross-library',
         title: 'A grpc-js server called by a Connect client',
-        intro: 'The same controller as with Connect; only the server provider changed.',
+        intro:
+          'The fleet service moved to grpc-js for its HTTP/2 tuning, while its callers stayed on Connect. Only the server provider changed; the controller is the same, and both libraries speak the same wire. An `int64` beyond `Number.MAX_SAFE_INTEGER` arrives as a `bigint`, exact.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `// src/fleet/fleet.api.ts
+import { Field, Input, NotFoundError, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider } from '@leyyo/grpc-connect';
@@ -776,15 +791,17 @@ class FleetGrpc extends FleetApi {
   }
 }
 
+// src/main.ts
 const server = GrpcJsServerProvider.create()
   .grpcJs({ 'grpc.max_concurrent_streams': 100 })
   .grpc({ port: 0, host: '127.0.0.1' })
   .attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [FleetGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [FleetGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
 out('the server', { tech: server.tech, area: server.area, health: server.health, reflection: server.reflection });
 
+// src/fleet/fleet.client.ts
 const fleet = GrpcClient.create('fleet').contract(FleetApi).target(\`127.0.0.1:\${address?.port}\`).attach().asContract(FleetApi);
 const bike = await fleet.getBike(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }));
 out('odometerMeters', bike.odometerMeters.toString());
@@ -809,11 +826,13 @@ await grpcServer.close(); // hide`,
     examples: [
       {
         id: 'grpc-server-options',
-        title: 'What the setups refuse',
-        intro: 'Each mistake fails at the start, with the option that is wrong; nothing listens.',
+        title: 'A setup that would never have worked stops at the start',
+        intro:
+          'A copy-pasted setup had a port of 70000, and a client sent its name in a `Client-Name` metadata key. Each mistake fails when the provider is created, with the option that is wrong, so nothing ever listens with a setup that can’t work.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, provider } from '@leyyo/core';
+        code: `// src/main.ts
+import { DeveloperError, provider } from '@leyyo/core';
 import { GrpcClient } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 import { GrpcJsServerProvider } from '@leyyo/grpc-grpcjs';
@@ -857,12 +876,13 @@ provider.$testClear('grpc-server'); // hide`,
     examples: [
       {
         id: 'grpc-health',
-        title: 'Check, as the kubelet asks it',
+        title: 'The kubelet asks if the service is up',
         intro:
-          'The recording infra of `@leyyo/core/testing` stands for `@leyyo/app-infra`; its `status` is the readiness report.',
+          'Kubernetes restarted the fleet pods during a database blip, because their gRPC port answered while nothing behind it worked. The health service answers from the same readiness as `/infra/health`: `SERVING` while the service is up or degraded, `NOT_SERVING` once it is down. `testTool.infra()` stands for `@leyyo/app-infra`.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/ping/ping.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Health, HealthCheckResponse_ServingStatus, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
@@ -889,11 +909,13 @@ class PingGrpc extends PingApi {
   }
 }
 
+// src/main.ts
 const infra = testTool.infra(); // what @leyyo/app-infra plugs in
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [PingGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [PingGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
+// src/ops/health.client.ts
 const health = GrpcClient.create('health').service(Health).target(\`127.0.0.1:\${address?.port}\`).attach();
 const statusOf = async (service: string) =>
   HealthCheckResponse_ServingStatus[(await health.call('check', { service })).status];
@@ -909,13 +931,13 @@ infra.status = 'DEGRADED';
 out('the report says DEGRADED', await statusOf(''));
 infra.status = 'DOWN';
 out('the report says DOWN', await statusOf(''));
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
       {
         id: 'grpc-health-probes',
         title: 'The probes of the Deployment',
         intro:
-          'Kubernetes 1.24 and later probe gRPC on their own; no `grpc_health_probe` binary in the image.',
+          'Kubernetes 1.24 and later probe gRPC on their own, so the image needs no `grpc_health_probe` binary.',
         kind: 'code',
         code: `ports:
   - { name: http, containerPort: 8040 }
@@ -941,10 +963,12 @@ livenessProbe:
       {
         id: 'grpc-reflection',
         title: 'What grpcurl list asks',
-        intro: 'A bidi call of the reflection service: one request, one answer per request.',
+        intro:
+          'A developer debugging staging wanted `grpcurl list` and Postman to see the services without the `.proto` files. With `reflection: true` the server answers the reflection protocol; it is off by default, since it shows the whole API to anyone who can reach the port.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/ping/ping.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract, ServerReflection } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
@@ -970,10 +994,12 @@ class PingGrpc extends PingApi {
   }
 }
 
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1', reflection: true }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [PingGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [PingGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
+// src/ops/reflection.client.ts
 const reflection = GrpcClient.create('reflection').service(ServerReflection).target(\`127.0.0.1:\${address?.port}\`).attach();
 
 async function* asks() {
@@ -985,7 +1011,7 @@ for await (const answer of reflection.callBidiStream('serverReflectionInfo', ask
   if (response.case === 'listServicesResponse') out('list', response.value.service.map((s) => s.name));
   if (response.case === 'fileDescriptorResponse') out('the file of PingService', { files: response.value.fileDescriptorProto.length });
 }
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
     ],
     nest: 'Reflection is added by hand with `@grpc/reflection` in `onLoadPackageDefinition`, for the packages loaded from `protoPath`.',
@@ -1001,13 +1027,15 @@ await grpcServer.close();`,
       {
         id: 'grpc-baggage',
         title: 'An internal server that trusts its callers',
-        intro: 'The public port of the same service would leave it off.',
+        intro:
+          'The pricing service runs only inside the cluster and wants the tenant its callers pass in `baggage`. A server takes context fields from `baggage` only when told its callers are trusted; a client that calls outside is told not to pass them on (`shouldPropagate: false`).',
         kind: 'code',
-        code: `// main.ts of the internal pricing service
+        code: `// src/main.ts
+// the internal pricing service
 GrpcJsServerProvider.create().grpc({ port: 50052, isBaggageTrusted: true }).attach();
 // or from the environment: GRPC_SERVER_IS_BAGGAGE_TRUSTED=true
 
-// a caller that must not pass its tenant on
+// src/maps/maps.client.ts: a caller that must not pass its tenant on
 GrpcClient.create('maps')
   .service(MapService)
   .target('maps.example.com:443')
@@ -1030,10 +1058,12 @@ GrpcClient.create('maps')
       {
         id: 'grpc-tls',
         title: 'What the TLS check refuses',
-        intro: 'The PEM texts are stand-ins; the check looks at which options are given together.',
+        intro:
+          'A half-done TLS setup (mutual TLS without the `ca` of the client certificates) once made a partner’s calls fail with an unreadable handshake error. The check looks at which options are given together and fails at the start, naming what is missing. The PEM texts are stand-ins.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
+        code: `// src/main.ts
+import { DeveloperError } from '@leyyo/core';
 import { grpcTlsTool } from '@leyyo/grpc';
 import type { GrpcTls } from '@leyyo/grpc';
 
@@ -1052,9 +1082,11 @@ try {
       {
         id: 'grpc-tls-setup',
         title: 'A partner outside the cluster, with a client certificate',
-        intro: 'The secrets are read by the config of the service.',
+        intro:
+          'The payment partner only takes calls with a client certificate it issued. The client sends it; a server that takes calls from outside asks for one in turn.',
         kind: 'code',
-        code: `GrpcClient.create('payments')
+        code: `// src/main.ts
+GrpcClient.create('payments')
   .service(PaymentService)
   .target('payments.example.com:443')
   .options({ tls: { ca: secret.paymentsCa, cert: secret.clientCrt, key: secret.clientKey } })
@@ -1082,7 +1114,7 @@ GrpcJsServerProvider.create()
         id: 'grpc-validation',
         title: 'A rule in the .proto, and how the code is generated',
         intro:
-          '`buf.validate` imported from the package, so the generated code uses the copy `@leyyo/grpc` checks with.',
+          'The other team writes its rules in the `.proto` with protovalidate, so every language checks them alike. The server checks each request against them before the handler runs and answers `INVALID_ARGUMENT`; the client throws `MessageInvalidError` with the violations.',
         kind: 'code',
         code: `// proto/velo/rental/v1/rent_service.proto
 import "buf/validate/validate.proto";
@@ -1102,12 +1134,13 @@ opt: [target=ts, import_extension=ts, rewrite_imports=./buf/validate/**/*_pb.js:
       },
       {
         id: 'grpc-timestamp',
-        title: 'A date that is no date and an integer that is no integer, in a code-first contract',
+        title: 'A date that is no date, caught before it is sent',
         intro:
-          '`grpcContract.viewOf(...)` is what the server and the client use to turn DTO data into messages; the last call fails on the client, before anything is sent (nothing listens on port 1).',
+          'A booking job sent `"tomorrow"` where a date belongs, and the slot service failed on it far from the cause. In a code-first contract the client turns DTO data into messages with `grpcContract.viewOf(...)`, the same view the server uses, so a date that is no date and an integer that is no integer fail on the client, before anything is sent (nothing listens on port 1 here).',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/booking/slot.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, grpcContract, IntegerInvalidError, Rpc, rpcContract, TimestampInvalidError } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider } from '@leyyo/grpc-connect';
@@ -1138,7 +1171,9 @@ try {
   if (e instanceof TimestampInvalidError) out('params', e.params);
 }
 
+// src/main.ts
 ConnectClientProvider.create().client({ timeoutMs: 1_000 }).attach();
+// src/booking/slots.client.ts
 const slots = GrpcClient.create('slots').contract(SlotApi).target('127.0.0.1:1').attach();
 try {
   await slots.asContract(SlotApi).book(Object.assign(new SlotDto(), { startsAt: new Date('2026-11-25T09:30:00Z'), seats: 1.5 }));
@@ -1160,10 +1195,12 @@ try {
       {
         id: 'grpc-numbers',
         title: 'A field removed, a field added',
-        intro: '`discountEur` was field 3; `voucher` is new.',
+        intro:
+          'The pricing team removed `discountEur` and added `voucher`. A field number on the wire must never be reused, or an old client reads a voucher as a discount. The numbers module keeps the number of every field and marks a removed one reserved; the new field takes the next free number.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field, Input, Output } from '@leyyo/core';
+        code: `// src/pricing/quote.api.ts
+import { DeveloperError, Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, grpcContract, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 
@@ -1223,10 +1260,12 @@ try {
       },
       {
         id: 'grpc-numbers-test',
-        title: 'The test that writes the files',
-        intro: 'In the `{name}-contracts` package of the service.',
+        title: 'The check that writes the files',
+        intro:
+          'The numbers module and the `.proto` are written by a test of the package, so a change of a DTO shows up in the review as a change of both files, and CI fails when someone forgets to commit them.',
         kind: 'code',
-        code: `import { expect, test } from 'vitest';
+        code: `// test/quote-proto.test.ts
+import { expect, test } from 'vitest';
 import { grpcContract } from '@leyyo/grpc';
 import { QuoteApi } from '../src/quote.api.ts';
 import { quoteServiceNumbers } from '../src/gen/quote-service.numbers.ts';
@@ -1253,10 +1292,11 @@ test('[pricing-t1] the .proto of QuoteApi is up to date', async () => {
         id: 'grpc-web-call',
         title: 'A browser’s call, answered by the HTTP server',
         intro:
-          'The in-memory HTTP provider of `@leyyo/server` stands for Fastify; the frame is what a gRPC-Web client sends, here with the JSON codec so it reads as text.',
+          'The fleet dashboard runs in a browser, which can’t speak HTTP/2 gRPC. gRPC-Web serves the same controllers on the HTTP port. The in-memory HTTP provider stands for Fastify; the frame is what a gRPC-Web client sends, here with the JSON codec so it reads as text.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, Output } from '@leyyo/core';
+        code: `// src/bikes/bike.api.ts
+import { Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectServerProvider } from '@leyyo/grpc-connect';
@@ -1296,9 +1336,10 @@ class BikeGrpc extends BikeApi {
 }
 
 const http = MemoryHttpProvider.create().http({ contextPath: 'rental-api' }).attach();
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 grpcWeb.mount(); // GrpcWebHost does it at bootstrap
-grpcServer.mount({ controllers: [BikeGrpc] });
+grpcServer.mount({ controllers: [BikeGrpc] }); // hide
 await grpcServer.listen();
 out('the route', grpcWeb.path);
 
@@ -1320,7 +1361,7 @@ for (let at = 0; at < bytes.length; ) {
   at += 5 + length;
 }
 out('the answer', { status: reply.status, contentType: reply.contentType, frames });
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
     ],
     nest: 'Nothing is built in: the usual answer is an Envoy (or grpcwebproxy) next to every service, translating gRPC-Web to gRPC, deployed and configured on its own.',
@@ -1336,10 +1377,12 @@ await grpcServer.close();`,
       {
         id: 'grpc-metrics',
         title: 'Two calls, as the metrics count them',
-        intro: 'The recording infra keeps what was measured; the observed seconds are left out.',
+        intro:
+          'The on-call dashboard of the lock service shows calls by method and status, and the slow ones in the log. The metrics count calls by method and code; a call over `durationThreshold` is logged as slow. The recording infra keeps what was measured; the observed seconds are left out.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Input, NotFoundError, Output } from '@leyyo/core';
+        code: `// src/locks/lock.api.ts
+import { Field, Input, NotFoundError, Output } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { GrpcApi, GrpcClient, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
@@ -1367,15 +1410,17 @@ class LockGrpc extends LockApi {
   }
 }
 
+// src/main.ts
 const infra = testTool.infra(); // what @leyyo/app-infra plugs in
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000, durationThreshold: { warnMs: 500, errorMs: 2_000 } }).attach();
-grpcServer.mount({ controllers: [LockGrpc] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [LockGrpc] }); // hide
+const address = await grpcServer.listen(); // hide
+// src/locks/locks.client.ts
 const locks = GrpcClient.create('locks').contract(LockApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 await locks.call('unlock', { bikeId: 'b-17' });
 await locks.call('unlock', { bikeId: 'b-99' }).catch(() => undefined);
-await grpcServer.close();
+await grpcServer.close(); // hide
 
 const handled = infra.metrics.get('grpc_server_handled_total');
 const seconds = infra.metrics.get('grpc_server_handling_seconds');
@@ -1386,9 +1431,9 @@ out('grpc_server_handling_seconds', seconds?.calls.map((c) => ({ op: c.op, label
         id: 'grpc-lifecycle',
         title: 'In an application',
         intro:
-          'Both hosts join the application when the package is imported; never call them yourself.',
+          'Kubernetes sends SIGTERM and gives the pod 30 seconds. On drain the server answers `NOT_SERVING`, takes no new calls and waits up to `drainTimeoutMs` for the running ones; the clients close their channels on shutdown.',
         kind: 'code',
-        code: `// main.ts
+        code: `// src/main.ts
 import '@leyyo/app-infra'; // readiness and /metrics, plugged into the core
 GrpcJsServerProvider.create().grpc({ port: 50052, drainTimeoutMs: 20_000 }).attach();
 GrpcJsClientProvider.create().client({ timeoutMs: 5_000, durationThreshold: { warnMs: 300, errorMs: 2_000 } }).attach();
@@ -1411,11 +1456,13 @@ await app.start(); // GrpcServerHost: mount + listen on @OnReady
     examples: [
       {
         id: 'grpc-remote',
-        title: 'The remote of a client',
-        intro: 'The name a dashboard shows for the service a client calls.',
+        title: 'Who calls whom, on the hub',
+        intro:
+          'The platform’s map of services shows who calls whom. Each client names the service it calls from its target: the service of a cluster address, the short name, or a name given for a plain address.',
         kind: 'run',
         logs: false,
-        code: `import { GrpcClient, Health } from '@leyyo/grpc';
+        code: `// src/main.ts
+import { GrpcClient, Health } from '@leyyo/grpc';
 import { ConnectClientProvider } from '@leyyo/grpc-connect';
 
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
@@ -1441,10 +1488,11 @@ out('an address, named', remoteOf('f', '10.0.4.7:50052', 'stock-service'));`,
         id: 'grpc-bound',
         title: 'The health protocol, called with DTOs',
         intro:
-          '`Health` is a service generated from a `.proto` Leyyo does not own; its enum `ServingStatus` becomes a literal.',
+          'Velo’s ops tool calls the standard health service of every gRPC server, a `.proto` Leyyo does not own. Bound to DTOs it is called like any contract, and its enum `ServingStatus` becomes a literal.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field, Input, Output } from '@leyyo/core';
+        code: `// src/ops/health.api.ts
+import { DeveloperError, Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, grpcContract, grpcServer, Health, Rpc, rpcContract } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
@@ -1464,11 +1512,13 @@ class HealthApi {
   }
 }
 
+// src/main.ts
 ConnectServerProvider.create().grpc({ port: 0, host: '127.0.0.1' }).attach();
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
-grpcServer.mount({ controllers: [] });
-const address = await grpcServer.listen();
+grpcServer.mount({ controllers: [] }); // hide
+const address = await grpcServer.listen(); // hide
 
+// src/ops/health.client.ts
 const health = GrpcClient.create('health').contract(HealthApi).target(\`127.0.0.1:\${address?.port}\`).attach();
 out('as DTO data', await health.asContract(HealthApi).check(Object.assign(new CheckDto(), { service: '' })));
 out('isBound', grpcContract.viewOf(HealthApi).isBound);
@@ -1477,7 +1527,7 @@ try {
 } catch (e) {
   out('a .proto of it', (e as DeveloperError).code);
 }
-await grpcServer.close();`,
+await grpcServer.close(); // hide`,
       },
     ],
     nest: 'Nest has no notion of a contract class; a client of another team’s service uses its generated interfaces as they are, with `Long` or string 64-bit numbers and enum numbers.',
@@ -1492,10 +1542,12 @@ await grpcServer.close();`,
       {
         id: 'grpc-wire',
         title: 'An error there and back',
-        intro: 'What a provider does with the failure of a call, without a network.',
+        intro:
+          'A team writing its own provider asked what goes on the wire for an error. This is what a provider does with the failure of a call, without a network: the status, the message and `ErrorInfo` with the name of the class, and the class again on the other side.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError } from '@leyyo/core';
+        code: `// src/rentals/rent.errors.ts
+import { ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError } from '@leyyo/core';
 import { ERROR_DOMAIN, grpcStatus, JSON_KEYS } from '@leyyo/grpc';
 
 const FQN = defineNamespace('velo.rental');
@@ -1533,9 +1585,11 @@ out('broken bytes', grpcStatus.fromStatusBin(13, 'boom', new Uint8Array([255, 1,
       {
         id: 'grpc-own-provider',
         title: 'The skeleton of a server provider',
-        intro: 'Leyyo runs the handlers, the contexts and the errors; the provider moves bytes.',
+        intro:
+          'Velo’s kiosks talk to a local agent over a Unix socket that no gRPC library here serves. A provider adapts it: it registers the routes the server gives it and hands each call to `route.handle`, and the shared suite proves it behaves like the others.',
         kind: 'code',
-        code: `import { GrpcServerProvider, GrpcServerSetup } from '@leyyo/grpc';
+        code: `// src/uds/uds-server.provider.ts
+import { GrpcServerProvider, GrpcServerSetup } from '@leyyo/grpc';
 import type { GrpcAddress, GrpcServerSetupOptions, GrpcServiceRoute } from '@leyyo/grpc';
 
 export class UdsServerProvider extends GrpcServerProvider<MyServer> {
@@ -1567,7 +1621,7 @@ export class UdsServerProvider extends GrpcServerProvider<MyServer> {
   }
 }
 
-// test/uds.test.ts
+// test/uds.test.ts: the shared suite every provider passes
 grpcSuite(1, () => UdsServerProvider.create().grpc({ port: 0 }).attach(), () => ConnectClientProvider.create().attach());`,
         result:
           'The suite serves its controller of `SuiteService` and calls it through `GrpcClient`: the four call kinds, errors by name, deadlines, cancels, metadata, limits and health. `grpcTestTls()` gives it throwaway certificates for the TLS tests.',
@@ -1585,7 +1639,8 @@ grpcSuite(1, () => UdsServerProvider.create().grpc({ port: 0 }).attach(), () => 
       {
         id: 'grpc-editor',
         title: 'A DTO that drifted from the other team’s .proto',
-        intro: 'The bound contract of the pricing service; its `.proto` gained a field.',
+        intro:
+          'The pricing team added `currency` to their `.proto` and changed a type, and Velo’s DTO still had the old shape. The editor plugin compares a bound DTO with the `.proto` as you type and offers a quick fix.',
         kind: 'code',
         code: `// proto/velo/pricing/v1/quote_service.proto (theirs)
 message Quote {

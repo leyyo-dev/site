@@ -42,9 +42,7 @@
       {
         "label": "pod-b",
         "code": "[]"
-      }
-    ],
-    "webhook-stores-claims-finish": [
+      },
       {
         "label": "written by pod-b",
         "code": "false"
@@ -52,10 +50,6 @@
       {
         "label": "written by pod-a",
         "code": "true"
-      },
-      {
-        "label": "status",
-        "code": "\"succeeded\""
       }
     ],
     "webhook-stores-document": [

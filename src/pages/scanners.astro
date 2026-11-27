@@ -98,10 +98,12 @@ const KEY_TABLES: readonly {
   headings={partHeadings(SCANNERS_SECTIONS)}
 >
   <p>
-    The examples run on the memory scanner of <code>@leyyo/scanner/testing</code>, which knows the
-    EICAR anti-virus test string and plays a scanning service of a cloud; nothing to install, no
-    clamd, no account. The cloud drivers appear only in examples where nothing is sent. The outputs
-    come from running each example against the packages with <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. The memory
+    scanner of <code>@leyyo/scanner/testing</code> stands in for clamd and for a cloud scanning
+    service: it knows the EICAR anti-virus test string. The cloud drivers appear only where nothing
+    is sent. A <code>// →</code> comment shows what a line printed when the examples were run; a
+    longer value or a log line is shown under the code.
   </p>
 
   <PartedSections sections={SCANNERS_SECTIONS} outputs={outputs} page="scanners" natural>

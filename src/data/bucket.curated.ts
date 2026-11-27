@@ -29,53 +29,42 @@ export const BUCKET_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'bucket-connect',
-        title: 'Rental contracts in a bucket',
+        title: 'Rental contracts in a bucket, and archived when the bike is back',
         intro:
-          'The memory bucket of `@leyyo/bucket/testing` stands for S3, GCS, Azure, a folder or SFTP: the same code runs on each. The test kit starts the application.',
+          'Legal wants every signed rental contract kept, and the year’s folder kept small: a contract moves to the archive when the bike comes back. The memory bucket of `@leyyo/bucket/testing` stands in for S3 here; the same code runs on GCS, Azure, a folder or SFTP.',
         kind: 'run',
         logs: false,
-        code: `import { BucketHost, buckets } from '@leyyo/bucket';
-import { BucketMemory } from '@leyyo/bucket/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-// main.ts: BucketAws.configure(BUCKET_AWS_CONFIG).attach();
-const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'contracts' }).attach(); } }); // hide
-const contracts = buckets.get();
-
-const written = await contracts.put('2026/r-1001.txt', 'Rental r-1001: b-17, 3 hours', {
-  contentType: 'text/plain; charset=utf-8',
-  metadata: { rental_id: 'r-1001', shop: 'kadikoy' },
-});
-out('written', written);
-
-const info = await contracts.stat('2026/r-1001.txt');
-out('size', info.size);
-out('metadata', info.metadata);
-
-const body = await contracts.read('2026/r-1001.txt');
-out('contract', new TextDecoder().decode(body));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'bucket-connect-archive',
-        title: 'A returned rental’s contract, archived',
-        intro: 'Copied into the archive, then deleted from the year’s folder.',
-        kind: 'run',
-        logs: false,
-        code: `import { BucketHost, buckets } from '@leyyo/bucket';
+        code: `import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'contracts' }).attach(); } }); // hide
-const contracts = buckets.get();
-await contracts.put('2026/r-1001.txt', 'Rental r-1001: b-17, 3 hours', { contentType: 'text/plain' });
 
-await contracts.copy('2026/r-1001.txt', 'archive/r-1001.txt');
-await contracts.delete('2026/r-1001.txt');
-await contracts.delete('2026/r-9999.txt'); // missing: no error
+// src/rentals/contract-store.ts
+function saveContract(rentalId: string, text: string) {
+  // main.ts attached BucketAws.configure(BUCKET_AWS_CONFIG), the main bucket
+  return buckets.get().put(\`2026/\${rentalId}.txt\`, text, {
+    contentType: 'text/plain; charset=utf-8',
+    metadata: { rental_id: rentalId, shop: 'kadikoy' }, // lowercase snake_case names: every storage takes them
+  });
+}
 
-out('archived', await contracts.exists('archive/r-1001.txt'));
-out('still in 2026', await contracts.exists('2026/r-1001.txt'));
+async function archiveContract(rentalId: string) {
+  const contracts = buckets.get();
+  await contracts.copy(\`2026/\${rentalId}.txt\`, \`archive/\${rentalId}.txt\`);
+  await contracts.delete(\`2026/\${rentalId}.txt\`); // deleting a missing object is no error, so a retry is safe
+}
+
+// the rider signs, then brings the bike back
+out('written', await saveContract('r-1001', 'Rental r-1001: b-17, 3 hours'));
+const info = await buckets.get().stat('2026/r-1001.txt');
+out('stat', { size: info.size, metadata: info.metadata });
+out('contract', new TextDecoder().decode(await buckets.get().read('2026/r-1001.txt')));
+
+await archiveContract('r-1001');
+out('archived', await buckets.get().exists('archive/r-1001.txt'));
+out('still in 2026', await buckets.get().exists('2026/r-1001.txt'));
 await app.stop(); // hide`,
       },
     ],
@@ -90,47 +79,37 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'bucket-list',
-        title: 'A shop’s photos, folder by folder',
-        intro: 'Every bike photo, two at a time, until an answer comes without a cursor.',
+        title: 'A file browser for the shop’s photos',
+        intro:
+          'The back office has a small file browser over the photo bucket: one level at a time, files and folders, and a “more” button when a folder is long. The memory bucket stands in for the storage; the pages are two items long so the cursor shows.',
         kind: 'run',
         logs: false,
-        code: `import { BucketHost, buckets } from '@leyyo/bucket';
+        code: `import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'photos' }).attach(); } }); // hide
-const photos = buckets.get();
-for (const key of ['bikes/b-17/front.jpg', 'bikes/b-17/side.jpg', 'bikes/b-21/front.jpg', 'shops/kadikoy.jpg']) {
-  await photos.put(key, new Uint8Array([0xff, 0xd8]), { contentType: 'image/jpeg' });
+for (const key of ['bikes/b-17/front.jpg', 'bikes/b-17/side.jpg', 'bikes/b-21/front.jpg', 'shops/kadikoy.jpg', 'logo.png']) { // hide
+  await buckets.get().put(key, new Uint8Array([0xff, 0xd8]), { contentType: 'image/jpeg' }); // hide
+} // hide
+
+// src/back-office/file-browser.service.ts
+function folder(prefix: string) {
+  // delimiter '/': what lies deeper comes back as one folder name, not as every file in it
+  return buckets.get().list({ prefix, delimiter: '/' });
 }
 
+const top = await folder('');
+out('top', { files: top.items.map((i) => i.key), folders: top.prefixes });
+
+// every bike photo, “more” pressed until an answer comes without a cursor
 let cursor: string | undefined;
 do {
-  const page = await photos.list({ prefix: 'bikes/', limit: 2, cursor });
+  const page = await buckets.get().list({ prefix: 'bikes/', limit: 2, cursor });
   out('page', page.items.map((i) => i.key));
   cursor = page.cursor;
 } while (cursor !== undefined);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'bucket-list-folders',
-        title: 'The folders of a file browser',
-        intro: 'One level of the bucket: the files on it and the folders under it.',
-        kind: 'run',
-        logs: false,
-        code: `import { BucketHost, buckets } from '@leyyo/bucket';
-import { BucketMemory } from '@leyyo/bucket/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'photos' }).attach(); } }); // hide
-const photos = buckets.get();
-for (const key of ['bikes/b-17/front.jpg', 'bikes/b-21/front.jpg', 'shops/kadikoy.jpg', 'logo.png']) {
-  await photos.put(key, new Uint8Array([0xff, 0xd8]), { contentType: 'image/jpeg' });
-}
-
-const top = await photos.list({ delimiter: '/' });
-out('files', top.items.map((i) => i.key));
-out('folders', top.prefixes);
 await app.stop(); // hide`,
       },
     ],
@@ -142,16 +121,17 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Signed links: the browser talks to the storage',
     summary:
-      "A large file should not pass through the service. `signUrl(key, { method, expiresInSeconds })` gives a link that reads (`get`) or writes (`put`) one object directly, for `linkTtlSeconds` (an hour) by default and seven days at most. A link never lets its holder choose what the browser does with the object: a `put` link binds the media type of the upload (`application/octet-stream` when none is given), and a `get` link answers with `Content-Disposition: attachment` unless the code asks for another, so an uploaded HTML or SVG is never rendered on the storage’s domain. A driver without links (GridFS, the file system without `link.baseUrl`) says so in `hasLinks`, and `signUrl` is a developer error there. Since bucket 2.0.21 a `put` link can also bind the size: `signUrl(key, { method: 'put', contentLengthBytes })` is the exact size in bytes, so the holder writes neither more nor less than it declared, the case of a browser that told the service its file’s size before the service signed (`/direct-uploads/`). It is a whole number from 0 and only on a `put` link (`BucketInputError` with `field: 'contentLengthBytes'` otherwise). `canBindSize` says whether the driver binds it. S3 and its vendors sign `Content-Length` into the presigned URL, so another size fails the signature (checked on MinIO, Garage and SeaweedFS in their containers; AWS checks every signed header; Ceph, R2, B2, Wasabi and Spaces are not checked yet). GCS signs `x-goog-content-length-range: <n>,<n>`, which the uploader sends as it is. The file system and SFTP drivers sign the size into the link, and `checkLink(url, 'put', contentLengthBytes)` takes the request’s `Content-Length` and refuses another size or none (a chunked body). Azure cannot: a SAS signs no request header, so `canBindSize` is `false` and `signUrl` refuses the option with the developer error `leyyo.bucket.no-size-binding` rather than hand out a link that does not keep its promise; check the object’s size after the upload there. GridFS has no links, and the memory bucket only writes the length into its link. Why exact and not a maximum: a maximum needs a POST form policy on S3 (`content-length-range`), a link of another shape (a URL with form fields), while every driver with links but Azure binds an exact size on a plain `PUT` URL; a maximum waits until a caller needs it.",
+      "A large file should not pass through the service. `signUrl(key, { method, expiresInSeconds })` gives a link that reads (`get`) or writes (`put`) one object directly, for `linkTtlSeconds` (an hour) by default and seven days at most. A link never lets its holder choose what the browser does with the object: a `put` link binds the media type of the upload (`application/octet-stream` when none is given), and a `get` link answers with `Content-Disposition: attachment` unless the code asks for another, so an uploaded HTML or SVG is never rendered on the storage’s domain. A driver without links (GridFS, the file system without `link.baseUrl`) says so in `hasLinks`, and `signUrl` is a developer error there. Since bucket 2.0.21 a `put` link can also bind the size: `signUrl(key, { method: 'put', contentLengthBytes })` is the exact size in bytes, so the holder writes neither more nor less than it declared, the case of a browser that told the service its file’s size before the service signed (`/direct-uploads/`). It is a whole number from 0 and only on a `put` link (`BucketInputError` with `field: 'contentLengthBytes'` otherwise). `canBindSize` says whether the driver binds it. S3 and its vendors sign `Content-Length` into the presigned URL, so another size fails the signature (checked on MinIO, Garage and SeaweedFS in their containers; AWS checks every signed header; Ceph, R2, B2, Wasabi and Spaces are not checked yet). GCS signs `x-goog-content-length-range: <n>,<n>`, which the uploader sends as it is. The file system and SFTP drivers sign the size into the link, and `checkLink(url, 'put', contentLengthBytes)` takes the request’s `Content-Length` and refuses another size or none (a chunked body). Azure cannot: a SAS signs no request header, so `canBindSize` is `false` and `signUrl` refuses the option with the developer error `leyyo.bucket.no-size-binding` rather than hand out a link that does not keep its promise; check the object’s size after the upload there. GridFS has no links, and the memory bucket only writes the length into its link. Why bind the size at all: so a direct upload cannot write more than its holder declared; a link without it lets whoever holds it write a file of any size the storage takes, though the service only agreed to the size the app declared. Why exact and not a maximum: a maximum needs a POST form policy on S3 (`content-length-range`), a link of another shape (a URL with form fields), while every driver with links but Azure binds an exact size on a plain `PUT` URL; a maximum waits until a caller needs it.",
     examples: [
       {
         id: 'bucket-links',
         title: 'An upload link and a download link',
         intro:
-          'The memory bucket signs links nobody serves; S3, GCS and Azure sign them with their own keys. The clock stands at 2026-11-22 10:00 UTC, so `expires` (Unix seconds) is 10:10 for the upload and 11:00 for the download.',
+          'Avatars used to go through the service, and a busy evening of new sign-ups made every API call slow. Now the app gets a link and talks to the storage itself. The memory bucket signs links nobody serves; S3, GCS and Azure sign them with their own keys. The clock stands at 2026-11-22 10:00 UTC (hidden), so `expires` (Unix seconds) is 10:10 for the upload and 11:00 for the download.',
         kind: 'run',
         logs: false,
-        code: `import { BucketHost, buckets } from '@leyyo/bucket';
+        code: `import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
@@ -160,13 +140,19 @@ const realNow = Date.now;
 Date.now = () => Date.parse('2026-11-22T10:00:00Z');
 // hide-end
 const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'avatars' }).attach(); } }); // hide
-const avatars = buckets.get();
 
-const uploadUrl = await avatars.signUrl('users/u-7.png', { method: 'put', contentType: 'image/png', expiresInSeconds: 600 });
-out('upload url', uploadUrl);
+// src/users/avatar-links.service.ts
+function uploadLink(userId: string) {
+  // ten minutes, and only a PNG: the link binds the media type the browser must send
+  return buckets.get().signUrl(\`users/\${userId}.png\`, { method: 'put', contentType: 'image/png', expiresInSeconds: 600 });
+}
 
-const downloadUrl = await avatars.signUrl('users/u-7.png');
-out('download url', downloadUrl);
+function downloadLink(userId: string) {
+  return buckets.get().signUrl(\`users/\${userId}.png\`); // an hour; answered as an attachment, never rendered
+}
+
+out('upload url', await uploadLink('u-7'));
+out('download url', await downloadLink('u-7'));
 await app.stop(); // hide
 Date.now = realNow; // hide`,
       },
@@ -183,7 +169,8 @@ Date.now = realNow; // hide`,
 import { mkdtempSync } from 'node:fs'; // hide
 import { tmpdir } from 'node:os'; // hide
 import { join } from 'node:path'; // hide
-import { BucketHost, buckets } from '@leyyo/bucket';
+import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketFs } from '@leyyo/bucket-fs';
 import { testKit } from '@leyyo/test'; // hide
 
@@ -206,6 +193,7 @@ BucketFs.configure({
 });
 // hide-end
 const photos = buckets.get(BucketFs);
+// false on Azure: there the option is refused
 out('photos.canBindSize', photos.canBindSize);
 
 // the app declared 2 MB; the link allows exactly that many bytes
@@ -235,17 +223,20 @@ Date.now = realNow; // hide`,
       {
         id: 'bucket-inject',
         title: 'The photo of a bike',
-        intro: 'The service writes the photo and answers a link to it.',
+        intro:
+          'When a mechanic finishes a repair, the workshop app uploads a photo of the bike, and the fleet page shows it. The service writes the photo and answers a link to it, shown in the page (`inline`). `main.ts` attaches S3 in production; the memory bucket stands in here, and the clock stands at 2026-11-22 10:00 UTC (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Injectable } from '@leyyo/core';
-import { BucketHost, InjectBucket, type BucketBase } from '@leyyo/bucket';
+        code: `import { container, Injectable } from '@leyyo/core';
+import { InjectBucket, type BucketBase } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
+// src/fleet/bike-photo.service.ts
 @Injectable()
 class BikePhotoService {
-  @InjectBucket('photos') accessor photos!: BucketBase;
+  @InjectBucket('photos') accessor photos!: BucketBase; // main.ts: BucketS3.create('photos').configure(BUCKET_S3_CONFIG)
 
   async save(bikeId: string, image: Uint8Array): Promise<string> {
     await this.photos.put(\`bikes/\${bikeId}.jpg\`, image, { contentType: 'image/jpeg' });
@@ -257,7 +248,6 @@ class BikePhotoService {
 const realNow = Date.now;
 Date.now = () => Date.parse('2026-11-22T10:00:00Z');
 // hide-end
-// main.ts: BucketS3.create('photos').configure(BUCKET_S3_CONFIG).attach();
 // hide-start
 const app = await testKit.app({
   classes: [BucketHost, BikePhotoService],
@@ -265,7 +255,8 @@ const app = await testKit.app({
 });
 // hide-end
 
-const photoUrl = await app.get(BikePhotoService).save('b-17', new Uint8Array([0xff, 0xd8, 0xff]));
+// the workshop app uploads the photo of b-17
+const photoUrl = await container.get(BikePhotoService).save('b-17', new Uint8Array([0xff, 0xd8, 0xff]));
 out('photo url', photoUrl);
 await app.stop(); // hide
 Date.now = realNow; // hide`,
@@ -283,66 +274,55 @@ Date.now = realNow; // hide`,
     examples: [
       {
         id: 'bucket-streams',
-        title: 'A route map: written as a stream, read in parts',
+        title: 'A route map: in as a stream, out as a stream',
         intro:
-          'The upload arrives as a stream and goes into the bucket as one; the download is a stream too.',
+          'Riders upload the GPX tracks of their tours, some of them hundreds of megabytes. The upload goes into the bucket as a stream, never whole in memory, and the download is a stream too. The memory bucket stands in for the storage.',
         kind: 'run',
         logs: false,
         code: `import { Readable } from 'node:stream';
 import { text } from 'node:stream/consumers';
-import { BucketHost, buckets } from '@leyyo/bucket';
+import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'maps' }).attach(); } }); // hide
-const maps = buckets.get();
 
-const upload = Readable.from(['<gpx>', '<trk>coast</trk>', '</gpx>']);
-await maps.put('routes/coast.gpx', upload, { contentType: 'application/gpx+xml' });
+// src/tours/track-upload.route.ts
+await buckets.get().put('routes/coast.gpx', Readable.from(['<gpx>', '<trk>coast</trk>', '</gpx>']), { contentType: 'application/gpx+xml' }); // the request body goes on as it arrives, a multipart upload on S3
 
-const route = await maps.get('routes/coast.gpx');
+// src/tours/track-download.route.ts
+const route = await buckets.get().get('routes/coast.gpx');
 out('size', route.info.size);
-out('gpx', await text(route.body));
+out('gpx', await text(route.body)); // piped to the response in the route
 await app.stop(); // hide`,
       },
       {
         id: 'bucket-streams-range',
-        title: 'A part of the route',
-        intro: 'Bytes 5 to 9, both included, as a video player or a resumed download asks.',
+        title: 'A part of the route, and a read that knows its limit',
+        intro:
+          'The map viewer asks for bytes 5 to 9, as a video player or a resumed download does. And the preview reads a track into memory only when it is small: a larger one is refused with a class, not a heap that fills up. The memory bucket stands in for the storage.',
         kind: 'run',
         logs: false,
         code: `import { text } from 'node:stream/consumers';
-import { BucketHost, buckets } from '@leyyo/bucket';
+import { BucketObjectTooLargeError, buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'maps' }).attach(); } }); // hide
-const maps = buckets.get();
-await maps.put('routes/coast.gpx', '<gpx><trk>coast</trk></gpx>', { contentType: 'application/gpx+xml' });
+await buckets.get().put('routes/coast.gpx', '<gpx><trk>coast</trk></gpx>', { contentType: 'application/gpx+xml' }); // hide
 
-const part = await maps.get('routes/coast.gpx', { range: { start: 5, end: 9 } });
+// src/tours/track-viewer.route.ts
+const part = await buckets.get().get('routes/coast.gpx', { range: { start: 5, end: 9 } }); // Range: bytes=5-9, both included
 out('part', await text(part.body));
-out('whole size', part.info.size);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'bucket-streams-limit',
-        title: 'A read with a limit',
-        intro: 'A route read into memory only when it is small; a larger one is read as a stream.',
-        kind: 'run',
-        logs: false,
-        code: `import { BucketHost, BucketObjectTooLargeError, buckets } from '@leyyo/bucket';
-import { BucketMemory } from '@leyyo/bucket/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
+out('whole size', part.info.size); // still the size of the whole object
 
-const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'maps' }).attach(); } }); // hide
-const maps = buckets.get();
-await maps.put('routes/coast.gpx', '<gpx><trk>coast</trk></gpx>', { contentType: 'application/gpx+xml' });
-
+// src/tours/track-preview.service.ts: a preview only of small tracks
 try {
-  await maps.read('routes/coast.gpx', { maxBytes: 16 });
+  await buckets.get().read('routes/coast.gpx', { maxBytes: 16 });
 } catch (e) {
-  if (e instanceof BucketObjectTooLargeError) out('too large', e.message);
+  if (e instanceof BucketObjectTooLargeError) out('too large', e.message); // read it as a stream instead
 }
 await app.stop(); // hide`,
       },
@@ -355,29 +335,36 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Writes that never replace an object',
     summary:
-      '`canOverwrite: false` makes `put` and `copy` refuse a key that exists, with `BucketConflictError` (409): two pods that write the same invoice number never overwrite each other’s file. Where the storage keeps a condition on a write (AWS S3, MinIO, SeaweedFS, R2, GCS, Azure, the file system) it is one atomic request; elsewhere the driver checks first. A stream body cannot carry the condition through a multipart upload, so it is refused with a developer error (`leyyo.bucket.stream-create-only`).',
+      '`canOverwrite: false` makes `put` and `copy` refuse a key that exists, with `BucketConflictError` (409): two pods that write the same invoice number never overwrite each other’s file. A check with `exists` first would not do it: both pods would see nothing there, and both would write. Where the storage keeps a condition on a write (AWS S3, MinIO, SeaweedFS, R2, GCS, Azure, the file system) it is one atomic request; elsewhere the driver checks first. A stream body cannot carry the condition through a multipart upload, so it is refused with a developer error (`leyyo.bucket.stream-create-only`).',
     examples: [
       {
         id: 'bucket-create-only',
-        title: 'An invoice written once',
-        intro: 'The second write of the same number fails; the first file stays.',
+        title: 'An invoice written once, even by two pods',
+        intro:
+          'A retried job made two pods render invoice INV-0042 at the same moment, and the second PDF replaced the one the rider already had. Now the second write fails and the first file stays. The memory bucket stands in for the storage; the two writes stand for the two pods.',
         kind: 'run',
         logs: false,
-        code: `import { BucketConflictError, BucketHost, buckets } from '@leyyo/bucket';
+        code: `import { BucketConflictError, buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'invoices' }).attach(); } }); // hide
-const invoices = buckets.get();
-await invoices.put('2026/INV-0042.pdf', 'from pod a', { contentType: 'application/pdf', canOverwrite: false });
 
-try {
-  await invoices.put('2026/INV-0042.pdf', 'from pod b', { contentType: 'application/pdf', canOverwrite: false });
-} catch (e) {
-  if (e instanceof BucketConflictError) out('conflict', e.message);
+// src/billing/invoice-pdf.service.ts
+function storeInvoice(number: string, pdf: string) {
+  // one atomic request where the storage has a condition: never a check and a write
+  return buckets.get().put(\`2026/\${number}.pdf\`, pdf, { contentType: 'application/pdf', canOverwrite: false });
 }
 
-const invoice = await invoices.read('2026/INV-0042.pdf');
+await storeInvoice('INV-0042', 'from pod a');
+try {
+  await storeInvoice('INV-0042', 'from pod b');
+} catch (e) {
+  if (e instanceof BucketConflictError) out('conflict', e.message); // the other pod was first: nothing to do
+}
+
+const invoice = await buckets.get().read('2026/INV-0042.pdf');
 out('invoice', new TextDecoder().decode(invoice));
 await app.stop(); // hide`,
       },
@@ -394,15 +381,16 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'bucket-fs',
-        title: 'Contracts in a folder, and the links the route checks',
+        title: 'Contracts on a mounted volume, and the route that serves their links',
         intro:
-          'A temporary folder stands for the mounted volume (`BUCKET_FS_ROOT`); the clock stands at 2026-11-22 10:00 UTC, so the link is the same on every run.',
+          'A small franchise runs Velo on one server with an NFS share and no cloud storage. The contracts live in a folder, and since no storage server signs links, the service signs them and its own route checks each one before it streams the file. A temporary folder stands for the volume and the clock stands at 2026-11-22 10:00 UTC (both hidden), so the link is the same on every run.',
         kind: 'run',
         logs: false,
         code: `import { mkdtempSync } from 'node:fs'; // hide
 import { tmpdir } from 'node:os'; // hide
 import { join } from 'node:path'; // hide
-import { BucketHost, buckets } from '@leyyo/bucket';
+import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketFs } from '@leyyo/bucket-fs';
 import { testKit } from '@leyyo/test'; // hide
 
@@ -410,73 +398,34 @@ import { testKit } from '@leyyo/test'; // hide
 const realNow = Date.now;
 Date.now = () => Date.parse('2026-11-22T10:00:00Z');
 const root = mkdtempSync(join(tmpdir(), 'velo-'));
-// hide-end
-// hide-start
 const app = await testKit.app({
   classes: [BucketHost],
   setup: () => {
 // hide-end
+// src/main.ts
 BucketFs.configure({
   name: 'contracts',
-  root, // BUCKET_FS_ROOT, a mounted volume
+  root, // BUCKET_FS_ROOT, the mounted volume
   shouldCreate: true,
+  // the same secret on every pod: any pod's route can check any pod's link
   link: { baseUrl: 'https://files.velo.example/contracts', secret: 'a-secret-of-at-least-32-characters!' },
 }).attach();
 // hide-start
   },
 });
 // hide-end
+
+// src/rentals/contract-link.service.ts: written once, then a link for the rider
 const contracts = buckets.get(BucketFs);
 await contracts.put('2026/r-1001.txt', 'Rental r-1001', { contentType: 'text/plain' });
-
-const contract = await contracts.read('2026/r-1001.txt');
-out('contract', new TextDecoder().decode(contract));
-
 const link = await contracts.signUrl('2026/r-1001.txt');
 out('link', link);
+
+// src/rentals/contract-file.route.ts: GET of the link; undefined means 403
+out('allowed', contracts.checkLink(link, 'get'));
+out('someone changed the key', contracts.checkLink(link.replace('r-1001', 'r-1002'), 'get'));
 await app.stop(); // hide
 Date.now = realNow; // hide`,
-      },
-      {
-        id: 'bucket-fs-check',
-        title: 'The route that serves the links',
-        intro:
-          'The route of the service checks each link before it streams the file, and sends the headers it is given.',
-        kind: 'run',
-        logs: false,
-        code: `import { mkdtempSync } from 'node:fs'; // hide
-import { tmpdir } from 'node:os'; // hide
-import { join } from 'node:path'; // hide
-import { BucketHost, buckets } from '@leyyo/bucket';
-import { BucketFs } from '@leyyo/bucket-fs';
-import { testKit } from '@leyyo/test'; // hide
-
-const root = mkdtempSync(join(tmpdir(), 'velo-')); // hide
-// hide-start
-const app = await testKit.app({
-  classes: [BucketHost],
-  setup: () => {
-// hide-end
-BucketFs.configure({
-  name: 'contracts',
-  root, // BUCKET_FS_ROOT
-  shouldCreate: true,
-  link: { baseUrl: 'https://files.velo.example/contracts', secret: 'a-secret-of-at-least-32-characters!' },
-}).attach();
-// hide-start
-  },
-});
-// hide-end
-const contracts = buckets.get(BucketFs);
-await contracts.put('2026/r-1001.txt', 'Rental r-1001', { contentType: 'text/plain' });
-const link = await contracts.signUrl('2026/r-1001.txt');
-
-const allowed = contracts.checkLink(link, 'get');
-out('allowed', allowed);
-
-const changed = contracts.checkLink(link.replace('r-1001', 'r-1002'), 'get');
-out('changed', changed);
-await app.stop(); // hide`,
       },
     ],
     nest: '`ServeStaticModule` or `res.sendFile` over a folder, written by hand: no atomic writes, key names on the file system, no signed links.',
@@ -492,16 +441,19 @@ await app.stop(); // hide`,
       {
         id: 'bucket-errors',
         title: 'A contract that is not there',
-        intro: 'The class, the status and the params are the same on every driver.',
+        intro:
+          'Support opened a contract link for a rental that never got one, and the old code answered a 500 with an S3 `NoSuchKey` in the log. The class, the status and the params are the same on every driver, so the route answers 404, and `exists` asks without an error. The memory bucket stands in for the storage.',
         kind: 'run',
         logs: false,
-        code: `import { BucketHost, BucketObjectNotFoundError, buckets } from '@leyyo/bucket';
+        code: `import { BucketObjectNotFoundError, buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'contracts' }).attach(); } }); // hide
-const contracts = buckets.get();
 
+// src/rentals/contract-file.route.ts
+const contracts = buckets.get();
 try {
   await contracts.read('2026/r-9999.txt');
 } catch (e) {
@@ -517,9 +469,11 @@ await app.stop(); // hide`,
       {
         id: 'bucket-optional',
         title: 'A bucket the service can run without',
-        intro: 'Where it is defined, in `main.ts`; the rest of the code is the same.',
+        intro:
+          'Thumbnails are nice to have: when their bucket is unreachable, rentals must still work. It is made optional where it is defined, in `main.ts`; the rest of the code is the same.',
         kind: 'code',
-        code: `import { BUCKET_S3_CONFIG, BucketS3 } from '@leyyo/bucket-s3';
+        code: `// src/main.ts
+import { BUCKET_S3_CONFIG, BucketS3 } from '@leyyo/bucket-s3';
 
 BucketS3.named('thumbnails').configure(BUCKET_S3_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its calls fail at once with
@@ -539,14 +493,14 @@ BucketS3.named('thumbnails').configure(BUCKET_S3_CONFIG).optional().attach();
         id: 'bucket-prefix',
         title: 'Avatars and exports in one bucket',
         intro:
-          'Two connections on one bucket name; the storage holds the avatar as `users/u-7.png`, the export as `reports/2026-11.csv`.',
+          "Velo’s storage account allows one bucket per environment, and the avatars and the monthly exports must not see each other. Two connections on one bucket name: `main.ts` attaches `BucketS3.named('avatars')` and `BucketS3.named('exports')`, with `BUCKET_S3_AVATARS_PREFIX=users` and `BUCKET_S3_EXPORTS_PREFIX=reports`. The storage holds the avatar as `users/u-7.png`, the export as `reports/2026-11.csv`. The memory bucket stands in for S3.",
         kind: 'run',
         logs: false,
-        code: `import { BucketHost, buckets } from '@leyyo/bucket';
+        code: `import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: BucketS3.named('avatars').configure(BUCKET_S3_CONFIG).attach(); and the same for exports
 // hide-start
 const app = await testKit.app({
   classes: [BucketHost],
@@ -556,9 +510,9 @@ const app = await testKit.app({
   },
 });
 // hide-end
+// the avatar service and the export job, each with its own connection
 const avatars = buckets.get('avatars');
 const csvExports = buckets.get('exports');
-
 await avatars.put('u-7.png', new Uint8Array([1]), { contentType: 'image/png' });
 await csvExports.put('2026-11.csv', 'shop,rentals\\nkadikoy,412', { contentType: 'text/csv' });
 
@@ -582,9 +536,11 @@ await app.stop(); // hide`,
       {
         id: 'bucket-vendors',
         title: 'The setup line, per storage',
-        intro: 'In `main.ts`; the services do not change.',
+        intro:
+          'Velo runs on AWS in Europe, keeps public bike photos on R2 for its free egress, exports to GCS for the data team, archives on Azure for a partner, and developers run MinIO on their laptops. One line each in `main.ts`; the services do not change.',
         kind: 'code',
-        code: `import { BUCKET_AWS_CONFIG, BucketAws } from '@leyyo/bucket-aws';
+        code: `// src/main.ts
+import { BUCKET_AWS_CONFIG, BucketAws } from '@leyyo/bucket-aws';
 import { BUCKET_MINIO_CONFIG, BucketMinio } from '@leyyo/bucket-minio';
 import { BUCKET_R2_CONFIG, BucketR2 } from '@leyyo/bucket-r2';
 import { BUCKET_GCS_CONFIG, BucketGcs } from '@leyyo/bucket-gcs';
@@ -613,10 +569,11 @@ BucketFs.named('uploads').configure(BUCKET_FS_CONFIG).attach(); // BUCKET_FS_UPL
         id: 'bucket-operations',
         title: 'What a hook hears',
         intro:
-          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end. The memory bucket stands for the storage.',
+          'Ops wanted to see, per pod, which bucket it opened and with which settings, without a secret ever reaching the log. A hook on the area, added in `main.ts` before the start, hears the connection open at the start and close at the end. The memory bucket stands in for the storage.',
         kind: 'run',
         logs: false,
-        code: `import { BucketHost, buckets } from '@leyyo/bucket';
+        code: `import { buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
 import { BucketMemory } from '@leyyo/bucket/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
@@ -625,6 +582,7 @@ const app = await testKit.app({
   classes: [BucketHost],
   setup: () => {
 // hide-end
+// src/main.ts
 buckets.hook({
   opened: (e) => {
     out('opened', { area: e.area, tech: e.tech, name: e.name, driver: e.driver, given: e.given, fields: e.fields });
@@ -655,9 +613,10 @@ await app.stop();
         id: 'bucket-own-driver',
         title: 'The shape of a driver',
         intro:
-          'What a driver writes; `BucketMemory` of `@leyyo/bucket/testing` is a complete one to read.',
+          'A partner’s storage speaks neither S3 nor any other API the platform knows. A driver writes only what talks to it; the pool, the checks, the limits, the metrics and the health check come from the base. `BucketMemory` of `@leyyo/bucket/testing` is a complete one to read.',
         kind: 'code',
-        code: `import { BucketBase, BucketSetup, BucketObjectNotFoundError, type BucketErrorClass, type BucketObject, type BucketOptions, type BucketRange, type BucketWrite } from '@leyyo/bucket';
+        code: `// src/storage/bucket-acme.ts
+import { BucketBase, BucketSetup, BucketObjectNotFoundError, type BucketErrorClass, type BucketObject, type BucketOptions, type BucketRange, type BucketWrite } from '@leyyo/bucket';
 
 export interface BucketAcmeOptions extends BucketOptions {
   readonly endpoint: string;

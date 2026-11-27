@@ -2,55 +2,55 @@
   "outputs": {
     "webhook-routes-setup": [
       {
-        "label": "status",
+        "label": "created.status",
         "code": "201"
       },
       {
-        "label": "owner",
+        "label": "endpoint.owner",
         "code": "\"org-velo\""
       },
       {
-        "label": "endpoint status",
+        "label": "endpoint.status",
         "code": "\"active\""
       }
     ],
     "webhook-routes-endpoints": [
       {
-        "label": "status",
+        "label": "paused.body.status",
         "code": "\"paused\""
       },
       {
-        "label": "url",
+        "label": "moved.body.url",
         "code": "\"https://hooks.new.acme.example/in\""
       },
       {
-        "label": "status",
+        "label": "resumed.body.status",
         "code": "\"active\""
       }
     ],
     "webhook-routes-endpoints-refused": [
       {
-        "label": "status",
+        "label": "answer.status",
         "code": "400"
       },
       {
-        "label": "error",
+        "label": "answer.body.name",
         "code": "\"leyyo.webhook.WebhookUrlInvalidError\""
       }
     ],
     "webhook-routes-owners": [
       {
-        "label": "bikeshop",
+        "label": "asBikeshop",
         "code": "\"404 leyyo.webhook.WebhookRecordNotFoundError\""
       },
       {
-        "label": "velo",
+        "label": "asVelo.status",
         "code": "200"
       }
     ],
     "webhook-routes-deliveries": [
       {
-        "label": "status",
+        "label": "test.status",
         "code": "202"
       },
       {
@@ -64,11 +64,11 @@
     ],
     "webhook-routes-replay": [
       {
-        "label": "status",
+        "label": "replay.status",
         "code": "202"
       },
       {
-        "label": "succeeded",
+        "label": "sent.body.pagination.total",
         "code": "2"
       }
     ]

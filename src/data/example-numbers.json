@@ -85,11 +85,11 @@
         "bucket-vendors": { "n": 11 },
         "bucket-operations": { "n": 12 },
         "bucket-own-driver": { "n": 13 },
-        "bucket-connect-archive": { "n": 14 },
-        "bucket-list-folders": { "n": 15 },
+        "bucket-connect-archive": { "n": 14, "gone": true },
+        "bucket-list-folders": { "n": 15, "gone": true },
         "bucket-streams-range": { "n": 16 },
-        "bucket-streams-limit": { "n": 17 },
-        "bucket-fs-check": { "n": 18 },
+        "bucket-streams-limit": { "n": 17, "gone": true },
+        "bucket-fs-check": { "n": 18, "gone": true },
         "bucket-links-size": { "n": 19 }
       }
     },
@@ -155,13 +155,13 @@
       "next": 9,
       "examples": {
         "cloud-fields": { "n": 1 },
-        "cloud-aws": { "n": 2 },
-        "cloud-azure": { "n": 3 },
+        "cloud-aws": { "n": 2, "gone": true },
+        "cloud-azure": { "n": 3, "gone": true },
         "cloud-gcp": { "n": 4 },
         "cloud-mistakes": { "n": 5 },
         "cloud-aws-signer": { "n": 6 },
         "cloud-azure-bearer": { "n": 7 },
-        "cloud-gcp-source": { "n": 8 }
+        "cloud-gcp-source": { "n": 8, "gone": true }
       }
     },
     "columnar": {
@@ -174,12 +174,12 @@
         "columnar-inject": { "n": 5 },
         "columnar-timeouts": { "n": 6 },
         "columnar-records": { "n": 7 },
-        "columnar-errors": { "n": 8 },
-        "columnar-optional": { "n": 9 },
+        "columnar-errors": { "n": 8, "gone": true },
+        "columnar-optional": { "n": 9, "gone": true },
         "columnar-drivers": { "n": 10 },
         "columnar-operations": { "n": 11 },
         "columnar-own-driver": { "n": 12 },
-        "columnar-params-wide": { "n": 13 },
+        "columnar-params-wide": { "n": 13, "gone": true },
         "columnar-errors-lost": { "n": 14 }
       }
     },
@@ -255,7 +255,7 @@
         "data-sources-names": { "n": 1 },
         "data-sources-setup": { "n": 2 },
         "data-sources-named": { "n": 3 },
-        "data-sources-on-demand": { "n": 4 },
+        "data-sources-on-demand": { "n": 4, "gone": true },
         "data-sources-memory": { "n": 5 },
         "data-sources-choosing": { "n": 6 },
         "data-sources-native": { "n": 7 },
@@ -264,9 +264,9 @@
         "data-sources-run-time": { "n": 10, "gone": true },
         "data-sources-built-on": { "n": 11 },
         "data-sources-sharing": { "n": 12 },
-        "data-sources-sharing-postgres": { "n": 13 },
+        "data-sources-sharing-postgres": { "n": 13, "gone": true },
         "data-sources-on-demand-missing": { "n": 14 },
-        "data-sources-errors-limits": { "n": 15 }
+        "data-sources-errors-limits": { "n": 15, "gone": true }
       }
     },
     "decorators": {
@@ -651,7 +651,7 @@
         "graphdb-inject": { "n": 8 },
         "graphdb-timeouts": { "n": 9 },
         "graphdb-errors": { "n": 10 },
-        "graphdb-optional": { "n": 11 },
+        "graphdb-optional": { "n": 11, "gone": true },
         "graphdb-drivers": { "n": 12 },
         "graphdb-operations": { "n": 13 },
         "graphdb-own-driver": { "n": 14 }
@@ -689,7 +689,7 @@
         "grpc-streams": { "n": 5 },
         "grpc-client-bidi-dto": { "n": 6 },
         "grpc-client-bidi": { "n": 7 },
-        "grpc-each": { "n": 8 },
+        "grpc-each": { "n": 8, "gone": true },
         "grpc-errors": { "n": 9 },
         "grpc-deadlines": { "n": 10 },
         "grpc-deadline-below": { "n": 11 },
@@ -838,7 +838,7 @@
       "next": 20,
       "examples": {
         "legacy-connect": { "n": 1 },
-        "legacy-connect-main": { "n": 2 },
+        "legacy-connect-main": { "n": 2, "gone": true },
         "legacy-files": { "n": 3 },
         "legacy-ssh": { "n": 4 },
         "legacy-ssh-setup": { "n": 5 },
@@ -854,8 +854,8 @@
         "legacy-testing": { "n": 15 },
         "legacy-native": { "n": 16 },
         "legacy-own-driver": { "n": 17 },
-        "legacy-ldap-search": { "n": 18 },
-        "legacy-soap-fault": { "n": 19 }
+        "legacy-ldap-search": { "n": 18, "gone": true },
+        "legacy-soap-fault": { "n": 19, "gone": true }
       }
     },
     "lifecycle": {
@@ -919,8 +919,8 @@
         "llm-openai-computer": { "n": 20 },
         "llm-own-driver": { "n": 21 },
         "llm-stream-leave": { "n": 22 },
-        "llm-output-misfit": { "n": 23 },
-        "llm-parts-refused": { "n": 24 },
+        "llm-output-misfit": { "n": 23, "gone": true },
+        "llm-parts-refused": { "n": 24, "gone": true },
         "llm-errors-tool": { "n": 25 }
       }
     },
@@ -1002,9 +1002,9 @@
         "migrate-running": { "n": 6 },
         "migrate-areas": { "n": 7 },
         "migrate-own-area": { "n": 8 },
-        "migrate-files-mssql": { "n": 9 },
-        "migrate-checksums-crlf": { "n": 10 },
-        "migrate-one-pod-timeout": { "n": 11 }
+        "migrate-files-mssql": { "n": 9, "gone": true },
+        "migrate-checksums-crlf": { "n": 10, "gone": true },
+        "migrate-one-pod-timeout": { "n": 11, "gone": true }
       }
     },
     "mqtt": {
@@ -1036,8 +1036,8 @@
         "newsql-knex": { "n": 7 },
         "newsql-drivers": { "n": 8 },
         "newsql-own-driver": { "n": 9 },
-        "newsql-connect-typed": { "n": 10 },
-        "newsql-retries-once": { "n": 11 }
+        "newsql-connect-typed": { "n": 10, "gone": true },
+        "newsql-retries-once": { "n": 11, "gone": true }
       }
     },
     "observability": {
@@ -1067,10 +1067,10 @@
         "orm-operations": { "n": 8 },
         "orm-moving": { "n": 9 },
         "orm-own-adapter": { "n": 10 },
-        "orm-connect-one": { "n": 11 },
-        "orm-drizzle-shared": { "n": 12 },
-        "orm-pairs-of": { "n": 13 },
-        "orm-search": { "n": 14 }
+        "orm-connect-one": { "n": 11, "gone": true },
+        "orm-drizzle-shared": { "n": 12, "gone": true },
+        "orm-pairs-of": { "n": 13, "gone": true },
+        "orm-search": { "n": 14, "gone": true }
       }
     },
     "outbox": {
@@ -1304,7 +1304,7 @@
         "scanners-inject": { "n": 7 },
         "scanners-streams": { "n": 8 },
         "scanners-engines": { "n": 9 },
-        "scanners-content-and-objects": { "n": 10 },
+        "scanners-content-and-objects": { "n": 10, "gone": true },
         "scanners-cloud": { "n": 11 },
         "scanners-events": { "n": 12 },
         "scanners-events-cloud": { "n": 13 },
@@ -1313,15 +1313,15 @@
         "scanners-limits": { "n": 16 },
         "scanners-operations": { "n": 17 },
         "scanners-own-driver": { "n": 18 },
-        "scanners-connect-eicar": { "n": 19 },
-        "scanners-validator-pending": { "n": 20 },
-        "scanners-objects-pending": { "n": 21 },
-        "scanners-streams-one": { "n": 22 },
+        "scanners-connect-eicar": { "n": 19, "gone": true },
+        "scanners-validator-pending": { "n": 20, "gone": true },
+        "scanners-objects-pending": { "n": 21, "gone": true },
+        "scanners-streams-one": { "n": 22, "gone": true },
         "scanners-content-and-objects-merge": { "n": 23 },
         "scanners-events-redelivery": { "n": 24 },
-        "scanners-events-cloud-skipped": { "n": 25 },
+        "scanners-events-cloud-skipped": { "n": 25, "gone": true },
         "scanners-events-defender": { "n": 26 },
-        "scanners-events-handshake": { "n": 27 },
+        "scanners-events-handshake": { "n": 27, "gone": true },
         "scanners-operations-hooks": { "n": 28 }
       }
     },
@@ -1369,14 +1369,14 @@
         "search-writes": { "n": 8 },
         "search-records": { "n": 9 },
         "search-errors": { "n": 10 },
-        "search-optional": { "n": 11 },
+        "search-optional": { "n": 11, "gone": true },
         "search-inject": { "n": 12 },
         "search-drivers": { "n": 13 },
-        "search-prefix": { "n": 14 },
+        "search-prefix": { "n": 14, "gone": true },
         "search-operations": { "n": 15 },
         "search-own-driver": { "n": 16 },
-        "search-connect-get": { "n": 17 },
-        "search-user-request-limit": { "n": 18 }
+        "search-connect-get": { "n": 17, "gone": true },
+        "search-user-request-limit": { "n": 18, "gone": true }
       }
     },
     "security": {
@@ -1591,11 +1591,11 @@
         "timeseries-records": { "n": 8 },
         "timeseries-query": { "n": 9 },
         "timeseries-errors": { "n": 10 },
-        "timeseries-optional": { "n": 11 },
+        "timeseries-optional": { "n": 11, "gone": true },
         "timeseries-drivers": { "n": 12 },
         "timeseries-operations": { "n": 13 },
         "timeseries-own-driver": { "n": 14 },
-        "timeseries-large-windows": { "n": 15 }
+        "timeseries-large-windows": { "n": 15, "gone": true }
       }
     },
     "together": {
@@ -1678,14 +1678,14 @@
         "uploads-video-server": { "n": 8 },
         "uploads-flow": { "n": 9 },
         "uploads-object-scan": { "n": 10 },
-        "uploads-declared-refused": { "n": 11 },
-        "uploads-probe-html": { "n": 12 },
-        "uploads-same-rules-gif": { "n": 13 },
-        "uploads-same-rules-small": { "n": 14 },
-        "uploads-images-ratio": { "n": 15 },
-        "uploads-media-types-normalize": { "n": 16 },
-        "uploads-check-virus": { "n": 17 },
-        "uploads-object-scan-clean": { "n": 18 },
+        "uploads-declared-refused": { "n": 11, "gone": true },
+        "uploads-probe-html": { "n": 12, "gone": true },
+        "uploads-same-rules-gif": { "n": 13, "gone": true },
+        "uploads-same-rules-small": { "n": 14, "gone": true },
+        "uploads-images-ratio": { "n": 15, "gone": true },
+        "uploads-media-types-normalize": { "n": 16, "gone": true },
+        "uploads-check-virus": { "n": 17, "gone": true },
+        "uploads-object-scan-clean": { "n": 18, "gone": true },
         "uploads-form-storage": { "n": 19 }
       }
     },
@@ -1730,11 +1730,11 @@
         "vector-langchain": { "n": 7 },
         "vector-markers": { "n": 8 },
         "vector-errors": { "n": 9 },
-        "vector-optional": { "n": 10 },
+        "vector-optional": { "n": 10, "gone": true },
         "vector-drivers": { "n": 11 },
         "vector-operations": { "n": 12 },
         "vector-own-driver": { "n": 13 },
-        "vector-connect-get": { "n": 14 }
+        "vector-connect-get": { "n": 14, "gone": true }
       }
     },
     "webhook-receivers": {
@@ -1746,10 +1746,10 @@
         "webhook-receivers-stores": { "n": 4 },
         "webhook-receivers-schemes": { "n": 5 },
         "webhook-receivers-mistakes": { "n": 6 },
-        "webhook-receivers-verify-changed": { "n": 7 },
+        "webhook-receivers-verify-changed": { "n": 7, "gone": true },
         "webhook-receivers-once-running": { "n": 8 },
-        "webhook-receivers-once-failed": { "n": 9 },
-        "webhook-receivers-schemes-stripe": { "n": 10 },
+        "webhook-receivers-once-failed": { "n": 9, "gone": true },
+        "webhook-receivers-schemes-stripe": { "n": 10, "gone": true },
         "webhook-receivers-schemes-qstash": { "n": 11 }
       }
     },
@@ -1778,10 +1778,10 @@
         "webhook-signatures-schemes": { "n": 7 },
         "webhook-signatures-provider-schemes": { "n": 8 },
         "webhook-signatures-mistakes": { "n": 9 },
-        "webhook-signatures-verify-parsed": { "n": 10 },
-        "webhook-signatures-rotation-receiver": { "n": 11 },
-        "webhook-signatures-asymmetric-verify": { "n": 12 },
-        "webhook-signatures-schemes-qstash": { "n": 13 }
+        "webhook-signatures-verify-parsed": { "n": 10, "gone": true },
+        "webhook-signatures-rotation-receiver": { "n": 11, "gone": true },
+        "webhook-signatures-asymmetric-verify": { "n": 12, "gone": true },
+        "webhook-signatures-schemes-qstash": { "n": 13, "gone": true }
       }
     },
     "webhook-stores": {
@@ -1795,7 +1795,7 @@
         "webhook-stores-document": { "n": 6 },
         "webhook-stores-suite": { "n": 7 },
         "webhook-stores-schema-step": { "n": 8 },
-        "webhook-stores-claims-finish": { "n": 9 }
+        "webhook-stores-claims-finish": { "n": 9, "gone": true }
       }
     },
     "webhooks": {
@@ -1853,13 +1853,13 @@
         "widecolumn-checks": { "n": 5 },
         "widecolumn-inject": { "n": 6 },
         "widecolumn-errors": { "n": 7 },
-        "widecolumn-optional": { "n": 8 },
+        "widecolumn-optional": { "n": 8, "gone": true },
         "widecolumn-cassandra": { "n": 9 },
         "widecolumn-drivers": { "n": 10 },
         "widecolumn-operations": { "n": 11 },
         "widecolumn-own-driver": { "n": 12 },
-        "widecolumn-connect-delete": { "n": 13 },
-        "widecolumn-conditional-release": { "n": 14 }
+        "widecolumn-connect-delete": { "n": 13, "gone": true },
+        "widecolumn-conditional-release": { "n": 14, "gone": true }
       }
     }
   }

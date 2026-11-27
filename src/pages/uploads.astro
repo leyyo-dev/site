@@ -49,10 +49,12 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
   headings={partHeadings(UPLOADS_SECTIONS)}
 >
   <p>
-    The examples run in memory: the images are headers of a few bytes built in the example, the
-    virus scanner is the memory scanner of <code>@leyyo/scanner/testing</code>; nothing reaches a
-    network, clamd or ffprobe. The outputs come from running each example against the packages with
-    <code>npm run examples:generate</code>.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. The images
+    are headers of a few bytes built in the example, and the memory scanner of{' '}
+    <code>@leyyo/scanner/testing</code> stands in for clamd and the cloud services; nothing reaches
+    a network, clamd or ffprobe. A <code>// →</code> comment shows what a line printed when the
+    examples were run; a longer value or a log line is shown under the code.
   </p>
 
   <PartedSections sections={UPLOADS_SECTIONS} outputs={outputs} page="uploads" natural>

@@ -2,38 +2,18 @@
   "outputs": {
     "cloud-fields": [
       {
-        "label": "region",
-        "code": "\"eu-central-1\""
-      },
-      {
-        "label": "profile",
-        "code": "\"velo-dev\""
-      },
-      {
-        "label": "roleArn",
-        "code": "\"arn:aws:iam::123456789012:role/jobs\""
+        "label": "queueAws",
+        "code": "{\n  \"region\": \"eu-central-1\",\n  \"profile\": \"velo-dev\",\n  \"roleArn\": \"arn:aws:iam::123456789012:role/jobs\"\n}"
       },
       {
         "label": "hasSource",
         "code": "true"
-      }
-    ],
-    "cloud-aws": [
-      {
-        "label": "accessKeyId",
-        "code": "\"AKIAEXAMPLEVELO00001\""
       }
     ],
     "cloud-aws-signer": [
       {
         "label": "added",
         "code": "[\n  \"X-Amz-Date\",\n  \"Authorization\"\n]"
-      }
-    ],
-    "cloud-azure": [
-      {
-        "label": "hasSource",
-        "code": "true"
       }
     ],
     "cloud-azure-bearer": [
@@ -54,16 +34,6 @@
       {
         "label": "second",
         "code": "\"ya29.token-2\""
-      }
-    ],
-    "cloud-gcp-source": [
-      {
-        "label": "with a key",
-        "code": "true"
-      },
-      {
-        "label": "on GKE",
-        "code": "false"
       }
     ],
     "cloud-mistakes": [

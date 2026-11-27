@@ -68,42 +68,49 @@ export const WEBHOOKS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'webhooks-first',
-        title: 'Tell the accounting partner an invoice was paid',
+        title: 'Tell the accounting partner the moment an invoice is paid',
         intro:
-          'Acme’s accounting system wants to know the moment a Velo invoice is paid. The sender’s round, which `WebhookHost` runs every second, runs out of sight, and Acme’s server answers 200.',
+          'Acme does Velo’s books and used to download a CSV of paid invoices every morning; now it wants each one as it happens. Acme registers a URL once and keeps the secret it is shown; Velo’s invoice service emits when an invoice is paid, and the sender (run every second by `WebhookHost`, out of sight here) posts it, signed. Why a store and a sender of its own, not the broker or a job queue: the receivers are outside, speak only HTTP and are slow or down for hours, each registers its own URL, events and secret, and the deliveries of one endpoint must be listed, replayed and paused together, which a queue can’t query. Acme’s server answers 200.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/partners/partner.service.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf()}
-// Acme registers once; the secret goes to Acme and is never shown again.
-const { endpoint, secret } = await webhookEndpoints.create({
-  owner: 'org-velo', // whoever owns it: a tenant, an app, a user
-  url: 'https://hooks.acme.example/leyyo?token=t-81',
-  types: ['invoices.*'],
-});
+// The partner portal: the secret is shown to the partner here, and never again
+async function registerPartner(owner: string, url: string) {
+  const { endpoint, secret } = await webhookEndpoints.create({ owner, url, types: ['invoices.*'] });
+  return { endpointId: endpoint.id, secret };
+}
 
-// src/invoices/invoice.service.ts, when an invoice is paid
-const emitted = await webhooks.emit({
-  owner: 'org-velo',
-  type: 'invoices.invoice-paid',
-  data: { invoiceId: 'inv-1042', amountEur: 49.9 },
-});
-out('deliveries', emitted.deliveries);
+// src/invoices/invoice.service.ts
+async function markPaid(invoiceId: string, amountEur: number) {
+  // ...the invoice is saved as paid; then every partner of the org that takes invoices hears of it
+  return webhooks.emit({ owner: 'org-velo', type: 'invoices.invoice-paid', data: { invoiceId, amountEur } });
+}
+
+const acme = await registerPartner('org-velo', 'https://hooks.acme.example/leyyo?token=t-81');
+const emitted = await markPaid('inv-1042', 49.9);
+// one partner of the org takes invoices
+out('emitted.deliveries', emitted.deliveries);
 await webhooks.runDue(new Date()); // hide
 
-const [delivery] = (await webhooks.listDeliveries({ endpointId: endpoint.id })).items;
-out('status', delivery.status);
-out('Acme answered', delivery.lastStatus);
+// a second later, in the delivery list of Velo's admin page
+const [delivery] = (await webhooks.listDeliveries({ endpointId: acme.endpointId })).items;
+out('delivery.status', delivery.status);
+// what Acme answered
+out('delivery.lastStatus', delivery.lastStatus);
 ${STOP}`,
       },
       {
         id: 'webhooks-main',
-        title: 'main.ts',
-        intro: 'What a service attaches once, before the start.',
+        title: 'What main.ts attaches once',
+        intro:
+          'Three things the package does not choose for you: where deliveries are kept, which HTTP client sends them (one that checks addresses), and the key ring that keeps the endpoints’ secrets encrypted, so a dump of the table signs for no one.',
         kind: 'code',
-        code: `import { UndiciProvider } from '@leyyo/http-undici';
+        code: `// src/main.ts
+import { UndiciProvider } from '@leyyo/http-undici';
 import { dataProtection } from '@leyyo/protect';
 import { EntityKeyStore } from '@leyyo/protect-entity';
 import { SqlPostgres } from '@leyyo/sql-postgres';
@@ -111,7 +118,7 @@ import { webhooks } from '@leyyo/webhook';
 import { sqlWebhookStore } from '@leyyo/webhook-sql';
 
 SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // the connection 'main'
-UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // guards addresses
+UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // connects only to public addresses
 dataProtection.configure({ store: new EntityKeyStore() }); // the key ring of the secrets
 webhooks.use(sqlWebhookStore('main')); // endpoints, messages, deliveries, attempts`,
         result:
@@ -130,49 +137,66 @@ webhooks.use(sqlWebhookStore('main')); // endpoints, messages, deliveries, attem
     examples: [
       {
         id: 'webhooks-endpoints',
-        title: 'A partner registers, pauses and widens its endpoint',
+        title: 'Acme pauses the calls while it deploys',
         intro:
-          'Acme’s accounting registers for invoices and ended rentals, pauses the calls for an hour while it deploys, then takes every event.',
+          'Acme’s team deploys on Tuesdays and asked Velo not to call during that hour. The partner portal pauses its endpoint: nothing is lost, the deliveries wait and go out when it resumes. After the deploy Acme wants every event, not only invoices. A filter is a type, a domain (`invoices.*`) or `*`; a type given twice is kept once.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/partners/partner-settings.service.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf()}
+// Velo checks that the caller owns the endpoint before any of these: the package knows no callers
+async function pauseForDeploy(endpointId: string) {
+  return webhookEndpoints.pause(endpointId, { ms: 3_600_000 }); // an hour; deliveries wait meanwhile
+}
+
+async function takeEverything(endpointId: string) {
+  await webhookEndpoints.resume(endpointId);
+  return webhookEndpoints.update(endpointId, { types: ['*'], description: null }); // null clears it
+}
+
 const { endpoint } = await webhookEndpoints.create({
   owner: 'org-velo',
   url: 'https://hooks.acme.example:8443/leyyo?token=t-81',
   types: ['invoices.*', 'rentals.rental-ended', 'invoices.*'],
   description: 'Accounting',
 });
-out('types', endpoint.types);
+out('endpoint.types', endpoint.types);
 
-const paused = await webhookEndpoints.pause(endpoint.id, { ms: 3_600_000 }); // Acme deploys
-out('status', paused.status);
+const paused = await pauseForDeploy(endpoint.id);
+out('paused.status', paused.status);
 
-await webhookEndpoints.resume(endpoint.id);
-const widened = await webhookEndpoints.update(endpoint.id, { types: ['*'], description: null });
-out('status', widened.status);
-out('types', widened.types);
+const widened = await takeEverything(endpoint.id);
+out('widened.status', widened.status);
+out('widened.types', widened.types);
 ${STOP}`,
       },
       {
         id: 'webhooks-endpoints-refused',
-        title: 'A URL that points into your own network',
+        title: 'Someone registers an address inside your network',
         intro:
-          'Someone registers a private address, hoping your service will call into the cluster for them. The error names the reason and the origin, never the token in the query; a route answers it as 400 with both in its `params`.',
+          'A new “partner” signed up and registered `https://10.0.0.5/in`, hoping Velo’s pods would call into the cluster for them. Why refuse it already when it is saved: the URL comes from a user, and without a check the sender would call any host its pod can reach, the cloud’s metadata service included. The error names the reason and only the origin, never the token in the query; a route answers it as 400 with both in its `params`.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, WebhookUrlInvalidError } from '@leyyo/webhook';
+        code: `// src/partners/partner.service.ts
+import { webhookEndpoints, WebhookUrlInvalidError } from '@leyyo/webhook';
 import { webhooks } from '@leyyo/webhook'; // hide
 ${BASE}
 
 ${appOf()}
-try {
-  await webhookEndpoints.create({ owner: 'org-velo', url: 'https://10.0.0.5/in?token=t-81', types: ['*'] });
-} catch (e) {
-  if (e instanceof WebhookUrlInvalidError) out('refused', e.message); // origin and reason are in e.params too
+async function registerPartner(owner: string, url: string): Promise<string> {
+  try {
+    const { endpoint } = await webhookEndpoints.create({ owner, url, types: ['*'] });
+    return endpoint.id;
+  } catch (e) {
+    if (e instanceof WebhookUrlInvalidError) return e.message; // origin and reason are in e.params too
+    throw e;
+  }
 }
+
+out('registered', await registerPartner('org-mallory', 'https://10.0.0.5/in?token=t-81'));
 ${STOP}`,
       },
     ],
@@ -190,29 +214,36 @@ ${STOP}`,
         id: 'webhooks-emit',
         title: 'The payment provider tells you twice; your partners hear once',
         intro:
-          'Velo’s payment webhook for an invoice arrives twice, and each time the handler emits. Accounting takes invoices, the CRM takes everything, the fleet tool only orders, and the bikeshop is another owner.',
+          'Velo’s payment provider sends “invoice paid” at least once, and for inv-1042 it sent it twice; Acme’s accounting booked the payment twice and called support. Now the emit carries a key made of the fact (`invoice-paid:inv-1042`), and the second emit writes nothing. Why a key and not a check in the handler: the id of the message is a UUID v5 of the owner and the key, the same on every pod, so two pods that get the two calls at the same moment still keep one message. Accounting takes invoices, the CRM everything, the fleet tool only orders, and the bikeshop is another owner.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/payments/payment-hooks.handler.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf()}
-await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/accounting', types: ['invoices.*'] });
-await webhookEndpoints.create({ owner: 'org-velo', url: 'https://crm.acme.example/hooks', types: ['*'] });
-await webhookEndpoints.create({ owner: 'org-velo', url: 'https://fleet.acme.example/hooks', types: ['orders.*'] });
-await webhookEndpoints.create({ owner: 'org-bikeshop', url: 'https://hooks.bikeshop.example/in', types: ['*'] });
-
-// the handler of the payment webhook, run once per call of the provider
-const invoicePaid = () =>
-  webhooks.emit({
+await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/accounting', types: ['invoices.*'] }); // hide
+await webhookEndpoints.create({ owner: 'org-velo', url: 'https://crm.acme.example/hooks', types: ['*'] }); // hide
+await webhookEndpoints.create({ owner: 'org-velo', url: 'https://fleet.acme.example/hooks', types: ['orders.*'] }); // hide
+await webhookEndpoints.create({ owner: 'org-bikeshop', url: 'https://hooks.bikeshop.example/in', types: ['*'] }); // hide
+// Runs once per call of the payment provider, which may call twice
+async function onInvoicePaid(invoiceId: string, amountEur: number) {
+  return webhooks.emit({
     owner: 'org-velo',
     type: 'invoices.invoice-paid',
-    data: { invoiceId: 'inv-1042', amountEur: 49.9 },
-    key: 'invoice-paid:inv-1042', // one message per paid invoice
+    data: { invoiceId, amountEur },
+    key: \`invoice-paid:\${invoiceId}\`, // one message per paid invoice, whatever calls us again
   });
+}
 
-out('first', await invoicePaid());
-out('again', await invoicePaid());
+const first = await onInvoicePaid('inv-1042', 49.9);
+out('first.outcome', first.outcome);
+// accounting and the CRM; the fleet tool takes only orders, the bikeshop is another owner
+out('first.deliveries', first.deliveries);
+
+const again = await onInvoicePaid('inv-1042', 49.9);
+out('again.outcome', again.outcome);
+out('again.deliveries', again.deliveries);
 ${STOP}`,
       },
     ],
@@ -228,17 +259,18 @@ ${STOP}`,
     examples: [
       {
         id: 'webhooks-retries',
-        title: 'The partner’s server is down during its deploy',
+        title: 'Acme’s server is down during its deploy, and nothing is lost',
         intro:
-          'Acme’s server fails, then asks for time with `Retry-After` (seconds, then a date 90 s ahead), then answers. The rounds run out of sight, each when the delivery is due; the attempts show when each try went out.',
+          'Acme deployed on a Friday evening without pausing its endpoint. Its server answered 500, then asked for time with `Retry-After` (in seconds, then as a date 90 s ahead), then came back. Velo’s support page shows each try of the delivery. Why Svix’s schedule (5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h): the spec sets none, and eight tries over about a day mean a receiver down for an hour still gets its messages. Why not in-process retries: every try is a row a round claims, so any pod sends the next try, and a restart forgets nothing. A `Retry-After` is taken as the receiver asked, but never more than twice the schedule’s wait (the third answer asked for two hours and got one). The rounds run out of sight, each when the delivery is due.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/support/delivery-history.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf()}
-await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] });
-const { messageId } = await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId: 'r-77' } });
+await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
+const { messageId } = await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId: 'r-77' } }); // hide
 // hide-start
 const answers = [
   () => reply(500, {}, 'database is down'),
@@ -256,30 +288,39 @@ for (const answerAt of answers) {
   if (d.nextAt !== undefined) round = new Date(d.nextAt);
 }
 // hide-end
+// What support sees for one message: every try, when it went out and what came back
+async function historyOf(messageId: string) {
+  const [delivery] = (await webhooks.listDeliveries({ messageId })).items;
+  const attempts = await webhooks.listAttempts(delivery.id);
+  return attempts.map((a) => ({ at: a.at, status: a.status, responseHead: a.responseHead }));
+}
 
-const [delivery] = (await webhooks.listDeliveries({ messageId })).items;
-const attempts = await webhooks.listAttempts(delivery.id);
-out('attempts', attempts.map((a) => ({ at: a.at, status: a.status, responseHead: a.responseHead })));
+out('history', await historyOf(messageId));
 ${STOP}`,
       },
       {
         id: 'webhooks-not-retried',
         title: 'A partner closed its account',
-        intro: 'Acme’s server answers `410 Gone` to the next call; the round runs out of sight.',
+        intro:
+          'A bikeshop that used to take Velo’s rental events closed its account, and its server now answers `410 Gone`. That answer means “never again”, so the delivery is not retried for a day; the endpoint is disabled and later events get no delivery to it. The round runs out of sight.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/partners/partner.service.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf()}
-const { endpoint } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] });
-await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId: 'r-77' } });
+const { endpoint } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
+await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId: 'r-77' } }); // hide
 receiver.answer = () => reply(410); // hide
 await webhooks.runDue(ROUND); // hide
+// What the partner page shows after the next round
+async function partnerStatus(endpointId: string) {
+  const found = await webhookEndpoints.find(endpointId);
+  return { status: found?.status, disabledReason: found?.disabledReason };
+}
 
-const gone = await webhookEndpoints.find(endpoint.id);
-out('status', gone?.status);
-out('disabledReason', gone?.disabledReason);
+out('partnerStatus(endpoint.id)', await partnerStatus(endpoint.id));
 ${STOP}`,
       },
     ],
@@ -295,49 +336,49 @@ ${STOP}`,
     examples: [
       {
         id: 'webhooks-pause',
-        title: 'Tell the owner when its endpoint is paused',
+        title: 'Mail the owner when its endpoint is paused',
         intro:
-          'Acme’s server answers 500 to three rentals in a row; with an empty `schedule` each failure is a dead delivery at once. The hook is what the service writes to mail the owner; the round runs out of sight at 09:00.',
+          'Acme’s server answered 500 to three rentals in a row, and nobody at Acme noticed for a day. Now Velo mails the owner when the sender pauses its endpoint. Why pause at all: a receiver that keeps failing should not take the sender’s slots, and 30 minutes of quiet often lets it recover. The hook is told after the write, without waiting, so a slow mail server never holds a round. Here the `schedule` is empty, so each failure is a dead delivery at once; the round runs out of sight at 09:00.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/webhooks/owner-alerts.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf(', schedule: []')}
-// src/webhooks/owner-alerts.ts: attached once at startup
+// Attached once at startup
 webhooks.hook({
-  endpointPaused: (e) => out('mail the owner', \`\${e.owner}: calls paused until \${e.pausedUntil} after \${e.failureStreak} failures\`),
+  endpointPaused: (e) => out('mail', \`\${e.owner}: calls paused until \${e.pausedUntil} after \${e.failureStreak} failures\`),
 });
 
-const { endpoint } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] });
-for (const rentalId of ['r-1', 'r-2', 'r-3']) {
-  await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId } });
-}
+const { endpoint } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
+for (const rentalId of ['r-1', 'r-2', 'r-3']) { // hide
+  await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId } }); // hide
+} // hide
 receiver.answer = () => reply(500); // hide
 await webhooks.runDue(ROUND); // hide
 await settle(); // hide
-
-const paused = await webhookEndpoints.find(endpoint.id);
-out('status', paused?.status);
 ${STOP}`,
       },
       {
         id: 'webhooks-disable',
         title: 'A partner that never comes back',
         intro:
-          'Acme’s server answers 502 from the first call on. Six days later (past `disableAfterMs`, 5 days) the next try fails too, and the endpoint is disabled; the rounds run out of sight.',
+          'A bikeshop’s server has answered 502 since the shop moved hosting a week ago. After five days of failures without a single success (`disableAfterMs`), the next failed try disables the endpoint and Velo mails the owner; its waiting deliveries die with `endpoint-disabled`. The owner turns it back on with `resume`. The rounds run out of sight.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/webhooks/owner-alerts.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf()}
+// Attached once at startup
 webhooks.hook({
-  endpointDisabled: (e) => out('mail the owner', \`\${e.owner}: endpoint disabled (\${e.reason})\`),
+  endpointDisabled: (e) => out('mail', \`\${e.owner}: endpoint disabled (\${e.reason})\`),
 });
 
-const { endpoint } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] });
-await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId: 'r-1' } });
+const { endpoint } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
+await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId: 'r-1' } }); // hide
 // hide-start
 receiver.answer = () => reply(502);
 await webhooks.runDue(ROUND);
@@ -345,9 +386,6 @@ await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { r
 await webhooks.runDue(new Date(ROUND.getTime() + 6 * 86_400_000));
 await settle();
 // hide-end
-
-const disabled = await webhookEndpoints.find(endpoint.id);
-out('status', disabled?.status);
 ${STOP}`,
       },
     ],
@@ -365,24 +403,30 @@ ${STOP}`,
         id: 'webhooks-replay',
         title: 'The CRM lost a message in a crash',
         intro:
-          'The invoice reached the CRM and the CRM answered 200, then lost it. Its owner asks for that one message again; the rounds run out of sight.',
+          'Acme’s CRM answered 200 for invoice inv-1042, then crashed before it wrote it down, and its developer asked Velo’s support for that one message again. Support presses “send again” on the message. The replay is a new delivery with the same `webhook-id`, so a receiver that did keep it sees a repeat and drops it. Why a replay and never a revived delivery: a delivery’s history (its tries, its `dead`) stays as it happened, and the new one starts clean, due now. The rounds run out of sight.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/support/support.controller.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf()}
-const { endpoint: crm } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://crm.acme.example/hooks', types: ['*'] });
-const { messageId } = await webhooks.emit({ owner: 'org-velo', type: 'invoices.invoice-paid', data: { invoiceId: 'inv-1042' } });
+const { endpoint: crm } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://crm.acme.example/hooks', types: ['*'] }); // hide
+const { messageId } = await webhooks.emit({ owner: 'org-velo', type: 'invoices.invoice-paid', data: { invoiceId: 'inv-1042' } }); // hide
 await webhooks.runDue(ROUND); // hide
+// "Send again" on one message, to one endpoint of its owner
+async function sendAgain(messageId: string, endpointId: string) {
+  const [deliveryId] = await webhooks.replay(messageId, { endpointId });
+  return deliveryId;
+}
 
-const [replayed] = await webhooks.replay(messageId, { endpointId: crm.id });
+const replayed = await sendAgain(messageId, crm.id);
 await webhooks.runDue(ROUND); // hide
-
 const delivery = await webhooks.findDelivery(replayed);
-out('status', delivery?.status);
-const all = await webhooks.listDeliveries({ messageId });
-out('deliveries of the message', all.pagination.total);
+out('delivery?.status', delivery?.status);
+
+const all = await webhooks.listDeliveries({ messageId }); // the first one is still there, as it was
+out('all.pagination.total', all.pagination.total);
 ${STOP}`,
       },
     ],
@@ -398,18 +442,25 @@ ${STOP}`,
     examples: [
       {
         id: 'webhooks-rotation',
-        title: 'Rotate a secret that leaked into a log',
+        title: 'Rotate a secret that leaked into a support ticket',
         intro:
-          'Acme pasted its secret into a support ticket, so Velo rotates it. `acmeAccepts` is Acme’s side, the check any Standard Webhooks library makes; the calls are taken off Acme’s server out of sight.',
+          'Acme pasted its secret into a support ticket, so Velo rotates it. For 24 hours (`rotationMs`) every call carries two signatures, one per secret, so Acme can switch whenever its deploy is ready; after that only the new one signs. Why no moment without a valid call: a Standard Webhooks receiver accepts a call when any signature matches any of its secrets. `acmeAccepts` is Acme’s side, the check any Standard Webhooks library makes; the calls of today and of tomorrow are taken off Acme’s server out of sight.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/partners/partner-secrets.service.ts
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 import { webhookSignature } from '@leyyo/webhook-signature';
 ${BASE}
 
 ${appOf()}
-const { endpoint, secret: oldSecret } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] });
-const { secret: newSecret } = await webhookEndpoints.rotateSecret(endpoint.id); // given to Acme
+const { endpoint, secret: oldSecret } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
+// The new secret is shown once, to Acme; the old one keeps signing for 24 hours
+async function rotateLeaked(endpointId: string): Promise<string> {
+  const { secret } = await webhookEndpoints.rotateSecret(endpointId);
+  return secret;
+}
+
+const newSecret = await rotateLeaked(endpoint.id);
 // hide-start
 const callAt = async (at: Date) => {
   receiver.reset();
@@ -417,11 +468,11 @@ const callAt = async (at: Date) => {
   await webhooks.runDue(at);
   return receiver.calls[0];
 };
-const today = await callAt(new Date());
+const today = await callAt(new Date(Date.now() + 1_000));
 const tomorrow = await callAt(new Date(Date.now() + 25 * 3_600_000));
 // hide-end
 
-// Acme's side: the check of its webhook route
+// acme/src/hooks/velo.route.ts: Acme's side, any Standard Webhooks library
 function acmeAccepts(call: { body: string; headers: Record<string, string> }, secret: string): boolean {
   try {
     webhookSignature.verify({ body: call.body, headers: call.headers, secrets: [secret], toleranceMs: 2 * 86_400_000 });
@@ -451,10 +502,11 @@ ${STOP}`,
         id: 'webhooks-start',
         title: 'A service that sends through fetch does not start',
         intro:
-          'Someone swapped the HTTP client of `main.ts` for fetch to save a dependency. `WebhookHost` checks the provider when the application gets ready; the start runs in a test kit, out of sight.',
+          'Someone swapped the HTTP client in `main.ts` for fetch to save a dependency. fetch can’t check the address it connects to after DNS, so the sender would call any host a user registers. `WebhookHost` checks the provider when the application gets ready and stops the start, before a single call goes out. Why the guard sits under the sender and not in the package: this monorepo opens no sockets of its own; the HTTP client connects only to the address it checked, so a DNS answer that changes between the check and the connect can’t swap it. The start runs in a test kit, out of sight.',
         kind: 'run',
         logs: false,
-        code: `import type { DeveloperError } from '@leyyo/core';
+        code: `// src/main.ts
+import type { DeveloperError } from '@leyyo/core';
 import { FetchProvider } from '@leyyo/http-fetch';
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
 import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
@@ -472,8 +524,7 @@ try {
       dataProtection.configure({ store: new MemoryKeyStore() });
       await keyRing.refresh();
 // hide-end
-  // main.ts
-  FetchProvider.create().client({ timeoutMs: 15_000 }).attach();
+  FetchProvider.create().client({ timeoutMs: 15_000 }).attach(); // can't guard addresses
   webhooks.use(memoryWebhookStore()); // hide
 // hide-start
     },
@@ -499,10 +550,11 @@ try {
         id: 'webhooks-tick',
         title: 'Webhooks from a function that runs every minute',
         intro:
-          'Five rentals ended since the last run; the batch is two (`batchSize: 2`), so one tick runs three rounds.',
+          'Velo’s small reseller app runs on a function platform: nothing keeps running between calls, so no timer can drive the sender. The platform calls a function every minute instead, and each run sends what is due, round after round, and stops before its deadline. Five rentals ended since the last run; the batch is two (`batchSize: 2`), so one run makes three rounds.',
         kind: 'run',
         logs: false,
-        code: `import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/functions/send-webhooks.ts: the platform calls it every minute
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
 ${appOf(', isTimed: false, batchSize: 2')}
@@ -510,10 +562,9 @@ await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.exam
 for (const rentalId of ['r-1', 'r-2', 'r-3', 'r-4', 'r-5']) { // hide
   await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId } }); // hide
 } // hide
-
-// src/functions/send-webhooks.ts: the platform calls it every minute
 async function sendWebhooks() {
-  return webhooks.tick({ deadline: new Date(Date.now() + 40_000) }); // a minute, less the time of a call
+  // a minute of the platform, less the time limit of one call
+  return webhooks.tick({ deadline: new Date(Date.now() + 40_000) });
 }
 
 out('this run', await sendWebhooks());
@@ -521,10 +572,12 @@ ${STOP}`,
       },
       {
         id: 'webhooks-function',
-        title: 'A scheduled function',
-        intro: 'The trigger of the platform, every minute; the settings come with the application.',
+        title: 'The trigger and the setting it needs',
+        intro:
+          'The same function as the platform sees it. `isTimed: false` in the settings keeps the sender from starting a timer of its own in a process that is frozen between calls.',
         kind: 'code',
-        code: `// assets/settings: { "leyyo.webhook.WebhookSettings": { "isTimed": false } }
+        code: `// src/functions/send-webhooks.ts
+// settings: { "leyyo.webhook.WebhookSettings": { "isTimed": false } }
 import { webhooks } from '@leyyo/webhook';
 
 export const scheduled = async (): Promise<void> => {
@@ -547,12 +600,13 @@ export const scheduled = async (): Promise<void> => {
     examples: [
       {
         id: 'webhooks-outbox',
-        title: 'An invoice paid, its webhook relayed',
+        title: 'The invoice is paid, and its webhook can’t get lost',
         intro:
-          'The update writes the record and its event together; the relay hands the event to a handler that emits; the same event handled again emits nothing. The entity store and the key ring are memory stand-ins, and the sender is left out, so the example stays on the outbox.',
+          'A pod of the billing service died right after it saved an invoice as paid and before it emitted, and Acme never heard of that payment. Now the event is written with the invoice in the same write (the outbox of `@leyyo/entity`), and a relay hands it to a handler that emits. Why a key on the emit too: the relay delivers at least once, so the same event may come again, and the second emit writes nothing. The entity store and the key ring are memory stand-ins, and the sender is left out, so the example stays on the outbox.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field } from '@leyyo/core';
+        code: `// src/billing/invoice.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
 import { EntityStoreHost } from '@leyyo/entity'; // hide
 import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
@@ -587,10 +641,11 @@ const app = await testKit.app({
     webhooks.use(memoryWebhookStore());
   },
 });
-// hide-end
 await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['invoices.*'] });
+// hide-end
 
-// The handler of the relay: the event of the write becomes a webhook, keyed by the fact.
+// src/billing/invoice-webhooks.handler.ts: the relay's handler, added in main.ts
+// (entityLoops.add(new OutboxRelay({ handlers: [toWebhooks] })))
 const toWebhooks: OutboxHandler = {
   handle: async (topic, data) => {
     if (topic !== 'velo.billing.invoice-paid') return;
@@ -599,24 +654,28 @@ const toWebhooks: OutboxHandler = {
       owner: paid.org,
       type: 'invoices.invoice-paid',
       data: { invoiceId: paid.invoiceId, amountEur: paid.amountEur },
-      key: \`invoice-paid:\${paid.invoiceId}\`,
+      key: \`invoice-paid:\${paid.invoiceId}\`, // the same event again emits nothing
     });
     out('emitted', { outcome, deliveries });
   },
 };
 
+// src/billing/invoice.service.ts
+async function markPaid(invoices: InvoiceRepo, id: string): Promise<void> {
+  // the record and its event in one write: both are saved, or neither
+  await invoices.update(id, { status: 'paid' }, {
+    revision: 1,
+    events: [{ topic: 'velo.billing.invoice-paid', data: { invoiceId: id, org: 'org-velo', amountEur: 49.9 } }],
+  });
+}
+
 const invoices = new InvoiceRepo();
 const invoice = await invoices.insert({ org: 'org-velo', status: 'open', amountEur: 49.9 });
 const id = invoice['id'] as string;
-await invoices.update(id, { status: 'paid' }, {
-  revision: 1,
-  events: [{ topic: 'velo.billing.invoice-paid', data: { invoiceId: id, org: 'org-velo', amountEur: 49.9 } }],
-});
+await markPaid(invoices, id);
 
-// main.ts: entityLoops.add(new OutboxRelay({ handlers: [toWebhooks] }))
-await new OutboxRelay({ handlers: [toWebhooks] }).runOnce();
-// the relay delivers at least once: the same event, handled again
-await toWebhooks.handle('velo.billing.invoice-paid', { invoiceId: id, org: 'org-velo', amountEur: 49.9 });
+await new OutboxRelay({ handlers: [toWebhooks] }).runOnce(); // the relay's loop, once
+await toWebhooks.handle('velo.billing.invoice-paid', { invoiceId: id, org: 'org-velo', amountEur: 49.9 }); // delivered again
 ${STOP}`,
       },
     ],
@@ -633,9 +692,11 @@ ${STOP}`,
       {
         id: 'webhooks-metrics',
         title: 'What a scrape shows',
-        intro: 'After a round with one success and one failure.',
+        intro:
+          'Velo’s on-call dashboard watches the share of failed deliveries. After a round with one success and one failure, the scrape shows both. Why no URL or owner as a label: they are unbounded, and every new partner would add a series to Prometheus.',
         kind: 'code',
-        code: `webhooks.runDue(new Date()); // { succeeded: 1, failed: 1, dead: 0, postponed: 0 }`,
+        code: `// src/webhooks/sender.round.ts
+await webhooks.runDue(new Date()); // { succeeded: 1, failed: 1, dead: 0, postponed: 0 }`,
         result: `# HELP webhook_deliveries_total Claimed webhook deliveries, by how they ended
 # TYPE webhook_deliveries_total counter
 webhook_deliveries_total{result="succeeded"} 1

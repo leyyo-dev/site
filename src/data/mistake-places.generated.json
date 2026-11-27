@@ -39,7 +39,7 @@
     },
     "cloud": {
       "sections": {
-        "aws": [
+        "mistakes": [
           "cloud-d53"
         ],
         "azure": [
@@ -390,10 +390,8 @@
           "common-d1407",
           "graphql-d206"
         ],
-        "batch": [
-          "graphql-d221"
-        ],
         "resolvers": [
+          "graphql-d221",
           "graphql-d215"
         ]
       },
@@ -407,10 +405,8 @@
     },
     "email": {
       "sections": {
-        "errors": [
-          "email-d230"
-        ],
         "checks": [
+          "email-d230",
           "email-d232"
         ],
         "send": [
@@ -491,7 +487,7 @@
     },
     "payments": {
       "sections": {
-        "checkout": [
+        "drivers": [
           "payment-d274"
         ],
         "checks": [
@@ -499,15 +495,15 @@
         ],
         "notifications": [
           "payment-d279",
-          "payment-d289"
+          "payment-d289",
+          "payment-d291"
         ],
         "life": [
           "payment-d282"
         ]
       },
       "rest": [
-        "payment-d284",
-        "payment-d291"
+        "payment-d284"
       ]
     },
     "pubsub": {
@@ -570,11 +566,11 @@
           "sms-d272"
         ],
         "checks": [
-          "sms-d260",
-          "sms-d264"
+          "sms-d260"
         ],
         "send": [
-          "sms-d262"
+          "sms-d262",
+          "sms-d264"
         ],
         "reports": [
           "sms-d269"

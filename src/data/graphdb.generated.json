@@ -2,10 +2,6 @@
   "outputs": {
     "graphdb-connect": [
       {
-        "label": "fenerbahce",
-        "code": "{\n  \"id\": \"n3\",\n  \"labels\": [\n    \"Station\",\n    \"Coastal\"\n  ],\n  \"properties\": {\n    \"name\": \"Fenerbahce\",\n    \"docks\": 16\n  }\n}"
-      },
-      {
         "label": "coastal",
         "code": "[\n  \"Fenerbahce\"\n]"
       },

@@ -8,13 +8,11 @@
     ],
     "webhook-signatures-verify": [
       {
-        "label": "message",
-        "code": "{\n  \"id\": \"msg_p5jXN8AQM9LWM0D4loKWxJek\",\n  \"timestampS\": 1614265330\n}"
-      }
-    ],
-    "webhook-signatures-verify-parsed": [
+        "label": "as it came",
+        "code": "\"trusted msg_p5jXN8AQM9LWM0D4loKWxJek\""
+      },
       {
-        "label": "error",
+        "label": "after a body parser",
         "code": "\"Webhook signature does not match\""
       }
     ],
@@ -34,11 +32,9 @@
     ],
     "webhook-signatures-rotation": [
       {
-        "label": "signature",
+        "label": "headers",
         "code": "\"v1,h8nbTB9nizZrGdv17FbPX9fMcd0oTYAOhOEZh7VD1gU= v1,Q6rY4VePMTSJm5lyyLe5zxQYxo8xp7priqpgRq5J3RI=\""
-      }
-    ],
-    "webhook-signatures-rotation-receiver": [
+      },
       {
         "label": "message",
         "code": "{\n  \"id\": \"msg_r-1001-ended\",\n  \"timestampS\": 1795000000\n}"
@@ -52,9 +48,7 @@
       {
         "label": "headers",
         "code": "{\n  \"webhook-id\": \"msg_2KWPBgLlAfxdpx2AI54pPJ85f4W\",\n  \"webhook-timestamp\": \"1674087231\",\n  \"webhook-signature\": \"v2a,kG9XaxZjAEpKB8KeQQb5G1Xp73YH5Rf5gxoWe7cg1kYMiyspdtZXe9w+dAwKeOurAwxfqmlOG/QR4m9s37DzAg==\"\n}"
-      }
-    ],
-    "webhook-signatures-asymmetric-verify": [
+      },
       {
         "label": "message",
         "code": "{\n  \"id\": \"msg_2KWPBgLlAfxdpx2AI54pPJ85f4W\",\n  \"timestampS\": 1674087231\n}"
@@ -68,11 +62,9 @@
     ],
     "webhook-signatures-schemes": [
       {
-        "label": "event",
+        "label": "stripeEvent",
         "code": "{\n  \"timestampS\": 1795000000\n}"
-      }
-    ],
-    "webhook-signatures-schemes-qstash": [
+      },
       {
         "label": "push",
         "code": "{\n  \"id\": \"msg_26hZCxZCuWyyTWPmSVBrNB882AMR\",\n  \"timestampS\": 1795000000\n}"
@@ -94,11 +86,11 @@
     ],
     "webhook-signatures-mistakes": [
       {
-        "label": "code",
+        "label": "error.code",
         "code": "\"leyyo.webhook.invalid-secret\""
       },
       {
-        "label": "index",
+        "label": "error.params.index",
         "code": "1"
       }
     ]

@@ -123,6 +123,11 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/email/#send',
+    b: '/templates/#engine',
+    about: 'the body of a mail rendered from a template',
+  },
+  {
     a: '/scheduler/#lazy-jobs',
     b: '/lazy-loading/#unit',
     about: 'a lazy job: timed without its file, loaded by the pod that claims a run',

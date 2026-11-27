@@ -28,9 +28,11 @@ const inline = (text: string) => partsOf(text);
   headings={partHeadings(CLOUD_SECTIONS)}
 >
   <p>
-    The examples run as they are shown, offline: static keys and stand-in credentials, no call to a
-    cloud. A <code>// →</code> comment shows what a line printed when the examples were run; a
-    longer value is shown next to the code.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. They run
+    offline: static keys and stand-in credentials, no call to a cloud. A <code>// →</code> comment
+    shows what a line printed when the examples were run; a longer value or a log line is shown
+    under the code.
   </p>
 
   <PartedSections sections={CLOUD_SECTIONS} outputs={outputs} page="cloud" natural>

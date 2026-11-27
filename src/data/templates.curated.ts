@@ -37,59 +37,66 @@ export const TEMPLATES_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'An engine and its templates',
     summary:
-      "The template area is a provider area: an engine is attached once in `main.ts`, `TemplateMustache.create().attach()`, and `provider.get(TemplateProvider)` gives it anywhere (`provider.get(TemplateProvider, name)` with several). A template is a file of the assets, `src/assets/templates/<name>.mustache`, copied to `dist/assets` by the build and found by its name without the extension (`rental-receipt`, `emails/welcome`): the application’s files over the packages’, so an application replaces a template of a package by writing one of the same name. `render(name, data)` gives the text; `renderSync` gives the same text at once, for a caller that cannot wait (an error filter); `renderText(source, data)` renders a template given as text, from a database say, and its partials (`{{> bike-line}}`) are files like any template. Every engine escapes values as HTML by default (`{{value}}`; `{{{value}}}` writes one as it is); `.template({ escape: 'none' })` is for texts that are not HTML, the plain body of an e-mail or a generated file. The area holds several engines, each named after its technology unless `.named(...)` gives another name; an engine tells its `name`, `tech`, `escape` (`html` or `none`), `extension` (`.mustache`), `isCached` (`true`) and `maxCached` (1000). Through the HTML engine the plain e-mail above would read `Hi Zofia &amp; Ali`.",
+      "The template area is a provider area: an engine is attached once in `main.ts`, `TemplateMustache.create().attach()`, and `provider.get(TemplateProvider)` gives it anywhere (`provider.get(TemplateProvider, name)` with several). A template is a file of the assets, `src/assets/templates/<name>.mustache`, copied to `dist/assets` by the build and found by its name without the extension (`rental-receipt`, `emails/welcome`): the application’s files over the packages’, so an application replaces a template of a package by writing one of the same name. `render(name, data)` gives the text; `renderSync` gives the same text at once, for a caller that cannot wait (an error filter); `renderText(source, data)` renders a template given as text, from a database say, and its partials (`{{> bike-line}}`) are files like any template. Every engine escapes values as HTML by default (`{{value}}`; `{{{value}}}` writes one as it is); `.template({ escape: 'none' })` is for texts that are not HTML, the plain body of an e-mail or a generated file. The area holds several engines, each named after its technology unless `.named(...)` gives another name; an engine tells its `name`, `tech`, `escape` (`html` or `none`), `extension` (`.mustache`), `isCached` (`true`) and `maxCached` (1000). Through the HTML engine the plain e-mail above would read `Hi Zofia &amp; Ali`. Why an area with engines instead of one template library: the same receipt is a web page, an e-mail body and a PDF, a team may want another syntax later, and the code that renders by name never changes when the engine does; the templates live in the assets, so the build ships them with the code and a package can bring its own that an application overrides.",
     examples: [
       {
         id: 'templates-engine',
         title: 'A rental receipt in the browser and in an e-mail',
         intro:
-          'The receipt page is HTML, so a note like “Helmet <size M>” must be escaped; the plain-text e-mail must not show `&amp;`. Two engines, one escaping HTML and one writing values as they are.',
+          'A rider wrote “Helmet <size M> & lock” in the note of a rental, and the receipt page showed a broken layout; the plain-text e-mail, meanwhile, greeted “Zofia &amp; Ali”. HTML needs escaping and plain text must not have it, so there are two engines: one escaping HTML and one writing values as they are. A small helper writes the files of `src/assets` for this page, as the build copies them to `dist/assets` in a service.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { packageAssets, provider } from '@leyyo/core';
+import { provider } from '@leyyo/core';
+import { packageAssets } from '@leyyo/core'; // hide
 import { TemplateProvider } from '@leyyo/template';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
 ${ASSETS}
-// src/assets of the service
-assetsWith({
+// src/main.ts
+assetsWith({ // the files of src/assets/templates, each shown with its text
   'templates/rental-receipt.mustache': '<h1>Rental {{rental.id}}</h1>\\n{{> bike-line}}\\n<p>{{rental.note}}</p>',
-  'templates/bike-line.mustache': '<p>{{rental.bike}}, {{rental.hours}} hours</p>',
+  'templates/bike-line.mustache': '<p>{{rental.bike}}, {{rental.hours}} hours</p>', // a partial: a template like any other
   'templates/emails/rental-ready.mustache': 'Hi {{name}}, bike {{bike}} is ready.',
 });
+TemplateMustache.create().attach(); // escapes HTML: the first engine, the one provider.get gives
+TemplateMustache.named('plain').template({ escape: 'none' }).attach(); // for text that is not HTML
 
-// main.ts
-TemplateMustache.create().attach();
-TemplateMustache.named('plain').template({ escape: 'none' }).attach();
+// src/rentals/receipt.service.ts
+function receiptPage(rental: { id: string; bike: string; hours: number; note: string }) {
+  return provider.get(TemplateProvider).render('rental-receipt', { rental }); // by name, without .mustache
+}
 
-// receipt.service.ts
-const html = provider.get(TemplateProvider); // the first one: mustache
-const rental = { id: 'r-1001', bike: 'b-17', hours: 3, note: 'Helmet <size M> & lock' };
-const page = await html.render('rental-receipt', { rental });
-out('page', page);
+// src/rentals/rental-mailer.service.ts
+function readyMailBody(name: string, bike: string) {
+  return provider.get(TemplateProvider, 'plain').render('emails/rental-ready', { name, bike });
+}
 
-// mailer.service.ts
-const plain = provider.get(TemplateProvider, 'plain');
-const body = await plain.render('emails/rental-ready', { name: 'Zofia & Ali', bike: 'b-21' });
-out('body', body);`,
+// GET /rentals/r-1001/receipt, and the mail when the bike is ready
+out('page', await receiptPage({ id: 'r-1001', bike: 'b-17', hours: 3, note: 'Helmet <size M> & lock' }));
+out('body', await readyMailBody('Zofia & Ali', 'b-21'));`,
       },
       {
         id: 'templates-engine-text',
         title: 'A message kept in the database',
         intro:
-          'Support edits the “your bike is ready” message in the back office, so it is a text, not a file. `{{name}}` is escaped, `{{{badge}}}` is written as it is.',
+          'Support wants to change the “your bike is ready” message without asking a developer, so it lives in the messages table of the back office, as a text, not a file. `{{name}}` is escaped, since a rider chose it; `{{{badge}}}` is written as it is, since the service made the HTML itself.',
         kind: 'run',
         logs: false,
         code: `import { provider } from '@leyyo/core';
 import { TemplateProvider } from '@leyyo/template';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
-TemplateMustache.create().attach(); // main.ts
+// src/main.ts
+TemplateMustache.create().attach();
 
-const message = 'Hi {{name}}: {{{badge}}}'; // from the messages table
-const text = await provider.get(TemplateProvider).renderText(message, { name: '<Emma>', badge: '<b>gold</b>' });
-out('text', text);`,
+// src/notify/ready-message.service.ts
+function readyMessage(template: string, rider: { name: string; badge: string }) {
+  return provider.get(TemplateProvider).renderText(template, rider); // the text is the template
+}
+
+// the text as support saved it in the messages table
+out('text', await readyMessage('Hi {{name}}: {{{badge}}}', { name: '<Emma>', badge: '<b>gold</b>' }));`,
       },
     ],
     nest: "MVC through an Express view engine (`app.setBaseViewsDir`, `@Render('index')`) for pages; an e-mail body rendered by hand with the engine of each team, its folder and escaping set per project.",
@@ -100,24 +107,24 @@ out('text', text);`,
     level: 'build',
     label: 'Texts, dates and money in the caller’s language',
     summary:
-      'A template reads only its data and the helpers of Leyyo, which every engine gives in its own syntax (Mustache: sections). `{{#t}}root:key{{/t}}` is a text of the language files (`texts` of `@leyyo/common-i18n`) in the caller’s language, the key itself when there is none; its `{{name}}` placeholders are filled once from the data where it stands and the whole text is escaped once: a text is plain text, never rendered as a template. `{{#date}}`, `{{#number}}` and `{{#money}}{{total}} {{currency}}{{/money}}` format in the call’s locale (`callLanguage.locale`: the full tag a locale package set, `pt-BR`, else the language); the currency comes with the data, never from the language. `{{#ago}}` says how long ago, from the moment of rendering, so a text read later (an e-mail) takes `date`. `{{#config}}Section:field{{/config}}` writes a config value by the section’s FQN, never a `@Secret()` field; `{{#context}}` writes `correlationId`, `language`, `locale` or a context field declared with `render: true` (the CSRF token of `@leyyo/caller-csrf` is one); `{{#app}}` writes `name`, `serviceName`, `version`, `description` of the package.json and the values of `templateHelpers.setApp(...)`; `{{#user}}name{{/user}}` writes the caller’s own name from the claims of the call (`name`, then `preferred_username`; others with `templateHelpers.setUserNameClaims([...])`), nothing for an anonymous call. The names of the helpers are taken in the view, so the data never names a root key so.',
+      'A template reads only its data and the helpers of Leyyo, which every engine gives in its own syntax (Mustache: sections). `{{#t}}root:key{{/t}}` is a text of the language files (`texts` of `@leyyo/common-i18n`) in the caller’s language, the key itself when there is none; its `{{name}}` placeholders are filled once from the data where it stands and the whole text is escaped once: a text is plain text, never rendered as a template. `{{#date}}`, `{{#number}}` and `{{#money}}{{total}} {{currency}}{{/money}}` format in the call’s locale (`callLanguage.locale`: the full tag a locale package set, `pt-BR`, else the language); the currency comes with the data, never from the language. `{{#ago}}` says how long ago, from the moment of rendering, so a text read later (an e-mail) takes `date`. `{{#config}}Section:field{{/config}}` writes a config value by the section’s FQN, never a `@Secret()` field; `{{#context}}` writes `correlationId`, `language`, `locale` or a context field declared with `render: true` (the CSRF token of `@leyyo/caller-csrf` is one); `{{#app}}` writes `name`, `serviceName`, `version`, `description` of the package.json and the values of `templateHelpers.setApp(...)`; `{{#user}}name{{/user}}` writes the caller’s own name from the claims of the call (`name`, then `preferred_username`; others with `templateHelpers.setUserNameClaims([...])`), nothing for an anonymous call. The names of the helpers are taken in the view, so the data never names a root key so. Why a text of `t` is plain text and not a template: translators write the language files, and a text rendered as a template could read any data of the view; filled once and escaped once, it can only say what it says. Why a helper and not values the controller formats: the template knows where a date stands, and the call knows the rider’s language, so no controller formats anything for a view.',
     examples: [
       {
         id: 'templates-helpers',
         title: 'One receipt in English and in Turkish',
         intro:
-          'A rider in İstanbul and one in London get the same template and the same data; the language of the call decides the texts, the date and the number formats. `inCall` stands for a request with that `Accept-Language`.',
+          'Velo’s riders in İstanbul asked why their receipt was in English with dots where commas belong. Now a rider in İstanbul and one in London get the same template and the same data; the language of the call decides the texts, the date and the number formats. `inCall` stands for a request with that `Accept-Language`; a small helper writes the files of `src/assets`.',
         kind: 'run',
         logs: false,
         code: `${FS}
-import { asl, callLanguage, packageAssets } from '@leyyo/core';
+import { asl, callLanguage, packageAssets } from '@leyyo/core'; // hide
 import { texts } from '@leyyo/common-i18n';
 import { templateHelpers } from '@leyyo/template';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
 ${ASSETS}
-// src/assets of the service
-assetsWith({
+// src/main.ts
+assetsWith({ // the files of src/assets: the language files and the template
   'i18n/en.json': JSON.stringify({ 'velo.rentals.Receipt': { title: 'Receipt of {{rental.id}}', distance: 'Distance' } }),
   'i18n/tr.json': JSON.stringify({ 'velo.rentals.Receipt': { title: '{{rental.id}} fişi', distance: 'Mesafe' } }),
   'templates/receipt.mustache': [
@@ -130,18 +137,16 @@ assetsWith({
   ].join('\\n'),
 });
 const inCall = <T>(language: string, work: () => Promise<T>): Promise<T> => asl.run('http', () => { callLanguage.set(language); return work(); }); // hide
-
-// main.ts
-texts.load();
-templateHelpers.setApp({ environment: 'staging' });
+texts.load(); // the language files of the app and its packages
+templateHelpers.setApp({ environment: 'staging' }); // what {{#app}}environment{{/app}} writes
 const engine = TemplateMustache.create().attach();
 
+// src/rentals/receipt.service.ts: the currency travels with the data, never from the language
 const rental = { id: 'r-1001', endedAt: '2026-11-24T16:30:00Z', km: 12345.6, total: 1240.5, currency: 'TRY' };
-const english = await inCall('en', () => engine.render('receipt', { rental }));
-out('english', english);
 
-const turkish = await inCall('tr', () => engine.render('receipt', { rental }));
-out('turkish', turkish);`,
+// GET /rentals/r-1001/receipt, once with Accept-Language: en and once with tr
+out('english', await inCall('en', () => engine.render('receipt', { rental })));
+out('turkish', await inCall('tr', () => engine.render('receipt', { rental })));`,
       },
     ],
     nest: 'Helpers registered per engine by each team (`hbs.registerHelper`), the language from nestjs-i18n if at all, dates and money formatted in the controller before the view gets them.',
@@ -156,10 +161,12 @@ out('turkish', turkish);`,
     examples: [
       {
         id: 'templates-data-map',
-        title: 'The data of a template, by its name',
-        intro: 'A declaration merged into `@leyyo/template`.',
+        title: 'A renamed field that would have left a line of the e-mail empty',
+        intro:
+          'A refactor renamed `bike` to `bikeId` in the ready e-mail’s data, and the template went on reading `{{bike}}`: riders got “bike  is ready”. With the data of each template written by its name, the build stops instead. The map is a declaration merged into `@leyyo/template`, next to the templates.',
         kind: 'code',
-        code: `import type { RentalView } from './rental.dto';
+        code: `// src/templates/template-data.ts
+import type { RentalView } from '../rentals/rental.dto';
 
 declare module '@leyyo/template' {
   interface TemplateDataMap {
@@ -168,6 +175,7 @@ declare module '@leyyo/template' {
   }
 }
 
+// src/rentals/rental-mailer.service.ts
 await engine.render('rental-receipt', { rental });          // checked
 await engine.render('emails/rental-ready', { name: 'Zofia' }); // does not compile: bike is missing
 await engine.render('shop-banner', { anything: true });       // not in the map: any data`,
@@ -182,26 +190,30 @@ await engine.render('shop-banner', { anything: true });       // not in the map:
     level: 'scale',
     label: 'Templates that cannot run code',
     summary:
-      'Templates are edited by people who are not developers, and some come from a database (`renderText`), so a template reaches only its data and the helpers. The engines of the area are logic-less: there is no engine whose templates run JavaScript (EJS, Eta). The Mustache engine reads data only: a name or a segment of a dotted name that is `constructor`, `prototype` or starts with `__` is empty. A partial is a kebab-case name of the templates folder, never `..`, an absolute path or a backslash; a refused or missing one (`{{> shop-footer}}` that nobody wrote) fails the rendering with `TemplateRenderError` (`partial` names it; a refused name is never read; a text given to `renderText` is the template `(text)` in the message), never renders empty. A template name follows the same rule (`leyyo.template.invalid-name`), so a render never leaves the folder. The engine parses with a `Mustache.Writer` of its own, never the global one of `mustache`, whose cache keeps every text it ever parsed.',
+      'Templates are edited by people who are not developers, and some come from a database (`renderText`), so a template reaches only its data and the helpers. The engines of the area are logic-less: there is no engine whose templates run JavaScript (EJS, Eta). The Mustache engine reads data only: a name or a segment of a dotted name that is `constructor`, `prototype` or starts with `__` is empty. A partial is a kebab-case name of the templates folder, never `..`, an absolute path or a backslash; a refused or missing one (`{{> shop-footer}}` that nobody wrote) fails the rendering with `TemplateRenderError` (`partial` names it; a refused name is never read; a text given to `renderText` is the template `(text)` in the message), never renders empty. A template name follows the same rule (`leyyo.template.invalid-name`), so a render never leaves the folder. The engine parses with a `Mustache.Writer` of its own, never the global one of `mustache`, whose cache keeps every text it ever parsed. Why no EJS or Eta: their templates run any JavaScript, and a template pasted into a CMS should never be able to read a secret or call the database; the price is that a template cannot compute, so the data comes ready from the code.',
     examples: [
       {
         id: 'templates-safety',
         title: 'A template from the CMS that reaches too far',
         intro:
-          'Marketing pastes templates into the CMS. One of them tries to read the machinery of the order object, another to include a file outside the templates folder; neither gets anything.',
+          'Marketing pastes banner templates into the CMS, and a security review asked what a pasted template could reach. Here are two that try: one reads the machinery of the order object, another includes a file outside the templates folder. Neither gets anything.',
         kind: 'run',
         logs: false,
         code: `import type { BaseError } from '@leyyo/core';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
-const engine = TemplateMustache.create().attach(); // main.ts
-const order = { id: 'o-1001' };
+// src/main.ts
+const engine = TemplateMustache.create().attach();
 
-const banner = '[{{order.id}}] [{{order.constructor}}] [{{order.__proto__}}] [{{#order}}{{constructor.name}}{{/order}}]';
-out('banner', await engine.renderText(banner, { order }));
+// src/shop/banner.service.ts
+function bannerOf(template: string, order: { id: string }) {
+  return engine.renderText(template, { order }); // the template comes from the CMS, as someone pasted it
+}
+
+out('banner', await bannerOf('[{{order.id}}] [{{order.constructor}}] [{{order.__proto__}}] [{{#order}}{{constructor.name}}{{/order}}]', { id: 'o-1001' }));
 
 try {
-  await engine.renderText('{{> ../../etc/passwd}}');
+  await bannerOf('{{> ../../etc/passwd}}', { id: 'o-1001' });
 } catch (e) {
   out('error', (e as BaseError).message);
   out('partial', (e as BaseError).params['partial']);
@@ -222,18 +234,21 @@ try {
         id: 'templates-caches',
         title: 'Thousands of messages from a database',
         intro:
-          'Every tenant edits its own messages, so the engine parses texts it has never seen. A limit keeps the parsed texts from growing forever; it is two here so the warning shows, and comes once.',
+          'Every tenant edits its own messages, so the notifications pod parses texts it has never seen, and its memory grew a little every day until it restarted. A limit keeps the parsed texts from growing forever; it is two here so the warning shows, and it comes once.',
         kind: 'run',
         code: `import { TemplateMustache } from '@leyyo/template-mustache';
 
-// main.ts: TEMPLATE_MAX_CACHED=2 does the same
-const engine = TemplateMustache.named('messages').template({ maxCached: 2 }).attach();
+// src/main.ts
+const engine = TemplateMustache.named('messages').template({ maxCached: 2 }).attach(); // TEMPLATE_MAX_CACHED=2 in the environment does the same
 
-// notifications.job.ts
-const messages = ['Bike {{bike}} is ready', 'Bike {{bike}} is late', 'Bike {{bike}} is back', 'Bike {{bike}} is lost'];
-for (const message of messages) {
-  await engine.renderText(message, { bike: 'b-17' });
-}`,
+// src/notify/notifications.job.ts
+async function sendAll(messages: string[], bike: string) {
+  for (const message of messages) {
+    await engine.renderText(message, { bike }); // each tenant's own text
+  }
+}
+
+await sendAll(['Bike {{bike}} is ready', 'Bike {{bike}} is late', 'Bike {{bike}} is back', 'Bike {{bike}} is lost'], 'b-17');`,
       },
     ],
     nest: 'The global writer of `mustache` and the caches of most view engines keep every text they ever parsed.',
@@ -250,14 +265,16 @@ for (const message of messages) {
         id: 'templates-errors',
         title: 'A template renamed in a refactor',
         intro:
-          'Someone renamed `rental-receipt.mustache` to `receipt.mustache` and missed a caller. The error names the template and the engine (and, in its params, the folders it searched).',
+          'Someone renamed `rental-receipt.mustache` to `receipt.mustache` and missed a caller; the error filter, which renders its page synchronously, was that caller. The error names the template and the engine (and, in its params, the folders it searched), so the log says what to fix.',
         kind: 'run',
         logs: false,
         code: `import type { DeveloperError } from '@leyyo/core';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
-const engine = TemplateMustache.create().attach(); // main.ts
+// src/main.ts
+const engine = TemplateMustache.create().attach();
 
+// src/errors/error-page.filter.ts: an error filter cannot wait, so it renders synchronously
 try {
   engine.renderSync('rental-receipt');
 } catch (e) {
@@ -280,18 +297,19 @@ try {
         id: 'templates-sources',
         title: 'The shop and the tenant on every page',
         intro:
-          'Every page shows the tenant’s name and the shop’s phone, and nobody wants to pass them in the data of every template. An object and a function are registered at startup; the function runs in the call, so it answers for the call’s tenant.',
+          'Every page shows the tenant’s name and the shop’s phone, and three controllers already forgot to pass them in the data. An object and a function are registered at startup; the function runs in the call, so it answers for the call’s tenant. The field nobody set (`shop:email`) is an empty text, and an object is JSON.',
         kind: 'run',
         logs: false,
         code: `import { TemplateMustache } from '@leyyo/template-mustache';
 import { templateSources } from '@leyyo/template-sources';
 
-// main.ts, before the first render
-const tenants: Record<string, Record<string, unknown>> = { 'velo-istanbul': { name: 'Velo İstanbul', theme: { color: '#0a7f5a' } } };
+// src/main.ts
+const tenants: Record<string, Record<string, unknown>> = { 'velo-istanbul': { name: 'Velo İstanbul', theme: { color: '#0a7f5a' } } }; // before the first render
 templateSources.register('shop', { name: 'Velo Kadıköy', phone: '+90 216 555 0100' });
 templateSources.register('tenant', (field) => tenants['velo-istanbul']?.[field]); // a service reading the call's tenant
 const engine = TemplateMustache.create().attach();
 
+// src/shop/header.template.ts: the header text, as the shop's designer wrote it
 const header = '<h1>{{#source}}tenant:name{{/source}}</h1> {{#source}}shop:name{{/source}}, {{#source}}shop:phone{{/source}} [{{#source}}shop:email{{/source}}] {{#source}}tenant:theme{{/source}}';
 out('header', await engine.renderText(header));`,
       },
@@ -308,18 +326,20 @@ out('header', await engine.renderText(header));`,
       {
         id: 'templates-testing',
         title: 'What the e-mail of a ready bike got',
-        intro: 'The code under test renders by name; the test reads `rendered`.',
+        intro:
+          'A bug report said the ready e-mail named the wrong shop. The test renders through the mailer, as the app does, and reads `rendered` to see the data the template got, without starting a real engine or reading files.',
         kind: 'run',
         logs: false,
         code: `import { provider } from '@leyyo/core';
 import { TemplateProvider } from '@leyyo/template';
 import { TemplateMemory } from '@leyyo/template/testing';
 
-const memory = TemplateMemory.create()
+// test/rental-mailer.test.ts
+const memory = TemplateMemory.create() // the memory engine instead of Mustache, the template in code
   .templates({ 'emails/rental-ready': 'Hi {{name}}, bike {{bike}} waits at {{shop.name}} & co.' })
   .attach();
 
-// the code under test
+// the code under test renders by name, as in the app
 await provider.get(TemplateProvider).render('emails/rental-ready', { name: 'Zofia', bike: 'b-21', shop: { name: 'Kadıköy' } });
 
 out('rendered', memory.rendered);`,
@@ -337,7 +357,8 @@ out('rendered', memory.rendered);`,
       {
         id: 'templates-preview',
         title: 'A receipt in Turkish, with sample data',
-        intro: 'In the folder of the service.',
+        intro:
+          'The designer changed the receipt and wants to see it in Turkish before anyone deploys. In the folder of the service, without starting it:',
         kind: 'code',
         code: `leyyo template preview rental-receipt --data samples/rental.json --lang tr --out receipt.html
 leyyo template preview emails/rental-ready --data samples/ready.json --engine mustache`,
@@ -359,16 +380,17 @@ leyyo template preview emails/rental-ready --data samples/ready.json --engine mu
         id: 'templates-extend',
         title: 'The initials of a rider in the avatar',
         intro:
-          'The rider list shows a round badge with initials instead of a photo. A helper added at startup does it for every template; the engine escapes what it answers.',
+          'The rider list shows a round badge with initials instead of a photo, and three templates computed them three ways. A helper added at startup does it once for every template; the engine escapes what it answers. Why helpers must come before the first render: every template sees the same helpers, and one added while templates render would answer some of them and not others.',
         kind: 'run',
         logs: false,
         code: `import { templateHelpers } from '@leyyo/template';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
-// main.ts, before the first render
-templateHelpers.extend('initials', (name) => name.split(/\\s+/).map((word) => word.charAt(0).toUpperCase()).join(''));
+// src/main.ts
+templateHelpers.extend('initials', (name) => name.split(/\\s+/).map((word) => word.charAt(0).toUpperCase()).join('')); // before the first render
 const engine = TemplateMustache.create().attach();
 
+// src/riders/rider-avatar.template.ts: a template of the rider list
 const avatar = '<span title="{{name}}">{{#initials}}{{name}}{{/initials}}</span>';
 out('avatar', await engine.renderText(avatar, { name: 'zofia nowak' }));`,
       },
@@ -386,9 +408,11 @@ out('avatar', await engine.renderText(avatar, { name: 'zofia nowak' }));`,
       {
         id: 'templates-own-engine',
         title: 'The shape of an engine',
-        intro: '`TemplateMustache` of `@leyyo/template-mustache` is a complete one to read.',
+        intro:
+          'A team that already has its pages in another logic-less syntax wants to keep them. The engine is a small class; the base does the files, the caches and the errors. `TemplateMustache` of `@leyyo/template-mustache` is a complete one to read.',
         kind: 'code',
-        code: `import { type ProviderFactory } from '@leyyo/core';
+        code: `// packages/template-acme/src/acme.ts
+import { type ProviderFactory } from '@leyyo/core';
 import { TemplateProvider, TemplateSetup, type CompiledTemplate, type TemplateSetupOptions } from '@leyyo/template';
 import Acme from 'acme-templates';
 

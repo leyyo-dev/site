@@ -2,95 +2,91 @@
   "outputs": {
     "webhooks-first": [
       {
-        "label": "deliveries",
+        "label": "emitted.deliveries",
         "code": "1"
       },
       {
-        "label": "status",
+        "label": "delivery.status",
         "code": "\"succeeded\""
       },
       {
-        "label": "Acme answered",
+        "label": "delivery.lastStatus",
         "code": "200"
       }
     ],
     "webhooks-endpoints": [
       {
-        "label": "types",
+        "label": "endpoint.types",
         "code": "[\n  \"invoices.*\",\n  \"rentals.rental-ended\"\n]"
       },
       {
-        "label": "status",
+        "label": "paused.status",
         "code": "\"paused\""
       },
       {
-        "label": "status",
+        "label": "widened.status",
         "code": "\"active\""
       },
       {
-        "label": "types",
+        "label": "widened.types",
         "code": "[\n  \"*\"\n]"
       }
     ],
     "webhooks-endpoints-refused": [
       {
-        "label": "refused",
+        "label": "registered",
         "code": "\"Webhook URL at https://10.0.0.5 is refused: host\""
       }
     ],
     "webhooks-emit": [
       {
-        "label": "first",
-        "code": "{\n  \"messageId\": \"msg_199f7e9c-aac4-586a-908e-49aa860c7220\",\n  \"outcome\": \"added\",\n  \"deliveries\": 2\n}"
+        "label": "first.outcome",
+        "code": "\"added\""
       },
       {
-        "label": "again",
-        "code": "{\n  \"messageId\": \"msg_199f7e9c-aac4-586a-908e-49aa860c7220\",\n  \"outcome\": \"kept\",\n  \"deliveries\": 0\n}"
+        "label": "first.deliveries",
+        "code": "2"
+      },
+      {
+        "label": "again.outcome",
+        "code": "\"kept\""
+      },
+      {
+        "label": "again.deliveries",
+        "code": "0"
       }
     ],
     "webhooks-retries": [
       {
-        "label": "attempts",
+        "label": "history",
         "code": "[\n  {\n    \"at\": \"2027-01-04T09:00:00.000Z\",\n    \"status\": 500,\n    \"responseHead\": \"database is down\"\n  },\n  {\n    \"at\": \"2027-01-04T09:00:05.000Z\",\n    \"status\": 503,\n    \"responseHead\": \"deploying\"\n  },\n  {\n    \"at\": \"2027-01-04T09:02:05.000Z\",\n    \"status\": 429,\n    \"responseHead\": \"slow down\"\n  },\n  {\n    \"at\": \"2027-01-04T10:02:05.000Z\",\n    \"status\": 503,\n    \"responseHead\": \"back at a time\"\n  },\n  {\n    \"at\": \"2027-01-04T10:03:35.000Z\",\n    \"status\": 200,\n    \"responseHead\": \"ok\"\n  }\n]"
       }
     ],
     "webhooks-not-retried": [
       {
-        "label": "status",
-        "code": "\"disabled\""
-      },
-      {
-        "label": "disabledReason",
-        "code": "\"gone\""
+        "label": "partnerStatus(endpoint.id)",
+        "code": "{\n  \"status\": \"disabled\",\n  \"disabledReason\": \"gone\"\n}"
       }
     ],
     "webhooks-pause": [
       {
-        "label": "mail the owner",
+        "label": "mail",
         "code": "\"org-velo: calls paused until 2027-01-04T09:30:00.000Z after 3 failures\""
-      },
-      {
-        "label": "status",
-        "code": "\"paused\""
       }
     ],
     "webhooks-disable": [
       {
-        "label": "mail the owner",
+        "label": "mail",
         "code": "\"org-velo: endpoint disabled (failing)\""
-      },
-      {
-        "label": "status",
-        "code": "\"disabled\""
       }
     ],
     "webhooks-replay": [
       {
-        "label": "status",
+        "label": "delivery?.status",
         "code": "\"succeeded\""
       },
       {
-        "label": "deliveries of the message",
+        "label": "all.pagination.total",
         "code": "2"
       }
     ],

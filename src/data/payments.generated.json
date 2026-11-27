@@ -23,18 +23,18 @@
     "payments-money": [
       {
         "label": "eur",
-        "code": "\"10.50\""
+        "code": "\"10.50 EUR\""
       },
       {
         "label": "jpy",
-        "code": "\"1050\""
+        "code": "\"1050 JPY\""
       },
       {
         "label": "kwd",
-        "code": "\"1.050\""
+        "code": "\"1.050 KWD\""
       },
       {
-        "label": "minor",
+        "label": "stored",
         "code": "1250"
       }
     ],

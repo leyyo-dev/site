@@ -31,50 +31,32 @@ export const UPLOADS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'uploads-declared',
-        title: 'A damage photo of a bike, before it is sent',
+        title: 'A damage photo declared right, and a repair photo declared wrong',
         intro:
-          'The rider’s app declares the photo; the start of the upload checks the declaration.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';
-import { Max } from '@leyyo/rule-validator';
-import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
-
-const FQN = defineNamespace('velo.rentals');
-
-@Fqn(FQN)
-class StartDamagePhoto {
-  @Field('string') @IsFileName() name!: string;
-  @Field('string') @MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] }) mediaType!: string;
-  @Field('number') @Max(10_000_000) sizeBytes!: number;
-}
-
-const start = parseInput({ name: 'scratch-left.jpg', mediaType: 'image/jpeg', sizeBytes: 2_400_000 }, StartDamagePhoto);
-out('start', start);`,
-      },
-      {
-        id: 'uploads-declared-refused',
-        title: 'A repair photo declared wrong',
-        intro: 'A path for a name, an SVG in capitals with a charset, and a size over the limit.',
+          'Before the rider’s app sends a photo of a scratched bike, it declares the name, the type and the size, and the service answers with a place to send it. Checking that declaration first costs nothing: a path for a name, an SVG in capitals with a charset, or 40 MB where 10 are allowed is refused before a byte is sent.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
 import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
 
-const FQN = defineNamespace('velo.repairs');
+// src/damage/start-damage-photo.dto.ts
+const FQN = defineNamespace('velo.rentals');
 
 @Fqn(FQN)
-class StartRepairPhoto {
-  @Field('string') @IsFileName() name!: string;
-  @Field('string') @MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] }) mediaType!: string;
+class StartDamagePhoto {
+  @Field('string') @IsFileName() name!: string; // never leaves its folder: no /, \\, . or ..
+  @Field('string') @MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] }) mediaType!: string; // an SVG can run scripts
   @Field('number') @Max(10_000_000) sizeBytes!: number;
 }
 
+// what the route's input pipeline does with the body of POST /damage-photos/start
+out('accepted', parseInput({ name: 'scratch-left.jpg', mediaType: 'image/jpeg', sizeBytes: 2_400_000 }, StartDamagePhoto));
+
 try {
-  parseInput({ name: '../../etc/passwd', mediaType: 'Image/SVG+XML; charset=utf-8', sizeBytes: 40_000_000 }, StartRepairPhoto);
+  parseInput({ name: '../../etc/passwd', mediaType: 'Image/SVG+XML; charset=utf-8', sizeBytes: 40_000_000 }, StartDamagePhoto);
 } catch (e) {
-  if (e instanceof ValidationError) out('problems', e.items.map((i) => i.message));
+  if (e instanceof ValidationError) out('refused', e.items.map((i) => i.message)); // a 400, every problem at once
 }`,
       },
     ],
@@ -90,9 +72,9 @@ try {
     examples: [
       {
         id: 'uploads-probe',
-        title: 'What a damage photo really is',
+        title: 'What a damage photo really is, and an invoice.png that is a web page',
         intro:
-          'The end of an upload reads the first bytes of the object; here `pngHead` builds the 33 bytes of a PNG header that the bucket would give.',
+          'A support agent opened an “invoice.png” a customer had uploaded, and it was an HTML page with a script. The name and the declared type are what the client says; the first bytes are what the file is. The end of an upload reads them from the bucket with a range; here `pngHead` builds the 33 bytes of a PNG header the bucket would give.',
         kind: 'run',
         logs: false,
         code: `import { fileProber } from '@leyyo/file-probe';
@@ -110,21 +92,12 @@ const pngHead = (width: number, height: number): Uint8Array => {
   return head;
 };
 // hide-end
-const head = pngHead(1280, 960);
-const photo = await fileProber.probe(head, 480_000);
-out('photo', photo);`,
-      },
-      {
-        id: 'uploads-probe-html',
-        title: 'An invoice.png that is a web page',
-        intro: 'The name says PNG; the bytes are HTML.',
-        kind: 'run',
-        logs: false,
-        code: `import { fileProber } from '@leyyo/file-probe';
+// src/uploads/upload-end.service.ts
+const photo = await fileProber.probe(pngHead(1280, 960), 480_000); // the head: the first 512 KiB, read with a range, never the whole file
+out('photo', photo);
 
-const head = new TextEncoder().encode('<!doctype html><script>steal()</script>');
-const invoice = await fileProber.probe(head, head.length);
-out('invoice', invoice);`,
+const html = new TextEncoder().encode('<!doctype html><script>steal()</script>'); // uploaded as invoice.png, image/png
+out('invoice', await fileProber.probe(html, html.length));`,
       },
     ],
     nest: '`FileTypeValidator` reads the magic bytes of a file Multer holds (in newer versions, through `file-type`); the size of an image is read with `sharp` or `image-size` by hand.',
@@ -139,26 +112,15 @@ out('invoice', invoice);`,
     examples: [
       {
         id: 'uploads-same-rules',
-        title: 'The photo that was declared, and the bytes that came',
+        title: 'Three parking photos: a good one, a GIF that said PNG, and a thumbnail',
         intro:
-          'One class of rules for the content; `pngHead` stands for the head read from the bucket, as above.',
+          'Riders prove where they parked with a photo, and the rules for it were written twice, once for the declaration and once for the file, until they drifted apart. Now one class holds the rules of the content, and the end of the upload checks what the bytes say against it. `pngHead` stands for the head read from the bucket, as above.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
 import { ImageDimensions, MediaTypeIn } from '@leyyo/file-upload';
 import { fileProber } from '@leyyo/file-probe';
-
-const FQN = defineNamespace('velo.rentals');
-
-@Fqn(FQN)
-@ImageDimensions({ minWidth: 640, maxWidth: 4096, maxPixels: 12_000_000 })
-class DamagePhotoContent {
-  @Field('string') @MediaTypeIn({ allow: ['image/png', 'image/jpeg', 'image/webp'] }) mediaType!: string;
-  @Field('number') @Max(10_000_000) sizeBytes!: number;
-  @Field('number | undefined') width: number | undefined;
-  @Field('number | undefined') height: number | undefined;
-}
 
 // hide-start
 const pngHead = (width: number, height: number): Uint8Array => {
@@ -171,50 +133,7 @@ const pngHead = (width: number, height: number): Uint8Array => {
   return head;
 };
 // hide-end
-const photo = await fileProber.check<DamagePhotoContent>(DamagePhotoContent, { head: pngHead(1280, 960), sizeBytes: 480_000 });
-out('photo', photo);`,
-      },
-      {
-        id: 'uploads-same-rules-gif',
-        title: 'Declared a PNG, sent a GIF',
-        intro: 'The declaration passed when the upload started; the bytes do not.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
-import { Max } from '@leyyo/rule-validator';
-import { ImageDimensions, MediaTypeIn } from '@leyyo/file-upload';
-import { fileProber } from '@leyyo/file-probe';
-
-const FQN = defineNamespace('velo.returns');
-
-@Fqn(FQN)
-@ImageDimensions({ minWidth: 640, maxWidth: 4096, maxPixels: 12_000_000 })
-class ReturnPhotoContent {
-  @Field('string') @MediaTypeIn({ allow: ['image/png', 'image/jpeg', 'image/webp'] }) mediaType!: string;
-  @Field('number') @Max(10_000_000) sizeBytes!: number;
-  @Field('number | undefined') width: number | undefined;
-  @Field('number | undefined') height: number | undefined;
-}
-
-const head = Buffer.concat([Buffer.from('GIF89a'), Buffer.from([0x80, 0x02, 0xe0, 0x01, 0, 0, 0])]); // 640 x 480
-try {
-  await fileProber.check<ReturnPhotoContent>(ReturnPhotoContent, { head, sizeBytes: 52_000 });
-} catch (e) {
-  if (e instanceof ValidationError) out('problems', e.items.map((i) => i.message));
-}`,
-      },
-      {
-        id: 'uploads-same-rules-small',
-        title: 'A PNG of 64 x 64',
-        intro:
-          'The right type, too small for a parking photo: the rule of the class names its limit.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
-import { Max } from '@leyyo/rule-validator';
-import { ImageDimensions, MediaTypeIn } from '@leyyo/file-upload';
-import { fileProber } from '@leyyo/file-probe';
-
+// src/parking/parking-photo.content.ts
 const FQN = defineNamespace('velo.parking');
 
 @Fqn(FQN)
@@ -226,27 +145,19 @@ class ParkingPhotoContent {
   @Field('number | undefined') height: number | undefined;
 }
 
-// hide-start
-const pngHead = (width: number, height: number): Uint8Array => {
-  const head = Buffer.alloc(33);
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(head, 0);
-  head.writeUInt32BE(13, 8);
-  head.write('IHDR', 12, 'latin1');
-  head.writeUInt32BE(width, 16);
-  head.writeUInt32BE(height, 20);
-  return head;
-};
-// hide-end
-try {
-  await fileProber.check<ParkingPhotoContent>(ParkingPhotoContent, { head: pngHead(64, 64), sizeBytes: 3_000 });
-} catch (e) {
-  if (e instanceof ValidationError) {
-    const [problem] = e.items;
-    out('message', problem?.message);
-    out('limit', problem?.params['limit']);
-    out('actual', problem?.params['actual']);
+// src/parking/parking-photo.service.ts: the end of the upload
+async function checkPhoto(head: Uint8Array, sizeBytes: number) {
+  try {
+    return await fileProber.check<ParkingPhotoContent>(ParkingPhotoContent, { head, sizeBytes }); // nothing comes from the declaration
+  } catch (e) {
+    if (!(e instanceof ValidationError)) throw e;
+    return e.items.map((i) => ({ message: i.message, limit: i.params['limit'], actual: i.params['actual'] })); // a 400, and the object is deleted
   }
-}`,
+}
+
+out('good', await checkPhoto(pngHead(1280, 960), 480_000));
+out('declared PNG, sent GIF', await checkPhoto(Buffer.concat([Buffer.from('GIF89a'), Buffer.from([0x80, 0x02, 0xe0, 0x01, 0, 0, 0])]), 52_000));
+out('64 x 64', await checkPhoto(pngHead(64, 64), 3_000));`,
       },
     ],
     nest: 'Two sets of checks: class-validator rules on the DTO of the start, then the validators of `ParseFilePipe` on the file; a rule changed in one is forgotten in the other.',
@@ -262,46 +173,30 @@ try {
       {
         id: 'uploads-images',
         title: 'A square avatar for a rider',
-        intro: 'A size field with its own rule; 512 x 510 is square within the 1% tolerance.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field, Fqn, parseInput } from '@leyyo/core';
-import { ImageDimensions } from '@leyyo/file-upload';
-
-const FQN = defineNamespace('velo.riders');
-
-@Fqn(FQN)
-class AvatarSize {
-  @Field('unknown') @ImageDimensions({ ratio: 1, minWidth: 128, maxPixels: 4_000_000 }) size: unknown;
-}
-
-const avatar = parseInput({ size: { width: 512, height: 510 } }, AvatarSize);
-out('avatar', avatar);`,
-      },
-      {
-        id: 'uploads-images-ratio',
-        title: 'An avatar that is not square',
-        intro: 'The violation carries the limit and the value it found.',
+        intro:
+          'The round avatar in the app looked squashed for riders who uploaded landscape photos. The size field gets its own rule: 512 x 510 is square within the 1% tolerance, 512 x 480 is not, and the violation carries the limit and the value it found.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
 import { ImageDimensions } from '@leyyo/file-upload';
 
-const FQN = defineNamespace('velo.profiles');
+// src/riders/avatar-size.dto.ts
+const FQN = defineNamespace('velo.riders');
 
 @Fqn(FQN)
-class ProfilePhotoSize {
+class AvatarSize {
+  // maxPixels: a 20000 x 20000 image is small on disk and huge in memory
   @Field('unknown') @ImageDimensions({ ratio: 1, minWidth: 128, maxPixels: 4_000_000 }) size: unknown;
 }
 
+// the size the probe read from two uploads
+out('almost square', parseInput({ size: { width: 512, height: 510 } }, AvatarSize));
 try {
-  parseInput({ size: { width: 512, height: 480 } }, ProfilePhotoSize);
+  parseInput({ size: { width: 512, height: 480 } }, AvatarSize);
 } catch (e) {
   if (e instanceof ValidationError) {
     const [problem] = e.items;
-    out('message', problem?.message);
-    out('limit', problem?.params['limit']);
-    out('actual', problem?.params['actual']);
+    out('landscape', { message: problem?.message, limit: problem?.params['limit'], actual: problem?.params['actual'] });
   }
 }`,
       },
@@ -319,29 +214,25 @@ try {
         id: 'uploads-media-types',
         title: 'Attachments of a support ticket',
         intro:
-          'The ban list comes from the config; in one environment the allow list there is empty.',
+          'Support tickets take any attachment except the two types that run scripts in a browser. The ban list comes from the config, and in staging the allow list there is empty; it reads the same as no allow list. A `Content-Type` header may carry parameters, blanks and capitals, and the matcher reads past them.',
         kind: 'run',
         logs: false,
         code: `import { mediaTypeMatcher } from '@leyyo/file-upload';
 
-const allow: string[] = []; // ATTACHMENT_ALLOW, empty here
-const ban = ['text/html', 'image/svg+xml'];
+// src/support/attachment-policy.ts
+const allow: string[] = []; // ATTACHMENT_ALLOW, empty in staging
+const ban = ['text/html', 'image/svg+xml']; // ATTACHMENT_BAN
 
-out('receipt.pdf', mediaTypeMatcher.isAllowed('application/pdf', allow, ban));
-out('page.html', mediaTypeMatcher.isAllowed('text/html; charset=utf-8', allow, ban));
-out('logo.svg', mediaTypeMatcher.isAllowed('image/svg+xml', allow, ban));`,
-      },
-      {
-        id: 'uploads-media-types-normalize',
-        title: 'A media type as a client writes it',
-        intro: 'Parameters, blanks and capitals, as a `Content-Type` header may carry them.',
-        kind: 'run',
-        logs: false,
-        code: `import { mediaTypeMatcher } from '@leyyo/file-upload';
+function isAccepted(mediaType: string): boolean {
+  return mediaTypeMatcher.isAllowed(mediaType, allow, ban);
+}
 
-const declared = ' Image/PNG; charset=utf-8 ';
-out('normalized', mediaTypeMatcher.normalize(declared));
-out('is an image', mediaTypeMatcher.matches('image/*', declared));`,
+out('receipt.pdf', isAccepted('application/pdf'));
+out('page.html', isAccepted('text/html; charset=utf-8'));
+out('logo.svg', isAccepted('image/svg+xml'));
+
+// a header as a client wrote it
+out('normalized', mediaTypeMatcher.normalize(' Image/PNG; charset=utf-8 '));`,
       },
     ],
     nest: 'A regular expression on the MIME type (`FileTypeValidator({ fileType: /image\\/(png|jpeg)/ })`); a ban list is written by hand.',
@@ -356,67 +247,46 @@ out('is an image', mediaTypeMatcher.matches('image/*', declared));`,
     examples: [
       {
         id: 'uploads-check',
-        title: 'A rental contract, scanned when it ends',
+        title: 'A rental contract scanned when its upload ends, and a lease with a virus',
         intro:
-          'The memory scanner of `@leyyo/scanner/testing` stands for clamd; it knows the EICAR test string.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
-import { Max } from '@leyyo/rule-validator';
-import { MediaTypeIn } from '@leyyo/file-upload';
-import { fileProber } from '@leyyo/file-probe';
-import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
-import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-const FQN = defineNamespace('velo.rentals');
-
-@Fqn(FQN)
-class ContractContent {
-  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('number') @Max(20_000_000) sizeBytes!: number;
-  @Field('unknown') @IsVirusFree() scan!: ScanResult; // asks for a scan
-}
-
-// main.ts: ScannerClamav.configure(SCANNER_CLAMAV_CONFIG).attach();
-const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
-
-const pdf = new TextEncoder().encode('%PDF-1.7\\nRental r-1001: b-17, 3 hours\\n');
-const contract = await fileProber.check<ContractContent>(ContractContent, { head: pdf, sizeBytes: pdf.length, content: pdf });
-out('contract', contract);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'uploads-check-virus',
-        title: 'A shop lease with a virus in it',
-        intro: 'The same end of the upload; the scanner finds the EICAR test string.',
+          'Shops upload signed contracts and leases as PDFs, and every one is scanned before it is kept. The class asks for the scan with `@IsVirusFree()`, so `check` runs it; skipping `check` would leave the field empty, and an empty field fails too. The memory scanner of `@leyyo/scanner/testing` stands for clamd here; it knows the EICAR test string, a harmless text every antivirus reports.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
+import { Max } from '@leyyo/rule-validator';
 import { MediaTypeIn } from '@leyyo/file-upload';
 import { fileProber } from '@leyyo/file-probe';
-import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
+import { IsVirusFree, type ScanResult } from '@leyyo/scanner';
+import { ScannerHost } from '@leyyo/scanner'; // hide
 import { EICAR } from '@leyyo/scanner/testing';
 import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
+// src/shops/shop-document.content.ts
 const FQN = defineNamespace('velo.shops');
 
 @Fqn(FQN)
-class LeaseContent {
+class ShopDocumentContent {
   @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('number') sizeBytes!: number;
-  @Field('unknown') @IsVirusFree() scan!: ScanResult;
+  @Field('number') @Max(20_000_000) sizeBytes!: number;
+  @Field('unknown') @IsVirusFree() scan!: ScanResult; // asks check for a scan, and checks its result
 }
 
+// src/main.ts: ScannerClamav.configure(SCANNER_CLAMAV_CONFIG).attach()
 const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
 
-const pdf = Buffer.concat([Buffer.from('%PDF-1.7\\n'), Buffer.from(EICAR, 'latin1')]);
-try {
-  await fileProber.check<LeaseContent>(LeaseContent, { head: pdf, sizeBytes: pdf.length, content: pdf });
-} catch (e) {
-  if (e instanceof ValidationError) out('problems', e.items.map((i) => i.message));
+// src/shops/shop-document.service.ts: the end of the upload, the bytes in hand
+async function checkDocument(pdf: Uint8Array) {
+  try {
+    return await fileProber.check<ShopDocumentContent>(ShopDocumentContent, { head: pdf, sizeBytes: pdf.length, content: pdf });
+  } catch (e) {
+    if (!(e instanceof ValidationError)) throw e;
+    return e.items.map((i) => i.message); // the file is deleted, never kept
+  }
 }
+
+out('contract', await checkDocument(new TextEncoder().encode('%PDF-1.7\\nRental r-1001: b-17, 3 hours\\n')));
+out('lease', await checkDocument(Buffer.concat([Buffer.from('%PDF-1.7\\n'), Buffer.from(EICAR, 'latin1')])));
 await app.stop(); // hide`,
       },
     ],
@@ -434,21 +304,23 @@ await app.stop(); // hide`,
         id: 'uploads-video',
         title: 'Is it a video?',
         intro:
-          'The type read from the head decides whether `check` runs ffprobe at all: only for `video/*` and `audio/*`.',
+          'Riders can attach a short video of a ride to a review, and ffprobe is a process of its own, so it should not start for every photo. The type read from the head decides whether `check` runs ffprobe at all: only for `video/*` and `audio/*`.',
         kind: 'run',
         logs: false,
         code: `import { fileProber } from '@leyyo/file-probe';
 
-const head = Buffer.from('000000186674797069736f6d0000020069736f6d69736f32', 'hex'); // the ftyp box of an MP4
-const ride = await fileProber.probe(head, 9_000_000);
-out('ride', ride);`,
+// src/reviews/ride-video.service.ts
+const head = Buffer.from('000000186674797069736f6d0000020069736f6d69736f32', 'hex'); // the first bytes of the upload, the ftyp box of an MP4
+out('ride', await fileProber.probe(head, 9_000_000));`,
       },
       {
         id: 'uploads-video-server',
         title: 'With ffprobe in the image',
-        intro: 'A short-lived link of the bucket as the location.',
+        intro:
+          'Reviews take videos of at most a minute. ffprobe gets a short-lived link of the bucket as the location, so it reads only what it needs, never the whole file through the service.',
         kind: 'code',
-        code: `const location = await videos.signUrl(key, { expiresInSeconds: 120 });
+        code: `// src/reviews/ride-video.service.ts
+const location = await videos.signUrl(key, { expiresInSeconds: 120 });
 const info = await fileProber.video(location); // ffprobe from PATH, 30 s at most
 // { durationSeconds: 42.4, width: 1920, height: 1080 }
 
@@ -517,51 +389,67 @@ NodeHttpProvider.create().http({ uploadLimitBytes: 52_428_800 }).attach();`,
       {
         id: 'uploads-flow',
         title: 'Start, end, and the scan of a large file',
-        intro: 'The routes of a service; the bucket and the scanner are attached in `main.ts`.',
+        intro:
+          'Velo’s damage photos go straight from the app to the bucket, and ride videos can be hundreds of megabytes. The start checks the declaration and signs a link; the end reads the head and checks the bytes, and deletes what lied; a large video is scanned by a job afterwards and shown to nobody until it is clean. The bucket and the scanner are attached in `main.ts`.',
         kind: 'code',
-        code: `@Post('damage-photos/start')
-async start(@Body() declared: StartDamagePhoto): Promise<{ key: string; uploadUrl: string }> {
-  const key = 'damage/' + randomUUID() + '/' + declared.name; // the declaration passed its rules
-  const uploadUrl = await this.photos.signUrl(key, { method: 'put', contentType: declared.mediaType, expiresInSeconds: 600 });
-  return { key, uploadUrl };
-}
+        code: `// src/damage/damage-photo.controller.ts
+@Controller({ path: '/damage-photos' })
+class DamagePhotoController {
+  @InjectBucket('photos') accessor photos!: BucketBase;
 
-@Post('damage-photos/end')
-async end(@Body() body: EndUpload): Promise<DamagePhotoContent> {
-  const { info, body: stream } = await this.photos.get(body.key, { range: { start: 0, end: fileProber.headBytes - 1 } });
-  const head = await buffer(stream); // node:stream/consumers
-  try {
-    return await fileProber.check<DamagePhotoContent>(DamagePhotoContent, { head, sizeBytes: info.size });
-  } catch (e) {
-    await this.photos.delete(body.key); // a lying upload is not kept
-    throw e;
+  @Post('/start')
+  @Input(StartDamagePhoto) // the declaration's rules run here: a 400 before any byte is sent
+  @Output(UploadLinkDto)
+  async start(declared: StartDamagePhoto): Promise<UploadLinkDto> {
+    const key = 'damage/' + randomUUID() + '/' + declared.name; // the declaration passed its rules
+    const uploadUrl = await this.photos.signUrl(key, { method: 'put', contentType: declared.mediaType, expiresInSeconds: 600 });
+    return { key, uploadUrl };
+  }
+
+  @Post('/end')
+  @Input(EndUpload)
+  @Output(DamagePhotoContent)
+  async end(body: EndUpload): Promise<DamagePhotoContent> {
+    const { info, body: stream } = await this.photos.get(body.key, { range: { start: 0, end: fileProber.headBytes - 1 } });
+    const head = await buffer(stream); // node:stream/consumers
+    try {
+      return await fileProber.check<DamagePhotoContent>(DamagePhotoContent, { head, sizeBytes: info.size });
+    } catch (e) {
+      await this.photos.delete(body.key); // a lying upload is not kept
+      throw e;
+    }
   }
 }
 
-// a job of the application, for a video of 400 MB
-async run(key: string): Promise<void> {
-  const { body } = await this.videos.get(key);
-  const result = await scanners.get('main').scan(body); // a stream goes to one scanner
-  await this.rides.markScanned(key, result); // shown only when result.verdict === 'clean'
+// src/reviews/video-scan.job.ts: a job of the application, for a video of 400 MB
+class VideoScanJob {
+  @InjectBucket('videos') accessor videos!: BucketBase;
+
+  async run(key: string): Promise<void> {
+    const { body } = await this.videos.get(key);
+    const result = await scanners.get('main').scan(body); // a stream goes to one scanner
+    await this.rides.markScanned(key, result); // shown only when result.verdict === 'clean'
+  }
 }`,
         result:
           'A wrong declaration is refused with 400 before any byte is sent; a lying upload is refused with 400 when it ends and deleted; a large file is shown once its job found it clean.',
       },
       {
         id: 'uploads-object-scan',
-        title: 'The end of an upload into a bucket GuardDuty watches',
+        title: 'A driving licence in a bucket GuardDuty watches',
         intro:
-          'The memory scanner stands for GuardDuty (`ScannerAws` in `main.ts`); a hidden line puts the licence into it as the browser uploaded it with a signed link, still being scanned. `check` gets the object, not the content; `scanWait` is milliseconds here, seconds in a service.',
+          'Riders upload their driving licence straight into a bucket that GuardDuty Malware Protection scans as files land, so the service never streams the content to a scanner. At the end of the upload GuardDuty is still working: `check` gets the object, not the content, waits a little, and the licence is not accepted while it is pending. A job asks again later, and by then the verdict is in. The memory scanner stands for GuardDuty (`ScannerAws` in `main.ts`); hidden lines put the licence into it as the browser uploaded it. `scanWait` is milliseconds here, seconds in a service.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
 import { MediaTypeIn } from '@leyyo/file-upload';
 import { fileProber } from '@leyyo/file-probe';
-import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
+import { IsVirusFree, type ScanResult } from '@leyyo/scanner';
+import { ScannerHost, scanners } from '@leyyo/scanner'; // hide
 import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
-import { scanners } from '@leyyo/scanner'; // hide
 
+// src/riders/licence.content.ts
 const FQN = defineNamespace('velo.riders');
 
 @Fqn(FQN)
@@ -571,50 +459,27 @@ class LicenceContent {
   @Field('unknown') @IsVirusFree() scan!: ScanResult; // the verdict of GuardDuty
 }
 
-// main.ts: ScannerAws.configure(SCANNER_AWS_CONFIG).attach();
 const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
-const pdf = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
-const object = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
-(scanners.get() as ScannerMemory).putObject(object, pdf, { isPending: true }); // hide
 
+// src/riders/licence-upload.service.ts: the object is named, never sent
+function checkLicence(object: { bucket: string; key: string }, head: Uint8Array, sizeBytes: number, waitMs: number) {
+  return fileProber.check<LicenceContent>(LicenceContent, { head, sizeBytes, object }, { scanWait: { waitMs, pollMs: 10 } });
+}
+
+// the end of the upload: the head read from the bucket with a range; GuardDuty has no verdict yet
+const object = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
+const head = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
+(scanners.get() as ScannerMemory).putObject(object, head, { isPending: true }); // hide
 try {
-  await fileProber.check<LicenceContent>(LicenceContent, { head: pdf, sizeBytes: pdf.length, object }, { scanWait: { waitMs: 20, pollMs: 10 } });
+  await checkLicence(object, head, head.length, 20);
 } catch (e) {
-  if (e instanceof ValidationError) out('problems', e.items.map((i) => i.message));
-}
-await app.stop(); // hide`,
-      },
-      {
-        id: 'uploads-object-scan-clean',
-        title: 'The licence, once GuardDuty found it clean',
-        intro:
-          'The job of the application asks again later; by then GuardDuty (the memory scanner, given the licence by a hidden line) has its verdict.',
-        kind: 'run',
-        logs: false,
-        code: `import { defineNamespace, Field, Fqn } from '@leyyo/core';
-import { MediaTypeIn } from '@leyyo/file-upload';
-import { fileProber } from '@leyyo/file-probe';
-import { IsVirusFree, ScannerHost, type ScanResult } from '@leyyo/scanner';
-import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-import { scanners } from '@leyyo/scanner'; // hide
-
-const FQN = defineNamespace('velo.licences');
-
-@Fqn(FQN)
-class LicenceContent {
-  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('number') sizeBytes!: number;
-  @Field('unknown') @IsVirusFree() scan!: ScanResult;
+  if (e instanceof ValidationError) out('at the end of the upload', e.items.map((i) => i.message)); // pending, shown to nobody
 }
 
-const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide
-const pdf = new TextEncoder().encode('%PDF-1.7\\nDriving licence of rider u-7\\n');
-const object = { bucket: 'velo-uploads', key: 'licences/u-7.pdf' };
-(scanners.get() as ScannerMemory).putObject(object, pdf); // hide
-
-const licence = await fileProber.check<LicenceContent>(LicenceContent, { head: pdf, sizeBytes: pdf.length, object }, { scanWait: { waitMs: 5000 } });
-out('verdict', licence.scan.verdict);
+(scanners.get() as ScannerMemory).putObject(object, head); // hide
+// src/riders/licence-scan.job.ts: a minute later
+const licence = await checkLicence(object, head, head.length, 5000);
+out('a minute later', licence.scan.verdict);
 await app.stop(); // hide`,
       },
     ],

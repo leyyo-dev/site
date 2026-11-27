@@ -10,7 +10,7 @@
  * with a scheme that reads an `org-key` header (a real service uses JWTs). The webhooks themselves
  * are kept in the memory store and sent to the memory receiver. The page draws them `natural`
  * (`src/components/natural.ts`): it shows the controllers as the service declares them and the
- * requests of each org (`velo(...)`, `bikeshop(...)`); the security provider, the test application
+ * requests of each org (`request(...)`, signed in as Velo or the bikeshop); the security provider, the test application
  * and the request helpers are hidden. Each example runs in a process of its own (`isolate`): the
  * security provider is one per process, as in an application.
  *
@@ -19,7 +19,7 @@
 
 import type { PiiSink } from './pii.curated.ts';
 
-const IMPORTS = `// src/webhooks.controller.ts
+const IMPORTS = `// src/webhooks/webhooks.controller.ts
 import { AUTH_CLAIMS, asl, defineNamespace, Fqn } from '@leyyo/core';
 import { CALL_REQUEST } from '@leyyo/core'; // hide
 import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
@@ -37,7 +37,7 @@ import { WebhookControllers } from '@leyyo/webhook-http';`;
 /**
  * The service of the examples: a scheme that maps an `org-key` header to the claims of an org
  * (hidden), the two controllers (shown), and a test application with the memory store and receiver
- * with `velo(...)` and `bikeshop(...)`, which send a request as each org (hidden).
+ * and `request(...)`, which sends a request as an org (hidden).
  */
 const SERVICE = `// hide-start
 const KEYS: Record<string, string> = { 'key-velo': 'org-velo', 'key-bikeshop': 'org-bikeshop' };
@@ -57,11 +57,13 @@ PlainSecurityProvider.create()
   })
   .attach();
 // hide-end
-const FQN = defineNamespace('velo.billing');
-
-// Every route acts for the org of the caller's token, never for one named in the body.
+// Every route acts for the org of the caller's token, never for one named in the body:
+// a caller can't reach another org's endpoints by putting its id in a request
 const hooks = WebhookControllers({ ownerOf: () => asl.find(AUTH_CLAIMS)?.['org'] as string | undefined });
 
+const FQN = defineNamespace('velo.billing');
+
+// Declared here, not by the package, so the service picks the path, the security and the FQN
 @Fqn(FQN)
 @Controller()
 @Authenticate()
@@ -84,13 +86,11 @@ const app = await testKit.app({
     webhooks.use(memoryWebhookStore());
   },
 });
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
-const callAs = (key: string) => async (method: Method, path: string, body?: unknown) => {
-  const answer = await app.inject({ method, path, headers: { 'org-key': key }, ...(body === undefined ? {} : { body }) });
+const request = async (line: string, body?: unknown, org = 'org-velo') => {
+  const [method, path] = line.split(' ');
+  const answer = await app.inject({ method, path, headers: { 'org-key': org === 'org-velo' ? 'key-velo' : 'key-bikeshop' }, ...(body === undefined ? {} : { body }) } as never);
   return { status: answer.status, body: answer.body as Record<string, any> };
 };
-const velo = callAs('key-velo');
-const bikeshop = callAs('key-bikeshop');
 // hide-end`;
 
 /** The imports and the service, all hidden: the examples after the first show only the requests. */
@@ -115,19 +115,18 @@ export const WEBHOOK_ROUTES_SECTIONS: readonly PiiSink[] = [
         id: 'webhook-routes-setup',
         title: 'Let each partner register its own webhook',
         intro:
-          'Velo’s accounting team wants to hear about paid invoices. The service declares the two controllers; `velo(...)` stands for a request of Velo’s signed-in front end (an `org-key` header here, a JWT in a real service).',
+          'Until now Velo’s support team registered partner URLs by hand from tickets. The billing service declares the two controllers of `@leyyo/webhook-http`, and a partner’s admin page registers its own endpoint. Why the service declares them, and not the package: the service owns its paths, its `@Authenticate()` and the FQN of its routes, and `ownerOf` says who the caller acts for. `request` is a call of Velo’s signed-in admin page (an `org-key` header here, a JWT in a real service).',
         kind: 'run',
         logs: false,
         code: `${IMPORTS}
 
 ${SERVICE}
 
-// POST /webhooks/endpoints, as Velo
-const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'], description: 'Accounting' });
-out('status', created.status);
-const endpoint = created.body['endpoint'];
-out('owner', endpoint['owner']);
-out('endpoint status', endpoint['status']);
+const created = await request('POST /webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'], description: 'Accounting' });
+out('created.status', created.status);
+const endpoint = created.body['endpoint']; // the secret is in created.body['secret'], this once
+out('endpoint.owner', endpoint['owner']);
+out('endpoint.status', endpoint['status']);
 ${STOP}`,
       },
     ],
@@ -145,35 +144,35 @@ ${STOP}`,
         id: 'webhook-routes-endpoints',
         title: 'Hold the calls while a partner moves its server',
         intro:
-          'Velo’s receiver moves to a new host tonight: it pauses its endpoint for an hour, points it at the new address and resumes it, so nothing fails in between. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
+          'Acme moves its receiver to a new host tonight. Its admin page pauses the endpoint for an hour, points it at the new address and resumes it, so no call fails in between and none is lost: deliveries wait out a pause. The service is the one of the first example; `id` is the id of Acme’s endpoint.',
         kind: 'run',
         logs: false,
         code: `${HIDDEN_SERVICE}
-const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
+const created = await request('POST /webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
 const id = created.body['endpoint']['id'] as string; // hide
 
-const paused = await velo('POST', \`/webhooks/endpoints/\${id}/pause\`, { ms: 3_600_000 });
-out('status', paused.body['status']);
+const paused = await request(\`POST /webhooks/endpoints/\${id}/pause\`, { ms: 3_600_000 });
+out('paused.body.status', paused.body['status']);
 
-const moved = await velo('PATCH', \`/webhooks/endpoints/\${id}\`, { url: 'https://hooks.new.acme.example/in' });
-out('url', moved.body['url']);
+const moved = await request(\`PATCH /webhooks/endpoints/\${id}\`, { url: 'https://hooks.new.acme.example/in' });
+out('moved.body.url', moved.body['url']);
 
-const resumed = await velo('POST', \`/webhooks/endpoints/\${id}/resume\`, {});
-out('status', resumed.body['status']);
+const resumed = await request(\`POST /webhooks/endpoints/\${id}/resume\`, {});
+out('resumed.body.status', resumed.body['status']);
 ${STOP}`,
       },
       {
         id: 'webhook-routes-endpoints-refused',
         title: 'An address inside the network is refused',
         intro:
-          'Someone registers an endpoint on a private address, hoping the service will call into its own network for them. The service is the one of the first example.',
+          'A sign-up form is open to anyone, and someone registers `https://10.0.0.1/in`, hoping the billing service will call into its own network for them. The route answers 400 before anything is saved. The service is the one of the first example.',
         kind: 'run',
         logs: false,
         code: `${HIDDEN_SERVICE}
 
-const answer = await velo('POST', '/webhooks/endpoints', { url: 'https://10.0.0.1/in', types: ['*'] });
-out('status', answer.status);
-out('error', answer.body['name']);
+const answer = await request('POST /webhooks/endpoints', { url: 'https://10.0.0.1/in', types: ['*'] });
+out('answer.status', answer.status);
+out('answer.body.name', answer.body['name']);
 ${STOP}`,
       },
     ],
@@ -191,18 +190,18 @@ ${STOP}`,
         id: 'webhook-routes-owners',
         title: 'Another org guesses an endpoint id',
         intro:
-          'The bikeshop got hold of the id of Velo’s endpoint and tries to read it; `bikeshop(...)` sends its requests as the bikeshop. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
+          'The bikeshop got hold of the id of Velo’s endpoint from a screenshot in a forum post and tries to read it. It gets 404, the answer it would get for an id that does not exist, so it can’t even tell that the id is real. Why every route goes through `ownerOf`: one forgotten `where org = …` in a hand-written controller is how one tenant reads another’s data. The third argument of `request` signs the call in as that org. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
         kind: 'run',
         logs: false,
         code: `${HIDDEN_SERVICE}
-const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
+const created = await request('POST /webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
 const id = created.body['endpoint']['id'] as string; // hide
 
-const asBikeshop = await bikeshop('GET', \`/webhooks/endpoints/\${id}\`);
-out('bikeshop', \`\${asBikeshop.status} \${asBikeshop.body['name']}\`);
+const asBikeshop = await request(\`GET /webhooks/endpoints/\${id}\`, undefined, 'org-bikeshop');
+out('asBikeshop', \`\${asBikeshop.status} \${asBikeshop.body['name']}\`);
 
-const asVelo = await velo('GET', \`/webhooks/endpoints/\${id}\`);
-out('velo', asVelo.status);
+const asVelo = await request(\`GET /webhooks/endpoints/\${id}\`);
+out('asVelo.status', asVelo.status);
 ${STOP}`,
       },
     ],
@@ -220,22 +219,22 @@ ${STOP}`,
         id: 'webhook-routes-deliveries',
         title: 'The partner says the test call never came',
         intro:
-          'Velo sends a test call, then looks at what happened to it. In a service `WebhookHost` sends the due deliveries every second; here a round runs by hand, out of sight, and Velo’s receiver answers 200. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
+          'Acme’s developer says the test call never reached them. Velo’s admin page sends one and opens what happened to it: the delivery, then each try with the status Acme answered. In a service `WebhookHost` sends the due deliveries every second; here a round runs out of sight, and Acme’s receiver answers 200. The service is the one of the first example; `id` is the id of Acme’s endpoint.',
         kind: 'run',
         logs: false,
         code: `${HIDDEN_SERVICE}
-const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
+const created = await request('POST /webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
 const id = created.body['endpoint']['id'] as string; // hide
 
-const test = await velo('POST', \`/webhooks/endpoints/\${id}/send-test\`, {});
-out('status', test.status);
+const test = await request(\`POST /webhooks/endpoints/\${id}/send-test\`, {});
+out('test.status', test.status);
 await webhooks.runDue(new Date()); // hide
 
 const [deliveryId] = test.body['deliveryIds'] as string[];
-const delivery = await velo('GET', \`/webhooks/deliveries/\${deliveryId}\`);
+const delivery = await request(\`GET /webhooks/deliveries/\${deliveryId}\`);
 out('delivery', { status: delivery.body['status'], attempt: delivery.body['attempt'], lastStatus: delivery.body['lastStatus'] });
 
-const attempts = await velo('GET', \`/webhooks/deliveries/\${deliveryId}/attempts\`);
+const attempts = await request(\`GET /webhooks/deliveries/\${deliveryId}/attempts\`);
 out('attempts', attempts.body['items'].map((a: { attempt: number; status: number }) => ({ attempt: a.attempt, status: a.status })));
 ${STOP}`,
       },
@@ -243,22 +242,22 @@ ${STOP}`,
         id: 'webhook-routes-replay',
         title: 'Send a message again after the partner lost it',
         intro:
-          'Velo’s receiver answered 200 but lost the invoice in a crash; Velo asks for the message once more. It comes with the same `webhook-id`, so a receiver that did keep it drops the repeat. The service is the one of the first example; `id` is the id of Velo’s endpoint.',
+          'Acme’s receiver answered 200 but lost the invoice in a crash, and Acme asks for the message once more. It comes with the same `webhook-id`, so a receiver that did keep it drops the repeat. The service is the one of the first example; `id` is the id of Acme’s endpoint and `messageId` that of the lost message.',
         kind: 'run',
         logs: false,
         code: `${HIDDEN_SERVICE}
-const created = await velo('POST', '/webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
+const created = await request('POST /webhooks/endpoints', { url: 'https://hooks.acme.example/in', types: ['invoices.*'] }); // hide
 const id = created.body['endpoint']['id'] as string; // hide
-const test = await velo('POST', \`/webhooks/endpoints/\${id}/send-test\`, {}); // hide
+const test = await request(\`POST /webhooks/endpoints/\${id}/send-test\`, {}); // hide
 const messageId = test.body['messageId'] as string; // hide
 await webhooks.runDue(new Date()); // hide
 
-const replay = await velo('POST', \`/webhooks/messages/\${messageId}/replay\`, { endpointId: id });
-out('status', replay.status);
+const replay = await request(\`POST /webhooks/messages/\${messageId}/replay\`, { endpointId: id });
+out('replay.status', replay.status);
 await webhooks.runDue(new Date()); // hide
 
-const sent = await velo('GET', \`/webhooks/endpoints/\${id}/deliveries?status=succeeded\`);
-out('succeeded', sent.body['pagination']['total']);
+const sent = await request(\`GET /webhooks/endpoints/\${id}/deliveries?status=succeeded\`);
+out('sent.body.pagination.total', sent.body['pagination']['total']);
 ${STOP}`,
       },
     ],
@@ -274,10 +273,12 @@ ${STOP}`,
     examples: [
       {
         id: 'webhook-routes-angular',
-        title: 'An Angular service on the routes',
-        intro: 'The shapes come from the types package; the text of a status from its literal.',
+        title: 'The partner settings page in Angular',
+        intro:
+          'Velo’s partner settings page is an Angular app. It takes the request and answer shapes from `@leyyo/webhook-types`, so it never declares them again, and a status the backend adds shows up in its select with its text.',
         kind: 'code',
-        code: `import { HttpClient } from '@angular/common/http';
+        code: `// src/app/webhooks/webhook-endpoints.service.ts
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type { CreatedEndpoint, CreateEndpointRequest, WebhookDelivery, WebhookEndpoint } from '@leyyo/webhook-types';
 import { DeliveryStatusItems } from '@leyyo/webhook-types';
@@ -287,7 +288,7 @@ export class WebhookEndpointsService {
   private readonly _http = inject(HttpClient);
 
   create(body: CreateEndpointRequest) {
-    return this._http.post<CreatedEndpoint>('/billing/webhooks/endpoints', body); // show secret once
+    return this._http.post<CreatedEndpoint>('/billing/webhooks/endpoints', body); // show the secret once
   }
 
   deadOf(endpoint: WebhookEndpoint) {
@@ -297,28 +298,31 @@ export class WebhookEndpointsService {
   }
 }
 
-export const STATUS_FILTERS = DeliveryStatusItems; // a select of the list; its labels: 'leyyo.webhook.DeliveryStatus.' + value`,
+// a select of the list; its labels: 'leyyo.webhook.DeliveryStatus.' + value
+export const STATUS_FILTERS = DeliveryStatusItems;`,
         result:
           'The front end compiles against the same types the service answers with; a status added to the literal shows up in the select with its text.',
       },
       {
         id: 'webhook-routes-remote',
-        title: 'Another service manages endpoints',
-        intro: 'An admin service of the same system calls the routes of the billing service.',
+        title: 'Velo’s admin service registers endpoints for a partner',
+        intro:
+          'Velo’s onboarding service sets up a new partner in one go, its webhook included, so it calls the billing service’s routes with the same contract the routes are made of. Why the token is exchanged and not forwarded or replaced by a service token: the billing service still sees the caller’s org in the claims, so `ownerOf` finds the same owner as for a call from the front end.',
         kind: 'code',
-        code: `import { config, defineNamespace, Fqn } from '@leyyo/core';
+        code: `// src/partners/billing-webhooks.remote.ts
+import { config, defineNamespace, Fqn } from '@leyyo/core';
 import { oidcTokenExchange, Remote } from '@leyyo/http';
 import { WebhookEndpointApi } from '@leyyo/webhook-http';
 import { BillingConfig } from './billing.config';
 
 const FQN = defineNamespace('velo.admin');
 
-// The caller's token is exchanged for one of the billing service, so the owner stays the caller's.
+// The caller's token is exchanged for one of the billing service, so the owner stays the caller's
 @Fqn(FQN)
 @Remote({ baseUrl: () => config.get(BillingConfig).url, tokenProvider: oidcTokenExchange({ ... }) })
 export class BillingWebhooks extends WebhookEndpointApi {}
 
-// in a handler of the admin service, with BillingWebhooks injected
+// src/partners/onboarding.service.ts, with BillingWebhooks injected
 const { endpoint, secret } = await this.billingWebhooks.create({ url: 'https://hooks.acme.example/in', types: ['invoices.*'] });`,
         result:
           'The calls go to `/webhooks/...` of the billing service with a token of the caller; `ownerOf` there finds the owner in its claims, as for a call from a front end.',

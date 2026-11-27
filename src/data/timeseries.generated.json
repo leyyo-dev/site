@@ -22,9 +22,7 @@
       {
         "label": "too many",
         "code": "\"Time series database main gave more than 100 rows (range)\""
-      }
-    ],
-    "timeseries-large-windows": [
+      },
       {
         "label": "window",
         "code": "72"

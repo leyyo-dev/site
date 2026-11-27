@@ -9,10 +9,10 @@
  * `npm run examples:generate graphdb` (`commands/examples.cjs`); its outputs go into
  * `graphdb.generated.json`.
  *
- * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
- * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
- * each. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and
- * misuse errors are told in the summaries.
+ * The page draws the examples `natural` (`src/components/natural.ts`). Each example starts from a
+ * moment of a Velo developer (a route planner, a sign-up that ran twice, a nightly job) told in its
+ * intro and shows the code where it lives, with its file name; the test kit is hidden (`// hide`);
+ * edge cases and misuse errors are told in the summaries.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -26,34 +26,37 @@ export const GRAPHDB_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, nodes and edges',
     summary:
-      'A graph database keeps nodes (a person, a station, a bike) with labels and properties, and edges between them with a type and properties (`KNOWS`, `ROUTE { km: 2.4 }`). A question that follows links (who rode with whom, which stations connect, what a user may reach through their groups) is a walk over edges, not a join of tables. A connection is set up once in `main.ts` with its driver, `GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()`; `GraphHost` opens it at the start and closes it at the end. Code runs queries in the database’s own language with `execute`; the memory graph of the tests runs none, and offers the graph itself (`native`, a `MemoryGraph`) to build and walk; `getNode` of an id it does not hold is `GraphQueryError` (`No node n404 in the memory graph`).',
+      'A graph database keeps nodes (a person, a station, a bike) with labels and properties, and edges between them with a type and properties (`KNOWS`, `ROUTE { km: 2.4 }`). A question that follows links (who rode with whom, which stations connect, what a user may reach through their groups) is a walk over edges, not a join of tables. A connection is set up once in `main.ts` with its driver, `GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()`; `GraphHost` opens it at the start and closes it at the end. Code runs queries in the database’s own language with `execute`; the memory graph of the tests runs none, and offers the graph itself (`native`, a `MemoryGraph`) to build and walk; `getNode` of an id it does not hold is `GraphQueryError` (`No node n404 in the memory graph`). Why `execute` in the database’s own language and no common graph API: Cypher, AQL, Gremlin and DQL differ in what they can say, and a common subset would lose the very walks you picked a graph database for (decision 2 of graphdb-mono’s design).',
     examples: [
       {
         id: 'graphdb-connect',
-        title: 'Stations and the routes between them',
+        title: 'Is the station map a graph? Drawing it before buying anything',
         intro:
-          'The memory graph (`MemoryGraph`, the `native` of `GraphdbMemory`) runs in the process; the same nodes and edges are a `CREATE` on Neo4j or an insert on ArangoDB.',
+          'Before the team asked for a Neo4j server, they drew the station map in the memory graph to see whether a graph helps at all. `MemoryGraph` is the `native` of `GraphdbMemory` and lives in the process; on Neo4j the same nodes and edges are a `CREATE`, on ArangoDB an insert.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing';
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
-const graph = graphs.get(GraphdbMemory).native;
-const kadikoy = graph.addNode('Station', { name: 'Kadikoy', docks: 20 });
-const moda = graph.addNode('Station', { name: 'Moda', docks: 12 });
-const fener = graph.addNode(['Station', 'Coastal'], { name: 'Fenerbahce', docks: 16 });
-graph.addEdge('ROUTE', kadikoy.id, moda.id, { km: 1.4 });
-graph.addEdge('ROUTE', moda.id, fener.id, { km: 2.1 });
+// src/main.ts: the memory graph for the sketch, GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG) later
+function main(): void {
+  GraphdbMemory.configure({});
+}
+const app = await testKit.app({ classes: [GraphHost], setup: main }); // hide
 
-out('fenerbahce', graph.getNode(fener.id));
+// scripts/station-map.ts: three stations on the coast, and the routes between them
+const map = graphs.get(GraphdbMemory).native;
+const kadikoy = map.addNode('Station', { name: 'Kadikoy', docks: 20 });
+const moda = map.addNode('Station', { name: 'Moda', docks: 12 });
+const fener = map.addNode(['Station', 'Coastal'], { name: 'Fenerbahce', docks: 16 }); // two labels
+map.addEdge('ROUTE', kadikoy.id, moda.id, { km: 1.4 });
+map.addEdge('ROUTE', moda.id, fener.id, { km: 2.1 });
 
-const coastal = graph.findNodes({ label: 'Coastal' });
+const coastal = map.findNodes({ label: 'Coastal' });
 out('coastal', coastal.map((n) => n.properties.name));
-
-const routes = graph.findEdges({ from: kadikoy.id });
-out('from kadikoy', routes.map((e) => \`\${graph.getNode(e.to).properties.name} \${e.properties.km} km\`));
+const fromKadikoy = map.findEdges({ from: kadikoy.id });
+out('from kadikoy', fromKadikoy.map((e) => \`\${map.getNode(e.to).properties.name} \${e.properties.km} km\`));
 await app.stop(); // hide`,
       },
     ],
@@ -68,30 +71,32 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'graphdb-walks',
-        title: 'Riders who rode together, two steps away',
-        intro: 'People and the rides they shared; who Ada reaches, and how far Ada is from Ece.',
+        title: '“Riders you may know”: two rides away',
+        intro:
+          'The product owner wants a “ride with friends” feature: people a rider shared a ride with, people two rides away, and how far apart two riders are. In SQL that is a join per step; in a graph it is a walk. The walk below runs in the memory graph; on Neo4j it is one `MATCH`.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing';
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
-const graph = graphs.get(GraphdbMemory).native;
-const [ada, bora, cem, deniz, ece] = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece'].map((name) => graph.addNode('Rider', { name }));
-graph.addEdge('RODE_WITH', ada.id, bora.id, { on: '2026-11-20' });
-graph.addEdge('RODE_WITH', bora.id, cem.id, { on: '2026-11-21' });
-graph.addEdge('RODE_WITH', cem.id, ece.id, { on: '2026-11-21' });
-graph.addEdge('RODE_WITH', deniz.id, ada.id, { on: '2026-11-22' });
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}); } }); // hide
+// scripts/rides.ts: five riders and the rides they shared
+const rides = graphs.get(GraphdbMemory).native;
+const [ada, bora, cem, deniz, ece] = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece'].map((name) => rides.addNode('Rider', { name }));
+rides.addEdge('RODE_WITH', ada.id, bora.id, { on: '2026-11-20' });
+rides.addEdge('RODE_WITH', bora.id, cem.id, { on: '2026-11-21' });
+rides.addEdge('RODE_WITH', cem.id, ece.id, { on: '2026-11-21' });
+rides.addEdge('RODE_WITH', deniz.id, ada.id, { on: '2026-11-22' });
+
+// A shared ride has no direction: Deniz invited Ada, they still rode together
 const rodeWith = { type: 'RODE_WITH', direction: 'both' } as const;
 
-const friends = graph.neighbors(ada.id, rodeWith);
+const friends = rides.neighbors(ada.id, rodeWith);
 out('friends', friends.map((n) => n.properties.name));
-
-const nearby = graph.traverse(ada.id, { ...rodeWith, maxDepth: 2 });
+const nearby = rides.traverse(ada.id, { ...rodeWith, maxDepth: 2 });
 out('within two rides', nearby.map((n) => n.properties.name));
-
-const path = graph.shortestPath(ada.id, ece.id, rodeWith) ?? [];
+const path = rides.shortestPath(ada.id, ece.id, rodeWith) ?? [];
 out('ada to ece', path.map((n) => n.properties.name));
 await app.stop(); // hide`,
       },
@@ -104,36 +109,39 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Queries in the database’s own language',
     summary:
-      '`execute(query, params)` runs one query in the language of the database (Cypher on Neo4j, Memgraph and Neptune; AQL on ArangoDB; DQL on Dgraph; SQL, Cypher or Gremlin on ArcadeDB; Gremlin on any Gremlin Server) and answers `{ rows }`. The base does not translate: each language keeps what it is good at. Values are named parameters, never pasted into the text, on every driver. What is the same is the connection, the parameters, the time limits, the transactions, the records and the errors.',
+      '`execute(query, params)` runs one query in the language of the database (Cypher on Neo4j, Memgraph and Neptune; AQL on ArangoDB; DQL on Dgraph; SQL, Cypher or Gremlin on ArcadeDB; Gremlin on any Gremlin Server) and answers `{ rows }`. The base does not translate: each language keeps what it is good at. Values are named parameters, never pasted into the text, on every driver. What is the same is the connection, the parameters, the time limits, the transactions, the records and the errors. The price of no translation is that moving from Neo4j to ArangoDB means rewriting the queries; the rest of the service (setup, errors, records, health) stays.',
     examples: [
       {
         id: 'graphdb-queries',
-        title: 'The stations two routes away, in four languages',
-        intro: 'In a service; the parameter is a value in each.',
+        title: 'Stations two routes away, in the words of each database',
+        intro:
+          'The route planner asks one question: which stations can I reach in two hops from here? Here is that question on each kind of database Velo has tried; the station name is a parameter in every one of them, never pasted into the text.',
         kind: 'code',
-        code: `// Neo4j, Memgraph, Neptune: Cypher
-await graphs.get('stations').execute(
-  'MATCH (:Station { name: $name })-[:ROUTE*1..2]->(s:Station) RETURN DISTINCT s.name AS name',
-  { name: 'Kadikoy' },
-);
+        code: `// src/routes/reachable.ts
+import { graphs } from '@leyyo/graphdb';
 
-// ArangoDB: AQL
-await graphs.get('stations').execute(
-  'FOR s IN Station FILTER s.name == @name FOR v IN 1..2 OUTBOUND s ROUTE RETURN DISTINCT v.name',
-  { name: 'Kadikoy' },
-);
-
-// a Gremlin Server (JanusGraph, Cosmos DB): Gremlin
-await graphs.get('stations').execute(
-  "g.V().has('Station', 'name', name).repeat(out('ROUTE')).times(2).emit().dedup().values('name')",
-  { name: 'Kadikoy' },
-);
-
-// Dgraph: DQL
-await graphs.get('stations').execute(
-  'query q($name: string) { s(func: eq(name, $name)) { route { name route { name } } } }',
-  { $name: 'Kadikoy' },
-);`,
+export async function reachableFrom(name: string) {
+  // Neo4j, Memgraph, Neptune: Cypher
+  await graphs.get('stations').execute(
+    'MATCH (:Station { name: $name })-[:ROUTE*1..2]->(s:Station) RETURN DISTINCT s.name AS name',
+    { name },
+  );
+  // ArangoDB: AQL
+  await graphs.get('stations').execute(
+    'FOR s IN Station FILTER s.name == @name FOR v IN 1..2 OUTBOUND s ROUTE RETURN DISTINCT v.name',
+    { name },
+  );
+  // A Gremlin Server (JanusGraph, Cosmos DB): Gremlin
+  await graphs.get('stations').execute(
+    "g.V().has('Station', 'name', name).repeat(out('ROUTE')).times(2).emit().dedup().values('name')",
+    { name },
+  );
+  // Dgraph: DQL, whose variables start with $
+  await graphs.get('stations').execute(
+    'query q($name: string) { s(func: eq(name, $name)) { route { name route { name } } } }',
+    { $name: name },
+  );
+}`,
       },
     ],
     nest: 'Each client runs its own language with its own parameters and result type (`Record` of neo4j-driver, a cursor of arangojs, a traversal of gremlin).',
@@ -147,27 +155,34 @@ await graphs.get('stations').execute(
     examples: [
       {
         id: 'graphdb-constraints',
-        title: 'One rider per email',
+        title: 'A rider who tapped “sign up” twice',
         intro:
-          'The second node with the same email is refused; the first stays. On Neo4j a migration makes the constraint; the memory graph takes it with `addUnique`.',
+          'A rider on a slow network tapped “sign up” twice, and the social graph got two Adas with one e-mail. Now a unique constraint keeps one rider per e-mail: the second write is a `GraphConstraintError`, answered as a 409, and the first rider stays. On Neo4j a migration makes the constraint; the memory graph takes it with `addUnique`, so the handling is tested without a server.',
         kind: 'run',
         logs: false,
         code: `import { GraphConstraintError, GraphHost, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing';
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
-const graph = graphs.get(GraphdbMemory).native;
-graph.addUnique('Rider', 'email'); // CREATE CONSTRAINT FOR (r:Rider) REQUIRE r.email IS UNIQUE
-graph.addNode('Rider', { name: 'Ada', email: 'ada@velo.example' });
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}); } }); // hide
+// src/riders/sign-up.service.ts
+const social = graphs.get(GraphdbMemory).native;
 
-try {
-  graph.addNode('Rider', { name: 'Ada Two', email: 'ada@velo.example' });
-} catch (e) {
-  if (e instanceof GraphConstraintError) out('409', e.message);
+function signUp(name: string, email: string): void {
+  try {
+    social.addNode('Rider', { name, email });
+  } catch (e) {
+    if (!(e instanceof GraphConstraintError)) throw e;
+    out('409', e.message); // the second tap: the rider already exists
+  }
 }
 
-const riders = graph.findNodes({ label: 'Rider' });
+// On Neo4j a migration does this once: CREATE CONSTRAINT FOR (r:Rider) REQUIRE r.email IS UNIQUE
+social.addUnique('Rider', 'email');
+
+signUp('Ada', 'ada@velo.example');
+signUp('Ada', 'ada@velo.example'); // the second tap
+const riders = social.findNodes({ label: 'Rider' });
 out('riders', riders.map((n) => n.properties.name));
 await app.stop(); // hide`,
       },
@@ -180,21 +195,28 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Transactions',
     summary:
-      "`transaction(work)` runs the queries of `tx.execute` together: committed when the work ends, rolled back when it throws, the work’s error coming out as it is and a failure of the database mapped like the errors of `execute`. Moving a bike from one station to another is two edges changed at once, never one without the other. Neo4j, Memgraph, ArangoDB (which names the collections it writes: `{ write: ['docks'] }`) and ArcadeDB have them, Gremlin on a graph that has them; Dgraph, Neptune and TinkerGraph refuse with `leyyo.graphdb.no-transactions` instead of running the queries one by one, and so does the memory graph.",
+      "`transaction(work)` runs the queries of `tx.execute` together: committed when the work ends, rolled back when it throws, the work’s error coming out as it is and a failure of the database mapped like the errors of `execute`. Moving a bike from one station to another is two edges changed at once, never one without the other. Neo4j, Memgraph, ArangoDB (which names the collections it writes: `{ write: ['docks'] }`) and ArcadeDB have them, Gremlin on a graph that has them; Dgraph, Neptune and TinkerGraph refuse with `leyyo.graphdb.no-transactions` instead of running the queries one by one, and so does the memory graph. Why refuse rather than run the queries one by one where the database has no transactions: a bike half moved (gone from one station, not at the other) is worse than an error you see in the tests.",
     examples: [
       {
         id: 'graphdb-transactions',
-        title: 'A bike moved between stations, all or nothing',
+        title: 'A bike moved between stations, never lost in between',
         intro:
-          'In a service on Neo4j; on the memory graph the same call fails at once with `memory (main) runs no transactions`.',
+          'When a van moves bike b-17 from Kadikoy to Moda, the bike must leave one station and arrive at the other together; once, the second query failed and the bike vanished from the map for a day. Both queries now run in one transaction on Neo4j. On the memory graph the same call fails at once with `memory (main) runs no transactions`.',
         kind: 'code',
-        code: `await graphs.get('stations').transaction(async (tx) => {
-  await tx.execute('MATCH (b:Bike { id: $bike })-[d:DOCKED_AT]->() DELETE d', { bike: 'b-17' });
-  await tx.execute('MATCH (b:Bike { id: $bike }), (s:Station { name: $to }) CREATE (b)-[:DOCKED_AT { since: datetime() }]->(s)', { bike: 'b-17', to: 'Moda' });
-}); // committed together; a throw in between rolls both back
+        code: `// src/fleet/bike-move.service.ts
+import { graphs } from '@leyyo/graphdb';
 
-// ArangoDB names the collections it writes
-await graphs.get('stations').transaction(async (tx) => { /* ... */ }, { write: ['docked_at'] });`,
+export async function moveBike(bike: string, to: string): Promise<void> {
+  await graphs.get('stations').transaction(async (tx) => {
+    await tx.execute('MATCH (b:Bike { id: $bike })-[d:DOCKED_AT]->() DELETE d', { bike });
+    await tx.execute('MATCH (b:Bike { id: $bike }), (s:Station { name: $to }) CREATE (b)-[:DOCKED_AT { since: datetime() }]->(s)', { bike, to });
+  }); // committed together; a throw in between rolls both back
+}
+
+// src/fleet/bike-move.arango.ts: ArangoDB wants the collections a transaction writes
+export async function moveBikeOnArango(bike: string, to: string): Promise<void> {
+  await graphs.get('stations').transaction(async (tx) => { /* the same two steps in AQL */ }, { write: ['docked_at'] });
+}`,
       },
     ],
     nest: 'A session and a transaction of neo4j-driver, `db.beginTransaction` of arangojs: each written for its database, and a database without them runs the work in pieces.',
@@ -209,29 +231,30 @@ await graphs.get('stations').transaction(async (tx) => { /* ... */ }, { write: [
     examples: [
       {
         id: 'graphdb-records',
-        title: 'Two pods want to recompute the recommendations',
+        title: 'Recommendations recomputed once a night, not once per pod',
         intro:
-          'Both start the nightly job at once; one takes the lease, the other is told it lost.',
+          'At four in the morning every pod recomputed the “riders you may know” suggestions, and the graph was busy for an hour. Now the job asks for a lease kept in the graph itself; one pod gets it, the others are told they lost. The pod that ran it gives the lease back.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach();
-const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
-const db = graphs.get();
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}); } }); // hide
+// src/social/recommendations.job.ts
 const lease = 'lease:recommendations';
 
-const [podA, podB] = await Promise.all([
-  db.setRecordIf(lease, undefined, 'pod-a|2026-11-22T04:00:00Z'),
-  db.setRecordIf(lease, undefined, 'pod-b|2026-11-22T04:00:00Z'),
-]);
+async function tryRecompute(pod: string): Promise<boolean> {
+  // Written only while nobody holds the lease; a LeyyoRecord node with a unique key on Neo4j
+  return graphs.get().setRecordIf(lease, undefined, \`\${pod}|2026-11-22T04:00:00Z\`);
+}
+
+const [podA, podB] = await Promise.all([tryRecompute('pod-a'), tryRecompute('pod-b')]);
 out('pod-a', podA);
 out('pod-b', podB);
-out('holder', await db.getRecord(lease));
+out('holder', await graphs.get().getRecord(lease));
 
-const released = await db.setRecordIf(lease, 'pod-a|2026-11-22T04:00:00Z', undefined); // pod-a is done
+const released = await graphs.get().setRecordIf(lease, 'pod-a|2026-11-22T04:00:00Z', undefined); // done
 out('released', released);
 await app.stop(); // hide`,
       },
@@ -244,22 +267,30 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'A service injected, and how it is tested',
     summary:
-      '`@InjectGraph(name)` gives a service the connection of a name; `@InjectGraph(GraphdbNeo4j, name)` typed by its class, so `native` is the library’s client (a reactive session, the driver’s own bookmarks). A service holds the queries in its database’s language; its tests run them against that database (a container, the URLs in each driver’s `CONTRIBUTING.md`), since the memory graph runs none. The memory graph serves the code around the queries: what is built from their rows, a walk that a service keeps in the process, a conflict and its handling. The health check of the connection lists the classes that inject it.',
+      '`@InjectGraph(name)` gives a service the connection of a name; `@InjectGraph(GraphdbNeo4j, name)` typed by its class, so `native` is the library’s client (a reactive session, the driver’s own bookmarks). A service holds the queries in its database’s language; its tests run them against that database (a container, the URLs in each driver’s `CONTRIBUTING.md`), since the memory graph runs none. The memory graph serves the code around the queries: what is built from their rows, a walk that a service keeps in the process, a conflict and its handling. The health check of the connection lists the classes that inject it. Why the memory graph runs no query language: the drivers share none, so a fake Cypher would pass tests the real Neo4j fails; it refuses every query instead of pretending.',
     examples: [
       {
         id: 'graphdb-inject',
-        title: 'Riders a user may know',
-        intro: 'A service on Neo4j: the friends of friends a user has not ridden with yet.',
+        title: 'Riders you may know, as a service',
+        intro:
+          'The “ride with friends” feature went live on Neo4j: friends of friends a rider has not ridden with yet, the ones with the most shared friends first. The query lives in a service with the `social` connection injected; its test runs it against a Neo4j container.',
         kind: 'code',
-        code: `import { Injectable } from '@leyyo/core';
+        code: `// src/social/rider-suggestions.service.ts
+import { Injectable } from '@leyyo/core';
 import { InjectGraph, type GraphdbBase } from '@leyyo/graphdb';
 
+interface Suggestion {
+  id: string;
+  name: string;
+  shared: number;
+}
+
 @Injectable()
-class RiderSuggestions {
+export class RiderSuggestions {
   @InjectGraph('social') accessor social!: GraphdbBase;
 
-  async of(riderId: string, limit = 5): Promise<{ id: string; name: string; shared: number }[]> {
-    const { rows } = await this.social.execute<{ id: string; name: string; shared: number }>(
+  async of(riderId: string, limit = 5): Promise<Suggestion[]> {
+    const { rows } = await this.social.execute<Suggestion>(
       \`MATCH (me:Rider { id: $id })-[:RODE_WITH]-(friend)-[:RODE_WITH]-(other:Rider)
        WHERE other <> me AND NOT (me)-[:RODE_WITH]-(other)
        RETURN other.id AS id, other.name AS name, count(friend) AS shared
@@ -270,8 +301,10 @@ class RiderSuggestions {
   }
 }
 
-// main.ts
-GraphdbNeo4j.named('social').configure(GRAPHDB_NEO4J_CONFIG).attach(); // GRAPHDB_NEO4J_SOCIAL_URL, _USER, _PASSWORD`,
+// src/main.ts
+import { GRAPHDB_NEO4J_CONFIG, GraphdbNeo4j } from '@leyyo/graphdb-neo4j';
+
+GraphdbNeo4j.named('social').configure(GRAPHDB_NEO4J_CONFIG); // GRAPHDB_NEO4J_SOCIAL_URL, _USER, _PASSWORD`,
       },
     ],
     nest: 'A provider with a token of your own holding the driver; nothing tells which classes use it.',
@@ -282,23 +315,25 @@ GraphdbNeo4j.named('social').configure(GRAPHDB_NEO4J_CONFIG).attach(); // GRAPHD
     level: 'scale',
     label: 'Time limits, and the drivers over HTTP',
     summary:
-      'A walk without a bound (`[:ROUTE*]`) may run for minutes. `queryTimeoutMs` (5 minutes, `0` for none) bounds every query and the opening of the connection. Where the server keeps the limit itself (Neo4j, Memgraph, ArangoDB’s `maxRuntime`, Gremlin’s `evaluationTimeout`, Dgraph’s deadline) the client waits that long plus a grace (5 %, at least a second), so the server stops the query first and none is left running after the client gave up; it fails with `GraphTimeoutError` (504). ArcadeDB and Neptune speak HTTP through the `http-client` area of `@leyyo/http`: the application attaches a provider (`FetchProvider.create().attach()` of `@leyyo/http-fetch`), and a timeout of the provider is a `GraphTimeoutError` too; Neptune signs its requests with SigV4, with the AWS credentials of `@leyyo/cloud-aws`.',
+      'A walk without a bound (`[:ROUTE*]`) may run for minutes. `queryTimeoutMs` (5 minutes, `0` for none) bounds every query and the opening of the connection. Where the server keeps the limit itself (Neo4j, Memgraph, ArangoDB’s `maxRuntime`, Gremlin’s `evaluationTimeout`, Dgraph’s deadline) the client waits that long plus a grace (5 %, at least a second), so the server stops the query first and none is left running after the client gave up; it fails with `GraphTimeoutError` (504). ArcadeDB and Neptune speak HTTP through the `http-client` area of `@leyyo/http`: the application attaches a provider (`FetchProvider.create().attach()` of `@leyyo/http-fetch`), and a timeout of the provider is a `GraphTimeoutError` too; Neptune signs its requests with SigV4, with the AWS credentials of `@leyyo/cloud-aws`. Why the client waits a little longer than the server: if the client gave up first, the query would go on running on the server for nobody; letting the server stop it first leaves nothing behind.',
     examples: [
       {
         id: 'graphdb-timeouts',
-        title: 'A limit per connection, and the provider of the HTTP drivers',
-        intro: 'In `main.ts`.',
+        title: 'Ten seconds for the social graph, and Neptune for fraud',
+        intro:
+          'A walk without a bound once ran for minutes and held a pod’s connection. The social graph now has ten seconds per query. The fraud team’s Neptune speaks HTTP, so the service attaches an HTTP client provider once and the Neptune driver sends through it.',
         kind: 'code',
-        code: `import { FetchProvider } from '@leyyo/http-fetch';
+        code: `// src/main.ts
 import { GRAPHDB_NEPTUNE_CONFIG, GraphdbNeptune } from '@leyyo/graphdb-neptune';
-import { GraphdbNeo4j } from '@leyyo/graphdb-neo4j';
+import { GRAPHDB_NEO4J_CONFIG, GraphdbNeo4j } from '@leyyo/graphdb-neo4j';
+import { FetchProvider } from '@leyyo/http-fetch';
 
-GraphdbNeo4j.named('social')
-  .configure({ url: 'neo4j://graph:7687', user: 'velo', password, queryTimeoutMs: 10_000 }) // GRAPHDB_NEO4J_SOCIAL_QUERY_TIMEOUT_MS
-  .attach();
+// GRAPHDB_NEO4J_SOCIAL_QUERY_TIMEOUT_MS=10000 in the deploy
+GraphdbNeo4j.named('social').configure(GRAPHDB_NEO4J_CONFIG);
 
-FetchProvider.create().attach(); // the http-client area: ArcadeDB and Neptune send their requests through it
-GraphdbNeptune.named('fraud').configure(GRAPHDB_NEPTUNE_CONFIG).attach(); // GRAPHDB_NEPTUNE_FRAUD_URL; _REGION and the AWS credentials of @leyyo/cloud-aws for SigV4`,
+FetchProvider.create(); // the http-client area: ArcadeDB and Neptune send their requests through it
+// GRAPHDB_NEPTUNE_FRAUD_URL; _REGION and the AWS credentials of @leyyo/cloud-aws sign the requests
+GraphdbNeptune.named('fraud').configure(GRAPHDB_NEPTUNE_CONFIG);`,
       },
     ],
     nest: 'The timeout of each driver, if set; the query goes on on the server when the client gives up.',
@@ -309,39 +344,28 @@ GraphdbNeptune.named('fraud').configure(GRAPHDB_NEPTUNE_CONFIG).attach(); // GRA
     level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `GraphUnavailableError` (503) and marks the connection down; a query that ran out of time `GraphTimeoutError` (504); a throttled one or a limit `GraphQuotaError` (429); a unique constraint `GraphConstraintError` and a conflict of transactions `GraphConflictError` (409); refused credentials `GraphAuthenticationError`; a query the database could not run `GraphQueryError`; anything else `GraphDatabaseError`. An error of the work of a transaction never marks the connection down. `.optional()` lets the service start without the database: the recommendations answer 503 while the rest works.',
+      "Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `GraphUnavailableError` (503) and marks the connection down; a query that ran out of time `GraphTimeoutError` (504); a throttled one or a limit `GraphQuotaError` (429); a unique constraint `GraphConstraintError` and a conflict of transactions `GraphConflictError` (409); refused credentials `GraphAuthenticationError`; a query the database could not run `GraphQueryError`; anything else `GraphDatabaseError`. An error of the work of a transaction never marks the connection down. `.optional()` lets the service start without the database: the recommendations answer 503 while the rest works. `.optional()` lets the service start without the database: `GraphdbNeo4j.named('recommendations').configure(GRAPHDB_NEO4J_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its queries fail at once with `GraphUnavailableError` until it is back, and its health check says `required: false`. Why a throttled query is a 429 and not a 503: a busy server is not a lost one, so only a broken connection takes it out of service.",
     examples: [
       {
         id: 'graphdb-errors',
-        title: 'A database that went away',
-        intro: 'A hidden line closes the connection to stand for a lost one.',
+        title: 'The graph is down; rentals are not',
+        intro:
+          'Neo4j was restarted for an upgrade in the middle of the afternoon. The suggestions box answered a quick 503 and the app hid it; renting a bike never touched the graph and went on. A hidden line closes the connection to stand for the lost one.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, GraphUnavailableError, graphs } from '@leyyo/graphdb';
 import { GraphdbMemory } from '@leyyo/graphdb/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}).attach(); } }); // hide
-const db = graphs.get();
-await db.close(); // hide
-
+const app = await testKit.app({ classes: [GraphHost], setup: () => { GraphdbMemory.configure({}); } }); // hide
+await graphs.get().close(); // hide
+// src/social/recommendations.job.ts
 try {
-  await db.getRecord('lease:recommendations');
+  await graphs.get().getRecord('lease:recommendations');
 } catch (e) {
-  if (e instanceof GraphUnavailableError) out('503', e.message);
+  if (e instanceof GraphUnavailableError) out('503', e.message); // at once, no network timeout
 }
 await app.stop(); // hide`,
-      },
-      {
-        id: 'graphdb-optional',
-        title: 'A database the service can run without',
-        intro: 'Where it is defined, in `main.ts`.',
-        kind: 'code',
-        code: `import { GRAPHDB_NEO4J_CONFIG, GraphdbNeo4j } from '@leyyo/graphdb-neo4j';
-
-GraphdbNeo4j.named('recommendations').configure(GRAPHDB_NEO4J_CONFIG).optional().attach();
-// down at the start: logged once, probed in the background; its queries fail at once with
-// GraphUnavailableError until it is back; its health check says required: false`,
       },
     ],
     nest: 'Each driver throws its own errors (`Neo4jError` with a code, `ArangoError` with a number, a `ResponseError` of Gremlin), mapped by hand.',
@@ -351,28 +375,32 @@ GraphdbNeo4j.named('recommendations').configure(GRAPHDB_NEO4J_CONFIG).optional()
     level: 'scale',
     label: 'The drivers, and constraints made by migrations',
     summary:
-      'Neo4j and Memgraph over Bolt, Dgraph over gRPC, ArangoDB on arangojs, ArcadeDB and AWS Neptune over HTTP, and any Gremlin Server (JanusGraph, TinkerGraph, Azure Cosmos DB for Gremlin). Every driver takes the same server options (`url`, `database`, `user`, `password`, `pool`, `connectTimeoutMs`, `queryTimeoutMs`) under its prefix. Constraints, indexes and the graph’s shape are made once by a migration of `@leyyo/graphdb-migrate`, as files in the database’s language or steps in code, run under a lease record, never by every pod at its start. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/graphdb-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
+      'Neo4j and Memgraph over Bolt, Dgraph over gRPC, ArangoDB on arangojs, ArcadeDB and AWS Neptune over HTTP, and any Gremlin Server (JanusGraph, TinkerGraph, Azure Cosmos DB for Gremlin). Every driver takes the same server options (`url`, `database`, `user`, `password`, `pool`, `connectTimeoutMs`, `queryTimeoutMs`) under its prefix. Constraints, indexes and the graph’s shape are made once by a migration of `@leyyo/graphdb-migrate`, as files in the database’s language or steps in code, run under a lease record, never by every pod at its start. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/graphdb-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again. Why constraints by a migration and not at every start: ten pods creating the same constraint at the same moment race each other, and a constraint on a big graph takes a while; once, under a lease, is enough.',
     examples: [
       {
         id: 'graphdb-drivers',
-        title: 'The setup line, per database, and a migration',
-        intro: 'In `main.ts` and in a migration file; the services keep their queries.',
+        title: 'Three graph databases, one main.ts, and the e-mail constraint',
+        intro:
+          'Each team picked the graph that fits: Neo4j for the social graph, ArangoDB for the station network, a Gremlin server for fraud rings. One setup line each; the unique e-mail of a rider is made once, by a migration.',
         kind: 'code',
-        code: `import { GRAPHDB_NEO4J_CONFIG, GraphdbNeo4j } from '@leyyo/graphdb-neo4j';
+        code: `// src/main.ts
 import { GRAPHDB_ARANGO_CONFIG, GraphdbArango } from '@leyyo/graphdb-arango';
 import { GRAPHDB_GREMLIN_CONFIG, GraphdbGremlin } from '@leyyo/graphdb-gremlin';
+import { GRAPHDB_NEO4J_CONFIG, GraphdbNeo4j } from '@leyyo/graphdb-neo4j';
+
+GraphdbNeo4j.named('social').configure(GRAPHDB_NEO4J_CONFIG); // GRAPHDB_NEO4J_SOCIAL_URL, _USER, _PASSWORD, _DATABASE
+GraphdbArango.named('stations').configure(GRAPHDB_ARANGO_CONFIG);
+GraphdbGremlin.named('fraud').configure(GRAPHDB_GREMLIN_CONFIG); // JanusGraph, Cosmos DB
+
+// src/migrations/0002-rider-email.ts
 import { graphdbMigrations } from '@leyyo/graphdb-migrate';
 
-GraphdbNeo4j.named('social').configure(GRAPHDB_NEO4J_CONFIG).attach(); // GRAPHDB_NEO4J_SOCIAL_URL, _USER, _PASSWORD, _DATABASE
-GraphdbArango.named('stations').configure(GRAPHDB_ARANGO_CONFIG).attach();
-GraphdbGremlin.named('fraud').configure(GRAPHDB_GREMLIN_CONFIG).attach(); // JanusGraph, Cosmos DB
-
-// migrations/0002-rider-email.ts
 graphdbMigrations.define({
   connection: 'social',
   version: 2,
   name: 'rider-email-unique',
   up: async (db) => {
+    // IF NOT EXISTS: a step may run again after a lost lease
     await db.execute('CREATE CONSTRAINT rider_email IF NOT EXISTS FOR (r:Rider) REQUIRE r.email IS UNIQUE');
   },
 });`,
@@ -390,32 +418,29 @@ graphdbMigrations.define({
     examples: [
       {
         id: 'graphdb-operations',
-        title: 'What a hook hears',
+        title: 'Who connects to the social graph, and with what',
         intro:
-          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end. The memory graph stands for the database.',
+          'Security wanted to know which services connect to the social graph and with which settings. A hook in `main.ts` hears the connection open at the start and close at the end; here it prints what it hears, with the memory graph standing for Neo4j.',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
-import { GraphdbMemory } from '@leyyo/graphdb/testing'; // hide
+import { GraphdbMemory } from '@leyyo/graphdb/testing';
 import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts
+function main(): void {
+  graphs.hook({
+    opened: (e) => {
+      out('opened', { area: e.area, tech: e.tech, name: e.name, driver: e.driver });
+    },
+    closed: (e) => {
+      out('closed', e.name);
+    },
+  });
+  GraphdbMemory.named('social').configure({});
+}
 // hide-start
-const app = await testKit.app({
-  classes: [GraphHost],
-  setup: () => {
-// hide-end
-graphs.hook({
-  opened: (e) => {
-    out('opened', { area: e.area, tech: e.tech, name: e.name, driver: e.driver });
-  },
-  closed: (e) => {
-    out('closed', e.name);
-  },
-});
-// hide-start
-    GraphdbMemory.named('social').configure({}).attach();
-  },
-});
+const app = await testKit.app({ classes: [GraphHost], setup: main });
 await app.stop();
 // hide-end`,
       },
@@ -428,33 +453,45 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `GraphdbBase`, with a setup of `GraphdbSetup` and a config that extends `GraphdbServerConfig`: the driver opens and closes its client (`open`, `shut`), names its health query (`pingQuery`), runs one query (`run`), begins a transaction where it has them (`begin`), reads and writes records (`readRecord`, `writeRecordIf`, with `prepareRecords` for a constraint) and maps its library’s errors (`errorClassOf`). A driver whose database speaks HTTP sends through `graphHttp.post(...)`, so the timeout, the body and the errors are handled in one place. The base gives it the time limits and their grace, the checks of record keys and options, metrics, health and hooks. `graphSuite` of `@leyyo/graphdb/testing/suite` is the shared suite every driver passes.',
+      'A database the platform has no driver for gets one by extending `GraphdbBase`, with a setup of `GraphdbSetup` and a config that extends `GraphdbServerConfig`: the driver opens and closes its client (`open`, `shut`), names its health query (`pingQuery`), runs one query (`run`), begins a transaction where it has them (`begin`), reads and writes records (`readRecord`, `writeRecordIf`, with `prepareRecords` for a constraint) and maps its library’s errors (`errorClassOf`). A driver whose database speaks HTTP sends through `graphHttp.post(...)`, so the timeout, the body and the errors are handled in one place. The base gives it the time limits and their grace, the checks of record keys and options, metrics, health and hooks. `graphSuite` of `@leyyo/graphdb/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new driver answers like the others in the cases nobody remembers (a lost lease, a constraint, a closed connection), and a service that changes its database keeps its behaviour.',
     examples: [
       {
         id: 'graphdb-own-driver',
-        title: 'The shape of a driver',
-        intro: 'What a driver writes; the ArcadeDB driver is a short one over HTTP to read.',
+        title: 'Acme’s graph server, as a driver',
+        intro:
+          'A partner runs a graph server of its own, Acme, with an HTTP API. The driver writes only what is about Acme; the ArcadeDB driver is a short one over HTTP to read. Its test runs the shared suite against a real Acme server.',
         kind: 'code',
-        code: `import { GraphdbBase, GraphdbSetup, GraphUnavailableError, graphHttp, type GraphErrorClass, type GraphParams } from '@leyyo/graphdb';
+        code: `// src/acme/graphdb-acme.ts
+import { GraphdbBase, GraphdbSetup, GraphUnavailableError, graphHttp, type GraphErrorClass, type GraphParams } from '@leyyo/graphdb';
+import { AcmeClient, isConnectionLost, type AcmeOptions } from 'acme-graph';
+
+export interface GraphdbAcmeOptions extends AcmeOptions {}
 
 export class GraphdbAcme extends GraphdbBase<AcmeClient, GraphdbAcmeOptions> {
   static create(name?: string): GraphdbSetup<GraphdbAcme, GraphdbAcmeOptions> { /* the setup */ }
-  protected readonly pingQuery = 'RETURN 1';
-  protected async open(): Promise<AcmeClient> { /* the client, from this.options() */ }
-  protected async shut(client: AcmeClient): Promise<void> { /* close it */ }
+  protected readonly pingQuery = 'RETURN 1'; // the health check's query
+  protected async open(): Promise<AcmeClient> {
+    return new AcmeClient(this.options());
+  }
+  protected async shut(client: AcmeClient): Promise<void> {
+    await client.close();
+  }
   protected async run<R>(client: AcmeClient, query: string, params?: GraphParams): Promise<R[]> {
-    const answer = await graphHttp.post({ url: \`\${client.url}/query\`, headers: client.headers, body: JSON.stringify({ query, params }) }); // timeout, body, errors in one place
+    // graphHttp: the time limit, the body and the errors handled in one place
+    const answer = await graphHttp.post({ url: \`\${client.url}/query\`, headers: client.headers, body: JSON.stringify({ query, params }) });
     return answer.json.rows as R[];
   }
-  protected async begin(client: AcmeClient) { /* a native transaction: execute, commit, rollback */ }
+  protected async begin(client: AcmeClient) { /* a transaction: execute, commit, rollback */ }
   protected async readRecord(client: AcmeClient, key: string) { /* ... */ }
   protected async writeRecordIf(client: AcmeClient, key: string, expected?: string, next?: string) { /* atomic */ }
   protected errorClassOf(e: unknown): GraphErrorClass | undefined {
-    return isConnectionLost(e) ? GraphUnavailableError : undefined;
+    return isConnectionLost(e) ? GraphUnavailableError : undefined; // the rest: GraphDatabaseError
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts: the contract every driver passes
+import { graphSuite } from '@leyyo/graphdb/testing/suite';
+
 graphSuite(3, () => GraphdbAcme.create().configure({ url: process.env.GRAPHDB_ACME_URL! }));`,
       },
     ],

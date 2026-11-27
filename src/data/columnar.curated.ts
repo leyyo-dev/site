@@ -8,10 +8,11 @@
  * shown as it is written here and run as it is by `npm run examples:generate columnar`
  * (`commands/examples.cjs`); its outputs go into `columnar.generated.json`.
  *
- * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
- * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
- * each. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and
- * misuse errors are told in the summaries.
+ * The page draws the examples `natural` (`src/components/natural.ts`). Each example starts from a
+ * moment of a Velo developer (a report finance asked for, a pod that ran a job twice) told in its
+ * intro, and shows the code where it lives (`main.ts`, a report service, a job), with its file
+ * name. The test kit and the stand-in drivers are hidden lines (`// hide`); edge cases and misuse
+ * errors are told in the summaries.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
@@ -25,24 +26,29 @@ export const COLUMNAR_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, statements and bulk loads',
     summary:
-      'A columnar database keeps a table by columns, so a query that sums one column over a hundred million rows reads that column only: the database of reports, dashboards and event analytics, beside the database of the service’s own records. A connection is set up once in `main.ts` with its driver, `ColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG).attach()`; `ColumnarHost` opens it at the start and closes it at the end. The base gives every database two calls: `execute(sql, params)` runs one statement in the database’s own SQL and answers `{ rows }`, and `insert(table, rows)` loads rows keyed by column name through the database’s bulk path (an appender, a bulk insert, a load job), never one `INSERT` per row. Everything else goes through the library’s client, `native`.',
+      'A columnar database keeps a table by columns, so a query that sums one column over a hundred million rows reads that column only: the database of reports, dashboards and event analytics, beside the database of the service’s own records. A connection is set up once in `main.ts` with its driver, `ColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG).attach()`; `ColumnarHost` opens it at the start and closes it at the end. The base gives every database two calls: `execute(sql, params)` runs one statement in the database’s own SQL and answers `{ rows }`, and `insert(table, rows)` loads rows keyed by column name through the database’s bulk path (an appender, a bulk insert, a load job), never one `INSERT` per row, because a warehouse that is fed one row at a time is slow and, on BigQuery or Snowflake, billed per statement. Everything else goes through the library’s client, `native`. Why a base of its own and not drivers of `@leyyo/sql`: a warehouse loads in bulk, answers huge integers and has no transactions to speak of, so the SQL contract would promise what it cannot keep.',
     examples: [
       {
         id: 'columnar-connect',
-        title: 'Rentals loaded, and the revenue of each shop',
+        title: 'Revenue per shop, for the Monday meeting',
         intro:
-          'DuckDB in memory stands for ClickHouse here; the calls are the same on ClickHouse, BigQuery or Snowflake. `count(*)` is a 64-bit integer, so it comes back as text (see the parameters below).',
+          'Finance asked for the revenue of each shop every Monday, and the query on the rentals database took a minute and slowed down checkout. The rentals now also go to ClickHouse in one load at the end of the day, and the report reads them there. DuckDB in memory stands for ClickHouse on this page; the calls are the same on ClickHouse, BigQuery or Snowflake. `count(*)` is a 64-bit integer, so it comes back as text (the section on parameters tells why).',
         kind: 'run',
         logs: false,
         code: `import { ColumnarHost, columnars } from '@leyyo/columnar';
-import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
+import { ColumnarDuckdb } from '@leyyo/columnar-duckdb';
 import { testKit } from '@leyyo/test'; // hide
 
-// main.ts: ColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG).attach();
-const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }).attach(); } }); // hide
-const db = columnars.get();
-await db.execute('CREATE TABLE rentals (id INTEGER, shop VARCHAR, day VARCHAR, hours INTEGER, eur DOUBLE)');
-await db.insert('rentals', [
+// src/main.ts: in production ColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG)
+function main(): void {
+  ColumnarDuckdb.configure({ file: ':memory:' });
+}
+const app = await testKit.app({ classes: [ColumnarHost], setup: main }); // hide
+const db = columnars.get(); // hide
+await db.execute('CREATE TABLE rentals (id INTEGER, shop VARCHAR, day VARCHAR, hours INTEGER, eur DOUBLE)'); // hide
+
+// src/reports/end-of-day.job.ts: the day's rentals in one load, never a row at a time
+await columnars.get().insert('rentals', [
   { id: 1, shop: 'kadikoy', day: '2026-11-20', hours: 3, eur: 27 },
   { id: 2, shop: 'moda', day: '2026-11-20', hours: 1, eur: 6 },
   { id: 3, shop: 'kadikoy', day: '2026-11-21', hours: 2, eur: 18 },
@@ -50,7 +56,8 @@ await db.insert('rentals', [
   { id: 5, shop: 'besiktas', day: '2026-11-21', hours: 2, eur: 24 },
 ]);
 
-const { rows } = await db.execute('SELECT shop, count(*) AS rentals, sum(eur) AS eur FROM rentals GROUP BY shop ORDER BY eur DESC');
+// src/reports/monday.report.ts
+const { rows } = await columnars.get().execute('SELECT shop, count(*) AS rentals, sum(eur) AS eur FROM rentals GROUP BY shop ORDER BY eur DESC');
 out('rows', rows);
 await app.stop(); // hide`,
       },
@@ -66,9 +73,9 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'columnar-files',
-        title: 'The busiest hours, from a nightly CSV export',
+        title: 'When do we need more bikes at the shops?',
         intro:
-          'The export lands as a CSV file (written in hidden lines to a temporary folder); `read_csv` of DuckDB reads it as a table.',
+          'Operations wanted to know the busiest hours before they move bikes around. The data was already there, in the nightly CSV export of the rentals; nobody wanted an import job for a question asked once a month, so the service reads the file as a table. The export is written to a temporary folder in hidden lines.',
         kind: 'run',
         logs: false,
         code: `import { mkdtempSync, writeFileSync } from 'node:fs'; // hide
@@ -89,19 +96,17 @@ writeFileSync(file, [
   '5,moda,2026-11-20 17:55:00,6',
   '6,besiktas,2026-11-21 12:10:00,8',
 ].join('\\n'));
-const app = await testKit.app({
-  classes: [ColumnarHost],
-  setup: () => {
 // hide-end
-ColumnarDuckdb.configure({ file: ':memory:' }).attach();
-// hide-start
-  },
-});
-// hide-end
+// src/main.ts
+function main(): void {
+  ColumnarDuckdb.configure({ file: ':memory:' }); // a database for the question, the file is the data
+}
+const app = await testKit.app({ classes: [ColumnarHost], setup: main }); // hide
 
+// src/operations/busy-hours.report.ts: the two busiest hours of the month
 const { rows } = await columnars.get().execute(
   'SELECT hour(started_at) AS hour, count(*) AS rentals, sum(eur) AS eur FROM read_csv($file) GROUP BY hour ORDER BY rentals DESC, hour LIMIT 2',
-  { file }, // the path of rentals-2026-11.csv
+  { file }, // the path of rentals-2026-11.csv, a parameter like any value
 );
 out('rows', rows);
 await app.stop(); // hide`,
@@ -115,47 +120,43 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Parameters, and numbers that stay whole',
     summary:
-      'Values go into a statement as parameters, written the way the database writes them: `$name` or `?` on DuckDB, `{name:Type}` on ClickHouse, `@name` on BigQuery, `?` on Druid. A driver whose database takes none (Pinot’s SQL API) says so in `hasParams` and refuses them (`leyyo.columnar.no-params`) instead of pasting the values in. Sums over many rows outgrow the integers JavaScript keeps exactly (2^53), so 64-bit and wider integers come back as strings in every driver: a result is plain JSON and no digit is lost (on DuckDB the sum of two `BIGINT`s is a `HUGEINT`, `18014398509481986` as text). DuckDB takes parameters (`hasParams` is `true`). `affected` is given only where the database tells it.',
+      'Values go into a statement as parameters, written the way the database writes them: `$name` or `?` on DuckDB, `{name:Type}` on ClickHouse, `@name` on BigQuery, `?` on Druid. A driver whose database takes none (Pinot’s SQL API) says so in `hasParams` and refuses them (`leyyo.columnar.no-params`) instead of pasting the values in. Sums over many rows outgrow the integers JavaScript keeps exactly (2^53), so 64-bit and wider integers come back as strings in every driver: a result is plain JSON and no digit is lost (on DuckDB the sum of two `BIGINT`s is a `HUGEINT`; two times 9007199254740993 comes back as `"18014398509481986"`). Why strings and not `BigInt`: a `BigInt` breaks `JSON.stringify` the moment a report is sent as an answer, and a `number` would quietly round the last digits; a string is the one form that survives both. The cost is a `Number(...)` where you want arithmetic on a small value. DuckDB takes parameters (`hasParams` is `true`). `affected` is given only where the database tells it.',
     examples: [
       {
         id: 'columnar-params',
-        title: 'A shop name a user typed',
-        intro: 'The name, with a quote in it, is a parameter, never a part of the statement.',
-        kind: 'run',
-        logs: false,
-        code: `import { ColumnarHost, columnars } from '@leyyo/columnar';
-import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }).attach(); } }); // hide
-const db = columnars.get();
-await db.execute('CREATE TABLE rentals (shop VARCHAR, eur INTEGER)');
-await db.insert('rentals', [{ shop: 'kadikoy', eur: 9 }, { shop: 'moda', eur: 6 }]);
-
-const typed = "kadikoy' OR '1'='1";
-const byName = await db.execute('SELECT count(*) AS n FROM rentals WHERE shop = $shop', { shop: typed });
-out('by name', byName.rows);
-
-const byPosition = await db.execute('SELECT shop FROM rentals WHERE eur > ? ORDER BY shop', [5]);
-out('by position', byPosition.rows);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'columnar-params-wide',
-        title: 'A sum past 2^53',
+        title: 'A shop filter on the report page, and a quote in the name',
         intro:
-          'Two 64-bit values whose sum JavaScript could not keep exactly; it comes back as text, every digit kept.',
+          "The report page lets a manager type a shop name. Someone typed `kadikoy' OR '1'='1` to see what happens. Nothing happens: the name is a parameter, never a part of the statement, so it is just a shop that does not exist. The count is a 64-bit integer, so it comes back as text.",
         kind: 'run',
         logs: false,
-        code: `import { ColumnarHost, columnars } from '@leyyo/columnar';
+        code: `import { Injectable } from '@leyyo/core';
+import { ColumnarHost, InjectColumnar, type ColumnarBase } from '@leyyo/columnar';
 import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }).attach(); } }); // hide
-const db = columnars.get();
+// src/reports/shop.report.ts
+@Injectable()
+class ShopReport {
+  @InjectColumnar() accessor db!: ColumnarBase;
 
-const { rows } = await db.execute('SELECT sum(x) AS total FROM (VALUES (9007199254740993::BIGINT), (9007199254740993::BIGINT)) t(x)');
-out('total', rows[0]?.total);
+  async rentalsOf(shop: string) {
+    // $shop on DuckDB, {shop:String} on ClickHouse, @shop on BigQuery: the database's own way
+    const { rows } = await this.db.execute('SELECT count(*) AS rentals FROM rentals WHERE shop = $shop', { shop });
+    return rows[0];
+  }
+}
+// hide-start
+const app = await testKit.app({ classes: [ColumnarHost, ShopReport], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }); } });
+const report = app.get(ShopReport);
+await report.db.execute('CREATE TABLE rentals (shop VARCHAR, eur INTEGER)');
+await report.db.insert('rentals', [{ shop: 'kadikoy', eur: 9 }, { shop: 'moda', eur: 6 }]);
+// hide-end
+
+// src/reports/shop.controller.ts: what the manager typed
+const kadikoy = await report.rentalsOf('kadikoy');
+out('kadikoy', kadikoy);
+const typed = await report.rentalsOf("kadikoy' OR '1'='1");
+out('typed', typed);
 await app.stop(); // hide`,
       },
     ],
@@ -167,29 +168,30 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'What a load is checked for',
     summary:
-      '`insert` takes the table as `table`, `schema.table` or `catalog.schema.table`, each part letters, digits, `_` and `$` without quotes; any other name is a developer error before anything is sent (`rentals"; DROP TABLE rentals; --` is `A table name of insert is not a plain, optionally dotted, identifier`), and the driver quotes each part in its dialect, folded the way the database folds an unquoted name (lowercase on Redshift, uppercase on Snowflake), so it names the same table. The columns come from the table: a missing one gets its default, and a key that is no column fails the whole load, so half a batch never lands. A database that loads rows only through its own ingestion (Druid, Pinot) refuses `insert` (`leyyo.columnar.no-insert`).',
+      '`insert` takes the table as `table`, `schema.table` or `catalog.schema.table`, each part letters, digits, `_` and `$` without quotes; any other name is a developer error before anything is sent (`rentals"; DROP TABLE rentals; --` is `A table name of insert is not a plain, optionally dotted, identifier`), and the driver quotes each part in its dialect, folded the way the database folds an unquoted name (lowercase on Redshift, uppercase on Snowflake), so it names the same table. The columns come from the table: a missing one gets its default, and a key that is no column fails the whole load, so half a batch never lands and the report never counts half a day. A database that loads rows only through its own ingestion (Druid, Pinot) refuses `insert` (`leyyo.columnar.no-insert`).',
     examples: [
       {
         id: 'columnar-loads',
-        title: 'A load with a column the table lacks',
-        intro: 'One bad row of two; the whole load fails, so none of its rows lands.',
+        title: 'The app sent a field the warehouse does not know',
+        intro:
+          'A new app version started sending the colour of the bike with each rental, and the end-of-day load met a column the table does not have. The whole load was refused, so the day was not half in the report; after the app team dropped the field, the next load went in, and the missing `eur` took its default.',
         kind: 'run',
         logs: false,
         code: `import { ColumnarHost, ColumnarQueryError, columnars } from '@leyyo/columnar';
 import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }).attach(); } }); // hide
+const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }); } }); // hide
+await columnars.get().execute('CREATE TABLE rentals (id INTEGER, shop VARCHAR, eur INTEGER DEFAULT 0)'); // hide
+// src/reports/end-of-day.job.ts
 const db = columnars.get();
-await db.execute('CREATE TABLE rentals (id INTEGER, shop VARCHAR, eur INTEGER DEFAULT 0)');
-
 try {
   await db.insert('rentals', [{ id: 1, shop: 'moda' }, { id: 2, shop: 'moda', colour: 'red' }]);
 } catch (e) {
-  if (e instanceof ColumnarQueryError) out('refused', e.message);
+  if (e instanceof ColumnarQueryError) out('refused', e.message); // none of the two rows landed
 }
 
-await db.insert('main.rentals', [{ id: 3, shop: 'kadikoy' }]); // eur takes its default
+await db.insert('main.rentals', [{ id: 3, shop: 'kadikoy' }]); // schema.table works too
 const { rows } = await db.execute('SELECT * FROM rentals');
 out('rows', rows);
 await app.stop(); // hide`,
@@ -203,33 +205,37 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'A report service, injected',
     summary:
-      '`@InjectColumnar(name)` gives a service the connection of a name; `@InjectColumnar(ColumnarClickhouse, name)` typed by its class, so `native` is the library’s client for what only that database has (a streaming select, a load job). A service usually holds two databases: its own records in SQL or a document store, and the events and reports in a columnar one, written in bulk and read in aggregates. The health check of a connection lists the classes that inject it.',
+      '`@InjectColumnar(name)` gives a service the connection of a name; `@InjectColumnar(ColumnarClickhouse, name)` typed by its class, so `native` is the library’s client for what only that database has (a streaming select, a load job). A service usually holds two databases: its own records in SQL or a document store, and the events and reports in a columnar one, written in bulk and read in aggregates. The health check of a connection lists the classes that inject it, so when the warehouse is down the on-call sees which features are affected.',
     examples: [
       {
         id: 'columnar-inject',
-        title: 'The daily report of the shops',
+        title: 'The daily shop report, as a service',
         intro:
-          'The service writes the day’s rentals in one load and reads the report in one statement.',
+          'Each shop manager gets a daily summary: rentals, hours and the average ticket. The service records the day’s rentals in one load and reads the summary in one statement from the `events` connection, which is ClickHouse in production.',
         kind: 'run',
         logs: false,
         code: `import { Injectable } from '@leyyo/core';
 import { ColumnarHost, InjectColumnar, type ColumnarBase } from '@leyyo/columnar';
-import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
+import { ColumnarDuckdb } from '@leyyo/columnar-duckdb';
 import { testKit } from '@leyyo/test'; // hide
 
+interface RentalEvent {
+  shop: string;
+  day: string;
+  hours: number;
+  eur: number;
+}
+
+// src/reports/daily-shop.report.ts
 @Injectable()
-class ShopReport {
-  @InjectColumnar('events') accessor events!: ColumnarBase;
+class DailyShopReport {
+  @InjectColumnar('events') accessor events!: ColumnarBase; // the warehouse, not the rentals database
 
-  async prepare(): Promise<void> {
-    await this.events.execute('CREATE TABLE rentals (shop VARCHAR, day VARCHAR, hours INTEGER, eur DOUBLE)');
-  }
-
-  async record(rows: { shop: string; day: string; hours: number; eur: number }[]): Promise<void> {
+  async record(rows: RentalEvent[]): Promise<void> {
     await this.events.insert('rentals', rows);
   }
 
-  async daily(day: string) {
+  async of(day: string) {
     const { rows } = await this.events.execute(
       'SELECT shop, count(*) AS rentals, sum(hours) AS hours, round(avg(eur), 2) AS avgEur FROM rentals WHERE day = $day GROUP BY shop ORDER BY shop',
       { day },
@@ -238,23 +244,24 @@ class ShopReport {
   }
 }
 
-// main.ts: ColumnarClickhouse.named('events').configure(COLUMNAR_CLICKHOUSE_CONFIG).attach();
+// src/main.ts: in production ColumnarClickhouse.named('events').configure(COLUMNAR_CLICKHOUSE_CONFIG)
+function main(): void {
+  ColumnarDuckdb.named('events').configure({ file: ':memory:' });
+}
 // hide-start
-const app = await testKit.app({
-  classes: [ColumnarHost, ShopReport],
-  setup: () => { ColumnarDuckdb.create('events').configure({ file: ':memory:' }).attach(); },
-});
+const app = await testKit.app({ classes: [ColumnarHost, DailyShopReport], setup: main });
+const report = app.get(DailyShopReport);
+await report.events.execute('CREATE TABLE rentals (shop VARCHAR, day VARCHAR, hours INTEGER, eur DOUBLE)');
 // hide-end
-const report = app.get(ShopReport);
-await report.prepare();
+
+// src/reports/daily-mail.job.ts
 await report.record([
   { shop: 'kadikoy', day: '2026-11-21', hours: 2, eur: 18 },
   { shop: 'kadikoy', day: '2026-11-21', hours: 3, eur: 27 },
   { shop: 'moda', day: '2026-11-21', hours: 5, eur: 70 },
   { shop: 'moda', day: '2026-11-22', hours: 1, eur: 6 },
 ]);
-
-const daily = await report.daily('2026-11-21');
+const daily = await report.of('2026-11-21');
 out('daily', daily);
 await app.stop(); // hide`,
       },
@@ -267,34 +274,31 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Statements that take too long',
     summary:
-      'An analytical query can run for minutes, and a client that gave up does not stop it on the server. `queryTimeoutMs` (5 minutes where the database has no bound of its own, `0` for none) bounds a statement; one that runs longer fails with `ColumnarTimeoutError` (504), and the driver stops it on the server too: DuckDB interrupts it, ClickHouse, Druid and Redshift’s Data API get a cancel (`cancelTimeoutMs`, 5 s, never awaited by the caller). `maxResponseBytes` (64 MiB) bounds the answer of the drivers over HTTP, so a `SELECT *` without a limit does not fill the heap. A driver whose session can expire (Snowflake, Databricks) opens a new one and runs a read again on it; a write fails and is not repeated.',
+      'An analytical query can run for minutes, and a client that gave up does not stop it on the server: it keeps burning the warehouse’s credits for an answer nobody reads. `queryTimeoutMs` (5 minutes where the database has no bound of its own, `0` for none) bounds a statement; one that runs longer fails with `ColumnarTimeoutError` (504), and the driver stops it on the server too: DuckDB interrupts it, ClickHouse, Druid and Redshift’s Data API get a cancel (`cancelTimeoutMs`, 5 s, never awaited by the caller). `maxResponseBytes` (64 MiB) bounds the answer of the drivers over HTTP, so a `SELECT *` without a limit does not fill the heap. A driver whose session can expire (Snowflake, Databricks) opens a new one and runs a read again on it; a write fails and is not repeated, since running it twice could load the same rows twice.',
     examples: [
       {
         id: 'columnar-timeouts',
-        title: 'A sum over five billion rows, with 100 ms',
-        intro: 'The statement is interrupted on the server; the connection answers the next one.',
+        title: 'A dashboard query that would have run all night',
+        intro:
+          'An analyst’s dashboard asked for a sum over five billion rows. The report connection has a time limit of its own, here 100 ms to show it; the statement is stopped on the server, the dashboard gets a 504, and the connection answers the next query at once.',
         kind: 'run',
         logs: false,
         code: `import { ColumnarHost, ColumnarTimeoutError, columnars } from '@leyyo/columnar';
 import { ColumnarDuckdb } from '@leyyo/columnar-duckdb';
 import { testKit } from '@leyyo/test'; // hide
 
-// hide-start
-const app = await testKit.app({
-  classes: [ColumnarHost],
-  setup: () => {
-// hide-end
-ColumnarDuckdb.configure({ file: ':memory:', queryTimeoutMs: 100 }).attach(); // COLUMNAR_DUCKDB_QUERY_TIMEOUT_MS
-// hide-start
-  },
-});
-// hide-end
-const db = columnars.get();
+// src/main.ts
+function main(): void {
+  ColumnarDuckdb.configure({ file: ':memory:', queryTimeoutMs: 100 }); // COLUMNAR_DUCKDB_QUERY_TIMEOUT_MS
+}
+const app = await testKit.app({ classes: [ColumnarHost], setup: main }); // hide
 
+// src/dashboards/dashboard.service.ts
+const db = columnars.get();
 try {
   await db.execute('SELECT sum(i * i) FROM range(5000000000) t(i)');
 } catch (e) {
-  if (e instanceof ColumnarTimeoutError) out('504', e.message);
+  if (e instanceof ColumnarTimeoutError) out('504', e.message); // and stopped on the server
 }
 
 const next = await db.execute('SELECT 42 AS answer');
@@ -310,31 +314,34 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Records: leases in the database',
     summary:
-      'A record is a small keyed text the driver keeps in a table of its own, for leases and locks across pods: a nightly roll-up that only one pod may run, the history of migrations. `setRecordIf(key, expected, next)` writes only while the record holds `expected` (`undefined`: while it is missing), atomically in each database’s own way (one statement on DuckDB’s one connection, insert deduplication on ClickHouse, a counted `MERGE` on Snowflake, BigQuery, Redshift and Databricks); a write that lost answers `false`. Druid and Pinot have none, and refuse them.',
+      'A record is a small keyed text the driver keeps in a table of its own, for leases and locks across pods: a nightly roll-up that only one pod may run, the history of migrations. `setRecordIf(key, expected, next)` writes only while the record holds `expected` (`undefined`: while it is missing), atomically in each database’s own way (one statement on DuckDB’s one connection, insert deduplication on ClickHouse, a counted `MERGE` on Snowflake, BigQuery, Redshift and Databricks); a write that lost answers `false`. Why in the warehouse and not in Redis: the lease lives next to the data it guards, so a service that only has a warehouse needs no second system to run a job once. Druid and Pinot have none, and refuse them.',
     examples: [
       {
         id: 'columnar-records',
-        title: 'Two pods want the nightly roll-up',
-        intro: 'Both start the job at once; one takes the lease, the other is told it lost.',
+        title: 'Three pods, one nightly roll-up',
+        intro:
+          'The roll-up ran on every pod at two in the morning, and the revenue of a night came out three times. Now each pod asks for the lease first; one gets it, the others are told they lost and go back to sleep. The one that ran it gives the lease back when it is done.',
         kind: 'run',
         logs: false,
         code: `import { ColumnarHost, columnars } from '@leyyo/columnar';
 import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }).attach(); } }); // hide
-const db = columnars.get();
+const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }); } }); // hide
+// src/reports/nightly-rollup.job.ts
 const lease = 'lease:nightly-rollup';
 
-const [podA, podB] = await Promise.all([
-  db.setRecordIf(lease, undefined, 'pod-a|2026-11-22T02:00:00Z'),
-  db.setRecordIf(lease, undefined, 'pod-b|2026-11-22T02:00:00Z'),
-]);
+async function tryRollup(pod: string): Promise<boolean> {
+  // Written only while nobody holds it; atomic in the database itself
+  return columnars.get().setRecordIf(lease, undefined, \`\${pod}|2026-11-22T02:00:00Z\`);
+}
+
+const [podA, podB] = await Promise.all([tryRollup('pod-a'), tryRollup('pod-b')]);
 out('pod-a', podA);
 out('pod-b', podB);
-out('holder', await db.getRecord(lease));
+out('holder', await columnars.get().getRecord(lease));
 
-const released = await db.setRecordIf(lease, 'pod-a|2026-11-22T02:00:00Z', undefined); // pod-a is done
+const released = await columnars.get().setRecordIf(lease, 'pod-a|2026-11-22T02:00:00Z', undefined); // done
 out('released', released);
 await app.stop(); // hide`,
       },
@@ -347,59 +354,28 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes: a database that cannot be reached is `ColumnarUnavailableError` (503) and marks the connection down; a statement that ran out of its time `ColumnarTimeoutError` (504); a limit of the database (a quota, too many queries) `ColumnarQuotaError` (429); refused credentials `ColumnarAuthenticationError`; a conflict `ColumnarConflictError` (409); a statement the database could not run `ColumnarQueryError`; anything else `ColumnarDatabaseError`. The library’s error is the cause. `.optional()` lets the service start without the database: the reports answer 503 while the rest works.',
+      "Every driver maps its library’s errors to the same classes: a database that cannot be reached is `ColumnarUnavailableError` (503) and marks the connection down; a statement that ran out of its time `ColumnarTimeoutError` (504); a limit of the database (a quota, too many queries) `ColumnarQuotaError` (429); refused credentials `ColumnarAuthenticationError`; a conflict `ColumnarConflictError` (409); a statement the database could not run (a table that is not there) `ColumnarQueryError`; anything else `ColumnarDatabaseError`. The library’s error is the cause. Why a quota is a 429 and not a 503: a busy moment is not an outage, so only a lost connection takes the database out of service; one slow or throttled query never does. `.optional()` lets the service start without the database: `ColumnarClickhouse.named('reports').configure(COLUMNAR_CLICKHOUSE_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its statements fail at once with `ColumnarUnavailableError` until it is back, and its health check says `required: false`. The reports answer 503 while rentals go on.",
     examples: [
       {
-        id: 'columnar-errors',
-        title: 'A report on a table that is not there',
-        intro: 'The database refuses the statement; the class is the same on every driver.',
-        kind: 'run',
-        logs: false,
-        code: `import { ColumnarHost, ColumnarQueryError, columnars } from '@leyyo/columnar';
-import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }).attach(); } }); // hide
-const db = columnars.get();
-
-try {
-  await db.execute('SELECT * FROM bookings');
-} catch (e) {
-  if (e instanceof ColumnarQueryError) out('refused', e.message);
-}
-await app.stop(); // hide`,
-      },
-      {
         id: 'columnar-errors-lost',
-        title: 'A connection that went away',
-        intro: 'A hidden line closes the connection to stand for a lost one.',
+        title: 'The warehouse went away during the night',
+        intro:
+          'ClickHouse was restarted for an upgrade while the dashboards were open. The report page answered a clear 503 at once, not a spinner for a minute; the rest of the service never noticed. A hidden line closes the connection to stand for the lost one.',
         kind: 'run',
         logs: false,
         code: `import { ColumnarHost, ColumnarUnavailableError, columnars } from '@leyyo/columnar';
 import { ColumnarDuckdb } from '@leyyo/columnar-duckdb'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }).attach(); } }); // hide
-const db = columnars.get();
-await db.close(); // hide
-
+const app = await testKit.app({ classes: [ColumnarHost], setup: () => { ColumnarDuckdb.configure({ file: ':memory:' }); } }); // hide
+await columnars.get().close(); // hide
+// src/dashboards/dashboard.service.ts
 try {
-  await db.execute('SELECT 1');
+  await columnars.get().execute('SELECT shop, sum(eur) FROM rentals GROUP BY shop');
 } catch (e) {
   if (e instanceof ColumnarUnavailableError) out('503', e.message);
 }
 await app.stop(); // hide`,
-      },
-      {
-        id: 'columnar-optional',
-        title: 'A database the service can run without',
-        intro: 'Where it is defined, in `main.ts`.',
-        kind: 'code',
-        code: `import { COLUMNAR_CLICKHOUSE_CONFIG, ColumnarClickhouse } from '@leyyo/columnar-clickhouse';
-
-ColumnarClickhouse.named('reports').configure(COLUMNAR_CLICKHOUSE_CONFIG).optional().attach();
-// down at the start: logged once, probed in the background; its statements fail at once with
-// ColumnarUnavailableError until it is back; its health check says required: false`,
       },
     ],
     nest: 'Each client throws its own errors, mapped by hand; a quota of BigQuery and a timeout of ClickHouse look nothing alike.',
@@ -409,36 +385,43 @@ ColumnarClickhouse.named('reports').configure(COLUMNAR_CLICKHOUSE_CONFIG).option
     level: 'scale',
     label: 'The databases, their dialects, and migrations',
     summary:
-      'The base does not translate SQL: each database keeps its dialect and its strengths (ClickHouse’s engines and materialized views, BigQuery’s partitions, Snowflake’s stages), and a statement is written for the one the service runs on. What is the same is the connection, the two calls, the parameters as values, the wide integers as strings, the time limits, the records and the errors. DuckDB in memory is the memory implementation of the area: real SQL in the process for tests; a test that needs the dialect of the production database runs against that database. Tables, views and projections are made by migrations of `@leyyo/columnar-migrate`, as SQL files in the database’s dialect (`migrations/clickhouse/main/V001__daily-sales.sql`) or steps in code, run once under a lease record. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/columnar-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
+      'The base does not translate SQL: each database keeps its dialect and its strengths (ClickHouse’s engines and materialized views, BigQuery’s partitions, Snowflake’s stages), and a statement is written for the one the service runs on. Why not one SQL for all: a translated query gives up exactly the features you chose the warehouse for, and a slow plan in a dialect you never wrote is hard to debug. What is the same is the connection, the two calls, the parameters as values, the wide integers as strings, the time limits, the records and the errors. DuckDB in memory is the memory implementation of the area: real SQL in the process for tests, chosen because a fake columnar store of its own would need a SQL parser and would cover far less; a test that needs the dialect of the production database runs against that database. Tables, views and projections are made by migrations of `@leyyo/columnar-migrate`, as SQL files in the database’s dialect (`migrations/clickhouse/main/V001__daily-sales.sql`) or steps in code, run once under a lease record. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/columnar-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again (`IF NOT EXISTS`).',
     examples: [
       {
         id: 'columnar-drivers',
-        title: 'The setup line, per database, and a migration',
+        title: 'Events on ClickHouse, the warehouse on BigQuery, finance on Snowflake',
         intro:
-          'In `main.ts` and in a migration; the parameters are written as each database writes them.',
+          'Velo grew into three analytical databases, each picked by a different team for a reason. The setup is one line each; the same question is written in each database’s own words, and a view is made by a migration.',
         kind: 'code',
-        code: `import { COLUMNAR_CLICKHOUSE_CONFIG, ColumnarClickhouse } from '@leyyo/columnar-clickhouse';
+        code: `// src/main.ts
 import { COLUMNAR_BIGQUERY_CONFIG, ColumnarBigquery } from '@leyyo/columnar-bigquery';
-import { COLUMNAR_SNOWFLAKE_CONFIG, ColumnarSnowflake } from '@leyyo/columnar-snowflake';
+import { COLUMNAR_CLICKHOUSE_CONFIG, ColumnarClickhouse } from '@leyyo/columnar-clickhouse';
 import { ColumnarDuckdb } from '@leyyo/columnar-duckdb';
+import { COLUMNAR_SNOWFLAKE_CONFIG, ColumnarSnowflake } from '@leyyo/columnar-snowflake';
+
+ColumnarClickhouse.named('events').configure(COLUMNAR_CLICKHOUSE_CONFIG);
+ColumnarBigquery.named('warehouse').configure(COLUMNAR_BIGQUERY_CONFIG);
+ColumnarSnowflake.named('finance').configure(COLUMNAR_SNOWFLAKE_CONFIG);
+ColumnarDuckdb.named('scratch').configure({ file: './data/scratch.duckdb' });
+
+// src/reports/shop-count.ts: the same question in three dialects
+import { columnars } from '@leyyo/columnar';
+
+export async function rentalsOf(shop: string) {
+  await columnars.get('events').execute('SELECT count() FROM rentals WHERE shop = {shop:String}', { shop });
+  await columnars.get('warehouse').execute('SELECT COUNT(*) FROM velo.rentals WHERE shop = @shop', { shop });
+  await columnars.get('scratch').execute('SELECT count(*) FROM rentals WHERE shop = $shop', { shop });
+}
+
+// src/migrations/sales-by-shop.ts: or a file, migrations/clickhouse/events/V003__sales-by-shop.sql
 import { columnarMigrations } from '@leyyo/columnar-migrate';
 
-ColumnarClickhouse.named('events').configure(COLUMNAR_CLICKHOUSE_CONFIG).attach();
-ColumnarBigquery.named('warehouse').configure(COLUMNAR_BIGQUERY_CONFIG).attach();
-ColumnarSnowflake.named('finance').configure(COLUMNAR_SNOWFLAKE_CONFIG).attach();
-ColumnarDuckdb.named('scratch').configure({ file: './data/scratch.duckdb' }).attach();
-
-// the same question in three dialects
-await columnars.get('events').execute('SELECT count() FROM rentals WHERE shop = {shop:String}', { shop });
-await columnars.get('warehouse').execute('SELECT COUNT(*) FROM velo.rentals WHERE shop = @shop', { shop });
-await columnars.get('scratch').execute('SELECT count(*) FROM rentals WHERE shop = $shop', { shop });
-
-// migrations/clickhouse/events/V002__daily-sales.sql, or in code:
 columnarMigrations.define({
   connection: 'events',
   version: 3,
   name: 'sales-by-shop',
   up: async (db) => {
+    // IF NOT EXISTS: a step may run again after a lost lease
     await db.execute('CREATE MATERIALIZED VIEW IF NOT EXISTS sales_by_shop ENGINE = SummingMergeTree ORDER BY shop AS SELECT shop, sum(eur) AS eur FROM rentals GROUP BY shop');
   },
 });`,
@@ -452,36 +435,33 @@ columnarMigrations.define({
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`ColumnarHost` gives every connection a non-critical health check, `columnar-<name>` (`SELECT 1`), and `columnarMetrics` counts its operations: `columnar_operations_total` (`connection`, `op`: `connect`, `execute`, `insert`, `ping`; `result`) and `columnar_operation_duration_seconds`. The statement, its values and the table are never labels. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`columnars.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a password, a private key) goes out as an HMAC digest.',
+      '`ColumnarHost` gives every connection a non-critical health check, `columnar-<name>` (`SELECT 1`), and `columnarMetrics` counts its operations: `columnar_operations_total` (`connection`, `op`: `connect`, `execute`, `insert`, `ping`; `result`) and `columnar_operation_duration_seconds`. `ping` is its own `op`, so health checks are never counted as statements. The statement, its values and the table are never labels, since a label per query would explode the metrics store. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`columnars.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a password, a private key) goes out as an HMAC digest, so an audit can see that the key changed without ever seeing the key.',
     examples: [
       {
         id: 'columnar-operations',
-        title: 'What a hook hears',
+        title: 'Tell the platform channel when the events database connects',
         intro:
-          'A hook on the area, added in `main.ts` before the start; it hears the connection open at the start and close at the end.',
+          'The platform team keeps an eye on which service connects to which warehouse and with which settings. A hook in `main.ts` hears the connection open at the start and close at the end; here it only prints what it hears.',
         kind: 'run',
         logs: false,
         code: `import { ColumnarHost, columnars } from '@leyyo/columnar';
 import { ColumnarDuckdb } from '@leyyo/columnar-duckdb';
 import { testKit } from '@leyyo/test'; // hide
 
+// src/main.ts
+function main(): void {
+  columnars.hook({
+    opened: (e) => {
+      out('opened', { area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields });
+    },
+    closed: (e) => {
+      out('closed', e.name);
+    },
+  });
+  ColumnarDuckdb.named('events').configure({ file: ':memory:' });
+}
 // hide-start
-const app = await testKit.app({
-  classes: [ColumnarHost],
-  setup: () => {
-// hide-end
-columnars.hook({
-  opened: (e) => {
-    out('opened', { area: e.area, tech: e.tech, name: e.name, given: e.given, fields: e.fields });
-  },
-  closed: (e) => {
-    out('closed', e.name);
-  },
-});
-ColumnarDuckdb.named('events').configure({ file: ':memory:' }).attach();
-// hide-start
-  },
-});
+const app = await testKit.app({ classes: [ColumnarHost], setup: main });
 await app.stop();
 // hide-end`,
       },
@@ -494,32 +474,43 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks. `columnarSuite` of `@leyyo/columnar/testing/suite` is the shared suite every driver passes; it runs against DuckDB in memory on every test run.',
+      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks, so a driver is the code that is really about its database and nothing else. `columnarSuite` of `@leyyo/columnar/testing/suite` is the shared suite every driver passes; it runs against DuckDB in memory on every test run. Why a shared suite: it is the contract written as tests, so a new driver behaves like the others in the cases nobody thinks of (an empty load, a quote in a value, a lost lease), and a service that switches drivers keeps its behaviour.',
     examples: [
       {
         id: 'columnar-own-driver',
-        title: 'The shape of a driver',
-        intro: 'What a driver writes; `ColumnarDuckdb` is a complete one to read.',
+        title: 'Acme’s in-house warehouse, as a driver',
+        intro:
+          'A partner runs its own analytical database, Acme, with a small Node.js client. The driver writes only what is about Acme; `ColumnarDuckdb` is a complete one to read. Its test runs the shared suite against a real Acme server.',
         kind: 'code',
-        code: `import { ColumnarBase, ColumnarSetup, ColumnarUnavailableError, type ColumnarErrorClass, type ColumnarRow } from '@leyyo/columnar';
+        code: `// src/acme/columnar-acme.ts
+import { ColumnarBase, ColumnarSetup, ColumnarUnavailableError, type ColumnarErrorClass, type ColumnarParams, type ColumnarRow } from '@leyyo/columnar';
+import { AcmeClient, isConnectionLost, type AcmeOptions } from 'acme-client';
+
+export interface ColumnarAcmeOptions extends AcmeOptions {}
 
 export class ColumnarAcme extends ColumnarBase<AcmeClient, ColumnarAcmeOptions> {
   static create(name?: string): ColumnarSetup<ColumnarAcme, ColumnarAcmeOptions> { /* the setup */ }
-  protected async open(): Promise<AcmeClient> { /* the client, from this.options() */ }
-  protected async shut(client: AcmeClient): Promise<void> { /* close it */ }
+  protected async open(): Promise<AcmeClient> {
+    return AcmeClient.connect(this.options());
+  }
+  protected async shut(client: AcmeClient): Promise<void> {
+    await client.close();
+  }
   protected async run<R>(client: AcmeClient, sql: string, params?: ColumnarParams) {
-    const result = await client.query(sql, params, { signal: this.callSignal });
-    return { rows: result.rows.map(widenToStrings) as R[], affected: result.affected };
+    const result = await client.query(sql, params, { signal: this.callSignal }); // the base's time limit
+    return { rows: result.rows as R[], affected: result.affected }; // Acme answers wide integers as text already
   }
   protected async append(client: AcmeClient, table: string, rows: readonly ColumnarRow[]): Promise<void> {
     await client.bulkLoad(this.quote(table), rows); // the bulk path, never one INSERT per row
   }
   protected errorClassOf(e: unknown): ColumnarErrorClass | undefined {
-    return isConnectionLost(e) ? ColumnarUnavailableError : undefined;
+    return isConnectionLost(e) ? ColumnarUnavailableError : undefined; // the rest: ColumnarDatabaseError
   }
 }
 
-// test/acme.test.ts
+// test/acme.test.ts: the contract every driver passes
+import { columnarSuite } from '@leyyo/columnar/testing/suite';
+
 columnarSuite(3, () => ColumnarAcme.create().configure({ url: process.env.COLUMNAR_ACME_URL! }));`,
       },
     ],

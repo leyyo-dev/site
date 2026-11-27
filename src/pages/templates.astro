@@ -41,9 +41,12 @@ if (escapes === undefined) throw new TypeError('templates: TemplateEscape is not
   headings={partHeadings(TEMPLATES_SECTIONS)}
 >
   <p>
-    The examples write their templates and texts into a folder and make it the application’s assets,
-    as <code>dist/assets</code> is in a service. A <code>// →</code> comment shows what a line
-    printed when the examples were run; a longer value is shown next to the code.
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the published packages. A small
+    helper writes the templates and texts of each example into a folder and makes it the
+    application’s assets, as the build copies <code>src/assets</code> to <code>dist/assets</code> in
+    a service. A <code>// →</code> comment shows what a line printed when the examples were run; a
+    longer value or a log line is shown under the code.
   </p>
 
   <PartedSections sections={TEMPLATES_SECTIONS} outputs={outputs} page="templates" natural>

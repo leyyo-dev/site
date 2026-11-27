@@ -2,13 +2,11 @@
   "outputs": {
     "uploads-declared": [
       {
-        "label": "start",
+        "label": "accepted",
         "code": "{\n  \"name\": \"scratch-left.jpg\",\n  \"mediaType\": \"image/jpeg\",\n  \"sizeBytes\": 2400000\n}"
-      }
-    ],
-    "uploads-declared-refused": [
+      },
       {
-        "label": "problems",
+        "label": "refused",
         "code": "[\n  \"Must be a file name of 1 to 255 characters, without / or \\\\\",\n  \"Must not be of the media type image/svg+xml\",\n  \"Must be at most 10000000\"\n]"
       }
     ],
@@ -16,9 +14,7 @@
       {
         "label": "photo",
         "code": "{\n  \"mediaType\": \"image/png\",\n  \"sizeBytes\": 480000,\n  \"width\": 1280,\n  \"height\": 960\n}"
-      }
-    ],
-    "uploads-probe-html": [
+      },
       {
         "label": "invoice",
         "code": "{\n  \"mediaType\": \"application/octet-stream\",\n  \"sizeBytes\": 39\n}"
@@ -26,48 +22,26 @@
     ],
     "uploads-same-rules": [
       {
-        "label": "photo",
+        "label": "good",
         "code": "{\n  \"mediaType\": \"image/png\",\n  \"sizeBytes\": 480000,\n  \"width\": 1280,\n  \"height\": 960\n}"
-      }
-    ],
-    "uploads-same-rules-gif": [
-      {
-        "label": "problems",
-        "code": "[\n  \"Must be one of the media types image/png, image/jpeg, image/webp\"\n]"
-      }
-    ],
-    "uploads-same-rules-small": [
-      {
-        "label": "message",
-        "code": "\"Width must be at least 640 pixels\""
       },
       {
-        "label": "limit",
-        "code": "640"
+        "label": "declared PNG, sent GIF",
+        "code": "[\n  {\n    \"message\": \"Must be one of the media types image/png, image/jpeg, image/webp\"\n  }\n]"
       },
       {
-        "label": "actual",
-        "code": "64"
+        "label": "64 x 64",
+        "code": "[\n  {\n    \"message\": \"Width must be at least 640 pixels\",\n    \"limit\": 640,\n    \"actual\": 64\n  }\n]"
       }
     ],
     "uploads-images": [
       {
-        "label": "avatar",
+        "label": "almost square",
         "code": "{\n  \"size\": {\n    \"width\": 512,\n    \"height\": 510\n  }\n}"
-      }
-    ],
-    "uploads-images-ratio": [
-      {
-        "label": "message",
-        "code": "\"Width divided by height must be 1\""
       },
       {
-        "label": "limit",
-        "code": "1"
-      },
-      {
-        "label": "actual",
-        "code": "1.0666666666666667"
+        "label": "landscape",
+        "code": "{\n  \"message\": \"Width divided by height must be 1\",\n  \"limit\": 1,\n  \"actual\": 1.0666666666666667\n}"
       }
     ],
     "uploads-media-types": [
@@ -82,27 +56,19 @@
       {
         "label": "logo.svg",
         "code": "false"
-      }
-    ],
-    "uploads-media-types-normalize": [
+      },
       {
         "label": "normalized",
         "code": "\"image/png\""
-      },
-      {
-        "label": "is an image",
-        "code": "true"
       }
     ],
     "uploads-check": [
       {
         "label": "contract",
         "code": "{\n  \"mediaType\": \"application/pdf\",\n  \"sizeBytes\": 38,\n  \"scan\": {\n    \"verdict\": \"clean\",\n    \"threats\": [],\n    \"engines\": [\n      \"main\"\n    ]\n  }\n}"
-      }
-    ],
-    "uploads-check-virus": [
+      },
       {
-        "label": "problems",
+        "label": "lease",
         "code": "[\n  \"Contains a virus\"\n]"
       }
     ],
@@ -114,13 +80,11 @@
     ],
     "uploads-object-scan": [
       {
-        "label": "problems",
+        "label": "at the end of the upload",
         "code": "[\n  \"Is still being scanned for viruses\"\n]"
-      }
-    ],
-    "uploads-object-scan-clean": [
+      },
       {
-        "label": "verdict",
+        "label": "a minute later",
         "code": "\"clean\""
       }
     ]

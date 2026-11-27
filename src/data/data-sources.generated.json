@@ -26,12 +26,6 @@
         "code": "[\n  \"SQL_SQLITE_FILE for leyyo.sql.sqlite.SqlSqliteConfig\",\n  \"SQL_SQLITE_DAILY_REPORTS_FILE for leyyo.sql.sqlite.SqlSqliteDailyReportsConfig\"\n]"
       }
     ],
-    "data-sources-on-demand": [
-      {
-        "label": "read",
-        "code": "[]"
-      }
-    ],
     "data-sources-on-demand-missing": [
       {
         "label": "problems",
@@ -66,12 +60,6 @@
       {
         "label": "error",
         "code": "\"SqlUnavailableError\""
-      }
-    ],
-    "data-sources-errors-limits": [
-      {
-        "label": "SQL_TIMEOUT_DEFAULTS",
-        "code": "{\n  \"connectMs\": 10000,\n  \"acquireMs\": 10000,\n  \"statementMs\": 300000,\n  \"streamIdleMs\": 60000,\n  \"fileAcquireMs\": 60000,\n  \"closeMs\": 8000\n}"
       }
     ],
     "data-sources-built-on": [

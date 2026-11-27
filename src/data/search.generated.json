@@ -2,22 +2,12 @@
   "outputs": {
     "search-connect": [
       {
-        "label": "trail",
-        "code": "[\n  \"b-17\",\n  \"b-30\"\n]"
-      },
-      {
         "label": "trail bl",
         "code": "[\n  \"b-17\"\n]"
-      }
-    ],
-    "search-connect-get": [
-      {
-        "label": "bikes",
-        "code": "[\n  {\n    \"id\": \"b-21\",\n    \"model\": \"City Glide\",\n    \"shop\": \"moda\"\n  }\n]"
       },
       {
-        "label": "count",
-        "code": "1"
+        "label": "left",
+        "code": "[\n  \"b-17\"\n]"
       }
     ],
     "search-filters": [
@@ -38,9 +28,7 @@
       {
         "label": "422",
         "code": "\"The search on bikes is invalid: ownerEmail is not a declared field\""
-      }
-    ],
-    "search-user-request-limit": [
+      },
       {
         "label": "limit",
         "code": "250"
@@ -72,10 +60,6 @@
     ],
     "search-fold": [
       {
-        "label": "words",
-        "code": "[\n  \"izmir\",\n  \"isparta\",\n  \"ısparta\",\n  \"café\"\n]"
-      },
-      {
         "label": "IZMIR",
         "code": "[\n  \"s-1\"\n]"
       },
@@ -86,6 +70,10 @@
       {
         "label": "ısparta",
         "code": "[\n  \"s-3\"\n]"
+      },
+      {
+        "label": "words",
+        "code": "[\n  \"izmir\",\n  \"isparta\",\n  \"ısparta\",\n  \"café\"\n]"
       }
     ],
     "search-nested": [

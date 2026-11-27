@@ -6,19 +6,13 @@
         "code": "{\n  \"key\": \"2026/r-1001.txt\",\n  \"etag\": \"2f67808b9e85653ed33be4576c1e7927\"\n}"
       },
       {
-        "label": "size",
-        "code": "28"
-      },
-      {
-        "label": "metadata",
-        "code": "{\n  \"rental_id\": \"r-1001\",\n  \"shop\": \"kadikoy\"\n}"
+        "label": "stat",
+        "code": "{\n  \"size\": 28,\n  \"metadata\": {\n    \"rental_id\": \"r-1001\",\n    \"shop\": \"kadikoy\"\n  }\n}"
       },
       {
         "label": "contract",
         "code": "\"Rental r-1001: b-17, 3 hours\""
-      }
-    ],
-    "bucket-connect-archive": [
+      },
       {
         "label": "archived",
         "code": "true"
@@ -30,22 +24,16 @@
     ],
     "bucket-list": [
       {
+        "label": "top",
+        "code": "{\n  \"files\": [\n    \"logo.png\"\n  ],\n  \"folders\": [\n    \"bikes/\",\n    \"shops/\"\n  ]\n}"
+      },
+      {
         "label": "page",
         "code": "[\n  \"bikes/b-17/front.jpg\",\n  \"bikes/b-17/side.jpg\"\n]"
       },
       {
         "label": "page",
         "code": "[\n  \"bikes/b-21/front.jpg\"\n]"
-      }
-    ],
-    "bucket-list-folders": [
-      {
-        "label": "files",
-        "code": "[\n  \"logo.png\"\n]"
-      },
-      {
-        "label": "folders",
-        "code": "[\n  \"bikes/\",\n  \"shops/\"\n]"
       }
     ],
     "bucket-links": [
@@ -96,9 +84,7 @@
       {
         "label": "whole size",
         "code": "27"
-      }
-    ],
-    "bucket-streams-limit": [
+      },
       {
         "label": "too large",
         "code": "\"Bucket main has an object larger than 16 bytes to read (get)\""
@@ -116,21 +102,15 @@
     ],
     "bucket-fs": [
       {
-        "label": "contract",
-        "code": "\"Rental r-1001\""
-      },
-      {
         "label": "link",
         "code": "\"https://files.velo.example/contracts/2026/r-1001.txt?method=get&expires=1795345200&disposition=attachment&signature=2HK0Isae4zG6UcuvdL2jutAgeDB-Z5-DzHzxVZnkXK4\""
-      }
-    ],
-    "bucket-fs-check": [
+      },
       {
         "label": "allowed",
         "code": "{\n  \"key\": \"2026/r-1001.txt\",\n  \"method\": \"get\",\n  \"contentDisposition\": \"attachment\",\n  \"headers\": {\n    \"Content-Disposition\": \"attachment\",\n    \"X-Content-Type-Options\": \"nosniff\"\n  }\n}"
       },
       {
-        "label": "changed",
+        "label": "someone changed the key",
         "code": "undefined"
       }
     ],

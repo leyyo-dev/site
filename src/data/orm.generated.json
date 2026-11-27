@@ -4,9 +4,7 @@
       {
         "label": "cheap",
         "code": "[\n  {\n    \"id\": 2,\n    \"model\": \"City Glide\",\n    \"kind\": \"city\",\n    \"hourlyEur\": 6\n  },\n  {\n    \"id\": 1,\n    \"model\": \"Trail Blazer\",\n    \"kind\": \"mtb\",\n    \"hourlyEur\": 9\n  }\n]"
-      }
-    ],
-    "orm-connect-one": [
+      },
       {
         "label": "bike",
         "code": "{\n  \"id\": 3,\n  \"model\": \"Volt City\",\n  \"kind\": \"e-bike\",\n  \"hourlyEur\": 11\n}"
@@ -30,16 +28,10 @@
       {
         "label": "cheap",
         "code": "[\n  {\n    \"model\": \"City Glide\",\n    \"eur\": 6\n  },\n  {\n    \"model\": \"Trail Blazer\",\n    \"eur\": 9\n  }\n]"
-      }
-    ],
-    "orm-drizzle-shared": [
+      },
       {
         "label": "connections",
         "code": "[\n  \"main\"\n]"
-      },
-      {
-        "label": "rows",
-        "code": "[\n  {\n    \"model\": \"Trail Blazer\"\n  },\n  {\n    \"model\": \"City Glide\"\n  },\n  {\n    \"model\": \"Volt City\"\n  }\n]"
       }
     ],
     "orm-sequelize": [
@@ -52,15 +44,11 @@
       {
         "label": "page",
         "code": "{\n  \"items\": [\n    {\n      \"id\": \"1\",\n      \"name\": \"Trail Blazer\"\n    },\n    {\n      \"id\": \"2\",\n      \"name\": \"Volt Trail\"\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 10,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"
-      }
-    ],
-    "orm-pairs-of": [
+      },
       {
-        "label": "pairs",
+        "label": "held",
         "code": "[\n  {\n    \"id\": \"3\",\n    \"name\": \"City Glide\"\n  },\n  {\n    \"id\": \"1\",\n    \"name\": \"Trail Blazer\"\n  }\n]"
-      }
-    ],
-    "orm-search": [
+      },
       {
         "label": "models",
         "code": "[\n  \"Volt Trail\"\n]"
