@@ -183,7 +183,7 @@ S3-compatible bucket, the bytes, or a temp file) and its answer goes to the clie
 other route, no second server inside the service, and nothing in a pod's memory between chunks.
 
 **file-u44** file-t4, file-t5, file-t6, file-t11, file-t12, file-t13, file-t14, file-t15, file-t16, file-t19, file-t20
-**file-e45** file-t8, file-t17 — the last chunk sent again after a lost answer is answered again, never stored or handed over twice
+**file-e45** file-t8, file-t17, file-t120, file-t121, file-t122, file-t123, file-t124, file-t125, file-t126 — the last chunk sent again after a lost answer is answered again with the completion's status and body (the `FilePair` too), never stored or handed over twice; while completing it is 423, another chunk 409, and an answer over 64 KiB or of a route with `shouldKeepAnswer: false` is not kept (204 with the offset)
 **file-e46** file-t6, file-t21 — after a cut the client asks with HEAD and goes on from the offset, on any pod
 **file-d47** file-t28 — a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413
 

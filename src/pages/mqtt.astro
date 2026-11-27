@@ -165,6 +165,9 @@ const MORE = [
     <p class="ly-small">
       Under each driver’s prefix: <code>MQTT_JS_MAX_PENDING</code>,{' '}
       <code>MQTT_JS_HANDLER_TIMEOUT_MS</code>, ...; a subscriber may set its own handler timeout.
+      <code>MQTT_JS_EAGER</code> opens a connection at the start, <code>MQTT_JS_LISTENERS=off</code>{' '}
+      holds its subscribers back; <code>MQTT_EAGER</code> and <code>MQTT_LISTENERS</code> set them
+      for every connection and win.
     </p>
 
     <h3 id="the-setup">The setup, the same for every driver</h3>

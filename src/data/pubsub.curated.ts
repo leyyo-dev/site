@@ -24,7 +24,7 @@ export const PUBSUB_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, channels and patterns',
     summary:
-      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` opens it at the start and closes it at the end. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published.',
+      'Pub/sub tells every listener at once that something changed: a price, a setting, an entry of a cache every pod keeps. Every subscriber receives every message published while it listens, at most once, and nothing is kept for later: a subscriber that was not listening never sees it. A connection is set up once in `main.ts` with its driver, `PubsubRedis.configure(PUBSUB_REDIS_CONFIG).attach()`; `PubsubHost` checks its config at the start and closes it at the end; it opens at the start when a pull-mode subscriber uses it (or `eager: true`), else on its first publish, subscribe or iterate. `publish(channel, { data })` sends; `subscribe({ channels, handler })` listens, to channels named `<domain>.<event-name>` or to patterns where `*` stands for one segment (`prices.*`). The correlation id and the data version travel as headers, and every message runs in a context of its own, so the subscriber’s log lines carry the id of the call that published.',
     examples: [
       {
         id: 'pubsub-connect',
@@ -64,7 +64,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Subscribers and publishers',
     summary:
-      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown; their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. The body of an `@Emit` method is only `return emitted(entry, options)`: `@Publisher` replaces it with the code that checks and sends, and the placeholder keeps TypeScript content (it fails with a developer error if the class lacks `@Publisher`). Both are injectable. Why classes and decorators here and not a `subscribe` call in `main.ts`: the start and the stop are the lifecycle’s, the checks are the same as a route’s, and the class tells a reader at a glance what the service hears and says.',
+      'The declarative side, like listeners and producers of a broker: a `@Subscriber` class handles channels with its `@OnChannel` methods, one subscription each, subscribed at bootstrap and stopped at shutdown (held back with `.configure({ listeners: false })` or `PUBSUB_LISTENERS=off` until `subscribers.start(...)`, so web pods and worker pods run from one image); their data goes through `@Input`, and data that does not pass is logged and dropped; the message itself (its channel, data version and headers) is in the handler context, `ctx.get(CHANNEL_MESSAGE)`. A `@Publisher` class sends with its `@Emit` methods, whose data is checked before it leaves, by `@Input` or, without it, against the method’s input recorded in `types.json` by `leyyo gen`: data that does not fit is a `ValidationError`, and nothing is sent. The body of an `@Emit` method is only `return emitted(entry, options)`: `@Publisher` replaces it with the code that checks and sends, and the placeholder keeps TypeScript content (it fails with a developer error if the class lacks `@Publisher`). Both are injectable. Why classes and decorators here and not a `subscribe` call in `main.ts`: the start and the stop are the lifecycle’s, the checks are the same as a route’s, and the class tells a reader at a glance what the service hears and says.',
     examples: [
       {
         id: 'pubsub-subscribers',
@@ -423,7 +423,7 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).attach(); // PUBSUB_NA
     level: 'scale',
     label: 'Health, metrics, hooks and endpoints',
     summary:
-      '`PubsubHost` gives every connection a non-critical health check, `pubsub-<name>`, which asks the server for an answer; non-critical, because a pod without pub/sub can still serve. `pubsubMetrics` counts the received messages and their durations, labelled with the channel or the pattern a subscriber gave, never the channel a pattern matched, so the label values stay bounded and Prometheus never drowns in one series per bike. A hook (`pubsubs.hook(...)`) is told when a connection opens and closes and which endpoints it declares and observes (a subscriber of a channel or a pattern, a publisher at its first publish); the hub can pause and resume subscribers like the readers of a broker.',
+      "`PubsubHost` gives every connection a non-critical health check, `pubsub-<name>`, which asks the server for an answer (a connection not opened yet is `UP` with `connection: 'idle'` without asking, and held subscribers show as `held`); non-critical, because a pod without pub/sub can still serve. `pubsubMetrics` counts the received messages and their durations, labelled with the channel or the pattern a subscriber gave, never the channel a pattern matched, so the label values stay bounded and Prometheus never drowns in one series per bike. A hook (`pubsubs.hook(...)`) is told when a connection opens and closes and which endpoints it declares and observes (a subscriber of a channel or a pattern, a publisher at its first publish); the hub can pause and resume subscribers like the readers of a broker.",
     examples: [
       {
         id: 'pubsub-operations',
@@ -444,6 +444,8 @@ pubsubs.hook({
   closed: (e) => log.info('pub/sub closed', { name: e.name }),
 });
 const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({ maxPending: 500 }).attach(); } }); // hide
+// a connection with no subscribers opens on its first publish, so the line comes with it
+await pubsubs.get().publish('ops.app-started', { data: {} });
 await app.stop(); // hide
 for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
@@ -505,7 +507,11 @@ export const PUBSUB_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap with a pull subscriber or `eager`, else on its first use',
+  },
 ];
 
 /** The options every driver has, with their defaults. */

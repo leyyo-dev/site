@@ -230,7 +230,8 @@
     "lazy": {
       "sections": {
         "unit": [
-          "common-d1243"
+          "common-d1243",
+          "common-d1488"
         ]
       },
       "rest": []
@@ -250,7 +251,8 @@
           "common-d1256"
         ],
         "own-connection": [
-          "common-d1261"
+          "common-d1261",
+          "common-d1491"
         ]
       },
       "rest": []
@@ -673,6 +675,7 @@
     "common-d1239": "Replacing or copying a library class",
     "common-d1241": "A lifecycle with draining, ordered hooks and time limits",
     "common-d1243": "Lazy units found by name",
+    "common-d1488": "A lazy class taken without a string or a cast, its FQN checked at start",
     "common-d1245": "One middleware model on every transport",
     "common-d1246": "Time limits on every call",
     "common-d1248": "A context in every call, with typed fields",
@@ -683,6 +686,7 @@
     "common-d1258": "Settings next to config, and listeners of changes",
     "common-d1424": "Logs that mask personal data everywhere",
     "common-d1261": "Optional connections and health without a hard dependency",
+    "common-d1491": "Connections that open on their first use",
     "common-d1263": "Tasks that run with the application's config",
     "common-d1265": "Hooks to a central application, never in the way (2026-11-08, hub 2026-11-10)",
     "common-d1267": "One HTTP contract for the server and the client",

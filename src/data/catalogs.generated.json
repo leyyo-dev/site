@@ -13064,6 +13064,28 @@
       ]
     },
     {
+      "name": "MqttConfig",
+      "fqn": "leyyo.mqtt.MqttConfig",
+      "package": "@leyyo/mqtt",
+      "prefix": "MQTT",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "MQTT_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "MQTT_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "MqttAwsConfig",
       "fqn": "leyyo.mqtt.aws.MqttAwsConfig",
       "package": "@leyyo/mqtt-aws",
@@ -13186,6 +13208,20 @@
           "name": "maxPending",
           "env": "MQTT_AWS_MAX_PENDING",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "MQTT_AWS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "MQTT_AWS_LISTENERS",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -13314,6 +13350,20 @@
           "name": "maxPending",
           "env": "MQTT_JS_MAX_PENDING",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "MQTT_JS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "MQTT_JS_LISTENERS",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -14579,6 +14629,28 @@
       ]
     },
     {
+      "name": "PubsubConfig",
+      "fqn": "leyyo.pubsub.PubsubConfig",
+      "package": "@leyyo/pubsub",
+      "prefix": "PUBSUB",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "PUBSUB_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "PUBSUB_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "PubsubNatsConfig",
       "fqn": "leyyo.pubsub.nats.PubsubNatsConfig",
       "package": "@leyyo/pubsub-nats",
@@ -14666,6 +14738,20 @@
           "name": "maxChannels",
           "env": "PUBSUB_NATS_MAX_CHANNELS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "PUBSUB_NATS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "PUBSUB_NATS_LISTENERS",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -14829,6 +14915,20 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "PUBSUB_POSTGRES_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "PUBSUB_POSTGRES_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -14915,6 +15015,42 @@
           "name": "maxChannels",
           "env": "PUBSUB_REDIS_MAX_CHANNELS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "PUBSUB_REDIS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "PUBSUB_REDIS_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "QueueConfig",
+      "fqn": "leyyo.queue.QueueConfig",
+      "package": "@leyyo/queue",
+      "prefix": "QUEUE",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "QUEUE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "QUEUE_LISTENERS",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -15049,6 +15185,20 @@
         {
           "name": "isBaggageTrusted",
           "env": "QUEUE_AWS_IS_BAGGAGE_TRUSTED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "QUEUE_AWS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "QUEUE_AWS_LISTENERS",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -15187,6 +15337,20 @@
           "name": "maxStalledCount",
           "env": "QUEUE_BULLMQ_MAX_STALLED_COUNT",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "QUEUE_BULLMQ_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "QUEUE_BULLMQ_LISTENERS",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -15378,6 +15542,20 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "QUEUE_PGBOSS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "QUEUE_PGBOSS_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -15475,6 +15653,20 @@
         {
           "name": "isBaggageTrusted",
           "env": "QUEUE_QSTASH_IS_BAGGAGE_TRUSTED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "QUEUE_QSTASH_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "QUEUE_QSTASH_LISTENERS",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -33768,6 +33960,16 @@
       ]
     },
     {
+      "fqn": "leyyo.mqtt.MqttConfig",
+      "kind": "config",
+      "name": "MqttConfig",
+      "package": "@leyyo/mqtt",
+      "repo": "mqtt-mono",
+      "source": "workspaces/base/src/config/mqtt.config.ts",
+      "line": 11,
+      "prefix": "MQTT"
+    },
+    {
       "fqn": "leyyo.mqtt.MqttFormat",
       "kind": "literal",
       "name": "MqttFormat",
@@ -33851,7 +34053,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 88,
+      "line": 95,
       "targets": [
         "class"
       ]
@@ -33914,7 +34116,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 96,
+      "line": 103,
       "targets": [
         "method"
       ]
@@ -35056,7 +35258,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 66,
+      "line": 73,
       "targets": [
         "method"
       ]
@@ -35098,6 +35300,16 @@
         "pubsub",
         "op"
       ]
+    },
+    {
+      "fqn": "leyyo.pubsub.PubsubConfig",
+      "kind": "config",
+      "name": "PubsubConfig",
+      "package": "@leyyo/pubsub",
+      "repo": "pubsub-mono",
+      "source": "workspaces/base/src/config/pubsub.config.ts",
+      "line": 11,
+      "prefix": "PUBSUB"
     },
     {
       "fqn": "leyyo.pubsub.PubsubMessageTooLargeError",
@@ -35186,7 +35398,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 58,
+      "line": 65,
       "targets": [
         "class"
       ]
@@ -35273,7 +35485,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 78,
+      "line": 83,
       "targets": [
         "method"
       ]
@@ -35328,6 +35540,16 @@
         "queue",
         "op"
       ]
+    },
+    {
+      "fqn": "leyyo.queue.QueueConfig",
+      "kind": "config",
+      "name": "QueueConfig",
+      "package": "@leyyo/queue",
+      "repo": "queue-mono",
+      "source": "workspaces/base/src/config/queue.config.ts",
+      "line": 11,
+      "prefix": "QUEUE"
     },
     {
       "fqn": "leyyo.queue.QueueJobInvalidError",
@@ -35438,7 +35660,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 70,
+      "line": 75,
       "targets": [
         "class"
       ]

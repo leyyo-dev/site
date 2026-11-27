@@ -25,7 +25,7 @@ export const MQTT_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, topics and filters',
     summary:
-      "MQTT is the protocol of devices: bikes, locks and chargers send their readings and take their commands over a light connection that survives a bad network. A connection is set up once in `main.ts` with its driver, `MqttJs.named('devices').configure(MQTT_JS_CONFIG).attach()`; `MqttHost` opens it at the start and closes it at the end. Topics are MQTT topics separated by `/`, a kebab-case domain first and ids after it (`devices/b-17/telemetry`); a filter takes `+` for one segment and `#` for the rest. `publish(topic, { data, qos })` sends, QoS 1 by default; `subscribe({ filters, handler })` listens, and a message is acknowledged once its handler ran, so a crash in between has it sent again. A received message carries its `topic`, the `filter` that matched it, its `data` and its `qos`. Payloads are JSON by default.",
+      "MQTT is the protocol of devices: bikes, locks and chargers send their readings and take their commands over a light connection that survives a bad network. A connection is set up once in `main.ts` with its driver, `MqttJs.named('devices').configure(MQTT_JS_CONFIG).attach()`; `MqttHost` checks its config at the start and closes it at the end; it opens at the start when a subscriber uses it (or `eager: true`), else on its first publish, and its library (MQTT.js, aws-crt) loads only then; the library itself is at `@leyyo/mqtt-js/sdk` and `@leyyo/mqtt-aws/sdk`. Topics are MQTT topics separated by `/`, a kebab-case domain first and ids after it (`devices/b-17/telemetry`); a filter takes `+` for one segment and `#` for the rest. `publish(topic, { data, qos })` sends, QoS 1 by default; `subscribe({ filters, handler })` listens, and a message is acknowledged once its handler ran, so a crash in between has it sent again. A received message carries its `topic`, the `filter` that matched it, its `data` and its `qos`. Payloads are JSON by default.",
     examples: [
       {
         id: 'mqtt-connect',
@@ -378,6 +378,7 @@ import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
+await mqtts.get().publish('devices/b-1/commands', { data: { action: 'ping' } }); // hide
 await mqtts.get().close(); // hide
 const log = logger.named('velo.rentals');
 
@@ -450,7 +451,7 @@ class FleetSubscriber { /* ... */ }`,
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`MqttHost` gives every connection a non-critical health check, `mqtt-<name>`, and `mqttMetrics` counts the messages received by filter and their durations, never by topic, which may name a device. A hook (`mqtts.hook(...)`) is told when a connection opens and closes, and which endpoints it declares and observes: a subscriber’s filter with its QoS and group, a publisher by the template of its topic, never a concrete topic.',
+      "`MqttHost` gives every connection a non-critical health check, `mqtt-<name>` (`UP` with `connection: 'idle'` before it opens, held subscribers as `held`; `MQTT_LISTENERS=off` holds them back until `mqttSubscribers.start(...)`), and `mqttMetrics` counts the messages received by filter and their durations, never by topic, which may name a device. A hook (`mqtts.hook(...)`) is told when a connection opens and closes, and which endpoints it declares and observes: a subscriber’s filter with its QoS and group, a publisher by the template of its topic, never a concrete topic.",
     examples: [
       {
         id: 'mqtt-operations',
@@ -471,6 +472,8 @@ mqtts.hook({
   closed: (e) => log.info('mqtt closed', { name: e.name }),
 });
 const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({ prefix: 'prod' }).attach(); } }); // hide
+// a connection with no subscribers opens on its first publish, so the line comes with it
+await mqtts.get().publish('devices/b-17/commands', { data: { action: 'ping' } });
 await app.stop(); // hide
 for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
@@ -527,7 +530,11 @@ export const MQTT_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap with a subscriber or `eager`, else on its first publish',
+  },
 ];
 
 /** The options every driver has, with their defaults. */

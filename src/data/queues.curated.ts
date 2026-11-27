@@ -24,7 +24,7 @@ export const QUEUES_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, jobs and workers',
     summary:
-      'A job queue holds work for later and gives each job to one worker of all the pods of a service: send a welcome mail, build a monthly report, resize a photo. The request answers at once, the work is done in the background, at the pace the workers can take, and a pod that dies leaves its job to another. A connection is set up once in `main.ts` with its driver, `QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach()` (pg-boss on the PostgreSQL the service has is the default); `QueueHost` opens it, starts the workers, and stops them before it closes. `add(queue, { data })` adds a job and answers its id; `process({ queue, handler, concurrency })` runs them, each in a context with the correlation id of the call that added it, so the log lines of the request and of the job share one id; `findJob` tells where a job is. Queues are named `<domain>.<command>`. Why a queue and not a broker topic, when both move work to the background: a job is a command for exactly one worker, with a state you can ask about, a delay, a priority and a key against double clicks; an event on a broker is news that any number of services read, each in its own group. “Send this receipt” is a job; “a rental was created” is an event. What every pod must hear at once goes through pub/sub.',
+      'A job queue holds work for later and gives each job to one worker of all the pods of a service: send a welcome mail, build a monthly report, resize a photo. The request answers at once, the work is done in the background, at the pace the workers can take, and a pod that dies leaves its job to another. A connection is set up once in `main.ts` with its driver, `QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).attach()` (pg-boss on the PostgreSQL the service has is the default); `QueueHost` checks its config at the start, opens it when a pull worker uses it (or `eager: true`, else on its first add, when the library loads: `bullmq`, `pgboss` and `sqs` are at the drivers’ `/sdk`), starts the workers, and stops them before it closes. `add(queue, { data })` adds a job and answers its id; `process({ queue, handler, concurrency })` runs them, each in a context with the correlation id of the call that added it, so the log lines of the request and of the job share one id; `findJob` tells where a job is. Queues are named `<domain>.<command>`. Why a queue and not a broker topic, when both move work to the background: a job is a command for exactly one worker, with a state you can ask about, a delay, a priority and a key against double clicks; an event on a broker is news that any number of services read, each in its own group. “Send this receipt” is a job; “a rental was created” is an event. What every pod must hear at once goes through pub/sub.',
     examples: [
       {
         id: 'queues-connect',
@@ -505,6 +505,7 @@ import { QueueMemory } from '@leyyo/queue/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
+await queues.get().add('reports.warm-up', { data: {} }); // hide
 await queues.get().close(); // hide
 const log = logger.named('velo.reports');
 
@@ -621,7 +622,7 @@ await queues.get().add('mails.send-receipt', { data: receipt, priority: 10 });
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`QueueHost` gives every connection a non-critical health check, `queue-<name>`, and `queueMetrics` counts the jobs added, run and failed and their durations, labelled by the queue, never by a job’s data. A hook (`queues.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest. The workers and dispatchers report their endpoints like the readers and writers of a broker.',
+      "`QueueHost` gives every connection a non-critical health check, `queue-<name>` (`UP` with `connection: 'idle'` before it opens, held workers as `held`: `QUEUE_LISTENERS=off` keeps a web pod from taking jobs until `workers.start(...)`), and `queueMetrics` counts the jobs added, run and failed and their durations, labelled by the queue, never by a job’s data. A hook (`queues.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest. The workers and dispatchers report their endpoints like the readers and writers of a broker.",
     examples: [
       {
         id: 'queues-operations',
@@ -642,6 +643,8 @@ queues.hook({
   closed: (e) => log.info('queue closed', { name: e.name }),
 });
 const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({ retries: 5 }).attach(); } }); // hide
+// a connection with no workers opens on its first add, so the line comes with it
+await queues.get().add('reports.build-monthly', { data: { shop: 'velo-istanbul', month: 11 } });
 await app.stop(); // hide
 for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
       },
@@ -702,7 +705,11 @@ export const QUEUES_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap with a pull worker or `eager`, else on its first add',
+  },
 ];
 
 /** The options every driver has, with their defaults. */

@@ -808,7 +808,7 @@ export const LOG_ENV_NOTES: Readonly<Record<string, { initial: string; text: str
   },
   LOG_FORMAT: {
     initial: 'text on a developer machine, json on a server',
-    text: '`text` or `json`; `logger.setFormat` wins.',
+    text: '`text` or `json`; `logger.setFormat` wins. It applies before the config loads too, and to a start that fails on its config, read from the environment and the config files.',
   },
   LOG_PII_KEYS: {
     initial: 'none',
