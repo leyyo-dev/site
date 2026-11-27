@@ -68,6 +68,9 @@ const ENV_NOTES: Readonly<Record<string, string>> = {
   OTEL_EXPORTER_OTLP_ENDPOINT: 'The Collector, OTLP over HTTP.',
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: 'The full URL of the traces, over the endpoint.',
   OTEL_EXPORTER_OTLP_HEADERS: '`key=value,...` sent with every export; a secret.',
+  OTEL_EXPORTER_OTLP_TIMEOUT:
+    'Milliseconds an export may take with its retries, and the last flush at stop (10000); a Collector that is gone costs the buffered spans and one warning, never a failed stop.',
+  OTEL_EXPORTER_OTLP_TRACES_TIMEOUT: 'The same, for the traces only.',
   OTEL_TRACES_SAMPLER: '`always_on`, `always_off`, `traceidratio`, `parentbased_*`.',
   OTEL_TRACES_SAMPLER_ARG: 'The ratio of the `traceidratio` samplers.',
 };

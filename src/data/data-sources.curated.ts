@@ -147,7 +147,7 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Importing a driver needs no keys',
     summary:
-      'The config class of a driver is an on-demand section: `config.load()` skips it, and it is read only when an instance names it in `.configure(...)`. So importing `@leyyo/sql-postgres` makes none of its keys required, an application that gives options sets no variable of the driver, and a service that imports several drivers (one per environment) needs only the keys of the ones it configures: with only options and an unconfigured `VectorSqlite` imported, the report lists no `SQL_` or `VECTOR_` key at all. When an instance does name the config, its keys are checked at the start like every config, and a missing one stops the start with the key in the error, before a connection is tried: a `LifecycleHookError` whose cause is a `ConfigLoadError` listing each key, its problem, a hint and a fix. Why stop the start: a pod that starts without its database key would only fail at the first request, minutes later, with a less clear error; Kubernetes keeps the old pods while the new one refuses to start.',
+      'The config class of a driver is an on-demand section: `config.load()` skips it, and it is read only when an instance names it in `.configure(...)`. So importing `@leyyo/sql-postgres` makes none of its keys required, an application that gives options sets no variable of the driver, and a service that imports several drivers (one per environment) needs only the keys of the ones it configures: with only options and an unconfigured `VectorSqlite` imported, the report lists no `SQL_` or `VECTOR_` key at all. When an instance does name the config, its keys are checked at the start like every config, and a missing one stops the start with the key in the error, before a connection is tried: a `ConfigLoadError` listing each key, its problem, a hint and a fix, the missing keys of every configured driver at once with the application’s own (in the test kit, whose `setup` runs inside the start, it comes as the cause of a `LifecycleHookError`, as here); the log has one `application start failed` line, and an entry point that only awaits the start exits with 1. Why stop the start: a pod that starts without its database key would only fail at the first request, minutes later, with a less clear error; Kubernetes keeps the old pods while the new one refuses to start.',
     examples: [
       {
         id: 'data-sources-on-demand-missing',
@@ -171,7 +171,9 @@ try {
   // the start runs main(), then loads the config, before any connection is tried
   await testKit.app({ classes: [SqlHost], setup: main }); // hide
 } catch (e) {
-  const load = (e as BaseError).$causes.find((cause) => cause instanceof ConfigLoadError);
+  // one ConfigLoadError with every missing key: the app's, the infra's and each driver's
+  out('error', (e as Error).name);
+  const load = e instanceof ConfigLoadError ? e : (e as BaseError).$causes.find((cause) => cause instanceof ConfigLoadError);
   out('problems', load?.items.map((item) => BaseError.cast(item).params));
 }
 await testKit.reset(); // hide`,

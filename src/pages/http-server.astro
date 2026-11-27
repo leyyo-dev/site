@@ -94,6 +94,10 @@ const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
     initial: 'true',
     text: 'Close the routes without security or `@Public` in production and staging.',
   },
+  SERVER_UPLOAD_TEMP_DIR: {
+    initial: 'the temp folder of the system',
+    text: 'Where uploads kept as temp files go; on Kubernetes an `emptyDir`, counted in the pod’s `ephemeral-storage`.',
+  },
   SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB: {
     initial: 'false',
     text: 'Let the central application turn routes off for maintenance (503).',

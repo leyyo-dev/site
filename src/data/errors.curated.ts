@@ -486,7 +486,9 @@ await lifecycle.start();`,
         result: `// An uncaught exception or an unhandled rejection:
 // 1. a fatal line, 'uncaught exception' or 'unhandled rejection', with the error
 // 2. the log writer flushed, two seconds at most
-// 3. process.exit(1): Kubernetes starts the pod again`,
+// 3. process.exit(1): Kubernetes starts the pod again
+// A start that fails is no uncaught error: one 'application start failed' line of
+// leyyo.core.Lifecycle (error, with durationMs and the error), then exit 1, no fatal line`,
       },
     ],
     nest: 'The default logger writes the stack of every exception it is given, as often as it is given; the shape depends on who logs.',

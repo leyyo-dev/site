@@ -269,7 +269,7 @@ function mergeFields(staticFields, live) {
  * Bases of providers that are neither an area's class nor an exported provider: a provider that
  * extends one of them is in the area of the class given here.
  */
-const PROVIDER_BASES = { HttpFunctionProvider: 'HttpServerProvider' };
+const PROVIDER_BASES = { HttpFunctionProvider: 'HttpServerProvider', NodeHttpServerProvider: 'HttpServerProvider' };
 
 /** Area classes whose type parameter is not the library's object (`native`): the log schema's is its targets. */
 const NOT_NATIVE = new Set(['LogSchemaProvider']);

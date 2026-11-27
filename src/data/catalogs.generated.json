@@ -1121,6 +1121,19 @@
       "params": []
     },
     {
+      "name": "TooManyIssuesError",
+      "fqn": "leyyo.core.TooManyIssuesError",
+      "package": "@leyyo/core",
+      "parent": "TypeMismatchError",
+      "status": 422,
+      "isInherited": false,
+      "message": "More than {{limit}} problems below {{path}}; the rest is not checked",
+      "params": [
+        "limit",
+        "path"
+      ]
+    },
+    {
       "name": "TooManyRequestsError",
       "fqn": "leyyo.core.TooManyRequestsError",
       "package": "@leyyo/core",
@@ -1923,6 +1936,248 @@
       "message": "The worker stops; the job of {{entity}} is left for later",
       "params": [
         "entity"
+      ]
+    },
+    {
+      "name": "FileNotFoundError",
+      "fqn": "leyyo.file.FileNotFoundError",
+      "package": "@leyyo/file",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "The file {{id}} was not found",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "name": "FileVersionConflictError",
+      "fqn": "leyyo.file.FileVersionConflictError",
+      "package": "@leyyo/file",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The file {{id}} is at version {{version}}, not {{given}}",
+      "params": [
+        "id",
+        "version",
+        "given"
+      ]
+    },
+    {
+      "name": "ChunkedUploadBusyError",
+      "fqn": "leyyo.file.chunked.ChunkedUploadBusyError",
+      "package": "@leyyo/file-chunked",
+      "parent": "LockedError",
+      "status": 423,
+      "isInherited": true,
+      "message": "The chunked upload is being completed",
+      "params": []
+    },
+    {
+      "name": "ChunkedUploadLimitError",
+      "fqn": "leyyo.file.chunked.ChunkedUploadLimitError",
+      "package": "@leyyo/file-chunked",
+      "parent": "TooManyRequestsError",
+      "status": 429,
+      "isInherited": true,
+      "message": "At most {{limit}} chunked uploads may run at once per caller",
+      "params": [
+        "limit"
+      ]
+    },
+    {
+      "name": "ChunkedUploadNotFoundError",
+      "fqn": "leyyo.file.chunked.ChunkedUploadNotFoundError",
+      "package": "@leyyo/file-chunked",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "The chunked upload was not found",
+      "params": []
+    },
+    {
+      "name": "ChunkedUploadTooLargeError",
+      "fqn": "leyyo.file.chunked.ChunkedUploadTooLargeError",
+      "package": "@leyyo/file-chunked",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "An upload may have at most {{maxSizeBytes}} bytes",
+      "params": [
+        "maxSizeBytes"
+      ]
+    },
+    {
+      "name": "ChunkMediaTypeError",
+      "fqn": "leyyo.file.chunked.ChunkMediaTypeError",
+      "package": "@leyyo/file-chunked",
+      "parent": "UnsupportedMediaTypeError",
+      "status": 415,
+      "isInherited": true,
+      "message": "A chunk is sent as application/offset+octet-stream",
+      "params": []
+    },
+    {
+      "name": "ChunkPastLengthError",
+      "fqn": "leyyo.file.chunked.ChunkPastLengthError",
+      "package": "@leyyo/file-chunked",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The chunk ends past the length {{lengthBytes}} of the upload",
+      "params": [
+        "lengthBytes"
+      ]
+    },
+    {
+      "name": "ChunkTooLargeError",
+      "fqn": "leyyo.file.chunked.ChunkTooLargeError",
+      "package": "@leyyo/file-chunked",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "A chunk may have at most {{limitBytes}} bytes",
+      "params": [
+        "limitBytes"
+      ]
+    },
+    {
+      "name": "TusVersionUnsupportedError",
+      "fqn": "leyyo.file.chunked.TusVersionUnsupportedError",
+      "package": "@leyyo/file-chunked",
+      "parent": "PreconditionFailedError",
+      "status": 412,
+      "isInherited": true,
+      "message": "Tus-Resumable {{version}} is not supported; the server speaks 1.0.0",
+      "params": [
+        "version"
+      ]
+    },
+    {
+      "name": "UploadLengthInvalidError",
+      "fqn": "leyyo.file.chunked.UploadLengthInvalidError",
+      "package": "@leyyo/file-chunked",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Upload-Length must be a whole number of bytes",
+      "params": []
+    },
+    {
+      "name": "UploadMetadataInvalidError",
+      "fqn": "leyyo.file.chunked.UploadMetadataInvalidError",
+      "package": "@leyyo/file-chunked",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Upload-Metadata is not valid",
+      "params": []
+    },
+    {
+      "name": "UploadOffsetInvalidError",
+      "fqn": "leyyo.file.chunked.UploadOffsetInvalidError",
+      "package": "@leyyo/file-chunked",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Upload-Offset must be a whole number of bytes",
+      "params": []
+    },
+    {
+      "name": "UploadOffsetMismatchError",
+      "fqn": "leyyo.file.chunked.UploadOffsetMismatchError",
+      "package": "@leyyo/file-chunked",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Upload-Offset {{given}} does not match the offset {{offset}} of the upload",
+      "params": [
+        "given",
+        "offset"
+      ]
+    },
+    {
+      "name": "DirectUploadInvalidError",
+      "fqn": "leyyo.file.direct.DirectUploadInvalidError",
+      "package": "@leyyo/file-direct",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The field {{field}} of the upload must be {{expected}}",
+      "params": [
+        "field",
+        "expected"
+      ]
+    },
+    {
+      "name": "DirectUploadNotFoundError",
+      "fqn": "leyyo.file.direct.DirectUploadNotFoundError",
+      "package": "@leyyo/file-direct",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "The upload was not found",
+      "params": []
+    },
+    {
+      "name": "DirectUploadTooLargeError",
+      "fqn": "leyyo.file.direct.DirectUploadTooLargeError",
+      "package": "@leyyo/file-direct",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "An upload may have at most {{maxSizeBytes}} bytes",
+      "params": [
+        "maxSizeBytes"
+      ]
+    },
+    {
+      "name": "DownloadContentMismatchError",
+      "fqn": "leyyo.file.download.DownloadContentMismatchError",
+      "package": "@leyyo/file-download",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The file is kept as {{stored}} but its content is {{found}}",
+      "params": [
+        "stored",
+        "found"
+      ]
+    },
+    {
+      "name": "DownloadNotFoundError",
+      "fqn": "leyyo.file.download.DownloadNotFoundError",
+      "package": "@leyyo/file-download",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "The file to download was not found",
+      "params": []
+    },
+    {
+      "name": "ZipEntrySizeError",
+      "fqn": "leyyo.file.download.ZipEntrySizeError",
+      "package": "@leyyo/file-download",
+      "parent": "InternalServerError",
+      "status": 500,
+      "isInherited": true,
+      "message": "The zip entry {{name}} has {{sizeBytes}} bytes, not what it was given",
+      "params": [
+        "name",
+        "sizeBytes"
+      ]
+    },
+    {
+      "name": "XlsxRowLimitError",
+      "fqn": "leyyo.file.xlsx.XlsxRowLimitError",
+      "package": "@leyyo/file-xlsx",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "A sheet holds at most {{limit}} rows",
+      "params": [
+        "limit"
       ]
     },
     {
@@ -5336,6 +5591,21 @@
           "isSecret": true
         },
         {
+          "name": "exporterOtlpTimeout",
+          "env": "OTEL_EXPORTER_OTLP_TIMEOUT",
+          "type": "number",
+          "initial": "10_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "exporterOtlpTracesTimeout",
+          "env": "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT",
+          "type": "number | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "tracesSampler",
           "env": "OTEL_TRACES_SAMPLER",
           "type": "leyyo.otel.OtelSampler",
@@ -5349,6 +5619,28 @@
           "type": "number",
           "initial": "1",
           "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "BrokerConfig",
+      "fqn": "leyyo.broker.BrokerConfig",
+      "package": "@leyyo/broker",
+      "prefix": "BROKER",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "BROKER_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "BROKER_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
           "isSecret": false
         }
       ]
@@ -5541,6 +5833,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BROKER_AWS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "BROKER_AWS_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -5697,6 +6003,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BROKER_AZURE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "BROKER_AZURE_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -5804,6 +6124,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BROKER_GCP_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "BROKER_GCP_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -5838,6 +6172,13 @@
         {
           "name": "partitions",
           "env": "BROKER_KAFKA_PARTITIONS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "concurrency",
+          "env": "BROKER_KAFKA_CONCURRENCY",
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
@@ -5894,6 +6235,20 @@
         {
           "name": "isBaggageTrusted",
           "env": "BROKER_KAFKA_IS_BAGGAGE_TRUSTED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BROKER_KAFKA_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "BROKER_KAFKA_LISTENERS",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -6025,6 +6380,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BROKER_NATS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "BROKER_NATS_LISTENERS",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -6108,6 +6477,20 @@
         {
           "name": "isBaggageTrusted",
           "env": "BROKER_RABBITMQ_IS_BAGGAGE_TRUSTED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BROKER_RABBITMQ_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "listeners",
+          "env": "BROKER_RABBITMQ_LISTENERS",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -7733,6 +8116,14 @@
           "isSecret": false
         },
         {
+          "name": "ipv6Prefix",
+          "env": "CALLER_LIMIT_IPV6_PREFIX",
+          "type": "leyyo.core.Integer",
+          "initial": "64",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "delayAfter",
           "env": "CALLER_LIMIT_DELAY_AFTER",
           "type": "leyyo.core.Integer | undefined",
@@ -8725,6 +9116,14 @@
           "env": "INPUT_MAX_DEPTH",
           "type": "leyyo.core.Integer",
           "initial": "64",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxIssues",
+          "env": "INPUT_MAX_ISSUES",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
           "isOptional": false,
           "isSecret": false
         }
@@ -15356,6 +15755,14 @@
           "initial": "10_000",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "maxRunsPerJob",
+          "env": "SCHEDULER_MAX_RUNS_PER_JOB",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -16602,6 +17009,13 @@
           "type": "boolean",
           "initial": "true",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "uploadTempDir",
+          "env": "SERVER_UPLOAD_TEMP_DIR",
+          "type": "string | undefined",
+          "isOptional": true,
           "isSecret": false
         }
       ]
@@ -20939,6 +21353,17 @@
       ]
     },
     {
+      "name": "ConsumerStatus",
+      "fqn": "leyyo.broker.ConsumerStatus",
+      "package": "@leyyo/broker",
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
+      ]
+    },
+    {
       "name": "CacheTopology",
       "fqn": "leyyo.cache.CacheTopology",
       "package": "@leyyo/cache",
@@ -21155,6 +21580,16 @@
         "kebab",
         "snake",
         "upper-snake"
+      ]
+    },
+    {
+      "name": "ConnectionDirection",
+      "fqn": "leyyo.core.ConnectionDirection",
+      "package": "@leyyo/core",
+      "values": [
+        "inbound",
+        "outbound",
+        "mixed"
       ]
     },
     {
@@ -21644,6 +22079,35 @@
         "remove",
         "clone",
         "raw"
+      ]
+    },
+    {
+      "name": "FileState",
+      "fqn": "leyyo.file.FileState",
+      "package": "@leyyo/file",
+      "values": [
+        "newly",
+        "claimed"
+      ]
+    },
+    {
+      "name": "ChunkedFileForm",
+      "fqn": "leyyo.file.chunked.ChunkedFileForm",
+      "package": "@leyyo/file-chunked",
+      "values": [
+        "bucket",
+        "buffer",
+        "path"
+      ]
+    },
+    {
+      "name": "ChunkedUploadState",
+      "fqn": "leyyo.file.chunked.ChunkedUploadState",
+      "package": "@leyyo/file-chunked",
+      "values": [
+        "uploading",
+        "completing",
+        "done"
       ]
     },
     {
@@ -22148,6 +22612,15 @@
       ]
     },
     {
+      "name": "DeliveryMode",
+      "fqn": "leyyo.queue.DeliveryMode",
+      "package": "@leyyo/queue",
+      "values": [
+        "pull",
+        "push"
+      ]
+    },
+    {
       "name": "JobState",
       "fqn": "leyyo.queue.JobState",
       "package": "@leyyo/queue",
@@ -22157,6 +22630,17 @@
         "active",
         "completed",
         "failed"
+      ]
+    },
+    {
+      "name": "WorkerStatus",
+      "fqn": "leyyo.queue.WorkerStatus",
+      "package": "@leyyo/queue",
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
       ]
     },
     {
@@ -22421,6 +22905,15 @@
         "alphanumeric",
         "phone",
         "short-code"
+      ]
+    },
+    {
+      "name": "SqlConnectionScope",
+      "fqn": "leyyo.sql.SqlConnectionScope",
+      "package": "@leyyo/sql",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -22958,6 +23451,16 @@
       ]
     },
     {
+      "fqn": "leyyo.broker.BrokerConfig",
+      "kind": "config",
+      "name": "BrokerConfig",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/config/broker.config.ts",
+      "line": 11,
+      "prefix": "BROKER"
+    },
+    {
       "fqn": "leyyo.broker.BrokerDataVersionInvalidError",
       "kind": "error",
       "name": "BrokerDataVersionInvalidError",
@@ -23084,12 +23587,27 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 6,
+      "line": 7,
       "values": [
         "ok",
         "retried",
         "dead-letter",
         "kept"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.ConsumerStatus",
+      "kind": "literal",
+      "name": "ConsumerStatus",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
       ]
     },
     {
@@ -23143,7 +23661,7 @@
       "package": "@leyyo/broker-kafka",
       "repo": "broker-mono",
       "source": "workspaces/kafka/src/config/kafka.config.ts",
-      "line": 27,
+      "line": 34,
       "prefix": "BROKER_KAFKA"
     },
     {
@@ -24895,7 +25413,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 392,
+      "line": 393,
       "targets": [
         "class"
       ]
@@ -24993,7 +25511,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 19,
+      "line": 20,
       "values": [
         "declared",
         "observed"
@@ -25006,7 +25524,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 20,
+      "line": 21,
       "values": [
         "server",
         "client"
@@ -25144,7 +25662,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 17,
+      "line": 18,
       "values": [
         "as-is",
         "kebab",
@@ -25194,6 +25712,20 @@
       "params": []
     },
     {
+      "fqn": "leyyo.core.ConnectionDirection",
+      "kind": "literal",
+      "name": "ConnectionDirection",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/literals.ts",
+      "line": 26,
+      "values": [
+        "inbound",
+        "outbound",
+        "mixed"
+      ]
+    },
+    {
       "fqn": "leyyo.core.ConnectionsConfig",
       "kind": "config",
       "name": "ConnectionsConfig",
@@ -25234,7 +25766,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/variants.ts",
-      "line": 72,
+      "line": 73,
       "targets": [
         "field"
       ],
@@ -25249,7 +25781,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/variants.ts",
-      "line": 75,
+      "line": 76,
       "targets": [
         "field"
       ]
@@ -25261,7 +25793,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 334,
+      "line": 335,
       "targets": [
         "class"
       ]
@@ -25297,7 +25829,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 18,
+      "line": 19,
       "values": [
         "production",
         "development",
@@ -25334,7 +25866,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 452,
+      "line": 453,
       "targets": [
         "field"
       ]
@@ -25360,7 +25892,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 449,
+      "line": 450,
       "targets": [
         "field"
       ]
@@ -25372,7 +25904,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 16,
+      "line": 17,
       "values": [
         "strip",
         "allow",
@@ -25400,7 +25932,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 288,
+      "line": 289,
       "targets": [
         "field"
       ]
@@ -25478,7 +26010,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 455,
+      "line": 456,
       "targets": [
         "field"
       ]
@@ -25583,7 +26115,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 376,
+      "line": 377,
       "targets": [
         "class"
       ]
@@ -25643,7 +26175,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 115,
+      "line": 117,
       "targets": [
         "method"
       ]
@@ -25655,7 +26187,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/input.config.ts",
-      "line": 11,
+      "line": 12,
       "prefix": "INPUT"
     },
     {
@@ -25720,7 +26252,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 15,
+      "line": 16,
       "values": [
         "aa",
         "ab",
@@ -25995,7 +26527,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 23,
+      "line": 24,
       "values": [
         "json",
         "text"
@@ -26008,7 +26540,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 24,
+      "line": 25,
       "values": [
         "fatal",
         "error",
@@ -26081,7 +26613,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 21,
+      "line": 22,
       "values": [
         "declared",
         "observed",
@@ -26097,7 +26629,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 22,
+      "line": 23,
       "values": [
         "reader",
         "writer"
@@ -26152,7 +26684,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 143,
+      "line": 145,
       "targets": [
         "method"
       ]
@@ -26281,7 +26813,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 119,
+      "line": 121,
       "targets": [
         "method"
       ]
@@ -26466,7 +26998,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 139,
+      "line": 141,
       "targets": [
         "method"
       ]
@@ -26478,7 +27010,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 147,
+      "line": 149,
       "targets": [
         "method"
       ]
@@ -26563,7 +27095,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 395,
+      "line": 396,
       "targets": [
         "field"
       ]
@@ -26637,7 +27169,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 389,
+      "line": 390,
       "targets": [
         "class"
       ]
@@ -26688,6 +27220,23 @@
       "parent": "HttpError",
       "message": "Too Early",
       "params": []
+    },
+    {
+      "fqn": "leyyo.core.TooManyIssuesError",
+      "kind": "error",
+      "name": "TooManyIssuesError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/types/too-many-issues.error.ts",
+      "line": 11,
+      "status": 422,
+      "isInherited": false,
+      "parent": "TypeMismatchError",
+      "message": "More than {{limit}} problems below {{path}}; the rest is not checked",
+      "params": [
+        "limit",
+        "path"
+      ]
     },
     {
       "fqn": "leyyo.core.TooManyRequestsError",
@@ -26870,7 +27419,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 458,
+      "line": 459,
       "targets": [
         "field"
       ]
@@ -27307,7 +27856,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-exists.error.ts",
-      "line": 8,
+      "line": 10,
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
@@ -27986,7 +28535,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 275,
+      "line": 288,
       "targets": [
         "class"
       ]
@@ -28640,6 +29189,421 @@
       ]
     },
     {
+      "fqn": "leyyo.file.chunked.ChunkedFileForm",
+      "kind": "literal",
+      "name": "ChunkedFileForm",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/literals.ts",
+      "line": 8,
+      "values": [
+        "bucket",
+        "buffer",
+        "path"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkedUpload",
+      "kind": "interceptor",
+      "name": "ChunkedUpload",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/chunked-upload.ts",
+      "line": 151,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkedUploadBusyError",
+      "kind": "error",
+      "name": "ChunkedUploadBusyError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunked-upload-busy.error.ts",
+      "line": 8,
+      "status": 423,
+      "isInherited": true,
+      "parent": "LockedError",
+      "message": "The chunked upload is being completed",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkedUploadLimitError",
+      "kind": "error",
+      "name": "ChunkedUploadLimitError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunked-upload-limit.error.ts",
+      "line": 5,
+      "status": 429,
+      "isInherited": true,
+      "parent": "TooManyRequestsError",
+      "message": "At most {{limit}} chunked uploads may run at once per caller",
+      "params": [
+        "limit"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkedUploadNotFoundError",
+      "kind": "error",
+      "name": "ChunkedUploadNotFoundError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunked-upload-not-found.error.ts",
+      "line": 10,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "The chunked upload was not found",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkedUploadState",
+      "kind": "literal",
+      "name": "ChunkedUploadState",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/literals.ts",
+      "line": 7,
+      "values": [
+        "uploading",
+        "completing",
+        "done"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkedUploadTooLargeError",
+      "kind": "error",
+      "name": "ChunkedUploadTooLargeError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunked-upload-too-large.error.ts",
+      "line": 5,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "An upload may have at most {{maxSizeBytes}} bytes",
+      "params": [
+        "maxSizeBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkMediaTypeError",
+      "kind": "error",
+      "name": "ChunkMediaTypeError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunk-media-type.error.ts",
+      "line": 8,
+      "status": 415,
+      "isInherited": true,
+      "parent": "UnsupportedMediaTypeError",
+      "message": "A chunk is sent as application/offset+octet-stream",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkPastLengthError",
+      "kind": "error",
+      "name": "ChunkPastLengthError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunk-past-length.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The chunk ends past the length {{lengthBytes}} of the upload",
+      "params": [
+        "lengthBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkTooLargeError",
+      "kind": "error",
+      "name": "ChunkTooLargeError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunk-too-large.error.ts",
+      "line": 5,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "A chunk may have at most {{limitBytes}} bytes",
+      "params": [
+        "limitBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.TusVersionUnsupportedError",
+      "kind": "error",
+      "name": "TusVersionUnsupportedError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/tus-version-unsupported.error.ts",
+      "line": 9,
+      "status": 412,
+      "isInherited": true,
+      "parent": "PreconditionFailedError",
+      "message": "Tus-Resumable {{version}} is not supported; the server speaks 1.0.0",
+      "params": [
+        "version"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.chunked.UploadLengthInvalidError",
+      "kind": "error",
+      "name": "UploadLengthInvalidError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/upload-length-invalid.error.ts",
+      "line": 8,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "Upload-Length must be a whole number of bytes",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.chunked.UploadMetadataInvalidError",
+      "kind": "error",
+      "name": "UploadMetadataInvalidError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/upload-metadata-invalid.error.ts",
+      "line": 9,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "Upload-Metadata is not valid",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.chunked.UploadOffsetInvalidError",
+      "kind": "error",
+      "name": "UploadOffsetInvalidError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/upload-offset-invalid.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "Upload-Offset must be a whole number of bytes",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.chunked.UploadOffsetMismatchError",
+      "kind": "error",
+      "name": "UploadOffsetMismatchError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/upload-offset-mismatch.error.ts",
+      "line": 9,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Upload-Offset {{given}} does not match the offset {{offset}} of the upload",
+      "params": [
+        "given",
+        "offset"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.direct.DirectUpload",
+      "kind": "interceptor",
+      "name": "DirectUpload",
+      "package": "@leyyo/file-direct",
+      "repo": "file-mono",
+      "source": "workspaces/direct/src/direct-upload.ts",
+      "line": 218,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.direct.DirectUploadInvalidError",
+      "kind": "error",
+      "name": "DirectUploadInvalidError",
+      "package": "@leyyo/file-direct",
+      "repo": "file-mono",
+      "source": "workspaces/direct/src/errors/direct-upload-invalid.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The field {{field}} of the upload must be {{expected}}",
+      "params": [
+        "field",
+        "expected"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.direct.DirectUploadNotFoundError",
+      "kind": "error",
+      "name": "DirectUploadNotFoundError",
+      "package": "@leyyo/file-direct",
+      "repo": "file-mono",
+      "source": "workspaces/direct/src/errors/direct-upload-not-found.error.ts",
+      "line": 8,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "The upload was not found",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.direct.DirectUploadTooLargeError",
+      "kind": "error",
+      "name": "DirectUploadTooLargeError",
+      "package": "@leyyo/file-direct",
+      "repo": "file-mono",
+      "source": "workspaces/direct/src/errors/direct-upload-too-large.error.ts",
+      "line": 5,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "An upload may have at most {{maxSizeBytes}} bytes",
+      "params": [
+        "maxSizeBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.download.DownloadContentMismatchError",
+      "kind": "error",
+      "name": "DownloadContentMismatchError",
+      "package": "@leyyo/file-download",
+      "repo": "file-mono",
+      "source": "workspaces/download/src/errors/download-content-mismatch.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The file is kept as {{stored}} but its content is {{found}}",
+      "params": [
+        "stored",
+        "found"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.download.DownloadNotFoundError",
+      "kind": "error",
+      "name": "DownloadNotFoundError",
+      "package": "@leyyo/file-download",
+      "repo": "file-mono",
+      "source": "workspaces/download/src/errors/download-not-found.error.ts",
+      "line": 8,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "The file to download was not found",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.file.download.FileDownload",
+      "kind": "interceptor",
+      "name": "FileDownload",
+      "package": "@leyyo/file-download",
+      "repo": "file-mono",
+      "source": "workspaces/download/src/file-download.ts",
+      "line": 250,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.download.FileExport",
+      "kind": "interceptor",
+      "name": "FileExport",
+      "package": "@leyyo/file-download",
+      "repo": "file-mono",
+      "source": "workspaces/download/src/export/file-export.ts",
+      "line": 49,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.download.ZipEntrySizeError",
+      "kind": "error",
+      "name": "ZipEntrySizeError",
+      "package": "@leyyo/file-download",
+      "repo": "file-mono",
+      "source": "workspaces/download/src/errors/zip-entry-size.error.ts",
+      "line": 9,
+      "status": 500,
+      "isInherited": true,
+      "parent": "InternalServerError",
+      "message": "The zip entry {{name}} has {{sizeBytes}} bytes, not what it was given",
+      "params": [
+        "name",
+        "sizeBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.FileNotFoundError",
+      "kind": "error",
+      "name": "FileNotFoundError",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "source": "workspaces/base/src/errors/file-not-found.error.ts",
+      "line": 8,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "The file {{id}} was not found",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.FileState",
+      "kind": "literal",
+      "name": "FileState",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "newly",
+        "claimed"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.FileVersionConflictError",
+      "kind": "error",
+      "name": "FileVersionConflictError",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "source": "workspaces/base/src/errors/file-version-conflict.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The file {{id}} is at version {{version}}, not {{given}}",
+      "params": [
+        "id",
+        "version",
+        "given"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.xlsx.XlsxRowLimitError",
+      "kind": "error",
+      "name": "XlsxRowLimitError",
+      "package": "@leyyo/file-xlsx",
+      "repo": "file-mono",
+      "source": "workspaces/xlsx/src/errors/xlsx-row-limit.error.ts",
+      "line": 8,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "A sheet holds at most {{limit}} rows",
+      "params": [
+        "limit"
+      ]
+    },
+    {
       "fqn": "leyyo.flow.code.CodeFailedError",
       "kind": "error",
       "name": "CodeFailedError",
@@ -29263,6 +30227,19 @@
         "machine",
         "event",
         "from"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.fsm.IsState",
+      "kind": "validator",
+      "name": "IsState",
+      "package": "@leyyo/flow-fsm",
+      "repo": "flow-mono",
+      "source": "workspaces/fsm/src/is-state.ts",
+      "line": 16,
+      "message": "Must be a state of {{machine}}",
+      "params": [
+        "machine"
       ]
     },
     {
@@ -29982,7 +30959,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 130,
+      "line": 147,
       "targets": [
         "method"
       ]
@@ -29994,7 +30971,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 172,
+      "line": 189,
       "targets": [
         "class"
       ]
@@ -30006,7 +30983,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 121,
+      "line": 138,
       "targets": [
         "method"
       ]
@@ -30018,7 +30995,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 216,
+      "line": 233,
       "targets": [
         "class"
       ]
@@ -30030,7 +31007,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 118,
+      "line": 135,
       "targets": [
         "method"
       ]
@@ -30042,7 +31019,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 80,
+      "line": 97,
       "targets": [
         "class"
       ]
@@ -30054,7 +31031,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 124,
+      "line": 141,
       "targets": [
         "method"
       ]
@@ -30066,7 +31043,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 195,
+      "line": 212,
       "targets": [
         "class"
       ]
@@ -30189,7 +31166,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/contract/grpc-api.ts",
-      "line": 78,
+      "line": 87,
       "targets": [
         "class"
       ]
@@ -30286,7 +31263,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 125,
+      "line": 130,
       "targets": [
         "class"
       ]
@@ -30298,7 +31275,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 161,
+      "line": 166,
       "targets": [
         "method"
       ]
@@ -30363,7 +31340,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/contract/grpc-api.ts",
-      "line": 112,
+      "line": 121,
       "targets": [
         "method"
       ]
@@ -30705,7 +31682,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 127,
+      "line": 142,
       "targets": [
         "class"
       ]
@@ -30747,7 +31724,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/download.ts",
-      "line": 79,
+      "line": 85,
       "contexts": [
         "http"
       ]
@@ -30759,7 +31736,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 95,
+      "line": 101,
       "targets": [
         "method"
       ]
@@ -31365,7 +32342,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 75,
+      "line": 81,
       "targets": [
         "class"
       ]
@@ -31392,7 +32369,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 107,
+      "line": 113,
       "targets": [
         "method"
       ]
@@ -31508,7 +32485,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 83,
+      "line": 89,
       "targets": [
         "method"
       ]
@@ -31578,6 +32555,22 @@
       "targets": [
         "field",
         "accessor"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.UploadStorage",
+      "kind": "decorator",
+      "name": "UploadStorage",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "source": "workspaces/base/src/server/upload-files.ts",
+      "line": 492,
+      "targets": [
+        "class",
+        "method"
+      ],
+      "contexts": [
+        "http"
       ]
     },
     {
@@ -34221,6 +35214,19 @@
       "prefix": "QUEUE_BULLMQ"
     },
     {
+      "fqn": "leyyo.queue.DeliveryMode",
+      "kind": "literal",
+      "name": "DeliveryMode",
+      "package": "@leyyo/queue",
+      "repo": "queue-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "pull",
+        "push"
+      ]
+    },
+    {
       "fqn": "leyyo.queue.Dispatcher",
       "kind": "decorator",
       "name": "Dispatcher",
@@ -34251,7 +35257,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 6,
+      "line": 9,
       "values": [
         "waiting",
         "delayed",
@@ -34267,7 +35273,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 74,
+      "line": 78,
       "targets": [
         "method"
       ]
@@ -34432,9 +35438,24 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 66,
+      "line": 70,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.queue.WorkerStatus",
+      "kind": "literal",
+      "name": "WorkerStatus",
+      "package": "@leyyo/queue",
+      "repo": "queue-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10,
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
       ]
     },
     {
@@ -34852,7 +35873,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 40,
+      "line": 41,
       "message": "Must be Base58",
       "params": []
     },
@@ -34863,7 +35884,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 52,
+      "line": 54,
       "message": "Must be Base64",
       "params": []
     },
@@ -34932,7 +35953,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 92,
+      "line": 95,
       "message": "Must be a data URI",
       "params": []
     },
@@ -35024,7 +36045,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 77,
+      "line": 80,
       "message": "Must be hexadecimal",
       "params": []
     },
@@ -36835,7 +37856,7 @@
       "package": "@leyyo/scheduler",
       "repo": "scheduler-mono",
       "source": "workspaces/base/src/job.ts",
-      "line": 125,
+      "line": 209,
       "targets": [
         "class"
       ]
@@ -37736,7 +38757,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/security.ts",
-      "line": 291,
+      "line": 302,
       "targets": [
         "class",
         "method"
@@ -38426,6 +39447,19 @@
       ]
     },
     {
+      "fqn": "leyyo.sql.SqlConnectionScope",
+      "kind": "literal",
+      "name": "SqlConnectionScope",
+      "package": "@leyyo/sql",
+      "repo": "sql-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.sql.SqlDatabaseError",
       "kind": "error",
       "name": "SqlDatabaseError",
@@ -38464,7 +39498,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-duplicate.error.ts",
-      "line": 8,
+      "line": 11,
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
@@ -38498,7 +39532,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 9,
       "values": [
         "read-uncommitted",
         "read-committed",
@@ -38523,7 +39557,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 10,
       "values": [
         "required",
         "requires-new",
@@ -39967,7 +41001,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 194,
+      "line": 195,
       "targets": [
         "method"
       ]
@@ -39979,7 +41013,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 190,
+      "line": 191,
       "targets": [
         "method"
       ]
@@ -39991,7 +41025,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 198,
+      "line": 199,
       "targets": [
         "method"
       ]
@@ -40003,7 +41037,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 169,
+      "line": 170,
       "targets": [
         "method"
       ]
@@ -40093,7 +41127,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 161,
+      "line": 162,
       "targets": [
         "class"
       ]
