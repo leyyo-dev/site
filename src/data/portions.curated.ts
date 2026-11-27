@@ -236,7 +236,7 @@ out('bike.brand', bike.brand); // ids only: no name to go stale`,
     level: 'build',
     label: 'Why no join is needed',
     summary:
-      'Since the chain of ids is in the record, a list filters, sorts and groups by it in one query on one collection: "the bikes of Italian brands" is a condition on `brand.country.id`, with no join and no second query, on every store, a document store as well as SQL. That is the reason a portion holds ids and not names: an id never changes, so what is stored is never stale, and an index on it serves every list.',
+      'Since the chain of ids is in the record, a list filters, sorts and groups by it in one query on one collection: "the bikes of Italian brands" is a condition on `brand.country.id`, with no join and no second query, on every store, a document store as well as SQL. That is the reason a portion holds ids and not names: an id never changes, so what is stored is never stale, and `leyyo run entity.schema` indexes the relation\u2019s own id (`brand.id`); a deeper path (`brand.country.id`) is read from the same record, without an index of its own.',
     examples: [
       {
         id: 'portions-filter',

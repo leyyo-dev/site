@@ -34,7 +34,12 @@ const { pathToFileURL } = require('node:url');
 
 const SITE = path.resolve(__dirname, '..');
 /** The tutorials of the site, run after the getting-started steps in this order (`src/data/`). */
-const TUTORIALS = ['tutorial-rentals.ts', 'tutorial-events.ts', 'tutorial-security.ts'];
+const TUTORIALS = [
+  'tutorial-rentals.ts',
+  'tutorial-events.ts',
+  'tutorial-security.ts',
+  'tutorial-entities.ts',
+];
 const DATA = path.join(SITE, 'src', 'data', 'cli');
 const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');
 

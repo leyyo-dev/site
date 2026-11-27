@@ -40,6 +40,16 @@ export const startDev = (path: string): readonly string[] => [
   `for i in $(seq 1 360); do s=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000${path}); [ "$s" != "000" ] && [ "$s" != "404" ] && break; sleep 0.5; done`,
 ];
 
+/**
+ * `startDev` with more variables of the environment for the server (`export X="..."` each), such as
+ * a password of the catalog the page shows as `<secret>`: the entities tutorial adds
+ * `SQL_POSTGRES_FLEET_PASSWORD`.
+ */
+export const startDevWith = (path: string, exports: readonly string[]): readonly string[] => {
+  const [up, free, start, wait] = startDev(path);
+  return [up!, free!, `${exports.join('; ')}; ${start!}`, wait!];
+};
+
 /** The tools of Kafka in `my-kafka`, on its port for the host. */
 export const kafka = (tool: string, args: string): string =>
   `docker exec my-kafka /opt/kafka/bin/${tool}.sh --bootstrap-server localhost:9094 ${args}`;

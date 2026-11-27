@@ -79,6 +79,7 @@ export default defineConfig({
             { label: 'Tutorial: a rental service', link: '/tutorial-rentals/' },
             { label: 'Tutorial: events and jobs', link: '/tutorial-events/' },
             { label: 'Tutorial: security', link: '/tutorial-security/' },
+            { label: 'Tutorial: bikes as entities', link: '/tutorial-entities/' },
             { label: 'Which one to use', link: '/which-one/' },
           ],
         },

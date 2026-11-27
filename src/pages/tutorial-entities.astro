@@ -1,0 +1,454 @@
+---
+/**
+ * The tutorial "Bikes as entities": the bikes of the rental service leave their SQLite table for
+ * `@leyyo/entity` on PostgreSQL, with a new entity, Brand. Their data is copied by a task, their
+ * routes come from one declaration, a bike stores its brand's portion, a delete goes to the trash,
+ * every write leaves its event, which the rentals side hears on Kafka, and the tests run on the
+ * memory store. The rentals stay in SQL. Every output is real: the steps of
+ * `src/data/tutorial-entities.ts` run with the published packages by `npm run cli:generate`
+ * (`src/data/cli.generated.json`), in the project the security tutorial left.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import Kind from '../components/Kind.astro';
+import generated from '../data/cli.generated.json';
+import { ENV_FLEET, TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-entities.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string => {
+  const output = run(id, index);
+  return `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}${output === '(no output)' ? '' : `\n${output}`}`;
+};
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+/** A command of a step without its output, when the page has shown one like it. */
+const command = (id: string, index: number): string => `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}`;
+
+/** What production runs and attaches beyond the steps (not run here). */
+const PRODUCTION = `// src/main.ts: a cache for the repositories, and the worker that keeps the portions current
+import { brokers } from '@leyyo/broker';
+import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
+import { EntityWorker, entityLoops, OutboxRelay } from '@leyyo/entity';
+
+CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach(); // CACHE_REDIS_*
+entityLoops.add(new EntityWorker()); // portions of a changed brand, the purge of the trash
+entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
+
+// a deploy step, once per version, with a user that may change the schema:
+//   leyyo run core.schema`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Bikes as entities',
+    description:
+      'The bikes of Velo leave their SQL table for @leyyo/entity on PostgreSQL: a new Brand entity, the data copied by a task, the standard routes from one declaration, portions and pairs, the trash, events through an outbox to Kafka, and tests on the memory store. The rentals stay in SQL.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'store', text: 'The entities and their store' },
+    { depth: 2, slug: 'import', text: 'Copy the bikes' },
+    { depth: 2, slug: 'routes', text: 'The standard routes' },
+    { depth: 2, slug: 'portions', text: 'Portions and pairs' },
+    { depth: 2, slug: 'trash', text: 'The trash' },
+    { depth: 2, slug: 'events', text: 'Every write leaves its event' },
+    { depth: 2, slug: 'tests', text: 'Tests' },
+    { depth: 2, slug: 'production', text: 'What changes in production' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial goes on where <a href="/tutorial-security/">Security</a> ends: Velo's rental API
+    in <code>my-api</code>, with its bikes and rentals in SQLite, its events on Kafka, its mail
+    queue on PostgreSQL and its routes behind a token. The fleet is about to grow: bikes get brands,
+    the desk wants to find the bikes of an Italian brand, a bike deleted by mistake must come back,
+    and the rest of the company wants to hear when a bike changes. Each of these is code written by
+    hand around a table of SQL, and the two tutorials before stopped at the same point: the record
+    rules and the outbox need the repositories of <code>@leyyo/entity</code>.
+  </p>
+  <p>
+    So the bikes move, one entity at a time, to <code>@leyyo/entity</code> on PostgreSQL, next to a
+    new entity, the brand. The rentals stay in SQL: they are plain rows that the service sums and
+    joins, and a table of SQL is still the right place for them. They keep the bike's id, which is
+    all they ever stored of a bike. Every command was run as it is shown, with the published
+    packages (<code>@leyyo/cli</code> {generated.cli}), against the Kafka and the PostgreSQL of the
+    events tutorial; run <code>npm run dev</code> in a second terminal while you follow, and send
+    the curls from the first. The desk's token is in <code>$DESK</code> and Ada's in{' '}
+    <code>$ADA</code>, signed as in the security tutorial.
+  </p>
+
+  <h2 id="store">The entities and their store</h2>
+  <p>
+    <code>@leyyo/entity</code> defines the entities and their repositories,{' '}
+    <code>@leyyo/entity-postgres</code> keeps their records on PostgreSQL (over{' '}
+    <code>@leyyo/entity-sql</code>, the part every SQL store shares), and{' '}
+    <code>@leyyo/entity-http</code> serves them; <code>@leyyo/entity-types</code> has the types a
+    front end shares with them.
+  </p>
+  <Code code={install('tb-store')} lang="bash" />
+  <p>
+    An entity is a class with <code>@Entity</code>; <code>@Infer</code> takes the types of its
+    fields from TypeScript, with their rules, as the DTOs of the tutorials before do. A brand has a
+    name and a country. The country is an enum, stored as <code>{'{ id }'}</code> like a relation,
+    and <code>inPortion</code> puts it into the brand's <em>portion</em>: whatever stores a brand
+    stores its country's id with it. The ids are given: <code>corvelli</code> is easier to read in a
+    URL and in a log than a UUID.
+  </p>
+  <Code code={file('tb-store', 'src/brand.entity.ts')} lang="ts" title="src/brand.entity.ts" />
+  <p>
+    A bike keeps the fields of its old row, with the rules of its old DTO, and gets two more: its
+    brand, a relation, and whether it is in the workshop. <code>@Filterable</code> lets a list
+    filter on a field, and makes an index for it. <code>@InHistory</code> sends the value before and
+    after a write with the write's event (<a href="#events">below</a>). The bike's id stays given:
+    the rentals hold <code>b-17</code>, and the entity keeps it.
+  </p>
+  <Code code={file('tb-store', 'src/bike.entity.ts')} lang="ts" title="src/bike.entity.ts" />
+  <p>
+    A repository reads and writes the records of one entity, in a collection of the entity store. It
+    registers itself when it is made, so the routes and the relations find it by its entity; one
+    instance per entity, made when its module loads.
+  </p>
+  <Code code={file('tb-store', 'src/brand.repo.ts')} lang="ts" title="src/brand.repo.ts" />
+  <Code code={file('tb-store', 'src/bike.repo.ts')} lang="ts" title="src/bike.repo.ts" />
+  <p>
+    The entity store sits on a SQL connection of its own, named <code>fleet</code>, beside the
+    SQLite one of the rentals, and in a schema of its own, <code>velo_fleet</code>, so its tables
+    never mix with those of pg-boss. <code>entityContext.use</code> says who writes: every write
+    fills <code>createdBy</code> and <code>updatedBy</code> from the caller of the token.
+  </p>
+  <Code code={file('tb-store', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    A named connection reads its keys under its name, <code>SQL_POSTGRES_FLEET_*</code>, so a second
+    database never takes the keys of the first. <Kind kind="env" name="DEPLOY_ENV" /> says that this
+    is a developer machine (below); <code>&lt;secret&gt;</code> is the password you chose for
+    PostgreSQL in the events tutorial. Add the keys at the end of <code>.env</code>:
+  </p>
+  <Code code={ENV_FLEET.trimEnd()} lang="dotenv" title=".env" />
+  <p>
+    A record is a JSON document, kept in a table of <code>(key, value jsonb, cas)</code> per
+    collection, so a new field never needs an <code>ALTER TABLE</code>. Tables and indexes are never
+    made when the application connects: a pod that starts must not change the schema while ten
+    others start. The schema itself is made once, by hand:
+  </p>
+  <Code code={shell('tb-store', 0)} lang="bash" />
+  <p>
+    The task <code>entity.schema</code> makes the tables and indexes every repository needs.{' '}
+    <code>LEYYO_TASK</code> runs a task of the application: <code>npm start</code> builds and starts
+    it, the connections open, nothing serves, the task runs and the application exits.{' '}
+    <a href="/cli-run/">
+      <code>leyyo run</code>
+    </a>{' '}
+    does the same for a project whose <code>package.json</code> marks it as an application with the
+    keyword <code>x-bare-app</code>, which <code>my-api</code> is not. <code>--dry-run</code> prints
+    the plan and changes nothing (the lines of the build are left out here):
+  </p>
+  <Code code={shell('tb-store', 1)} lang="bash" />
+  <p>
+    One index per filterable field, one per related id the workers look owners up by, here{' '}
+    <code>brand.id</code>, one on <code>_trashId</code> for the trash, and the two collections every
+    store shares: the trash and the outbox. Then for real:
+  </p>
+  <Code code={shell('tb-store', 2)} lang="bash" />
+  <Code code={shell('tb-store', 3)} lang="bash" />
+  <p>
+    On a developer machine (<code>DEPLOY_ENV=development</code>) the application makes what is
+    missing when it starts, so after a new <code>@Filterable</code> nobody has to remember the task;
+    in staging and production it never does, and the task runs as a step of the deploy.
+  </p>
+
+  <h2 id="import">Copy the bikes</h2>
+  <p>The bikes are still in SQLite:</p>
+  <Code code={shell('tb-import', 0)} lang="bash" />
+  <p>
+    A task of the application copies them: it has the application's config and connections, and runs
+    once. It reads the table with the SQL connection the service already has and inserts each bike
+    with its id, so every rental still finds its bike. A bike that is there already is left alone,
+    so a second run does no harm:
+  </p>
+  <Code
+    code={file('tb-import', 'src/import-bikes.task.ts')}
+    lang="ts"
+    title="src/import-bikes.task.ts"
+  />
+  <p>
+    <code>src/main.ts</code> imports it for this one step, with{' '}
+    <code>import './import-bikes.task.ts';</code>:
+  </p>
+  <Code code={shell('tb-import', 1)} lang="bash" />
+  <Code code={shell('tb-import', 2)} lang="bash" />
+  <p>
+    In PostgreSQL every bike is one row with its record in <code>value</code>; the repository wrote
+    the revision, the dates and who wrote:
+  </p>
+  <Code code={shell('tb-import', 3)} lang="bash" />
+
+  <h2 id="routes">The standard routes</h2>
+  <p>
+    The SQL bikes go: their table, <code>BikeService</code>, the old controller, the{' '}
+    <code>Bike</code> DTO of <code>src/rentals.dto.ts</code> and the task, which did its job. SQLite
+    can not drop the foreign key of <code>rentals.bike_id</code>, and checks the keys inside the
+    transaction a migration runs in, so a fifth migration makes <code>rentals</code> again without
+    it, and <code>receipts</code>, which refers to <code>rentals</code>, with it:
+  </p>
+  <Code
+    code={file('tb-routes', 'V005__drop_bikes.sql')}
+    lang="sql"
+    title="src/assets/migrations/sqlite/main/V005__drop_bikes.sql"
+  />
+  <p>
+    The routes of an entity come from one declaration. <code>EntityApi(Bike)</code> is the contract:
+    lists with <code>limit</code> and <code>offset</code>, <code>POST /filter</code>, pairs, one
+    bike, create, replace and patch with the revision, delete. Its input is the entity's own fields,
+    checked before the repository sees them. The fleet needs no clone, no raw record and no report,
+    so <code>except</code> leaves them out:
+  </p>
+  <Code code={file('tb-routes', 'src/bike.api.ts')} lang="ts" title="src/bike.api.ts" />
+  <p>
+    <code>EntityController</code> serves the contract from the repository. The security is the
+    service's own, as on every controller: the desk manages the fleet (<code>bike:manage</code>),
+    and the list, the filter and one bike stay open to everyone, as the fleet's list was. A route of
+    the class is changed by overriding its method; here only its decorators change. The brands get
+    the same two files, <code>src/brand.api.ts</code> and <code>src/brand.controller.ts</code>, with{' '}
+    <code>brand:manage</code>.
+  </p>
+  <Code
+    code={file('tb-routes', 'src/bike.controller.ts')}
+    lang="ts"
+    title="src/bike.controller.ts"
+  />
+  <p>
+    Velo's IAM grants the desk the two new permissions instead of <code>bike:add</code>:
+  </p>
+  <Code
+    code={file('tb-routes', 'src/velo-security.provider.ts')}
+    lang="ts"
+    title="src/velo-security.provider.ts"
+  />
+  <p>The rentals read a bike from its repository instead of the table:</p>
+  <Code
+    code={file('tb-routes', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <Code code={file('tb-routes', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    The list is a page of views, <code>fields</code> cut to what a screen shows (with the id):
+  </p>
+  <Code code={shell('tb-routes', 0)} lang="bash" />
+  <p>The desk adds a bike; the answer carries the fields the repository wrote:</p>
+  <Code code={shell('tb-routes', 1)} lang="bash" />
+  <Code code={shell('tb-routes', 2)} lang="bash" />
+  <p>
+    A change names the revision it read. The desk renames the bike, which read revision 1, and the
+    bike is at revision 2:
+  </p>
+  <Code code={shell('tb-routes', 3)} lang="bash" />
+  <p>
+    A second screen that read revision 1 too and saves now is refused, instead of undoing the first
+    change without a word; it reads the bike again and saves on revision 2:
+  </p>
+  <Code code={shell('tb-routes', 4)} lang="bash" />
+
+  <h2 id="portions">Portions and pairs</h2>
+  <p>The desk adds two brands, one from Italy, one from Denmark:</p>
+  <Code code={shell('tb-portions', 0)} lang="bash" />
+  <Code code={shell('tb-portions', 1)} lang="bash" />
+  <p>
+    A bike gets its brand by its id. The answer shows the brand as a <em>pair</em>, the shape a
+    screen draws a relation with (<code>id</code>, <code>name</code>, and an icon or a colour when
+    the entity has them), filled when the bike is read. The country has no texts, so its pair is
+    named by its key.
+  </p>
+  <Code code={shell('tb-portions', 2)} lang="bash" />
+  <p>b-17 gets the Danish brand and b-21 the Italian one, with the same answer:</p>
+  <Code code={`${command('tb-portions', 3)}\n${command('tb-portions', 4)}`} lang="bash" />
+  <p>
+    What is stored is the brand's portion: its id, and the id of the country, which the brand marks{' '}
+    <code>inPortion</code>. Ids only, never a name: a renamed brand is shown with its new name at
+    once, and no bike is written again.
+  </p>
+  <Code code={shell('tb-portions', 5)} lang="bash" />
+  <p>
+    Since the country's id is in every bike, "the bikes of Italian brands" is one condition on one
+    table, <code>brand.country.id</code>, with no join and no query of the brands first:
+  </p>
+  <Code code={shell('tb-portions', 6)} lang="bash" />
+  <p>
+    The conditions come from the caller, so the repository checks each against the field's type
+    before any query runs. <code>includes</code> is for lists, and <code>id</code> is a text:
+  </p>
+  <Code code={shell('tb-portions', 7)} lang="bash" />
+
+  <h2 id="trash">The trash</h2>
+  <p>
+    <code>DELETE</code> moves a bike to the trash: it leaves every read, and nothing is lost. The
+    contract has no route that brings it back, and <code>DELETE</code> answers <code>204</code>{' '}
+    without the trash id, so the bike's contract gets a route of its own:
+  </p>
+  <Code code={file('tb-trash', 'src/bike.api.ts')} lang="ts" title="src/bike.api.ts" />
+  <p>
+    The stored record knows its trash id, and <code>recover</code> brings back what that one delete
+    moved:
+  </p>
+  <Code
+    code={file('tb-trash', 'src/bike.controller.ts')}
+    lang="ts"
+    title="src/bike.controller.ts"
+  />
+  <p>The desk deletes b-70 by mistake:</p>
+  <Code code={shell('tb-trash', 0)} lang="bash" />
+  <Code code={shell('tb-trash', 1)} lang="bash" />
+  <Code code={shell('tb-trash', 2)} lang="bash" />
+  <p>And brings it back, as it was:</p>
+  <Code code={shell('tb-trash', 3)} lang="bash" />
+  <Code code={shell('tb-trash', 4)} lang="bash" />
+  <p>
+    A trashed bike's unique values become free, and its revision moves on with the delete and the
+    recover. A bike sold for scrap is removed for good with <code>repo.remove(id)</code>.
+  </p>
+
+  <h2 id="events">Every write leaves its event</h2>
+  <p>
+    Every write above left an event in the outbox, a collection of the entity store, in the same
+    transaction as the record: <code>record-created</code>, <code>record-updated</code>,{' '}
+    <code>record-trashed</code> and <code>record-recovered</code>, on a topic of its entity. A
+    record is never saved without its event, and no event leaves for a write that was rolled back,
+    the gap the events tutorial left open. Nothing has sent them yet:
+  </p>
+  <Code code={shell('tb-events', 1)} lang="bash" />
+  <p>
+    <code>OutboxRelay</code> sends them to Kafka, oldest first, each record's events in the order
+    they were written; <code>entityLoops</code> starts it when the application is ready and stops it
+    when it drains. The rentals listen to{' '}
+    <Kind kind="event" name="velo.rentals.bike.record-updated" />: a bike sent to the workshop while
+    a rider has it out is a call the desk has to make.
+  </p>
+  <Code code={file('tb-events', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    The event names the record and its revision, who wrote it and when, the fields that changed, and
+    the values of the <code>@InHistory</code> fields before and after. The listener reads what it
+    needs and lets the rest through as it came:
+  </p>
+  <Code
+    code={file('tb-events', 'src/bike-updated.dto.ts')}
+    lang="ts"
+    title="src/bike-updated.dto.ts"
+  />
+  <Code code={file('tb-events', 'src/fleet.listener.ts')} lang="ts" title="src/fleet.listener.ts" />
+  <p>A bike in the workshop is not rented either, with an error of its own:</p>
+  <Code code={shell('tb-events', 0)} lang="bash" />
+  <Code
+    code={file('tb-events', 'src/errors/bike-in-repair.error.ts')}
+    lang="ts"
+    title="src/errors/bike-in-repair.error.ts"
+  />
+  <p>The contract names it, so its clients know it:</p>
+  <Code code={file('tb-events', 'src/rentals.api.ts')} lang="ts" title="src/rentals.api.ts" />
+  <p>
+    The rentals read the bike's flag; this check needs no event, since both live in one service:
+  </p>
+  <Code
+    code={file('tb-events', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>b-21 has been out on rental 1 since the first tutorial. The desk sends it to the workshop:</p>
+  <Code code={shell('tb-events', 2)} lang="bash" />
+  <p>
+    The listener heard it and warns the desk, in the log of <code>npm run dev</code>:
+  </p>
+  <Code code={file('tb-events', 'dev-fleet.log')} lang="text" />
+  <p>The relay sent everything that waited, and Kafka keeps the event as it went (its time cut):</p>
+  <Code code={shell('tb-events', 3)} lang="bash" />
+  <Code code={shell('tb-events', 4)} lang="bash" />
+  <p>b-70 goes to the workshop too, while nobody has it, and Ada can not rent it:</p>
+  <Code code={command('tb-events', 5)} lang="bash" />
+  <Code code={shell('tb-events', 6)} lang="bash" />
+  <Code code={shell('tb-events', 7)} lang="bash" />
+
+  <h2 id="tests">Tests</h2>
+  <p>
+    The tests need neither PostgreSQL nor Kafka: <code>MemoryEntityStore</code> of{' '}
+    <code>@leyyo/entity/testing</code> keeps the records in the process, with the same repositories,
+    checks and outbox, and the memory broker stands for Kafka. A test sends the outbox itself:{' '}
+    <code>drainOutbox</code> runs the relay until nothing waits, and the broker's{' '}
+    <code>drain()</code> lets the listeners handle each batch. The test kit captures the log lines,
+    so the listener's warning is an assertion like any other.
+  </p>
+  <Code code={file('tb-test', 'test/fleet.test.ts')} lang="ts" title="test/fleet.test.ts" />
+  <p>
+    The tests of the tutorials before add their bikes through the new controller, with{' '}
+    <code>create</code> instead of <code>add</code>, and attach the memory store in their setup; the
+    rest stays:
+  </p>
+  <Code code={file('tb-test', 'test/rentals.test.ts')} lang="ts" title="test/rentals.test.ts" />
+  <Code code={`$ npm test\n${run('tb-test')}`} lang="bash" />
+
+  <h2 id="production">What changes in production</h2>
+  <ul>
+    <li>
+      <strong>The schema:</strong> with <code>DEPLOY_ENV=production</code> the pods never touch it;
+      a step of the deploy runs <code>leyyo run core.schema</code>, the schema of every package (the
+      entities' step among them), with a database user that may change it, before the new version
+      writes.
+    </li>
+    <li>
+      <strong>The cache:</strong> a repository given a cache connection (<code>cache: 'main'</code>{' '}
+      in its options) reads through it, "not found" included, and clears a record on every write;
+      the repositories here read the store directly.
+    </li>
+    <li>
+      <strong>The worker:</strong> a brand that moves to another country changes the portion every
+      bike of it stores. <code>EntityWorker</code> rewrites them from the brand's event, and empties
+      the trash after 30 days; it takes its events through the hub of the broker. Without it the
+      bikes keep the old country and the trash only grows.
+    </li>
+    <li>
+      <strong>The relay:</strong> every pod may run one; each claims an event before it sends it, so
+      two never send the same, and the events of a record keep their order.
+    </li>
+  </ul>
+  <Code code={PRODUCTION} lang="ts" title="src/main.ts (production, not run here)" />
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/entity/#define">Entities</a>: <a href="/entity/#relations">relations</a>,{' '}
+      <a href="/entity/#lists">lists and their filters</a>,{' '}
+      <a href="/entity/#http">the standard routes</a>, <a href="/entity/#trash">the trash</a>,{' '}
+      <a href="/entity/#events">the events</a> and <a href="/entity/#stores">the stores</a>.
+    </li>
+    <li>
+      <a href="/portions-and-pairs/#portion">Portions and pairs</a>: what is stored, what is shown,{' '}
+      <a href="/portions-and-pairs/#no-join">why no join is needed</a>, and portions that follow
+      their source.
+    </li>
+    <li>
+      <a href="/outbox-sagas/#outbox">Outbox and sagas</a>: events written with their record, and
+      work across services.
+    </li>
+    <li>
+      <a href="/brokers/#listeners">Brokers</a>: groups, retries and dead letters.
+    </li>
+    <li>
+      <a href="/cli-run/">
+        <code>leyyo run</code>
+      </a>
+      : the tasks of an application.
+    </li>
+    <li>
+      <a href="/test-kit/#app">Testing</a>: the application in a test, overrides and fake servers.
+    </li>
+  </ul>
+</StarlightPage>
