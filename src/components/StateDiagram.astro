@@ -1,0 +1,211 @@
+---
+/**
+ * A state machine drawn from its own JSON (`machine.toJSON()` of `@leyyo/flow-fsm`), as an example
+ * of the page printed it when it ran: the states in a row, the initial one marked, a final state
+ * (one nothing leaves) with a double border, the moves as arcs above (forward) and below (back),
+ * each labelled with its guard and action. Drawn here as static SVG, so a change of the machine in
+ * the example changes the drawing with the next `examples:generate` (site-37).
+ */
+import { MACHINE_DIAGRAMS } from '../data/diagrams';
+
+interface Props {
+  readonly page: string;
+  readonly section: string;
+}
+
+interface MachineJson {
+  readonly name: string;
+  readonly states: readonly string[];
+  readonly initial: string;
+  readonly transitions: Readonly<
+    Record<string, Readonly<Record<string, true | { guard?: string; action?: string }>>>
+  >;
+}
+
+const { page, section } = Astro.props;
+const entry = MACHINE_DIAGRAMS.find((d) => d.page === page && d.section === section);
+const files = import.meta.glob<{ outputs: Record<string, { label: string; code: string }[]> }>(
+  '../data/*.generated.json',
+  { eager: true },
+);
+const source = entry === undefined ? undefined : files[`../data/${entry.from.file}.generated.json`];
+const code = source?.outputs[entry?.from.example ?? '']?.find(
+  (o) => o.label === entry?.from.label,
+)?.code;
+const machine: MachineJson | undefined = code === undefined ? undefined : JSON.parse(code);
+if (entry !== undefined && machine === undefined) {
+  throw new TypeError(`${entry.from.example}: no output ${entry.from.label} to draw`);
+}
+
+const WIDTH = 720;
+const BOX_W = 118;
+const BOX_H = 34;
+const states = machine?.states ?? [];
+const step = (WIDTH - 60) / Math.max(states.length, 1);
+const xOf = (s: string): number => 40 + step * states.indexOf(s) + step / 2;
+const moves = Object.entries(machine?.transitions ?? {}).flatMap(([from, tos]) =>
+  Object.entries(tos).map(([to, rule]) => ({
+    from,
+    to,
+    label:
+      rule === true ? '' : [rule.guard, rule.action].filter((x) => x !== undefined).join(' / '),
+  })),
+);
+const span = (m: { from: string; to: string }): number =>
+  Math.abs(states.indexOf(m.to) - states.indexOf(m.from));
+const maxUp = Math.max(
+  1,
+  ...moves.filter((m) => states.indexOf(m.to) > states.indexOf(m.from)).map(span),
+);
+const maxDown = Math.max(
+  1,
+  ...moves.filter((m) => states.indexOf(m.to) < states.indexOf(m.from)).map(span),
+);
+const LIFT = 34;
+const MID = 40 + maxUp * LIFT;
+const height = MID + BOX_H + maxDown * LIFT + 40;
+const isFinal = (s: string): boolean => Object.keys(machine?.transitions[s] ?? {}).length === 0;
+const arcs = moves.map((m) => {
+  const forward = states.indexOf(m.to) > states.indexOf(m.from);
+  const x1 = xOf(m.from) + (forward ? 18 : -18);
+  const x2 = xOf(m.to) + (forward ? -18 : 18);
+  const y = forward ? MID : MID + BOX_H;
+  const lift = span(m) * LIFT;
+  const cy = forward ? y - lift : y + lift;
+  return {
+    d: `M ${x1} ${y} C ${x1} ${cy}, ${x2} ${cy}, ${x2} ${y}`,
+    lx: (x1 + x2) / 2,
+    ly: forward ? cy + lift * 0.25 - 4 : cy - lift * 0.25 + 12,
+    label: m.label,
+  };
+});
+---
+
+{machine !== undefined && (
+  <figure class="ly-flow ly-fsm">
+    <svg
+      viewBox={`0 0 ${WIDTH} ${height}`}
+      role="img"
+      aria-label={`The states of ${machine.name} and the moves between them`}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <marker
+          id={`ly-fsm-${page}-${section}`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0,0 L10,5 L0,10 z" class="ly-flow-head" />
+        </marker>
+      </defs>
+      <circle
+        cx={xOf(machine.initial) - BOX_W / 2 - 22}
+        cy={MID + BOX_H / 2}
+        r="5"
+        class="ly-fsm-start"
+      />
+      <line
+        x1={xOf(machine.initial) - BOX_W / 2 - 16}
+        y1={MID + BOX_H / 2}
+        x2={xOf(machine.initial) - BOX_W / 2 - 2}
+        y2={MID + BOX_H / 2}
+        class="ly-flow-arrow"
+        marker-end={`url(#ly-fsm-${page}-${section})`}
+      />
+      {arcs.map((a) => (
+        <g>
+          <path d={a.d} class="ly-fsm-arc" marker-end={`url(#ly-fsm-${page}-${section})`} />
+          {a.label !== '' && (
+            <text x={a.lx} y={a.ly} text-anchor="middle" class="ly-flow-text">
+              {a.label}
+            </text>
+          )}
+        </g>
+      ))}
+      {states.map((s) => (
+        <g>
+          <rect
+            x={xOf(s) - BOX_W / 2}
+            y={MID}
+            width={BOX_W}
+            height={BOX_H}
+            rx="17"
+            class="ly-flow-actor"
+          />
+          {isFinal(s) && (
+            <rect
+              x={xOf(s) - BOX_W / 2 + 3}
+              y={MID + 3}
+              width={BOX_W - 6}
+              height={BOX_H - 6}
+              rx="14"
+              class="ly-fsm-final"
+            />
+          )}
+          <text x={xOf(s)} y={MID + BOX_H / 2 + 4} text-anchor="middle" class="ly-flow-actor-text">
+            {s}
+          </text>
+        </g>
+      ))}
+    </svg>
+    <figcaption>
+      {machine.name}, drawn from <code>machine.toJSON()</code> of the example below: forward moves
+      above, moves back below, guard / action on each.
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .ly-flow {
+    margin: 1rem 0 0.5rem;
+  }
+  .ly-flow svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sl-font);
+  }
+  .ly-flow figcaption {
+    margin-top: 0.35rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-flow-actor {
+    fill: var(--sl-color-accent-low);
+    stroke: var(--sl-color-accent);
+  }
+  .ly-flow-actor-text {
+    fill: var(--sl-color-white);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ly-flow-text {
+    fill: var(--sl-color-gray-1);
+    font-size: 12px;
+    /* a halo of the page's background, so a label stays readable over the arcs it crosses */
+    paint-order: stroke;
+    stroke: var(--sl-color-bg);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .ly-flow-arrow,
+  .ly-fsm-arc {
+    fill: none;
+    stroke: var(--sl-color-gray-2);
+    stroke-width: 1.4;
+  }
+  .ly-flow-head {
+    fill: var(--sl-color-gray-2);
+  }
+  .ly-fsm-start {
+    fill: var(--sl-color-gray-2);
+  }
+  .ly-fsm-final {
+    fill: none;
+    stroke: var(--sl-color-accent);
+  }
+</style>

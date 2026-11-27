@@ -457,3 +457,21 @@ export const DIAGRAMS: readonly Diagram[] = [
     ],
   },
 ];
+
+/**
+ * A state machine drawn from its own JSON, as an example printed it (`src/components/StateDiagram.astro`):
+ * the generated file of a page, the example and the label of its output.
+ */
+export interface MachineDiagram {
+  readonly page: string;
+  readonly section: string;
+  readonly from: { readonly file: string; readonly example: string; readonly label: string };
+}
+
+export const MACHINE_DIAGRAMS: readonly MachineDiagram[] = [
+  {
+    page: 'state-machines',
+    section: 'machine',
+    from: { file: 'state-machines', example: 'fsm-json', label: 'stored' },
+  },
+];

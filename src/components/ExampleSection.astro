@@ -17,6 +17,7 @@ import SeeAlso from './SeeAlso.astro';
 import PrincipleBadges from './PrincipleBadges.astro';
 import MistakeLines from './MistakeLines.astro';
 import FlowDiagram from './FlowDiagram.astro';
+import StateDiagram from './StateDiagram.astro';
 import numbers from '../data/example-numbers.json';
 
 /** The compiled parts of the examples (`compiled`), by page id and example id. */
@@ -420,6 +421,7 @@ const shownOf = (
   <PrincipleBadges ids={section.principles ?? []} />
   <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
   <FlowDiagram page={page} section={section.id} />
+  <StateDiagram page={page} section={section.id} />
   {section.examples
     .map((e) => ({ e, shown: shownOf(e) }))
     .map(({ e, shown }) => (
