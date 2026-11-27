@@ -18,6 +18,10 @@
     ],
     "engine-run": [
       {
+        "label": "diagram:blueprint",
+        "code": "{\n  \"fqn\": \"velo.orders.ConfirmOrder\",\n  \"version\": 1,\n  \"nodes\": [\n    {\n      \"id\": \"node-1\",\n      \"connector\": \"velo.orders.OrderPlaced@1\",\n      \"inputs\": {}\n    },\n    {\n      \"id\": \"node-2\",\n      \"connector\": \"velo.notify.SendEmail@1\",\n      \"inputs\": {\n        \"to\": \"{{node-1.email}}\",\n        \"subject\": \"Your order {{$input.orderId}}\"\n      }\n    },\n    {\n      \"id\": \"node-3\",\n      \"connector\": \"velo.notify.SendSms@1\",\n      \"inputs\": {\n        \"phone\": \"{{node-1.phone}}\",\n        \"text\": \"We could not mail {{node-1.email}}\"\n      }\n    },\n    {\n      \"id\": \"node-4\",\n      \"connector\": \"velo.ops.OpenIncident@1\",\n      \"inputs\": {\n        \"error\": \"{{node-2.error.name}}\",\n        \"order\": \"{{$input.orderId}}\"\n      }\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"node-1-default-node-2\",\n      \"source\": \"node-1\",\n      \"sourcePort\": \"default\",\n      \"target\": \"node-2\"\n    },\n    {\n      \"id\": \"node-2-bounced-node-3\",\n      \"source\": \"node-2\",\n      \"sourcePort\": \"bounced\",\n      \"target\": \"node-3\"\n    },\n    {\n      \"id\": \"node-2-error-node-4\",\n      \"source\": \"node-2\",\n      \"sourcePort\": \"error\",\n      \"target\": \"node-4\"\n    }\n  ]\n}"
+      },
+      {
         "label": "run.status",
         "code": "\"completed\""
       },

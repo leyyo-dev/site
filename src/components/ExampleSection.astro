@@ -18,6 +18,7 @@ import PrincipleBadges from './PrincipleBadges.astro';
 import MistakeLines from './MistakeLines.astro';
 import FlowDiagram from './FlowDiagram.astro';
 import StateDiagram from './StateDiagram.astro';
+import BlueprintDiagram from './BlueprintDiagram.astro';
 import numbers from '../data/example-numbers.json';
 
 /** The compiled parts of the examples (`compiled`), by page id and example id. */
@@ -66,7 +67,8 @@ const outputsOf = (e: PiiExample): { label: string; code: string; lang: string }
   const list = outputs[e.id];
   // The build stops here: an example the generated file lacks would show no output.
   if (list === undefined) throw new TypeError(`${e.id}: run npm run examples:generate ${page}`);
-  return list.map((o) => ({ ...o, lang: 'json' }));
+  // an output under a `diagram:` label feeds a drawing of the section, never a box
+  return list.filter((o) => !o.label.startsWith('diagram:')).map((o) => ({ ...o, lang: 'json' }));
 };
 
 /**
@@ -422,6 +424,7 @@ const shownOf = (
   <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
   <FlowDiagram page={page} section={section.id} />
   <StateDiagram page={page} section={section.id} />
+  <BlueprintDiagram page={page} section={section.id} />
   {section.examples
     .map((e) => ({ e, shown: shownOf(e) }))
     .map(({ e, shown }) => (

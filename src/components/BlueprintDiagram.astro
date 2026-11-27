@@ -1,0 +1,208 @@
+---
+/**
+ * A flow of the flow engine drawn from its own `BlueprintJson`, as an example printed it under a
+ * `diagram:` label (an output never shown as a box): the nodes in columns by how far they are from
+ * the start, each with its id and its connector, the edges labelled with the port they leave by;
+ * an `error` or `timeout` port is drawn dashed (site-37).
+ */
+import { BLUEPRINT_DIAGRAMS } from '../data/diagrams';
+
+interface Props {
+  readonly page: string;
+  readonly section: string;
+}
+
+interface Blueprint {
+  readonly fqn: string;
+  readonly version: number;
+  readonly nodes: readonly { readonly id: string; readonly connector: string }[];
+  readonly edges: readonly {
+    readonly source: string;
+    readonly sourcePort: string;
+    readonly target: string;
+  }[];
+}
+
+const { page, section } = Astro.props;
+const entry = BLUEPRINT_DIAGRAMS.find((d) => d.page === page && d.section === section);
+const files = import.meta.glob<{ outputs: Record<string, { label: string; code: string }[]> }>(
+  '../data/*.generated.json',
+  { eager: true },
+);
+const source = entry === undefined ? undefined : files[`../data/${entry.from.file}.generated.json`];
+const code = source?.outputs[entry?.from.example ?? '']?.find(
+  (o) => o.label === entry?.from.label,
+)?.code;
+const flow: Blueprint | undefined = code === undefined ? undefined : JSON.parse(code);
+if (entry !== undefined && flow === undefined) {
+  throw new TypeError(`${entry.from.example}: no output ${entry.from.label} to draw`);
+}
+
+const nodes = flow?.nodes ?? [];
+const edges = (flow?.edges ?? []).map((e) => ({
+  from: e.source,
+  to: e.target,
+  port: e.sourcePort,
+}));
+// the column of a node: its longest distance from a node nothing leads to
+const level = new Map<string, number>(nodes.map((n) => [n.id, 0]));
+for (let round = 0; round < nodes.length; round += 1) {
+  for (const e of edges) {
+    const next = (level.get(e.from) ?? 0) + 1;
+    if (next > (level.get(e.to) ?? 0) && next < nodes.length) level.set(e.to, next);
+  }
+}
+const columns = Math.max(0, ...level.values()) + 1;
+const rowOf = new Map<string, number>();
+const perColumn = new Map<number, number>();
+for (const n of nodes) {
+  const c = level.get(n.id) ?? 0;
+  rowOf.set(n.id, perColumn.get(c) ?? 0);
+  perColumn.set(c, (perColumn.get(c) ?? 0) + 1);
+}
+const rows = Math.max(1, ...perColumn.values());
+
+const WIDTH = 720;
+const BOX_W = Math.min(150, (WIDTH - 40) / columns - 40);
+const BOX_H = 44;
+const ROW = 78;
+const height = rows * ROW + 30;
+const xOf = (id: string): number => 20 + ((WIDTH - 40) / columns) * (level.get(id) ?? 0);
+const yOf = (id: string): number => 20 + ROW * (rowOf.get(id) ?? 0);
+const short = (connector: string): string => connector.replace(/^.*\.([^.@]+)@(\d+)$/, '$1 @$2');
+const isQuiet = (port: string): boolean => port === 'error' || port === 'timeout';
+const lines = edges.map((e) => {
+  const x1 = xOf(e.from) + BOX_W;
+  const y1 = yOf(e.from) + BOX_H / 2;
+  const x2 = xOf(e.to) - 3;
+  const y2 = yOf(e.to) + BOX_H / 2;
+  const mx = (x1 + x2) / 2;
+  return {
+    d: `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`,
+    lx: mx,
+    ly: (y1 + y2) / 2 - 5,
+    port: e.port,
+    isQuiet: isQuiet(e.port),
+  };
+});
+---
+
+{flow !== undefined && (
+  <figure class="ly-flow ly-blueprint">
+    <svg
+      viewBox={`0 0 ${WIDTH} ${height}`}
+      role="img"
+      aria-label={`The flow ${flow.fqn}, version ${flow.version}: its nodes and edges`}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <marker
+          id={`ly-bp-${page}-${section}`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0,0 L10,5 L0,10 z" class="ly-flow-head" />
+        </marker>
+      </defs>
+      {lines.map((l) => (
+        <g>
+          <path
+            d={l.d}
+            class:list={['ly-bp-edge', { 'ly-bp-quiet': l.isQuiet }]}
+            marker-end={`url(#ly-bp-${page}-${section})`}
+          />
+          {l.port !== 'default' && (
+            <text x={l.lx} y={l.ly} text-anchor="middle" class="ly-flow-text">
+              {l.port}
+            </text>
+          )}
+        </g>
+      ))}
+      {nodes.map((n) => (
+        <g>
+          <rect
+            x={xOf(n.id)}
+            y={yOf(n.id)}
+            width={BOX_W}
+            height={BOX_H}
+            rx="8"
+            class="ly-flow-actor"
+          />
+          <text
+            x={xOf(n.id) + BOX_W / 2}
+            y={yOf(n.id) + 18}
+            text-anchor="middle"
+            class="ly-flow-actor-text"
+          >
+            {n.id}
+          </text>
+          <text
+            x={xOf(n.id) + BOX_W / 2}
+            y={yOf(n.id) + 34}
+            text-anchor="middle"
+            class="ly-bp-connector"
+          >
+            {short(n.connector)}
+          </text>
+        </g>
+      ))}
+    </svg>
+    <figcaption>
+      {flow.fqn} v{flow.version}, drawn from its <code>BlueprintJson</code> in the example below: a
+      dashed edge leaves by <code>error</code> or <code>timeout</code>.
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .ly-flow {
+    margin: 1rem 0 0.5rem;
+  }
+  .ly-flow svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sl-font);
+  }
+  .ly-flow figcaption {
+    margin-top: 0.35rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-flow-actor {
+    fill: var(--sl-color-accent-low);
+    stroke: var(--sl-color-accent);
+  }
+  .ly-flow-actor-text {
+    fill: var(--sl-color-white);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ly-bp-connector {
+    fill: var(--sl-color-gray-2);
+    font-size: 11px;
+  }
+  .ly-flow-text {
+    fill: var(--sl-color-gray-1);
+    font-size: 12px;
+    paint-order: stroke;
+    stroke: var(--sl-color-bg);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .ly-bp-edge {
+    fill: none;
+    stroke: var(--sl-color-gray-2);
+    stroke-width: 1.4;
+  }
+  .ly-bp-quiet {
+    stroke-dasharray: 5 4;
+  }
+  .ly-flow-head {
+    fill: var(--sl-color-gray-2);
+  }
+</style>

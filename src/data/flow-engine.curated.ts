@@ -289,6 +289,7 @@ out('email', email);`,
 ${ORDER_FLOW_IMPORTS}
 
 ${orderFlowOf()}
+out('diagram:blueprint', confirmOrder); // hide
 
 // The order service starts one run per placed order
 const run = await flowEngine.start(confirmOrder, { input: { orderId: 'R-1042', email: 'aiko@mail.example', phone: '+31 6 1234 5678' } });

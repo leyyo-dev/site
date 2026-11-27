@@ -475,3 +475,15 @@ export const MACHINE_DIAGRAMS: readonly MachineDiagram[] = [
     from: { file: 'state-machines', example: 'fsm-json', label: 'stored' },
   },
 ];
+
+/**
+ * A flow of the flow engine drawn from its `BlueprintJson` (`src/components/BlueprintDiagram.astro`),
+ * printed by an example under a `diagram:` label, which the page never shows as a box.
+ */
+export const BLUEPRINT_DIAGRAMS: readonly MachineDiagram[] = [
+  {
+    page: 'flow-engine',
+    section: 'running',
+    from: { file: 'flow-engine', example: 'engine-run', label: 'diagram:blueprint' },
+  },
+];
