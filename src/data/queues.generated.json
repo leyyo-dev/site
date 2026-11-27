@@ -26,6 +26,20 @@
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"month\": 11,\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
+    "queues-lazy-worker": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.queue.WorkerPool\",\n  \"message\": \"lazy worker loaded\",\n  \"fields\": {\n    \"worker\": \"velo.reports.ShopReportWorker\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"besiktas\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
     "queues-scheduling": [
       {
         "label": "inspected",

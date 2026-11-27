@@ -26,7 +26,7 @@ export const COLUMNAR_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, statements and bulk loads',
     summary:
-      'A columnar database keeps a table by columns, so a query that sums one column over a hundred million rows reads that column only: the database of reports, dashboards and event analytics, beside the database of the service’s own records. A connection is set up once in `main.ts` with its driver, `ColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG).attach()`; `ColumnarHost` opens it at the start and closes it at the end. The base gives every database two calls: `execute(sql, params)` runs one statement in the database’s own SQL and answers `{ rows }`, and `insert(table, rows)` loads rows keyed by column name through the database’s bulk path (an appender, a bulk insert, a load job), never one `INSERT` per row, because a warehouse that is fed one row at a time is slow and, on BigQuery or Snowflake, billed per statement. Everything else goes through the library’s client, `native`. Why a base of its own and not drivers of `@leyyo/sql`: a warehouse loads in bulk, answers huge integers and has no transactions to speak of, so the SQL contract would promise what it cannot keep.',
+      "A columnar database keeps a table by columns, so a query that sums one column over a hundred million rows reads that column only: the database of reports, dashboards and event analytics, beside the database of the service’s own records. A connection is set up once in `main.ts` with its driver, `ColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG).attach()`; `ColumnarHost` checks its config at the start, opens it on its first call (or at the start with `eager: true`, `COLUMNAR_CLICKHOUSE_EAGER`, `COLUMNAR_EAGER`, which wins; DuckDB in memory opens at the start unless `eager: false`) and closes it at the end. Until then no library is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong password or a warehouse that is down shows on that first call; `.native` before it throws `leyyo.columnar.not-open`. The library itself is at the driver’s `/sdk` entry (`import { clickhouse } from '@leyyo/columnar-clickhouse/sdk'`), no longer at its main entry. The base gives every database two calls: `execute(sql, params)` runs one statement in the database’s own SQL and answers `{ rows }`, and `insert(table, rows)` loads rows keyed by column name through the database’s bulk path (an appender, a bulk insert, a load job), never one `INSERT` per row, because a warehouse that is fed one row at a time is slow and, on BigQuery or Snowflake, billed per statement. Everything else goes through the library’s client, `native`. Why a base of its own and not drivers of `@leyyo/sql`: a warehouse loads in bulk, answers huge integers and has no transactions to speak of, so the SQL contract would promise what it cannot keep.",
     examples: [
       {
         id: 'columnar-connect',
@@ -354,7 +354,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
-      "Every driver maps its library’s errors to the same classes: a database that cannot be reached is `ColumnarUnavailableError` (503) and marks the connection down; a statement that ran out of its time `ColumnarTimeoutError` (504); a limit of the database (a quota, too many queries) `ColumnarQuotaError` (429); refused credentials `ColumnarAuthenticationError`; a conflict `ColumnarConflictError` (409); a statement the database could not run (a table that is not there) `ColumnarQueryError`; anything else `ColumnarDatabaseError`. The library’s error is the cause. Why a quota is a 429 and not a 503: a busy moment is not an outage, so only a lost connection takes the database out of service; one slow or throttled query never does. `.optional()` lets the service start without the database: `ColumnarClickhouse.named('reports').configure(COLUMNAR_CLICKHOUSE_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its statements fail at once with `ColumnarUnavailableError` until it is back, and its health check says `required: false`. The reports answer 503 while rentals go on.",
+      "Every driver maps its library’s errors to the same classes: a database that cannot be reached is `ColumnarUnavailableError` (503) and marks the connection down; a statement that ran out of its time `ColumnarTimeoutError` (504); a limit of the database (a quota, too many queries) `ColumnarQuotaError` (429); refused credentials `ColumnarAuthenticationError`; a conflict `ColumnarConflictError` (409); a statement the database could not run (a table that is not there) `ColumnarQueryError`; anything else `ColumnarDatabaseError`. The library’s error is the cause. Why a quota is a 429 and not a 503: a busy moment is not an outage, so only a lost connection takes the database out of service; one slow or throttled query never does. `.optional()` lets the service start without the database: A required connection that is eager and cannot open stops the start; one that opens on its first call fails that call and tries again on the next. `ColumnarClickhouse.named('reports').configure(COLUMNAR_CLICKHOUSE_CONFIG).optional()` is logged once when it is down as it opens (at the start when eager, else at its first call), probed in the background, its statements fail at once with `ColumnarUnavailableError` until it is back, and its health check says `required: false`. The reports answer 503 while rentals go on.",
     examples: [
       {
         id: 'columnar-errors-lost',
@@ -435,13 +435,13 @@ columnarMigrations.define({
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`ColumnarHost` gives every connection a non-critical health check, `columnar-<name>` (`SELECT 1`), and `columnarMetrics` counts its operations: `columnar_operations_total` (`connection`, `op`: `connect`, `execute`, `insert`, `ping`; `result`) and `columnar_operation_duration_seconds`. `ping` is its own `op`, so health checks are never counted as statements. The statement, its values and the table are never labels, since a label per query would explode the metrics store. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`columnars.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a password, a private key) goes out as an HMAC digest, so an audit can see that the key changed without ever seeing the key.',
+      "`ColumnarHost` gives every connection a non-critical health check, `columnar-<name>` (`SELECT 1`; `UP` with `connection: 'idle'` before it opens, without opening it), and `columnarMetrics` counts its operations: `columnar_operations_total` (`connection`, `op`: `connect`, `execute`, `insert`, `ping`; `result`) and `columnar_operation_duration_seconds`. `ping` is its own `op`, so health checks are never counted as statements. The statement, its values and the table are never labels, since a label per query would explode the metrics store. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`columnars.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a password, a private key) goes out as an HMAC digest, so an audit can see that the key changed without ever seeing the key.",
     examples: [
       {
         id: 'columnar-operations',
         title: 'Tell the platform channel when the events database connects',
         intro:
-          'The platform team keeps an eye on which service connects to which warehouse and with which settings. A hook in `main.ts` hears the connection open at the start and close at the end; here it only prints what it hears.',
+          'The platform team keeps an eye on which service connects to which warehouse and with which settings. A hook in `main.ts` hears the connection open (at the start when eager, else at its first call) and close at the end; here it only prints what it hears. DuckDB in memory stands for the warehouse and opens at the start by default.',
         kind: 'run',
         logs: false,
         code: `import { ColumnarHost, columnars } from '@leyyo/columnar';
@@ -474,7 +474,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks, so a driver is the code that is really about its database and nothing else. `columnarSuite` of `@leyyo/columnar/testing/suite` is the shared suite every driver passes; it runs against DuckDB in memory on every test run. Why a shared suite: it is the contract written as tests, so a new driver behaves like the others in the cases nobody thinks of (an empty load, a quote in a value, a lost lease), and a service that switches drivers keeps its behaviour.',
+      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks, so a driver is the code that is really about its database and nothing else. `columnarSuite` of `@leyyo/columnar/testing/suite` is the shared suite every driver passes; it runs against DuckDB in memory on every test run. Why a shared suite: it is the contract written as tests, so a new driver behaves like the others in the cases nobody thinks of (an empty load, a quote in a value, a lost lease), and a service that switches drivers keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `COLUMNAR_EAGER` decides (`false` on `ColumnarBase`), and overrides `eagerOf(options)` when it depends on the options, as DuckDB does for a database in memory; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'columnar-own-driver',
@@ -536,7 +536,11 @@ export const COLUMNAR_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap when `eager` (DuckDB in memory by default), else on its first call',
+  },
 ];
 
 /** What a connection does. */
@@ -561,7 +565,7 @@ export const COLUMNAR_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'ping()', does: '`SELECT 1`; the health check uses it' },
   {
     member: 'native, mapError(e, op?)',
-    does: 'the library’s client; its errors as the classes of the area',
+    does: 'the library’s client once open (before, `leyyo.columnar.not-open`); its errors as the classes of the area',
   },
 ];
 

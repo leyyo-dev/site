@@ -18,7 +18,7 @@ export const LAZY_SECTIONS: readonly PiiSink[] = [
     id: 'unit',
     label: 'A unit, loaded when it is first asked for',
     summary:
-      'A unit lists what it holds by FQN, each with the import that defines it. The catalog knows those names from the start without loading anything; the first `catalog.resolve` of a name loads its unit once (in code, through a typed handle: `lazyEntry<ReportService>(fqn)`, whose `load()` answers the class and `get()` the instance, with no string at the call and no cast), registers its classes in the container and runs their hooks, also while the service is running. `catalog.unitOf(name)` answers the unit that lists a name without loading it, and `unit.state` tells where it is (`defined`, then `ready`, or `failed`). A second `resolve` loads nothing again. At stop the unit’s classes are shut down with the rest. In a service `catalog.resolve(name)` uses the application’s container and lifecycle. Why units: a serverless function should not load every module at its cold start, and an error revived from another service may name a class this process has not loaded yet; because a unit lists its names up front, the catalog finds the code by the name alone, with no import path written by the caller. What it costs: the first call that asks for a unit pays for its import and its hooks; every later call finds it loaded. Measured against NestJS 12.6, like for like with its `LazyModuleLoader` (20 fresh processes, five areas, each with a heavy package): both keep the areas out of the start and pay the same at an area’s first call (about 30 ms and 4 MB of heap); leyyo starts with 57% fewer modules and 11% less heap, from the framework underneath, and answers first 16% sooner, a small lead at most within the spread of the runs. NestJS’s documented default, eager modules, loads every area at start (1,791 modules, 391 ms to the first answer); that gap is between two setups, not two lazy loaders. A unit can also own its controller, where a lazily loaded NestJS module can not register one. What lazy loading does and does not do: it moves the cost of an import from the start to the first use, it does not remove it. So it pays for code that a process rarely or never runs (an admin area, a weekly report, the routes a serverless instance never sees) and for the time until a pod is ready; code that every process soon runs anyway is loaded either way. A unit, once loaded, stays until the process ends. Measured over a simulated week of twenty areas: the eight never called are never loaded (lazy NestJS holds 16% fewer modules than its eager setup after the week, 40% fewer before the weekly call), while a service whose every area gets called ends equal to eager in time, and each first call pays its import (about 100 ms for a heavy spreadsheet library). A scheduled job gets the same from the scheduler: a lazy job (`scheduler.lazy(fqn, options)`, `@leyyo/scheduler` 2.0.27) is timed without being imported, and only the pod that claims a run loads it. Most code needs no unit at all: an `@Injectable` is already made only when it is first asked for (unless `eager`), and units are for code that should not even be imported at the start.',
+      'A unit lists what it holds by FQN, each with the import that defines it. The catalog knows those names from the start without loading anything; the first `catalog.resolve` of a name loads its unit once (in code, through a typed handle: `lazyEntry<ReportService>(fqn)`, whose `load()` answers the class and `get()` the instance, with no string at the call and no cast), registers its classes in the container and runs their hooks, also while the service is running. `catalog.unitOf(name)` answers the unit that lists a name without loading it, and `unit.state` tells where it is (`defined`, then `ready`, or `failed`). A second `resolve` loads nothing again. At stop the unit’s classes are shut down with the rest. In a service `catalog.resolve(name)` uses the application’s container and lifecycle. Why units: a serverless function should not load every module at its cold start, and an error revived from another service may name a class this process has not loaded yet; because a unit lists its names up front, the catalog finds the code by the name alone, with no import path written by the caller. What it costs: the first call that asks for a unit pays for its import and its hooks; every later call finds it loaded. Measured against NestJS 12.6, like for like with its `LazyModuleLoader` (20 fresh processes, five areas, each with a heavy package): both keep the areas out of the start and pay the same at an area’s first call (about 30 ms and 4 MB of heap); leyyo starts with 57% fewer modules and 11% less heap, from the framework underneath, and answers first 16% sooner, a small lead at most within the spread of the runs. NestJS’s documented default, eager modules, loads every area at start (1,791 modules, 391 ms to the first answer); that gap is between two setups, not two lazy loaders. A unit can also own its controller, where a lazily loaded NestJS module can not register one. What lazy loading does and does not do: it moves the cost of an import from the start to the first use, it does not remove it. So it pays for code that a process rarely or never runs (an admin area, a weekly report, the routes a serverless instance never sees) and for the time until a pod is ready; code that every process soon runs anyway is loaded either way. A unit, once loaded, stays until the process ends. Measured over a simulated week of twenty areas: the eight never called are never loaded (lazy NestJS holds 16% fewer modules than its eager setup after the week, 40% fewer before the weekly call), while a service whose every area gets called ends equal to eager in time, and each first call pays its import (about 100 ms for a heavy spreadsheet library). The areas that run handlers get the same through a form of their own, since they must time, subscribe or route a class before it is loaded: a lazy job (`scheduler.lazy`, `@leyyo/scheduler` 2.0.27) is timed without being imported and loaded only by the pod that claims a run; a lazy listener (`listeners.lazy`), worker (`workers.lazy`), pub/sub subscriber (`subscribers.lazy`) or MQTT subscriber (`mqttSubscribers.lazy`) subscribes at start and loads its class on its first message or job; a lazy WebSocket controller (`wsServer.lazy`) routes its message types from the start and loads its class on the first of them (below). Most code needs no unit at all: an `@Injectable` is already made only when it is first asked for (unless `eager`), and units are for code that should not even be imported at the start.',
     examples: [
       {
         id: 'lazy-unit',
@@ -187,6 +187,54 @@ await lifecycle.stop(); // hide`,
     nest: 'Since 12.5 `LazyModuleLoader` drops the modules of a failed load, so the next load tries again.',
   },
   {
+    id: 'areas',
+    principles: ['single-source'],
+    label: 'A job, a listener, a worker, a subscriber or a controller, loaded on its first use',
+    summary:
+      'A scheduled job, a broker listener, a queue worker, a pub/sub or MQTT subscriber and a WebSocket controller cannot simply sit in a unit: the area must time the job, subscribe the consumer, start the queue or route the message type before the class is loaded. So each area has its own lazy form, which declares the class by its FQN with what the area needs to know at start, and loads the unit on the first use: `scheduler.lazy(fqn, options)` of `@leyyo/scheduler` (the pattern and the run options; every pod times the job, and only the pod that claims a run imports it), `listeners.lazy(entry, options)` of `@leyyo/broker` (the topics and the options of `@Listener`), `workers.lazy(entry, options)` of `@leyyo/queue` (the queues, `connection` and one `concurrency`; pulled or pushed jobs), `subscribers.lazy(entry, options)` of `@leyyo/pubsub` (the channels or patterns and `pubsub`), `mqttSubscribers.lazy(entry, options)` of `@leyyo/mqtt` (the filters, made into one subscription with one `qos`, `group` and `format`) and `wsServer.lazy(entry, options)` of `@leyyo/websocket` (the message `types`; only messages, since `@OnConnect`, `@OnAuthenticate` and `@OnDisconnect` run for every connection and stay on eager controllers, and not on the first connection, which comes on every pod right after the start). In every area the declaration is the only source, so a class that also declares options is refused (`lazy-declared-twice`), a class whose methods take other topics, queues, channels, filters or types fails its load (`lazy-topics-mismatch`, `lazy-queues-mismatch`, ...); a malformed FQN, an empty list and a call after the area was prepared are refused at once; an FQN that no unit lists stops the start (`lazy-without-unit`); concurrent first uses share one load, logged at `info` with `loadMs`; and a class imported early by other code is still the lazy one, never mounted twice. A failed load fails that one use, never the scheduler, the consumer, the worker, the subscription or the connection, and the next use loads again; what that use costs is the area’s own (the table below), so a pub/sub or MQTT subscriber, whose message is lost, is made lazy only when it is rare or heavy and losing its messages while a deploy is broken is acceptable. All rest on `lazyHost` of `@leyyo/core`: the check at start (`host.check()`, which imports nothing), the shared load (`host.load()`, through the catalog into the application’s container), and a failed load forgotten so the next one starts over. What a failure means is the area’s decision; the host only throws. An application uses the area’s own `lazy`, never `lazyHost`; an area that adds such a declaration builds on it.',
+    examples: [
+      {
+        id: 'lazy-areas',
+        title: 'Six reports, each loaded only when it is needed',
+        intro:
+          'The finance and fleet reports pull in a spreadsheet library. One runs every night, one is asked through a broker event, one is a queued job, one a signal to every pod, one a crash dump from a bike, one a request over the WebSocket of the back office. Each is declared by its FQN where its unit is defined; nothing of them is imported at start.',
+        source:
+          'common-mono workspaces/core/README.md "Lazy classes of an area: lazyHost"; the base READMEs of scheduler-mono, broker-mono, queue-mono, pubsub-mono, mqtt-mono and websocket-mono',
+        kind: 'code',
+        code: `// src/reports/reports.units.ts: imported at start; it names the files without importing them
+import { defineUnit } from '@leyyo/core';
+import { listeners } from '@leyyo/broker';
+import { mqttSubscribers } from '@leyyo/mqtt';
+import { subscribers } from '@leyyo/pubsub';
+import { workers } from '@leyyo/queue';
+import { scheduler } from '@leyyo/scheduler';
+import { wsServer } from '@leyyo/websocket';
+
+// a unit loads whole, so each class that should load alone has a unit of its own
+defineUnit('velo.reports.NightlyUnit', { entries: { 'velo.reports.NightlyReport': () => import('./nightly.scheduler.ts') } });
+defineUnit('velo.reports.AskedUnit', { entries: { 'velo.reports.AskedReport': () => import('./asked.listener.ts') } });
+defineUnit('velo.reports.ExportUnit', { entries: { 'velo.reports.ExportWorker': () => import('./export.worker.ts') } });
+defineUnit('velo.reports.CacheUnit', { entries: { 'velo.reports.CacheSubscriber': () => import('./cache.subscriber.ts') } });
+defineUnit('velo.fleet.DumpUnit', { entries: { 'velo.fleet.DumpSubscriber': () => import('./dump.subscriber.ts') } });
+defineUnit('velo.reports.SocketUnit', { entries: { 'velo.reports.ReportSocket': () => import('./report.socket.ts') } });
+
+// timed at start, imported by the pod that claims tonight's run
+scheduler.lazy('velo.reports.NightlyReport', { pattern: '0 3 * * *', timeoutMs: 600_000 });
+// subscribed at start, imported on the first message or job
+listeners.lazy('velo.reports.AskedReport', { topics: ['reports.report-asked'], retries: 3 });
+workers.lazy('velo.reports.ExportWorker', { queues: ['reports.build-export'], concurrency: 2 });
+subscribers.lazy('velo.reports.CacheSubscriber', { channels: ['reports.cache-cleared'] });
+mqttSubscribers.lazy('velo.fleet.DumpSubscriber', { filters: ['devices/+/crash-dump'], qos: 1 });
+// routed at start, imported on the first message of its type
+wsServer.lazy('velo.reports.ReportSocket', { types: ['reports.build'] });
+
+// every class declares only its FQN: @Scheduler(), @Listener(), @Worker(), @Subscriber(),
+// @MqttSubscriber() and @WsController() without options`,
+      },
+    ],
+    nest: '`@Cron`, `@EventPattern`, `@Process` of `@nestjs/bullmq` and `@SubscribeMessage` live in modules imported at start; `LazyModuleLoader` can load a module later, but nothing times a job, subscribes a handler or routes a message to a class whose module is not loaded.',
+  },
+  {
     id: 'mistakes',
     label: 'Mistakes found at once',
     summary:
@@ -219,3 +267,18 @@ try {
     nest: 'A module a lazy load imports must be imported by path in the code that loads it; a wrong path fails when that code runs.',
   },
 ];
+
+/** What a failed load costs in each area that loads its handler classes late. */
+export const LAZY_AREA_FAILURES: readonly { area: string; declaration: string; failed: string }[] =
+  [
+    { area: 'scheduler', declaration: '`scheduler.lazy`', failed: 'that run fails' },
+    { area: 'broker', declaration: '`listeners.lazy`', failed: 'retried, then dead-lettered' },
+    {
+      area: 'queue',
+      declaration: '`workers.lazy`',
+      failed: 'the job retries, then `failed`; a pushed job is a failed try',
+    },
+    { area: 'pubsub', declaration: '`subscribers.lazy`', failed: 'the message is dropped' },
+    { area: 'mqtt', declaration: '`mqttSubscribers.lazy`', failed: 'acknowledged and lost' },
+    { area: 'websocket', declaration: '`wsServer.lazy`', failed: 'a hidden 500 for that message' },
+  ];

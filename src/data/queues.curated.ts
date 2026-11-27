@@ -181,6 +181,71 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
     nest: '`@Processor` and `@Process` of `@nestjs/bullmq`; a job’s data is checked by hand, if at all.',
   },
   {
+    id: 'lazy-workers',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'A worker loaded on its first job',
+    summary:
+      'A class of `@Worker` is imported at start, since its decorators must run for it to be known. A worker that runs a rare job with a heavy class (a monthly report, an export) need not be in memory on every pod until that job comes. `workers.lazy(entry, { queues, connection?, concurrency? })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): its queues start at start like any worker’s, pulled (the connection opens at bootstrap, and the worker is held back like any other while listeners are off; `workers.held()` names its FQN) or pushed (`workers.deliver(...)` takes its jobs), and the file is imported on the first job, once (concurrent jobs share the load, logged at `info` as `lazy worker loaded`). The declaration is the only one: the class has `@Worker()` and an `@OnJob(queue)` method per declared queue, both without options; one `concurrency` (1 by default) holds for every queue of the declaration, so queues that need another go into another class, and retries stay per job (`retries` of `add`). Options on the class are `leyyo.queue.lazy-declared-twice`, queues that differ from the declared ones `lazy-queues-mismatch`; a malformed FQN, an empty `queues`, a `concurrency` that is no positive integer, a second declaration and a call after the start are refused at once; an FQN that no unit lists, or a queue another worker runs on the same connection, stops the start (`leyyo.queue.lazy-without-unit`, `duplicate-queue`). A failed load fails that try of the job, never the worker: a pulled job is tried again (its `retries`), each try loading again, and then stays `failed` like any failure; a pushed job is answered as a failed try (`isOk: false`, `isFinal: false`), so the platform delivers it again. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole, so a worker meant to load alone has a unit of its own.',
+    examples: [
+      {
+        id: 'queues-lazy-worker',
+        title: 'The monthly report worker, loaded on the first report',
+        intro:
+          "The monthly report of a shop pulls in a spreadsheet library, and every pod loaded it at every deploy for a job that comes a few times a month. The worker is now declared by its FQN: the queue starts at start, and the file is imported on the first job. The entry stands for `() => import('./shop-report.worker.ts')`; its module is written inline so the page runs in one file.",
+        source: 'queue-mono workspaces/base/README.md "Lazy workers"; use case queue-u239',
+        kind: 'run',
+        code: `import { defineUnit, Fqn, Input, Output, logger } from '@leyyo/core';
+import { config, Container, Lifecycle, Registry, testResets } from '@leyyo/core'; // hide
+import { OnJob, QueueHost, Worker, queues, workers } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+const log = logger.named('velo.reports');
+
+// src/reports/reports.unit.ts: imported at start; it names the file without importing it
+defineUnit('velo.reports.ShopReportsUnit', {
+  entries: {
+    'velo.reports.ShopReportWorker': async () => {
+      // src/reports/shop-report.worker.ts, imported only on the first job
+      @Fqn('velo.reports.ShopReportWorker')
+      @Worker() // no options: workers.lazy is the only declaration
+      class ShopReportWorker {
+        @OnJob('reports.build-report')
+        @Input('string')
+        @Output('undefined')
+        async build(shop: string): Promise<void> {
+          log.info('report built', { shop });
+        }
+      }
+      return { ShopReportWorker };
+    },
+  },
+});
+
+// the only declaration of the worker: its queues and how many jobs at once
+workers.lazy('velo.reports.ShopReportWorker', { queues: ['reports.build-report'], concurrency: 2 });
+
+// hide-start
+const lines = logger.$testCapture();
+config.load({ sources: [testTool.source()] });
+QueueMemory.configure({}).attach();
+const container = new Container({ classes: (cls) => cls === QueueHost || cls.name === 'ShopReportWorker' });
+const lifecycle = new Lifecycle({ container, registry: new Registry() });
+await lifecycle.start();
+// hide-end
+// the service is running: the queue started, nothing of the report loaded yet
+await queues.get().add('reports.build-report', { data: 'kadikoy' });
+await queues.get().add('reports.build-report', { data: 'besiktas' });
+await (queues.get() as QueueMemory).drain(); // hide
+await lifecycle.stop(); // hide
+await testResets.$testRun(); // hide
+for (const line of lines) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined, fields: { ...line.fields, loadMs: undefined } }); // hide`,
+      },
+    ],
+    nest: 'A `@Processor` of `@nestjs/bullmq` lives in a module imported at start; nothing starts a worker for a processor whose module is not loaded.',
+  },
+  {
     id: 'scheduling',
     level: 'build',
     label: 'Delays, priorities and keys',
@@ -549,7 +614,7 @@ QueuePgboss.create('reports').configure(QUEUE_PGBOSS_CONFIG).optional().attach()
     level: 'scale',
     label: 'The drivers',
     summary:
-      'pg-boss in PostgreSQL is the default. Why: the jobs live beside the records, in the database the service backs up already, and a job can be added in the same transaction as the record it is about. BullMQ in Redis needs a Redis that keeps its data (AOF), never the cache Redis, which loses everything when it restarts. Amazon SQS through the AWS SDK, with the credentials of `@leyyo/cloud-aws`. Upstash QStash over its HTTP API, pushing the jobs to a route of the service (below). BullMQ and pg-boss fall back to `CACHE_IOREDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters. Each setup takes the library’s own options in `.native(...)`: `QueuePgbossSetup` the options of pg-boss without its database ones (the connection comes from the config), `QueueBullmqSetup` the ioredis options of BullMQ’s own connection, `QueueAwsSetup` the options of the SQS client, whose `region` and `endpoint` give way to those of the config.',
+      'pg-boss in PostgreSQL is the default. Why: the jobs live beside the records, in the database the service backs up already, and a job can be added in the same transaction as the record it is about. BullMQ in Redis needs a Redis that keeps its data (AOF), never the cache Redis, which loses everything when it restarts. Amazon SQS through the AWS SDK, with the credentials of `@leyyo/cloud-aws`. Upstash QStash over its HTTP API, pushing the jobs to a route of the service (below). BullMQ and pg-boss fall back to `CACHE_IOREDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and, when the connection opens, share a connection the service attached already with the same parameters. `eager` is no parameter (it says when a connection opens, not to what), so a root that opens at the start (`CACHE_IOREDIS_EAGER`, `SQL_POSTGRES_EAGER`) is shared too. Each setup takes the library’s own options in `.native(...)`: `QueuePgbossSetup` the options of pg-boss without its database ones (the connection comes from the config), `QueueBullmqSetup` the ioredis options of BullMQ’s own connection, `QueueAwsSetup` the options of the SQS client, whose `region` and `endpoint` give way to those of the config.',
     examples: [
       {
         id: 'queues-drivers',

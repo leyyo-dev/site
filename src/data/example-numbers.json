@@ -46,7 +46,7 @@
       }
     },
     "brokers": {
-      "next": 20,
+      "next": 21,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -66,7 +66,8 @@
         "brokers-listeners-refused": { "n": 16, "gone": true },
         "brokers-retries-dlq": { "n": 17 },
         "brokers-versions-topic": { "n": 18, "gone": true },
-        "brokers-listeners-interface": { "n": 19 }
+        "brokers-listeners-interface": { "n": 19 },
+        "brokers-lazy-listener": { "n": 20 }
       }
     },
     "bucket": {
@@ -826,12 +827,13 @@
       }
     },
     "lazy": {
-      "next": 5,
+      "next": 6,
       "examples": {
         "lazy-unit": { "n": 1 },
         "lazy-deps": { "n": 2 },
         "lazy-failure": { "n": 3 },
-        "lazy-mistakes": { "n": 4 }
+        "lazy-mistakes": { "n": 4 },
+        "lazy-areas": { "n": 5 }
       }
     },
     "legacy-systems": {
@@ -1008,7 +1010,7 @@
       }
     },
     "mqtt": {
-      "next": 13,
+      "next": 14,
       "examples": {
         "mqtt-connect": { "n": 1 },
         "mqtt-subscribers": { "n": 2 },
@@ -1021,7 +1023,8 @@
         "mqtt-optional": { "n": 9 },
         "mqtt-drivers": { "n": 10 },
         "mqtt-operations": { "n": 11 },
-        "mqtt-own-driver": { "n": 12 }
+        "mqtt-own-driver": { "n": 12 },
+        "mqtt-lazy-subscriber": { "n": 13 }
       }
     },
     "newsql": {
@@ -1178,7 +1181,7 @@
       }
     },
     "pubsub": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "pubsub-connect": { "n": 1 },
         "pubsub-subscribers": { "n": 2 },
@@ -1192,11 +1195,12 @@
         "pubsub-drivers": { "n": 10 },
         "pubsub-operations": { "n": 11 },
         "pubsub-own-driver": { "n": 12 },
-        "pubsub-checks-channel": { "n": 13, "gone": true }
+        "pubsub-checks-channel": { "n": 13, "gone": true },
+        "pubsub-lazy-subscriber": { "n": 14 }
       }
     },
     "queues": {
-      "next": 21,
+      "next": 22,
       "examples": {
         "queues-connect": { "n": 1 },
         "queues-workers": { "n": 2 },
@@ -1217,7 +1221,8 @@
         "queues-scheduling-key": { "n": 17 },
         "queues-retries-failed": { "n": 18, "gone": true },
         "queues-qstash": { "n": 19 },
-        "queues-workers-interface": { "n": 20 }
+        "queues-workers-interface": { "n": 20 },
+        "queues-lazy-worker": { "n": 21 }
       }
     },
     "remote": {
@@ -1821,7 +1826,7 @@
       }
     },
     "websocket": {
-      "next": 19,
+      "next": 20,
       "examples": {
         "websocket-first-socket": { "n": 1 },
         "websocket-connections": { "n": 2 },
@@ -1840,7 +1845,8 @@
         "websocket-testing": { "n": 15 },
         "websocket-contract": { "n": 16 },
         "websocket-contract-start": { "n": 17 },
-        "websocket-contract-app": { "n": 18 }
+        "websocket-contract-app": { "n": 18 },
+        "websocket-lazy-controller": { "n": 19 }
       }
     },
     "widecolumn": {

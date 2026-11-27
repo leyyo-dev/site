@@ -76,7 +76,7 @@ const errors = catalogs.errors.filter((e) => e.package === '@leyyo/columnar');
 const MORE = [
   {
     pkg: '@leyyo/columnar',
-    what: 'the base: the pool (`columnars`), `@InjectColumnar`, `ColumnarHost`, the errors, `columnarMetrics`',
+    what: 'the base: the pool (`columnars`), `@InjectColumnar`, `ColumnarHost`, `ColumnarConfig` (`COLUMNAR_EAGER`), the errors, `columnarMetrics`',
   },
   {
     pkg: '@leyyo/columnar/testing/suite',
@@ -152,7 +152,13 @@ const MORE = [
     <p class="ly-small">
       A connection named other than <code>main</code> reads the same keys with its name after the
       prefix (<code>COLUMNAR_CLICKHOUSE_EVENTS_URL</code>). Redshift over <code>pg</code> falls back
-      to <code>SQL_POSTGRES_*</code>, secrets excepted.
+      to <code>SQL_POSTGRES_*</code>, secrets excepted. A connection opens on its first call;{' '}
+      <code>EAGER</code> (<code>COLUMNAR_CLICKHOUSE_EAGER</code>, or{' '}
+      <code>COLUMNAR_CLICKHOUSE_EVENTS_EAGER</code> for a named one) opens it at the start, and{' '}
+      <code>COLUMNAR_EAGER</code> of <code>ColumnarConfig</code> sets it for every connection and
+      wins; DuckDB in memory is eager unless <code>eager: false</code>. Each driver’s library (Druid
+      and Pinot have none, they speak HTTP) is at its <code>/sdk</code> entry (
+      <code>@leyyo/columnar-clickhouse/sdk</code>, ...), no longer at its main entry.
     </p>
 
     <h3 id="the-limits">The shared limits</h3>

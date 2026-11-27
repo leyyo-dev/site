@@ -61,11 +61,11 @@ const errors = catalogs.errors.filter((e) => e.package === '@leyyo/widecolumn');
 const MORE = [
   {
     pkg: '@leyyo/widecolumn',
-    what: 'the base: the pool (`widecolumns`), `@InjectWidecolumn`, `WidecolumnHost`, the errors, `widecolumnMetrics`',
+    what: 'the base: the pool (`widecolumns`), `@InjectWidecolumn`, `WidecolumnHost`, `WidecolumnConfig` (`WIDECOLUMN_EAGER`), the errors, `widecolumnMetrics`',
   },
   {
     pkg: '@leyyo/widecolumn/testing',
-    what: '`WidecolumnMemory`, rows in memory sorted like Bigtable and HBase; loads without Vitest',
+    what: '`WidecolumnMemory`, rows in memory sorted like Bigtable and HBase; opens at the start unless `eager: false`; loads without Vitest',
   },
   {
     pkg: '@leyyo/widecolumn/testing/suite',
@@ -141,7 +141,13 @@ const MORE = [
     </ul>
     <p class="ly-small">
       A connection named other than <code>main</code> reads the same keys with its name after the
-      prefix (<code>WIDECOLUMN_BIGTABLE_TELEMETRY_PROJECT_ID</code>).
+      prefix (<code>WIDECOLUMN_BIGTABLE_TELEMETRY_PROJECT_ID</code>). A connection opens on its
+      first call; <code>EAGER</code> (<code>WIDECOLUMN_BIGTABLE_EAGER</code>, or{' '}
+      <code>WIDECOLUMN_BIGTABLE_TELEMETRY_EAGER</code> for a named one) opens it at the start, and{' '}
+      <code>WIDECOLUMN_EAGER</code> of <code>WidecolumnConfig</code> sets it for every connection
+      and wins; the memory database is eager unless <code>eager: false</code>. The library of
+      Bigtable, Cassandra and Azure Tables is at its <code>/sdk</code> entry (
+      <code>@leyyo/widecolumn-bigtable/sdk</code>, ...), no longer at its main entry.
     </p>
 
     <h3 id="the-limits">The shared limits</h3>

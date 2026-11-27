@@ -26,7 +26,7 @@ export const GRAPHDB_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, nodes and edges',
     summary:
-      'A graph database keeps nodes (a person, a station, a bike) with labels and properties, and edges between them with a type and properties (`KNOWS`, `ROUTE { km: 2.4 }`). A question that follows links (who rode with whom, which stations connect, what a user may reach through their groups) is a walk over edges, not a join of tables. A connection is set up once in `main.ts` with its driver, `GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()`; `GraphHost` opens it at the start and closes it at the end. Code runs queries in the database’s own language with `execute`; the memory graph of the tests runs none, and offers the graph itself (`native`, a `MemoryGraph`) to build and walk; `getNode` of an id it does not hold is `GraphQueryError` (`No node n404 in the memory graph`). Why `execute` in the database’s own language and no common graph API: Cypher, AQL, Gremlin and DQL differ in what they can say, and a common subset would lose the very walks you picked a graph database for (decision 2 of graphdb-mono’s design).',
+      "A graph database keeps nodes (a person, a station, a bike) with labels and properties, and edges between them with a type and properties (`KNOWS`, `ROUTE { km: 2.4 }`). A question that follows links (who rode with whom, which stations connect, what a user may reach through their groups) is a walk over edges, not a join of tables. A connection is set up once in `main.ts` with its driver, `GraphdbNeo4j.configure(GRAPHDB_NEO4J_CONFIG).attach()`; `GraphHost` checks its config at the start, opens it on its first call (or at the start with `eager: true`, `GRAPHDB_NEO4J_EAGER`, `GRAPHDB_EAGER`, which wins; the memory graph opens at the start unless `eager: false`) and closes it at the end. Until then no library is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong password or a server that is down shows on that first call; `.native` before it throws `leyyo.graphdb.not-open`. The library itself is at the driver’s `/sdk` entry (`import { neo4j } from '@leyyo/graphdb-neo4j/sdk'`), no longer at its main entry. Code runs queries in the database’s own language with `execute`; the memory graph of the tests runs none, and offers the graph itself (`native`, a `MemoryGraph`) to build and walk; `getNode` of an id it does not hold is `GraphQueryError` (`No node n404 in the memory graph`). Why `execute` in the database’s own language and no common graph API: Cypher, AQL, Gremlin and DQL differ in what they can say, and a common subset would lose the very walks you picked a graph database for (decision 2 of graphdb-mono’s design).",
     examples: [
       {
         id: 'graphdb-connect',
@@ -344,7 +344,7 @@ GraphdbNeptune.named('fraud').configure(GRAPHDB_NEPTUNE_CONFIG);`,
     level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
-      "Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `GraphUnavailableError` (503) and marks the connection down; a query that ran out of time `GraphTimeoutError` (504); a throttled one or a limit `GraphQuotaError` (429); a unique constraint `GraphConstraintError` and a conflict of transactions `GraphConflictError` (409); refused credentials `GraphAuthenticationError`; a query the database could not run `GraphQueryError`; anything else `GraphDatabaseError`. An error of the work of a transaction never marks the connection down. `.optional()` lets the service start without the database: the recommendations answer 503 while the rest works. `.optional()` lets the service start without the database: `GraphdbNeo4j.named('recommendations').configure(GRAPHDB_NEO4J_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its queries fail at once with `GraphUnavailableError` until it is back, and its health check says `required: false`. Why a throttled query is a 429 and not a 503: a busy server is not a lost one, so only a broken connection takes it out of service.",
+      "Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `GraphUnavailableError` (503) and marks the connection down; a query that ran out of time `GraphTimeoutError` (504); a throttled one or a limit `GraphQuotaError` (429); a unique constraint `GraphConstraintError` and a conflict of transactions `GraphConflictError` (409); refused credentials `GraphAuthenticationError`; a query the database could not run `GraphQueryError`; anything else `GraphDatabaseError`. An error of the work of a transaction never marks the connection down. `.optional()` lets the service start without the database: the recommendations answer 503 while the rest works. `.optional()` lets the service start without the database: `GraphdbNeo4j.named('recommendations').configure(GRAPHDB_NEO4J_CONFIG).optional()` is logged once when it is down as it opens (at the start when eager, else at its first call), probed in the background, its queries fail at once with `GraphUnavailableError` until it is back, and its health check says `required: false`. Why a throttled query is a 429 and not a 503: a busy server is not a lost one, so only a broken connection takes it out of service.",
     examples: [
       {
         id: 'graphdb-errors',
@@ -414,13 +414,13 @@ graphdbMigrations.define({
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`GraphHost` gives every connection a non-critical health check, `graphdb-<name>` (a trivial query), and `graphdbMetrics` counts its operations: `graphdb_operations_total` (`connection`, `op`: `connect`, `execute`, `ping`; `result`: `ok`, `conflict`, `error`) and `graphdb_operation_duration_seconds`. The query, its parameters, node ids and labels are never labels of a metric. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`graphs.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (the password) goes out as an HMAC digest.',
+      "`GraphHost` gives every connection a non-critical health check, `graphdb-<name>` (a trivial query; `UP` with `connection: 'idle'` before it opens, without opening it), and `graphdbMetrics` counts its operations: `graphdb_operations_total` (`connection`, `op`: `connect`, `execute`, `ping`; `result`: `ok`, `conflict`, `error`) and `graphdb_operation_duration_seconds`. The query, its parameters, node ids and labels are never labels of a metric. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`graphs.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (the password) goes out as an HMAC digest.",
     examples: [
       {
         id: 'graphdb-operations',
         title: 'Who connects to the social graph, and with what',
         intro:
-          'Security wanted to know which services connect to the social graph and with which settings. A hook in `main.ts` hears the connection open at the start and close at the end; here it prints what it hears, with the memory graph standing for Neo4j.',
+          'Security wanted to know which services connect to the social graph and with which settings. A hook in `main.ts` hears the connection open (at the start when eager, else at its first call) and close at the end; here it prints what it hears, with the memory graph standing for Neo4j (it opens at the start by default).',
         kind: 'run',
         logs: false,
         code: `import { GraphHost, graphs } from '@leyyo/graphdb';
@@ -453,7 +453,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `GraphdbBase`, with a setup of `GraphdbSetup` and a config that extends `GraphdbServerConfig`: the driver opens and closes its client (`open`, `shut`), names its health query (`pingQuery`), runs one query (`run`), begins a transaction where it has them (`begin`), reads and writes records (`readRecord`, `writeRecordIf`, with `prepareRecords` for a constraint) and maps its library’s errors (`errorClassOf`). A driver whose database speaks HTTP sends through `graphHttp.post(...)`, so the timeout, the body and the errors are handled in one place. The base gives it the time limits and their grace, the checks of record keys and options, metrics, health and hooks. `graphSuite` of `@leyyo/graphdb/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new driver answers like the others in the cases nobody remembers (a lost lease, a constraint, a closed connection), and a service that changes its database keeps its behaviour.',
+      'A database the platform has no driver for gets one by extending `GraphdbBase`, with a setup of `GraphdbSetup` and a config that extends `GraphdbServerConfig`: the driver opens and closes its client (`open`, `shut`), names its health query (`pingQuery`), runs one query (`run`), begins a transaction where it has them (`begin`), reads and writes records (`readRecord`, `writeRecordIf`, with `prepareRecords` for a constraint) and maps its library’s errors (`errorClassOf`). A driver whose database speaks HTTP sends through `graphHttp.post(...)`, so the timeout, the body and the errors are handled in one place. The base gives it the time limits and their grace, the checks of record keys and options, metrics, health and hooks. `graphSuite` of `@leyyo/graphdb/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new driver answers like the others in the cases nobody remembers (a lost lease, a constraint, a closed connection), and a service that changes its database keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `GRAPHDB_EAGER` decides: `false` on `GraphdbBase`, `true` on `GraphdbMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'graphdb-own-driver',
@@ -517,7 +517,11 @@ export const GRAPHDB_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap when `eager` (the memory graph by default), else on its first call',
+  },
 ];
 
 /** What a connection does. */
@@ -541,7 +545,7 @@ export const GRAPHDB_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'ping()', does: 'a trivial query; the health check uses it' },
   {
     member: 'native, mapError(e, op?)',
-    does: 'the library’s client; its errors as the classes of the area',
+    does: 'the library’s client once open (before, `leyyo.graphdb.not-open`); its errors as the classes of the area',
   },
 ];
 
@@ -558,5 +562,9 @@ export const GRAPHDB_OPTIONS: readonly { option: string; does: string }[] = [
   {
     option: 'queryTimeoutMs',
     does: '300000 (5 minutes), `0` for none; a query, and opening the connection',
+  },
+  {
+    option: 'eager',
+    does: 'opens the connection at the start instead of on its first call; off (on for the memory graph), `GRAPHDB_EAGER` wins',
   },
 ];

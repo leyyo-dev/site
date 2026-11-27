@@ -227,6 +227,51 @@ await httpServer.close(); // hide`,
     nest: '`handleConnection` and `handleDisconnect` of the gateway; rooms exist only on Socket.IO (`client.join`), so code that uses them does not run on platform-ws, and the user is kept on the socket object or in nestjs-cls by hand.',
   },
   {
+    id: 'lazy-controllers',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'A controller loaded on its first message',
+    summary:
+      'A class of `@WsController` is imported at start, since its decorators must run for it to be known. A controller whose messages are rare and whose class is heavy (a report builder, an export) need not be in memory on every pod until one of its messages comes. `wsServer.lazy(entry, { types })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): its message types are routed to it from the start (a type another controller takes stops the start, `leyyo.websocket.duplicate-message`; a plug of the same type is refused; the types are reported on the hub and listed in `wsServer.types`), and its file is imported on the first message of one of them, once (concurrent messages share the load, logged at `info` as `lazy websocket controller loaded`). Not on the first connection: nearly every connection comes right after the start, so that would load the class on every pod at once. Only messages: `@OnConnect`, `@OnAuthenticate` and `@OnDisconnect` run for every connection and decide at start whether connections are secured, so they stay on eager controllers, and a lazy class with one is `leyyo.websocket.lazy-lifecycle-handler`. The message contract (`@WsApi`) and the security of the handlers are checked when the class loads; with `isAuthRequired`, a connection that has not authenticated is refused (401) before any handler, so it never loads the class. The declaration is the only one: a malformed FQN, an empty `types`, a type that is not dotted kebab-case or is one of the server’s, a second declaration and a call after the mount are refused at once, an FQN that no unit lists stops the start (`leyyo.websocket.lazy-without-unit`), and `@OnMessage` types that differ from the declared ones are `lazy-types-mismatch`. A failed load fails that message like a failing handler, never the connection: it is answered with the hidden `leyyo.core.InternalError` (an `error` frame for a message without `id`), logged (`a lazy websocket controller could not be loaded`) and counted `error` in `websocket_messages_total`; the connection stays open and the next message loads again. The transport library (`ws`, Socket.IO) still loads at start. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole.',
+    examples: [
+      {
+        id: 'websocket-lazy-controller',
+        title: 'The report builder of the back office, loaded on the first request',
+        intro:
+          'The back office asks for a report over its socket a few times a day, and building one pulls in a spreadsheet library every pod loaded at every deploy. The controller is now declared by its FQN: `reports.build` is routed from the start, and the file is imported on the first such message.',
+        source:
+          'websocket-mono workspaces/base/README.md "Lazy controllers"; use case websocket-u177',
+        kind: 'code',
+        result:
+          'at start: `reports.build` is in `wsServer.types` and nothing of the report is imported. The first `reports.build` message imports report.socket.ts and is answered by it; a later one finds it loaded. A load that fails answers that message with a hidden 500 and leaves the connection open.',
+        code: `// src/reports/report.socket.ts: the class takes only messages
+import { Fqn, Input, Output } from '@leyyo/core';
+import { OnMessage, WsController } from '@leyyo/websocket';
+
+@Fqn('velo.reports.ReportSocket')
+@WsController()
+export class ReportSocket {
+  @OnMessage('reports.build')
+  @Input(BuildReport)
+  @Output(Report)
+  build(input: BuildReport): Promise<Report> { ... }
+}
+
+// src/reports/reports.unit.ts: imported at start; it names the file without importing it
+import { defineUnit } from '@leyyo/core';
+import { wsServer } from '@leyyo/websocket';
+
+export const reportsUnit = defineUnit('velo.reports.ReportsUnit', {
+  entries: { 'velo.reports.ReportSocket': () => import('./report.socket.ts') },
+});
+
+// the only declaration of the controller: its message types
+wsServer.lazy('velo.reports.ReportSocket', { types: ['reports.build'] });`,
+      },
+    ],
+    nest: 'A `@WebSocketGateway` lives in a module imported at start; `LazyModuleLoader` can load a module later, but a gateway of a lazily loaded module is never bound to the server.',
+  },
+  {
     id: 'socket-io',
     level: 'build',
     label: 'The same handlers on Socket.IO',

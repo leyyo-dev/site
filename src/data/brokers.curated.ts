@@ -176,6 +176,79 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
     nest: '`@EventPattern` on a controller method and `ClientProxy.emit(...)`; the data is checked by a `ValidationPipe` if one is bound, and a producer sends whatever it is given.',
   },
   {
+    id: 'lazy-listeners',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'A listener loaded on its first message',
+    summary:
+      'A class of `@Listener` is imported at start, since its decorators must run for it to be known. A listener that handles a rare event with a heavy class (a report, an export, a large library) need not be in memory on every pod until that event comes. A lazy listener is declared by the FQN of its class with `listeners.lazy(entry, options)` and found through a unit of `@leyyo/core` (`defineUnit`): its consumer subscribes at start like any listener, and its file is imported only when its first message comes. Why the consumer subscribes at start and only the class waits (broker-mono’s design, decision 18): the group exists, the partitions are assigned and no message is missed while the class is not loaded; so the topics and the options are declared in `listeners.lazy`, read without importing the class. It takes the options of `@Listener` (`broker`, `purpose`, `isBroadcast`, `fromBeginning`, `retries`, `retryDelayMs`, `retryMaxDelayMs`, `handlerTimeoutMs`, `handlerGraceMs`) and `topics`, and is the listener’s only declaration: the class has `@Listener()` without options and an `@OnEvent` method for each declared topic; without a `purpose` the group is named after the class (`velo.reports.ReportListener` → `report`). `entry` is the FQN or its `lazyEntry` handle. It is called where the units are defined, before the start: a malformed FQN (`leyyo.broker.invalid-listener`), an empty `topics` (`leyyo.broker.no-topics`), an FQN declared twice (`leyyo.broker.duplicate-listener`) and a call after the listeners were prepared (`leyyo.broker.lazy-after-start`) are refused at once, and an FQN that no unit lists stops the start (`leyyo.broker.lazy-without-unit`). The listener is an inbound user of its broker, so the broker opens at bootstrap, and it is held back like any listener while the broker’s listeners are off (`listeners.held()` names its FQN). The first message loads the unit into the application’s container and compiles the class, once: concurrent messages share the load, and the load is logged at `info` (`lazy listener loaded`, with `loadMs`). A failed load fails that try of the message, never the consumer: the message is tried again (`retries`, each try loading again) and then goes to `<topic>.dlq` like any failure, with `leyyo.broker.lazy-load-failed` (a module that does not load), `lazy-not-a-listener`, `lazy-topics-mismatch` (the `@OnEvent` topics differ from the declared ones) or `lazy-declared-twice` (options on its `@Listener`). A class imported early by other code is still the lazy listener, subscribed once; a `@Listener` class that `listeners.lazy` does not name stays eager. The declaration rests on `lazyHost` of `@leyyo/core`, as `scheduler.lazy` of `@leyyo/scheduler`, `workers.lazy` of `@leyyo/queue`, `subscribers.lazy` of `@leyyo/pubsub`, `mqttSubscribers.lazy` of `@leyyo/mqtt` and `wsServer.lazy` of `@leyyo/websocket` do: the same check at start, one shared load, a failed load tried again on the next use. Only the broker retries the message and dead-letters it; a lazy subscriber of pub/sub or MQTT loses it. What it does not do: a unit loads whole, so a listener meant to load alone has a unit of its own, and loaded code stays until the process ends.',
+    examples: [
+      {
+        id: 'brokers-lazy-listener',
+        title: 'The monthly report, loaded when finance asks for it',
+        intro:
+          "Finance asks for the rentals report a few times a month, and its listener pulls in a spreadsheet library that every pod of the service loaded at every deploy. Now the listener is declared by its FQN: the group subscribes at start, and the file is imported on the first request. The entry stands for `() => import('./report.listener.ts')`; its module is written inline so the page runs in one file.",
+        source: 'broker-mono workspaces/base/README.md "Lazy listeners"; design decision 18',
+        kind: 'run',
+        code: `import { defineUnit, Fqn, Input, Output, logger } from '@leyyo/core';
+import { config, Container, Lifecycle, Registry, testResets } from '@leyyo/core'; // hide
+import { BrokerHost, Listener, OnEvent, brokers, listeners } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+const log = logger.named('velo.reports');
+
+// src/reports/reports.unit.ts: imported at start; it names the file without importing it
+defineUnit('velo.reports.ReportsUnit', {
+  entries: {
+    'velo.reports.ReportListener': async () => {
+      // src/reports/report.listener.ts, imported only on the first message
+      @Fqn('velo.reports.ReportListener')
+      @Listener() // no options: listeners.lazy is the only declaration
+      class ReportListener {
+        @OnEvent('reports.report-asked')
+        @Input('string')
+        @Output('undefined')
+        async asked(month: string): Promise<void> {
+          log.info('report built', { month });
+        }
+      }
+      return { ReportListener };
+    },
+  },
+});
+
+// the only declaration of the listener: its topics and options
+listeners.lazy('velo.reports.ReportListener', {
+  topics: ['reports.report-asked'],
+  purpose: 'reports',
+  retries: 3,
+});
+
+// src/main.ts: BrokerKafka.configure(BROKER_KAFKA_CONFIG).attach();
+// hide-start
+const lines = logger.$testCapture();
+config.load({ sources: [testTool.source()] });
+BrokerMemory.configure({}).attach();
+const container = new Container({ classes: (cls) => cls === BrokerHost || cls.name === 'ReportListener' });
+const lifecycle = new Lifecycle({ container, registry: new Registry() });
+await lifecycle.start();
+// hide-end
+// the service is running: the group subscribed, nothing of the reports is loaded yet
+out('groups', listeners.list().map((l) => l.group));
+
+// finance asks twice; the first message loads the listener, the second finds it loaded
+await brokers.get().publish('reports.report-asked', { key: 'm-1', data: '2026-11' });
+await brokers.get().publish('reports.report-asked', { key: 'm-2', data: '2026-10' });
+await (brokers.get() as BrokerMemory).drain(); // hide
+await lifecycle.stop(); // hide
+await testResets.$testRun(); // hide
+for (const line of lines) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined, fields: { ...line.fields, loadMs: undefined } }); // hide`,
+      },
+    ],
+    nest: 'A `@EventPattern` handler lives in a module that is imported at start; `LazyModuleLoader` can load a module later, but nothing subscribes for a handler whose module is not loaded.',
+  },
+  {
     id: 'groups',
     level: 'build',
     label: 'Groups: who gets a message',

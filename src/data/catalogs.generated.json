@@ -8427,6 +8427,21 @@
       ]
     },
     {
+      "name": "ColumnarConfig",
+      "fqn": "leyyo.columnar.ColumnarConfig",
+      "package": "@leyyo/columnar",
+      "prefix": "COLUMNAR",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "COLUMNAR_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "ColumnarBigqueryConfig",
       "fqn": "leyyo.columnar.bigquery.ColumnarBigqueryConfig",
       "package": "@leyyo/columnar-bigquery",
@@ -8481,6 +8496,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_BIGQUERY_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -8532,6 +8554,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_CLICKHOUSE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -8581,6 +8610,13 @@
           "name": "queryTimeoutMs",
           "env": "COLUMNAR_DATABRICKS_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_DATABRICKS_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -8641,6 +8677,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_DRUID_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -8669,6 +8712,13 @@
           "name": "queryTimeoutMs",
           "env": "COLUMNAR_DUCKDB_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_DUCKDB_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -8752,6 +8802,13 @@
           "name": "maxResponseBytes",
           "env": "COLUMNAR_PINOT_MAX_RESPONSE_BYTES",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_PINOT_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -8938,6 +8995,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_REDSHIFT_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -9008,6 +9072,13 @@
           "name": "queryTimeoutMs",
           "env": "COLUMNAR_SNOWFLAKE_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "COLUMNAR_SNOWFLAKE_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -9423,6 +9494,21 @@
       ]
     },
     {
+      "name": "DocumentConfig",
+      "fqn": "leyyo.document.DocumentConfig",
+      "package": "@leyyo/document",
+      "prefix": "DOCUMENT",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "DOCUMENT_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "DocumentCosmosConfig",
       "fqn": "leyyo.document.cosmos.DocumentCosmosConfig",
       "package": "@leyyo/document-cosmos",
@@ -9521,6 +9607,13 @@
           "isSecret": false
         },
         {
+          "name": "eager",
+          "env": "DOCUMENT_COSMOS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "requestTimeoutMs",
           "env": "DOCUMENT_COSMOS_REQUEST_TIMEOUT_MS",
           "type": "leyyo.core.Integer",
@@ -9577,6 +9670,13 @@
           "name": "scanLimit",
           "env": "DOCUMENT_COUCHBASE_SCAN_LIMIT",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "DOCUMENT_COUCHBASE_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -9690,6 +9790,13 @@
           "isSecret": false
         },
         {
+          "name": "eager",
+          "env": "DOCUMENT_DYNAMODB_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "connectTimeoutMs",
           "env": "DOCUMENT_DYNAMODB_CONNECT_TIMEOUT_MS",
           "type": "leyyo.core.Integer",
@@ -9770,6 +9877,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "DOCUMENT_FIRESTORE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -9844,6 +9958,13 @@
           "name": "scanLimit",
           "env": "DOCUMENT_MONGODB_SCAN_LIMIT",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "DOCUMENT_MONGODB_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -11222,6 +11343,21 @@
       ]
     },
     {
+      "name": "GraphdbConfig",
+      "fqn": "leyyo.graphdb.GraphdbConfig",
+      "package": "@leyyo/graphdb",
+      "prefix": "GRAPHDB",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "GRAPHDB_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "GraphdbArangoConfig",
       "fqn": "leyyo.graphdb.arango.GraphdbArangoConfig",
       "package": "@leyyo/graphdb-arango",
@@ -11283,6 +11419,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "GRAPHDB_ARANGO_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -11332,6 +11475,13 @@
           "name": "language",
           "env": "GRAPHDB_ARCADE_LANGUAGE",
           "type": "leyyo.graphdb.arcade.ArcadeLanguage | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "GRAPHDB_ARCADE_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -11397,6 +11547,13 @@
           "name": "queryTimeoutMs",
           "env": "GRAPHDB_DGRAPH_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "GRAPHDB_DGRAPH_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -11487,6 +11644,13 @@
           "isSecret": false
         },
         {
+          "name": "eager",
+          "env": "GRAPHDB_GREMLIN_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "traversalSource",
           "env": "GRAPHDB_GREMLIN_TRAVERSAL_SOURCE",
           "type": "leyyo.core.PlainText | undefined",
@@ -11563,6 +11727,13 @@
           "name": "queryTimeoutMs",
           "env": "GRAPHDB_MEMGRAPH_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "GRAPHDB_MEMGRAPH_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -11662,6 +11833,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "GRAPHDB_NEO4J_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -11752,6 +11930,13 @@
         {
           "name": "isIam",
           "env": "GRAPHDB_NEPTUNE_IS_IAM",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "GRAPHDB_NEPTUNE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -13827,6 +14012,13 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "NEWSQL_COCKROACHDB_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -13896,6 +14088,13 @@
           "name": "cancelTimeoutMs",
           "env": "NEWSQL_SPANNER_CANCEL_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "NEWSQL_SPANNER_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -13995,6 +14194,13 @@
         {
           "name": "ssl",
           "env": "NEWSQL_TIDB_SSL",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "NEWSQL_TIDB_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -14102,6 +14308,13 @@
         {
           "name": "ssl",
           "env": "NEWSQL_YUGABYTEDB_SSL",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "NEWSQL_YUGABYTEDB_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -16031,6 +16244,7 @@
           "name": "eager",
           "env": "QUEUE_PGBOSS_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -16679,6 +16893,7 @@
           "name": "eager",
           "env": "SEARCH_COUCHBASE_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -17113,6 +17328,7 @@
           "name": "eager",
           "env": "SEARCH_MONGO_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -19955,6 +20171,21 @@
       ]
     },
     {
+      "name": "TimeseriesConfig",
+      "fqn": "leyyo.timeseries.TimeseriesConfig",
+      "package": "@leyyo/timeseries",
+      "prefix": "TIMESERIES",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "TIMESERIES_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "TimeseriesInfluxConfig",
       "fqn": "leyyo.timeseries.influx.TimeseriesInfluxConfig",
       "package": "@leyyo/timeseries-influx",
@@ -20000,6 +20231,13 @@
           "name": "timeoutMs",
           "env": "TIMESERIES_INFLUX_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "TIMESERIES_INFLUX_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -20137,6 +20375,14 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "TIMESERIES_MONGO_EAGER",
+          "type": "boolean | undefined",
+          "initial": "undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -20244,13 +20490,6 @@
           "isSecret": false
         },
         {
-          "name": "eager",
-          "env": "TIMESERIES_POSTGRES_EAGER",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
           "name": "timeColumn",
           "env": "TIMESERIES_POSTGRES_TIME_COLUMN",
           "type": "leyyo.core.PlainText | undefined",
@@ -20275,6 +20514,14 @@
           "name": "timeoutMs",
           "env": "TIMESERIES_POSTGRES_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "TIMESERIES_POSTGRES_EAGER",
+          "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -20349,6 +20596,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "TIMESERIES_QUEST_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -20383,13 +20637,6 @@
           "isSecret": false
         },
         {
-          "name": "eager",
-          "env": "TIMESERIES_REDIS_EAGER",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
           "name": "maxBatchPoints",
           "env": "TIMESERIES_REDIS_MAX_BATCH_POINTS",
           "type": "leyyo.core.Integer | undefined",
@@ -20407,6 +20654,14 @@
           "name": "timeoutMs",
           "env": "TIMESERIES_REDIS_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "TIMESERIES_REDIS_EAGER",
+          "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -20465,6 +20720,13 @@
           "name": "maxRows",
           "env": "TIMESERIES_VICTORIA_MAX_ROWS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "TIMESERIES_VICTORIA_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -20728,6 +20990,7 @@
           "name": "eager",
           "env": "VECTOR_COUCHBASE_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -21002,6 +21265,7 @@
           "name": "eager",
           "env": "VECTOR_MONGO_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -21588,6 +21852,21 @@
       ]
     },
     {
+      "name": "WidecolumnConfig",
+      "fqn": "leyyo.widecolumn.WidecolumnConfig",
+      "package": "@leyyo/widecolumn",
+      "prefix": "WIDECOLUMN",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "WIDECOLUMN_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "WidecolumnAzureConfig",
       "fqn": "leyyo.widecolumn.azure.WidecolumnAzureConfig",
       "package": "@leyyo/widecolumn-azure",
@@ -21684,6 +21963,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "WIDECOLUMN_AZURE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -21749,6 +22035,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "WIDECOLUMN_BIGTABLE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -21807,6 +22100,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "WIDECOLUMN_CASSANDRA_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -21856,6 +22156,13 @@
           "name": "maxScanRows",
           "env": "WIDECOLUMN_HBASE_MAX_SCAN_ROWS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "WIDECOLUMN_HBASE_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -24803,7 +25110,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 81,
+      "line": 114,
       "targets": [
         "class"
       ]
@@ -24848,7 +25155,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 89,
+      "line": 122,
       "targets": [
         "method"
       ]
@@ -26234,6 +26541,16 @@
       ]
     },
     {
+      "fqn": "leyyo.columnar.ColumnarConfig",
+      "kind": "config",
+      "name": "ColumnarConfig",
+      "package": "@leyyo/columnar",
+      "repo": "columnar-mono",
+      "source": "workspaces/base/src/config/columnar.config.ts",
+      "line": 11,
+      "prefix": "COLUMNAR"
+    },
+    {
       "fqn": "leyyo.columnar.ColumnarConflictError",
       "kind": "error",
       "name": "ColumnarConflictError",
@@ -26390,7 +26707,7 @@
       "package": "@leyyo/columnar-migrate",
       "repo": "columnar-mono",
       "source": "workspaces/migrate/src/config.ts",
-      "line": 20,
+      "line": 21,
       "prefix": "COLUMNAR_SEED"
     },
     {
@@ -27566,6 +27883,18 @@
         "za",
         "zh",
         "zu"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.Lazy",
+      "kind": "decorator",
+      "name": "Lazy",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/catalog/lazy.ts",
+      "line": 100,
+      "targets": [
+        "class"
       ]
     },
     {
@@ -28962,6 +29291,16 @@
       ]
     },
     {
+      "fqn": "leyyo.document.DocumentConfig",
+      "kind": "config",
+      "name": "DocumentConfig",
+      "package": "@leyyo/document",
+      "repo": "document-mono",
+      "source": "workspaces/base/src/config/document.config.ts",
+      "line": 11,
+      "prefix": "DOCUMENT"
+    },
+    {
       "fqn": "leyyo.document.DocumentConflictError",
       "kind": "error",
       "name": "DocumentConflictError",
@@ -29260,7 +29599,7 @@
       "package": "@leyyo/document-migrate",
       "repo": "document-mono",
       "source": "workspaces/migrate/src/config.ts",
-      "line": 20,
+      "line": 21,
       "prefix": "DOCUMENT_SEED"
     },
     {
@@ -31857,6 +32196,16 @@
       ]
     },
     {
+      "fqn": "leyyo.graphdb.GraphdbConfig",
+      "kind": "config",
+      "name": "GraphdbConfig",
+      "package": "@leyyo/graphdb",
+      "repo": "graphdb-mono",
+      "source": "workspaces/base/src/config/graphdb.config.ts",
+      "line": 11,
+      "prefix": "GRAPHDB"
+    },
+    {
       "fqn": "leyyo.graphdb.GraphQueryError",
       "kind": "error",
       "name": "GraphQueryError",
@@ -31987,7 +32336,7 @@
       "package": "@leyyo/graphdb-migrate",
       "repo": "graphdb-mono",
       "source": "workspaces/migrate/src/config.ts",
-      "line": 20,
+      "line": 21,
       "prefix": "GRAPHDB_SEED"
     },
     {
@@ -32008,7 +32357,7 @@
       "package": "@leyyo/graphdb-neptune",
       "repo": "graphdb-mono",
       "source": "workspaces/neptune/src/config/neptune.config.ts",
-      "line": 40,
+      "line": 41,
       "parent": "awsCredentials.fieldsOf(Object)",
       "prefix": "GRAPHDB_NEPTUNE"
     },
@@ -35010,7 +35359,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 95,
+      "line": 131,
       "targets": [
         "class"
       ]
@@ -35073,7 +35422,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 103,
+      "line": 139,
       "targets": [
         "method"
       ]
@@ -35125,7 +35474,7 @@
       "package": "@leyyo/newsql-spanner",
       "repo": "newsql-mono",
       "source": "workspaces/spanner/src/config/spanner.config.ts",
-      "line": 49,
+      "line": 56,
       "parent": "gcpCredentials.fieldsOf(Object)",
       "prefix": "NEWSQL_SPANNER"
     },
@@ -36225,7 +36574,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 73,
+      "line": 104,
       "targets": [
         "method"
       ]
@@ -36365,7 +36714,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 65,
+      "line": 96,
       "targets": [
         "class"
       ]
@@ -36452,7 +36801,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 83,
+      "line": 116,
       "targets": [
         "method"
       ]
@@ -36627,7 +36976,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 75,
+      "line": 108,
       "targets": [
         "class"
       ]
@@ -41025,7 +41374,7 @@
       "package": "@leyyo/timeseries-migrate",
       "repo": "timeseries-mono",
       "source": "workspaces/migrate/src/config.ts",
-      "line": 20,
+      "line": 21,
       "prefix": "TIMESERIES_SEED"
     },
     {
@@ -41103,6 +41452,16 @@
         "database",
         "op"
       ]
+    },
+    {
+      "fqn": "leyyo.timeseries.TimeseriesConfig",
+      "kind": "config",
+      "name": "TimeseriesConfig",
+      "package": "@leyyo/timeseries",
+      "repo": "timeseries-mono",
+      "source": "workspaces/base/src/config/timeseries.config.ts",
+      "line": 11,
+      "prefix": "TIMESERIES"
     },
     {
       "fqn": "leyyo.timeseries.TimeseriesDatabaseError",
@@ -42266,7 +42625,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 195,
+      "line": 200,
       "targets": [
         "method"
       ]
@@ -42278,7 +42637,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 191,
+      "line": 196,
       "targets": [
         "method"
       ]
@@ -42290,7 +42649,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 199,
+      "line": 204,
       "targets": [
         "method"
       ]
@@ -42302,7 +42661,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 170,
+      "line": 175,
       "targets": [
         "method"
       ]
@@ -42392,7 +42751,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 162,
+      "line": 167,
       "targets": [
         "class"
       ]
@@ -42517,6 +42876,16 @@
         "database",
         "op"
       ]
+    },
+    {
+      "fqn": "leyyo.widecolumn.WidecolumnConfig",
+      "kind": "config",
+      "name": "WidecolumnConfig",
+      "package": "@leyyo/widecolumn",
+      "repo": "widecolumn-mono",
+      "source": "workspaces/base/src/config/widecolumn.config.ts",
+      "line": 11,
+      "prefix": "WIDECOLUMN"
     },
     {
       "fqn": "leyyo.widecolumn.WidecolumnDatabaseError",

@@ -616,4 +616,4 @@ await sqls.get().execute('SELECT 1');
   it at their own start; migrations and seeds at start open only the connections they have steps
   for.
 
-**sql-u309** sql-t304, sql-t305, sql-t306, sql-t307, sql-t308
+**sql-u309** sql-t304, sql-t305, sql-t306, sql-t307, sql-t308, sql-t312

@@ -26,6 +26,24 @@
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.billing\",\n  \"message\": \"invoice drafted\",\n  \"fields\": {\n    \"rentalId\": \"r-1001\",\n    \"bikeId\": \"b-17\",\n    \"eur\": 27\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
+    "brokers-lazy-listener": [
+      {
+        "label": "groups",
+        "code": "[\n  \"rentals.reports\"\n]"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.broker.ListenerPool\",\n  \"message\": \"lazy listener loaded\",\n  \"fields\": {\n    \"listener\": \"velo.reports.ReportListener\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"month\": \"2026-11\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"month\": \"2026-10\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
     "brokers-groups": [
       {
         "label": "billing.group",

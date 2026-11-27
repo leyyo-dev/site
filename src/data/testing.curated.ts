@@ -389,18 +389,18 @@ out('login', veloText.ascii('Weißenborn'));`,
     level: 'extend',
     label: 'The shared suites of a package',
     summary:
-      'A package that adds a driver, a provider or a data source proves it behaves like its siblings by running the shared suite of its area in its own tests: `dataSourceContractSuite` (the pool, the setup, optional connections, health checks, hooks, metrics of a data source), the suite of each area from its `/testing/suite` entry (`httpClientSuite` of `@leyyo/http/testing/suite`, `serverSuite` of `@leyyo/server/testing/suite`, `sqlSuite` of `@leyyo/sql/testing/suite`, ...), and `guardSuite` (one copy of the package per process). The suites load Vitest, so they live apart: the `/testing` entry of an area keeps only its memory drivers and helpers and loads without Vitest (columnar, sql, i18n and websocket have no such entry, only the suite), so a script or an example takes `BrokerMemory` and `CacheMemory` side by side. The suite numbers its own tests under the file number it is given, so they read like the package’s own.',
+      'A package that adds a driver, a provider or a data source proves it behaves like its siblings by running the shared suite of its area in its own tests: `dataSourceContractSuite` (the pool, the setup, optional connections, health checks, hooks, metrics of a data source, and with `lazy` a connection that opens on its first use), the suite of each area from its `/testing/suite` entry (`httpClientSuite` of `@leyyo/http/testing/suite`, `serverSuite` of `@leyyo/server/testing/suite`, `sqlSuite` of `@leyyo/sql/testing/suite`, ...), and `guardSuite` (one copy of the package per process). The suites load Vitest, so they live apart: the `/testing` entry of an area keeps only its memory drivers and helpers and loads without Vitest (columnar, sql, i18n and websocket have no such entry, only the suite), so a script or an example takes `BrokerMemory` and `CacheMemory` side by side. The suite numbers its own tests under the file number it is given, so they read like the package’s own.',
     examples: [
       {
         id: 'testing-shared-suites',
         title: 'A graph database driver, tested like every other',
-        intro: 'Nine sections of the data source contract, and the guard.',
+        intro:
+          'Ten sections of the data source contract (it needs `@leyyo/core` 2.0.111 or later), and the guard. The suite resets the pool, `connections`, `sourceHooks` and `config` itself; `reset` forgets only what the area keeps of its own.',
         kind: 'code',
         source: 'test-mono/workspaces/base/README.md',
         result:
-          '[9.1] to [9.9]: the pool, the setup, the host, who attaches, optional connections, health checks, hooks and metrics, all against the fake driver; [2.1] one copy of @leyyo/graphdb-neo4j per process',
-        code: `import { connections } from '@leyyo/core';
-import { dataSourceContractSuite, guardSuite } from '@leyyo/test/vitest';
+          '[test-t12] to [test-t41] and [test-t135] to [test-t137]: the pool, the setup, the host, who attaches, optional connections, closed connections, health checks, hooks and metrics; [test-t150] to [test-t152]: a connection that opens on its first use (idle at bootstrap, one open for two first calls, a server down at the start that does not stop it); all against the fake driver; then one copy of @leyyo/graphdb-neo4j per process',
+        code: `import { dataSourceContractSuite, guardSuite } from '@leyyo/test/vitest';
 
 dataSourceContractSuite(9, {
   area: 'graphdb',
@@ -416,8 +416,18 @@ dataSourceContractSuite(9, {
   },
   inject: (name) => InjectGraph(name),
   infra: true,
+  lazy: {
+    setup: (name) => FakeDatabase.create(name).configure({ url: 'fake://', eager: false }),
+    native: (db) => db.native,
+    hold: (db) => {
+      let release = (): void => undefined;
+      db.openGate = new Promise((resolve) => {
+        release = resolve;
+      });
+      return () => release();
+    },
+  },
   reset: () => {
-    connections.$testReset();
     graphdbMetrics.$testReset();
   },
 });

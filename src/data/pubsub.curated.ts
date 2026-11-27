@@ -124,6 +124,71 @@ await app.stop(); // hide`,
     nest: '`@MessagePattern` / `@EventPattern` on a controller and `ClientProxy.emit(...)`; the data is checked only if a `ValidationPipe` is bound.',
   },
   {
+    id: 'lazy-subscribers',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'A subscriber loaded on its first message',
+    summary:
+      'A class of `@Subscriber` is imported at start, since its decorators must run for it to be known. A subscriber that handles a rare message with a heavy class need not be in memory on every pod until that message comes. `subscribers.lazy(entry, { channels, pubsub? })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): each declared channel (or pattern) gets its subscription at start, as each `@OnChannel` method does, so the connection opens at bootstrap and the subscriber is held back like any other while listeners are off (`subscribers.held()` names its FQN); the file is imported on the first message, once (concurrent messages share the load, logged at `info` as `lazy subscriber loaded`), and the message goes to the method that names its channel. The declaration is the only one: the class has `@Subscriber()` without options; options on it are `leyyo.pubsub.lazy-declared-twice`, channels that differ from the declared ones `lazy-channels-mismatch`, a malformed FQN, an empty `channels`, a second declaration and a call after the start are refused at once, and an FQN that no unit lists stops the start (`leyyo.pubsub.lazy-without-unit`). A failed load fails that message like a failing handler, never the subscription: it is logged (`a pub/sub message could not be handled`), counted `failed` and dropped, and the next message loads again. Pub/sub delivers at most once, with no retries and no dead letters, so that message is lost, unlike a lazy listener of a broker: make a subscriber lazy only when it is rare or heavy and losing its messages while a deploy is broken is acceptable. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole, so a subscriber meant to load alone has a unit of its own.',
+    examples: [
+      {
+        id: 'pubsub-lazy-subscriber',
+        title: 'The price export, loaded when a pod is told to rebuild it',
+        intro:
+          "Once a week the pricing team asks every pod to rebuild its export of the prices, a job that pulls in a spreadsheet library the pods otherwise never need. The subscriber is now declared by its FQN: every pod subscribes at start and imports the file on the first signal. The entry stands for `() => import('./export.subscriber.ts')`; its module is written inline so the page runs in one file.",
+        source: 'pubsub-mono workspaces/base/README.md "Lazy subscribers"; use case pubsub-u178',
+        kind: 'run',
+        code: `import { defineUnit, Fqn, Input, Output, logger } from '@leyyo/core';
+import { config, Container, Lifecycle, Registry, testResets } from '@leyyo/core'; // hide
+import { OnChannel, PubsubHost, Subscriber, pubsubs, subscribers } from '@leyyo/pubsub';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+const log = logger.named('velo.prices');
+
+// src/prices/prices.unit.ts: imported at start; it names the file without importing it
+defineUnit('velo.prices.ExportUnit', {
+  entries: {
+    'velo.prices.ExportSubscriber': async () => {
+      // src/prices/export.subscriber.ts, imported only on the first message
+      @Fqn('velo.prices.ExportSubscriber')
+      @Subscriber() // no options: subscribers.lazy is the only declaration
+      class ExportSubscriber {
+        @OnChannel('prices.export-asked')
+        @Input('string')
+        @Output('undefined')
+        async asked(week: string): Promise<void> {
+          log.info('price export rebuilt', { week });
+        }
+      }
+      return { ExportSubscriber };
+    },
+  },
+});
+
+// the only declaration of the subscriber: its channels
+subscribers.lazy('velo.prices.ExportSubscriber', { channels: ['prices.export-asked'] });
+
+// hide-start
+const lines = logger.$testCapture();
+config.load({ sources: [testTool.source()] });
+PubsubMemory.configure({}).attach();
+const container = new Container({ classes: (cls) => cls === PubsubHost || cls.name === 'ExportSubscriber' });
+const lifecycle = new Lifecycle({ container, registry: new Registry() });
+await lifecycle.start();
+// hide-end
+// the service is running: subscribed, nothing of the export loaded yet
+await pubsubs.get().publish('prices.export-asked', { data: '2026-W48' });
+await pubsubs.get().publish('prices.export-asked', { data: '2026-W49' });
+await pubsubs.get().drain(); // hide
+await lifecycle.stop(); // hide
+await testResets.$testRun(); // hide
+for (const line of lines) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined, fields: { ...line.fields, loadMs: undefined } }); // hide`,
+      },
+    ],
+    nest: 'A `@MessagePattern` handler lives in a module that is imported at start; nothing subscribes for a handler whose module is not loaded.',
+  },
+  {
     id: 'when',
     level: 'build',
     label: 'Pub/sub or a broker',
@@ -395,7 +460,7 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).optional().attach();
     level: 'scale',
     label: 'The drivers, and environments on one server',
     summary:
-      "Redis on the node-redis of `@leyyo/cache-redis`, core NATS through its official client, and PostgreSQL’s `LISTEN` / `NOTIFY` on a database of `@leyyo/sql-postgres`. Redis and PostgreSQL fall back to `CACHE_REDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and share a connection the service attached already with the same parameters, so the cache and its invalidation use one Redis and nobody configures it twice. Their servers carry no headers, so the message travels in a JSON envelope (`pubsubEnvelope`, `{ h, v }`). `channelPrefix: 'dev'` writes a first segment before every channel on the wire, so several environments share one server without hearing each other. The Redis driver needs one Redis server (or Sentinel), since pub/sub does not span the shards of a Redis Cluster and a proxy does not pass it: it refuses to share a cache connection set up with `.cluster()` or `.proxy()`, and asks the server when it opens, both as `leyyo.cache.redis.not-single-server`. Each driver has its setup class, `PubsubRedisSetup`, `PubsubNatsSetup` and `PubsubPostgresSetup`: `.native(...)` takes the options of node-redis for Redis and those of the NATS connection (whose servers and credentials give way to the config’s), and PostgreSQL takes none, since it listens on the pool of `@leyyo/sql-postgres`.",
+      "Redis on the node-redis of `@leyyo/cache-redis`, core NATS through its official client, and PostgreSQL’s `LISTEN` / `NOTIFY` on a database of `@leyyo/sql-postgres`. Redis and PostgreSQL fall back to `CACHE_REDIS_*` and `SQL_POSTGRES_*` (secrets excepted) and, when they open, share a connection the service attached already with the same parameters, so the cache and its invalidation use one Redis and nobody configures it twice. When a connection opens is no parameter: a root that opens at the start (`CACHE_REDIS_EAGER`, `SQL_POSTGRES_EAGER`) is shared all the same, and so is a pub/sub connection that is eager or holds its listeners back. Their servers carry no headers, so the message travels in a JSON envelope (`pubsubEnvelope`, `{ h, v }`). `channelPrefix: 'dev'` writes a first segment before every channel on the wire, so several environments share one server without hearing each other. The Redis driver needs one Redis server (or Sentinel), since pub/sub does not span the shards of a Redis Cluster and a proxy does not pass it: it refuses to share a cache connection set up with `.cluster()` or `.proxy()`, and asks the server when it opens, both as `leyyo.cache.redis.not-single-server`. Each driver has its setup class, `PubsubRedisSetup`, `PubsubNatsSetup` and `PubsubPostgresSetup`: `.native(...)` takes the options of node-redis for Redis and those of the NATS connection (whose servers and credentials give way to the config’s), and PostgreSQL takes none, since it listens on the pool of `@leyyo/sql-postgres`.",
     examples: [
       {
         id: 'pubsub-drivers',

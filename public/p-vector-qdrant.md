@@ -183,4 +183,4 @@ VectorQdrant.create('docs').configure(VECTOR_QDRANT_CONFIG).attach(); // opens o
   first call.
 - A wrong config is still a failed start, opened or not.
 
-**vector-u219** vector-t215, vector-t216, vector-t218
+**vector-u219** vector-t215, vector-t216, vector-t218, vector-t221

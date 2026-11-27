@@ -132,6 +132,72 @@ await app.stop(); // hide`,
     nest: '`@MessagePattern` handlers and `ClientProxy.emit(...)`; topics with ids built by hand, the data checked only if a pipe is bound.',
   },
   {
+    id: 'lazy-subscribers',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'A subscriber loaded on its first message',
+    summary:
+      'A class of `@MqttSubscriber` is imported at start, since its decorators must run for it to be known. A subscriber that handles a rare message with a heavy class (a crash dump, a firmware check) need not be in memory on every pod until that message comes. `mqttSubscribers.lazy(entry, { filters, mqtt?, qos?, group?, reason?, format? })` declares it by the FQN of its class, found through a unit of `@leyyo/core` (`defineUnit`): the declared filters make one subscription at start, with one QoS, group and format, so the connection opens at bootstrap and the subscriber is held back like any other while listeners are off (`MQTT_LISTENERS=off`; `mqttSubscribers.held()` names its FQN); the file is imported on the first message, once (concurrent messages share the load, logged at `info` as `lazy subscriber loaded`), and a message goes to the method of the filter it matched. Because it is one subscription, a message that matches two of its filters comes once, where an eager class, a subscription per method, would get a copy each; filters that need another QoS, group or format go into another class. The declaration is the only one: the class has `@MqttSubscriber()` and an `@OnTopic(filter)` per declared filter, both without options; options on them are `leyyo.mqtt.lazy-declared-twice`, filters that differ `lazy-filters-mismatch`; a malformed FQN or filter, an empty `filters`, a second declaration and a call after the start are refused at once, and an FQN that no unit lists stops the start (`leyyo.mqtt.lazy-without-unit`). A failed load fails that message like a failing handler, never the subscription: it is logged (`an MQTT message could not be handled`) and acknowledged (QoS 1 and 2), so the message is lost, since MQTT has no retry and no dead letter; the next message loads again. Make a subscriber lazy only when it is rare or heavy and losing its messages while a deploy is broken is acceptable. It rests on `lazyHost` of `@leyyo/core`, as `listeners.lazy` and `scheduler.lazy` do; a unit loads whole.',
+    examples: [
+      {
+        id: 'mqtt-lazy-subscriber',
+        title: 'Crash dumps, read by a class loaded on the first dump',
+        intro:
+          "A bike sends a crash dump a few times a month, and reading one pulls in a decoder every pod loaded at every deploy. The diagnostics subscriber is now declared by its FQN: the subscription is made at start, and the file is imported on the first dump. The entry stands for `() => import('./diagnostics.subscriber.ts')`; its module is written inline so the page runs in one file.",
+        source: 'mqtt-mono workspaces/base/README.md "Lazy subscribers"; use case mqtt-u213',
+        kind: 'run',
+        code: `import { defineUnit, Fqn, Input, Output, logger, type HandlerContext } from '@leyyo/core';
+import { config, Container, Lifecycle, Registry, testResets } from '@leyyo/core'; // hide
+import { MQTT_MESSAGE, MqttHost, MqttSubscriber, OnTopic, mqttSubscribers, mqtts } from '@leyyo/mqtt';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+const log = logger.named('velo.fleet');
+
+// src/fleet/fleet.unit.ts: imported at start; it names the file without importing it
+defineUnit('velo.fleet.DiagnosticsUnit', {
+  entries: {
+    'velo.fleet.DiagnosticsSubscriber': async () => {
+      // src/fleet/diagnostics.subscriber.ts, imported only on the first message
+      @Fqn('velo.fleet.DiagnosticsSubscriber')
+      @MqttSubscriber() // no options: mqttSubscribers.lazy is the only declaration
+      class DiagnosticsSubscriber {
+        @OnTopic('devices/+/crash-dump')
+        @Input('string')
+        @Output('undefined')
+        async dumped(dump: string, ctx: HandlerContext): Promise<void> {
+          log.info('crash dump read', { bike: ctx.get(MQTT_MESSAGE).topic.split('/')[1], dump });
+        }
+      }
+      return { DiagnosticsSubscriber };
+    },
+  },
+});
+
+// the only declaration of the subscriber: its filters and the options of the subscription
+mqttSubscribers.lazy('velo.fleet.DiagnosticsSubscriber', { filters: ['devices/+/crash-dump'], qos: 1 });
+
+// hide-start
+const lines = logger.$testCapture();
+config.load({ sources: [testTool.source()] });
+MqttMemory.configure({}).attach();
+const container = new Container({ classes: (cls) => cls === MqttHost || cls.name === 'DiagnosticsSubscriber' });
+const lifecycle = new Lifecycle({ container, registry: new Registry() });
+await lifecycle.start();
+// hide-end
+// what b-17 and b-21 send
+await mqtts.get().publish('devices/b-17/crash-dump', { data: 'brake-controller reset' });
+await mqtts.get().publish('devices/b-21/crash-dump', { data: 'gps timeout' });
+await mqtts.get().drain(); // hide
+await mqtts.get().drain(); // hide
+await lifecycle.stop(); // hide
+await testResets.$testRun(); // hide
+for (const line of lines) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool', 'leyyo.core.DeveloperWarning'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined, fields: { ...line.fields, loadMs: undefined } }); // hide`,
+      },
+    ],
+    nest: 'A `@MessagePattern` handler lives in a module imported at start; nothing subscribes for a handler whose module is not loaded.',
+  },
+  {
     id: 'retained',
     level: 'build',
     label: 'Retained messages and shared subscriptions',

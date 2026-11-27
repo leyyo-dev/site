@@ -12,6 +12,20 @@
         "code": "{\n  \"action\": \"lock\"\n}"
       }
     ],
+    "mqtt-lazy-subscriber": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.mqtt.MqttSubscriberPool\",\n  \"message\": \"lazy subscriber loaded\",\n  \"fields\": {\n    \"subscriber\": \"velo.fleet.DiagnosticsSubscriber\"\n  },\n  \"context\": {\n    \"kind\": \"mqtt\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.fleet\",\n  \"message\": \"crash dump read\",\n  \"fields\": {\n    \"bike\": \"b-17\",\n    \"dump\": \"brake-controller reset\"\n  },\n  \"context\": {\n    \"kind\": \"mqtt\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.fleet\",\n  \"message\": \"crash dump read\",\n  \"fields\": {\n    \"bike\": \"b-21\",\n    \"dump\": \"gps timeout\"\n  },\n  \"context\": {\n    \"kind\": \"mqtt\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
     "mqtt-retained": [
       {
         "label": "state",

@@ -40,7 +40,7 @@ export const DOCUMENT_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A store and its documents',
     summary:
-      "A store is set up once in `main.ts` with its driver: `DocumentMongodb.configure({ url, database }).attach()`; `DocumentHost` opens it when the application starts and closes it when it stops. Code takes it from the pool, `documents.get()` (`main`) or `documents.get(name)`, and a collection of it by name, `collection('bikes')`. A document is a key and a JSON body: `insert` (fails when the key is taken), `replace`, `upsert` (writes whether or not the key is there), `patch`, `remove`, `get`, `getMany`, `exists`; `getMany(keys)` answers in the order of the keys, with `undefined` for a key that is not there, so the answer lines up with what was asked. Every read answers the same record on every driver, `{ key, value, cas }`, so a repository moves from the memory store of its tests to MongoDB, Couchbase or DynamoDB without a change. There are no drivers on PostgreSQL, MySQL, SQL Server or Oracle here on purpose: they are SQL databases, not document stores; keeping documents in their tables, as `(key, value, cas)` rows, is the job of the entity adapters on `@leyyo/sql`.",
+      "A store is set up once in `main.ts` with its driver: `DocumentMongodb.configure({ url, database }).attach()`; `DocumentHost` checks its config at the start, opens it on its first call or on `store.connect()` (or at the start with `eager: true`, `DOCUMENT_MONGODB_EAGER`, `DOCUMENT_EAGER`, which wins; the memory store opens at the start unless `eager: false`) and closes it when it stops. Until then no SDK is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong password or a server that is down shows on that first call; `.native` before it throws `leyyo.document.not-open`. The SDK itself is at the driver’s `/sdk` entry (`import { mongodb } from '@leyyo/document-mongodb/sdk'`), no longer at its main entry. Code takes it from the pool, `documents.get()` (`main`) or `documents.get(name)`, and a collection of it by name, `collection('bikes')`. A document is a key and a JSON body: `insert` (fails when the key is taken), `replace`, `upsert` (writes whether or not the key is there), `patch`, `remove`, `get`, `getMany`, `exists`; `getMany(keys)` answers in the order of the keys, with `undefined` for a key that is not there, so the answer lines up with what was asked. Every read answers the same record on every driver, `{ key, value, cas }`, so a repository moves from the memory store of its tests to MongoDB, Couchbase or DynamoDB without a change. There are no drivers on PostgreSQL, MySQL, SQL Server or Oracle here on purpose: they are SQL databases, not document stores; keeping documents in their tables, as `(key, value, cas)` rows, is the job of the entity adapters on `@leyyo/sql`.",
     examples: [
       {
         id: 'document-connect',
@@ -331,7 +331,7 @@ ${STOP}`,
     level: 'scale',
     label: 'The errors of a store, by class',
     summary:
-      'Every driver maps the errors of its library to the same classes, so a caller catches `DocumentExistsError` or `DocumentQuotaError`, never a code of MongoDB or a class of the Couchbase SDK. Only a store that cannot be reached is `DocumentUnavailableError` (503): a refused connection, a failed DNS lookup, a server that is down. A busy moment never takes the store down: a rate limit or a quota is `DocumentQuotaError` (429), a call that ran out of time on a connection that answers `DocumentTimeoutError` (504), another write that got in the way `DocumentConflictError` (409); a key that is taken is `DocumentExistsError` (409), a key that is not there `DocumentMissingError` (404), both with `key` and `collection` in their params. A path that is not dotted field names (`model; DROP`) is the developer error `leyyo.document.invalid-path`, since drivers put a path into a query as it is. An optional store (`.optional()`) that is down fails its calls at once until a background probe opens it again (1 to 30 seconds apart), while the rest of the service goes on. Which errors take a store down is decided once for every data source of the platform: only a store that cannot be reached, so a throttled or slow moment never makes a service give up on its database. The messages are the English defaults: when an error goes out in an answer, `errorTexts` of `@leyyo/core` gives it in the caller’s language if the service has a text for that class, its params filling the placeholders.',
+      'Every driver maps the errors of its library to the same classes, so a caller catches `DocumentExistsError` or `DocumentQuotaError`, never a code of MongoDB or a class of the Couchbase SDK. Only a store that cannot be reached is `DocumentUnavailableError` (503): a refused connection, a failed DNS lookup, a server that is down. A busy moment never takes the store down: a rate limit or a quota is `DocumentQuotaError` (429), a call that ran out of time on a connection that answers `DocumentTimeoutError` (504), another write that got in the way `DocumentConflictError` (409); a key that is taken is `DocumentExistsError` (409), a key that is not there `DocumentMissingError` (404), both with `key` and `collection` in their params. A path that is not dotted field names (`model; DROP`) is the developer error `leyyo.document.invalid-path`, since drivers put a path into a query as it is. A required store that is eager and cannot open stops the start; one that opens on its first call fails that call (`DocumentUnavailableError` for a server it cannot reach) and tries again on the next. An optional store (`.optional()`) that is down fails its calls at once until a background probe opens it again (1 to 30 seconds apart), while the rest of the service goes on. Which errors take a store down is decided once for every data source of the platform: only a store that cannot be reached, so a throttled or slow moment never makes a service give up on its database. The messages are the English defaults: when an error goes out in an answer, `errorTexts` of `@leyyo/core` gives it in the caller’s language if the service has a text for that class, its params filling the placeholders.',
     examples: [
       {
         id: 'document-errors',
@@ -457,7 +457,7 @@ ${STOP}`,
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A store the platform has no driver for gets one by extending `DocumentBase` and `DocumentCollection`, with a setup class of `DocumentSetup`: the driver opens and closes its library’s client (`open`, `shut`, never `connect` or `close`, which the base keeps for the hooks and the lifecycle), reads and writes documents (`readOne`, `writeNew`, `writeReplace`, ...), compiles the native part of a query and maps its library’s errors to the classes of the area (`mapError`). The base gives it the rest: the pool, the lifecycle, health checks, metrics, hooks, the checks of every query, patches and buffered transactions for stores that lack them, and the scan. `documentSuite` of `@leyyo/document/testing/suite` is the shared suite every driver passes, so a new one proves it behaves like its siblings.',
+      'A store the platform has no driver for gets one by extending `DocumentBase` and `DocumentCollection`, with a setup class of `DocumentSetup`: the driver opens and closes its library’s client (`open`, `shut`, never `connect` or `close`, which the base keeps for the hooks and the lifecycle), reads and writes documents (`readOne`, `writeNew`, `writeReplace`, ...), compiles the native part of a query and maps its library’s errors to the classes of the area (`mapError`). The base gives it the rest: the pool, the lifecycle, health checks, metrics, hooks, the checks of every query, patches and buffered transactions for stores that lack them, and the scan. `documentSuite` of `@leyyo/document/testing/suite` is the shared suite every driver passes, so a new one proves it behaves like its siblings. A driver says in `static defaultEager` whether its stores open at the start when neither their `eager` nor `DOCUMENT_EAGER` decides: `false` on `DocumentBase`, `true` on `DocumentMemory`, which opens nothing real; it loads its SDK in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'document-own-driver',
@@ -521,7 +521,11 @@ export const DOCUMENT_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this store only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the store to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the store to the pool; it opens at bootstrap when `eager` (the memory store by default), else on its first call',
+  },
 ];
 
 /** What a store and a collection do. */
@@ -533,7 +537,14 @@ export const DOCUMENT_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'store.collection(name)', does: 'a collection of the store, by its snake_case name' },
   { member: 'store.transaction(work)', does: 'reads and writes of several documents, all or none' },
   { member: 'store.capabilities', does: '`hasUniqueIndexes`, `hasTransactions`, `hasDateType`' },
-  { member: 'store.ping()', does: 'answers when the store does; the health check uses it' },
+  {
+    member: 'store.ping()',
+    does: 'answers when the store does; the health check uses it once the store is open (before, `UP` with `connection: idle`)',
+  },
+  {
+    member: 'store.connect(), store.native',
+    does: 'opens a store left for its first call; the SDK’s client once open (before, `leyyo.document.not-open`)',
+  },
   { member: 'get, getMany, exists', does: 'reads by key: `{ key, value, cas }` or `undefined`' },
   { member: 'insert, replace, upsert', does: 'writes a body; replace takes `{ cas }`' },
   {

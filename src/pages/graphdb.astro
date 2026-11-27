@@ -85,11 +85,11 @@ const errors = catalogs.errors.filter((e) => e.package === '@leyyo/graphdb');
 const MORE = [
   {
     pkg: '@leyyo/graphdb',
-    what: 'the base: the pool (`graphs`), `@InjectGraph`, `GraphHost`, the errors, `graphHttp`, `graphdbMetrics`',
+    what: 'the base: the pool (`graphs`), `@InjectGraph`, `GraphHost`, `GraphdbConfig` (`GRAPHDB_EAGER`), the errors, `graphHttp`, `graphdbMetrics`',
   },
   {
     pkg: '@leyyo/graphdb/testing',
-    what: '`GraphdbMemory`, a graph in memory (nodes, edges, unique constraints, walks; no query language); loads without Vitest',
+    what: '`GraphdbMemory`, a graph in memory (nodes, edges, unique constraints, walks; no query language); opens at the start unless `eager: false`; loads without Vitest',
   },
   {
     pkg: '@leyyo/graphdb/testing/suite',
@@ -192,8 +192,13 @@ const MORE = [
     <p class="ly-small">
       Under each driver’s prefix: <code>{'GRAPHDB_{DRIVER}_URL'}</code>, <code>_DATABASE</code>,{' '}
       <code>_USER</code>, <code>_PASSWORD</code> (secret), <code>_POOL</code>,{' '}
-      <code>_CONNECT_TIMEOUT_MS</code>, <code>_QUERY_TIMEOUT_MS</code>. A time limit is a whole
-      number of milliseconds; another value is a developer error when the options are read.
+      <code>_CONNECT_TIMEOUT_MS</code>, <code>_QUERY_TIMEOUT_MS</code>, <code>_EAGER</code>. A time
+      limit is a whole number of milliseconds; another value is a developer error when the options
+      are read. <code>GRAPHDB_EAGER</code> of <code>GraphdbConfig</code> sets <code>eager</code> for
+      every graph connection and wins; a connection named other than <code>main</code> reads its own
+      key (<code>GRAPHDB_NEO4J_SOCIAL_EAGER</code>). The library of Neo4j (Memgraph’s too),
+      ArangoDB, Dgraph and Gremlin is at its driver’s <code>/sdk</code> entry (
+      <code>@leyyo/graphdb-neo4j/sdk</code>, ...), no longer at its main entry.
     </p>
 
     <h3 id="the-setup">The setup, the same for every driver</h3>

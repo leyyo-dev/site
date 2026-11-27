@@ -9,9 +9,11 @@ import SeeAlso from '../components/SeeAlso.astro';
 import ExampleSection from '../components/ExampleSection.astro';
 import { lineTool } from '../data/versions';
 import generated from '../data/lazy.generated.json';
-import { LAZY_SECTIONS } from '../data/lazy.curated';
+import { partsOf } from '../components/inline';
+import { LAZY_AREA_FAILURES, LAZY_SECTIONS } from '../data/lazy.curated';
 
 const line = lineTool.current;
+const inline = (text: string) => partsOf(text);
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 ---
 
@@ -35,7 +37,35 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   </p>
 
   {LAZY_SECTIONS.map((s) => (
-    <ExampleSection section={s} outputs={outputs} page="lazy" natural />
+    <>
+      <ExampleSection section={s} outputs={outputs} page="lazy" natural />
+      {s.id === 'areas' && (
+        <div class="ly-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Declaration</th>
+                <th>A failed load</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LAZY_AREA_FAILURES.map((a) => (
+                <tr>
+                  <td>{a.area}</td>
+                  <td>
+                    {inline(a.declaration).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                  </td>
+                  <td>
+                    {inline(a.failed).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
   ))}
 
   <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
@@ -50,5 +80,12 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   .ly-note {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
   }
 </style>

@@ -59,7 +59,7 @@ const errors = catalogs.errors.filter((e) => e.package === '@leyyo/document');
 const MORE = [
   {
     pkg: '@leyyo/document/testing',
-    what: '`DocumentMemory`, a store in memory for tests; loads without Vitest',
+    what: '`DocumentMemory`, a store in memory for tests; opens at the start unless `eager: false`; loads without Vitest',
   },
   {
     pkg: '@leyyo/document/testing/suite',
@@ -218,7 +218,17 @@ const OPERATORS = [
     <p class="ly-small">
       <code>DocumentMongodb.configure(...)</code> sets up <code>main</code>;
       <code>DocumentMongodb.named('reports').configure(...)</code> a store with a name, which reads
-      its own keys (<code>DOCUMENT_MONGODB_REPORTS_*</code>) when given the driver’s config.
+      its own keys (<code>DOCUMENT_MONGODB_REPORTS_*</code>) when given the driver’s config. A store
+      opens on its first call; <code>eager: true</code> in its options, or{' '}
+      <code>DOCUMENT_MONGODB_EAGER</code> (<code>DOCUMENT_MONGODB_REPORTS_EAGER</code> for a named
+      one), opens it at the start, and <code>DOCUMENT_EAGER</code> of <code>DocumentConfig</code>{' '}
+      sets it for every document store and wins; the memory store is eager unless{' '}
+      <code>eager: false</code>. The drivers built on the MongoDB and Couchbase stores (GridFS of
+      bucket, the MongoDB and Couchbase drivers of search and vector, the MongoDB driver of
+      timeseries) read <code>DOCUMENT_MONGODB_EAGER</code> or <code>DOCUMENT_COUCHBASE_EAGER</code>{' '}
+      through the fallback of their own <code>_EAGER</code> key; <code>DOCUMENT_EAGER</code> reaches
+      only the document stores. Each driver’s SDK is at its <code>/sdk</code> entry (
+      <code>@leyyo/document-mongodb/sdk</code>, ...), no longer at its main entry.
     </p>
 
     <h3 id="the-members">What a store and a collection do</h3>

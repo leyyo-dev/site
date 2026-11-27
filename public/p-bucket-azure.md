@@ -165,5 +165,7 @@ BucketS3.named('uploads').configure({ ...options, shouldCreate: true }); // crea
   must be created is never left for later.
 - Tests that use the memory bucket read `native` right after the start.
 - A wrong secret or a missing bucket fails the first call with its error class.
+- A first open that fails costs one call: a required bucket tries again on its next call, an
+  optional one is marked down and opened again in the background.
 
-**bucket-u284** bucket-t279, bucket-t280, bucket-t281, bucket-t282, bucket-t283
+**bucket-u284** bucket-t279, bucket-t280, bucket-t281, bucket-t282, bucket-t283, bucket-t285

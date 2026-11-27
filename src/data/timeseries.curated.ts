@@ -24,7 +24,7 @@ export const TIMESERIES_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, points written and read back',
     summary:
-      'A time series database keeps points: a measurement (`battery`), tags that say whose it is (`bike`, `shop`), fields with the values (`level`, `voltage`) and a time. It takes millions of points a minute and answers questions over time windows: the battery of a bike over the last hour, the average per shop every five minutes. A connection is set up once in `main.ts` with its driver, `TimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG).attach()`; `TimeseriesHost` opens it at the start and closes it at the end. `write(points)` writes in the model of InfluxDB’s line protocol on every database (a point without a time gets the time of the write), and `range({ measurement, field, from, to })` reads one field back the same way on every driver, as series of points. Why a base of its own and not drivers of SQL: InfluxDB and Redis speak no SQL, and points (measurement, tags, fields, time) are the ground they all share; why `range` beside the database’s own language: a chart should not change when the database does (timeseries-mono’s design, decisions 1, 2 and 12).',
+      "A time series database keeps points: a measurement (`battery`), tags that say whose it is (`bike`, `shop`), fields with the values (`level`, `voltage`) and a time. It takes millions of points a minute and answers questions over time windows: the battery of a bike over the last hour, the average per shop every five minutes. A connection is set up once in `main.ts` with its driver, `TimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG).attach()`; `TimeseriesHost` checks its config at the start, opens it on its first call (or at the start with `eager: true`, `TIMESERIES_INFLUX_EAGER`, `TIMESERIES_EAGER`, which wins; the memory database opens at the start unless `eager: false`) and closes it at the end. Until then no library is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong token or a database that is down shows on that first call; `.native` before it throws `leyyo.timeseries.not-open`. The client itself is at the driver’s `/sdk` entry (`import { influxdb } from '@leyyo/timeseries-influx/sdk'`, `questdb` from `@leyyo/timeseries-quest/sdk`), no longer at its main entry. `write(points)` writes in the model of InfluxDB’s line protocol on every database (a point without a time gets the time of the write), and `range({ measurement, field, from, to })` reads one field back the same way on every driver, as series of points. Why a base of its own and not drivers of SQL: InfluxDB and Redis speak no SQL, and points (measurement, tags, fields, time) are the ground they all share; why `range` beside the database’s own language: a chart should not change when the database does (timeseries-mono’s design, decisions 1, 2 and 12).",
     examples: [
       {
         id: 'timeseries-connect',
@@ -428,7 +428,7 @@ export async function fiveMinuteAverages() {
     level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
-      "Every driver maps its library’s errors to the same classes: a database that cannot be reached is `TimeseriesUnavailableError` (503), the only one that marks an optional connection down; a call that ran out of its time `TimeseriesTimeoutError` (504); a limit of the database `TimeseriesQuotaError` (429), common on the cloud plans; refused credentials `TimeseriesAuthenticationError`; a query the database could not run `TimeseriesQueryError` (and `TimeseriesTooManyRowsError`, one of its kind); anything else `TimeseriesDatabaseError`. `.optional()` lets the service start without the database: points that cannot be written fail at once while the rest of the service works. `TimeseriesInflux.named('sensors').configure(TIMESERIES_INFLUX_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its calls fail at once with `TimeseriesUnavailableError` until it is back, and its health check says `required: false`.",
+      "Every driver maps its library’s errors to the same classes: a database that cannot be reached is `TimeseriesUnavailableError` (503), the only one that marks an optional connection down; a call that ran out of its time `TimeseriesTimeoutError` (504); a limit of the database `TimeseriesQuotaError` (429), common on the cloud plans; refused credentials `TimeseriesAuthenticationError`; a query the database could not run `TimeseriesQueryError` (and `TimeseriesTooManyRowsError`, one of its kind); anything else `TimeseriesDatabaseError`. A required connection that is eager and cannot open stops the start; one that opens on its first call fails that call and tries again on the next. `.optional()` lets the service start without the database: points that cannot be written fail at once while the rest of the service works. `TimeseriesInflux.named('sensors').configure(TIMESERIES_INFLUX_CONFIG).optional()` is logged once when it is down as it opens (at the start when eager, else at its first call), probed in the background, its calls fail at once with `TimeseriesUnavailableError` until it is back, and its health check says `required: false`.",
     examples: [
       {
         id: 'timeseries-errors',
@@ -459,7 +459,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The drivers, and changes made by migrations',
     summary:
-      'InfluxDB 3 on its client, VictoriaMetrics over the line protocol and PromQL, QuestDB on its client and SQL, and the time series of a database the service already has: TimescaleDB on PostgreSQL, RedisTimeSeries, MongoDB time series collections. A driver on a database falls back to that database’s keys (secrets excepted) and shares a connection the service attached already when its parameters match. What must happen once (a hypertable, a retention policy, a continuous aggregate) is a step of `@leyyo/timeseries-migrate`, run under a lease record, or from one task on a database with plain records. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/timeseries-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
+      'InfluxDB 3 on its client, VictoriaMetrics over the line protocol and PromQL, QuestDB on its client and SQL, and the time series of a database the service already has: TimescaleDB on PostgreSQL, RedisTimeSeries, MongoDB time series collections. A driver on a database falls back to that database’s keys (secrets excepted) and, when it opens (on its first call, or at the start when eager), shares a connection the service attached already when its parameters match, opening that one too if it is not open yet; `eager` is not one of those parameters. Its own `_EAGER` key falls back to the key of that database: `TIMESERIES_POSTGRES_EAGER` to `SQL_POSTGRES_EAGER`, `TIMESERIES_MONGO_EAGER` to `DOCUMENT_MONGODB_EAGER`, `TIMESERIES_REDIS_EAGER` to `CACHE_REDIS_EAGER`; `TIMESERIES_EAGER` wins over both. What must happen once (a hypertable, a retention policy, a continuous aggregate) is a step of `@leyyo/timeseries-migrate`, run under a lease record, or from one task on a database with plain records. A run whose history write loses its compare-and-set (another runner wrote the history since it was read) stops with `MigrateLeaseLostError` since `@leyyo/timeseries-migrate` 2.0.6; the step it just ran stays unrecorded and runs again next time, so steps are written to run again.',
     examples: [
       {
         id: 'timeseries-drivers',
@@ -500,13 +500,13 @@ timeseriesMigrations.define({
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`TimeseriesHost` gives every connection a non-critical health check, `timeseries-<name>`, and `timeseriesMetrics` counts its operations: `timeseries_operations_total` (`connection`, `op`: `write`, `query`, `range`, `ping`; `result`) and `timeseries_operation_duration_seconds`. A measurement, a tag or the text of a query is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`timeseries.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a token) goes out as an HMAC digest.',
+      "`TimeseriesHost` gives every connection a non-critical health check, `timeseries-<name>` (`UP` with `connection: 'idle'` before it opens, without opening it), and `timeseriesMetrics` counts its operations: `timeseries_operations_total` (`connection`, `op`: `write`, `query`, `range`, `ping`; `result`) and `timeseries_operation_duration_seconds`. A measurement, a tag or the text of a query is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`timeseries.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field (a token) goes out as an HMAC digest.",
     examples: [
       {
         id: 'timeseries-operations',
         title: 'What the platform hears when the fleet database connects',
         intro:
-          'The platform team logs which service connects to which time series database, with which settings. A hook in `main.ts` hears the connection open at the start and close at the end; here it prints what it hears, with the memory database standing for the real one.',
+          'The platform team logs which service connects to which time series database, with which settings. A hook in `main.ts` hears the connection open (at the start when eager, else at its first call) and close at the end; here it prints what it hears, with the memory database standing for the real one (it opens at the start by default).',
         kind: 'run',
         logs: false,
         code: `import { TimeseriesHost, timeseries } from '@leyyo/timeseries';
@@ -539,7 +539,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `TimeseriesBase`, with a setup of `TimeseriesSetup`: the driver opens and closes its client (`open`, `shut`), pings it (`sendPing`), writes a batch of points (`append`), reads the rows of a range (`fetch`), runs a query where it has a language (`run`, `hasQuery`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every point and range, the batches, `maxRows` and the time limit, the bucketing of raw rows (`rangeTool`) for a driver that cannot aggregate itself, metrics, health and hooks; `timeseriesDriverTool` has the socket codes, tag values and SQL names the drivers share. `timeseriesSuite` of `@leyyo/timeseries/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new database answers ranges, buckets and limits like the others, and a dashboard that moves to it keeps its charts.',
+      'A database the platform has no driver for gets one by extending `TimeseriesBase`, with a setup of `TimeseriesSetup`: the driver opens and closes its client (`open`, `shut`), pings it (`sendPing`), writes a batch of points (`append`), reads the rows of a range (`fetch`), runs a query where it has a language (`run`, `hasQuery`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every point and range, the batches, `maxRows` and the time limit, the bucketing of raw rows (`rangeTool`) for a driver that cannot aggregate itself, metrics, health and hooks; `timeseriesDriverTool` has the socket codes, tag values and SQL names the drivers share. `timeseriesSuite` of `@leyyo/timeseries/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new database answers ranges, buckets and limits like the others, and a dashboard that moves to it keeps its charts. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `TIMESERIES_EAGER` decides: `false` on `TimeseriesBase`, `true` on `TimeseriesMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'timeseries-own-driver',
@@ -601,7 +601,11 @@ export const TIMESERIES_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap when `eager` (the memory database by default), else on its first call',
+  },
 ];
 
 /** What a connection does. */
@@ -626,7 +630,7 @@ export const TIMESERIES_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'ping()', does: 'the health check' },
   {
     member: 'native, mapError(e, op?)',
-    does: 'the library’s client; its errors as the classes of the area',
+    does: 'the library’s client once open (before, `leyyo.timeseries.not-open`); its errors as the classes of the area',
   },
 ];
 
@@ -640,5 +644,9 @@ export const TIMESERIES_LIMITS: readonly { option: string; does: string }[] = [
   {
     option: 'timeoutMs',
     does: '300000 (5 minutes), `0` for none; a longer call fails with `TimeseriesTimeoutError`',
+  },
+  {
+    option: 'eager',
+    does: 'off (on for the memory database): opens the connection at the start instead of on its first call; `TIMESERIES_EAGER` wins',
   },
 ];

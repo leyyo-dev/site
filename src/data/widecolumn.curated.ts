@@ -25,7 +25,7 @@ export const WIDECOLUMN_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A connection, tables, rows and cells',
     summary:
-      "A wide-column database keeps tables of rows sorted by key; a row holds cells grouped in column families, `{ family: { qualifier: value } }`, and two rows of one table need not have the same columns. It takes billions of rows and constant writes (telemetry, events, profiles, time lines) and answers a read by key at once. A connection is set up once in `main.ts` with its driver, `WidecolumnBigtable.configure(WIDECOLUMN_BIGTABLE_CONFIG).attach()`; `WidecolumnHost` opens it at the start and closes it at the end. Every database is used through one row model: `createTable(table, families)`, `put(table, key, cells)` (atomic per row), `find(table, key)` (the row, or `undefined`), `delete`. Values are text, or bytes with `as: 'bytes'`. Why the row model and not CQL as the common API: rows by key with cells by family and qualifier is what Bigtable, HBase and Azure Tables share; Cassandra holds it in tables of a fixed shape and keeps CQL in its own `execute` (widecolumn-mono’s design, decision 1). Why a memory database in the base: there is no embedded wide-column engine to stand in for one (decision 9).",
+      "A wide-column database keeps tables of rows sorted by key; a row holds cells grouped in column families, `{ family: { qualifier: value } }`, and two rows of one table need not have the same columns. It takes billions of rows and constant writes (telemetry, events, profiles, time lines) and answers a read by key at once. A connection is set up once in `main.ts` with its driver, `WidecolumnBigtable.configure(WIDECOLUMN_BIGTABLE_CONFIG).attach()`; `WidecolumnHost` checks its config at the start, opens it on its first call (or at the start with `eager: true`, `WIDECOLUMN_BIGTABLE_EAGER`, `WIDECOLUMN_EAGER`, which wins; the memory database opens at the start unless `eager: false`) and closes it at the end. Until then no library is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong credential or a cluster that is down shows on that first call; `.native` before it throws `leyyo.widecolumn.not-open`. The library itself is at the driver’s `/sdk` entry (`import { bigtable } from '@leyyo/widecolumn-bigtable/sdk'`), no longer at its main entry. Every database is used through one row model: `createTable(table, families)`, `put(table, key, cells)` (atomic per row), `find(table, key)` (the row, or `undefined`), `delete`. Values are text, or bytes with `as: 'bytes'`. Why the row model and not CQL as the common API: rows by key with cells by family and qualifier is what Bigtable, HBase and Azure Tables share; Cassandra holds it in tables of a fixed shape and keeps CQL in its own `execute` (widecolumn-mono’s design, decision 1). Why a memory database in the base: there is no embedded wide-column engine to stand in for one (decision 9).",
     examples: [
       {
         id: 'widecolumn-connect',
@@ -290,7 +290,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The errors of a database, and one it can run without',
     summary:
-      "Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `WidecolumnUnavailableError` (503) and marks the connection down; an operation that timed out `WidecolumnTimeoutError` (504); a throttled one `WidecolumnQuotaError` (429), common on Bigtable and Azure Tables; refused credentials `WidecolumnAuthenticationError`; an operation the database could not run `WidecolumnQueryError`; anything else `WidecolumnDatabaseError`. `.optional()` lets the service start without the database: the features that need it answer 503 while the rest works. `WidecolumnBigtable.named('events').configure(WIDECOLUMN_BIGTABLE_CONFIG).optional()` is logged once when it is down at the start, probed in the background, its operations fail at once with `WidecolumnUnavailableError` until it is back, and its health check says `required: false`. Why throttling is a 429 and not a 503: a busy table is not a lost one, so only a broken connection takes it out of service.",
+      "Every driver maps its library’s errors to the same classes: a server that cannot be reached or a broken connection is `WidecolumnUnavailableError` (503) and marks the connection down; an operation that timed out `WidecolumnTimeoutError` (504); a throttled one `WidecolumnQuotaError` (429), common on Bigtable and Azure Tables; refused credentials `WidecolumnAuthenticationError`; an operation the database could not run `WidecolumnQueryError`; anything else `WidecolumnDatabaseError`. `.optional()` lets the service start without the database: the features that need it answer 503 while the rest works. `WidecolumnBigtable.named('events').configure(WIDECOLUMN_BIGTABLE_CONFIG).optional()` is logged once when it is down as it opens (at the start when eager, else at its first call), probed in the background, its operations fail at once with `WidecolumnUnavailableError` until it is back, and its health check says `required: false`. Why throttling is a 429 and not a 503: a busy table is not a lost one, so only a broken connection takes it out of service.",
     examples: [
       {
         id: 'widecolumn-errors',
@@ -392,13 +392,13 @@ widecolumnMigrations.define({
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      '`WidecolumnHost` gives every connection a non-critical health check, `widecolumn-<name>`, and `widecolumnMetrics` counts its operations: `widecolumn_operations_total` (`connection`, `op`: `find`, `put`, `delete`, `scan`, ...; `result`: `ok`, `not-found`, `error`) and `widecolumn_operation_duration_seconds`. A table, a key or a value is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`widecolumns.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest.',
+      "`WidecolumnHost` gives every connection a non-critical health check, `widecolumn-<name>` (`UP` with `connection: 'idle'` before it opens, without opening it), and `widecolumnMetrics` counts its operations: `widecolumn_operations_total` (`connection`, `op`: `find`, `put`, `delete`, `scan`, ...; `result`: `ok`, `not-found`, `error`) and `widecolumn_operation_duration_seconds`. A table, a key or a value is never a label. They reach the endpoints once the application imports `@leyyo/app-infra`. A hook (`widecolumns.hook(...)`) is told when a connection opens and closes, with how it was configured; a secret field goes out as an HMAC digest.",
     examples: [
       {
         id: 'widecolumn-operations',
         title: 'What the platform hears when telemetry connects',
         intro:
-          'The platform team keeps track of which service uses which wide-column database and with which limits. A hook in `main.ts` hears the connection open at the start and close at the end; here it prints what it hears, with the memory database standing for the real one.',
+          'The platform team keeps track of which service uses which wide-column database and with which limits. A hook in `main.ts` hears the connection open (at the start when eager, else at its first call) and close at the end; here it prints what it hears, with the memory database standing for the real one (it opens at the start by default).',
         kind: 'run',
         logs: false,
         code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
@@ -431,7 +431,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `WidecolumnBase`, with a setup of `WidecolumnSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes tables (`makeTable`, `removeTable`), reads, writes and removes rows, with and without a check (`readRow`, `writeRow`, `writeRowIf`, `removeRow`, `removeRowIf`), scans a range (`scanRows`, or `hasScan = false`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every key, column, check and range, the limit of a scan, the time limit, the filtering of columns, metrics, health and hooks. `widecolumnSuite` of `@leyyo/widecolumn/testing/suite` is the shared suite every driver passes; it runs against the memory database on every test run. Why a shared suite: it is the contract written as tests, so a new database keeps keys, families, conditional writes and scan limits like the others, and a service that moves to it keeps its behaviour.',
+      'A database the platform has no driver for gets one by extending `WidecolumnBase`, with a setup of `WidecolumnSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes tables (`makeTable`, `removeTable`), reads, writes and removes rows, with and without a check (`readRow`, `writeRow`, `writeRowIf`, `removeRow`, `removeRowIf`), scans a range (`scanRows`, or `hasScan = false`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every key, column, check and range, the limit of a scan, the time limit, the filtering of columns, metrics, health and hooks. `widecolumnSuite` of `@leyyo/widecolumn/testing/suite` is the shared suite every driver passes; it runs against the memory database on every test run. Why a shared suite: it is the contract written as tests, so a new database keeps keys, families, conditional writes and scan limits like the others, and a service that moves to it keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `WIDECOLUMN_EAGER` decides: `false` on `WidecolumnBase`, `true` on `WidecolumnMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'widecolumn-own-driver',
@@ -493,7 +493,11 @@ export const WIDECOLUMN_SETUP: readonly { method: string; takes: string }[] = [
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',
   },
-  { method: '.attach()', takes: 'adds the connection to the pool; it opens at bootstrap' },
+  {
+    method: '.attach()',
+    takes:
+      'adds the connection to the pool; it opens at bootstrap when `eager` (the memory database by default), else on its first call',
+  },
 ];
 
 /** What a connection does. */
@@ -526,7 +530,7 @@ export const WIDECOLUMN_MEMBERS: readonly { member: string; does: string }[] = [
   { member: 'ping()', does: 'the health check' },
   {
     member: 'native, mapError(e, op?)',
-    does: 'the library’s client; its errors as the classes of the area',
+    does: 'the library’s client once open (before, `leyyo.widecolumn.not-open`); its errors as the classes of the area',
   },
 ];
 

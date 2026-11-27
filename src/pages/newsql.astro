@@ -46,6 +46,10 @@ const SERVER_KEYS = [
     does: '60 s when missing; a stream nobody reads gives back its connection',
   },
   { key: '_SSL', does: 'TLS to the server' },
+  {
+    key: '_EAGER',
+    does: 'opens the connection at the start instead of on its first statement; `SQL_EAGER` wins (there is no `NEWSQL_EAGER`)',
+  },
 ];
 ---
 
@@ -154,7 +158,7 @@ const SERVER_KEYS = [
       after it for one other than <code>main</code>. Spanner reads{' '}
       <code>NEWSQL_SPANNER_PROJECT_ID</code> (or <code>GOOGLE_CLOUD_PROJECT</code>),{' '}
       <code>_INSTANCE</code>, <code>_DATABASE</code>, <code>_CREDENTIALS_JSON</code> (secret),{' '}
-      <code>_IMPERSONATE_SERVICE_ACCOUNT</code> and its timeouts instead.
+      <code>_IMPERSONATE_SERVICE_ACCOUNT</code>, its timeouts and <code>_EAGER</code> instead.
     </p>
 
     <h3 id="the-errors">The errors</h3>

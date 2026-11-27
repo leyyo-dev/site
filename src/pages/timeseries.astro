@@ -68,11 +68,11 @@ const errors = catalogs.errors.filter((e) => e.package === '@leyyo/timeseries');
 const MORE = [
   {
     pkg: '@leyyo/timeseries',
-    what: 'the base: the pool (`timeseries`), `@InjectTimeseries`, `TimeseriesHost`, the errors, `timeseriesDriverTool`, `timeseriesMetrics`',
+    what: 'the base: the pool (`timeseries`), `@InjectTimeseries`, `TimeseriesHost`, `TimeseriesConfig` (`TIMESERIES_EAGER`), the errors, `timeseriesDriverTool`, `timeseriesMetrics`',
   },
   {
     pkg: '@leyyo/timeseries/testing',
-    what: '`TimeseriesMemory`, points in memory (`native.select` reads them); loads without Vitest',
+    what: '`TimeseriesMemory`, points in memory (`native.select` reads them); opens at the start unless `eager: false`; loads without Vitest',
   },
   {
     pkg: '@leyyo/timeseries/testing/suite',
@@ -148,7 +148,17 @@ const MORE = [
       A connection named other than <code>main</code> reads the same keys with its name after the
       prefix (<code>TIMESERIES_INFLUX_METRICS_HOST</code>). PostgreSQL, MongoDB and Redis fall back
       to <code>SQL_POSTGRES_*</code>, <code>DOCUMENT_MONGODB_*</code> and <code>CACHE_REDIS_*</code>
-      , secrets excepted, and share an attached connection with the same parameters.
+      , secrets excepted, and share an attached connection with the same parameters when they open;{' '}
+      <code>eager</code> is not one of them. A connection opens on its first call;{' '}
+      <code>EAGER</code> (<code>TIMESERIES_INFLUX_EAGER</code>, or{' '}
+      <code>TIMESERIES_INFLUX_METRICS_EAGER</code> for a named one) opens it at the start, and{' '}
+      <code>TIMESERIES_EAGER</code> of <code>TimeseriesConfig</code> sets it for every connection
+      and wins; the memory database is eager unless <code>eager: false</code>. The{' '}
+      <code>_EAGER</code> keys of PostgreSQL, MongoDB and Redis fall back to{' '}
+      <code>SQL_POSTGRES_EAGER</code>, <code>DOCUMENT_MONGODB_EAGER</code> and{' '}
+      <code>CACHE_REDIS_EAGER</code>. The clients of InfluxDB and QuestDB are at their driver’s{' '}
+      <code>/sdk</code> entry (<code>@leyyo/timeseries-influx/sdk</code>,{' '}
+      <code>@leyyo/timeseries-quest/sdk</code>), no longer at its main entry.
     </p>
 
     <h3 id="the-limits">The shared limits</h3>

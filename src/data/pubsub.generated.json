@@ -12,6 +12,20 @@
         "code": "[\n  \"bike:b-21\"\n]"
       }
     ],
+    "pubsub-lazy-subscriber": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.pubsub.SubscriberPool\",\n  \"message\": \"lazy subscriber loaded\",\n  \"fields\": {\n    \"subscriber\": \"velo.prices.ExportSubscriber\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.prices\",\n  \"message\": \"price export rebuilt\",\n  \"fields\": {\n    \"week\": \"2026-W48\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.prices\",\n  \"message\": \"price export rebuilt\",\n  \"fields\": {\n    \"week\": \"2026-W49\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
     "pubsub-at-most-once": [
       {
         "label": "cacheStore.keys()",
