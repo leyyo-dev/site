@@ -37,6 +37,16 @@
       },
       "rest": []
     },
+    "sessions": {
+      "sections": {
+        "limit-callers": [
+          "caller-d232"
+        ]
+      },
+      "rest": [
+        "caller-d233"
+      ]
+    },
     "cloud": {
       "sections": {
         "mistakes": [
@@ -558,6 +568,17 @@
       },
       "rest": []
     },
+    "scheduler": {
+      "sections": {
+        "lazy-jobs": [
+          "scheduler-d244"
+        ],
+        "kubernetes": [
+          "scheduler-d258"
+        ]
+      },
+      "rest": []
+    },
     "sms": {
       "sections": {
         "senders": [
@@ -617,6 +638,8 @@
     "broker-d283": "At parity with NestJS",
     "caller-d223": "The real client address behind proxies (2026-11-13)",
     "caller-d224": "The caller fields from the gateway in one header (2026-11-15)",
+    "caller-d232": "Rate limits a client cannot multiply (2026-11-27)",
+    "caller-d233": "Rate limits a client cannot multiply (2026-11-27)",
     "cli-d373": "Many monorepos as one cluster: `cluster.yaml` and `leyyo-all` (2026-11-01)",
     "cli-d375": "The cascade publish (2026-11-01)",
     "cli-d377": "Versions per package, with a guard in the hook (2026-11-14)",
@@ -737,6 +760,8 @@
     "queue-d181": "A time limit on every call to the server",
     "queue-d217": "The longest delay of a driver",
     "queue-d218": "Jobs pushed by a platform",
+    "scheduler-d244": "A job loaded only when it is due (2026-11-27)",
+    "scheduler-d258": "Jobs run by a platform cron, without a timer (2026-11-27)",
     "security-d197": "Field access in both directions",
     "security-d210": "Conflicting decorators fail at start",
     "server-d288": "Lambda, Azure Functions and Cloud Run functions without an adapter",

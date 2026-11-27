@@ -39,6 +39,8 @@ const path = require('node:path');
 const SITE = path.resolve(__dirname, '..');
 const LEYYO = path.resolve(SITE, '..');
 const OUT = path.join(SITE, 'src', 'data', 'tests.generated.json');
+/** The text of every use case by repository, for the pages `/u-<repo>/` and the Scenarios parts. */
+const USE_CASES_OUT = path.join(SITE, 'src', 'data', 'use-cases.generated.json');
 /** The mistakes not to make, for the Common mistakes page: small, so the page never reads the catalog. */
 const MISTAKES_OUT = path.join(SITE, 'src', 'data', 'mistakes.generated.json');
 const SKIP = new Set(['node_modules', 'dist', 'coverage', '.git', '_backup', 'site', 'legacy-mono-old']);
@@ -129,11 +131,12 @@ function useCasesOf(repo) {
     const h = /^## (?:\[([a-z0-9-]+-\d+)\]\s*)?(.+)$/.exec(line);
     if (h !== null) {
       const title = h[2].trim();
-      current = { id: h[1] ?? null, title, isPlanned: /\(planned\b/i.test(title), line: index + 1, labels: [], links: [] };
+      current = { id: h[1] ?? null, title, isPlanned: /\(planned\b/i.test(title), line: index + 1, labels: [], links: [], body: [] };
       sections.push(current);
       return;
     }
     if (current === undefined) return;
+    if (!/^\*\*[a-z0-9]+-[ued]\d+\*\*/.test(line) && !/^\*\*(Proven by|Edge cases|Don't do it)\.\*\*/.test(line)) current.body.push(line);
     // The final form: **server-u43** server-t1290, server-t1291 — text
     const n = /^\*\*([a-z0-9]+-([ued])\d+)\*\*\s*(.*)$/.exec(line);
     if (n !== null) {
@@ -164,6 +167,19 @@ function useCasesOf(repo) {
   return sections;
 }
 
+/** The text of `docs/use-cases.md` before its first use case: what the repository's use cases are about. */
+function introOf(repo) {
+  const file = path.join(repo, 'docs', 'use-cases.md');
+  if (!fs.existsSync(file)) return '';
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  const end = lines.findIndex((l) => l.startsWith('## '));
+  return lines
+    .slice(0, end < 0 ? lines.length : end)
+    .filter((l) => !l.startsWith('# '))
+    .join('\n')
+    .trim();
+}
+
 const slugOf = (title) =>
   title
     .toLowerCase()
@@ -176,6 +192,7 @@ function main() {
   const isMistakes = process.argv.includes('--mistakes');
   const packages = [];
   const useCases = [];
+  const intros = new Map();
   const problems = [];
   // A link of the old form whose test was renumbered (tst.2): a warning until its line is rewritten.
   const stale = [];
@@ -198,7 +215,8 @@ function main() {
       }
       if (tests.length > 0) packages.push({ name: json.name, repo: name, tests });
     }
-    for (const s of useCasesOf(repo)) useCases.push({ repo: name, id: s.id, title: s.title, isPlanned: s.isPlanned, slug: s.id ?? slugOf(s.title), line: s.line, labels: s.labels, links: s.links });
+    for (const s of useCasesOf(repo)) useCases.push({ repo: name, id: s.id, title: s.title, isPlanned: s.isPlanned, slug: s.id ?? slugOf(s.title), line: s.line, labels: s.labels, links: s.links, body: s.body.join('\n').trim() });
+    if (fs.existsSync(path.join(repo, 'docs', 'use-cases.md'))) intros.set(name, introOf(repo));
   }
 
   // Links: every id exists (a new id in its project, an old one in its package); each linked test
@@ -277,19 +295,44 @@ function main() {
     for (const g of groups.values()) mistakes.push({ repo: u.repo, slug: u.slug, title: u.title, ...g });
   }
   const mistakesText = `${JSON.stringify({ mistakes })}\n`;
-  const data = { total, dynamic, packages, useCases: useCases.map(({ line, ...u }) => ({ ...u, links: u.links.map(({ line: _, ...l }) => l) })) };
+  // Every use case with its text and the tests of each label, by repository.
+  const testOf = (id) => {
+    const t = byId.get(id);
+    if (t === undefined) return null;
+    const pkg = packages.find((p) => p.tests.includes(t));
+    return { id: t.id, name: t.name, package: pkg.name, file: t.file, line: t.line };
+  };
+  const repos = [...intros.keys()].map((repo) => ({
+    repo,
+    intro: intros.get(repo),
+    cases: useCases
+      .filter((u) => u.repo === repo)
+      .map((u) => ({
+        id: u.id,
+        slug: u.slug,
+        title: u.title,
+        isPlanned: u.isPlanned,
+        line: u.line,
+        body: u.body,
+        labels: u.labels.map((l) => ({ id: l.id, kind: l.kind, text: l.text, tests: l.tests.map(testOf).filter((t) => t !== null) })),
+      })),
+  })).filter((r) => r.cases.length > 0);
+  const useCasesText = `${JSON.stringify({ repos })}\n`;
+  const data = { total, dynamic, packages, useCases: useCases.map(({ line, body, ...u }) => ({ ...u, links: u.links.map(({ line: _, ...l }) => l) })) };
   const text = `${JSON.stringify(data)}\n`;
   if (isCheck) {
     const old = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
     const oldMistakes = fs.existsSync(MISTAKES_OUT) ? fs.readFileSync(MISTAKES_OUT, 'utf8') : '';
-    if (old !== text || oldMistakes !== mistakesText) {
-      console.error('src/data/tests.generated.json or mistakes.generated.json is out of date (npm run tests:generate)');
+    const oldUseCases = fs.existsSync(USE_CASES_OUT) ? fs.readFileSync(USE_CASES_OUT, 'utf8') : '';
+    if (old !== text || oldMistakes !== mistakesText || oldUseCases !== useCasesText) {
+      console.error('src/data/tests.generated.json, mistakes.generated.json or use-cases.generated.json is out of date (npm run tests:generate)');
       process.exitCode = 1;
     } else console.log(`${total} tests: up to date`);
     return;
   }
   fs.writeFileSync(OUT, text);
   fs.writeFileSync(MISTAKES_OUT, mistakesText);
+  fs.writeFileSync(USE_CASES_OUT, useCasesText);
   for (const d of duplicates) console.warn(`duplicate id ${d}`);
   if (stale.length > 0) {
     if (process.argv.includes('--stale')) for (const x of stale) console.warn(x);

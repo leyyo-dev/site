@@ -7,6 +7,7 @@
 import { KINDS } from './kinds';
 import { partsOf } from './inline';
 import { pageOf, seeAlsoOf } from './see-also';
+import Scenarios from './Scenarios.astro';
 
 interface Props {
   /** The section the lines belong to; left out at the end of a page without sections. */
@@ -16,6 +17,8 @@ interface Props {
 const { section } = Astro.props;
 const lines = seeAlsoOf(pageOf(Astro.url.pathname), section);
 ---
+
+{section === undefined && <Scenarios />}
 
 {lines.length > 0 && (
   <aside class="ly-see" aria-label="See also">

@@ -1,0 +1,153 @@
+---
+/**
+ * The use cases of one repository (`/u-<repo>/`): each with its text as `docs/use-cases.md` writes
+ * it (the situation, NestJS, what Leyyo offers, what it brings) and the tests that prove it, its
+ * edge cases and the mistakes not to make. The use cases no test proves yet close the page.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Kind from '../components/Kind.astro';
+import MarkdownText from '../components/MarkdownText.astro';
+import { partsOf } from '../components/inline';
+import { useCaseTool, type RepoUseCases, type UseCaseLabel } from '../data/use-cases';
+
+export function getStaticPaths() {
+  return useCaseTool.repos.map((entry) => ({
+    params: { repo: useCaseTool.nameOf(entry.repo) },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  readonly entry: RepoUseCases;
+}
+
+const { entry } = Astro.props;
+const name = useCaseTool.nameOf(entry.repo);
+const proven = entry.cases.filter((u) => useCaseTool.isProven(u));
+const open = entry.cases.filter((u) => !useCaseTool.isProven(u));
+const inline = (text: string) => partsOf(text);
+const LABELS: Readonly<Record<UseCaseLabel['kind'], string>> = {
+  'use-case': 'Proven by',
+  'edge-case': 'Edge cases',
+  mistake: 'Mistakes not to make',
+};
+const testCount = proven.reduce((n, u) => n + u.labels.reduce((m, l) => m + l.tests.length, 0), 0);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `Use cases of ${name}`,
+    description: `The ${proven.length} use cases of leyyo/${entry.repo}: the situation, how NestJS does it, what Leyyo offers and the ${testCount} tests that prove it.`,
+  }}
+  headings={[
+    ...proven.map((u) => ({
+      depth: 2,
+      slug: u.slug,
+      text: useCaseTool.titleOf(u).replace(/`/g, ''),
+    })),
+    ...(open.length > 0 ? [{ depth: 2, slug: 'not-yet-proven', text: 'Not yet proven' }] : []),
+  ]}
+>
+  <p class="ly-small">
+    From{' '}
+    <a href={`https://github.com/leyyo-dev/${entry.repo}/blob/main/docs/use-cases.md`}>
+      <code>docs/use-cases.md</code>
+    </a>{' '}
+    of <Kind kind="repo" name={entry.repo} />: {proven.length} use cases proven by {testCount} tests
+    {open.length > 0 ? `, ${open.length} not yet proven` : ''}. Every use case of every repository
+    is listed on <a href="/use-cases/">Use cases</a>.
+  </p>
+
+  {proven.map((u) => (
+    <section class="ly-uc">
+      <h2 id={u.slug}>
+        {inline(useCaseTool.titleOf(u)).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+      </h2>
+      <p class="ly-small">
+        {u.id !== null && <Kind kind="usecase" name={u.id} />}{' '}
+        <a href={useCaseTool.sourceOf(entry.repo, 'docs/use-cases.md', u.line)}>source</a>
+      </p>
+      <MarkdownText text={u.body} />
+      {u.labels
+        .filter((l) => l.tests.length > 0)
+        .map((l) => (
+          <div class={`ly-uc-tests ly-uc-${l.kind}`}>
+            <p class="ly-uc-label">
+              {LABELS[l.kind]} <code class="ly-small">{l.id}</code>
+              {l.text !== null && (
+                <span>
+                  : {inline(l.text).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+                </span>
+              )}
+            </p>
+            <ul>
+              {l.tests.map((t) => (
+                <li>
+                  <a
+                    href={useCaseTool.sourceOf(entry.repo, t.file, t.line)}
+                    title={`${t.file}:${t.line}`}
+                  >
+                    <code>{t.id}</code>
+                  </a>{' '}
+                  {inline(t.name).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}{' '}
+                  <span class="ly-small">{t.package.replace('@leyyo/', '')}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+    </section>
+  ))}
+
+  {open.length > 0 && (
+    <>
+      <h2 id="not-yet-proven">Not yet proven</h2>
+      <p>
+        Use cases that are planned, or built with no test on their line yet. They say where the
+        repository is going; none of them is a promise of the code today.
+      </p>
+      <details>
+        <summary>{open.length} use cases</summary>
+        {open.map((u) => (
+          <section class="ly-uc">
+            <h3 id={u.slug}>
+              {inline(useCaseTool.titleOf(u)).map((p) =>
+                p.isCode ? <code>{p.text}</code> : p.text,
+              )}
+            </h3>
+            <MarkdownText text={u.body} />
+          </section>
+        ))}
+      </details>
+    </>
+  )}
+</StarlightPage>
+
+<style>
+  .ly-uc {
+    margin-top: 2rem;
+  }
+  .ly-uc-tests {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    border-left: 3px solid var(--ly-k-usecase-fg, var(--sl-color-green));
+    font-size: var(--sl-text-sm);
+  }
+  .ly-uc-edge-case {
+    border-left-color: var(--sl-color-orange);
+  }
+  .ly-uc-mistake {
+    border-left-color: var(--sl-color-red);
+  }
+  .ly-uc-label {
+    margin: 0;
+    font-weight: 600;
+  }
+  .ly-uc-tests ul {
+    margin: 0.25rem 0 0;
+  }
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

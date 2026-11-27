@@ -65,6 +65,7 @@ export const GROUPS: readonly Group[] = [
       'An application for a test, calls with and without HTTP, failures checked by class, model factories, a fake server, resets of every state, and the shared suites every driver and provider passes.',
     pages: [
       { link: '/test-kit/', label: 'Testing' },
+      { link: '/use-cases/', label: 'Use cases' },
       { link: '/common-mistakes/', label: 'Common mistakes' },
     ],
     planned: ['the test cases of every package, generated from their test files'],

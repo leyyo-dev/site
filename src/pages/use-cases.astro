@@ -1,0 +1,63 @@
+---
+/**
+ * Every use case of every repository, by repository, each linking its section on `/u-<repo>/`.
+ * Made from `src/data/use-cases.generated.json` (`npm run tests:generate`).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { partsOf } from '../components/inline';
+import { useCaseTool } from '../data/use-cases';
+
+const repos = useCaseTool.repos
+  .map((r) => ({ ...r, proven: r.cases.filter((u) => useCaseTool.isProven(u)) }))
+  .filter((r) => r.proven.length > 0)
+  .sort((a, b) => a.repo.localeCompare(b.repo));
+const total = repos.reduce((n, r) => n + r.proven.length, 0);
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Use cases',
+    description: `The ${total} use cases of leyyo, by repository: the situation each one meets, how NestJS does it, what Leyyo offers, and the tests that prove it.`,
+  }}
+  headings={repos.map((r) => ({ depth: 2, slug: r.repo, text: useCaseTool.nameOf(r.repo) }))}
+>
+  <p>
+    A use case is a situation a service meets, written down in its repository: what happens, how
+    NestJS handles it, what Leyyo offers instead, and the tests that prove it, with its edge cases
+    and the mistakes not to make. {total} of them are proven by tests today, in {repos.length}{' '}
+    repositories; the mistakes alone are gathered on <a href="/common-mistakes/">Common mistakes</a>
+    .
+  </p>
+
+  {repos.map((r) => (
+    <section>
+      <h2 id={r.repo}>
+        <a href={useCaseTool.hrefOf(r.repo)}>{useCaseTool.nameOf(r.repo)}</a>{' '}
+        <span class="ly-small">({r.proven.length})</span>
+      </h2>
+      <ul class="ly-ulist">
+        {r.proven.map((u) => (
+          <li>
+            <a href={useCaseTool.hrefOf(r.repo, u.slug)}>
+              {inline(useCaseTool.titleOf(u)).map((p) =>
+                p.isCode ? <code>{p.text}</code> : p.text,
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  .ly-ulist {
+    font-size: var(--sl-text-sm);
+    columns: 2 20rem;
+  }
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

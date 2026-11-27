@@ -199,7 +199,8 @@ function main() {
     index.push('## Optional', '');
     for (const page of rest) {
       index.push(`- [${page.title}](${ORIGIN}${twinOf(page.href)})${page.description === '' ? '' : `: ${page.description}`}`);
-      full.push(page.text);
+      // the use cases of a repository (/u-<repo>/) keep their twin, out of the one big file
+      if (!page.href.startsWith('/u-')) full.push(page.text);
     }
     index.push('');
   }

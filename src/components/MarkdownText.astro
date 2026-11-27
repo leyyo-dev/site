@@ -1,0 +1,111 @@
+---
+/**
+ * A text of a repository's Markdown (a use case of `docs/use-cases.md`), rendered with the site's
+ * own boxes: paragraphs, lists, tables and code (`markdown-blocks.ts`).
+ */
+import { Code } from '@astrojs/starlight/components';
+import { blocksOf, spansOf } from './markdown-blocks';
+
+interface Props {
+  text: string;
+}
+
+const blocks = blocksOf(Astro.props.text);
+const LANGS: Readonly<Record<string, string>> = {
+  ts: 'ts',
+  typescript: 'ts',
+  js: 'js',
+  bash: 'bash',
+  sh: 'bash',
+  json: 'json',
+  yaml: 'yaml',
+  yml: 'yaml',
+  sql: 'sql',
+  graphql: 'graphql',
+  text: 'text',
+  txt: 'text',
+  http: 'http',
+  proto: 'proto',
+  dotenv: 'ini',
+  env: 'ini',
+};
+---
+
+{blocks.map((b) =>
+  b.kind === 'code' ? (
+    <Code code={b.code} lang={LANGS[b.lang] ?? 'text'} />
+  ) : b.kind === 'list' ? (
+    <ul>
+      {b.items.map((item) => (
+        <li>
+          {spansOf(item).map((s) =>
+            s.kind === 'code' ? (
+              <code>{s.text}</code>
+            ) : s.kind === 'bold' ? (
+              <strong>{s.text}</strong>
+            ) : s.kind === 'link' ? (
+              <a href={s.href}>{s.text}</a>
+            ) : (
+              s.text
+            ),
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : b.kind === 'table' ? (
+    <div class="ly-md-table">
+      <table>
+        <thead>
+          <tr>
+            {b.head.map((h) => (
+              <th>{spansOf(h).map((s) => (s.kind === 'code' ? <code>{s.text}</code> : s.text))}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {b.rows.map((r) => (
+            <tr>
+              {r.map((c) => (
+                <td>
+                  {spansOf(c).map((s) =>
+                    s.kind === 'code' ? (
+                      <code>{s.text}</code>
+                    ) : s.kind === 'bold' ? (
+                      <strong>{s.text}</strong>
+                    ) : (
+                      s.text
+                    ),
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <p>
+      {spansOf(b.text).map((s) =>
+        s.kind === 'code' ? (
+          <code>{s.text}</code>
+        ) : s.kind === 'bold' ? (
+          <strong>{s.text}</strong>
+        ) : s.kind === 'link' ? (
+          <a href={s.href}>{s.text}</a>
+        ) : (
+          s.text
+        ),
+      )}
+    </p>
+  ),
+)}
+
+<style>
+  .ly-md-table {
+    overflow-x: auto;
+  }
+  .ly-md-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+/**
+ * The use cases of the repository a page is about, at the end of the page: their titles, each
+ * linking its section on `/u-<repo>/`. A page about no one repository (an overview, a comparison,
+ * a page of the core) shows none.
+ */
+import { partsOf } from './inline';
+import { packagesOfPage, pageOf } from './see-also';
+import { useCaseTool } from '../data/use-cases';
+
+/** The most use cases listed; the rest are on the repository's page. */
+const MAX_SHOWN = 12;
+
+const counts = packagesOfPage(pageOf(Astro.url.pathname));
+const repo = useCaseTool.repoOfPage(counts);
+const found = repo === undefined ? [] : useCaseTool.ofRepo(repo, [...counts.keys()]);
+const shown = found.slice(0, MAX_SHOWN);
+---
+
+{repo !== undefined && shown.length > 0 && (
+  <aside class="ly-scen" aria-label="Scenarios">
+    <p class="ly-scen-head">Scenarios</p>
+    <ul>
+      {shown.map((u) => (
+        <li>
+          <a href={useCaseTool.hrefOf(repo, u.slug)}>
+            {partsOf(useCaseTool.titleOf(u)).map((p) =>
+              p.isCode ? <code>{p.text}</code> : p.text,
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="ly-scen-more">
+      {found.length > shown.length ? `${found.length - shown.length} more; ` : ''}
+      every use case of <a href={useCaseTool.hrefOf(repo)}>{useCaseTool.nameOf(repo)}</a>, with the
+      tests that prove it.
+    </p>
+  </aside>
+)}
+
+<style>
+  .ly-scen {
+    margin-top: 1.5rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--ly-k-usecase-fg, var(--sl-color-green));
+    font-size: var(--sl-text-sm);
+  }
+  .ly-scen-head {
+    margin: 0 0 0.35rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-gray-2);
+  }
+  .ly-scen ul {
+    margin: 0;
+  }
+  .ly-scen-more {
+    margin: 0.4rem 0 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

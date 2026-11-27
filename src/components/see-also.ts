@@ -110,3 +110,19 @@ export function seeAlsoOf(page: string, section?: string): readonly SeeLine[] {
 export function pageOf(pathname: string): string {
   return pathname.endsWith('/') ? pathname : `${pathname}/`;
 }
+
+/**
+ * How often a page names each `@leyyo/*` package in its source and the data files it imports, for
+ * the Scenarios at its end.
+ */
+export function packagesOfPage(page: string): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>();
+  for (const [file, text] of Object.entries(pages)) {
+    if (addressOf(file) !== page) continue;
+    const imported = [...text.matchAll(/data\/([\w.-]+)['"]/g)].map((m) => m[1] ?? '');
+    const all = [text, ...imported.map((name) => dataText[`../data/${name}.ts`] ?? '')].join('\n');
+    for (const m of all.matchAll(/@leyyo\/[a-z0-9-]+/g))
+      counts.set(m[0], (counts.get(m[0]) ?? 0) + 1);
+  }
+  return counts;
+}
