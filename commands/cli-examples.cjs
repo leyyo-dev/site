@@ -39,6 +39,7 @@ const TUTORIALS = [
   'tutorial-events.ts',
   'tutorial-security.ts',
   'tutorial-entities.ts',
+  'tutorial-production.ts',
 ];
 const DATA = path.join(SITE, 'src', 'data', 'cli');
 const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');

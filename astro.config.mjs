@@ -80,6 +80,7 @@ export default defineConfig({
             { label: 'Tutorial: events and jobs', link: '/tutorial-events/' },
             { label: 'Tutorial: security', link: '/tutorial-security/' },
             { label: 'Tutorial: bikes as entities', link: '/tutorial-entities/' },
+            { label: 'Tutorial: ready for production', link: '/tutorial-production/' },
             { label: 'Which one to use', link: '/which-one/' },
           ],
         },

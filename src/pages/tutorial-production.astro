@@ -1,0 +1,536 @@
+---
+/**
+ * The tutorial "Ready for production": the rental service of the tutorials before gets what a
+ * server asks of it. The probes and the readiness report of `@leyyo/app-infra`, the metrics
+ * behind their token and the trace of a call, a graceful stop on `SIGTERM`, the config of an
+ * environment and its secrets, a setting changed while the service runs, and the logs of a
+ * server: JSON lines, a level changed over the hub, personal data masked. A checklist of what to
+ * set ends it. Every output is real: the steps of `src/data/tutorial-production.ts` run with the
+ * published packages by `npm run cli:generate` (`src/data/cli.generated.json`), in the project
+ * the entities tutorial left.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import Kind from '../components/Kind.astro';
+import generated from '../data/cli.generated.json';
+import {
+  ENV_HUB,
+  PRODUCTION_START,
+  TUTORIAL_INSTALLS,
+  TUTORIAL_SHOWN,
+} from '../data/tutorial-production.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string => {
+  const output = run(id, index);
+  return `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}${output === '(no output)' ? '' : `\n${output}`}`;
+};
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+
+/** The exporter of the traces, started as the pod starts it (not run here: no Collector). */
+const OTEL_START = `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 \\
+  node --import @leyyo/app-otel/register dist/main.js`;
+
+/** The three limits of the stop, for a service with a scheduler on its defaults. */
+const STOP_LIMITS = `INFRA_DRAIN_DELAY_MS=5000          # readiness fails, the load balancer moves on
+INFRA_FORCE_EXIT_AFTER_MS=65000    # the stop may take this long after the delay
+LIFECYCLE_STOP_TIMEOUT_MS=65000    # the drain hooks are cut here
+# and the pod: terminationGracePeriodSeconds above 70`;
+
+/** The environment of the pod, every key this service now reads; secrets from the secret store. */
+const CHECKLIST_ENV = `# who and where
+DEPLOY_ENV=production
+# the stop (a scheduler needs 60 s to drain)
+INFRA_FORCE_EXIT_AFTER_MS=65000
+LIFECYCLE_STOP_TIMEOUT_MS=65000
+# the probes and the metrics
+INFRA_METRICS_TOKEN=<secret>
+# the traces
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+# the logs: no LOG_FORMAT (a server writes JSON); levels per logger if needed
+LOG_LEVELS_RULES=
+HUB_LOGGER_CAN_SET_LEVELS=true
+HUB_VERIFY_KEY=<the public key of the central application>
+# the service
+RENTALS_HOURLY_EUR=12
+SQL_SQLITE_FILE=/data/rentals.db
+SQL_MIGRATE_ON_START=true
+BROKER_KAFKA_BROKERS=kafka-0.kafka:9092,kafka-1.kafka:9092
+SQL_POSTGRES_FLEET_HOST=...   SQL_POSTGRES_FLEET_PORT=...   SQL_POSTGRES_FLEET_DATABASE=...
+SQL_POSTGRES_FLEET_USER=...   SQL_POSTGRES_FLEET_PASSWORD=<secret>
+QUEUE_PGBOSS_HOST=...   QUEUE_PGBOSS_PORT=...   QUEUE_PGBOSS_DATABASE=...   QUEUE_PGBOSS_SCHEMA=velo_jobs
+QUEUE_PGBOSS_USER=...   QUEUE_PGBOSS_PASSWORD=<secret>
+SECURITY_JWT_JWKS_URL=https://id.velo.example/.well-known/jwks.json
+SECURITY_JWT_ISSUERS=https://id.velo.example
+SECURITY_JWT_AUDIENCES=velo-rentals
+PROTECT_MASTER_KEYS=<secret>`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Ready for production',
+    description:
+      'The rental service of Velo gets what a server asks of it: health probes and a readiness report, metrics behind a token, traces, a graceful stop on SIGTERM, config per environment with its secrets, a setting changed while running, JSON logs with levels changed over the hub and personal data masked, and a checklist of what to set.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'health', text: 'Health' },
+    { depth: 2, slug: 'metrics', text: 'Metrics and traces' },
+    { depth: 2, slug: 'shutdown', text: 'A graceful stop' },
+    { depth: 2, slug: 'config', text: 'Config per environment' },
+    { depth: 2, slug: 'settings', text: 'Settings while running' },
+    { depth: 2, slug: 'logs', text: 'Logs' },
+    { depth: 2, slug: 'checklist', text: 'The checklist' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial goes on where <a href="/tutorial-entities/">Bikes as entities</a> ends: Velo's
+    rental API in <code>my-api</code>, with its rentals in SQLite, its bikes and brands as entities
+    on PostgreSQL, its events on Kafka, its mail queue on pg-boss and its routes behind a token. It
+    works on a laptop with <code>npm run dev</code>. A server asks more of it: the platform has to
+    know whether it is alive and whether it may get calls, the operators want its numbers and the
+    path of a slow call, a deploy stops it in the middle of its work, and its config, its settings
+    and its logs come from the environment it runs in, not from <code>.env</code>.
+  </p>
+  <p>
+    None of this needs new code in the handlers; it is a few packages and the right keys. How the
+    service is deployed (the Kubernetes manifests, the Helm chart, the pipeline) is out of scope
+    here; each step says what the platform expects from the service, and the{' '}
+    <a href="#checklist">checklist</a> at the end puts it together. Every command was run as it is
+    shown, with the published packages (<code>@leyyo/cli</code> {generated.cli}), against the Kafka
+    and the PostgreSQL of the events tutorial. The desk's token is in <code>$DESK</code> and Ada's
+    in <code>$ADA</code>, signed as in the security tutorial.
+  </p>
+
+  <h2 id="health">Health</h2>
+  <p>
+    A platform restarts a process that hangs and sends calls only to one that is ready. It learns
+    both from probes: small routes it calls every few seconds. <code>@leyyo/app-infra</code> gives
+    the service those routes and its graceful stop; importing it is all the wiring.
+  </p>
+  <Code code={install('tp-health')} lang="bash" />
+  <Code code={file('tp-health', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    <code>/infra/live</code> says the process answers. It never asks a dependency: a PostgreSQL that
+    is down must not make the platform restart every pod of the service, which would not bring the
+    database back.
+  </p>
+  <Code code={shell('tp-health', 0)} lang="bash" />
+  <p>
+    <code>/infra/ready</code> runs the checks. Every connection registered one when it was attached,
+    so the report names the SQLite of the rentals (<code>sql-main</code>), the PostgreSQL of the
+    fleet (<code>sql-fleet</code>), the entity store on it, Kafka with its consumers and their lag,
+    and the queue with its worker; <code>usedBy</code> tells what took each from the pool. Times and
+    durations are cut here.
+  </p>
+  <Code code={shell('tp-health', 1)} lang="bash" />
+  <p>
+    Every check is <code>critical: false</code>. A failing critical check makes the service{' '}
+    <code>DOWN</code> (503: no calls), a failing one that is not makes it <code>DEGRADED</code>,
+    still serving. The default keeps a shared dependency from taking every pod out at once: if Kafka
+    is down, the bikes can still be listed and the rentals are written to the outbox.{' '}
+    <Kind kind="env" name="INFRA_CRITICAL_REQUIRED" /> makes the checks of the required connections
+    critical, for a service that is useless without them.
+  </p>
+  <p>
+    <code>/infra/info</code> says who answers: the service, its version, the version of the core,
+    the environment and the stage (<code>starting</code>, <code>ready</code>, <code>draining</code>
+    ). The pod's name is the <code>hostname</code>:
+  </p>
+  <Code code={shell('tp-health', 2)} lang="bash" />
+  <p>
+    That was <code>npm run dev</code>, a developer machine (<code>DEPLOY_ENV=development</code> in{' '}
+    <code>.env</code>), where everything is open. A server runs the built application, with the
+    environment of its deployment. To see what it shows, stop <code>npm run dev</code> and start the
+    service as a pod would, with <code>DEPLOY_ENV=production</code> in the environment. A variable
+    already in the environment wins over the one of <code>.env</code>, so the rest of{' '}
+    <code>.env</code> still fills the connections. The metrics get a token of their own, random here
+    (the next steps start it the same way):
+  </p>
+  <Code code={PRODUCTION_START} lang="bash" />
+  <p>
+    Now the readiness probe tells an anonymous caller only its status, all a probe reads. The report
+    names hosts, users and the shape of the service, which is no one's business outside:
+  </p>
+  <Code code={shell('tp-health', 3)} lang="bash" />
+  <p>
+    The holder of the metrics token sees the whole report, as a developer did before.{' '}
+    <Kind kind="env" name="INFRA_PUBLIC_READY_DETAILS" /> opens it to every caller, for a network
+    where only the platform reaches the pods.
+  </p>
+  <Code code={shell('tp-health', 4)} lang="bash" />
+  <p>
+    The platform points its probes at <code>/infra/live</code>, <code>/infra/startup</code> (up once
+    the application is ready) and <code>/infra/ready</code>, with a timeout above{' '}
+    <Kind kind="env" name="INFRA_CHECK_TIMEOUT_MS" /> (2 s). None of these routes is exposed through
+    the public gateway.
+  </p>
+
+  <h2 id="metrics">Metrics and traces</h2>
+  <p>
+    <code>/infra/metrics</code> is the Prometheus endpoint. It says a lot about a service (its
+    routes, its load, its errors), so outside a developer machine it fails closed: without the token
+    every call is refused.
+  </p>
+  <Code code={shell('tp-metrics', 0)} lang="bash" />
+  <p>
+    The HTTP server, the drivers and the broker measure themselves; a number of the business is a
+    metric of your own, made with <code>metricFactory</code> of the core. The rentals count what
+    they book by the kind of the bike. The name follows{' '}
+    <code>&lt;area&gt;_&lt;name&gt;_&lt;unit&gt;</code>, and the service and the environment are
+    labels, added to every metric, so one query covers every service:
+  </p>
+  <Code
+    code={file('tp-metrics', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>
+    A trace follows one call through every service it reaches. <code>@leyyo/app-otel</code> makes a
+    span of every handler call, continues the trace of a caller that sent a <code>traceparent</code>
+    , writes it into the calls and the messages the service sends, and puts the trace id on every
+    log line. The spans leave to an OpenTelemetry Collector over OTLP:
+  </p>
+  <Code code={install('tp-metrics')} lang="bash" />
+  <Code code={file('tp-metrics', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    The desk adds a bike, and Ada rents it from the shop's front end, which sends its trace and a
+    correlation id of its own (both headers are optional: without them the service starts a new
+    trace and makes a correlation id):
+  </p>
+  <Code code={shell('tp-metrics', 1)} lang="bash" />
+  <Code code={shell('tp-metrics', 2)} lang="bash" />
+  <Code code={shell('tp-metrics', 3)} lang="bash" />
+  <p>
+    The endpoint with the token, cut to the lines of this rental: the counter of the controller, the
+    requests the server answered, and the events the broker sent (the rental's own and the outbox's
+    record of the new bike). It holds many more: the queries per connection, the durations as
+    histograms, the memory and the event loop of Node.js.
+  </p>
+  <Code code={shell('tp-metrics', 4)} lang="bash" />
+  <p>
+    The log line of the rental (its time and span id cut) carries the front end's trace id, and the
+    correlation id it sent:
+  </p>
+  <Code code={shell('tp-metrics', 5)} lang="bash" />
+  <p>
+    The correlation id goes further than the call: the event to Kafka carries it, so do the job of
+    the mail queue and every line they write. One search for it in the log store finds the whole
+    story of the rental, the first failures of the slow billing service and the greylisted mail
+    included. The columns are the level, the logger, the message, the kind of the call and its trace
+    id (<code>…</code>: one the service made):
+  </p>
+  <Code code={shell('tp-metrics', 6)} lang="bash" />
+  <p>
+    In a pod the process starts through the register entry of the package, so the libraries below
+    (HTTP, PostgreSQL, Kafka) are instrumented before they load and their spans join the call's; the
+    Collector is named by <Kind kind="env" name="OTEL_EXPORTER_OTLP_ENDPOINT" />. Prometheus, or the{' '}
+    <code>prometheus</code> receiver of the same Collector, scrapes <code>/infra/metrics</code> with
+    the token.
+  </p>
+  <Code code={OTEL_START} lang="bash" title="the start of a pod (not run here)" />
+  <p>
+    This machine has no Collector. The spans of a run are sent and lost, and at the stop the last of
+    them can not be sent: the stop hook of the exporter fails and the process exits with 1. So the
+    other steps start the service with <code>OTEL_SDK_DISABLED=true</code>, which turns the traces
+    off; set it wherever no Collector runs, a test environment without one for example.
+  </p>
+
+  <h2 id="shutdown">A graceful stop</h2>
+  <p>
+    A deploy replaces every pod, and each one gets <code>SIGTERM</code> while it serves calls,
+    consumes events and runs jobs. A process that dies at once loses that work: a rental answered
+    but its event never committed, a mail sent twice. <code>@leyyo/app-infra</code> takes the
+    signal: the readiness probe fails at once, the load balancer gets{' '}
+    <Kind kind="env" name="INFRA_DRAIN_DELAY_MS" /> (5 s) to stop sending calls, then the
+    application drains (no new work, the running work ends) and closes its connections, in the
+    reverse order of the start. Started as before (with <code>OTEL_SDK_DISABLED=true</code>), the
+    service gets the signal; half a second later it is not ready any more:
+  </p>
+  <Code code={shell('tp-shutdown', 0)} lang="bash" />
+  <p>
+    It still answers during the delay: a call the load balancer sent before it noticed is served,
+    not dropped.
+  </p>
+  <Code code={shell('tp-shutdown', 1)} lang="bash" />
+  <p>
+    Then the HTTP server stops taking calls and ends the running ones, the Kafka listeners and the
+    queue worker finish what they hold and leave, the outbox relay stops, and the connections close.
+    Nothing failed, so the process exits with 0, which a platform reads as a clean stop:
+  </p>
+  <Code code={shell('tp-shutdown', 2)} lang="bash" />
+  <p>
+    The lines of the start and the stop (their times and ids cut). The start already warned: the
+    scheduler of the events tutorial says that its drain may take 60 seconds (it waits for a running
+    job), and the process is killed 10 seconds after the delay (
+    <Kind kind="env" name="INFRA_FORCE_EXIT_AFTER_MS" />
+    ). A stop in the middle of a nightly run would exit with 1 and leave the run behind:
+  </p>
+  <Code code={shell('tp-shutdown', 3)} lang="bash" />
+  <p>
+    The listener left its group as it stopped: Kafka sees no member, so a new pod takes the
+    partitions at once instead of waiting for the old one's session to time out.
+  </p>
+  <Code code={shell('tp-shutdown', 4)} lang="bash" />
+  <p>
+    Three limits fit into each other: the force exit must cover the drain the start warned about,
+    the lifecycle's own stop limit (<Kind kind="env" name="LIFECYCLE_STOP_TIMEOUT_MS" />, 30 s) cuts
+    the drain hooks and must be raised with it, and the platform waits longer than both together
+    before it kills the pod. Never install a <code>SIGTERM</code> handler of your own: it takes the
+    place of this one.
+  </p>
+  <Code code={STOP_LIMITS} lang="bash" title="the environment of the pod" />
+
+  <h2 id="config">Config per environment</h2>
+  <p>
+    <code>.env</code> is the developer machine's: Node.js reads it with{' '}
+    <code>--env-file-if-exists</code> and puts its keys into the environment, unless a key is there
+    already. A pod has no <code>.env</code>; its deployment sets the environment, and its secrets
+    come from the secret store. <Kind kind="env" name="DEPLOY_ENV" /> says which environment it is,
+    and the service acts on it: <code>development</code> opens the probes and the metrics and makes
+    the entity schema at the start; anything else closes them and leaves the schema to the deploy. A
+    pod that does not set it does not start.
+  </p>
+  <p>
+    The config is read once, at the start, and checked as a whole. A deployment with two typos gets
+    both in one start, instead of one per deploy (the stack lines left out):
+  </p>
+  <Code code={shell('tp-config', 0)} lang="bash" />
+  <p>
+    The process exits before it opens a connection, so the platform keeps the pods of the old
+    version. Where each key came from is <code>config.report()</code>, never with a value. A task of
+    the application prints it (<code>LEYYO_TASK</code> runs a task, as in the entities tutorial):
+  </p>
+  <Code
+    code={file('tp-config', 'src/config-report.task.ts')}
+    lang="ts"
+    title="src/config-report.task.ts"
+  />
+  <Code code={shell('tp-config', 1)} lang="bash" />
+  <p>
+    The secrets are <code>removed</code>: the secret of the tokens, the passwords and the master
+    keys are <code>@Secret</code> fields of their packages, and once read they are deleted from the
+    environment of the process, so a child process, a crash dump or a library that prints the
+    environment never sees them. They are masked in every log line and never shown in a report.
+    Where the platform mounts secrets as files instead, a source of a few lines reads them; the
+    config page shows it.
+  </p>
+
+  <h2 id="settings">Settings while running</h2>
+  <p>
+    Config is where the service runs: hosts, passwords, the environment. Settings are how it is
+    tuned, the same in every environment: a grace period, a batch size, a price. The shop wants a
+    discount for the weekend, without a deploy. A settings section is a class with{' '}
+    <code>@Settings</code>; every field has its default in code and never comes from the
+    environment, so settings hold no secrets. A field changes while the service runs only when it is
+    opened with <code>settings.onChange</code>:
+  </p>
+  <Code code={install('tp-settings')} lang="bash" />
+  <Code
+    code={file('tp-settings', 'src/rental.settings.ts')}
+    lang="ts"
+    title="src/rental.settings.ts"
+  />
+  <p>
+    The values come from <code>assets/settings/default.json</code> of the application, over the
+    defaults in code. <code>@leyyo/app-config</code>, imported in <code>src/main.ts</code> with{' '}
+    <code>import '@leyyo/app-config';</code> and the section with{' '}
+    <code>import './rental.settings.ts';</code>, watches that file and applies what changed in it:
+  </p>
+  <Code
+    code={file('tp-settings', 'src/assets/settings/default.json')}
+    lang="json"
+    title="src/assets/settings/default.json"
+  />
+  <p>
+    The controller reads the setting where it prices a rental, with <code>settings.get</code>, never
+    once at the start, so it sees each change on the next call:
+  </p>
+  <Code
+    code={file('tp-settings', 'src/rentals.controller.ts')}
+    lang="ts"
+    title="src/rentals.controller.ts"
+  />
+  <p>
+    With <code>npm run dev</code> running, the desk adds a bike and Ada rents it for two hours at
+    the full price:
+  </p>
+  <Code code={shell('tp-settings', 0)} lang="bash" />
+  <Code code={shell('tp-settings', 1)} lang="bash" />
+  <p>The shop sets the discount in the file, while the service runs:</p>
+  <Code code={shell('tp-settings', 2)} lang="bash" />
+  <Code code={shell('tp-settings', 3)} lang="bash" />
+  <Code code={shell('tp-settings', 4)} lang="bash" />
+  <p>
+    A change is checked with the types and rules of the section before it applies; one that does not
+    fit is refused as a whole and the old values stay, so a typo never prices a rental at nothing.
+    The weekend ends:
+  </p>
+  <Code code={shell('tp-settings', 5)} lang="bash" />
+  <Code code={shell('tp-settings', 6)} lang="bash" />
+  <p>
+    Each change is logged with who made it (here the file) and the values before and after (the
+    times cut):
+  </p>
+  <Code code={shell('tp-settings', 7)} lang="bash" />
+  <p>
+    In a pod the file is <code>dist/assets/settings/default.json</code>, and the platform mounts it
+    from a config map: a change of the config map reaches every pod in a minute or so, without a
+    restart. A settings server or the hub can send the same changes.
+  </p>
+
+  <h2 id="logs">Logs</h2>
+  <p>
+    A server's log goes to a log store, which searches and filters by field: so a server writes one
+    JSON line per record. A developer machine writes text, which <code>.env</code> asks for with{' '}
+    <code>LOG_FORMAT=text</code>; the server of these steps overrides it with{' '}
+    <code>LOG_FORMAT=json</code>, and a pod, without <code>.env</code> and without the key, writes
+    JSON by itself. Every line is masked before it is written, whoever wrote it. The phone the
+    security tutorial marked as personal data stays masked to its last digits, the rider's address
+    to its domain, and the caller's id is never written:
+  </p>
+  <Code code={shell('tp-logs', 0)} lang="bash" />
+  <Code code={shell('tp-logs', 1)} lang="bash" />
+  <Code code={shell('tp-logs', 2)} lang="bash" />
+  <p>
+    How much a logger writes is its level, set per logger name or prefix. At the start it comes from{' '}
+    <Kind kind="env" name="LOG_LEVELS_RULES" />: this server was started with{' '}
+    <code>LOG_LEVELS_RULES='leyyo.scheduler.*=warn'</code>, so the scheduler wrote none of its{' '}
+    <code>info</code> lines. While the service runs, a level comes over the hub: a central
+    application sends it to every pod, and a class can be turned to <code>debug</code> for an hour
+    without a deploy. <code>@leyyo/log-levels</code> keeps the rules, <code>@leyyo/app-hub</code>{' '}
+    listens for them, here on the service's own Kafka:
+  </p>
+  <Code code={install('tp-logs')} lang="bash" />
+  <Code code={file('tp-logs', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    Listening is off unless the service allows it; and this tutorial has no central application to
+    answer the request for the current levels at the start, so it does not ask. Add the keys at the
+    end of <code>.env</code>:
+  </p>
+  <Code code={ENV_HUB.trimEnd()} lang="dotenv" title=".env" />
+  <p>
+    The desk wants to know why the list of bikes is slow. Standing in for the central application,
+    the tool of Kafka sends the change: the bikes' loggers to <code>debug</code>, with a reason:
+  </p>
+  <Code code={shell('tp-logs', 3)} lang="bash" />
+  <Code code={shell('tp-logs', 4)} lang="bash" />
+  <p>
+    The change is written before it applies, at <code>warn</code> under <code>leyyo.audit</code>,
+    which no level from the hub can silence, so a change can never hide itself. The next call writes
+    its <code>debug</code> line:
+  </p>
+  <Code code={shell('tp-logs', 5)} lang="bash" />
+  <p>
+    Anyone who can write to that topic can change the levels, so the start warned that the hub takes
+    messages without a signature. In production the central application signs them and the service
+    checks the signature: <Kind kind="env" name="HUB_VERIFY_KEY" /> holds the public key of the
+    central application (or a shared <Kind kind="env" name="HUB_SIGNING_KEY" />
+    ), and an unsigned message is dropped.
+  </p>
+
+  <h2 id="checklist">The checklist</h2>
+  <p>What the deployment of this service sets, and why:</p>
+  <ul>
+    <li>
+      <strong>The environment:</strong> <code>DEPLOY_ENV=production</code> (or <code>staging</code>,{' '}
+      <code>test</code>); without it a pod does not start (
+      <a href="/lifecycle/#process">lifecycle</a>).
+    </li>
+    <li>
+      <strong>The probes:</strong> liveness on <code>/infra/live</code>, startup on{' '}
+      <code>/infra/startup</code>, readiness on <code>/infra/ready</code> with a timeout above{' '}
+      <code>INFRA_CHECK_TIMEOUT_MS</code>; none of them through the public gateway (
+      <a href="/health-metrics-traces/#kubernetes">in Kubernetes</a>).
+    </li>
+    <li>
+      <strong>The stop:</strong> <code>SIGTERM</code> from the platform, a grace period above{' '}
+      <code>INFRA_DRAIN_DELAY_MS</code> + <code>INFRA_FORCE_EXIT_AFTER_MS</code>, and the force exit
+      and <code>LIFECYCLE_STOP_TIMEOUT_MS</code> above the longest drain the start warns about (
+      <a href="/lifecycle/#shutdown">shutting down</a>).
+    </li>
+    <li>
+      <strong>The metrics:</strong> <code>INFRA_METRICS_TOKEN</code> from the secret store, the same
+      token in the scrape config (<a href="/health-metrics-traces/#access">who may read them</a>).
+    </li>
+    <li>
+      <strong>The traces:</strong> the start through <code>--import @leyyo/app-otel/register</code>{' '}
+      and <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> of the Collector (
+      <a href="/health-metrics-traces/#traces">traces</a>).
+    </li>
+    <li>
+      <strong>The schema:</strong> <code>leyyo run core.schema</code> as a step of the deploy, with
+      a user that may change it (<a href="/tutorial-entities/#production">the entities tutorial</a>
+      ).
+    </li>
+    <li>
+      <strong>The secrets:</strong> the passwords, <code>PROTECT_MASTER_KEYS</code> and the token
+      keys from the secret store, as variables or mounted files (
+      <a href="/config/#secrets">secrets</a>); the identity provider's key set (
+      <code>SECURITY_JWT_JWKS_URL</code>) instead of a shared secret (
+      <a href="/tutorial-security/#production">the security tutorial</a>).
+    </li>
+    <li>
+      <strong>The settings:</strong> <code>dist/assets/settings/default.json</code> from a config
+      map (<a href="/settings/#changes">settings</a>).
+    </li>
+    <li>
+      <strong>The logs:</strong> no <code>LOG_FORMAT</code> (JSON), <code>LOG_LEVELS_RULES</code>{' '}
+      when a logger needs another level, and the hub's key (<code>HUB_VERIFY_KEY</code>) before{' '}
+      <code>HUB_LOGGER_CAN_SET_LEVELS=true</code> (<a href="/logging/#levels">levels</a>).
+    </li>
+    <li>
+      <strong>The scheduler's route:</strong> <code>httpSchedulerApi</code> is open in{' '}
+      <code>src/main.ts</code> (<code>authorize: () =&gt; true</code>); give it a check of the
+      caller's token before the first deploy.
+    </li>
+  </ul>
+  <Code code={CHECKLIST_ENV} lang="bash" title="the environment of the pod" />
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/health-metrics-traces/#health">Health, metrics and traces</a>: the checks of a
+      package, <a href="/health-metrics-traces/#metrics">metrics of your own</a>,{' '}
+      <a href="/health-metrics-traces/#tracer">the sampler</a> and{' '}
+      <a href="/health-metrics-traces/#statuses">the statuses</a>.
+    </li>
+    <li>
+      <a href="/lifecycle/#shutdown">Lifecycle</a>: the stages, the hooks of a stop, and{' '}
+      <a href="/lifecycle/#tasks">tasks</a>.
+    </li>
+    <li>
+      <a href="/config/#sources">Config</a>: sources,{' '}
+      <a href="/config/#mistakes">a load that fails</a>, <a href="/config/#secrets">secrets</a> and{' '}
+      <a href="/config/#mounted-secrets">secrets mounted as files</a>.
+    </li>
+    <li>
+      <a href="/settings/#define">Settings</a>: layers,{' '}
+      <a href="/settings/#changes">changes while running</a> and{' '}
+      <a href="/settings/#audit">their record</a>.
+    </li>
+    <li>
+      <a href="/logging/#writers">Logging</a>: writers,{' '}
+      <a href="/logging/#levels">levels while running</a>,{' '}
+      <a href="/logging/#correlation">the correlation id</a> and{' '}
+      <a href="/logging/#ecs">lines for Elastic</a>.
+    </li>
+    <li>
+      <a href="/personal-data/#log">Personal data</a>: what a line masks, and where else personal
+      data is kept from.
+    </li>
+  </ul>
+</StarlightPage>
