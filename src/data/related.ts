@@ -123,6 +123,11 @@ export interface Relation {
 
 export const RELATIONS: readonly Relation[] = [
   {
+    a: '/scheduler/#lazy-jobs',
+    b: '/lazy-loading/#unit',
+    about: 'a lazy job: timed without its file, loaded by the pod that claims a run',
+  },
+  {
     a: '/http-server/#streams',
     b: '/file-downloads/#redirect',
     about: 'a large file from a function platform, through a signed link',

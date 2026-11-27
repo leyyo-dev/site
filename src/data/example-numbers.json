@@ -1326,7 +1326,7 @@
       }
     },
     "scheduler": {
-      "next": 26,
+      "next": 27,
       "examples": {
         "scheduler-job": { "n": 1 },
         "scheduler-timing": { "n": 2 },
@@ -1352,7 +1352,8 @@
         "scheduler-extension": { "n": 22 },
         "scheduler-limits-cancel": { "n": 23 },
         "scheduler-own-store-codec": { "n": 24, "gone": true },
-        "scheduler-own-store-plugs": { "n": 25, "gone": true }
+        "scheduler-own-store-plugs": { "n": 25, "gone": true },
+        "scheduler-lazy-job": { "n": 26 }
       }
     },
     "search": {

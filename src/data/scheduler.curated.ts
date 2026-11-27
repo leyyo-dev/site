@@ -332,6 +332,56 @@ sqlSchedulerStore(() => tenantDbName(), { shouldCreateTables: true });`,
     nest: '`@nestjs/schedule` runs every `@Cron` on every pod; one run per time needs a lock of your own (a Redis lock with a TTL, a library such as a distributed lock), and the history is a table you write.',
   },
   {
+    id: 'lazy-jobs',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'A daily job loaded only by the pod that runs it',
+    summary:
+      'A job of `@Scheduler` is imported at start, since its decorator must run for the job to be known. A report that runs once a day need not be loaded for the other 23 hours, nor on the nine pods of ten that never claim its run. A lazy job is declared by the FQN of its class with `scheduler.lazy(fqn, options)` and found through a unit of `@leyyo/core` (`defineUnit`); at start its pattern and time zone are checked and the next time is computed, but nothing is imported. When a time is due, every pod claims the run in the store as for every job, and only the pod that wins imports the file and runs it: a daily job on ten pods loads on one. Why the options sit on `scheduler.lazy` and nowhere else: the scheduler must know when to run a job it has not loaded, so the declaration is the only source, and a class that declares options too is refused (`leyyo.scheduler.lazy-declared-twice`); an FQN that no unit lists stops the start (`leyyo.scheduler.lazy-without-unit`). `preloadMs` imports the job that long before its next time so the first run does not wait for the import; it is off by default, because a preload runs on every pod that times the job, which is what the claim saves. `state`, `history`, pause and resume, enable and disable work by FQN on a job never loaded (`state` says `isLazy` and `isLoaded`); a trigger loads it on the pod that runs it. A failed load fails that run only, with `leyyo.scheduler.lazy-load-failed` or `lazy-not-a-job`, and the next run tries again. What it does not do: loaded code stays until the process ends (JavaScript can not unload a module), and a unit loads whole, so a job meant to load alone has a unit of its own.',
+    examples: [
+      {
+        id: 'scheduler-lazy-job',
+        title: 'The nightly report, loaded at 03:00 on one pod of ten',
+        intro:
+          'The finance report pulls in a spreadsheet library and runs once a night, yet every pod of the rentals service loaded it at every deploy. Now the report is declared by its FQN; the pods time it, and only the one that claims tonight’s run imports the file.',
+        source:
+          'scheduler-mono workspaces/base/README.md "Lazy jobs"; use cases scheduler-u241, e242, e243, d244',
+        kind: 'code',
+        result:
+          'at start: the pattern is checked and 03:00 is timed; nothing is imported, and `state` answers `isLazy: true, isLoaded: false` on every pod. At 03:00 one pod wins the claim, imports report.scheduler.ts and runs it; the other nine import nothing. A trigger from the panel loads it on the pod that runs the trigger.',
+        code: `// src/reports/report.scheduler.ts: the class declares nothing but its FQN
+import { Fqn } from '@leyyo/core';
+import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
+
+@Fqn('velo.reports.ReportScheduler')
+@Scheduler()
+export class ReportScheduler extends BaseScheduler<{ rows: number }> {
+  override async run(ctx: SchedulerContext): Promise<{ rows: number }> {
+    const { buildWorkbook } = await import('./workbook.ts'); // the heavy part
+    return { rows: await buildWorkbook(ctx.signal) };
+  }
+}
+
+// src/reports/reports.unit.ts: imported at start; it names the file without importing it
+import { defineUnit } from '@leyyo/core';
+import { scheduler } from '@leyyo/scheduler';
+
+export const reportsUnit = defineUnit('velo.reports.ReportsUnit', {
+  entries: { 'velo.reports.ReportScheduler': () => import('./report.scheduler.ts') },
+});
+
+// the only declaration of the job: when, and how
+scheduler.lazy('velo.reports.ReportScheduler', {
+  pattern: '0 3 * * *',
+  timeoutMs: 600_000,
+  delivery: 'at-least-once',
+  // preloadMs: 60_000, // import it a minute early, on every pod that times it
+});`,
+      },
+    ],
+    nest: '`@Cron` of `@nestjs/schedule` runs in the class that declares it, so its module and the libraries it imports load at start on every pod; `LazyModuleLoader` can load a module later, but nothing times a job before its module is loaded.',
+  },
+  {
     id: 'limits',
     level: 'scale',
     principles: ['timeouts', 'graceful-degradation'],
