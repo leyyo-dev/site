@@ -38,7 +38,7 @@ const DRIVER_NOTES: Readonly<Record<string, { provider: string; notes: string; e
       notes:
         "Chat Completions, or the Responses API with `api: 'responses'` (web search, file search, computer use)",
       exports:
-        '`LlmOpenai`, `LlmOpenaiSetup`, `LlmOpenaiOptions`, `LlmOpenaiConfig`, `LLM_OPENAI_CONFIG`, `openai`; `OpenaiApi` (`OpenaiApiItems`), `openaiComputer` (`OpenaiComputer`), `OpenaiComputerUse`, `OpenaiComputerEnvironment` (`OpenaiComputerEnvironmentItems`), `OpenaiComputerCall`, `OpenaiComputerAction`, `OpenaiComputerPoint`, `OpenaiComputerOutput`, `OpenaiSafetyCheck`',
+        '`LlmOpenai`, `LlmOpenaiSetup`, `LlmOpenaiOptions`, `LlmOpenaiConfig`, `LLM_OPENAI_CONFIG`; `openai` at `/sdk`; `OpenaiApi` (`OpenaiApiItems`), `openaiComputer` (`OpenaiComputer`), `OpenaiComputerUse`, `OpenaiComputerEnvironment` (`OpenaiComputerEnvironmentItems`), `OpenaiComputerCall`, `OpenaiComputerAction`, `OpenaiComputerPoint`, `OpenaiComputerOutput`, `OpenaiSafetyCheck`',
     },
     '@leyyo/llm-azure-openai': {
       provider:
@@ -60,34 +60,34 @@ const DRIVER_NOTES: Readonly<Record<string, { provider: string; notes: string; e
       notes:
         'no embeddings; `maxTokens` 4096 when none is given; signed thinking; `cache_control` markers',
       exports:
-        '`LlmAnthropic`, `LlmAnthropicSetup`, `LlmAnthropicOptions`, `LlmAnthropicConfig`, `LLM_ANTHROPIC_CONFIG`, `anthropic`',
+        '`LlmAnthropic`, `LlmAnthropicSetup`, `LlmAnthropicOptions`, `LlmAnthropicConfig`, `LLM_ANTHROPIC_CONFIG`; `anthropic` at `/sdk`',
     },
     '@leyyo/llm-google': {
       provider: 'the Gemini API and Vertex AI (`isVertex`), on `@google/genai`',
       notes: 'files by `https:` or `gs:` address; Vertex AI credentials of `@leyyo/cloud-gcp`',
       exports:
-        '`LlmGoogle`, `LlmGoogleSetup`, `LlmGoogleOptions`, `LlmGoogleConfig`, `LLM_GOOGLE_CONFIG`, `genai`',
+        '`LlmGoogle`, `LlmGoogleSetup`, `LlmGoogleOptions`, `LlmGoogleConfig`, `LLM_GOOGLE_CONFIG`; `genai` at `/sdk`',
     },
     '@leyyo/llm-mistral': {
       provider: 'Mistral’s Chat Completion API, on `@mistralai/mistralai`',
       notes:
         'no prompt cache; recordings for the Voxtral models; `maxRetries` as a backoff by time',
       exports:
-        '`LlmMistral`, `LlmMistralSetup`, `LlmMistralOptions`, `LlmMistralConfig`, `LLM_MISTRAL_CONFIG`, `mistral`',
+        '`LlmMistral`, `LlmMistralSetup`, `LlmMistralOptions`, `LlmMistralConfig`, `LLM_MISTRAL_CONFIG`; `mistral` and `mistralErrors` at `/sdk`',
     },
     '@leyyo/llm-bedrock': {
       provider: 'Amazon Bedrock’s Converse API, on `@aws-sdk/client-bedrock-runtime`',
       notes:
         'region and credentials of `@leyyo/cloud-aws`; documents and recordings inline; reasoning on Anthropic models; `cachePoint` markers',
       exports:
-        '`LlmBedrock`, `LlmBedrockSetup`, `LlmBedrockOptions`, `LlmBedrockConfig`, `LLM_BEDROCK_CONFIG`, `bedrock`',
+        '`LlmBedrock`, `LlmBedrockSetup`, `LlmBedrockOptions`, `LlmBedrockConfig`, `LLM_BEDROCK_CONFIG`; `bedrock` at `/sdk`',
     },
     '@leyyo/llm-ollama': {
       provider: 'Ollama: local and self-hosted models, on `ollama`',
       notes:
         '`http://127.0.0.1:11434` by default; no tool choice (asked in the system prompt); no retries',
       exports:
-        '`LlmOllama`, `LlmOllamaSetup`, `LlmOllamaOptions`, `LlmOllamaConfig`, `LLM_OLLAMA_CONFIG`, `ollama`',
+        '`LlmOllama`, `LlmOllamaSetup`, `LlmOllamaOptions`, `LlmOllamaConfig`, `LLM_OLLAMA_CONFIG`; `ollama` at `/sdk`',
     },
   };
 const configs = catalogs.configs.filter((c) => DRIVER_NOTES[c.package] !== undefined);

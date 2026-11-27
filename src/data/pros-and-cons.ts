@@ -670,8 +670,9 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
       },
       {
         id: 'wrong-key-at-start',
-        title: 'A wrong key is found at the start, not by the first customer',
-        text: 'Every e-mail, SMS and payment driver checks its credentials and options when it connects, and a missing or malformed one, or a payment key of the wrong kind, stops the start. An e-mail provider whose key can read something is asked at connect, so a refused key stops the start too (`EmailAuthenticationError`); the Turkish SMS operators report their balance in the health check.',
+        title:
+          'A wrong key is found at the start (eager) or at the first send, never deep in a flow',
+        text: 'Every e-mail, SMS and payment driver checks its config at the start and its credentials when it connects: a missing or malformed one, a payment key of the wrong kind, or a key an e-mail provider refuses (`EmailAuthenticationError`) fails the open. A connection opens on its first use, so the check meets the first send; with `eager: true` (or `EMAIL_EAGER`, `SMS_EAGER`, `PAYMENT_EAGER`) it opens at the start and a wrong key stops the start, before the first customer. The Turkish SMS operators report their balance in the health check.',
         nest: NONE,
         href: '/email/#checks',
       },
