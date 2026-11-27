@@ -117,6 +117,50 @@ const hasHintOrFix = (node, source) =>
   ts.isObjectLiteralExpression(node) &&
   node.properties.some((p) => ts.isPropertyAssignment(p) && ['hint', 'fix'].includes(p.name.getText(source)));
 
+/**
+ * The string a key names: the node itself, or the literal of a `const` of the function around the
+ * call that holds it (`const key = 'leyyo.graphql.resolver.unsecured'`).
+ */
+function literalOf(node, call) {
+  if (node === undefined || !ts.isIdentifier(node)) return node;
+  for (let n = call.parent; n !== undefined; n = n.parent) {
+    if (!ts.isBlock(n) && !ts.isSourceFile(n)) continue;
+    for (const statement of n.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const d of statement.declarationList.declarations) {
+        if (ts.isIdentifier(d.name) && d.name.text === node.text && d.initializer !== undefined && ts.isStringLiteral(d.initializer)) {
+          return d.initializer;
+        }
+      }
+    }
+  }
+  return node;
+}
+
+/** The `$code` of an object literal of params (`DeveloperError.from`), or undefined. */
+function codeOf(node, source) {
+  if (node === undefined || !ts.isObjectLiteralExpression(node)) return undefined;
+  const p = node.properties.find((x) => ts.isPropertyAssignment(x) && x.name.getText(source) === '$code');
+  return p?.initializer;
+}
+
+/**
+ * Whether a key is a parameter of the function around the call, or a field of one
+ * (`key`, `problem.key`): a helper that passes on the key its caller gave.
+ */
+function isParameterKey(keyNode, call) {
+  if (keyNode === undefined) return false;
+  let root = keyNode;
+  while (ts.isPropertyAccessExpression(root)) root = root.expression;
+  if (!ts.isIdentifier(root)) return false;
+  for (let n = call.parent; n !== undefined; n = n.parent) {
+    if (ts.isFunctionLike(n)) {
+      if (n.parameters.some((p) => ts.isIdentifier(p.name) && p.name.text === root.text)) return true;
+    }
+  }
+  return false;
+}
+
 /** The kind of a call that makes a developer error or warning, or null. */
 function kindOf(node, source) {
   const args = node.arguments ?? [];
@@ -127,6 +171,8 @@ function kindOf(node, source) {
   if (ts.isCallExpression(node)) {
     const callee = node.expression.getText(source);
     if (callee === 'setupError') return 'error';
+    // DeveloperError.from(cause, message, { $code, hint, fix }): the key is the $code of its params
+    if (callee === 'DeveloperError.from') return 'error';
     if (callee === 'developerWarnings.warn') return 'warning';
     if (args[0] !== undefined && ts.isStringLiteral(args[0]) && KEY.test(args[0].text) && args.slice(1).some((a) => hasHintOrFix(a, source))) {
       return /warn/i.test(callee) ? 'warning' : 'error';
@@ -152,9 +198,14 @@ function scan() {
             const args = node.arguments ?? [];
             const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
             const rel = path.relative(root, file).split(path.sep).join('/');
-            const key = args[0] !== undefined && ts.isStringLiteral(args[0]) ? args[0].text : null;
+            const isFrom = ts.isCallExpression(node) && node.expression.getText(source) === 'DeveloperError.from';
+            const keyNode = literalOf(isFrom ? codeOf(args[2], source) : args[0], node);
+            const key = keyNode !== undefined && ts.isStringLiteral(keyNode) ? keyNode.text : null;
             if (key === null || !KEY.test(key)) {
-              skipped.push(`${repo}/${rel}:${line}: ${args[0]?.getText(source) ?? '(no key)'}`);
+              // a key a helper takes from its caller is the caller's: its literal is read there
+              if (!isParameterKey(keyNode, node)) skipped.push(`${repo}/${rel}:${line}: ${keyNode?.getText(source) ?? '(no key)'}`);
+            } else if (isFrom) {
+              sites.push({ key, kind, message: args[1] === undefined ? null : textOf(args[1], source), ...paramsOf(args[2], source), package: packageOf(file), repo, file: rel, line });
             } else {
               const second = args[1];
               const message = second === undefined ? null : textOf(second, source);
