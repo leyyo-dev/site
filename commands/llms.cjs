@@ -4,15 +4,16 @@
  * The docs for AI agents (site-8), written into `dist` after `astro build`:
  *
  *   /<name>.md      the Markdown twin of every page (`/sql/` -> `/sql.md`), its main content
- *   /llms.txt       an index of every page, by the sections of the sidebar (llmstxt.org)
+ *   /llms.txt       a definition of leyyo and where the details are (llmstxt.org); the site is not
+ *                   a library, so it stays short (y:llm.1.3)
  *   /llms-full.txt  every page in one file, in the order of the sidebar
  *
  * The twins are made from the built pages, so they say what the page says and never drift into a
  * second source. The page of a developer error key has its own twin (`/e-<key>.md`, an endpoint
  * of the site); the index names the list of keys instead of each key. Redirects and the 404 page
  * have no twin. The docs of every published package are served at `/p-<name>.md`
- * (`commands/package-docs.cjs`); the index lists them by repository, `llms-full.txt` leaves them out
- * (2.9 MB together), so an agent reads the package it needs.
+ * (`commands/package-docs.cjs`); `llms-full.txt` leaves them out (2.9 MB together), so an agent
+ * reads the package it needs.
  *
  *   node commands/llms.cjs   (run by `npm run build`)
  */
@@ -172,50 +173,31 @@ function main() {
     byHref.set(page.href, { ...md, text, href: page.href });
   }
 
-  const sections = sidebarOf();
+  // llms-full.txt: every page in the order of the sidebar, then the rest (not the use cases)
   const listed = new Set();
+  const full = [];
+  for (const section of sidebarOf()) {
+    for (const link of section.links) {
+      const page = byHref.get(link.href.split('#')[0]);
+      if (page === undefined || listed.has(page.href)) continue;
+      listed.add(page.href);
+      full.push(page.text);
+    }
+  }
+  const rest = [...byHref.values()].filter((p) => !listed.has(p.href)).sort((a, b) => a.href.localeCompare(b.href));
+  for (const page of rest) if (!page.href.startsWith('/u-')) full.push(page.text);
+  const packages = packagesOf();
   const index = [
     '# Leyyo',
     '',
     '> A TypeScript platform for Node.js services: decorators, providers and rules for HTTP, data, events, security and the rest of a service, documented from running code.',
     '',
-    'Every page below has a Markdown twin at its address with `.md` (`https://leyyo.dev/sql/` -> `https://leyyo.dev/sql.md`); `https://leyyo.dev/llms-full.txt` holds them all in one file. Every developer error and warning key has a page and a twin at `https://leyyo.dev/e-<key>/` and `https://leyyo.dev/e-<key>.md`, the address the errors print. The reference pages have one too: an object at `https://leyyo.dev/o-<fqn>/` (`https://leyyo.dev/o-leyyo.entity.RecordNotFoundError.md`), a namespace at `https://leyyo.dev/n-<namespace>/`, an environment key at `https://leyyo.dev/c-<ENV_KEY>/`.',
+    `Every page of ${ORIGIN} has a Markdown twin at its address with \`.md\` (\`${ORIGIN}/sql/\` -> \`${ORIGIN}/sql.md\`).`,
     '',
+    `- [All pages in one file](${ORIGIN}/llms-full.txt)`,
+    `- [Package docs](${ORIGIN}/packages.md): every \`@leyyo/<name>\` package has its docs at \`${ORIGIN}/p-<name>.md\``,
+    `- [Developer errors](${ORIGIN}/errors.md): every error key has a page at \`${ORIGIN}/e-<key>.md\``,
   ];
-  const full = [];
-  for (const section of sections) {
-    const lines = [];
-    for (const link of section.links) {
-      const page = byHref.get(link.href.split('#')[0]);
-      if (page === undefined || listed.has(page.href)) continue;
-      listed.add(page.href);
-      lines.push(`- [${link.label}](${ORIGIN}${twinOf(page.href)})${page.description === '' ? '' : `: ${page.description}`}`);
-      full.push(page.text);
-    }
-    if (lines.length > 0) index.push(`## ${section.label}`, '', ...lines, '');
-  }
-  const rest = [...byHref.values()].filter((p) => !listed.has(p.href)).sort((a, b) => a.href.localeCompare(b.href));
-  if (rest.length > 0) {
-    index.push('## Optional', '');
-    for (const page of rest) {
-      index.push(`- [${page.title}](${ORIGIN}${twinOf(page.href)})${page.description === '' ? '' : `: ${page.description}`}`);
-      // the use cases of a repository (/u-<repo>/) keep their twin, out of the one big file
-      if (!page.href.startsWith('/u-')) full.push(page.text);
-    }
-    index.push('');
-  }
-  const packages = packagesOf();
-  index.push(
-    '## Packages',
-    '',
-    'The docs of every published package, as the package ships them (its `dist/llms.md`), for the version named in their first line: `https://leyyo.dev/p-<name>.md` for `@leyyo/<name>`.',
-    '',
-  );
-  for (const repo of packages) {
-    index.push(`### ${repo.repo}`, '');
-    for (const p of repo.packages) index.push(`- [${p.name}](${ORIGIN}/${p.file})${p.description === '' ? '' : `: ${p.description}`}`);
-    index.push('');
-  }
   fs.writeFileSync(path.join(DIST, 'llms.txt'), `${index.join('\n')}\n`);
   fs.writeFileSync(path.join(DIST, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`);
   const size = fs.statSync(path.join(DIST, 'llms-full.txt')).size;
