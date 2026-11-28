@@ -696,6 +696,54 @@ await app.stop(); // hide`,
     nest: 'Express routes in the order they were added: `/categories/:category` written first swallows `/categories/all`. A duplicate, an unread parameter or a forgotten guard is found by a call, not at the start.',
   },
   {
+    id: 'lazy-controllers',
+    principles: ['single-source'],
+    level: 'scale',
+    label: 'A controller loaded on its first call: `@Lazy()`',
+    summary:
+      "A rarely called part of a service (an admin API, the reports) need not weigh on every cold start. A controller marked `@Lazy()` of `@leyyo/core` keeps its declaration on the class, and its file is not imported at start: `leyyo gen` writes its record (kind `controller`) into `src/leyyo.lazy.gen.ts`, which `main.ts` imports first. The record holds `{ options, routes }`: the argument of `@Controller` and, per route, `member`, `method`, `path` (below the context path, from the base path of `@HttpApi` or `@Controller({ path })` and the route’s), `version` (`@Version`, 1 without it) and, when set, `isEventStream` and `uploadStorage`. `leyyo gen` reads the routes of the class and of the contract it extends, so the contract must be in the same package (not a published types package, not a call such as `EntityApi(Bike)`), and paths, versions and upload storage must be literal; such a class is reported and left out. At start the server mounts every route of every record after the controllers loaded at start, importing nothing; the hub reports them, and the checks the record can answer run there: a route another controller serves already (`leyyo.server.route.duplicate`, `.ambiguous`; the lazy one is not mounted), a path under `/leyyo/` (`leyyo.http.reserved-path`, which stops the start), an FQN that is no dotted name (`leyyo.http.invalid-lazy-controller`) or that no unit lists (`leyyo.http.lazy-without-unit`). Until the class loads, `httpServer.controllerRoutes` lists its routes with `owner: undefined` and its `fqn`, and a signed link names such a route by its FQN (`signedRoutes.url('velo.orders.ReportController.monthly', ...)`). The first call of any of its routes loads the class through its unit, once (concurrent calls share the load; `lazy controller loaded` at `info`, with `routes` and `loadMs`); then everything that needs the class runs as for a controller loaded at start: the record is compared with the class, the handlers are compiled, and the route checks that read the class run (`leyyo.server.route.param.*`, `.body.unsent`, `.output.dropped`, `.unsecured`, the signed links, the upload storage), with the checks of `@leyyo/security` (the security page). A route a check closes answers its developer error (500) from that call on; in production a route without security is closed before its handler runs. A failed load answers that call with the hidden 500 and logs `a lazy controller could not be loaded` (`leyyo.http.lazy-load-failed` with its cause, `leyyo.http.lazy-not-a-controller`, or the key of a check that refused the class); nothing of the class is created, and the next call loads again. A stale record is `leyyo.core.lazy.stale.record` at the load: the routes stay as recorded until the next start, a recorded route the class no longer serves answers 500 (`leyyo.http.lazy-route-missing`), and a route it added is not served. Until the load, the first request of a `POST`, `PUT` or `PATCH` route is read within `uploadLimitBytes`, as a route with an `@Upload` field, since only the class tells whether it takes files. With `LEYYO_LAZY=off` (tests), or a class imported early, the controller is mounted from its class like any other. `httpServer.loadLazy()` loads every lazy controller not loaded yet, side by side, through the same load and checks; it never throws and answers `{ loaded, failed }` (FQNs, in mount order), for what is built from every controller when asked: the served OpenAPI document calls it before it builds.",
+    examples: [
+      {
+        id: 'http-api-lazy-controller',
+        title: 'The reports API, loaded on the first report',
+        intro:
+          'The reports controller pulls in a charting library, and only the back office calls it, a few times a day. Marked `@Lazy()`, its routes are there from the start and its file loads on the first call.',
+        source:
+          'server-mono workspaces/base/README.md "Lazy controllers"; cli-mono workspaces/runner/README.md "Lazy classes"; use case server-u416',
+        kind: 'code',
+        result:
+          "at start `GET /reports/monthly` is mounted from the record and `httpServer.controllerRoutes` lists it with `owner: undefined`; the first call imports report.controller.ts, logs `lazy controller loaded`, runs the route checks and answers; later calls find it loaded. `httpServer.loadLazy()` answers `{ loaded: ['velo.orders.ReportController'], failed: [] }`.",
+        code: `// src/reports/report.controller.ts: never imported at start (other code uses import type only)
+import { Fqn, Lazy } from '@leyyo/core';
+import { Controller } from '@leyyo/server';
+
+@Fqn('velo.orders.ReportController')
+@Lazy()
+@Controller()
+export class ReportController extends ReportApi {
+  override async monthly(input: PeriodDto): Promise<ReportDto> { /* builds the charts */ }
+}
+
+// src/leyyo.lazy.gen.ts, written by leyyo gen and imported first by main.ts
+export const reportControllerEntry: LazyEntry<ReportController> = lazyRecords.register({
+  fqn: 'velo.orders.ReportController',
+  kind: 'controller',
+  file: 'src/reports/report.controller.ts',
+  data: {
+    options: {},
+    routes: [{ member: 'monthly', method: 'GET', path: '/reports/monthly', version: 1 }],
+  },
+  hash: '…',
+  load: () => import('./reports/report.controller.ts'),
+});
+
+// somewhere that needs every controller loaded (it never throws)
+const { loaded, failed } = await httpServer.loadLazy();`,
+      },
+    ],
+    nest: 'A controller lives in a module imported at start; a module loaded later by `LazyModuleLoader` can not register a controller.',
+  },
+  {
     id: 'error-answers',
     level: 'scale',
     label: 'The error answer, and changing it',

@@ -425,6 +425,18 @@ export const CORE_WARNINGS: readonly { key: string; when: string }[] = [
     when: 'a DTO crossed into or out of an isolated worker where its class is not loaded; it arrives as plain data',
   },
   {
+    key: 'leyyo.core.namespace.changed',
+    when: 'the namespace of a package is now derived as another one than its manifest keeps (the package was renamed); FQNs are lasting ids, so the kept one stays',
+  },
+  {
+    key: 'leyyo.server.platform.node',
+    when: 'the platform runs the application on a Node.js older than the major leyyo needs (HTTP server)',
+  },
+  {
+    key: 'leyyo.http.event.stream.buffered',
+    when: 'a function platform cannot send the events of an `@EventStream` route as they come: the route is read to its end, and an endless one is stopped after `requestTimeoutMs` with a 504 (HTTP server)',
+  },
+  {
     key: 'leyyo.server.route.*',
     when: 'a route the table refuses: duplicate, ambiguous, unsecured, ... (HTTP server)',
   },

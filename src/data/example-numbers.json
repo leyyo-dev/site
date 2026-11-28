@@ -785,7 +785,7 @@
       }
     },
     "http-api": {
-      "next": 23,
+      "next": 24,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -808,7 +808,8 @@
         "http-api-provider-authors": { "n": 19 },
         "http-api-input-class": { "n": 20 },
         "http-api-input-interface": { "n": 21 },
-        "http-api-byte-stream": { "n": 22 }
+        "http-api-byte-stream": { "n": 22 },
+        "http-api-lazy-controller": { "n": 23 }
       }
     },
     "hub": {

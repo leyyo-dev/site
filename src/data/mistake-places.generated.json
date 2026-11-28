@@ -288,9 +288,7 @@
         "route-checks": [
           "security-d197",
           "security-d210",
-          "server-d305",
-          "server-d307",
-          "server-d312"
+          "server-d307"
         ],
         "bodies": [
           "server-d365",
@@ -301,14 +299,18 @@
           "server-d299"
         ],
         "streams": [
-          "server-d294",
-          "server-d309"
+          "server-d294"
         ],
         "answers": [
           "server-d297"
         ],
         "pages": [
           "server-d301"
+        ],
+        "lazy-controllers": [
+          "server-d305",
+          "server-d309",
+          "server-d312"
         ]
       },
       "rest": [
