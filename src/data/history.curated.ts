@@ -352,18 +352,18 @@ out('entry.by', entry!.by); // written by the checkout event, not by a person`,
         id: 'history-env',
         title: 'Running it on your machine',
         intro:
-          'To try the audit page locally, start the containers of the Docker catalog (`docker start my-postgres my-kafka`), put this `.env` next to the service and run `leyyo start -w service`.',
+          'To try the audit page locally, start the leyyo test containers (`docker compose -f test-containers/compose.yaml --profile postgres --profile kafka up -d` in the docker-compose repository; the test containers page), put this `.env` next to the service and run `leyyo start -w service`.',
         kind: 'code',
         code: `# history-mono/workspaces/service/.env
 HISTORY_ENTITIES=velo.orders.Order;velo.catalog.Bike
 HISTORY_FROM_BEGINNING=true
 HISTORY_BROKER_DRIVER=kafka
-BROKER_KAFKA_BROKERS=localhost:9094
+BROKER_KAFKA_BROKERS=localhost:39094
 SQL_POSTGRES_HOST=127.0.0.1
-SQL_POSTGRES_PORT=5432
+SQL_POSTGRES_PORT=35432
 SQL_POSTGRES_DATABASE=leyyo_test
-SQL_POSTGRES_USER=yelmer
-SQL_POSTGRES_PASSWORD=<secret>
+SQL_POSTGRES_USER=leyyo
+SQL_POSTGRES_PASSWORD=Foobar123!!
 SQL_MIGRATE_ON_START=true
 PRJ_PORT=7252
 PRJ_CONTEXT_PATH=history-service`,

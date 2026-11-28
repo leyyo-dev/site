@@ -50,3 +50,25 @@ version; nothing is stopped.
 ### Other exports
 
 - provider: `AzureFunctionsProvider`
+
+## Signatures
+
+```ts
+class AzureFunctionsProvider extends HttpFunctionProvider {
+  readonly native: undefined;
+  static create(name?: string): AzureFunctionsSetup;
+  static handler(): (request: HttpRequest, context: InvocationContext) => Promise<HttpResponseInit>;
+  static register(name?: string, options?: AzureRegisterOptions): void;
+  invoke(request: HttpRequest, context?: InvocationContext): Promise<HttpResponseInit>;
+}
+class AzureFunctionsSetup extends HttpServerSetup<AzureFunctionsProvider, AzureFunctionsSetupOptions> {
+  functions(options: AzureFunctionsOptions): this;
+}
+interface AzureFunctionsOptions {
+  readonly correlateInvocationId?: boolean;
+}
+interface AzureFunctionsSetupOptions extends HttpServerSetupOptions {
+  readonly functions?: AzureFunctionsOptions;
+}
+type AzureRegisterOptions = Partial<Pick<HttpFunctionOptions, 'authLevel'>>;
+```

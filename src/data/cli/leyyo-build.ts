@@ -2,8 +2,7 @@ import type { CliCommand } from './types.ts';
 
 /**
  * The `leyyo-build` bin of `@leyyo/build` (leyyo/cli-mono `workspaces/build/README.md`). Its
- * examples are not run yet: `commands/cli-examples.cjs` runs the examples of every page, and this
- * page was written while another run of it was going; until a run adds them, the page has none.
+ * examples run in the monorepo of the work folder, on its workspace `base`, built first (hidden).
  */
 export const COMMAND: CliCommand = {
   name: 'leyyo-build',
@@ -67,7 +66,32 @@ export const COMMAND: CliCommand = {
       ],
     },
   ],
-  examples: [],
+  examples: [
+    {
+      id: 'cli-leyyo-build-manifest',
+      title: 'The manifest and llms.md of a package',
+      intro:
+        'The last step of the `build` script of every package; here run by hand on the built workspace `base`.',
+      prepare: ['npm run build -w workspaces/base > /dev/null 2>&1'],
+      commands: [
+        'npx leyyo-build manifest workspaces/base',
+        'ls workspaces/base/dist | grep -E "^(leyyo\\.manifest\\.json|llms\\.md)$"',
+      ],
+    },
+    {
+      id: 'cli-leyyo-build-assets-module',
+      title: 'The assets as one module, for an edge runtime',
+      intro:
+        'Every file the package and the packages it runs on ship, in one module that `BundledAssetSource` reads.',
+      prepare: ['npm run build -w workspaces/base > /dev/null 2>&1'],
+      commands: [
+        'npx leyyo-build assets assets.gen.js workspaces/base --module',
+        'grep -o -E "\\"[^\\"]+\\": " assets.gen.js | head -5',
+      ],
+      cleanup: ['rm -f assets.gen.js'],
+      maxLines: 20,
+    },
+  ],
   errors: [
     { key: 'leyyo.core.namespace.changed', when: 'the derived namespace prefix left the lock' },
   ],

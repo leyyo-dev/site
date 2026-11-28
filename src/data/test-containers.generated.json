@@ -1,0 +1,1210 @@
+{
+  "servers": [
+    {
+      "name": "ly-arangodb",
+      "profile": "arangodb",
+      "image": "arangodb:3.12",
+      "ports": [
+        {
+          "host": "38529",
+          "what": "HTTP API and web UI (-> 8529 in the container)"
+        }
+      ],
+      "usedBy": [
+        "graphdb-mono"
+      ]
+    },
+    {
+      "name": "ly-arcadedb",
+      "profile": "arcadedb",
+      "image": "arcadedata/arcadedb:latest",
+      "ports": [
+        {
+          "host": "32480",
+          "what": "HTTP API and Studio (-> 2480 in the container)"
+        },
+        {
+          "host": "32424",
+          "what": "binary protocol (-> 2424 in the container)"
+        }
+      ],
+      "usedBy": [
+        "graphdb-mono"
+      ]
+    },
+    {
+      "name": "ly-aspire-dashboard",
+      "profile": "aspire-dashboard",
+      "image": "mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5",
+      "ports": [
+        {
+          "host": "48888",
+          "what": "web UI (-> 18888 in the container)"
+        },
+        {
+          "host": "48889",
+          "what": "OTLP over gRPC (-> 18889 in the container)"
+        },
+        {
+          "host": "48890",
+          "what": "OTLP over HTTP (-> 18890 in the container)"
+        }
+      ],
+      "usedBy": []
+    },
+    {
+      "name": "ly-azurite",
+      "profile": "azurite",
+      "image": "mcr.microsoft.com/azure-storage/azurite",
+      "ports": [
+        {
+          "host": "40000",
+          "what": "Blob (-> 10000 in the container)"
+        },
+        {
+          "host": "40001",
+          "what": "Queue (-> 10001 in the container)"
+        },
+        {
+          "host": "40002",
+          "what": "Table (-> 10002 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono",
+        "scanner-mono",
+        "widecolumn-mono"
+      ]
+    },
+    {
+      "name": "ly-bigquery-emulator",
+      "profile": "bigquery-emulator",
+      "image": "ghcr.io/goccy/bigquery-emulator:latest",
+      "ports": [
+        {
+          "host": "39050",
+          "what": "REST (-> 9050 in the container)"
+        },
+        {
+          "host": "39060",
+          "what": "gRPC (-> 9060 in the container)"
+        }
+      ],
+      "usedBy": [
+        "columnar-mono"
+      ]
+    },
+    {
+      "name": "ly-bigtable-emulator",
+      "profile": "bigtable-emulator",
+      "image": "gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators",
+      "ports": [
+        {
+          "host": "38086",
+          "what": "Bigtable emulator, gRPC (-> 8086 in the container)"
+        }
+      ],
+      "usedBy": [
+        "widecolumn-mono"
+      ]
+    },
+    {
+      "name": "ly-ceph",
+      "profile": "ceph",
+      "image": "quay.io/ceph/demo:latest",
+      "ports": [
+        {
+          "host": "38088",
+          "what": "RADOS Gateway, S3 API (-> 8080 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono"
+      ]
+    },
+    {
+      "name": "ly-chroma",
+      "profile": "chroma",
+      "image": "chromadb/chroma:latest",
+      "ports": [
+        {
+          "host": "38000",
+          "what": "REST API (-> 8000 in the container)"
+        }
+      ],
+      "usedBy": [
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-clamav",
+      "profile": "clamav",
+      "image": "clamav/clamav-debian:1.5",
+      "ports": [
+        {
+          "host": "33310",
+          "what": "clamd (-> 3310 in the container)"
+        }
+      ],
+      "usedBy": [
+        "scanner-mono"
+      ]
+    },
+    {
+      "name": "ly-clickhouse",
+      "profile": "clickhouse",
+      "image": "clickhouse/clickhouse-server:25.8",
+      "ports": [
+        {
+          "host": "38123",
+          "what": "HTTP interface and web UI (-> 8123 in the container)"
+        },
+        {
+          "host": "39010",
+          "what": "native protocol (-> 9000 in the container)"
+        }
+      ],
+      "usedBy": [
+        "columnar-mono"
+      ]
+    },
+    {
+      "name": "ly-cockroach",
+      "profile": "cockroach",
+      "image": "cockroachdb/cockroach:latest",
+      "ports": [
+        {
+          "host": "56257",
+          "what": "SQL, PostgreSQL wire (-> 26257 in the container)"
+        },
+        {
+          "host": "38090",
+          "what": "DB Console (-> 8080 in the container)"
+        }
+      ],
+      "usedBy": [
+        "newsql-mono"
+      ]
+    },
+    {
+      "name": "ly-cosmos",
+      "profile": "cosmos",
+      "image": "mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview",
+      "ports": [
+        {
+          "host": "38081",
+          "what": "Cosmos DB API (-> 8081 in the container)"
+        },
+        {
+          "host": "31234",
+          "what": "Data Explorer (-> 1234 in the container)"
+        }
+      ],
+      "usedBy": [
+        "document-mono",
+        "entity-mono"
+      ]
+    },
+    {
+      "name": "ly-couchbase",
+      "profile": "couchbase",
+      "image": "couchbase/server:8.0.3",
+      "ports": [
+        {
+          "host": "38091",
+          "what": "web UI and REST API (-> 8091 in the container)"
+        },
+        {
+          "host": "38092",
+          "what": "views (-> 8092 in the container)"
+        },
+        {
+          "host": "38093",
+          "what": "query, SQL++ (-> 8093 in the container)"
+        },
+        {
+          "host": "38094",
+          "what": "search (-> 8094 in the container)"
+        },
+        {
+          "host": "38095",
+          "what": "analytics (-> 8095 in the container)"
+        },
+        {
+          "host": "38096",
+          "what": "eventing (-> 8096 in the container)"
+        },
+        {
+          "host": "38097",
+          "what": "backup service (-> 8097 in the container)"
+        },
+        {
+          "host": "41210",
+          "what": "data service, the SDK (-> 11210 in the container)"
+        }
+      ],
+      "usedBy": [
+        "document-mono",
+        "entity-mono",
+        "search-mono",
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-dgraph",
+      "profile": "dgraph",
+      "image": "dgraph/standalone:latest",
+      "ports": [
+        {
+          "host": "38083",
+          "what": "HTTP API (-> 8080 in the container)"
+        },
+        {
+          "host": "39080",
+          "what": "gRPC (-> 9080 in the container)"
+        }
+      ],
+      "usedBy": [
+        "graphdb-mono"
+      ]
+    },
+    {
+      "name": "ly-dynamodb",
+      "profile": "dynamodb",
+      "image": "amazon/dynamodb-local:latest",
+      "ports": [
+        {
+          "host": "38001",
+          "what": "DynamoDB API (-> 8000 in the container)"
+        }
+      ],
+      "usedBy": [
+        "document-mono",
+        "entity-mono"
+      ]
+    },
+    {
+      "name": "ly-elasticmq",
+      "profile": "elasticmq",
+      "image": "softwaremill/elasticmq-native:latest",
+      "ports": [
+        {
+          "host": "39324",
+          "what": "SQS API (-> 9324 in the container)"
+        },
+        {
+          "host": "39325",
+          "what": "web UI (-> 9325 in the container)"
+        }
+      ],
+      "usedBy": [
+        "cqrs-mono",
+        "queue-mono"
+      ]
+    },
+    {
+      "name": "ly-elasticsearch",
+      "profile": "elasticsearch",
+      "image": "elasticsearch:9.1.5",
+      "ports": [
+        {
+          "host": "39201",
+          "what": "REST API (-> 9200 in the container)"
+        }
+      ],
+      "usedBy": [
+        "search-mono"
+      ]
+    },
+    {
+      "name": "ly-fake-gcs",
+      "profile": "fake-gcs",
+      "image": "fsouza/fake-gcs-server:latest",
+      "ports": [
+        {
+          "host": "34443",
+          "what": "GCS JSON API, plain HTTP (-> 4443 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono"
+      ]
+    },
+    {
+      "name": "ly-firestore-emulator",
+      "profile": "firestore-emulator",
+      "image": "gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators",
+      "ports": [
+        {
+          "host": "38180",
+          "what": "Firestore emulator (-> 8080 in the container)"
+        }
+      ],
+      "usedBy": [
+        "document-mono"
+      ]
+    },
+    {
+      "name": "ly-ftp",
+      "profile": "ftp",
+      "image": "delfer/alpine-ftp-server",
+      "ports": [
+        {
+          "host": "32121",
+          "what": "FTP control (-> 21 in the container)"
+        }
+      ],
+      "usedBy": [
+        "legacy-mono"
+      ]
+    },
+    {
+      "name": "ly-garage",
+      "profile": "garage",
+      "image": "dxflrs/garage:v2.1.0",
+      "ports": [
+        {
+          "host": "33900",
+          "what": "S3 API (-> 3900 in the container)"
+        },
+        {
+          "host": "33903",
+          "what": "admin API (-> 3903 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono"
+      ]
+    },
+    {
+      "name": "ly-greenmail",
+      "profile": "greenmail",
+      "image": "greenmail/standalone:2.1.15",
+      "ports": [
+        {
+          "host": "33025",
+          "what": "SMTP (-> 3025 in the container)"
+        },
+        {
+          "host": "33143",
+          "what": "IMAP (-> 3143 in the container)"
+        },
+        {
+          "host": "33993",
+          "what": "IMAPS (-> 3993 in the container)"
+        }
+      ],
+      "usedBy": [
+        "legacy-mono"
+      ]
+    },
+    {
+      "name": "ly-gremlin",
+      "profile": "gremlin",
+      "image": "tinkerpop/gremlin-server:3.7.3",
+      "ports": [
+        {
+          "host": "38182",
+          "what": "Gremlin over WebSocket (-> 8182 in the container)"
+        }
+      ],
+      "usedBy": [
+        "graphdb-mono"
+      ]
+    },
+    {
+      "name": "ly-gremlin-tx",
+      "profile": "gremlin-tx",
+      "image": "tinkerpop/gremlin-server:3.7.3",
+      "ports": [
+        {
+          "host": "38183",
+          "what": "Gremlin over WebSocket (-> 8182 in the container)"
+        }
+      ],
+      "usedBy": [
+        "graphdb-mono"
+      ]
+    },
+    {
+      "name": "ly-hbase",
+      "profile": "hbase",
+      "image": "dajobe/hbase",
+      "ports": [
+        {
+          "host": "38084",
+          "what": "REST server (-> 8080 in the container)"
+        },
+        {
+          "host": "46010",
+          "what": "master web UI (-> 16010 in the container)"
+        }
+      ],
+      "usedBy": [
+        "widecolumn-mono"
+      ]
+    },
+    {
+      "name": "ly-influxdb",
+      "profile": "influxdb",
+      "image": "influxdb:3-core",
+      "ports": [
+        {
+          "host": "38181",
+          "what": "HTTP API (-> 8181 in the container)"
+        }
+      ],
+      "usedBy": [
+        "timeseries-mono"
+      ]
+    },
+    {
+      "name": "ly-kafka",
+      "profile": "kafka",
+      "image": "apache/kafka:4.1.0",
+      "ports": [
+        {
+          "host": "39094",
+          "what": "the external listener, advertised as `localhost:39094` (-> 9094 in the container)"
+        }
+      ],
+      "usedBy": [
+        "broker-mono"
+      ]
+    },
+    {
+      "name": "ly-kafka-test",
+      "profile": "kafka-test",
+      "image": "apache/kafka:4.1.0",
+      "ports": [
+        {
+          "host": "39095",
+          "what": "the external listener, advertised as `localhost:39095` (-> 9094 in the container)"
+        }
+      ],
+      "usedBy": [
+        "broker-mono"
+      ]
+    },
+    {
+      "name": "ly-kafka-ui",
+      "profile": "kafka-ui",
+      "image": "ghcr.io/kafbat/kafka-ui:latest",
+      "ports": [
+        {
+          "host": "38080",
+          "what": "web UI (-> 8080 in the container)"
+        }
+      ],
+      "usedBy": []
+    },
+    {
+      "name": "ly-ldap",
+      "profile": "ldap",
+      "image": "lldap/lldap:stable",
+      "ports": [
+        {
+          "host": "33890",
+          "what": "LDAP (-> 3890 in the container)"
+        },
+        {
+          "host": "47170",
+          "what": "web UI (-> 17170 in the container)"
+        }
+      ],
+      "usedBy": [
+        "legacy-mono"
+      ]
+    },
+    {
+      "name": "ly-localstack",
+      "profile": "localstack",
+      "image": "localstack/localstack:latest",
+      "ports": [
+        {
+          "host": "34566",
+          "what": "the AWS APIs (-> 4566 in the container)"
+        }
+      ],
+      "usedBy": [
+        "broker-mono",
+        "queue-mono"
+      ]
+    },
+    {
+      "name": "ly-manticore",
+      "profile": "manticore",
+      "image": "manticoresearch/manticore:latest",
+      "ports": [
+        {
+          "host": "39308",
+          "what": "HTTP API (-> 9308 in the container)"
+        },
+        {
+          "host": "39306",
+          "what": "SQL over the MySQL protocol (-> 9306 in the container)"
+        }
+      ],
+      "usedBy": [
+        "search-mono"
+      ]
+    },
+    {
+      "name": "ly-meilisearch",
+      "profile": "meilisearch",
+      "image": "getmeili/meilisearch:latest",
+      "ports": [
+        {
+          "host": "37700",
+          "what": "REST API and search preview (-> 7700 in the container)"
+        }
+      ],
+      "usedBy": [
+        "search-mono"
+      ]
+    },
+    {
+      "name": "ly-memcached",
+      "profile": "memcached",
+      "image": "memcached:1.6",
+      "ports": [
+        {
+          "host": "41211",
+          "what": "the memcached protocol (-> 11211 in the container)"
+        }
+      ],
+      "usedBy": [
+        "cache-mono"
+      ]
+    },
+    {
+      "name": "ly-memgraph",
+      "profile": "memgraph",
+      "image": "memgraph/memgraph:latest",
+      "ports": [
+        {
+          "host": "37688",
+          "what": "Bolt (-> 7687 in the container)"
+        },
+        {
+          "host": "37444",
+          "what": "log stream, WebSocket (-> 7444 in the container)"
+        }
+      ],
+      "usedBy": [
+        "graphdb-mono"
+      ]
+    },
+    {
+      "name": "ly-milvus",
+      "profile": "milvus",
+      "image": "milvusdb/milvus:latest",
+      "ports": [
+        {
+          "host": "49530",
+          "what": "gRPC (-> 19530 in the container)"
+        },
+        {
+          "host": "39091",
+          "what": "health, metrics and web UI (-> 9091 in the container)"
+        }
+      ],
+      "usedBy": [
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-minio",
+      "profile": "minio",
+      "image": "pgsty/minio:RELEASE.2026-08-04T00-00-00Z",
+      "ports": [
+        {
+          "host": "39000",
+          "what": "S3 API (-> 9000 in the container)"
+        },
+        {
+          "host": "39001",
+          "what": "console (-> 9001 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono",
+        "scanner-mono"
+      ]
+    },
+    {
+      "name": "ly-mongo",
+      "profile": "mongo",
+      "image": "mongo:8",
+      "ports": [
+        {
+          "host": "57017",
+          "what": "MongoDB (-> 27017 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono",
+        "document-mono",
+        "entity-mono",
+        "orm-mono",
+        "timeseries-mono"
+      ]
+    },
+    {
+      "name": "ly-mongo-atlas",
+      "profile": "mongo-atlas",
+      "image": "mongodb/mongodb-atlas-local:8.0",
+      "ports": [
+        {
+          "host": "57018",
+          "what": "MongoDB (-> 27017 in the container)"
+        }
+      ],
+      "usedBy": [
+        "search-mono",
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-mosquitto",
+      "profile": "mosquitto",
+      "image": "eclipse-mosquitto:2",
+      "ports": [
+        {
+          "host": "31883",
+          "what": "MQTT (-> 1883 in the container)"
+        }
+      ],
+      "usedBy": [
+        "mqtt-mono"
+      ]
+    },
+    {
+      "name": "ly-mssql",
+      "profile": "mssql",
+      "image": "mcr.microsoft.com/mssql/server:2025-latest",
+      "ports": [
+        {
+          "host": "31433",
+          "what": "SQL Server, TDS (-> 1433 in the container)"
+        }
+      ],
+      "usedBy": [
+        "entity-mono",
+        "sql-mono"
+      ]
+    },
+    {
+      "name": "ly-mysql",
+      "profile": "mysql",
+      "image": "mysql:8.4",
+      "ports": [
+        {
+          "host": "33306",
+          "what": "MySQL (-> 3306 in the container)"
+        }
+      ],
+      "usedBy": [
+        "entity-mono",
+        "sql-mono"
+      ]
+    },
+    {
+      "name": "ly-nats",
+      "profile": "nats",
+      "image": "nats:2",
+      "ports": [
+        {
+          "host": "44222",
+          "what": "NATS clients (-> 4222 in the container)"
+        },
+        {
+          "host": "38222",
+          "what": "monitoring (-> 8222 in the container)"
+        }
+      ],
+      "usedBy": [
+        "broker-mono",
+        "pubsub-mono"
+      ]
+    },
+    {
+      "name": "ly-neo4j",
+      "profile": "neo4j",
+      "image": "neo4j:5",
+      "ports": [
+        {
+          "host": "37474",
+          "what": "browser and HTTP API (-> 7474 in the container)"
+        },
+        {
+          "host": "37687",
+          "what": "Bolt (-> 7687 in the container)"
+        }
+      ],
+      "usedBy": [
+        "graphdb-mono"
+      ]
+    },
+    {
+      "name": "ly-ollama",
+      "profile": "ollama",
+      "image": "ollama/ollama:latest",
+      "ports": [
+        {
+          "host": "41434",
+          "what": "Ollama API (-> 11434 in the container)"
+        }
+      ],
+      "usedBy": [
+        "llm-mono"
+      ]
+    },
+    {
+      "name": "ly-opensearch",
+      "profile": "opensearch",
+      "image": "ly-opensearch:3.9.0",
+      "ports": [
+        {
+          "host": "39200",
+          "what": "REST API (-> 9200 in the container)"
+        }
+      ],
+      "usedBy": [
+        "search-mono"
+      ]
+    },
+    {
+      "name": "ly-openssh",
+      "profile": "openssh",
+      "image": "lscr.io/linuxserver/openssh-server:latest",
+      "ports": [
+        {
+          "host": "32222",
+          "what": "SSH and SFTP (-> 2222 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono",
+        "legacy-mono"
+      ]
+    },
+    {
+      "name": "ly-oracle",
+      "profile": "oracle",
+      "image": "gvenzl/oracle-free:23-slim",
+      "ports": [
+        {
+          "host": "31521",
+          "what": "Oracle Net listener (-> 1521 in the container)"
+        }
+      ],
+      "usedBy": [
+        "entity-mono",
+        "sql-mono"
+      ]
+    },
+    {
+      "name": "ly-pgvector",
+      "profile": "pgvector",
+      "image": "pgvector/pgvector:pg17",
+      "ports": [
+        {
+          "host": "35434",
+          "what": "PostgreSQL (-> 5432 in the container)"
+        }
+      ],
+      "usedBy": [
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-pinot",
+      "profile": "pinot",
+      "image": "apachepinot/pinot:latest",
+      "ports": [
+        {
+          "host": "39003",
+          "what": "controller and web UI (-> 9000 in the container)"
+        },
+        {
+          "host": "38099",
+          "what": "broker (-> 8000 in the container)"
+        }
+      ],
+      "usedBy": [
+        "columnar-mono"
+      ]
+    },
+    {
+      "name": "ly-postgres",
+      "profile": "postgres",
+      "image": "postgres:16-alpine",
+      "ports": [
+        {
+          "host": "35432",
+          "what": "PostgreSQL (-> 5432 in the container)"
+        }
+      ],
+      "usedBy": [
+        "columnar-mono",
+        "entity-mono",
+        "orm-mono",
+        "pubsub-mono",
+        "queue-mono",
+        "scheduler-mono",
+        "search-mono",
+        "sql-mono"
+      ]
+    },
+    {
+      "name": "ly-pubsub-emulator",
+      "profile": "pubsub-emulator",
+      "image": "gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators",
+      "ports": [
+        {
+          "host": "38085",
+          "what": "Pub/Sub emulator (-> 8085 in the container)"
+        }
+      ],
+      "usedBy": [
+        "broker-mono"
+      ]
+    },
+    {
+      "name": "ly-qdrant",
+      "profile": "qdrant",
+      "image": "qdrant/qdrant:latest",
+      "ports": [
+        {
+          "host": "36333",
+          "what": "REST API and web UI (-> 6333 in the container)"
+        },
+        {
+          "host": "36334",
+          "what": "gRPC (-> 6334 in the container)"
+        }
+      ],
+      "usedBy": [
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-questdb",
+      "profile": "questdb",
+      "image": "questdb/questdb:latest",
+      "ports": [
+        {
+          "host": "39002",
+          "what": "web console and REST API (-> 9000 in the container)"
+        },
+        {
+          "host": "38812",
+          "what": "PostgreSQL wire (-> 8812 in the container)"
+        },
+        {
+          "host": "39009",
+          "what": "InfluxDB line protocol (-> 9009 in the container)"
+        }
+      ],
+      "usedBy": [
+        "timeseries-mono"
+      ]
+    },
+    {
+      "name": "ly-rabbitmq",
+      "profile": "rabbitmq",
+      "image": "rabbitmq:4-management",
+      "ports": [
+        {
+          "host": "35672",
+          "what": "AMQP (-> 5672 in the container)"
+        },
+        {
+          "host": "45672",
+          "what": "management UI and API (-> 15672 in the container)"
+        }
+      ],
+      "usedBy": [
+        "broker-mono"
+      ]
+    },
+    {
+      "name": "ly-redis",
+      "profile": "redis",
+      "image": "redis:8",
+      "ports": [
+        {
+          "host": "36379",
+          "what": "Redis (-> 6379 in the container)"
+        }
+      ],
+      "usedBy": [
+        "cache-mono",
+        "cqrs-mono",
+        "pubsub-mono",
+        "queue-mono",
+        "search-mono",
+        "timeseries-mono",
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-redis-cluster",
+      "profile": "redis-cluster",
+      "image": "grokzen/redis-cluster:7.0.10",
+      "ports": [
+        {
+          "host": "47000",
+          "what": "node 1 (-> 47000 in the container)"
+        },
+        {
+          "host": "47001",
+          "what": "node 2 (-> 47001 in the container)"
+        },
+        {
+          "host": "47002",
+          "what": "node 3 (-> 47002 in the container)"
+        },
+        {
+          "host": "47003",
+          "what": "node 4 (-> 47003 in the container)"
+        },
+        {
+          "host": "47004",
+          "what": "node 5 (-> 47004 in the container)"
+        },
+        {
+          "host": "47005",
+          "what": "node 6 (-> 47005 in the container)"
+        }
+      ],
+      "usedBy": [
+        "cache-mono",
+        "pubsub-mono",
+        "queue-mono",
+        "timeseries-mono"
+      ]
+    },
+    {
+      "name": "ly-redis-insight",
+      "profile": "redis-insight",
+      "image": "redis/redisinsight:latest",
+      "ports": [
+        {
+          "host": "35540",
+          "what": "web UI (-> 5540 in the container)"
+        }
+      ],
+      "usedBy": []
+    },
+    {
+      "name": "ly-redpanda",
+      "profile": "redpanda",
+      "image": "redpandadata/redpanda:v26.2.7",
+      "ports": [
+        {
+          "host": "49092",
+          "what": "the external Kafka listener, advertised as `localhost:49092` (-> 19092 in the container)"
+        }
+      ],
+      "usedBy": [
+        "broker-mono"
+      ]
+    },
+    {
+      "name": "ly-scylla",
+      "profile": "scylla",
+      "image": "scylladb/scylla:6.2",
+      "ports": [
+        {
+          "host": "39042",
+          "what": "CQL (-> 9042 in the container)"
+        }
+      ],
+      "usedBy": [
+        "widecolumn-mono"
+      ]
+    },
+    {
+      "name": "ly-seaweedfs",
+      "profile": "seaweedfs",
+      "image": "chrislusf/seaweedfs:latest",
+      "ports": [
+        {
+          "host": "38333",
+          "what": "S3 API (-> 8333 in the container)"
+        },
+        {
+          "host": "39333",
+          "what": "master and web UI (-> 9333 in the container)"
+        }
+      ],
+      "usedBy": [
+        "bucket-mono"
+      ]
+    },
+    {
+      "name": "ly-solr",
+      "profile": "solr",
+      "image": "solr:9",
+      "ports": [
+        {
+          "host": "38983",
+          "what": "admin UI and API (-> 8983 in the container)"
+        }
+      ],
+      "usedBy": [
+        "search-mono"
+      ]
+    },
+    {
+      "name": "ly-spanner-emulator",
+      "profile": "spanner-emulator",
+      "image": "gcr.io/cloud-spanner-emulator/emulator:latest",
+      "ports": [
+        {
+          "host": "39011",
+          "what": "gRPC (-> 9010 in the container)"
+        },
+        {
+          "host": "39020",
+          "what": "REST (-> 9020 in the container)"
+        }
+      ],
+      "usedBy": [
+        "newsql-mono"
+      ]
+    },
+    {
+      "name": "ly-temporal",
+      "profile": "temporal",
+      "image": "temporalio/temporal:latest",
+      "ports": [
+        {
+          "host": "47233",
+          "what": "frontend, gRPC (-> 7233 in the container)"
+        },
+        {
+          "host": "48233",
+          "what": "web UI (-> 8233 in the container)"
+        }
+      ],
+      "usedBy": [
+        "flow-mono"
+      ]
+    },
+    {
+      "name": "ly-tidb",
+      "profile": "tidb",
+      "image": "pingcap/tidb:latest",
+      "ports": [
+        {
+          "host": "34000",
+          "what": "SQL, MySQL protocol (-> 4000 in the container)"
+        },
+        {
+          "host": "40080",
+          "what": "status API (-> 10080 in the container)"
+        }
+      ],
+      "usedBy": [
+        "newsql-mono"
+      ]
+    },
+    {
+      "name": "ly-timescale",
+      "profile": "timescale",
+      "image": "timescale/timescaledb:latest-pg17",
+      "ports": [
+        {
+          "host": "35435",
+          "what": "PostgreSQL (-> 5432 in the container)"
+        }
+      ],
+      "usedBy": [
+        "timeseries-mono"
+      ]
+    },
+    {
+      "name": "ly-twemproxy",
+      "profile": "twemproxy",
+      "image": "malexer/twemproxy:latest",
+      "ports": [
+        {
+          "host": "52121",
+          "what": "the proxy, RESP (-> 22121 in the container)"
+        }
+      ],
+      "usedBy": [
+        "cache-mono",
+        "pubsub-mono",
+        "timeseries-mono"
+      ]
+    },
+    {
+      "name": "ly-typesense",
+      "profile": "typesense",
+      "image": "typesense/typesense:29.0",
+      "ports": [
+        {
+          "host": "38108",
+          "what": "REST API (-> 8108 in the container)"
+        }
+      ],
+      "usedBy": [
+        "search-mono"
+      ]
+    },
+    {
+      "name": "ly-victoria-metrics",
+      "profile": "victoria-metrics",
+      "image": "victoriametrics/victoria-metrics:latest",
+      "ports": [
+        {
+          "host": "38428",
+          "what": "HTTP API and web UI (-> 8428 in the container)"
+        }
+      ],
+      "usedBy": [
+        "timeseries-mono"
+      ]
+    },
+    {
+      "name": "ly-weaviate",
+      "profile": "weaviate",
+      "image": "cr.weaviate.io/semitechnologies/weaviate:latest",
+      "ports": [
+        {
+          "host": "38082",
+          "what": "REST and GraphQL (-> 8080 in the container)"
+        },
+        {
+          "host": "30051",
+          "what": "gRPC (-> 50051 in the container; the one exception to \"+30000\": 50051 + 30000 is past 65535)"
+        }
+      ],
+      "usedBy": [
+        "vector-mono"
+      ]
+    },
+    {
+      "name": "ly-yugabyte",
+      "profile": "yugabyte",
+      "image": "yugabytedb/yugabyte:latest",
+      "ports": [
+        {
+          "host": "35433",
+          "what": "YSQL, PostgreSQL wire (-> 5433 in the container)"
+        },
+        {
+          "host": "45433",
+          "what": "yugabyted web UI (-> 15433 in the container)"
+        }
+      ],
+      "usedBy": [
+        "newsql-mono"
+      ]
+    }
+  ]
+}

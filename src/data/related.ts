@@ -46,6 +46,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/payments/': 'Payments',
   '/cloud/': 'Cloud credentials',
   '/test-kit/': 'Testing',
+  '/test-containers/': 'Test containers',
   '/common-mistakes/': 'Common mistakes',
   '/measured-vs-nestjs/': 'Measured against NestJS',
   '/trade-offs/': 'Deliberate trade-offs',
@@ -183,6 +184,11 @@ export const RELATIONS: readonly Relation[] = [
     a: '/isolated-workers/#relay',
     b: '/mqtt/#subscribers',
     about: 'MQTT publishers in an isolated worker send through the main thread',
+  },
+  {
+    a: '/test-containers/',
+    b: '/test-kit/#shared-suites',
+    about: 'the servers a shared suite runs against, and the Env block its tests take',
   },
   {
     a: '/isolated-workers/#why',

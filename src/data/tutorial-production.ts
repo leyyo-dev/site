@@ -31,11 +31,11 @@ const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\
 
 /**
  * The password of the entity store's PostgreSQL: from the generator's environment, else from the
- * Env block of the Docker catalog (as in the entities tutorial).
+ * Env block of the test containers' README (as in the entities tutorial).
  */
-const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/manage/docker/README.md" | cut -d= -f2-)}`;
+const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/leyyo/docker-compose/test-containers/README.md" | cut -d= -f2-)}`;
 
-/** The passwords a command of the run gets, so `.env` keeps `<secret>`. */
+/** The passwords a command of the run gets, even if `.env` was edited. */
 const WITH_PASSWORD = `export SQL_POSTGRES_FLEET_PASSWORD="${POSTGRES_PASSWORD}" QUEUE_PGBOSS_PASSWORD="${QUEUE_PASSWORD}"`;
 
 /** The metrics token of the run: random, made once, never shown. */
@@ -446,7 +446,7 @@ console.log(JSON.stringify(signed));
 `;
 
 /** Sends the signed change onto the hub's topic, with the tool of Kafka. */
-const SEND_LEVELS = `node sign-levels.mjs | docker exec -i my-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9094 --topic leyyo.logger.levels-changed`;
+const SEND_LEVELS = `node sign-levels.mjs | docker exec -i ly-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server ly-kafka:9092 --topic leyyo.logger.levels-changed`;
 
 /**
  * The run sends the change until the server applied it: the hub's consumer joins its group a few

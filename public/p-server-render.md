@@ -88,3 +88,44 @@ class OrderPages {
 ### Decorators
 
 - `@Render` (leyyo.http.Render), on method
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.http.render.invalid-body`
+  - Why: A @Render route answers a DTO, a list of DTOs or nothing; the template gets it as data.
+  - Fix: Answer an object of its @Output type, or leave @Render out to send the bytes or the text (@Download).
+- `leyyo.http.render.no-engine`: <where> renders with the template engine of a token, which gives no template engine
+  - Why: A token of @Render resolves to a provider of the template area.
+  - Fix: Give the token of an attached template engine, its name, or the engine itself.
+- `leyyo.http.render.no-template`: <where> picks no template for its answer
+  - Why: A template given as a function is picked by the answer of every call; it gives the name of one.
+  - Fix: Return a template name for every answer: (r: OrderDto) => (r.isDraft ? 'order-draft' : 'order-detail').
+
+## Signatures
+
+```ts
+const httpRender: HttpRender;
+const Render: (<R>(template: RenderTemplate<R>, options?: RenderOptions) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<…
+interface HttpRender {
+  readonly options: HttpRenderOptions;
+  configure(options: HttpRenderOptions): void;
+  $testReset(): void;
+}
+interface HttpRenderOptions {
+  readonly engine?: RenderEngineRef;
+  readonly error?: string;
+  readonly errors?: RenderErrorPages;
+  readonly maintenance?: string;
+}
+type RenderEngineRef = string | Token<TemplateProvider> | TemplateProvider;
+type RenderErrorPages = Readonly<Record<string | number, string>>;
+interface RenderOptions {
+  readonly engine?: RenderEngineRef;
+  readonly error?: string | false;
+  readonly errors?: RenderErrorPages;
+  readonly maintenance?: string;
+}
+type RenderTemplate<R = never> = string | ((body: R) => string);
+```

@@ -6,7 +6,7 @@
  * the logs, a phone number encrypted at rest, and their tests. The tokens are signed with a secret
  * of `.env` (HS256) by a small module of the tests, so nothing needs an identity provider; the
  * tokens change on every run, so the page never shows one. The application runs on the containers
- * the events tutorial set up, Kafka in `my-kafka` and pg-boss on `my-postgres`, with the keys of
+ * the events tutorial set up, Kafka in `ly-kafka` and pg-boss on `ly-postgres`, with the keys of
  * `.env` that tutorial wrote and the hidden helpers of `tutorial-servers.ts`; the tests keep the
  * memory drivers.
  *

@@ -319,6 +319,30 @@ owner check and file hook as the chunked uploads.
 **file-e115** file-t100 — a completion repeated after a lost answer finds the file under its key and gets the same pair
 **file-d118** file-t101 — an object whose content breaks the rules is deleted at the completion, never left in the bucket
 
+### React to an upload's life without hooks in the core (2026-11-28)
+
+**Situation.** A video platform audits every finished upload, counts the bytes of each caller
+against a quota and frees the quota of uploads that were never finished. It needs to know when an
+upload starts, when it is done and when it expires, and how many of each happen.
+
+**In NestJS.** `@tus/server` emits `POST_CREATE` and `POST_FINISH` on its server object; expired
+uploads are removed by calling `cleanUpExpiredUploads()`, which emits no event. The service wires
+the events by hand and writes the metrics around them itself.
+
+**What Leyyo offers.** `uploader.on('created' | 'completed' | 'expired', listener)` of
+`@leyyo/file-chunked`, in the process, after the state is stored: `completed` says where the file
+went (`key`, `bucket`, the `FilePair` of the file hook), never its bytes; `expired` carries the ids
+a sweep removed. The counters `file_chunked_uploads_started_total`, `..._completed_total` and
+`..._expired_total` move with every event, by uploader.
+
+**What it brings.**
+
+- Audit, quotas and cleanup hang on the uploader, not on the routes or the core.
+- A failing listener is logged and never fails an upload or a sweep.
+- The counters come with the package; a dashboard needs no code of the service.
+
+**file-u132** file-t130, file-t131
+
 ## The NestJS way and the Leyyo way
 
 - a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413

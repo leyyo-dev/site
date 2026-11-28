@@ -69,3 +69,25 @@ that proxy. The platform's variable says where the image runs, not who sent the 
 warns; trusting the header stays an explicit choice, made by installing the preset.
 
 **server-u67**
+
+## Signatures
+
+```ts
+class NodeHttpProvider extends NodeHttpServerProvider<Server> {
+  readonly native: Server;
+  readonly canUpgrade: true;
+  static create(name?: string): NodeHttpSetup;
+  listen(): Promise<HttpAddress>;
+  close(options?: HttpCloseOptions): Promise<void>;
+}
+class NodeHttpSetup extends HttpServerSetup<NodeHttpProvider, NodeHttpSetupOptions> {
+  node(options: NodeHttpOptions): this;
+}
+interface NodeHttpOptions {
+  readonly keepAliveTimeoutMs?: number;
+  readonly requestTimeoutMs?: number;
+}
+interface NodeHttpSetupOptions extends HttpServerSetupOptions {
+  readonly node?: NodeHttpOptions;
+}
+```

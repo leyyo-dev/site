@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.147",
+  "version": "0.1.148",
   "description": "The website of Leyyo: leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -54,6 +54,8 @@
     "cli:generate": "node commands/cli-examples.cjs",
     "standards:generate": "node commands/standards.cjs",
     "standards:check": "node commands/standards.cjs --check",
+    "test-containers:generate": "node commands/test-containers.cjs",
+    "test-containers:check": "node commands/test-containers.cjs --check",
     "tests:generate": "node commands/tests.cjs",
     "test-coverage:generate": "node commands/test-coverage.cjs",
     "real-runs:generate": "node commands/real-runs.cjs",

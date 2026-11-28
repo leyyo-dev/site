@@ -2696,6 +2696,22 @@
       ],
       "group": "http",
       "sees": 0
+    },
+    {
+      "rule": "RFC 8288",
+      "description": "Web Linking: the `Link` header, used by the `successor-version` link of a deprecated route and the `api-catalog` link of the API catalog.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "app-web",
+          "repo": "app-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 1
     }
   ]
 }

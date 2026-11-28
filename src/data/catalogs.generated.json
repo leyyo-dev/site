@@ -1972,6 +1972,32 @@
       ]
     },
     {
+      "name": "FileNotFoundError",
+      "fqn": "leyyo.file.FileNotFoundError",
+      "package": "@leyyo/file",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "The file {{id}} was not found",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "name": "FileVersionConflictError",
+      "fqn": "leyyo.file.FileVersionConflictError",
+      "package": "@leyyo/file",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The file {{id}} is at version {{version}}, not {{given}}",
+      "params": [
+        "id",
+        "version",
+        "given"
+      ]
+    },
+    {
       "name": "ChunkedUploadBusyError",
       "fqn": "leyyo.file.chunked.ChunkedUploadBusyError",
       "package": "@leyyo/file-chunked",
@@ -23110,6 +23136,21 @@
       ]
     },
     {
+      "name": "DeprecationKind",
+      "fqn": "leyyo.core.DeprecationKind",
+      "package": "@leyyo/core",
+      "values": [
+        "class",
+        "method",
+        "getter",
+        "setter",
+        "accessor",
+        "field",
+        "literal-value",
+        "config-alias"
+      ]
+    },
+    {
       "name": "Environment",
       "fqn": "leyyo.core.Environment",
       "package": "@leyyo/core",
@@ -23615,6 +23656,15 @@
         "recover",
         "clone",
         "raw"
+      ]
+    },
+    {
+      "name": "FileState",
+      "fqn": "leyyo.file.FileState",
+      "package": "@leyyo/file",
+      "values": [
+        "newly",
+        "claimed"
       ]
     },
     {
@@ -27117,7 +27167,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 189,
+      "line": 213,
       "targets": [
         "field",
         "accessor"
@@ -27130,7 +27180,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 393,
+      "line": 401,
       "targets": [
         "class"
       ]
@@ -27228,7 +27278,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 20,
+      "line": 21,
       "values": [
         "declared",
         "observed"
@@ -27241,7 +27291,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 21,
+      "line": 22,
       "values": [
         "server",
         "client"
@@ -27272,7 +27322,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 306,
+      "line": 363,
       "targets": [
         "field"
       ]
@@ -27354,7 +27404,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 75,
+      "line": 81,
       "targets": [
         "class"
       ]
@@ -27366,7 +27416,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 269,
+      "line": 326,
       "targets": [
         "field",
         "accessor"
@@ -27379,7 +27429,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 18,
+      "line": 19,
       "values": [
         "as-is",
         "kebab",
@@ -27435,7 +27485,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 26,
+      "line": 27,
       "values": [
         "inbound",
         "outbound",
@@ -27483,7 +27533,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/registry/deprecated.ts",
-      "line": 86,
+      "line": 45,
       "targets": [
         "class",
         "method",
@@ -27493,6 +27543,25 @@
         "field"
       ],
       "repeat": "once"
+    },
+    {
+      "fqn": "leyyo.core.DeprecationKind",
+      "kind": "literal",
+      "name": "DeprecationKind",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/literals.ts",
+      "line": 28,
+      "values": [
+        "class",
+        "method",
+        "getter",
+        "setter",
+        "accessor",
+        "field",
+        "literal-value",
+        "config-alias"
+      ]
     },
     {
       "fqn": "leyyo.core.Discriminator",
@@ -27528,7 +27597,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 335,
+      "line": 343,
       "targets": [
         "class"
       ]
@@ -27564,7 +27633,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 19,
+      "line": 20,
       "values": [
         "production",
         "development",
@@ -27601,7 +27670,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 453,
+      "line": 461,
       "targets": [
         "field"
       ]
@@ -27627,7 +27696,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 450,
+      "line": 458,
       "targets": [
         "field"
       ]
@@ -27639,7 +27708,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 17,
+      "line": 18,
       "values": [
         "strip",
         "allow",
@@ -27667,7 +27736,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 289,
+      "line": 297,
       "targets": [
         "field"
       ]
@@ -27745,7 +27814,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 456,
+      "line": 464,
       "targets": [
         "field"
       ]
@@ -27850,7 +27919,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 377,
+      "line": 385,
       "targets": [
         "class"
       ]
@@ -28044,7 +28113,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 16,
+      "line": 17,
       "values": [
         "aa",
         "ab",
@@ -28331,7 +28400,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 24,
+      "line": 25,
       "values": [
         "json",
         "text"
@@ -28344,7 +28413,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 25,
+      "line": 26,
       "values": [
         "fatal",
         "error",
@@ -28417,7 +28486,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 22,
+      "line": 23,
       "values": [
         "declared",
         "observed",
@@ -28433,7 +28502,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 23,
+      "line": 24,
       "values": [
         "reader",
         "writer"
@@ -28568,7 +28637,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 341,
+      "line": 398,
       "targets": [
         "method"
       ],
@@ -28888,7 +28957,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 320,
+      "line": 377,
       "targets": [
         "field",
         "accessor"
@@ -28901,7 +28970,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/decorators.ts",
-      "line": 248,
+      "line": 305,
       "mode": "log"
     },
     {
@@ -28911,7 +28980,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 396,
+      "line": 404,
       "targets": [
         "field"
       ]
@@ -28985,7 +29054,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 390,
+      "line": 398,
       "targets": [
         "class"
       ]
@@ -29235,7 +29304,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 459,
+      "line": 467,
       "targets": [
         "field"
       ]
@@ -31401,6 +31470,53 @@
       "params": [
         "name",
         "sizeBytes"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.FileNotFoundError",
+      "kind": "error",
+      "name": "FileNotFoundError",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "source": "workspaces/base/src/errors/file-not-found.error.ts",
+      "line": 8,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "The file {{id}} was not found",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.FileState",
+      "kind": "literal",
+      "name": "FileState",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "newly",
+        "claimed"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.FileVersionConflictError",
+      "kind": "error",
+      "name": "FileVersionConflictError",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "source": "workspaces/base/src/errors/file-version-conflict.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The file {{id}} is at version {{version}}, not {{given}}",
+      "params": [
+        "id",
+        "version",
+        "given"
       ]
     },
     {

@@ -75,7 +75,7 @@ function sh(command, cwd, env) {
       ...(toolsBin === '' ? {} : { PATH: `${toolsBin}${path.delimiter}${process.env.PATH ?? ''}` }),
       // Projects the examples start from (a NestJS project to convert), copied by a `prepare`.
       FIXTURES: path.join(__dirname, 'cli-fixtures'),
-      // The containers of the Docker catalog a step started, one name per line (see `stopStarted`).
+      // The compose profiles of the test containers a step started, one per line (see `stopStarted`).
       LEYYO_SITE_STARTED: STARTED,
       GIT_CONFIG_GLOBAL: GIT_CONFIG,
       GIT_CONFIG_NOSYSTEM: '1',
@@ -168,17 +168,22 @@ function runExample(e, work, problems) {
 /** The file where steps write the names of the containers they started. */
 const STARTED = path.join(os.tmpdir(), `leyyo-site-started-${process.pid}.txt`);
 
+/** The compose file of the leyyo test containers (the docker-compose repository). */
+const COMPOSE_FILE = path.join(os.homedir(), 'projects', 'leyyo', 'docker-compose', 'test-containers', 'compose.yaml');
+
 /**
- * Stops the containers of the catalog that a step of this run started (dck.1.1 of the leyyo rules):
- * one that already ran when the step looked stays as it is.
+ * Stops the test containers that a step of this run started, by their compose profile (dck.3.8
+ * of the rules): one that already ran when the step looked stays as it is. The container is kept.
  */
 function stopStarted() {
   if (!fs.existsSync(STARTED)) return;
-  const names = [...new Set(fs.readFileSync(STARTED, 'utf8').split('\n').filter((n) => n !== ''))];
+  const profiles = [...new Set(fs.readFileSync(STARTED, 'utf8').split('\n').filter((n) => n !== ''))];
   fs.rmSync(STARTED, { force: true });
-  for (const name of names) {
-    childProcess.spawnSync('docker', ['stop', name], { stdio: 'ignore' });
-    console.log(`stopped ${name}, started by this run`);
+  for (const profile of profiles) {
+    childProcess.spawnSync('docker', ['compose', '-f', COMPOSE_FILE, '--profile', profile, 'stop'], {
+      stdio: 'ignore',
+    });
+    console.log(`stopped ly-${profile}, started by this run`);
   }
 }
 

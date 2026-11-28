@@ -3,14 +3,14 @@
  * `npm run cli:generate` (`commands/cli-examples.cjs`; `--guide` runs only the guides) after the
  * rental tutorial, in the project it left (`my-api`): an event on a broker and its listener,
  * retries and dead letters, a nightly job, a job queue, and their tests. The application runs on
- * the containers of the Docker catalog (`~/projects/manage/docker/README.md`): Kafka in `my-kafka`
- * (`@leyyo/broker-kafka`) and pg-boss on `my-postgres` (`@leyyo/queue-pgboss`); the scheduler times its
+ * the leyyo test containers (the docker-compose repository, `test-containers/README.md`): Kafka in
+ * `ly-kafka` (`@leyyo/broker-kafka`) and pg-boss on `ly-postgres` (`@leyyo/queue-pgboss`); the scheduler times its
  * jobs with croner in the process and keeps its runs in memory. The tests keep the memory drivers
  * of `@leyyo/broker/testing` and `@leyyo/queue/testing`.
  *
  * Kafka and PostgreSQL keep their state between runs, so the first step resets what the tutorial
- * uses (hidden): its topics and its group, and the schema of its queue. The page shows `<secret>` for
- * the password of PostgreSQL; the run takes the real one from the catalog's Env block (or from
+ * uses (hidden): its topics and its group, and the schema of its queue. The page shows `Foobar123!!`, the test password of `ly-postgres`, for
+ * the password of PostgreSQL; the run takes the real one from the Env block of the test containers' README (or from
  * `QUEUE_PGBOSS_PASSWORD` of the generator's environment), which wins over `.env`. The hidden helpers
  * for the containers are in `tutorial-servers.ts`, shared with the security tutorial.
  *
@@ -405,10 +405,10 @@ const main = (step: 'events' | 'job' | 'queue'): string => {
 };
 
 /** The keys of `.env` each step adds, as the reader writes them. */
-const ENV_KAFKA = 'BROKER_KAFKA_BROKERS=localhost:9094\n';
+const ENV_KAFKA = 'BROKER_KAFKA_BROKERS=localhost:39094\n';
 const ENV_RETRIES = 'BROKER_KAFKA_RETRIES=2\nBROKER_KAFKA_RETRY_DELAY_MS=200\nLOG_FORMAT=text\n';
 const ENV_QUEUE =
-  'QUEUE_PGBOSS_HOST=127.0.0.1\nQUEUE_PGBOSS_PORT=5432\nQUEUE_PGBOSS_DATABASE=leyyo_test\nQUEUE_PGBOSS_USER=yelmer\nQUEUE_PGBOSS_PASSWORD=<secret>\nQUEUE_PGBOSS_SCHEMA=velo_jobs\nQUEUE_PGBOSS_RETRIES=2\nQUEUE_PGBOSS_RETRY_DELAY_MS=1000\n';
+  'QUEUE_PGBOSS_HOST=127.0.0.1\nQUEUE_PGBOSS_PORT=35432\nQUEUE_PGBOSS_DATABASE=leyyo_test\nQUEUE_PGBOSS_USER=leyyo\nQUEUE_PGBOSS_PASSWORD=Foobar123!!\nQUEUE_PGBOSS_SCHEMA=velo_jobs\nQUEUE_PGBOSS_RETRIES=2\nQUEUE_PGBOSS_RETRY_DELAY_MS=1000\n';
 const appendEnv = (lines: string): string => `cat >> .env <<'EOF'\n${lines}EOF`;
 
 const BILLING_SERVICE = `import { Fqn, Injectable, NotFoundError, ServiceUnavailableError } from '@leyyo/core';

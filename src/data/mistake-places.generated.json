@@ -21,6 +21,7 @@
         ],
         "connect": [
           "broker-d279",
+          "broker-d363",
           "broker-d283"
         ]
       },
@@ -538,6 +539,9 @@
         ],
         "checks": [
           "mqtt-d189"
+        ],
+        "connect": [
+          "mqtt-d223"
         ]
       },
       "rest": []
@@ -580,6 +584,9 @@
         ],
         "slow": [
           "pubsub-d146"
+        ],
+        "connect": [
+          "pubsub-d189"
         ]
       },
       "rest": []
@@ -590,7 +597,8 @@
           "queue-d168"
         ],
         "connect": [
-          "queue-d169"
+          "queue-d169",
+          "queue-d250"
         ],
         "push": [
           "queue-d170",
@@ -699,6 +707,7 @@
     "broker-d274": "Listeners and producers through the handler pipeline",
     "broker-d277": "Endpoint reports and topic policies",
     "broker-d279": "The hook transport over a broker",
+    "broker-d363": "A publish-only service opens its broker on its first publish",
     "broker-d283": "At parity with NestJS",
     "bucket-d294": "A bucket that opens on its first call (2026-11-27)",
     "cache-d162": "A cache that opens on its first command (2026-11-27)",
@@ -807,6 +816,7 @@
     "mqtt-d184": "Correlation id and data version as MQTT 5 user properties",
     "mqtt-d186": "A time limit for every handler, and a bounded backlog",
     "mqtt-d189": "Topic policies and endpoint reports",
+    "mqtt-d223": "A connection opens when it is first used",
     "payment-d274": "A hosted page instead of a card form (2026-11-21)",
     "payment-d276": "Money without floating point (2026-11-21)",
     "payment-d279": "Webhooks that cannot be forged (2026-11-21)",
@@ -821,6 +831,7 @@
     "pubsub-d144": "A time limit for every handler, with an abort signal",
     "pubsub-d146": "Bounded memory: pending messages and channel markers",
     "pubsub-d150": "Channel policies and endpoint reports",
+    "pubsub-d189": "A publish-only service opens its pub/sub connection on its first publish",
     "queue-d168": "Job queues on PostgreSQL, Redis or SQS behind one API",
     "queue-d169": "BullMQ's features on pg-boss too",
     "queue-d170": "Capability flags instead of silent no-ops",
@@ -831,6 +842,7 @@
     "queue-d181": "A time limit on every call to the server",
     "queue-d217": "The longest delay of a driver",
     "queue-d218": "Jobs pushed by a platform",
+    "queue-d250": "A queue connection opens when it is first used",
     "scheduler-d244": "A job loaded only when it is due (2026-11-27)",
     "scheduler-d258": "Jobs run by a platform cron, without a timer (2026-11-27)",
     "search-d380": "Search engines that open on their first call (2026-11-27)",

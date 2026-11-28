@@ -80,3 +80,4 @@ src/data/test-coverage.generated.json
 src/data/real-runs.generated.json
 src/data/mistake-places.generated.json
 src/data/glossary.generated.json
+src/data/test-containers.generated.json

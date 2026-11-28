@@ -7,10 +7,10 @@
  * every write leaves its event, which the rentals side hears on Kafka, and the tests run on the
  * memory store. The rentals stay in SQL.
  *
- * The entity store sits in its own schema, `velo_fleet`, of the `my-postgres` container the events
+ * The entity store sits in its own schema, `velo_fleet`, of the `ly-postgres` test container the events
  * tutorial uses; the first step drops it and the tutorial's Kafka topics and group (hidden), so
- * every run starts from nothing and writes the same revisions. The page shows `<secret>` for the
- * password of PostgreSQL; the run takes the real one from the catalog's Env block (or from
+ * every run starts from nothing and writes the same revisions. The page shows `Foobar123!!`, the test password of `ly-postgres`, for the
+ * password of PostgreSQL; the run takes the real one from the Env block of the test containers' README (or from
  * `SQL_POSTGRES_FLEET_PASSWORD` of the generator's environment), which wins over `.env`. Answers
  * carry the times of their writes, which the page masks.
  *
@@ -31,12 +31,12 @@ const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\
 
 /**
  * The password of the entity store's PostgreSQL: from the generator's environment, else from the
- * Env block of the Docker catalog. The page and `.env` show `<secret>` instead.
+ * Env block of the test containers' README. The page and `.env` show the same value, `Foobar123!!`.
  */
-const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/manage/docker/README.md" | cut -d= -f2-)}`;
+const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/leyyo/docker-compose/test-containers/README.md" | cut -d= -f2-)}`;
 
 /**
- * The passwords a command of the run gets, so `.env` keeps `<secret>`: the entity store's and the
+ * The passwords a command of the run gets, even if `.env` was edited: the entity store's and the
  * queue's (a task starts every connection of the application).
  */
 const WITH_PASSWORD = `export SQL_POSTGRES_FLEET_PASSWORD="${POSTGRES_PASSWORD}" QUEUE_PGBOSS_PASSWORD="${QUEUE_PASSWORD}"`;
@@ -161,7 +161,7 @@ const INSTALL = (packages: string): string =>
 
 /** psql in the container, over its socket, as the reader runs it. */
 const psql = (sql: string): string =>
-  `docker exec my-postgres psql -q -U yelmer -d leyyo_test -c "${sql}"`;
+  `docker exec ly-postgres psql -q -U leyyo -d leyyo_test -c "${sql}"`;
 
 /**
  * Starts the tutorial on a PostgreSQL and a Kafka without its state: the schema of the entity
@@ -179,10 +179,10 @@ const RESET: readonly string[] = [
 /** The keys of \`.env\` this tutorial adds, as the reader writes them (shown on the page). */
 export const ENV_FLEET = `DEPLOY_ENV=development
 SQL_POSTGRES_FLEET_HOST=127.0.0.1
-SQL_POSTGRES_FLEET_PORT=5432
+SQL_POSTGRES_FLEET_PORT=35432
 SQL_POSTGRES_FLEET_DATABASE=leyyo_test
-SQL_POSTGRES_FLEET_USER=yelmer
-SQL_POSTGRES_FLEET_PASSWORD=<secret>
+SQL_POSTGRES_FLEET_USER=leyyo
+SQL_POSTGRES_FLEET_PASSWORD=Foobar123!!
 `;
 
 /**

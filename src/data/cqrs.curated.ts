@@ -817,7 +817,7 @@ QueueAws.create().configure(QUEUE_AWS_CONFIG).attach();
 commands.route(ChargeCard, cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies' }));
 cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply));`,
         result:
-          "The tests of cqrs-mono (cqrs-t64, cqrs-t65) run this round trip on BullMQ (`my-redis`) and SQS (`my-elasticmq`): one command sent, `{ jobId, command: 'PackOrder', result: 'box-o-b1' }` back on the reply queue, the `jobId` the one `commands.send` answered.",
+          "The tests of cqrs-mono (cqrs-t64, cqrs-t65) run this round trip on BullMQ (`ly-redis`) and SQS (`ly-elasticmq`): one command sent, `{ jobId, command: 'PackOrder', result: 'box-o-b1' }` back on the reply queue, the `jobId` the one `commands.send` answered.",
       },
     ],
     nest: '`ClientProxy.send` with a `@MessagePattern` gives request and reply, but the caller waits in memory: a reply that comes after its pod stopped is lost, and a refusal and a runtime failure come back alike.',

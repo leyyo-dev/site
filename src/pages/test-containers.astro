@@ -1,0 +1,150 @@
+---
+/**
+ * The test containers page: leyyo's own containers of the servers its projects run and test
+ * against (the docker-compose repository, `x-infra`). The table comes from its catalog,
+ * `test-containers/README.md`, through `src/data/test-containers.generated.json`
+ * (`node commands/test-containers.cjs`); credentials are not copied, the catalog keeps them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import SeeAlso from '../components/SeeAlso.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/test-containers.generated.json';
+
+const line = lineTool.current;
+const servers = generated.servers;
+
+const START = `# in the docker-compose repository
+docker compose -f test-containers/compose.yaml --profile postgres up -d                     # one server
+docker compose -f test-containers/compose.yaml --profile postgres --profile kafka up -d     # several
+docker compose -f test-containers/compose.yaml --profile postgres stop                      # stop it, keep the container
+docker compose -f test-containers/compose.yaml ps                                           # what runs`;
+
+const AFTER_CHANGE = `docker compose -f test-containers/compose.yaml --profile postgres down -v   # the container and its volume
+docker compose -f test-containers/compose.yaml --profile postgres up -d     # made again, with the new password`;
+
+const ENV = `# .env of sql-mono's tests: the Env block of the postgres section, as it is
+SQL_POSTGRES_HOST=127.0.0.1
+SQL_POSTGRES_PORT=35432
+SQL_POSTGRES_DATABASE=leyyo_test
+SQL_POSTGRES_USER=leyyo
+SQL_POSTGRES_PASSWORD=Foobar123!!`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Test containers',
+    description: `The containers ${line.label}'s projects run and test against: one compose service and profile per server, ports at the old catalog's plus 30000, named volumes, and the Env block a project's tests take.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'what', text: 'What they are' },
+    { depth: 2, slug: 'start', text: 'Starting one' },
+    { depth: 2, slug: 'env', text: 'A project takes its Env block' },
+    { depth: 2, slug: 'servers', text: 'The servers' },
+  ]}
+>
+  <h2 id="what">What they are</h2>
+  <p>
+    The servers a leyyo project runs or tests against (databases, brokers, caches, emulators of
+    cloud services, search engines) are containers of one repository, <code>docker-compose</code>{' '}
+    (its type is <code>x-infra</code>): every server a service of
+    <code>test-containers/compose.yaml</code>, with a profile of its own, so a project starts only
+    what it needs. Every name starts with <code>ly-</code> (the containers, the named volumes
+    <code>ly-&lt;name&gt;-data</code>, the images built there), and the compose project is
+    <code>leyyo-resources</code>, on the network <code>ly</code>. The host ports are those of the
+    older catalog plus 30000 (PostgreSQL 5432 is 35432, Kafka 9094 is 39094), so they never collide
+    with the ports of applications (4200–4299, 6006, 7100–7299) nor with another catalog's
+    containers of the same server. A server that tells its clients where to connect (Kafka,
+    Redpanda, the Redis cluster, Couchbase, Neo4j, ...) is told the host port. Where a server lets
+    you set them, every container has one user, <code>leyyo</code>, and one password,{' '}
+    <code>Foobar123!!</code> (in single quotes in a shell command, so the shell does not expand{' '}
+    <code>!!</code>); the fixed users of an image (SQL Server's <code>sa</code>, Neo4j's{' '}
+    <code>neo4j</code>, ...) and the fixed keys of Azurite and Cosmos stay as the image has them;
+    test values, printed in the catalog; a server whose tests run without authentication runs
+    without it here too. A server in memory only has no volume, and a restart starts it empty.
+  </p>
+  <p>
+    The catalog, <code>test-containers/README.md</code>, has one section per server: its commands,
+    its ports, its addresses, its users and passwords, the Env block a project takes, and notes. The
+    table below is made from it, so the two never disagree; the users and passwords of each server
+    are in its section.
+  </p>
+
+  <h2 id="start">Starting one</h2>
+  <p>
+    A server starts with its profile, from the repository's folder; stopping keeps the container and
+    its volume, so it starts again with its data. The heavy ones (SQL Server, Oracle, the amd64
+    images) start one at a time and stop after their tests. A few need a step once after their first
+    start, written in their section.
+  </p>
+  <Code code={START} lang="bash" />
+  <p>
+    After a password change in the catalog, a server's container and its volume are made again: an
+    image that sets the password only when its volume is first created (PostgreSQL, MySQL, MongoDB,
+    MinIO, Neo4j, ...) keeps the old one otherwise. These are test volumes, nothing in them is kept:
+  </p>
+  <Code code={AFTER_CHANGE} lang="bash" />
+
+  <h2 id="env">A project takes its Env block</h2>
+  <p>
+    The tests of a package that need a server read where it is from their <code>.env</code>(
+    <code>.env.test</code>), and that file takes the Env block of the server's section as it is: the
+    host, the port, the user, the password and the database, under the prefix of the package's
+    config. A suite that needs a server is skipped without its keys, so a machine without the
+    container runs the rest of the tests (the shared suites of a package on the
+    <a href="/test-kit/#shared-suites">testing page</a>). A project's docs and comments name the
+    container (<code>ly-postgres</code>, port 35432), never an older one.
+  </p>
+  <Code code={ENV} lang="dotenv" title=".env.test" />
+
+  <h2 id="servers">The servers</h2>
+  <p>
+    {servers.length} servers, by their profile. The ports are the host's; each section of the
+    catalog says what each port is for and where it goes in the container.
+  </p>
+  <div class="ly-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Container</th>
+          <th>Image</th>
+          <th>Host ports</th>
+          <th>Used by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {servers.map((s) => (
+          <tr>
+            <td>
+              <code>{s.name}</code>
+            </td>
+            <td>
+              <code>{s.image}</code>
+            </td>
+            <td>
+              {s.ports.map((p, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <span title={p.what}>{p.host}</span>
+                </>
+              ))}
+            </td>
+            <td>{s.usedBy.length === 0 ? '—' : s.usedBy.join(', ')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

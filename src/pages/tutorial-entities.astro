@@ -142,8 +142,8 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   <p>
     A named connection reads its keys under its name, <code>SQL_POSTGRES_FLEET_*</code>, so a second
     database never takes the keys of the first. <Kind kind="env" name="DEPLOY_ENV" /> says that this
-    is a developer machine (below); <code>&lt;secret&gt;</code> is the password you chose for
-    PostgreSQL in the events tutorial. Add the keys at the end of <code>.env</code>:
+    is a developer machine (below); the user and the password are those of <code>ly-postgres</code>
+    in the events tutorial. Add the keys at the end of <code>.env</code>:
   </p>
   <Code code={ENV_FLEET.trimEnd()} lang="dotenv" title=".env" />
   <p>

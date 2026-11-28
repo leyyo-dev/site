@@ -49,3 +49,24 @@ version; nothing is stopped.
 ### Other exports
 
 - provider: `GoogleFunctionsProvider`
+
+## Signatures
+
+```ts
+class GoogleFunctionsProvider extends HttpFunctionProvider {
+  readonly native: undefined;
+  static create(name?: string): GoogleFunctionsSetup;
+  static handler(): (req: Request, res: Response) => Promise<void>;
+  static register(name?: string): void;
+  invoke(req: Request, res: Response): Promise<void>;
+}
+class GoogleFunctionsSetup extends HttpServerSetup<GoogleFunctionsProvider, GoogleFunctionsSetupOptions> {
+  functions(options: GoogleFunctionsOptions): this;
+}
+interface GoogleFunctionsOptions {
+  readonly correlateTraceId?: boolean;
+}
+interface GoogleFunctionsSetupOptions extends HttpServerSetupOptions {
+  readonly functions?: GoogleFunctionsOptions;
+}
+```

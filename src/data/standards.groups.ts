@@ -45,11 +45,13 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'RFC 9745',
       'RFC 8594',
       'RFC 5829',
+      'RFC 8288',
     ],
     pages: {
       'RFC 9745': '/deprecating-an-api/',
       'RFC 8594': '/deprecating-an-api/',
       'RFC 5829': '/deprecating-an-api/',
+      'RFC 8288': '/deprecating-an-api/',
     },
   },
   {

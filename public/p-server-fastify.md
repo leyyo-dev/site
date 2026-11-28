@@ -37,3 +37,122 @@ Fastify is installed by this package only; import it from here when the applicat
 ### Other exports
 
 - provider: `FastifyProvider`
+
+## Signatures
+
+```ts
+class FastifyProvider extends NodeHttpServerProvider<FastifyInstance> {
+  readonly native: FastifyInstance;
+  readonly canUpgrade: true;
+  static create(name?: string): FastifySetup;
+  listen(): Promise<HttpAddress>;
+  close(options?: HttpCloseOptions): Promise<void>;
+}
+class FastifySetup extends HttpServerSetup<FastifyProvider, FastifySetupOptions> {
+  fastify(options: FastifyServerOptions): this;
+}
+interface FastifySetupOptions extends HttpServerSetupOptions {
+  readonly fastify?: FastifyServerOptions;
+}
+const fastify: Fastify;
+interface FastifyInstance<RawServer extends RawServerBase = RawServerDefault, RawRequest extends RawRequestDefaultExpression<RawServer> = RawRequestDefaultExpression<RawServer>, RawReply extends RawReplyDefaultExpression<RawServer> = RawReplyDefaultExpression<RawServer>, Logger extends FastifyBaseLogger = FastifyBaseLogger, TypeProvider extends FastifyTypeProvider = FastifyTypeProviderDefault> {
+  server: RawServer;
+  pluginName: string;
+  prefix: string;
+  version: string;
+  log: Logger;
+  listeningOrigin: string;
+  addresses(): AddressInfo[]
+  withTypeProvider<Provider extends FastifyTypeProvider>(): FastifyInstance<RawServer, RawRequest, RawReply, Logger, Provider>;
+  addSchema(schema: unknown): FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider>;
+  getSchema(schemaId: string): unknown;
+  getSchemas(): Record<string, unknown>;
+  after(): FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider> & SafePromiseLike<undefined>;
+  after(afterListener: (err: Error | null) => void): FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider>;
+  close(): Promise<undefined>;
+  close(closeListener: () => void): undefined;
+  [Symbol.asyncDispose](): Promise<undefined>;
+  decorate: DecorationMethod<FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider>>;
+  decorateRequest: DecorationMethod<FastifyRequest, FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider>>;
+  decorateReply: DecorationMethod<FastifyReply, FastifyInstance<RawServer, RawRequest, RawReply, Logger, TypeProvider>>;
+  getDecorator<T>(name: string | symbol): T;
+  hasDecorator(decorator: string | symbol): boolean;
+  hasRequestDecorator(decorator: string | symbol): boolean;
+  hasReplyDecorator(decorator: string | symbol): boolean;
+  hasPlugin(name: string): boolean;
+  addConstraintStrategy(strategy: ConstraintStrategy<FindMyWayVersion<RawServer>, unknown>): void;
+  hasConstraintStrategy(strategyName: string): boolean;
+  inject(opts: InjectOptions | string, cb: LightMyRequestCallback): void;
+  inject(opts: InjectOptions | string): Promise<LightMyRequestResponse>;
+  inject(): LightMyRequestChain;
+  listen(opts: FastifyListenOptions, callback: (err: Error | null, address: string) => void): void;
+  // … 71 more members
+}
+interface FastifyReply<RouteGeneric extends RouteGenericInterface = RouteGenericInterface, RawServer extends RawServerBase = RawServerDefault, RawRequest extends RawRequestDefaultExpression<RawServer> = RawRequestDefaultExpression<RawServer>, RawReply extends RawReplyDefaultExpression<RawServer> = RawReplyDefaultExpression<RawServer>, ContextConfig = ContextConfigDefault, SchemaCompiler extends FastifySchema = FastifySchema, TypeProvider extends FastifyTypeProvider = FastifyTypeProviderDefault, ReplyType extends FastifyReplyType = ResolveFastifyReplyType<TypeProvider, SchemaCompiler, RouteGeneric>> {
+  readonly routeOptions: Readonly<RequestRouteOptions<ContextConfig, SchemaCompiler>>
+  raw: RawReply;
+  elapsedTime: number;
+  log: FastifyBaseLogger;
+  request: FastifyRequest<RouteGeneric, RawServer, RawRequest, SchemaCompiler, TypeProvider>;
+  server: FastifyInstance;
+  code<Code extends keyof SchemaCompiler['response'] extends never ? ReplyKeysToCodes<keyof RouteGeneric['Reply']> : keyof SchemaCompiler['response'] extends R…
+  status<Code extends keyof SchemaCompiler['response'] extends never ? ReplyKeysToCodes<keyof RouteGeneric['Reply']> : keyof SchemaCompiler['response'] extends…
+  statusCode: number;
+  sent: boolean;
+  send(...args: SendArgs<ReplyType>): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>;
+  header(key: HttpHeader, value: any): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>;
+  headers(values: Partial<Record<HttpHeader, number | string | string[] | undefined>>): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConf…
+  getHeader(key: HttpHeader): number | string | string[] | undefined;
+  getHeaders(): Record<HttpHeader, number | string | string[] | undefined>;
+  removeHeader(key: HttpHeader): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>;
+  hasHeader(key: HttpHeader): boolean;
+  redirect(url: string, statusCode?: number): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>;
+  writeEarlyHints(hints: Record<string, string | string[]>, callback?: () => void): void;
+  hijack(): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>;
+  callNotFound(): void;
+  type(contentType: string): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>;
+  serializer(fn: (payload: any) => string): FastifyReply<RouteGeneric, RawServer, RawRequest, RawReply, ContextConfig, SchemaCompiler, TypeProvider>;
+  serialize(payload: any): string | ArrayBuffer | Buffer;
+  getSerializationFunction(httpStatus: string, contentType?: string): ((payload: { [key: string]: unknown }) => string) | undefined;
+  getSerializationFunction(schema: { [key: string]: unknown }): ((payload: { [key: string]: unknown }) => string) | undefined;
+  compileSerializationSchema(schema: { [key: string]: unknown }, httpStatus?: string, contentType?: string): (payload: { [key: string]: unknown }) => string;
+  serializeInput(input: { [key: string]: unknown }, schema: { [key: string]: unknown }, httpStatus?: string, contentType?: string): string;
+  serializeInput(input: { [key: string]: unknown }, httpStatus: string, contentType?: string): unknown;
+  then(fulfilled: () => void, rejected: (err: Error) => void): void;
+  // … 4 more members
+}
+interface FastifyRequest<RouteGeneric extends RouteGenericInterface = RouteGenericInterface, RawServer extends RawServerBase = RawServerDefault, RawRequest extends RawRequestDefaultExpression<RawServer> = RawRequestDefaultExpression<RawServer>, SchemaCompiler extends FastifySchema = FastifySchema, TypeProvider extends FastifyTypeProvider = FastifyTypeProviderDefault, ContextConfig = ContextConfigDefault, Logger extends FastifyBaseLogger = FastifyBaseLogger, RequestType extends FastifyRequestType = ResolveFastifyRequestType<TypeProvider, SchemaCompiler, RouteGeneric>> {
+  id: string;
+  params: RequestType['params'];
+  raw: RawRequest;
+  query: RequestType['query'];
+  headers: RawRequest['headers'] & RequestType['headers'];
+  log: Logger;
+  server: FastifyInstance;
+  body: RequestType['body'];
+  validationError?: Error & { validation: any; validationContext: string };
+  readonly req: RawRequest & RouteGeneric['Headers'];
+  readonly ip: string;
+  readonly ips?: string[];
+  readonly host: string;
+  readonly port: number | null;
+  readonly hostname: string;
+  readonly url: string;
+  readonly originalUrl: string;
+  readonly protocol: 'http' | 'https';
+  readonly method: string;
+  readonly routeOptions: Readonly<RequestRouteOptions<ContextConfig, SchemaCompiler>>
+  readonly is404: boolean;
+  readonly socket: RawRequest['socket'];
+  readonly signal: AbortSignal;
+  readonly mediaType: string | undefined;
+  getValidationFunction(httpPart: HTTPRequestPart): ValidationFunction | undefined
+  getValidationFunction(schema: { [key: string]: any }): ValidationFunction | undefined
+  compileValidationSchema(schema: { [key: string]: any }, httpPart?: HTTPRequestPart): ValidationFunction
+  validateInput(input: any, schema: { [key: string]: any }, httpPart?: HTTPRequestPart): boolean
+  validateInput(input: any, httpPart?: HTTPRequestPart): boolean
+  getDecorator<T>(name: string | symbol): T;
+  // … 1 more members
+}
+type FastifyServerOptions<RawServer extends RawServerBase = RawServerDefault, Logger extends FastifyBaseLogger = FastifyBaseLogger> = { ignoreTrailingSlash?: b…
+```

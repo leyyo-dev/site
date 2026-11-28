@@ -93,3 +93,29 @@ change of one line.
 **server-u43** server-t160, server-t164, server-t335
 
 **server-e339** server-t336, server-t337
+
+## Signatures
+
+```ts
+class ExpressProvider extends NodeHttpServerProvider<Express> {
+  readonly native: Express;
+  readonly canUpgrade: true;
+  static create(name?: string): ExpressSetup;
+  get server(): Server | undefined;
+  listen(): Promise<HttpAddress>;
+  close(options?: HttpCloseOptions): Promise<void>;
+}
+class ExpressSetup extends HttpServerSetup<ExpressProvider, ExpressSetupOptions> {
+  express(options: ExpressOptions): this;
+}
+interface ExpressOptions {
+  readonly settings?: Readonly<Record<string, unknown>>;
+}
+interface ExpressSetupOptions extends HttpServerSetupOptions {
+  readonly express?: ExpressOptions;
+}
+function express(): core.Express;
+interface Express extends core.Express {}
+interface Request<P = core.ParamsDictionary, ResBody = any, ReqBody = any, ReqQuery = core.Query, Locals extends Record<string, any> = Record<string, any>> extends core.Request<P, ResBody, ReqBody, ReqQuery, Locals> {}
+interface Response<ResBody = any, Locals extends Record<string, any> = Record<string, any>> extends core.Response<ResBody, Locals> {}
+```

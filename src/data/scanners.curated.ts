@@ -104,7 +104,7 @@ try {
     level: 'build',
     label: 'ClamAV',
     summary:
-      '`@leyyo/scanner-clamav` scans with ClamAV’s daemon, clamd, over its TCP protocol, with `node:net` only: no library to install or keep up to date. `ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)` reads `SCANNER_CLAMAV_HOST` (required) and `SCANNER_CLAMAV_PORT` (3310, `SCANNER_CLAMAV_DEFAULT_PORT`), both sealed, and the tuning fields `SCANNER_CLAMAV_TIMEOUT_MS` (120000, clamd’s own `ReadTimeout`; `0` for none) and `SCANNER_CLAMAV_CHUNK_BYTES` (65536); a connection named `uploads` reads `SCANNER_CLAMAV_UPLOADS_*`. `.configure({ host, port, timeoutMs, chunkBytes })` takes the options in code (`ScannerClamavOptions`), `.native({ ... })` Node’s socket options (`family`, `localAddress`, `keepAlive`, ...; `ScannerClamavNative`). A timeout or a chunk size that is not a whole number (or below 0 and 1) stops the open with `leyyo.scanner.clamav.invalid-option`. Opening and the health check send `zPING` and want `PONG`; clamd answers it only once its signatures are loaded, about a minute after it starts. clamd has no authentication: its port stays inside the cluster, never published. On a developer machine the container is `my-clamav` (ClamAV 1.5, port 3310) of the Docker catalog.',
+      '`@leyyo/scanner-clamav` scans with ClamAV’s daemon, clamd, over its TCP protocol, with `node:net` only: no library to install or keep up to date. `ScannerClamav.configure(SCANNER_CLAMAV_CONFIG)` reads `SCANNER_CLAMAV_HOST` (required) and `SCANNER_CLAMAV_PORT` (3310, `SCANNER_CLAMAV_DEFAULT_PORT`), both sealed, and the tuning fields `SCANNER_CLAMAV_TIMEOUT_MS` (120000, clamd’s own `ReadTimeout`; `0` for none) and `SCANNER_CLAMAV_CHUNK_BYTES` (65536); a connection named `uploads` reads `SCANNER_CLAMAV_UPLOADS_*`. `.configure({ host, port, timeoutMs, chunkBytes })` takes the options in code (`ScannerClamavOptions`), `.native({ ... })` Node’s socket options (`family`, `localAddress`, `keepAlive`, ...; `ScannerClamavNative`). A timeout or a chunk size that is not a whole number (or below 0 and 1) stops the open with `leyyo.scanner.clamav.invalid-option`. Opening and the health check send `zPING` and want `PONG`; clamd answers it only once its signatures are loaded, about a minute after it starts. clamd has no authentication: its port stays inside the cluster, never published. On a developer machine the container is `ly-clamav` (ClamAV 1.5, host port 33310) of the leyyo test containers.',
     examples: [
       {
         id: 'scanners-clamav',
@@ -121,9 +121,9 @@ ScannerClamav.named('spare')
   .native({ family: 4, keepAlive: true }) // Node's socket options
   .optional(); // the service starts without it
 
-// .env of a developer machine (my-clamav of the Docker catalog)
+// .env of a developer machine (ly-clamav of the leyyo test containers)
 // SCANNER_CLAMAV_HOST=localhost
-// SCANNER_CLAMAV_PORT=3310`,
+// SCANNER_CLAMAV_PORT=33310`,
         result:
           'At the start both connections send `zPING`; a clamd that cannot be reached stops the start for `main`, and is tried again in the background for `spare`.',
       },
@@ -201,8 +201,8 @@ if (result.verdict !== 'clean') {
   // infected, or GuardDuty has not finished: never shown to anyone
 }
 
-// .env of a developer machine: my-minio of the Docker catalog, no GuardDuty, the tag written by a test
-// SCANNER_AWS_ENDPOINT=http://localhost:9000
+// .env of a developer machine: ly-minio of the leyyo test containers, no GuardDuty, the tag written by a test
+// SCANNER_AWS_ENDPOINT=http://localhost:39000
 // SCANNER_AWS_FORCE_PATH_STYLE=true
 // SCANNER_AWS_REGION=us-east-1
 // SCANNER_AWS_BUCKET=leyyo-scanner-test`,
@@ -237,8 +237,8 @@ ScannerAzure.configure(SCANNER_AZURE_CONFIG); // main: SCANNER_AZURE_CONTAINER, 
 // src/riders/licence-verdict.service.ts
 const result = await scanners.scanObject({ bucket: 'uploads', key: 'licences/u-7.pdf' }, { waitMs: 10_000 });
 
-// .env of a developer machine: my-azurite of the Docker catalog, no Defender, the tag written by a test
-// SCANNER_AZURE_CONNECTION_STRING=UseDevelopmentStorage=true
+// .env of a developer machine: ly-azurite of the leyyo test containers, no Defender, the tag written by a test
+// SCANNER_AZURE_CONNECTION_STRING=DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=<the fixed key of Azurite>;BlobEndpoint=http://127.0.0.1:40000/devstoreaccount1;
 // SCANNER_AZURE_CONTAINER=leyyo-scanner-test`,
         result:
           '`clean` once Defender tagged the blob `No threats found`; `infected` with no threat names for `Malicious`; `pending` when ten seconds passed without a tag; a `ScannerSystemError` with the value of the tag as `reason` for a blob Defender skipped (`Not scanned`) or could not scan (`Error`).',
@@ -428,7 +428,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'What the cloud drivers share',
     summary:
-      "The AWS and Azure drivers read a tag, so a scan is one call to the storage, bounded by `timeoutMs` (30 seconds by default, `0` for none). A missing object, version or container is a `ScannerSystemError` with `reason: 'object-not-found'`, never `pending`: waiting for the scan of an object that is not there would only end in a timeout. A watched bucket or container that does not exist stops the open and fails the health check (`bucket-not-found`, `container-not-found`). Throttling of the storage (`SlowDown`, `Throttling`, `TooManyRequestsException`, `ServerBusy`, 429, 503) is a `ScannerQuotaError`, the connection busy and never down; a call past `timeoutMs`, `RequestTimeout`, `OperationTimedOut` or a 504 is a `ScannerTimeoutError`; a storage that cannot be reached is a `ScannerUnavailableError`, the only class that marks the connection down; everything else, a refusal of IAM or a failed authentication too, is a `ScannerSystemError`. The tags carry no threat names, so an infected object from a cloud driver has empty `threats`; the names are in the services’ events (EventBridge `GuardDuty Malware Protection Object Scan Result`, Event Grid `Microsoft.Security.MalwareScanningResult`), which `verdictOf` and `scanners.receive` read (see verdicts as events). MinIO and Azurite have no scanning service, so the tests of the drivers write the object and then the tag themselves, on `my-minio` and `my-azurite` of the Docker catalog: the shared suite with `content: false` and `objects`, and the tests of `pending`, a skipped scan and a missing object, run when `SCANNER_AWS_BUCKET` or `SCANNER_AZURE_CONNECTION_STRING` is set and are skipped otherwise.",
+      "The AWS and Azure drivers read a tag, so a scan is one call to the storage, bounded by `timeoutMs` (30 seconds by default, `0` for none). A missing object, version or container is a `ScannerSystemError` with `reason: 'object-not-found'`, never `pending`: waiting for the scan of an object that is not there would only end in a timeout. A watched bucket or container that does not exist stops the open and fails the health check (`bucket-not-found`, `container-not-found`). Throttling of the storage (`SlowDown`, `Throttling`, `TooManyRequestsException`, `ServerBusy`, 429, 503) is a `ScannerQuotaError`, the connection busy and never down; a call past `timeoutMs`, `RequestTimeout`, `OperationTimedOut` or a 504 is a `ScannerTimeoutError`; a storage that cannot be reached is a `ScannerUnavailableError`, the only class that marks the connection down; everything else, a refusal of IAM or a failed authentication too, is a `ScannerSystemError`. The tags carry no threat names, so an infected object from a cloud driver has empty `threats`; the names are in the services’ events (EventBridge `GuardDuty Malware Protection Object Scan Result`, Event Grid `Microsoft.Security.MalwareScanningResult`), which `verdictOf` and `scanners.receive` read (see verdicts as events). MinIO and Azurite have no scanning service, so the tests of the drivers write the object and then the tag themselves, on `ly-minio` and `ly-azurite` of the leyyo test containers: the shared suite with `content: false` and `objects`, and the tests of `pending`, a skipped scan and a missing object, run when `SCANNER_AWS_BUCKET` or `SCANNER_AZURE_CONNECTION_STRING` is set and are skipped otherwise.",
     examples: [
       {
         id: 'scanners-cloud',

@@ -48,3 +48,57 @@ of `@leyyo/server`), naming the platform and its version; nothing is stopped.
 ### Other exports
 
 - provider: `AwsLambdaProvider`
+
+## Signatures
+
+```ts
+class AwsLambdaProvider extends HttpFunctionProvider {
+  readonly native: undefined;
+  static create(name?: string): AwsLambdaSetup;
+  static handler(): (event: AwsLambdaEvent, context?: AwsLambdaContext) => Promise<AwsLambdaResult>;
+  invoke(event: AwsLambdaEvent, context?: AwsLambdaContext): Promise<AwsLambdaResult>;
+}
+class AwsLambdaSetup extends HttpServerSetup<AwsLambdaProvider, AwsLambdaSetupOptions> {
+  lambda(options: AwsLambdaOptions): this;
+}
+interface AwsHttpEvent {
+  readonly version: '2.0';
+  readonly rawPath: string;
+  readonly rawQueryString?: string;
+  readonly headers?: Readonly<Record<string, string | undefined>>;
+  readonly cookies?: readonly string[];
+  readonly body?: string;
+  readonly isBase64Encoded?: boolean;
+  readonly requestContext: { readonly requestId?: string; readonly http: { readonly method: string; readonly sourceIp?: string; }; };
+}
+interface AwsLambdaContext {
+  readonly awsRequestId?: string;
+}
+type AwsLambdaEvent = AwsRestEvent | AwsHttpEvent;
+interface AwsLambdaOptions {
+  readonly correlateRequestId?: boolean;
+}
+interface AwsLambdaResult {
+  readonly statusCode: number;
+  readonly statusDescription?: string;
+  readonly headers?: Readonly<Record<string, string>>;
+  readonly multiValueHeaders?: Readonly<Record<string, readonly string[]>>;
+  readonly cookies?: readonly string[];
+  readonly body: string;
+  readonly isBase64Encoded: boolean;
+}
+interface AwsLambdaSetupOptions extends HttpServerSetupOptions {
+  readonly lambda?: AwsLambdaOptions;
+}
+interface AwsRestEvent {
+  readonly httpMethod: string;
+  readonly path: string;
+  readonly headers?: Readonly<Record<string, string | undefined>> | null;
+  readonly multiValueHeaders?: Readonly<Record<string, readonly string[] | undefined>> | null;
+  readonly queryStringParameters?: Readonly<Record<string, string | undefined>> | null;
+  readonly multiValueQueryStringParameters?: Readonly<Record<string, readonly string[] | undefined>> | null;
+  readonly body?: string | null;
+  readonly isBase64Encoded?: boolean;
+  readonly requestContext?: { readonly requestId?: string; readonly identity?: { readonly sourceIp?: string; }; readonly elb?: { readonly targetGroupArn: strin…
+}
+```

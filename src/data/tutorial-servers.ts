@@ -1,30 +1,37 @@
 /**
- * The hidden helpers of the tutorials whose application runs on the containers of the Docker
- * catalog (`~/projects/manage/docker/README.md`): Kafka in `my-kafka` (`@leyyo/broker-kafka`) and
- * pg-boss on `my-postgres` (`@leyyo/queue-pgboss`). Used by the events tutorial, which sets them up,
+ * The hidden helpers of the tutorials whose application runs on the leyyo test containers (the
+ * docker-compose repository, `test-containers/README.md`): Kafka in `ly-kafka` (`@leyyo/broker-kafka`)
+ * and pg-boss on `ly-postgres` (`@leyyo/queue-pgboss`). Used by the events tutorial, which sets them up,
  * and by the security tutorial, which goes on in the project it left. None of them is shown on a
  * page.
  *
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 
-/**
- * The password of the queue's PostgreSQL: from the generator's environment, else from the Env block
- * of the Docker catalog. The page and `.env` show `<secret>` instead; Node.js keeps a variable of
- * the environment over the one of `--env-file`.
- */
-export const QUEUE_PASSWORD = `\${QUEUE_PGBOSS_PASSWORD:-$(grep -m1 '^QUEUE_PGBOSS_PASSWORD=' "$HOME/projects/manage/docker/README.md" | cut -d= -f2-)}`;
+/** The catalog of the leyyo test containers: per server its commands, ports and Env block. */
+export const CONTAINERS_README = '$HOME/projects/leyyo/docker-compose/test-containers/README.md';
+
+/** `docker compose` on the file of the test containers, from any folder. */
+export const COMPOSE =
+  'docker compose -f "$HOME/projects/leyyo/docker-compose/test-containers/compose.yaml"';
 
 /**
- * Starts a container of the catalog that is stopped and waits until it answers; one that runs is
- * left as it is. Other projects share the containers and may stop one between two steps. A
- * container started here is written to `$LEYYO_SITE_STARTED`, and the generator stops it when its
- * run ends (dck.1.1 of the leyyo rules).
+ * The password of the queue's PostgreSQL: from the generator's environment, else from the Env block
+ * of the test containers' README. The page and `.env` show the same value (`Foobar123!!`); Node.js keeps a variable of
+ * the environment over the one of `--env-file`.
+ */
+export const QUEUE_PASSWORD = `\${QUEUE_PGBOSS_PASSWORD:-$(grep -m1 '^QUEUE_PGBOSS_PASSWORD=' "${CONTAINERS_README}" | cut -d= -f2-)}`;
+
+/**
+ * Starts a test container that is not running, with its compose profile (`kafka`, `postgres`), and
+ * waits until it answers; one that runs is left as it is. Other projects share the containers and
+ * may stop one between two steps. A profile started here is written to `$LEYYO_SITE_STARTED`, and
+ * the generator stops it when its run ends (dck.3.8 of the rules).
  */
 export const SERVERS_UP = [
-  'for c in my-kafka my-postgres; do if [ "$(docker inspect -f "{{.State.Running}}" $c)" != true ]; then docker start $c > /dev/null && echo $c >> "$LEYYO_SITE_STARTED"; fi; done',
-  'for i in $(seq 1 60); do docker exec my-postgres pg_isready -q && break; sleep 1; done',
-  'for i in $(seq 1 60); do docker exec my-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9094 --list > /dev/null 2>&1 && break; sleep 1; done',
+  `for p in kafka postgres; do if [ "$(docker inspect -f "{{.State.Running}}" ly-$p 2>/dev/null)" != true ]; then ${COMPOSE} --profile $p up -d > /dev/null 2>&1 && echo $p >> "$LEYYO_SITE_STARTED"; fi; done`,
+  'for i in $(seq 1 60); do docker exec ly-postgres pg_isready -q && break; sleep 1; done',
+  'for i in $(seq 1 60); do docker exec ly-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server ly-kafka:9092 --list > /dev/null 2>&1 && break; sleep 1; done',
 ].join('; ');
 
 /**
@@ -42,7 +49,7 @@ export const startDev = (path: string): readonly string[] => [
 
 /**
  * `startDev` with more variables of the environment for the server (`export X="..."` each), such as
- * a password of the catalog the page shows as `<secret>`: the entities tutorial adds
+ * a password of the catalog : the entities tutorial adds
  * `SQL_POSTGRES_FLEET_PASSWORD`.
  */
 export const startDevWith = (path: string, exports: readonly string[]): readonly string[] => {
@@ -50,9 +57,9 @@ export const startDevWith = (path: string, exports: readonly string[]): readonly
   return [up!, free!, `${exports.join('; ')}; ${start!}`, wait!];
 };
 
-/** The tools of Kafka in `my-kafka`, on its port for the host. */
+/** The tools of Kafka in `ly-kafka`, on its listener inside the stack. */
 export const kafka = (tool: string, args: string): string =>
-  `docker exec my-kafka /opt/kafka/bin/${tool}.sh --bootstrap-server localhost:9094 ${args}`;
+  `docker exec ly-kafka /opt/kafka/bin/${tool}.sh --bootstrap-server ly-kafka:9092 ${args}`;
 
 /**
  * Starts the events tutorial on a Kafka without its state: the group and the topics of an earlier
@@ -76,11 +83,11 @@ export const RESET_KAFKA: readonly string[] = [
 export const KAFKA_COMMITTED = `for i in $(seq 1 60); do ${kafka('kafka-consumer-groups', '--describe --group my-api.receipts')} 2>/dev/null | awk '$1 == "my-api.receipts" && $6 != "0" { lag = 1 } $1 == "my-api.receipts" { seen = 1 } END { exit (lag || !seen) }' && break; sleep 1; done`;
 
 /**
- * Drops the schema of the tutorial's pg-boss in `my-postgres`: its queues and jobs. pg-boss makes it
+ * Drops the schema of the tutorial's pg-boss in `ly-postgres`: its queues and jobs. pg-boss makes it
  * again when the application starts. psql runs in the container, over its socket.
  */
 export const RESET_QUEUE =
-  'docker exec my-postgres psql -q -U yelmer -d leyyo_test -c "DROP SCHEMA IF EXISTS velo_jobs CASCADE" 2>&1 | grep -v NOTICE || true';
+  'docker exec ly-postgres psql -q -U leyyo -d leyyo_test -c "DROP SCHEMA IF EXISTS velo_jobs CASCADE" 2>&1 | grep -v NOTICE || true';
 
 /**
  * Writes `.start-failed.cjs`, which prints the log line of a failed start (`application start

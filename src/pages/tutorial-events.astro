@@ -4,7 +4,7 @@
  * a bike is rented, a listener writes its receipt, a nightly job checks the receipts and a job
  * queue mails them. Every output is real: the steps of `src/data/tutorial-events.ts` run with the
  * published packages by `npm run cli:generate` (`src/data/cli.generated.json`), in the project the
- * rental tutorial left, against Kafka and PostgreSQL in the containers of the Docker catalog.
+ * rental tutorial left, against Kafka and PostgreSQL in the leyyo test containers (`ly-kafka`, `ly-postgres`).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code } from '@astrojs/starlight/components';
@@ -29,49 +29,64 @@ const shell = (id: string, index = 0): string =>
 const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
 
 /**
- * The containers the application runs on while you work, as the Docker catalog of the Leyyo
- * monorepos starts them; the password is the reader's own (`<secret>`).
+ * The containers the application runs on while you work: the two services of the leyyo test
+ * containers (the docker-compose repository, `test-containers/compose.yaml`) that it needs, as a
+ * compose file of its own; with the catalog's test user and password.
  */
-const CONTAINERS = `$ docker network create my
+const CONTAINERS = `# compose.yaml
+name: leyyo-resources
+networks:
+  default:
+    name: ly
+services:
+  ly-kafka:
+    image: apache/kafka:4.1.0
+    container_name: ly-kafka
+    profiles: [kafka]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://ly-kafka:9092,EXTERNAL://localhost:39094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    ports:
+      - 39094:9094
+    volumes:
+      - ly-kafka-data:/var/lib/kafka/data
+  ly-postgres:
+    image: postgres:16-alpine
+    container_name: ly-postgres
+    profiles: [postgres]
+    environment:
+      POSTGRES_USER: leyyo
+      POSTGRES_PASSWORD: 'Foobar123!!'
+      POSTGRES_DB: leyyo_test
+    ports:
+      - 35432:5432
+    volumes:
+      - ly-postgres-data:/var/lib/postgresql/data
+volumes:
+  ly-kafka-data: { name: ly-kafka-data }
+  ly-postgres-data: { name: ly-postgres-data }`;
 
-$ docker run -d \\
-    --name my-kafka \\
-    --network my \\
-    -p 9094:9094 \\
-    -v ~/xDocker/my-kafka/data:/var/lib/kafka/data \\
-    -v ~/xDocker/my-kafka/secrets:/etc/kafka/secrets \\
-    -v ~/xDocker/my-kafka/config:/mnt/shared/config \\
-    -e KAFKA_NODE_ID=1 \\
-    -e KAFKA_PROCESS_ROLES=broker,controller \\
-    -e KAFKA_LISTENERS=INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094 \\
-    -e KAFKA_ADVERTISED_LISTENERS=INTERNAL://my-kafka:9092,EXTERNAL://localhost:9094 \\
-    -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT \\
-    -e KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL \\
-    -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \\
-    -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \\
-    -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \\
-    -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \\
-    -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \\
-    -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=false \\
-    -e KAFKA_LOG_DIRS=/var/lib/kafka/data \\
-    apache/kafka:4.1.0
-
-$ docker run -d \\
-    --name my-postgres \\
-    -p 5432:5432 \\
-    -v ~/xDocker/my-postgres:/var/lib/postgresql/data \\
-    -e POSTGRES_USER=yelmer \\
-    -e 'POSTGRES_PASSWORD=<secret>' \\
-    -e POSTGRES_DB=leyyo_test \\
-    postgres:16-alpine`;
+/** How the two start, and start again later. */
+const CONTAINERS_UP = `$ docker compose --profile kafka --profile postgres up -d`;
 
 /** The keys of `.env` the drivers read (the steps add them one by one). */
-const ENV_KEYS = `BROKER_KAFKA_BROKERS=localhost:9094
+const ENV_KEYS = `BROKER_KAFKA_BROKERS=localhost:39094
 QUEUE_PGBOSS_HOST=127.0.0.1
-QUEUE_PGBOSS_PORT=5432
+QUEUE_PGBOSS_PORT=35432
 QUEUE_PGBOSS_DATABASE=leyyo_test
-QUEUE_PGBOSS_USER=yelmer
-QUEUE_PGBOSS_PASSWORD=<secret>`;
+QUEUE_PGBOSS_USER=leyyo
+QUEUE_PGBOSS_PASSWORD=Foobar123!!`;
 
 /** What `src/main.ts` attaches in production (not run here). */
 const PRODUCTION = `import { AUTH_SCHEME } from '@leyyo/core';
@@ -136,15 +151,17 @@ CronerProvider.create()
     The application runs on real servers while you work, as it will in production: the events go
     through Kafka, and the jobs of the queue wait in PostgreSQL, with pg-boss, the default driver of
     the job queue. Two containers are enough, one broker of Kafka without a password and one
-    PostgreSQL. Start them once; they keep their data in <code>~/xDocker</code> and start again with{' '}
-    <code>docker start my-kafka my-postgres</code>. The tutorial expects them fresh, with no topics,
-    groups or jobs of an earlier try. Pick a password for PostgreSQL in place of{' '}
-    <code>&lt;secret&gt;</code>:
+    PostgreSQL, the two services of the leyyo test containers (
+    <a href="/test-containers/">test containers</a>) that it needs, with their ports (the servers'
+    own plus 30000), named volumes and the catalog's test user and password (<code>leyyo</code> /{' '}
+    <code>Foobar123!!</code>). Start them with their profiles, and start them again the same way
+    later; the tutorial expects them fresh, with no topics, groups or jobs of an earlier try:
   </p>
-  <Code code={CONTAINERS} lang="bash" />
+  <Code code={CONTAINERS} lang="yaml" title="compose.yaml" />
+  <Code code={CONTAINERS_UP} lang="bash" />
   <p>
     The drivers read where the servers are from <code>.env</code>; the steps below add these keys to
-    it as they need them, <code>&lt;secret&gt;</code> again being the password of PostgreSQL:
+    it as they need them:
   </p>
   <Code code={ENV_KEYS} lang="dotenv" title=".env" />
   <p>
