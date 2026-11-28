@@ -167,9 +167,108 @@ operation, the same operations behind HTTP Basic, and gateway statuses. No conta
 
 ### Config
 
-- `LegacySoapConfig`, prefix `LEGACY_SOAP`: `LEGACY_SOAP_WSDL_URL`: leyyo.core.PlainText, `LEGACY_SOAP_ENDPOINT`: leyyo.core.PlainText | undefined, `LEGACY_SOAP_SECURITY`: leyyo.legacy.soap.LegacySoapSecurity = 'none', `LEGACY_SOAP_USER`: leyyo.core.PlainText | undefined, `LEGACY_SOAP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_SOAP_PASSWORD_TYPE`: leyyo.legacy.soap.LegacySoapPasswordType = 'text', `LEGACY_SOAP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_SOAP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_SOAP_MAX_RESPONSE_BYTES`: leyyo.core.Integer | undefined
+- `LegacySoapConfig` (leyyo.legacy.soap.LegacySoapConfig), prefix `LEGACY_SOAP`: `LEGACY_SOAP_WSDL_URL`: leyyo.core.PlainText, `LEGACY_SOAP_ENDPOINT`: leyyo.core.PlainText | undefined, `LEGACY_SOAP_SECURITY`: leyyo.legacy.soap.LegacySoapSecurity = 'none', `LEGACY_SOAP_USER`: leyyo.core.PlainText | undefined, `LEGACY_SOAP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_SOAP_PASSWORD_TYPE`: leyyo.legacy.soap.LegacySoapPasswordType = 'text', `LEGACY_SOAP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_SOAP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_SOAP_MAX_RESPONSE_BYTES`: leyyo.core.Integer | undefined
 
 ### Literals
 
 - `LegacySoapPasswordType` (leyyo.legacy.soap.LegacySoapPasswordType): 'text', 'digest'
 - `LegacySoapSecurity` (leyyo.legacy.soap.LegacySoapSecurity): 'none', 'basic', 'ws-security'
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.legacy.soap.missing-user`: SOAP security basic and ws-security need a user
+  - Why: Basic authentication and the WS-Security UsernameToken both send a user and a password.
+  - Fix: Set user and password (LEGACY_SOAP_USER, LEGACY_SOAP_PASSWORD), or security: 'none'.
+- `leyyo.legacy.soap.unknown-operation`: The WSDL has no such operation
+  - Why: An operation is called by its name in the WSDL of the connection.
+  - Fix: Call one of connection.operations() by its operation name, or check the WSDL the connection reads.
+
+## Signatures
+
+```ts
+// @leyyo/legacy-soap
+const LEGACY_SOAP_CONFIG: "leyyo.legacy.soap.LegacySoapConfig";
+class LegacySoapConfig implements LegacySoapConf {
+  wsdlUrl: string;
+  endpoint: string | undefined;
+  security: LegacySoapSecurity;
+  user: string | undefined;
+  password: string | undefined;
+  passwordType: LegacySoapPasswordType;
+  connectTimeoutMs: number | undefined;
+  timeoutMs: number | undefined;
+  maxResponseBytes: number | undefined;
+}
+interface LegacySoapConf extends LegacyOptions {
+  readonly wsdlUrl: string;
+  readonly endpoint?: string | undefined;
+  readonly security?: LegacySoapSecurity | undefined;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly passwordType?: LegacySoapPasswordType | undefined;
+  readonly maxResponseBytes?: number | undefined;
+}
+type LegacySoapHeader = string | Readonly<Record<string, unknown>>;
+interface LegacySoapOptions extends LegacySoapConf {
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+  readonly soapHeaders?: readonly LegacySoapHeader[] | undefined;
+}
+const LegacySoapPasswordTypeItems: readonly [LegacySoapPasswordType, ...LegacySoapPasswordType[]];
+type LegacySoapPasswordType = (typeof ITEMS)[number];
+const LegacySoapSecurityItems: readonly [LegacySoapSecurity, ...LegacySoapSecurity[]];
+type LegacySoapSecurity = (typeof ITEMS)[number];
+class LegacySoap extends LegacyBase<Client, LegacySoapOptions, LegacySoapConf> {
+  static create(name?: string): LegacySoapSetup;
+  call<R = unknown>(operation: string, args: unknown, options?: LegacySoapCallOptions): Promise<LegacySoapResult<R>>;
+  operations(): readonly LegacySoapOperation[];
+  mapError(e: unknown, op?: string): BaseError;
+}
+class LegacySoapSetup extends LegacySetup<LegacySoap, LegacySoapOptions, LegacySoapConf, LegacySoapNative> {}
+interface LegacySoapCallOptions {
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+  readonly soapHeaders?: readonly LegacySoapHeader[] | undefined;
+  readonly timeoutMs?: number | undefined;
+}
+type LegacySoapNative = Omit<IOptions, 'endpoint' | 'httpClient'> & { readonly tls?: LegacySoapTls | undefined; readonly httpsAgent?: Agent | undefined; };
+interface LegacySoapOperation {
+  readonly service: string;
+  readonly port: string;
+  readonly operation: string;
+  readonly input: unknown;
+  readonly output: unknown;
+}
+interface LegacySoapResult<R> {
+  readonly result: R;
+  readonly rawResponse?: string | undefined;
+}
+interface LegacySoapTls {
+  readonly pfx?: string | Buffer | undefined;
+  readonly passphrase?: string | undefined;
+  readonly key?: string | Buffer | undefined;
+  readonly cert?: string | Buffer | undefined;
+  readonly ca?: string | Buffer | readonly (string | Buffer)[] | undefined;
+}
+
+// @leyyo/legacy-soap/testing
+class LegacySoapMemory extends LegacySoap {
+  readonly calls: LegacySoapMemoryCall[];
+  static create(name?: string): LegacySoapMemorySetup;
+  answer(operation: string, handler: LegacySoapMemoryHandler): this;
+  fault(operation: string, fault: LegacySoapMemoryFault): this;
+  call<R = unknown>(operation: string, args: unknown, options?: LegacySoapCallOptions): Promise<LegacySoapResult<R>>;
+  operations(): readonly LegacySoapOperation[];
+}
+class LegacySoapMemorySetup extends LegacySetup<LegacySoapMemory, LegacySoapOptions, LegacySoapConf, LegacySoapNative> {}
+interface LegacySoapMemoryCall {
+  readonly operation: string;
+  readonly args: unknown;
+  readonly options: LegacySoapCallOptions;
+}
+interface LegacySoapMemoryFault {
+  readonly code: string;
+  readonly text?: string | undefined;
+}
+type LegacySoapMemoryHandler = (args: unknown) => unknown;
+```

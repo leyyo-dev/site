@@ -127,8 +127,69 @@ in a folder of its own below the root.
 
 ### Config
 
-- `LegacyFtpConfig`, prefix `LEGACY_FTP`: `LEGACY_FTP_HOST`: leyyo.core.PlainText, `LEGACY_FTP_PORT`: leyyo.core.Integer | undefined, `LEGACY_FTP_USER`: leyyo.core.PlainText | undefined, `LEGACY_FTP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_FTP_SECURITY`: leyyo.legacy.ftp.LegacyFtpSecurity | undefined, `LEGACY_FTP_ROOT`: leyyo.core.PlainText | undefined, `LEGACY_FTP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_FTP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_FTP_DOWNLOAD_IDLE_TIMEOUT_MS`: leyyo.core.Integer | undefined
+- `LegacyFtpConfig` (leyyo.legacy.ftp.LegacyFtpConfig), prefix `LEGACY_FTP`: `LEGACY_FTP_HOST`: leyyo.core.PlainText, `LEGACY_FTP_PORT`: leyyo.core.Integer | undefined, `LEGACY_FTP_USER`: leyyo.core.PlainText | undefined, `LEGACY_FTP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_FTP_SECURITY`: leyyo.legacy.ftp.LegacyFtpSecurity | undefined, `LEGACY_FTP_ROOT`: leyyo.core.PlainText | undefined, `LEGACY_FTP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_FTP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_FTP_DOWNLOAD_IDLE_TIMEOUT_MS`: leyyo.core.Integer | undefined
 
 ### Literals
 
 - `LegacyFtpSecurity` (leyyo.legacy.ftp.LegacyFtpSecurity): 'none', 'explicit', 'implicit'
+
+## Signatures
+
+```ts
+// @leyyo/legacy-ftp
+const LEGACY_FTP_CONFIG: "leyyo.legacy.ftp.LegacyFtpConfig";
+class LegacyFtpConfig implements LegacyFtpOptions {
+  host: string;
+  port: number | undefined;
+  user: string | undefined;
+  password: string | undefined;
+  security: LegacyFtpSecurity | undefined;
+  root: string | undefined;
+  connectTimeoutMs: number | undefined;
+  timeoutMs: number | undefined;
+  downloadIdleTimeoutMs: number | undefined;
+}
+interface LegacyFtpOptions extends LegacyOptions {
+  readonly host: string;
+  readonly port?: number | undefined;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly security?: LegacyFtpSecurity | undefined;
+  readonly root?: string | undefined;
+  readonly downloadIdleTimeoutMs?: number | undefined;
+}
+class LegacyFtp extends LegacyBase<Client, LegacyFtpOptions> implements LegacyFiles {
+  static create(name?: string): LegacyFtpSetup;
+  list(path?: string): Promise<LegacyFileEntry[]>;
+  stat(path: string): Promise<LegacyFileEntry | undefined>;
+  exists(path: string): Promise<boolean>;
+  read(path: string): Promise<Uint8Array>;
+  readStream(path: string): Promise<Readable>;
+  write(path: string, body: LegacyFileBody, options?: LegacyWriteOptions): Promise<void>;
+  rename(from: string, to: string): Promise<void>;
+  remove(path: string): Promise<void>;
+  mkdir(path: string): Promise<void>;
+  rmdir(path: string): Promise<void>;
+}
+class LegacyFtpSetup extends LegacySetup<LegacyFtp, LegacyFtpOptions, LegacyFtpOptions, LegacyFtpNative> {}
+type LegacyFtpNative = Pick<AccessOptions, 'secureOptions'> & Partial<ClientOptions>;
+const LegacyFtpSecurityItems: readonly [LegacyFtpSecurity, ...LegacyFtpSecurity[]];
+type LegacyFtpSecurity = (typeof ITEMS)[number];
+
+// @leyyo/legacy-ftp/testing
+class LegacyFtpMemory extends LegacyFtp {
+  readonly files: LegacyFilesMemory;
+  static create(name?: string): LegacyFtpMemorySetup;
+  list(path?: string): Promise<LegacyFileEntry[]>;
+  stat(path: string): Promise<LegacyFileEntry | undefined>;
+  exists(path: string): Promise<boolean>;
+  read(path: string): Promise<Uint8Array>;
+  readStream(path: string): Promise<Readable>;
+  write(path: string, body: LegacyFileBody, options?: LegacyWriteOptions): Promise<void>;
+  rename(from: string, to: string): Promise<void>;
+  remove(path: string): Promise<void>;
+  mkdir(path: string): Promise<void>;
+  rmdir(path: string): Promise<void>;
+}
+class LegacyFtpMemorySetup extends LegacySetup<LegacyFtpMemory, LegacyFtpOptions, LegacyFtpOptions, LegacyFtpNative> {}
+```

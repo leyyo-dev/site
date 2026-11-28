@@ -80,6 +80,32 @@ packageName, load, dialectOf })` and adds its options to `SqlKyselyTypes`
 
 - host: `SqlKyselyHost`
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.sql.kysely.duplicate-name`: A Kysely instance named <name> is already attached
+  - Why: Every Kysely instance is found by its name; a second one with the same name could not be found again.
+  - Fix: Create the "<name>" setup once, or give the second one another name: SqlKysely.named('other-name').configure(...).
+- `leyyo.sql.kysely.duplicate-type`: A Kysely instance database type named <type> is already registered
+  - Why: A type name picks one driver for every Kysely instance of the process; a second registration would replace the driver silently.
+  - Fix: Register "<type>" once (a package registers its own type when it is imported), or register yours under another name: sqlKyselyTypes.register('my-<type>', { ... }).
+- `leyyo.sql.kysely.missing-driver`: The Kysely instance type <type> needs <packageName>; install it
+  - Why: The drivers are optional peer dependencies; only the driver of a type in use is installed, and it is loaded at bootstrap.
+  - Fix: npm install <packageName>
+    If it is installed, the reason param says why it did not load.
+- `leyyo.sql.kysely.missing-options`: The Kysely instance setup <name> needs .configure(...) before .attach()
+  - Why: A Kysely instance needs its database type, and the options or the driver config to read.
+  - Fix: Configure the "<name>" setup before it is attached: .configure('postgres') reads SQL_POSTGRES_*; .configure('postgres', { host, database, user, ... }) takes the options.
+    Or start with the static form: SqlKysely.named('<name>').configure('postgres').
+- `leyyo.sql.kysely.not-found`: No Kysely instance named <name>
+  - Why: The pool holds only attached Kysely instance items, by name (main without one); setups left without .attach() are attached at bootstrap.
+- `leyyo.sql.kysely.not-resolved`: The SQL connection of the Kysely instance <name> is known once the application starts
+  - Why: The Kysely instance loads its driver and opens or shares its SQL connection at bootstrap, after the config is loaded.
+  - Fix: Use the Kysely instance in code that runs after bootstrap (a request handler, a job), not at import or in a constructor: kyselies.get('<name>').database.
+- `leyyo.sql.kysely.unknown-type`: No Kysely instance database type named <type>
+  - Why: A Kysely instance runs on a registered database type, which names the driver package to load at bootstrap.
+
 ## Use cases
 
 ### knex and Kysely on the same connection (2026-11-07, 2026-11-13)
@@ -109,3 +135,46 @@ SqlKysely.configure('postgres'); // `main`, reads SQL_POSTGRES_*
   YugabyteDB and TiDB.
 
 **sql-u16**
+
+## Signatures
+
+```ts
+class SqlKyselyHost {
+  resolve(): Promise<void>;
+  close(): Promise<void>;
+}
+const InjectKysely: ((name?: string) => KyselyAccessorDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").DecoratorDef<InjectKyselyOption…
+const kyselies: SqlKyselyPool;
+class SqlKysely<DB extends SqlKyselyDatabase = SqlKyselyDatabase> extends SqlLayerItemBase<SqlKyselyTypeEntry, SqlKyselyNative> {
+  static create(name?: string): SqlKyselySetup;
+  static configure<T extends SqlKyselyType>(type: T, options?: SqlKyselyTypes[T]): SqlKyselySetup;
+  static named(name: string): Pick<SqlKyselySetup, 'configure'>;
+  constructor(name: string, given: SqlKyselyGiven, options: SqlKyselyNative);
+  get native(): Kysely<DB>;
+  close(): Promise<void>;
+}
+class SqlKyselySetup extends SqlLayerSetup<SqlKyselyTypes, SqlKyselyTypeEntry, SqlKyselyNative, SqlKysely> {
+  constructor(name: string | undefined);
+}
+type SqlKyselyDatabase = object;
+type SqlKyselyNative = Omit<KyselyConfig, 'dialect'>;
+interface SqlKyselyPool {
+  get(name?: string): SqlKysely;
+  find(name?: string): SqlKysely | undefined;
+  list(): SqlKysely[];
+  $testReset(): void;
+  readonly $leyyo: SqlLayerPoolLeyyo<SqlKysely>;
+}
+const sqlKyselyTypes: SqlKyselyTypeRegistry;
+type SqlKyselyDriver = SqlLayerDriver;
+type SqlKyselyType = Extract<keyof SqlKyselyTypes, string>;
+interface SqlKyselyTypeEntry extends SqlLayerTypeEntry {
+  readonly dialectOf: (database: SqlBase) => Dialect;
+}
+type SqlKyselyTypeRegistry = SqlLayerTypeRegistry<SqlKyselyTypeEntry>;
+interface SqlKyselyTypes {
+  postgres: SqlPostgresOptions;
+  mysql: SqlMysqlOptions;
+  sqlite: SqlSqliteOptions;
+}
+```

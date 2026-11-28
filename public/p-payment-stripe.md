@@ -165,4 +165,42 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentStripeConfig`, prefix `PAYMENT_STRIPE`: `PAYMENT_STRIPE_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_STRIPE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_STRIPE_API_VERSION`: leyyo.core.PlainText | undefined, `PAYMENT_STRIPE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_STRIPE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_STRIPE_WEBHOOK_TOLERANCE_MS`: leyyo.core.Integer | undefined, `PAYMENT_STRIPE_EAGER`: boolean | undefined
+- `PaymentStripeConfig` (leyyo.payment.stripe.PaymentStripeConfig), prefix `PAYMENT_STRIPE`: `PAYMENT_STRIPE_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_STRIPE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_STRIPE_API_VERSION`: leyyo.core.PlainText | undefined, `PAYMENT_STRIPE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_STRIPE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_STRIPE_WEBHOOK_TOLERANCE_MS`: leyyo.core.Integer | undefined, `PAYMENT_STRIPE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.stripe.missing-key`: A Stripe connection needs a secret or restricted key
+  - Why: Stripe takes the secret key (sk_...) or a restricted key (rk_...) as a bearer token; a publishable key (pk_...) belongs to the browser.
+  - Fix: Give PAYMENT_STRIPE_SECRET_KEY=sk_test_... (or sk_live_..., rk_...).
+- `leyyo.payment.stripe.missing-webhook-secret`: Verifying a Stripe notification needs the signing secret of the webhook endpoint
+  - Why: Stripe signs every webhook with the secret of its endpoint (whsec_...); without it nothing can be verified.
+  - Fix: Give PAYMENT_STRIPE_WEBHOOK_SECRET=whsec_... from the endpoint in the Dashboard (or `stripe listen`).
+
+## Signatures
+
+```ts
+const PAYMENT_STRIPE_BASE_URL: "https://api.stripe.com";
+const PAYMENT_STRIPE_CONFIG: "leyyo.payment.stripe.PaymentStripeConfig";
+class PaymentStripeConfig implements PaymentStripeOptions {
+  secretKey: string;
+  webhookSecret: string | undefined;
+  apiVersion: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  webhookToleranceMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentStripeOptions extends PaymentOptions {
+  readonly secretKey: string;
+  readonly webhookSecret?: string | undefined;
+  readonly apiVersion?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentStripe extends PaymentBase<HttpClient, PaymentStripeOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentStripeSetup;
+}
+class PaymentStripeSetup extends PaymentSetup<PaymentStripe, PaymentStripeOptions> {}
+```

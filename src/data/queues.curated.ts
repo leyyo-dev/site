@@ -780,6 +780,37 @@ await queues.get().add('mails.send-receipt', { data: receipt, priority: 10 });
     nest: 'The `@upstash/qstash` SDK, its `Receiver` called by hand in a controller that checks the signature and runs the job.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      "`connectionScope` of the options (`QueueConnectionScope`, a literal whose values `QueueConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when the connection is eager or a worker takes jobs from it, else on its first add) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `queue.connectionScope` tells the scope, once the config is loaded for a connection that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`QueueAws`, `QueueBullmq`, `QueuePgboss`, `QueueQstash` and `QueueMemory`); `request` on one is the developer error `leyyo.queue.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens. A connection of the `request` scope never opens at start: `eager: true` in its options, or `QUEUE_{DRIVER}_EAGER` in its driver’s config, is the developer error `leyyo.queue.eager-request`, at `.attach()` for options in code or at start for a config, and `QUEUE_EAGER=true` fails the start with it too while such connection is attached. A worker that takes its jobs from the connection (pull, the default) is refused on a connection of the `request` scope: the start fails with the developer error `leyyo.queue.request-inbound`, for a held or a lazy worker too, since a worker holds its consumer open for the life of the process while a client of that scope closes with its request. Pushed workers (`workers.useMode('push')`, the section on jobs pushed by a platform) take nothing from the connection and are allowed, and so is a class without a worker method, so a connection of the `request` scope adds jobs, and runs them only when a platform pushes them.",
+    examples: [
+      {
+        id: 'queues-connection-scope',
+        title: 'The mail queue with one client per request, refused',
+        intro:
+          'The mail queue is tried with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it, before any other check of the scope (`eager-request`, `request-inbound`) is asked.',
+        source: 'queue-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { QueueConnectionScopeItems, QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', QueueConnectionScopeItems);
+const app = await testKit.app({ classes: [QueueHost], setup: () => { QueueMemory.configure({}).attach(); } }); // hide
+out('connectionScope', queues.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => QueueMemory.create('edge').configure({ connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A BullMQ queue made by its module lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'operations',
     principles: ['12f-11'],
     level: 'scale',

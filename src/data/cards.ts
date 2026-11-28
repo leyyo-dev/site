@@ -1419,7 +1419,7 @@ nest start --watch`,
         },
       ],
       result:
-        'Containers for its drivers, the missing .env values and a local trace dashboard at :18888.',
+        'Containers for its drivers, the missing .env values and a local trace dashboard at :48888.',
     },
   },
   {

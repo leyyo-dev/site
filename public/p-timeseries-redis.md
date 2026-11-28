@@ -89,4 +89,43 @@ The package defines no literals.
 
 ### Config
 
-- `TimeseriesRedisConfig`, prefix `TIMESERIES_REDIS`: `TIMESERIES_REDIS_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_EAGER`: boolean | undefined = undefined
+- `TimeseriesRedisConfig` (leyyo.timeseries.redis.TimeseriesRedisConfig), prefix `TIMESERIES_REDIS`: `TIMESERIES_REDIS_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_EAGER`: boolean | undefined = undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.timeseries.redis.filter-value`: A range for RedisTimeSeries has a value its filter cannot hold
+  - Why: TS.MRANGE filters by label=value; an empty value matches series without the label, and = ! ( ) , quotes, backslashes, white space or control characters change the filter (label!=value, label=(a,b)).
+  - Fix: Read with a plain value for <label>: not empty, without = ! ( ) , " ' \, white space or control characters.
+    Refuse such input where it enters the application, or keep these series in a driver that binds its parameters (TimeseriesPostgres, TimeseriesInflux).
+- `leyyo.timeseries.redis.no-module`: The Redis server has no RedisTimeSeries; use Redis 8 or Redis Stack
+  - Why: TimeseriesRedis writes with TS.ADD and reads with TS.RANGE, commands of the RedisTimeSeries module; a server without it cannot run them.
+  - Fix: Point the "<name>" connection at a server with the module: Redis 8 or later (it is built in), or Redis Stack (redis/redis-stack-server).
+    For a server without the module, store the points in another driver, e.g. TimeseriesPostgres or TimeseriesInflux.
+- `leyyo.timeseries.redis.not-a-number`: RedisTimeSeries stores only numbers; the string field <field> cannot be written
+  - Why: RedisTimeSeries keeps one number per time; it has no room for text.
+  - Fix: Write field <field> as a number, a bigint or a boolean (stored as 1 or 0).
+    Keep text as a tag instead ({ tags: { status } }), or store text values with a driver that has string fields (TimeseriesInflux, TimeseriesPostgres).
+
+## Signatures
+
+```ts
+const TIMESERIES_REDIS_CONFIG: "leyyo.timeseries.redis.TimeseriesRedisConfig";
+class TimeseriesRedisConfig extends CacheRedisConfig implements TimeseriesRedisOptions {
+  maxBatchPoints: number | undefined;
+  maxRows: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface TimeseriesRedisOptions extends CacheRedisOptions, TimeseriesOptions {}
+class TimeseriesRedis extends TimeseriesBase<RedisClient, TimeseriesRedisOptions> {
+  readonly hasQuery: boolean;
+  static create(name?: string): TimeseriesRedisSetup;
+  static keyOf(measurement: string, field: string, tags?: Readonly<Record<string, string>>): string;
+  static filterOf(range: TimeseriesRange): string[];
+  get connection(): CacheRedis | undefined;
+}
+class TimeseriesRedisSetup extends TimeseriesSetup<TimeseriesRedis, TimeseriesRedisOptions, TimeseriesRedisOptions, RedisClientOptions> {}
+type RedisClientOptions = Parameters<CacheRedisSetup['native']>[0];
+```

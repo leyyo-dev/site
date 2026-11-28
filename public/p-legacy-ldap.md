@@ -139,8 +139,86 @@ The package defines no error classes; it throws those of `@leyyo/legacy`.
 
 ### Config
 
-- `LegacyLdapConfig`, prefix `LEGACY_LDAP`: `LEGACY_LDAP_URL`: leyyo.core.PlainText, `LEGACY_LDAP_BIND_DN`: leyyo.core.PlainText | undefined, `LEGACY_LDAP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_LDAP_BASE_DN`: leyyo.core.PlainText | undefined, `LEGACY_LDAP_START_TLS`: boolean | undefined, `LEGACY_LDAP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_LDAP_TIMEOUT_MS`: leyyo.core.Integer | undefined
+- `LegacyLdapConfig` (leyyo.legacy.ldap.LegacyLdapConfig), prefix `LEGACY_LDAP`: `LEGACY_LDAP_URL`: leyyo.core.PlainText, `LEGACY_LDAP_BIND_DN`: leyyo.core.PlainText | undefined, `LEGACY_LDAP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_LDAP_BASE_DN`: leyyo.core.PlainText | undefined, `LEGACY_LDAP_START_TLS`: boolean | undefined, `LEGACY_LDAP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_LDAP_TIMEOUT_MS`: leyyo.core.Integer | undefined
 
 ### Literals
 
 - `LegacyLdapScope` (leyyo.legacy.ldap.LegacyLdapScope): 'base', 'one', 'sub'
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.legacy.ldap.invalid-url`: An LDAP URL is ldap://host:port or ldaps://host:port
+  - Why: The driver connects to one server, by an ldap:// or ldaps:// URL with a host and an optional port.
+  - Fix: Set url (LEGACY_LDAP_URL) to ldap://host:389 or ldaps://host:636.
+- `leyyo.legacy.ldap.memory-unsupported`: The LDAP directory in memory has no such filter
+  - Why: The memory directory evaluates equality, presence, substring, >=, <=, &, | and !; approximate and extensible matches depend on the server.
+  - Fix: Write the filter of the test with the supported forms, or run the test against an LDAP server (LEGACY_LDAP_URL).
+- `leyyo.legacy.ldap.missing-base`: An LDAP search needs a base: the base option or the baseDn of the connection
+  - Why: A search starts at a node of the directory; without one the driver would not know where.
+  - Fix: Pass { base: 'ou=people,dc=example,dc=com' } to the search, or set baseDn (LEGACY_LDAP_BASE_DN) of the connection.
+- `leyyo.legacy.ldap.start-tls-on-ldaps`: StartTLS upgrades an ldap:// connection; an ldaps:// one is encrypted already
+  - Why: StartTLS on a connection that is already TLS fails on the server.
+  - Fix: Use ldap://host:389 with startTls: true, or ldaps://host:636 without startTls.
+
+## Signatures
+
+```ts
+// @leyyo/legacy-ldap
+const LEGACY_LDAP_CONFIG: "leyyo.legacy.ldap.LegacyLdapConfig";
+class LegacyLdapConfig implements LegacyLdapOptions {
+  url: string;
+  bindDn: string | undefined;
+  password: string | undefined;
+  baseDn: string | undefined;
+  startTls: boolean | undefined;
+  connectTimeoutMs: number | undefined;
+  timeoutMs: number | undefined;
+}
+interface LegacyLdapOptions extends LegacyOptions {
+  readonly url: string;
+  readonly bindDn?: string | undefined;
+  readonly password?: string | undefined;
+  readonly baseDn?: string | undefined;
+  readonly startTls?: boolean | undefined;
+}
+class LegacyLdap extends LegacyBase<Client, LegacyLdapOptions> {
+  static create(name?: string): LegacyLdapSetup;
+  search(filter: LegacyLdapFilter, options?: LegacyLdapSearchOptions): Promise<LegacyLdapEntry[]>;
+  findOne(filter: LegacyLdapFilter, options?: Omit<LegacyLdapSearchOptions, 'sizeLimit' | 'paged'>): Promise<LegacyLdapEntry | undefined>;
+  authenticate(dn: string, password: string): Promise<boolean>;
+  add(dn: string, attributes: LegacyLdapAttributes): Promise<void>;
+  modify(dn: string, changes: Change | readonly Change[]): Promise<void>;
+  delete(dn: string): Promise<void>;
+  compare(dn: string, attribute: string, value: string): Promise<boolean>;
+}
+class LegacyLdapSetup extends LegacySetup<LegacyLdap, LegacyLdapOptions, LegacyLdapOptions, LegacyLdapNative> {}
+type LegacyLdapAttributes = Readonly<Record<string, string | readonly string[]>>;
+type LegacyLdapEntry = Entry;
+type LegacyLdapFilter = string | Filter;
+type LegacyLdapNative = Omit<ClientOptions, (typeof OWN_KEYS)[number]>;
+interface LegacyLdapSearchOptions {
+  readonly base?: string | undefined;
+  readonly scope?: LegacyLdapScope | undefined;
+  readonly attributes?: readonly string[] | undefined;
+  readonly sizeLimit?: number | undefined;
+  readonly paged?: boolean | { readonly pageSize: number; } | undefined;
+}
+const LegacyLdapScopeItems: readonly [LegacyLdapScope, ...LegacyLdapScope[]];
+type LegacyLdapScope = (typeof ITEMS)[number];
+
+// @leyyo/legacy-ldap/testing
+class LegacyLdapMemory extends LegacyLdap {
+  static create(name?: string): LegacyLdapMemorySetup;
+  entryOf(dn: string): LegacyLdapEntry | undefined;
+  search(filter: LegacyLdapFilter, options?: LegacyLdapSearchOptions): Promise<LegacyLdapEntry[]>;
+  findOne(filter: LegacyLdapFilter, options?: Omit<LegacyLdapSearchOptions, 'sizeLimit' | 'paged'>): Promise<LegacyLdapEntry | undefined>;
+  authenticate(dn: string, password: string): Promise<boolean>;
+  add(dn: string, attributes: LegacyLdapAttributes): Promise<void>;
+  modify(dn: string, changes: Change | readonly Change[]): Promise<void>;
+  delete(dn: string): Promise<void>;
+  compare(dn: string, attribute: string, value: string): Promise<boolean>;
+}
+class LegacyLdapMemorySetup extends LegacySetup<LegacyLdapMemory, LegacyLdapOptions, LegacyLdapOptions, LegacyLdapNative> {}
+```

@@ -92,4 +92,29 @@ The package defines no literals.
 
 ### Config
 
-- `WidecolumnBigtableConfig`, prefix `WIDECOLUMN_BIGTABLE`: `WIDECOLUMN_BIGTABLE_INSTANCE_ID`: leyyo.core.PlainText, `WIDECOLUMN_BIGTABLE_APP_PROFILE_ID`: leyyo.core.PlainText | undefined, `WIDECOLUMN_BIGTABLE_API_ENDPOINT`: leyyo.core.PlainText | undefined, `WIDECOLUMN_BIGTABLE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_BIGTABLE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_BIGTABLE_EAGER`: boolean | undefined
+- `WidecolumnBigtableConfig` (leyyo.widecolumn.bigtable.WidecolumnBigtableConfig), prefix `WIDECOLUMN_BIGTABLE`: `WIDECOLUMN_BIGTABLE_INSTANCE_ID`: leyyo.core.PlainText, `WIDECOLUMN_BIGTABLE_APP_PROFILE_ID`: leyyo.core.PlainText | undefined, `WIDECOLUMN_BIGTABLE_API_ENDPOINT`: leyyo.core.PlainText | undefined, `WIDECOLUMN_BIGTABLE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_BIGTABLE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_BIGTABLE_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/widecolumn-bigtable
+class WidecolumnBigtable extends WidecolumnBase<Instance, WidecolumnBigtableOptions> {
+  static create(name?: string): WidecolumnBigtableSetup;
+}
+class WidecolumnBigtableSetup extends WidecolumnSetup<WidecolumnBigtable, WidecolumnBigtableOptions, WidecolumnBigtableOptions, WidecolumnBigtableNative> {}
+type WidecolumnBigtableNative = Omit<BigtableOptions, 'projectId' | 'appProfileId' | 'apiEndpoint'>;
+const WIDECOLUMN_BIGTABLE_CONFIG: "leyyo.widecolumn.bigtable.WidecolumnBigtableConfig";
+class WidecolumnBigtableConfig extends WidecolumnBigtableConfig_base implements WidecolumnBigtableOptions {
+  instanceId: string;
+  appProfileId: string | undefined;
+  apiEndpoint: string | undefined;
+  timeoutMs: number | undefined;
+  maxScanRows: number | undefined;
+  eager: boolean | undefined;
+}
+interface WidecolumnBigtableOptions extends WidecolumnOptions, GcpCredentialsOptions {
+  readonly instanceId: string;
+  readonly appProfileId?: string | undefined;
+  readonly apiEndpoint?: string | undefined;
+}
+```

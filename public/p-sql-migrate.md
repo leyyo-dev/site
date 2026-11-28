@@ -178,10 +178,61 @@ attached connections. Each applied step is logged at `info` with its version, na
 
 ### Config
 
-- `SqlMigrateConfig`, prefix `SQL_MIGRATE`: `SQL_MIGRATE_ON_START`: boolean = false
-- `SqlSeedConfig`, prefix `SQL_SEED`: `SQL_SEED_ON_START`: boolean = false
+- `SqlMigrateConfig` (leyyo.sql.migrate.SqlMigrateConfig), prefix `SQL_MIGRATE`: `SQL_MIGRATE_ON_START`: boolean = false
+- `SqlSeedConfig` (leyyo.sql.migrate.SqlSeedConfig), prefix `SQL_SEED`: `SQL_SEED_ON_START`: boolean = false
 
 ### Other exports
 
 - host: `SqlMigrateHost`
 - host: `SqlSeedHost`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.sql.migrate.unsupported-tech`: Migrations do not support the <_db.tech> connection <_db.name>
+  - Why: The history table and the lock are written for each database.
+
+## Signatures
+
+```ts
+interface SqlMigrateApplied {
+  readonly version: number;
+  readonly name: string;
+  readonly durationMs: number;
+}
+type SqlMigrateKind = 'migration' | 'seed';
+interface SqlMigrateReport {
+  readonly area: string;
+  readonly connection: string;
+  readonly tech: string;
+  readonly kind: MigrateKind;
+  readonly applied: readonly MigrateApplied[];
+}
+const migrations: import("@leyyo/migrate").Migrations<SqlBase<unknown, object, object>>;
+const seeds: import("@leyyo/migrate").Seeds<SqlBase<unknown, object, object>>;
+const sqlArea: MigrateArea<SqlBase, SqlBase>;
+const SQL_MIGRATE_CONFIG: "leyyo.sql.migrate.SqlMigrateConfig";
+const SQL_SEED_CONFIG: "leyyo.sql.migrate.SqlSeedConfig";
+class SqlMigrateConfig {
+  onStart: boolean;
+}
+class SqlSeedConfig {
+  onStart: boolean;
+}
+class SqlMigrateHost {
+  migrate(): Promise<void>;
+}
+class SqlSeedHost {
+  seed(): Promise<void>;
+}
+const sqlMigrate: SqlMigrate;
+interface SqlMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+type MigrationSpec = AreaMigrationSpec<SqlBase>;
+type Migrations = AreaMigrations<SqlBase>;
+type SeedSpec = AreaSeedSpec<SqlBase>;
+type Seeds = AreaSeeds<SqlBase>;
+```

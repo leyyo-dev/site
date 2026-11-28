@@ -21,8 +21,12 @@
         ],
         "connect": [
           "broker-d279",
-          "broker-d363",
+          "broker-d366",
           "broker-d283"
+        ],
+        "connection-scope": [
+          "broker-d363",
+          "broker-d365"
         ]
       },
       "rest": []
@@ -30,7 +34,8 @@
     "bucket": {
       "sections": {
         "connection-scope": [
-          "bucket-d294"
+          "bucket-d294",
+          "bucket-d296"
         ]
       },
       "rest": []
@@ -38,7 +43,8 @@
     "cache": {
       "sections": {
         "connection-scope": [
-          "cache-d162"
+          "cache-d162",
+          "cache-d164"
         ]
       },
       "rest": []
@@ -421,7 +427,8 @@
           "doc-d129"
         ],
         "decorators": [
-          "doc-d154"
+          "doc-d154",
+          "doc-d160"
         ]
       },
       "rest": []
@@ -429,7 +436,8 @@
     "document": {
       "sections": {
         "connection-scope": [
-          "document-d216"
+          "document-d216",
+          "document-d218"
         ]
       },
       "rest": []
@@ -512,7 +520,8 @@
     "graphdb": {
       "sections": {
         "connection-scope": [
-          "graphdb-d171"
+          "graphdb-d171",
+          "graphdb-d173"
         ]
       },
       "rest": []
@@ -540,8 +549,10 @@
         "checks": [
           "mqtt-d189"
         ],
-        "connect": [
-          "mqtt-d223"
+        "connection-scope": [
+          "mqtt-d223",
+          "mqtt-d225",
+          "mqtt-d226"
         ]
       },
       "rest": []
@@ -585,8 +596,10 @@
         "slow": [
           "pubsub-d146"
         ],
-        "connect": [
-          "pubsub-d189"
+        "connection-scope": [
+          "pubsub-d189",
+          "pubsub-d191",
+          "pubsub-d192"
         ]
       },
       "rest": []
@@ -597,8 +610,7 @@
           "queue-d168"
         ],
         "connect": [
-          "queue-d169",
-          "queue-d250"
+          "queue-d169"
         ],
         "push": [
           "queue-d170",
@@ -621,6 +633,11 @@
         ],
         "scheduling": [
           "queue-d217"
+        ],
+        "connection-scope": [
+          "queue-d250",
+          "queue-d252",
+          "queue-d253"
         ]
       },
       "rest": []
@@ -638,7 +655,8 @@
     "search": {
       "sections": {
         "connection-scope": [
-          "search-d380"
+          "search-d380",
+          "search-d382"
         ]
       },
       "rest": []
@@ -668,7 +686,8 @@
     "sql": {
       "sections": {
         "connection-scope": [
-          "sql-d302"
+          "sql-d302",
+          "sql-d316"
         ]
       },
       "rest": []
@@ -676,7 +695,8 @@
     "vector": {
       "sections": {
         "connection-scope": [
-          "vector-d230"
+          "vector-d230",
+          "vector-d232"
         ]
       },
       "rest": []
@@ -708,9 +728,13 @@
     "broker-d277": "Endpoint reports and topic policies",
     "broker-d279": "The hook transport over a broker",
     "broker-d363": "A publish-only service opens its broker on its first publish",
+    "broker-d365": "A publish-only service opens its broker on its first publish",
+    "broker-d366": "A publish-only service opens its broker on its first publish",
     "broker-d283": "At parity with NestJS",
     "bucket-d294": "A bucket that opens on its first call (2026-11-27)",
+    "bucket-d296": "A bucket that opens on its first call (2026-11-27)",
     "cache-d162": "A cache that opens on its first command (2026-11-27)",
+    "cache-d164": "A cache that opens on its first command (2026-11-27)",
     "caller-d223": "The real client address behind proxies (2026-11-13)",
     "caller-d224": "The caller fields from the gateway in one header (2026-11-15)",
     "caller-d232": "Rate limits a client cannot multiply (2026-11-27)",
@@ -719,6 +743,7 @@
     "cli-d375": "The cascade publish (2026-11-01)",
     "cli-d377": "Versions per package, with a guard in the hook (2026-11-14)",
     "cli-d411": "`leyyo convert nest` (built 2026-11-20, markers and records 2026-11-21; growing in todo [3])",
+    "cli-d552": "One set of containers for `leyyo dev` and the test containers (2026-11-28)",
     "cloud-d53": "AWS credentials, one config for every driver (2026-11-22)",
     "cloud-d55": "Azure credentials without secrets in the cluster (2026-11-22)",
     "cloud-d57": "Google Cloud credentials: ADC, a key or impersonation (2026-11-22)",
@@ -774,7 +799,9 @@
     "common-d1413": "The `$` params of an error stay on the server (2026-11-26)",
     "doc-d129": "Definition names that never move (2026-11-26)",
     "doc-d154": "A deprecated operation with its dates in the document (2026-11-28)",
+    "doc-d160": "A deprecated operation with its dates in the document (2026-11-28)",
     "document-d216": "Five document stores behind one API (2026-11-07)",
+    "document-d218": "Five document stores behind one API (2026-11-07)",
     "email-d230": "E-mail providers as named connections (2026-11-21)",
     "email-d232": "Messages checked before they leave (2026-11-21)",
     "email-d233": "Testing code that sends mail (2026-11-21)",
@@ -795,6 +822,7 @@
     "file-d118": "Uploads straight to the bucket (2026-11-27)",
     "saga-d34": "Saga definitions checked at startup",
     "graphdb-d171": "A graph connection that opens on its first call (2026-11-27)",
+    "graphdb-d173": "A graph connection that opens on its first call (2026-11-27)",
     "graphql-d221": "Resolvers on the same DTOs, rules and middleware as REST (2026-11-06)",
     "graphql-d206": "Schema names that never move, generics included (2026-11-06, 2026-11-26)",
     "graphql-d215": "Batch fields instead of DataLoader (2026-11-06)",
@@ -817,6 +845,8 @@
     "mqtt-d186": "A time limit for every handler, and a bounded backlog",
     "mqtt-d189": "Topic policies and endpoint reports",
     "mqtt-d223": "A connection opens when it is first used",
+    "mqtt-d225": "A connection opens when it is first used",
+    "mqtt-d226": "A connection opens when it is first used",
     "payment-d274": "A hosted page instead of a card form (2026-11-21)",
     "payment-d276": "Money without floating point (2026-11-21)",
     "payment-d279": "Webhooks that cannot be forged (2026-11-21)",
@@ -832,6 +862,8 @@
     "pubsub-d146": "Bounded memory: pending messages and channel markers",
     "pubsub-d150": "Channel policies and endpoint reports",
     "pubsub-d189": "A publish-only service opens its pub/sub connection on its first publish",
+    "pubsub-d191": "A publish-only service opens its pub/sub connection on its first publish",
+    "pubsub-d192": "A publish-only service opens its pub/sub connection on its first publish",
     "queue-d168": "Job queues on PostgreSQL, Redis or SQS behind one API",
     "queue-d169": "BullMQ's features on pg-boss too",
     "queue-d170": "Capability flags instead of silent no-ops",
@@ -843,9 +875,12 @@
     "queue-d217": "The longest delay of a driver",
     "queue-d218": "Jobs pushed by a platform",
     "queue-d250": "A queue connection opens when it is first used",
+    "queue-d252": "A queue connection opens when it is first used",
+    "queue-d253": "A queue connection opens when it is first used",
     "scheduler-d244": "A job loaded only when it is due (2026-11-27)",
     "scheduler-d258": "Jobs run by a platform cron, without a timer (2026-11-27)",
     "search-d380": "Search engines that open on their first call (2026-11-27)",
+    "search-d382": "Search engines that open on their first call (2026-11-27)",
     "security-d197": "Field access in both directions",
     "security-d210": "Conflicting decorators fail at start",
     "server-d288": "Lambda, Azure Functions and Cloud Run functions without an adapter",
@@ -872,7 +907,9 @@
     "sms-d271": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
     "sms-d272": "Amazon SMS with the AWS credential chain (2026-11-21)",
     "sql-d302": "Named connections with one setup for every database (2026-11-01, `dsr` 2026-11-08)",
+    "sql-d316": "Named connections with one setup for every database (2026-11-01, `dsr` 2026-11-08)",
     "vector-d230": "Vector stores that open on their first call (2026-11-27)",
+    "vector-d232": "Vector stores that open on their first call (2026-11-27)",
     "websocket-d162": "Calling the routes through the socket (2026-11-26)",
     "websocket-d163": "Calling the routes through the socket (2026-11-26)",
     "websocket-d164": "Records that changed, told to the screens that show them (2026-11-26)",

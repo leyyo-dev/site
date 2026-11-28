@@ -197,4 +197,78 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentAmazonpayConfig`, prefix `PAYMENT_AMAZONPAY`: `PAYMENT_AMAZONPAY_PUBLIC_KEY_ID`: leyyo.core.PlainText, `PAYMENT_AMAZONPAY_PRIVATE_KEY`: leyyo.core.PlainText, `PAYMENT_AMAZONPAY_REGION`: 'na' | 'eu' | 'jp', `PAYMENT_AMAZONPAY_IS_SANDBOX`: boolean | undefined, `PAYMENT_AMAZONPAY_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_AMAZONPAY_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_AMAZONPAY_EAGER`: boolean | undefined
+- `PaymentAmazonpayConfig` (leyyo.payment.amazonpay.PaymentAmazonpayConfig), prefix `PAYMENT_AMAZONPAY`: `PAYMENT_AMAZONPAY_PUBLIC_KEY_ID`: leyyo.core.PlainText, `PAYMENT_AMAZONPAY_PRIVATE_KEY`: leyyo.core.PlainText, `PAYMENT_AMAZONPAY_REGION`: 'na' | 'eu' | 'jp', `PAYMENT_AMAZONPAY_IS_SANDBOX`: boolean | undefined, `PAYMENT_AMAZONPAY_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_AMAZONPAY_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_AMAZONPAY_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.amazonpay.missing-credentials`: An Amazon Pay connection needs the public key id and the private key
+  - Why: Amazon Pay signs every request with the private key of a key pair; its public key id names the pair.
+  - Fix: Create a key pair in Integration Central of Seller Central and give PAYMENT_AMAZONPAY_PUBLIC_KEY_ID and PAYMENT_AMAZONPAY_PRIVATE_KEY (PEM).
+- `leyyo.payment.amazonpay.wrong-environment`: The public key id of an Amazon Pay connection names another environment than isSandbox
+  - Why: A public key id with SANDBOX- or LIVE- chooses its environment itself.
+  - Fix: Leave PAYMENT_AMAZONPAY_IS_SANDBOX out, or give the key id of the environment you want.
+- `leyyo.payment.amazonpay.wrong-key`: The private key of an Amazon Pay connection is no RSA private key in PEM
+  - Why: Amazon Pay signs with RSASSA-PSS; its key pairs are RSA 2048.
+  - Fix: Give PAYMENT_AMAZONPAY_PRIVATE_KEY as the PEM file Integration Central gave (-----BEGIN PRIVATE KEY----- ...).
+- `leyyo.payment.amazonpay.wrong-region`: The region of an Amazon Pay connection is na, eu or jp
+  - Why: Requests sent to another region than the account's are declined.
+  - Fix: Give PAYMENT_AMAZONPAY_REGION=na (US), eu (EU and UK) or jp.
+
+## Signatures
+
+```ts
+const PAYMENT_AMAZONPAY_CONFIG: "leyyo.payment.amazonpay.PaymentAmazonpayConfig";
+const PAYMENT_AMAZONPAY_HOSTS: Readonly<Record<PaymentAmazonpayRegion, string>>;
+class PaymentAmazonpayConfig implements PaymentAmazonpayOptions {
+  publicKeyId: string;
+  privateKey: string;
+  region: PaymentAmazonpayRegion;
+  isSandbox: boolean | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentAmazonpayOptions extends PaymentOptions {
+  readonly publicKeyId: string;
+  readonly privateKey: string;
+  readonly region: PaymentAmazonpayRegion;
+  readonly isSandbox?: boolean | undefined;
+  readonly baseUrl?: string | undefined;
+}
+type PaymentAmazonpayRegion = 'na' | 'eu' | 'jp';
+class PaymentAmazonpay extends PaymentBase<PaymentAmazonpayNative, PaymentAmazonpayOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentAmazonpaySetup;
+  signPayload(payload: string): string;
+}
+class PaymentAmazonpaySetup extends PaymentSetup<PaymentAmazonpay, PaymentAmazonpayOptions> {}
+interface PaymentAmazonpayNative {
+  readonly client: HttpClient;
+  readonly prefix: string;
+  readonly privateKey: KeyObject;
+}
+const PAYMENT_AMAZONPAY_ALGORITHM: "AMZN-PAY-RSASSA-PSS-V2";
+const paymentAmazonpaySigner: PaymentAmazonpaySigner;
+interface PaymentAmazonpayCanonical {
+  readonly method: string;
+  readonly path: string;
+  readonly query: string;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly body: string | Uint8Array;
+}
+interface PaymentAmazonpayCredentials {
+  readonly publicKeyId: string;
+  readonly privateKey: AmazonpayKey;
+  readonly region: string;
+  readonly host: string;
+}
+interface PaymentAmazonpaySigner {
+  canonicalRequest(request: PaymentAmazonpayCanonical): string;
+  stringToSign(canonicalRequest: string): string;
+  sign(privateKey: AmazonpayKey, stringToSign: string): string;
+  signPayload(privateKey: AmazonpayKey, payload: string): string;
+  signer(credentials: () => PaymentAmazonpayCredentials, now?: () => Date): RequestSigner;
+}
+```

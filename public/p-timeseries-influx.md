@@ -96,7 +96,21 @@ The package defines no literals.
 
 ### Config
 
-- `TimeseriesInfluxConfig`, prefix `TIMESERIES_INFLUX`: `TIMESERIES_INFLUX_HOST`: leyyo.core.PlainText, `TIMESERIES_INFLUX_DATABASE`: leyyo.core.PlainText, `TIMESERIES_INFLUX_TOKEN`: leyyo.core.PlainText | undefined, `TIMESERIES_INFLUX_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_EAGER`: boolean | undefined
+- `TimeseriesInfluxConfig` (leyyo.timeseries.influx.TimeseriesInfluxConfig), prefix `TIMESERIES_INFLUX`: `TIMESERIES_INFLUX_HOST`: leyyo.core.PlainText, `TIMESERIES_INFLUX_DATABASE`: leyyo.core.PlainText, `TIMESERIES_INFLUX_TOKEN`: leyyo.core.PlainText | undefined, `TIMESERIES_INFLUX_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.timeseries.influx.missing-database`: An InfluxDB connection needs a database
+  - Why: InfluxDB 3 writes and queries in one database; the client has no default.
+  - Fix: Give the "<name>" setup a database: TimeseriesInflux.named('<name>').configure({ host, token, database: 'metrics' }), or set TIMESERIES_INFLUX_DATABASE (TIMESERIES_INFLUX_{NAME}_DATABASE for a name other than main).
+- `leyyo.timeseries.influx.positional-params`: InfluxDB takes named parameters ($name) as an object
+  - Why: InfluxDB 3 SQL and InfluxQL bind parameters by name, never by position.
+  - Fix: Name the parameters in the query and pass an object: query('SELECT * FROM cpu WHERE host = $host', { host }).
+- `leyyo.timeseries.not-open`: The InfluxDB 3 client is loaded when a connection opens
+  - Why: TimeseriesInflux loads @influxdata/influxdb3-client when its connection opens (on its first call, or at bootstrap for an eager one); nothing runs on the library before that.
+  - Fix: Await connect() of the connection, or make a call on it, before the code that needs the library.
 
 ## Use cases
 
@@ -143,3 +157,29 @@ await timeseries.get().write([{ measurement: 'cpu', tags: { host: 'a' }, fields:
 - Migrations and seeds at start open only the connections they have steps for.
 
 **timeseries-u164** timeseries-t160, timeseries-t161, timeseries-t162, timeseries-t163
+
+## Signatures
+
+```ts
+// @leyyo/timeseries-influx
+const TIMESERIES_INFLUX_CONFIG: "leyyo.timeseries.influx.TimeseriesInfluxConfig";
+class TimeseriesInfluxConfig implements TimeseriesInfluxOptions {
+  host: string;
+  database: string;
+  token: string | undefined;
+  maxBatchPoints: number | undefined;
+  maxRows: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface TimeseriesInfluxOptions extends TimeseriesOptions {
+  readonly host: string;
+  readonly database: string;
+  readonly token?: string | undefined;
+}
+class TimeseriesInflux extends TimeseriesBase<InfluxDBClient, TimeseriesInfluxOptions> {
+  static create(name?: string): TimeseriesInfluxSetup;
+}
+class TimeseriesInfluxSetup extends TimeseriesSetup<TimeseriesInflux, TimeseriesInfluxOptions, TimeseriesInfluxOptions, TimeseriesInfluxNative> {}
+type TimeseriesInfluxNative = Omit<ClientOptions, 'host' | 'database' | 'token'>;
+```

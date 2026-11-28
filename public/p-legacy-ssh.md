@@ -159,8 +159,95 @@ The package defines no literals.
 
 ### Config
 
-- `LegacySshConfig`, prefix `LEGACY_SSH`
+- `LegacySshConfig` (leyyo.legacy.ssh.LegacySshConfig), prefix `LEGACY_SSH`
 
 ### Other exports
 
 - dto: `LegacySshCommonConfig`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.legacy.ssh.host-key-unchecked`: The SSH connection <name> skips the host key check outside development
+  - Why: isHostKeyUnchecked is only for a developer machine (IS_LOCAL) or DEPLOY_ENV development.
+  - Fix: Remove isHostKeyUnchecked and set hostFingerprint to the SHA256:... fingerprint of the server.
+- `leyyo.legacy.ssh.memory-unknown-command`: The SSH server in memory has no answer for this command
+  - Why: An SSH server in memory runs no shell; it answers only the commands the test gave an answer for.
+  - Fix: Give the command an answer before the code runs it: memory.answer('ls -1', { stdout: 'a\n' }), or a regular expression.
+- `leyyo.legacy.ssh.missing-host-fingerprint`: The SSH connection <name> has no hostFingerprint
+  - Why: Without the host key check anyone on the network path can pose as the server.
+  - Fix: Set hostFingerprint (or <PREFIX>_HOST_FINGERPRINT) to the server's key, as `ssh-keygen -lf <key>.pub` prints it: SHA256:...
+    On a developer machine only: isHostKeyUnchecked: true.
+
+## Signatures
+
+```ts
+// @leyyo/legacy-ssh
+const LEGACY_SSH_CONFIG: "leyyo.legacy.ssh.LegacySshConfig";
+class LegacySshCommonConfig implements LegacySshOptions {
+  host: string;
+  port: number;
+  user: string;
+  password: string | undefined;
+  privateKey: string | undefined;
+  passphrase: string | undefined;
+  hostFingerprint: string | undefined;
+  isHostKeyUnchecked: boolean | undefined;
+  connectTimeoutMs: number | undefined;
+  timeoutMs: number | undefined;
+  keepaliveIntervalMs: number | undefined;
+  keepaliveCountMax: number | undefined;
+}
+class LegacySshConfig extends LegacySshCommonConfig {}
+interface LegacySshOptions extends LegacyOptions {
+  readonly host: string;
+  readonly port?: number | undefined;
+  readonly user: string;
+  readonly password?: string | undefined;
+  readonly privateKey?: string | undefined;
+  readonly passphrase?: string | undefined;
+  readonly hostFingerprint?: string | undefined;
+  readonly isHostKeyUnchecked?: boolean | undefined;
+  readonly connectTimeoutMs?: number | undefined;
+  readonly timeoutMs?: number | undefined;
+  readonly keepaliveIntervalMs?: number | undefined;
+  readonly keepaliveCountMax?: number | undefined;
+}
+class LegacySsh<O extends LegacySshOptions = LegacySshOptions> extends LegacyBase<Client, O> {
+  static create(name?: string): LegacySshSetup;
+  exec(command: string, options?: LegacySshExecOptions): Promise<LegacySshExecResult>;
+}
+class LegacySshSetup<O extends LegacySshOptions = LegacySshOptions, D extends LegacySsh<O> = LegacySsh<O>> extends LegacySetup<D, O, O, LegacySshNative> {}
+interface LegacySshExecOptions {
+  readonly cwd?: string | undefined;
+  readonly env?: Readonly<Record<string, string>> | undefined;
+  readonly stdin?: string | Uint8Array | Readable | undefined;
+  readonly timeoutMs?: number | undefined;
+  readonly maxOutputBytes?: number | undefined;
+}
+interface LegacySshExecResult {
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly code: number | null;
+  readonly signal?: string | undefined;
+}
+type LegacySshNative = Omit<ConnectConfig, (typeof OWN_KEYS)[number]>;
+const ssh2: typeof Ssh2;
+
+// @leyyo/legacy-ssh/testing
+class LegacySshMemory extends LegacySsh {
+  readonly commands: LegacySshMemoryCommand[];
+  static create(name?: string): LegacySshMemorySetup;
+  answer(match: string | RegExp, answer: LegacySshMemoryAnswer): this;
+  exec(command: string, options?: LegacySshExecOptions): Promise<LegacySshExecResult>;
+}
+class LegacySshMemorySetup extends LegacySshSetup<LegacySshOptions, LegacySshMemory> {}
+type LegacySshMemoryAnswer = Partial<LegacySshExecResult> | ((command: LegacySshMemoryCommand) => Partial<LegacySshExecResult> | Promise<Partial<LegacySshExecR…
+interface LegacySshMemoryCommand {
+  readonly command: string;
+  readonly cwd?: string | undefined;
+  readonly env?: Readonly<Record<string, string>> | undefined;
+  readonly stdin?: string | undefined;
+}
+```

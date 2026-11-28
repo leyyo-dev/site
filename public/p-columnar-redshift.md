@@ -170,8 +170,91 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 
 ### Config
 
-- `ColumnarRedshiftConfig`, prefix `COLUMNAR_REDSHIFT`: `COLUMNAR_REDSHIFT_MODE`: leyyo.columnar.redshift.ColumnarRedshiftMode | undefined, `COLUMNAR_REDSHIFT_DATABASE`: leyyo.core.PlainText, `COLUMNAR_REDSHIFT_HOST`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_PORT`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_SSL`: boolean | undefined, `COLUMNAR_REDSHIFT_WORKGROUP_NAME`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_CLUSTER_IDENTIFIER`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_SECRET_ARN`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_DB_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_ENDPOINT`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_POLL_INTERVAL_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_EAGER`: boolean | undefined
+- `ColumnarRedshiftConfig` (leyyo.columnar.redshift.ColumnarRedshiftConfig), prefix `COLUMNAR_REDSHIFT`: `COLUMNAR_REDSHIFT_MODE`: leyyo.columnar.redshift.ColumnarRedshiftMode | undefined, `COLUMNAR_REDSHIFT_DATABASE`: leyyo.core.PlainText, `COLUMNAR_REDSHIFT_HOST`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_PORT`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_SSL`: boolean | undefined, `COLUMNAR_REDSHIFT_WORKGROUP_NAME`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_CLUSTER_IDENTIFIER`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_SECRET_ARN`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_DB_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_ENDPOINT`: leyyo.core.PlainText | undefined, `COLUMNAR_REDSHIFT_POLL_INTERVAL_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_REDSHIFT_EAGER`: boolean | undefined
 
 ### Literals
 
 - `ColumnarRedshiftMode` (leyyo.columnar.redshift.ColumnarRedshiftMode): 'cluster', 'data-api'
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.columnar.not-open`: The Redshift Data API client is loaded when a data-api connection opens
+  - Why: The driver loads @aws-sdk/client-redshift-data when a connection in the data-api mode opens; nothing runs on the library before that.
+  - Fix: Await connect() of the "<name>" connection, or make a call on it, before the code that needs the library.
+- `leyyo.columnar.redshift.data-target`: The Redshift Data API needs exactly one of workgroupName and clusterIdentifier
+  - Why: A statement of the Data API goes to one target: a Redshift Serverless workgroup or a provisioned cluster, never both or none.
+  - Fix: Give the "<name>" connection one of them: .configure({ mode: 'data-api', workgroupName: 'analytics', database, region }) for Serverless, or clusterIdentifier for a provisioned cluster.
+    In the config: COLUMNAR_REDSHIFT_WORKGROUP_NAME or COLUMNAR_REDSHIFT_CLUSTER_IDENTIFIER (with _<NAME>_ for a named connection).
+- `leyyo.columnar.redshift.missing-host`: A Redshift connection in cluster mode needs the host of its cluster
+  - Why: In cluster mode (the default) the driver connects over the PostgreSQL protocol and gives pg every value itself, the host included.
+  - Fix: Give the "<name>" connection its host: .configure({ host, database, user, password }) or COLUMNAR_REDSHIFT_HOST (COLUMNAR_REDSHIFT_<NAME>_HOST for a named connection).
+    Or use the Data API: mode: 'data-api' with workgroupName or clusterIdentifier.
+- `leyyo.columnar.redshift.named-params`: Redshift over the PostgreSQL protocol takes positional parameters ($1, $2, ...) as an array
+  - Why: In cluster mode Redshift speaks the PostgreSQL protocol, which binds parameters by position ($1, $2, ...).
+  - Fix: Write the placeholders as $1, $2 and pass an array in their order: execute('SELECT * FROM events WHERE kind = $1', [kind]).
+    Or use the Data API (mode: 'data-api'), which takes :name with an object.
+- `leyyo.columnar.redshift.null-param`: The Redshift Data API takes no null parameter; write NULL into the statement
+  - Why: The Redshift Data API sends every parameter as text and has no null value for one.
+  - Fix: Leave the <name> parameter out and write NULL into the statement where it stands.
+- `leyyo.columnar.redshift.positional-params`: The Redshift Data API takes named parameters (:name) as an object
+  - Why: In data-api mode the Redshift Data API binds parameters by name (:name); it has no positional placeholders.
+  - Fix: Write the placeholders as :name and pass an object: execute('SELECT * FROM events WHERE kind = :kind', { kind }).
+    Or use the cluster mode (mode: 'cluster'), which takes $1, $2 with an array.
+
+## Signatures
+
+```ts
+// @leyyo/columnar-redshift
+const ColumnarRedshiftModeItems: readonly [ColumnarRedshiftMode, ...ColumnarRedshiftMode[]];
+type ColumnarRedshiftMode = (typeof ITEMS)[number];
+const COLUMNAR_REDSHIFT_CONFIG: "leyyo.columnar.redshift.ColumnarRedshiftConfig";
+class ColumnarRedshiftConfig extends ColumnarRedshiftConfig_base implements ColumnarRedshiftOptions {
+  mode: ColumnarRedshiftMode | undefined;
+  database: string;
+  host: string | undefined;
+  port: number | undefined;
+  user: string | undefined;
+  password: string | undefined;
+  ssl: boolean | undefined;
+  workgroupName: string | undefined;
+  clusterIdentifier: string | undefined;
+  secretArn: string | undefined;
+  dbUser: string | undefined;
+  endpoint: string | undefined;
+  pollIntervalMs: number | undefined;
+  queryTimeoutMs: number | undefined;
+  connectTimeoutMs: number | undefined;
+  cancelTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarRedshiftOptions extends ColumnarOptions, AwsCredentialsOptions {
+  readonly mode?: ColumnarRedshiftMode | undefined;
+  readonly database: string;
+  readonly host?: string | undefined;
+  readonly port?: number | undefined;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly ssl?: boolean | undefined;
+  readonly workgroupName?: string | undefined;
+  readonly clusterIdentifier?: string | undefined;
+  readonly secretArn?: string | undefined;
+  readonly dbUser?: string | undefined;
+  readonly endpoint?: string | undefined;
+  readonly pollIntervalMs?: number | undefined;
+  readonly connectTimeoutMs?: number | undefined;
+}
+class ColumnarRedshift extends ColumnarBase<RedshiftNative, ColumnarRedshiftOptions> {
+  static create(name?: string): ColumnarRedshiftSetup;
+  get mode(): ColumnarRedshiftMode;
+}
+class ColumnarRedshiftSetup extends ColumnarSetup<ColumnarRedshift, ColumnarRedshiftOptions, ColumnarRedshiftOptions, ColumnarRedshiftNative> {}
+interface ColumnarRedshiftNative {
+  readonly pool?: Omit<RedshiftPoolConfig, (typeof POOL_KEYS)[number]>;
+  readonly dataApi?: Omit<RedshiftDataClientConfig, (typeof DATA_KEYS)[number]>;
+}
+type RedshiftNative = RedshiftPool | RedshiftDataClient;
+type RedshiftPool = InstanceType<typeof pg.Pool>;
+type RedshiftPoolConfig = NonNullable<ConstructorParameters<typeof pg.Pool>[0]>;
+```

@@ -84,7 +84,15 @@ The package defines no literals.
 
 ### Config
 
-- `WidecolumnHbaseConfig`, prefix `WIDECOLUMN_HBASE`: `WIDECOLUMN_HBASE_URL`: leyyo.core.PlainText, `WIDECOLUMN_HBASE_NAMESPACE`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_USER`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_PASSWORD`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_HBASE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_HBASE_EAGER`: boolean | undefined
+- `WidecolumnHbaseConfig` (leyyo.widecolumn.hbase.WidecolumnHbaseConfig), prefix `WIDECOLUMN_HBASE`: `WIDECOLUMN_HBASE_URL`: leyyo.core.PlainText, `WIDECOLUMN_HBASE_NAMESPACE`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_USER`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_PASSWORD`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_HBASE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_HBASE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.widecolumn.invalid-check`: HBase checks a missing cell only when putIf writes that cell
+  - Why: The check-and-put of the HBase REST server needs the checked cell among the cells it writes; a cell that must be missing can't be written back unchanged.
+  - Fix: putIf(table, key, { column: 'lease:state', value: undefined }, { lease: { state: 'pod-1' } }) writes the cell it checks.
 
 ## Use cases
 
@@ -115,3 +123,33 @@ start on an arm64 machine, so the statuses HBase gives for an unknown family and
 what the fake assumes.
 
 **widecolumn-u11**
+
+## Signatures
+
+```ts
+class WidecolumnHbase extends WidecolumnBase<HttpClient, WidecolumnHbaseOptions, WidecolumnHbaseConf> {
+  static create(name?: string): WidecolumnHbaseSetup;
+}
+class WidecolumnHbaseSetup extends WidecolumnSetup<WidecolumnHbase, WidecolumnHbaseOptions, WidecolumnHbaseConf> {}
+const WIDECOLUMN_HBASE_CONFIG: "leyyo.widecolumn.hbase.WidecolumnHbaseConfig";
+class WidecolumnHbaseConfig implements WidecolumnHbaseConf {
+  url: string;
+  namespace: string | undefined;
+  user: string | undefined;
+  password: string | undefined;
+  timeoutMs: number | undefined;
+  maxScanRows: number | undefined;
+  eager: boolean | undefined;
+}
+interface WidecolumnHbaseConf extends WidecolumnOptions {
+  readonly url: string;
+  readonly namespace?: string | undefined;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+}
+interface WidecolumnHbaseOptions extends WidecolumnHbaseConf {
+  readonly tokenProvider?: TokenProvider | undefined;
+  readonly basicAuth?: BasicCredentials | BasicAuthProvider | undefined;
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+}
+```

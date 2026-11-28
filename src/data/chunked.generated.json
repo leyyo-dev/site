@@ -33,6 +33,24 @@
         "label": "error",
         "code": "{\n  \"code\": \"leyyo.file.chunked.chunk-over-body-limit\",\n  \"fix\": \"Raise bodyLimitBytes of the server (.http({ bodyLimitBytes: 8388608 })), or take smaller chunks.\"\n}"
       }
+    ],
+    "chunked-events": [
+      {
+        "label": "the last chunk",
+        "code": "200"
+      },
+      {
+        "label": "events",
+        "code": "[\n  {\n    \"event\": \"created\",\n    \"route\": \"FramePhotoController.uploaded\",\n    \"lengthBytes\": 70,\n    \"bikeId\": \"vx-1042\"\n  },\n  {\n    \"event\": \"completed\",\n    \"mediaType\": \"image/png\",\n    \"sizeBytes\": 70,\n    \"form\": \"buffer\"\n  }\n]"
+      },
+      {
+        "label": "file_chunked_uploads_started_total",
+        "code": "[\n  \"inc 1\"\n]"
+      },
+      {
+        "label": "file_chunked_uploads_completed_total",
+        "code": "[\n  \"inc 1\"\n]"
+      }
     ]
   }
 }

@@ -252,8 +252,9 @@ await brokers.get('main').publish('orders.order-created', { key: order.id, data:
   finds it open right after the start. `eager: false` or `BROKER_EAGER=false` leaves it for
   its first use, to test the lazy path.
 - `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
-  client per request on an edge runtime comes later without changing the API; the open on the
-  first publish stays as it is. Listeners have no rule under `request` yet (an open decision).
+  client per request on an edge runtime comes later without changing the API; the open on the first
+  publish stays as it is. A broker of the `request` scope never opens at start, and a pulled
+  listener on one stops the start; a pushed listener is allowed.
 
 **broker-u327** broker-t319, broker-t320, broker-t321, broker-t322, broker-t324, broker-t325, broker-t330, broker-t331, broker-t332, broker-t333, broker-t334
 
@@ -263,9 +264,18 @@ refused at attach, or at start when the options come from a config, never ignore
 **broker-e364** broker-t362 — A driver that lists `request` in its `connectionScopes` runs per
 request, and a broker of that scope still opens on its first publish.
 
+**broker-d365** broker-t362 — `eager` with `connectionScope: 'request'`: refused
+(`leyyo.broker.eager-request`), the option at attach, its driver's key at start, or
+`BROKER_EAGER=true` at start; never ignored.
+
+**broker-d366** broker-t362 — A pulled listener on a broker of the request scope: the start fails
+(`leyyo.broker.request-inbound`), also for a listener that is held back or lazy.
+
 ## The NestJS way and the Leyyo way
 
 - `connectionScope: 'request'` on a driver that runs `process` only:
+- `eager` with `connectionScope: 'request'`: refused
+- A pulled listener on a broker of the request scope: the start fails
 
 ## Signatures
 

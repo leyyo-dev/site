@@ -120,4 +120,37 @@ The package defines no literals.
 
 ### Config
 
-- `ColumnarDatabricksConfig`, prefix `COLUMNAR_DATABRICKS`: `COLUMNAR_DATABRICKS_HOST`: leyyo.core.PlainText, `COLUMNAR_DATABRICKS_PATH`: leyyo.core.PlainText, `COLUMNAR_DATABRICKS_TOKEN`: leyyo.core.PlainText | undefined, `COLUMNAR_DATABRICKS_CATALOG`: leyyo.core.PlainText | undefined, `COLUMNAR_DATABRICKS_SCHEMA`: leyyo.core.PlainText | undefined, `COLUMNAR_DATABRICKS_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DATABRICKS_EAGER`: boolean | undefined
+- `ColumnarDatabricksConfig` (leyyo.columnar.databricks.ColumnarDatabricksConfig), prefix `COLUMNAR_DATABRICKS`: `COLUMNAR_DATABRICKS_HOST`: leyyo.core.PlainText, `COLUMNAR_DATABRICKS_PATH`: leyyo.core.PlainText, `COLUMNAR_DATABRICKS_TOKEN`: leyyo.core.PlainText | undefined, `COLUMNAR_DATABRICKS_CATALOG`: leyyo.core.PlainText | undefined, `COLUMNAR_DATABRICKS_SCHEMA`: leyyo.core.PlainText | undefined, `COLUMNAR_DATABRICKS_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DATABRICKS_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/columnar-databricks
+const COLUMNAR_DATABRICKS_CONFIG: "leyyo.columnar.databricks.ColumnarDatabricksConfig";
+class ColumnarDatabricksConfig implements ColumnarDatabricksConf {
+  host: string;
+  path: string;
+  token: string | undefined;
+  catalog: string | undefined;
+  schema: string | undefined;
+  queryTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarDatabricksConf extends ColumnarOptions {
+  readonly host: string;
+  readonly path: string;
+  readonly token?: string | undefined;
+  readonly catalog?: string | undefined;
+  readonly schema?: string | undefined;
+}
+interface ColumnarDatabricksOptions extends ColumnarDatabricksConf {
+  readonly configuration?: Readonly<Record<string, string>> | undefined;
+}
+class ColumnarDatabricks extends ColumnarBase<DatabricksSession, ColumnarDatabricksOptions, ColumnarDatabricksConf> {
+  static create(name?: string): ColumnarDatabricksSetup;
+}
+class ColumnarDatabricksSetup extends ColumnarSetup<ColumnarDatabricks, ColumnarDatabricksOptions, ColumnarDatabricksConf, ColumnarDatabricksNative> {}
+type ColumnarDatabricksNative = Partial<OmitEach<DatabricksConnectionOptions, (typeof OWN_KEYS)[number]>>;
+type DatabricksConnectionOptions = Parameters<DBSQLClient['connect']>[0];
+type DatabricksSession = Awaited<ReturnType<DBSQLClient['openSession']>>;
+```

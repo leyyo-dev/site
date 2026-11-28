@@ -121,7 +121,15 @@ The package defines no literals.
 
 ### Config
 
-- `ColumnarSnowflakeConfig`, prefix `COLUMNAR_SNOWFLAKE`: `COLUMNAR_SNOWFLAKE_ACCOUNT`: leyyo.core.PlainText, `COLUMNAR_SNOWFLAKE_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_WAREHOUSE`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_DATABASE`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_SCHEMA`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_ROLE`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_AUTHENTICATOR`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_SNOWFLAKE_EAGER`: boolean | undefined
+- `ColumnarSnowflakeConfig` (leyyo.columnar.snowflake.ColumnarSnowflakeConfig), prefix `COLUMNAR_SNOWFLAKE`: `COLUMNAR_SNOWFLAKE_ACCOUNT`: leyyo.core.PlainText, `COLUMNAR_SNOWFLAKE_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_WAREHOUSE`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_DATABASE`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_SCHEMA`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_ROLE`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_AUTHENTICATOR`: leyyo.core.PlainText | undefined, `COLUMNAR_SNOWFLAKE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_SNOWFLAKE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.columnar.snowflake.named-params`: Snowflake takes positional parameters (? or :1) as an array
+  - Why: Snowflake binds parameters by position (? or :1, :2, ...); it has no named placeholders.
+  - Fix: Write the placeholders as ? (or :1, :2) and pass an array in their order: execute('SELECT * FROM events WHERE kind = ?', [kind]).
 
 ## Use cases
 
@@ -167,3 +175,37 @@ await columnars.get().execute('SELECT 1');
 - Migrations and seeds at start open only the connections they have steps for.
 
 **columnar-u227** columnar-t223, columnar-t224, columnar-t225, columnar-t226
+
+## Signatures
+
+```ts
+// @leyyo/columnar-snowflake
+const COLUMNAR_SNOWFLAKE_CONFIG: "leyyo.columnar.snowflake.ColumnarSnowflakeConfig";
+class ColumnarSnowflakeConfig implements ColumnarSnowflakeOptions {
+  account: string;
+  user: string | undefined;
+  password: string | undefined;
+  warehouse: string | undefined;
+  database: string | undefined;
+  schema: string | undefined;
+  role: string | undefined;
+  authenticator: string | undefined;
+  queryTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarSnowflakeOptions extends ColumnarOptions {
+  readonly account: string;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly warehouse?: string | undefined;
+  readonly database?: string | undefined;
+  readonly schema?: string | undefined;
+  readonly role?: string | undefined;
+  readonly authenticator?: string | undefined;
+}
+class ColumnarSnowflake extends ColumnarBase<Connection, ColumnarSnowflakeOptions> {
+  static create(name?: string): ColumnarSnowflakeSetup;
+}
+class ColumnarSnowflakeSetup extends ColumnarSetup<ColumnarSnowflake, ColumnarSnowflakeOptions, ColumnarSnowflakeOptions, ColumnarSnowflakeNative> {}
+type ColumnarSnowflakeNative = Omit<ConnectionOptions, (typeof OWN_KEYS)[number]>;
+```

@@ -156,4 +156,42 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentRazorpayConfig`, prefix `PAYMENT_RAZORPAY`: `PAYMENT_RAZORPAY_KEY_ID`: leyyo.core.PlainText, `PAYMENT_RAZORPAY_KEY_SECRET`: leyyo.core.PlainText, `PAYMENT_RAZORPAY_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_RAZORPAY_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_RAZORPAY_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_RAZORPAY_EAGER`: boolean | undefined
+- `PaymentRazorpayConfig` (leyyo.payment.razorpay.PaymentRazorpayConfig), prefix `PAYMENT_RAZORPAY`: `PAYMENT_RAZORPAY_KEY_ID`: leyyo.core.PlainText, `PAYMENT_RAZORPAY_KEY_SECRET`: leyyo.core.PlainText, `PAYMENT_RAZORPAY_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_RAZORPAY_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_RAZORPAY_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_RAZORPAY_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.razorpay.missing-key`: A Razorpay connection needs the Key ID and the Key Secret of an API key
+  - Why: Razorpay takes Basic authentication of the Key ID (rzp_test_... or rzp_live_...) and its Key Secret.
+  - Fix: Give PAYMENT_RAZORPAY_KEY_ID=rzp_test_... and PAYMENT_RAZORPAY_KEY_SECRET from the Dashboard.
+- `leyyo.payment.razorpay.missing-webhook-secret`: Verifying a Razorpay notification needs the secret of the webhook
+  - Why: Razorpay signs every webhook with the secret given when the webhook was set up in the Dashboard.
+  - Fix: Give PAYMENT_RAZORPAY_WEBHOOK_SECRET, the secret of the webhook in the Dashboard.
+
+## Signatures
+
+```ts
+const PAYMENT_RAZORPAY_BASE_URL: "https://api.razorpay.com";
+const PAYMENT_RAZORPAY_CONFIG: "leyyo.payment.razorpay.PaymentRazorpayConfig";
+class PaymentRazorpayConfig implements PaymentRazorpayOptions {
+  keyId: string;
+  keySecret: string;
+  webhookSecret: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentRazorpayOptions extends PaymentOptions {
+  readonly keyId: string;
+  readonly keySecret: string;
+  readonly webhookSecret?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentRazorpay extends PaymentBase<HttpClient, PaymentRazorpayOptions> {
+  readonly features: readonly PaymentFeature[];
+  readonly idempotentOperations: readonly PaymentOperation[];
+  static create(name?: string): PaymentRazorpaySetup;
+}
+class PaymentRazorpaySetup extends PaymentSetup<PaymentRazorpay, PaymentRazorpayOptions> {}
+```

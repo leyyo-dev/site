@@ -247,20 +247,20 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The doc decorators',
     summary:
-      'What a type, a validator or `@Pii` already says reaches the document by itself; the doc decorators of `@leyyo/doc` add only what code cannot say: `@Description` and `@Example` on a DTO or a field, `@Summary` and `@Tag` on a route or a contract, `@Deprecated` with what to use instead. They describe and never change what runs, so removing one changes the document and nothing else. A route deprecated with `@Deprecated` of `@leyyo/core` (the deprecating an API page, /deprecating-an-api/) is `deprecated: true` in the document too, the method’s deprecation winning over the class’s and a controller not taking its contract’s class-wide one; with `deprecatedAt` or `sunset`, every response of the operation, its errors included, describes the headers the server sends with it (`Deprecation` of RFC 9745, `Sunset` of RFC 8594, `Link` with `rel="successor-version"` of RFC 8288), each a `string` with its value as `example`, and only those it sends: a deprecation by versions only is `deprecated: true` with no header. `@Deprecated(reason?)` of `@leyyo/doc` is a current limit, to be retired in favour of core’s: both are named `Deprecated`, so a file that needs both imports one under another name (`import { Deprecated as CoreDeprecated } from \'@leyyo/core\'`); on a route both mark the operation, but only core’s documents (and sends) the headers, so prefer core’s there; on a DTO class or field only doc’s marks the schema `deprecated: true` today, as `dock` below shows, while core’s warns when an input carries the field but the schema does not say so yet.',
+      'What a type, a validator or `@Pii` already says reaches the document by itself; the doc decorators of `@leyyo/doc` add only what code cannot say: `@Description` and `@Example` on a DTO or a field, `@Summary` and `@Tag` on a route or a contract. They describe and never change what runs, so removing one changes the document and nothing else. A route deprecated with `@Deprecated` of `@leyyo/core` (the deprecating an API page, /deprecating-an-api/) is `deprecated: true` in the document too, the method’s deprecation winning over the class’s and a controller not taking its contract’s class-wide one; with `deprecatedAt` or `sunset`, every response of the operation, its errors included, describes the headers the server sends with it (`Deprecation` of RFC 9745, `Sunset` of RFC 8594, `Link` with `rel="successor-version"` of RFC 8288), each a `string` with its value as `example`, and only those it sends: a deprecation by versions only is `deprecated: true` with no header. `@Deprecated(reason?)` of `@leyyo/doc` is deprecated itself: since 2.0.17, removed in 3.0, in favour of core’s. Until 3.0 it still marks what it decorates; its first use in a process is the developer warning `leyyo.core.deprecated.used` (`leyyo.doc.Deprecated is deprecated since 2.0.17 and removed in 3.0; use @Deprecated of @leyyo/core`), `deprecations.list()` lists it as `leyyo.doc.Deprecated`, and TypeScript and `@typescript-eslint/no-deprecated` mark every use. On a route, a plain `import { Deprecated } from \'@leyyo/core\'` replaces it, with `since` and `removeIn` (`use`, `deprecatedAt` and `sunset` for the headers); only a file that keeps both for a while imports one under another name. On a DTO class or field keep doc’s until 3.0: only it marks the schema `deprecated: true`, while core’s warns when an input carries the field but the schema does not say so yet. A deprecated value of a literal or an enum (`defineLiteral(Items, fqn, { deprecated: { value: { since, removeIn, use? } } })`, `defineEnum` the same) keeps every value in its `enum` and lists the deprecated ones next to it in `x-deprecated-values` (in the order of the values), with a line in the description that viewers show (`Deprecated values: "legacy-hold" (since 2.4, removed in 3.0; use on-hold)`), since JSON Schema has `deprecated` only for a whole schema; samples never pick such a value unless only such values are left. The versions of one method and path (`@Version(n)`) are one operation, `deprecated: true` only when every version is: when only some are, `x-leyyo-versions` marks them and a line of the description names them, and a deprecation header that only some versions send says so in its description (`sent by version 1 only`) and gives each version’s value as an example of its own.',
     examples: [
       {
         id: 'api-docs-decorators',
         title: 'Words for the client developers, without changing what runs',
         intro:
-          'The partner developers kept asking what `station` means and whether `dock` still matters. The types already say the shape; the doc decorators add the words, and only the document changes.',
+          'The partner developers kept asking what `station` means and whether `dock` still matters. The types already say the shape; the doc decorators add the words, and only the document changes. `dock` is deprecated with core’s `@Deprecated`, which warns when an input carries it; the schema does not mark it yet.',
         kind: 'run',
         logs: false,
         code: `// src/fleet/bike.dto.ts
-import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+import { defineNamespace, Deprecated, Field, Fqn, Input, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
-import { Deprecated, Description, Example, Summary, Tag } from '@leyyo/doc';
+import { Description, Example, Summary, Tag } from '@leyyo/doc';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
 
 const FQN = defineNamespace('velo.fleet');
@@ -270,7 +270,7 @@ const FQN = defineNamespace('velo.fleet');
 class BikeDto {
   @Example('b-17') @Field('leyyo.core.PlainText') id!: string;
   @Description('Where it was last locked') @Example('Kadıköy pier') @Field('leyyo.core.PlainText') station!: string;
-  @Deprecated('use station') @Field('leyyo.core.PlainText | undefined') dock?: string;
+  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'station' }) @Field('leyyo.core.PlainText | undefined') dock?: string; // warns on an input that carries it
 }
 @Fqn(FQN.of('BikeId'))
 class BikeIdDto {
@@ -300,11 +300,10 @@ out('bike', doc.components.schemas['velo.fleet.Bike']);`,
         id: 'api-docs-deprecated-route',
         title: 'A route on its way out, in the document',
         intro:
-          'The first bikes route goes away on 1 June 2027, and `/v2/bikes` replaces it. The route is deprecated with `@Deprecated` of `@leyyo/core`, imported under another name since the doc decorators have their own; the document marks the operation and describes the headers of every answer.',
+          'The first bikes route goes away on 1 June 2027, and `/v2/bikes` replaces it. The route is deprecated with `@Deprecated` of `@leyyo/core`, a plain import; the document marks the operation and describes the headers of every answer.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
-import { Deprecated as CoreDeprecated } from '@leyyo/core'; // the doc decorators have a Deprecated too
+        code: `import { defineNamespace, Deprecated, Field, Fqn, Input, Output } from '@leyyo/core';
 import { Get, Path } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { OpenApiProvider } from '@leyyo/doc-openapi';
@@ -319,7 +318,7 @@ class BikeV1IdDto {
 @Controller({ path: '/v1/bikes' })
 class BikesV1Controller {
   @Get('/:bikeId')
-  @CoreDeprecated({ since: '2.4', removeIn: '3.0', use: '/v2/bikes', deprecatedAt: '2026-12-01', sunset: '2027-06-01' })
+  @Deprecated({ since: '2.4', removeIn: '3.0', use: '/v2/bikes', deprecatedAt: '2026-12-01', sunset: '2027-06-01' })
   @Input(BikeV1IdDto)
   @Output('string')
   one(input: BikeV1IdDto): string {

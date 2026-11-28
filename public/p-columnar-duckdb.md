@@ -94,7 +94,7 @@ The package defines no literals.
 
 ### Config
 
-- `ColumnarDuckdbConfig`, prefix `COLUMNAR_DUCKDB`: `COLUMNAR_DUCKDB_FILE`: leyyo.core.PlainText, `COLUMNAR_DUCKDB_IS_READ_ONLY`: boolean | undefined, `COLUMNAR_DUCKDB_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DUCKDB_EAGER`: boolean | undefined
+- `ColumnarDuckdbConfig` (leyyo.columnar.duckdb.ColumnarDuckdbConfig), prefix `COLUMNAR_DUCKDB`: `COLUMNAR_DUCKDB_FILE`: leyyo.core.PlainText, `COLUMNAR_DUCKDB_IS_READ_ONLY`: boolean | undefined, `COLUMNAR_DUCKDB_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DUCKDB_EAGER`: boolean | undefined
 
 ## Use cases
 
@@ -123,3 +123,25 @@ const local = ColumnarDuckdb.create('scratch').configure({ file: ':memory:' }).a
 the price is that DuckDB's dialect is used, and tests of another dialect run against that system.
 
 **columnar-u20**
+
+## Signatures
+
+```ts
+// @leyyo/columnar-duckdb
+class ColumnarDuckdb extends ColumnarBase<DuckDBConnection, ColumnarDuckdbOptions> {
+  static create(name?: string): ColumnarDuckdbSetup;
+}
+class ColumnarDuckdbSetup extends ColumnarSetup<ColumnarDuckdb, ColumnarDuckdbOptions, ColumnarDuckdbOptions, ColumnarDuckdbNative> {}
+type ColumnarDuckdbNative = Readonly<Record<string, string>>;
+const COLUMNAR_DUCKDB_CONFIG: "leyyo.columnar.duckdb.ColumnarDuckdbConfig";
+class ColumnarDuckdbConfig implements ColumnarDuckdbOptions {
+  file: string;
+  isReadOnly: boolean | undefined;
+  queryTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarDuckdbOptions extends ColumnarOptions {
+  readonly file: string;
+  readonly isReadOnly?: boolean | undefined;
+}
+```

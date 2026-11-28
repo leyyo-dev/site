@@ -68,6 +68,20 @@
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.fleet\",\n  \"message\": \"cache notice not sent; the copies expire on their own\",\n  \"fields\": {\n    \"bikeId\": \"b-17\"\n  }\n}"
       }
     ],
+    "pubsub-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.pubsub.unsupported-scope\""
+      }
+    ],
     "pubsub-operations": [
       {
         "label": "log line (info)",

@@ -122,4 +122,40 @@ The package defines no literals.
 
 ### Config
 
-- `ColumnarBigqueryConfig`, prefix `COLUMNAR_BIGQUERY`: `COLUMNAR_BIGQUERY_LOCATION`: leyyo.core.PlainText | undefined, `COLUMNAR_BIGQUERY_DATASET`: leyyo.core.PlainText | undefined, `COLUMNAR_BIGQUERY_API_ENDPOINT`: leyyo.core.PlainText | undefined, `COLUMNAR_BIGQUERY_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_BIGQUERY_EAGER`: boolean | undefined
+- `ColumnarBigqueryConfig` (leyyo.columnar.bigquery.ColumnarBigqueryConfig), prefix `COLUMNAR_BIGQUERY`: `COLUMNAR_BIGQUERY_LOCATION`: leyyo.core.PlainText | undefined, `COLUMNAR_BIGQUERY_DATASET`: leyyo.core.PlainText | undefined, `COLUMNAR_BIGQUERY_API_ENDPOINT`: leyyo.core.PlainText | undefined, `COLUMNAR_BIGQUERY_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_BIGQUERY_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.columnar.bigquery.records-dataset`: BigQuery keeps the records of a connection in its default dataset, and it has none
+  - Why: getRecord and setRecordIf keep their table, leyyo_columnar_records, in the default dataset of the connection.
+  - Fix: Set the default dataset of the "<name>" connection: .configure({ ..., dataset: 'analytics' }) or COLUMNAR_BIGQUERY_DATASET.
+- `leyyo.columnar.bigquery.table-name`: A BigQuery table is `dataset.table` or `project.dataset.table`, or `table` with a default dataset
+  - Why: BigQuery loads rows into a table of a dataset; a table name without one needs the default dataset of the connection.
+  - Fix: Name the table as dataset.table or project.dataset.table in insert(...) on the "<name>" connection.
+    Or set the default dataset: .configure({ ..., dataset: 'analytics' }) or COLUMNAR_BIGQUERY_DATASET.
+
+## Signatures
+
+```ts
+// @leyyo/columnar-bigquery
+class ColumnarBigquery extends ColumnarBase<BigQuery, ColumnarBigqueryOptions> {
+  static create(name?: string): ColumnarBigquerySetup;
+}
+class ColumnarBigquerySetup extends ColumnarSetup<ColumnarBigquery, ColumnarBigqueryOptions, ColumnarBigqueryOptions, ColumnarBigqueryNative> {}
+type ColumnarBigqueryNative = Omit<BigQueryOptions, 'projectId' | 'apiEndpoint' | 'location'>;
+const COLUMNAR_BIGQUERY_CONFIG: "leyyo.columnar.bigquery.ColumnarBigqueryConfig";
+class ColumnarBigqueryConfig extends ColumnarBigqueryConfig_base implements ColumnarBigqueryOptions {
+  location: string | undefined;
+  dataset: string | undefined;
+  apiEndpoint: string | undefined;
+  queryTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarBigqueryOptions extends ColumnarOptions, GcpCredentialsOptions {
+  readonly location?: string | undefined;
+  readonly dataset?: string | undefined;
+  readonly apiEndpoint?: string | undefined;
+}
+```

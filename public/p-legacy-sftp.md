@@ -150,4 +150,67 @@ The package defines no literals.
 
 ### Config
 
-- `LegacySftpConfig`, prefix `LEGACY_SFTP`: `LEGACY_SFTP_ROOT`: leyyo.core.PlainText | undefined, `LEGACY_SFTP_DOWNLOAD_IDLE_TIMEOUT_MS`: leyyo.core.Integer | undefined
+- `LegacySftpConfig` (leyyo.legacy.sftp.LegacySftpConfig), prefix `LEGACY_SFTP`: `LEGACY_SFTP_ROOT`: leyyo.core.PlainText | undefined, `LEGACY_SFTP_DOWNLOAD_IDLE_TIMEOUT_MS`: leyyo.core.Integer | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.legacy.sftp.invalid-root`: The root of an SFTP connection is an existing folder on the server
+  - Why: Every path of the connection is relative to its root; the driver never creates the root itself.
+  - Fix: Create the folder on the server, or set root (LEGACY_SFTP_ROOT) to an existing folder.
+- `leyyo.legacy.sftp.memory-unsupported`: The SFTP server in memory has no <call>
+  - Why: An SFTP server in memory keeps files only (the calls of LegacyFiles); it runs no command and has no SFTP channel.
+  - Fix: Test commands with LegacySshMemory of @leyyo/legacy-ssh/testing, and code that needs the channel against a real server (LEGACY_SFTP_* keys).
+
+## Signatures
+
+```ts
+// @leyyo/legacy-sftp
+const LEGACY_SFTP_CONFIG: "leyyo.legacy.sftp.LegacySftpConfig";
+class LegacySftpConfig extends LegacySshCommonConfig implements LegacySftpOptions {
+  root: string | undefined;
+  downloadIdleTimeoutMs: number | undefined;
+}
+interface LegacySftpOptions extends LegacySshOptions {
+  readonly root?: string | undefined;
+  readonly downloadIdleTimeoutMs?: number | undefined;
+}
+class LegacySftp extends LegacySsh<LegacySftpOptions> implements LegacyFiles {
+  static create(name?: string): LegacySftpSetup;
+  get $leyyo(): LegacySftpLeyyo;
+  list(path?: string): Promise<LegacyFileEntry[]>;
+  stat(path: string): Promise<LegacyFileEntry | undefined>;
+  exists(path: string): Promise<boolean>;
+  read(path: string): Promise<Uint8Array>;
+  readStream(path: string): Promise<Readable>;
+  write(path: string, body: LegacyFileBody, options?: LegacyWriteOptions): Promise<void>;
+  rename(from: string, to: string): Promise<void>;
+  remove(path: string): Promise<void>;
+  mkdir(path: string): Promise<void>;
+  rmdir(path: string): Promise<void>;
+}
+class LegacySftpSetup extends LegacySshSetup<LegacySftpOptions, LegacySftp> {}
+interface LegacySftpLeyyo extends LegacyBaseLeyyo<LegacySftpOptions> {
+  channel(): Promise<SFTPWrapper>;
+}
+
+// @leyyo/legacy-sftp/testing
+class LegacySftpMemory extends LegacySftp {
+  readonly files: LegacyFilesMemory;
+  static create(name?: string): LegacySftpMemorySetup;
+  get $leyyo(): LegacySftpLeyyo;
+  list(path?: string): Promise<LegacyFileEntry[]>;
+  stat(path: string): Promise<LegacyFileEntry | undefined>;
+  exists(path: string): Promise<boolean>;
+  read(path: string): Promise<Uint8Array>;
+  readStream(path: string): Promise<Readable>;
+  write(path: string, body: LegacyFileBody, options?: LegacyWriteOptions): Promise<void>;
+  rename(from: string, to: string): Promise<void>;
+  remove(path: string): Promise<void>;
+  mkdir(path: string): Promise<void>;
+  rmdir(path: string): Promise<void>;
+  exec(command: string): Promise<LegacySshExecResult>;
+}
+class LegacySftpMemorySetup extends LegacySshSetup<LegacySftpOptions, LegacySftpMemory> {}
+```

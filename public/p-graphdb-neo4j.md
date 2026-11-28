@@ -215,9 +215,14 @@ refused at attach, or at start when the options come from a config, never ignore
 **graphdb-e172** graphdb-t170 — A driver that lists `request` in its `connectionScopes` runs per
 request, and a connection of that scope still opens on its first call.
 
+**graphdb-d173** graphdb-t170 — `eager` with `connectionScope: 'request'`: refused
+(`leyyo.graphdb.eager-request`), the option at attach, or `GRAPHDB_EAGER=true` at start; never
+ignored.
+
 ## The NestJS way and the Leyyo way
 
 - `connectionScope: 'request'` on a driver that runs `process` only:
+- `eager` with `connectionScope: 'request'`: refused
 
 ## Signatures
 

@@ -156,6 +156,20 @@
         "code": "[\n  {\n    \"job\": \"nightly-invoices\",\n    \"shop\": \"kadikoy\"\n  },\n  {\n    \"job\": \"battery-report\",\n    \"shop\": \"kadikoy\"\n  }\n]"
       }
     ],
+    "brokers-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.broker.unsupported-scope\""
+      }
+    ],
     "brokers-operations": [
       {
         "label": "log line (info)",

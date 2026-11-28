@@ -164,4 +164,49 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentSquareConfig`, prefix `PAYMENT_SQUARE`: `PAYMENT_SQUARE_ACCESS_TOKEN`: leyyo.core.PlainText, `PAYMENT_SQUARE_LOCATION_ID`: leyyo.core.PlainText, `PAYMENT_SQUARE_IS_SANDBOX`: boolean | undefined, `PAYMENT_SQUARE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_WEBHOOK_URL`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_API_VERSION`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_SQUARE_EAGER`: boolean | undefined
+- `PaymentSquareConfig` (leyyo.payment.square.PaymentSquareConfig), prefix `PAYMENT_SQUARE`: `PAYMENT_SQUARE_ACCESS_TOKEN`: leyyo.core.PlainText, `PAYMENT_SQUARE_LOCATION_ID`: leyyo.core.PlainText, `PAYMENT_SQUARE_IS_SANDBOX`: boolean | undefined, `PAYMENT_SQUARE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_WEBHOOK_URL`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_API_VERSION`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_SQUARE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_SQUARE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.square.missing-token`: A Square connection needs an access token and a location
+  - Why: Square takes the access token as a bearer token; payments and payment links belong to a location.
+  - Fix: Give PAYMENT_SQUARE_ACCESS_TOKEN and PAYMENT_SQUARE_LOCATION_ID from the Developer Console.
+- `leyyo.payment.square.missing-webhook-secret`: Verifying a Square notification needs the signature key and the notification URL
+  - Why: Square signs the notification URL and the body with the signature key of the subscription.
+  - Fix: Give PAYMENT_SQUARE_WEBHOOK_SECRET and PAYMENT_SQUARE_WEBHOOK_URL (exactly as registered) from the Developer Console.
+
+## Signatures
+
+```ts
+const PAYMENT_SQUARE_API_VERSION: "2026-11-18";
+const PAYMENT_SQUARE_BASE_URL: "https://connect.squareup.com";
+const PAYMENT_SQUARE_CONFIG: "leyyo.payment.square.PaymentSquareConfig";
+const PAYMENT_SQUARE_SANDBOX_URL: "https://connect.squareupsandbox.com";
+class PaymentSquareConfig implements PaymentSquareOptions {
+  accessToken: string;
+  locationId: string;
+  isSandbox: boolean | undefined;
+  webhookSecret: string | undefined;
+  webhookUrl: string | undefined;
+  apiVersion: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentSquareOptions extends PaymentOptions {
+  readonly accessToken: string;
+  readonly locationId: string;
+  readonly isSandbox?: boolean | undefined;
+  readonly webhookSecret?: string | undefined;
+  readonly webhookUrl?: string | undefined;
+  readonly apiVersion?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentSquare extends PaymentBase<HttpClient, PaymentSquareOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentSquareSetup;
+}
+class PaymentSquareSetup extends PaymentSetup<PaymentSquare, PaymentSquareOptions> {}
+```

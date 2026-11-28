@@ -105,4 +105,36 @@ The package defines no literals.
 
 ### Config
 
-- `SqlSqliteConfig`, prefix `SQL_SQLITE`: `SQL_SQLITE_FILE`: leyyo.core.PlainText, `SQL_SQLITE_IS_READ_ONLY`: boolean = false, `SQL_SQLITE_ACQUIRE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_SQLITE_EAGER`: boolean | undefined
+- `SqlSqliteConfig` (leyyo.sql.sqlite.SqlSqliteConfig), prefix `SQL_SQLITE`: `SQL_SQLITE_FILE`: leyyo.core.PlainText, `SQL_SQLITE_IS_READ_ONLY`: boolean = false, `SQL_SQLITE_ACQUIRE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_SQLITE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.sql.sqlite.statement-in-transaction`: A statement of <name> ran on the connection inside its own transaction
+  - Why: A SQLite transaction holds the connection until its work ends; a statement that leaves it inside the work (requires-new, not-supported) would wait for it forever.
+  - Fix: Let the statement join the transaction (propagation required or supports), or run it after the transaction ended.
+
+## Signatures
+
+```ts
+const SQL_SQLITE_CONFIG: "leyyo.sql.sqlite.SqlSqliteConfig";
+class SqlSqliteConfig implements SqlSqliteOptions {
+  file: string;
+  isReadOnly: boolean;
+  acquireTimeoutMs: number;
+  streamIdleTimeoutMs: number;
+  eager: boolean | undefined;
+}
+type SqlSqliteOptions = SqlFileOptions;
+class SqlSqlite extends SqlBase<DatabaseSync, SqlSqliteOptions> {
+  static create(name?: string): SqlSqliteSetup;
+  lease(): Promise<SqlSqliteLease>;
+  transaction<T>(work: (tx: SqlTransaction) => Promise<T>, options?: SqlTransactionOptions): Promise<T>;
+}
+class SqlSqliteSetup extends SqlSetup<SqlSqlite, SqlSqliteOptions, SqlSqliteOptions, DatabaseSyncOptions> {}
+interface SqlSqliteLease {
+  readonly native: DatabaseSync;
+  readonly release: () => void;
+}
+```

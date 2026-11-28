@@ -99,4 +99,44 @@ The package defines no literals.
 
 ### Config
 
-- `WidecolumnAzureConfig`, prefix `WIDECOLUMN_AZURE`: `WIDECOLUMN_AZURE_CONNECTION_STRING`: leyyo.core.PlainText | undefined, `WIDECOLUMN_AZURE_URL`: leyyo.core.PlainText | undefined, `WIDECOLUMN_AZURE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_MAX_TABLES`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_EAGER`: boolean | undefined
+- `WidecolumnAzureConfig` (leyyo.widecolumn.azure.WidecolumnAzureConfig), prefix `WIDECOLUMN_AZURE`: `WIDECOLUMN_AZURE_CONNECTION_STRING`: leyyo.core.PlainText | undefined, `WIDECOLUMN_AZURE_URL`: leyyo.core.PlainText | undefined, `WIDECOLUMN_AZURE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_MAX_TABLES`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.widecolumn.azure.missing-account`: An Azure Table connection needs a connection string or the URL of its account
+  - Why: The Table service client is made from the connection string of the account, or from its table endpoint with a credential (a SAS in the URL, an account key, a token of Microsoft Entra ID).
+  - Fix: Give the "<name>" connection one of them: set WIDECOLUMN_AZURE_CONNECTION_STRING or WIDECOLUMN_AZURE_URL (WIDECOLUMN_AZURE_{NAME}_* for a name other than main) and .configure(WIDECOLUMN_AZURE_CONFIG); with the URL, Entra ID comes from WIDECOLUMN_AZURE_TENANT_ID, _CLIENT_ID, _CLIENT_SECRET, ... or the default chain.
+    Or in code: .configure({ url, credential: new AzureNamedKeyCredential(account, key) }).
+- `leyyo.widecolumn.azure.repeated-credential`: An Azure Table connection takes one credential
+  - Why: A credential object, a connection string or a SAS in the URL already signs the calls, so the Entra ID options would never be used.
+  - Fix: Keep one on the "<name>" connection: remove the Entra ID options (WIDECOLUMN_AZURE_CLIENT_SECRET, _CLIENT_CERTIFICATE_PATH, _FEDERATED_TOKEN_FILE, _MANAGED_IDENTITY_CLIENT_ID), or the credential, the connection string or the SAS.
+
+## Signatures
+
+```ts
+// @leyyo/widecolumn-azure
+const WIDECOLUMN_AZURE_MAX_TABLES: 1000;
+class WidecolumnAzure extends WidecolumnBase<TableServiceClient, WidecolumnAzureOptions, WidecolumnAzureConf> {
+  static create(name?: string): WidecolumnAzureSetup;
+}
+class WidecolumnAzureSetup extends WidecolumnSetup<WidecolumnAzure, WidecolumnAzureOptions, WidecolumnAzureConf, TableServiceClientOptions> {}
+const WIDECOLUMN_AZURE_CONFIG: "leyyo.widecolumn.azure.WidecolumnAzureConfig";
+class WidecolumnAzureConfig extends WidecolumnAzureConfig_base implements WidecolumnAzureConf {
+  connectionString: string | undefined;
+  url: string | undefined;
+  timeoutMs: number | undefined;
+  maxScanRows: number | undefined;
+  maxTables: number | undefined;
+  eager: boolean | undefined;
+}
+interface WidecolumnAzureConf extends WidecolumnOptions, AzureCredentialsOptions {
+  readonly connectionString?: string | undefined;
+  readonly url?: string | undefined;
+  readonly maxTables?: number | undefined;
+}
+interface WidecolumnAzureOptions extends WidecolumnAzureConf {
+  readonly credential?: NamedKeyCredential | SASCredential | TokenCredential | undefined;
+}
+```

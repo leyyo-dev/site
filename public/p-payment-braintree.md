@@ -157,4 +157,47 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentBraintreeConfig`, prefix `PAYMENT_BRAINTREE`: `PAYMENT_BRAINTREE_PUBLIC_KEY`: leyyo.core.PlainText, `PAYMENT_BRAINTREE_PRIVATE_KEY`: leyyo.core.PlainText, `PAYMENT_BRAINTREE_CURRENCY`: leyyo.core.PlainText, `PAYMENT_BRAINTREE_MERCHANT_ACCOUNT_ID`: leyyo.core.PlainText | undefined, `PAYMENT_BRAINTREE_API_VERSION`: leyyo.core.PlainText | undefined, `PAYMENT_BRAINTREE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_BRAINTREE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_BRAINTREE_EAGER`: boolean | undefined
+- `PaymentBraintreeConfig` (leyyo.payment.braintree.PaymentBraintreeConfig), prefix `PAYMENT_BRAINTREE`: `PAYMENT_BRAINTREE_PUBLIC_KEY`: leyyo.core.PlainText, `PAYMENT_BRAINTREE_PRIVATE_KEY`: leyyo.core.PlainText, `PAYMENT_BRAINTREE_CURRENCY`: leyyo.core.PlainText, `PAYMENT_BRAINTREE_MERCHANT_ACCOUNT_ID`: leyyo.core.PlainText | undefined, `PAYMENT_BRAINTREE_API_VERSION`: leyyo.core.PlainText | undefined, `PAYMENT_BRAINTREE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_BRAINTREE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_BRAINTREE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.braintree.missing-keys`: A Braintree connection needs the public and the private key of an API key pair
+  - Why: The GraphQL API takes Basic authentication of the public key and the private key.
+  - Fix: Give PAYMENT_BRAINTREE_PUBLIC_KEY and PAYMENT_BRAINTREE_PRIVATE_KEY from the API page of the Control Panel.
+- `leyyo.payment.braintree.unknown-currency`: The currency of a Braintree connection is the ISO 4217 code of its merchant account
+  - Why: Braintree charges in the currency of the merchant account; the driver refuses a request in another one.
+  - Fix: Give PAYMENT_BRAINTREE_CURRENCY, e.g. EUR, the currency of the merchant account.
+
+## Signatures
+
+```ts
+const PAYMENT_BRAINTREE_BASE_URL: "https://payments.braintree-api.com";
+const PAYMENT_BRAINTREE_CONFIG: "leyyo.payment.braintree.PaymentBraintreeConfig";
+const PAYMENT_BRAINTREE_SANDBOX_URL: "https://payments.sandbox.braintree-api.com";
+const PAYMENT_BRAINTREE_VERSION: "2019-01-01";
+class PaymentBraintreeConfig implements PaymentBraintreeOptions {
+  publicKey: string;
+  privateKey: string;
+  currency: string;
+  merchantAccountId: string | undefined;
+  apiVersion: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentBraintreeOptions extends PaymentOptions {
+  readonly publicKey: string;
+  readonly privateKey: string;
+  readonly currency: string;
+  readonly merchantAccountId?: string | undefined;
+  readonly apiVersion?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentBraintree extends PaymentBase<HttpClient, PaymentBraintreeOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentBraintreeSetup;
+}
+class PaymentBraintreeSetup extends PaymentSetup<PaymentBraintree, PaymentBraintreeOptions> {}
+```

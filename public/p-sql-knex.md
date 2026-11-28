@@ -115,6 +115,32 @@ The package defines no literals.
 
 - host: `SqlKnexHost`
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.sql.knex.duplicate-name`: A knex named <name> is already attached
+  - Why: Every knex is found by its name; a second one with the same name could not be found again.
+  - Fix: Create the "<name>" setup once, or give the second one another name: SqlKnex.named('other-name').configure(...).
+- `leyyo.sql.knex.duplicate-type`: A knex database type named <type> is already registered
+  - Why: A type name picks one driver for every knex of the process; a second registration would replace the driver silently.
+  - Fix: Register "<type>" once (a package registers its own type when it is imported), or register yours under another name: sqlKnexTypes.register('my-<type>', { ... }).
+- `leyyo.sql.knex.missing-driver`: The knex type <type> needs <packageName>; install it
+  - Why: The drivers are optional peer dependencies; only the driver of a type in use is installed, and it is loaded at bootstrap.
+  - Fix: npm install <packageName>
+    If it is installed, the reason param says why it did not load.
+- `leyyo.sql.knex.missing-options`: The knex setup <name> needs .configure(...) before .attach()
+  - Why: A knex needs its database type, and the options or the driver config to read.
+  - Fix: Configure the "<name>" setup before it is attached: .configure('postgres') reads SQL_POSTGRES_*; .configure('postgres', { host, database, user, ... }) takes the options.
+    Or start with the static form: SqlKnex.named('<name>').configure('postgres').
+- `leyyo.sql.knex.not-found`: No knex named <name>
+  - Why: The pool holds only attached knex items, by name (main without one); setups left without .attach() are attached at bootstrap.
+- `leyyo.sql.knex.not-resolved`: The SQL connection of the knex <name> is known once the application starts
+  - Why: The knex loads its driver and opens or shares its SQL connection at bootstrap, after the config is loaded.
+  - Fix: Use the knex in code that runs after bootstrap (a request handler, a job), not at import or in a constructor: knexes.get('<name>').database.
+- `leyyo.sql.knex.unknown-type`: No knex database type named <type>
+  - Why: A knex runs on a registered database type, which names the driver package to load at bootstrap.
+
 ## Use cases
 
 ### knex and Kysely on the same connection (2026-11-07, 2026-11-13)
@@ -144,3 +170,89 @@ SqlKysely.configure('postgres'); // `main`, reads SQL_POSTGRES_*
   YugabyteDB and TiDB.
 
 **sql-u16**
+
+## Signatures
+
+```ts
+class SqlKnexHost {
+  resolve(): Promise<void>;
+  close(): Promise<void>;
+}
+const InjectKnex: ((name?: string) => KnexAccessorDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").DecoratorDef<InjectKnexOptions>>;
+const knexes: SqlKnexPool;
+class SqlKnex extends SqlLayerItemBase<SqlKnexTypeEntry, SqlKnexNative> {
+  static create(name?: string): SqlKnexSetup;
+  static configure<T extends SqlKnexType>(type: T, options?: SqlKnexTypes[T]): SqlKnexSetup;
+  static named(name: string): Pick<SqlKnexSetup, 'configure'>;
+  constructor(name: string, given: SqlKnexGiven, options: SqlKnexNative);
+  get native(): Knex;
+  execute<R = Record<string, unknown>>(query: SqlKnexQuery): Promise<SqlResult<R>>;
+}
+class SqlKnexSetup extends SqlLayerSetup<SqlKnexTypes, SqlKnexTypeEntry, SqlKnexNative, SqlKnex> {
+  constructor(name: string | undefined);
+}
+type SqlKnexNative = Omit<Knex.Config, 'connection' | 'connectionPool' | 'pool'>;
+interface SqlKnexPool {
+  get(name?: string): SqlKnex;
+  find(name?: string): SqlKnex | undefined;
+  list(): SqlKnex[];
+  $testReset(): void;
+  readonly $leyyo: SqlLayerPoolLeyyo<SqlKnex>;
+}
+type SqlKnexQuery = Knex.QueryBuilder | Knex.Raw | Knex.SchemaBuilder;
+class SqlKnexLeasePool {
+  constructor(lease: () => Promise<SqlKnexLease>);
+  acquire(): { promise: Promise<object>; };
+  release(connection: object): boolean;
+  destroy(): Promise<void>;
+  numFree(): number;
+  numUsed(): number;
+  numPendingAcquires(): number;
+}
+interface SqlKnexLease {
+  readonly connection: object;
+  readonly release: () => void;
+}
+const sqlKnexTypes: SqlKnexTypeRegistry;
+type SqlKnexDriver = SqlLayerDriver;
+type SqlKnexType = Extract<keyof SqlKnexTypes, string>;
+interface SqlKnexTypeEntry extends SqlLayerTypeEntry {
+  readonly client: string | typeof Knex.Client;
+  readonly isPooled: boolean;
+  readonly poolOf?: (database: SqlBase) => object;
+}
+type SqlKnexTypeRegistry = SqlLayerTypeRegistry<SqlKnexTypeEntry>;
+interface SqlKnexTypes {
+  postgres: SqlPostgresOptions;
+  mysql: SqlMysqlOptions;
+  mssql: SqlMssqlOptions;
+  oracle: SqlOracleOptions;
+  sqlite: SqlSqliteOptions;
+}
+function knex<TRecord extends {} = any, TResult = unknown[]>(config: Knex.Config | string): Knex<TRecord, TResult>;
+interface Knex<TRecord extends {} = any, TResult = any[]> extends Knex.QueryInterface<TRecord, TResult>, EventEmitter {
+  <TTable extends Knex.TableNames>(tableName: TTable, options?: TableOptions): Knex.QueryBuilder<Knex.TableType<TTable>, DeferredKeySelection<Knex.ResolveTable…
+  <TRecord2 extends {} = TRecord, TResult2 = DeferredKeySelection<TRecord2, never>[]>(tableName: Knex.TableDescriptor | Knex.AliasDict, options?: TableOptions)…
+  VERSION: string;
+  __knex__: string;
+  raw: Knex.RawBuilder<TRecord>;
+  transactionProvider(config?: Knex.TransactionConfig): Knex.TransactionProvider;
+  transaction(config?: Knex.TransactionConfig): Promise<Knex.Transaction>;
+  transaction(transactionScope?: null, config?: Knex.TransactionConfig): Promise<Knex.Transaction>;
+  transaction<T>(transactionScope: (trx: Knex.Transaction) => Promise<T> | void, config?: Knex.TransactionConfig): Promise<T>;
+  initialize(config?: Knex.Config): void;
+  destroy(callback: Function): void;
+  destroy(): Promise<void>;
+  batchInsert<TRecord2 extends {} = TRecord, TResult2 = number[]>(tableName: Knex.TableDescriptor, data: TRecord2 extends Knex.CompositeTableType<unknown> ? Re…
+  schema: Knex.SchemaBuilder;
+  queryBuilder<TRecord2 extends {} = TRecord, TResult2 = TResult>(): Knex.QueryBuilder<TRecord2, TResult2>;
+  client: any;
+  migrate: Knex.Migrator;
+  seed: Knex.Seeder;
+  fn: Knex.FunctionHelper;
+  ref: Knex.RefBuilder;
+  userParams: Record<string, any>;
+  withUserParams(params: Record<string, any>): Knex;
+  isTransaction?: boolean;
+}
+```

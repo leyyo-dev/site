@@ -89,8 +89,8 @@ with no server: the history and the lease are records there too.
 
 ### Config
 
-- `ColumnarMigrateConfig`, prefix `COLUMNAR_MIGRATE`: `COLUMNAR_MIGRATE_ON_START`: boolean = false
-- `ColumnarSeedConfig`, prefix `COLUMNAR_SEED`: `COLUMNAR_SEED_ON_START`: boolean = false
+- `ColumnarMigrateConfig` (leyyo.columnar.migrate.ColumnarMigrateConfig), prefix `COLUMNAR_MIGRATE`: `COLUMNAR_MIGRATE_ON_START`: boolean = false
+- `ColumnarSeedConfig` (leyyo.columnar.migrate.ColumnarSeedConfig), prefix `COLUMNAR_SEED`: `COLUMNAR_SEED_ON_START`: boolean = false
 
 ### Other exports
 
@@ -137,3 +137,40 @@ columnarSeeds.define({
 instead of pretending, since their tables come from ingestion specs deployed with the application.
 
 **columnar-u23**
+
+## Signatures
+
+```ts
+const COLUMNAR_MIGRATE_FILE_TECHS: ReadonlySet<string>;
+const columnarArea: MigrateArea<ColumnarBase, ColumnarBase>;
+const columnarMigrate: ColumnarMigrate;
+const columnarMigrations: import("@leyyo/migrate").Migrations<ColumnarBase<unknown, import("@leyyo/columnar").ColumnarOptions, import("@leyyo/columnar").Column…
+const columnarSeeds: import("@leyyo/migrate").Seeds<ColumnarBase<unknown, import("@leyyo/columnar").ColumnarOptions, import("@leyyo/columnar").ColumnarOptions>…
+interface ColumnarMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+const COLUMNAR_MIGRATE_CONFIG: "leyyo.columnar.migrate.ColumnarMigrateConfig";
+const COLUMNAR_SEED_CONFIG: "leyyo.columnar.migrate.ColumnarSeedConfig";
+class ColumnarMigrateConfig {
+  onStart: boolean;
+}
+class ColumnarSeedConfig {
+  onStart: boolean;
+}
+const COLUMNAR_MIGRATE_HISTORY_KEY: "leyyo-migrate:history";
+const COLUMNAR_MIGRATE_LEASE_KEY: "leyyo-migrate:lease";
+class ColumnarMigrateTarget implements MigrateTarget<ColumnarBase> {
+  readonly area: "columnar";
+  readonly tech: string;
+  readonly name: string;
+  constructor(_db: ColumnarBase);
+  locked<T>(work: (session: MigrateSession<ColumnarBase>) => Promise<T>): Promise<T>;
+}
+class ColumnarMigrateHost {
+  migrate(): Promise<void>;
+}
+class ColumnarSeedHost {
+  seed(): Promise<void>;
+}
+```

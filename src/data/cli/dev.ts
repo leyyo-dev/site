@@ -7,17 +7,23 @@ export const COMMAND: CliCommand = {
   order: 200,
   summary:
     'The local development environment of one service: the containers its drivers need, their keys in .env, a trace dashboard, and the service.',
-  usage: ['leyyo dev [-w <app>] [--no-dashboard] [--no-env] [--dry-run] [--migrate] [--seed]'],
+  usage: [
+    'leyyo dev [-w <app>] [--no-dashboard] [--no-env] [--dry-run] [--stop] [--migrate] [--seed]',
+  ],
   details: [
-    'The driver packages among the application’s dependencies name the servers they need: `@leyyo/sql-postgres` a PostgreSQL, `@leyyo/cache-redis` a Redis, `@leyyo/broker-kafka` a Kafka. For each, a missing image is pulled, a missing container is run, a stopped one started, and each is waited for until its readiness check answers; a container is never stopped, removed or created again, so the data of other projects stays. A container created now runs its one-time setup (the replica set of MongoDB, the buckets of Couchbase).',
-    'The `.env` of the application gets the keys of its drivers (`SQL_POSTGRES_HOST`, `_PORT`, ...): only missing keys are written, under a comment naming the container, and a key you set to another value is kept and reported, never overwritten. The Aspire dashboard runs beside them (traces on `http://localhost:18888`), and the service starts as `leyyo start` starts it, with `OTEL_EXPORTER_OTLP_ENDPOINT` pointing at it. Ctrl-C stops the service; the containers keep running for the next start.',
-    'The CLI carries its own catalog of servers; `~/.leyyo/dev.json` (yours) and `leyyo.dev` in the application’s package.json (the project’s) override it: another data folder, a port, a server the drivers do not name. A port of the application (`appPorts` of the overrides, `PRJ_PORT`, `PORT` or `SERVER_PORT` of its `.env`) that a container would take fails before anything runs. `--dry-run` prints the docker commands, with passwords as `***`, and the `.env` changes, and runs or writes nothing.',
+    'The driver packages among the application’s dependencies name the servers they need: `@leyyo/sql-postgres` a PostgreSQL, `@leyyo/cache-redis` a Redis, `@leyyo/broker-kafka` a Kafka. The containers run through docker compose, in the compose project `leyyo-resources` of leyyo’s test containers and its network `ly`: `leyyo dev` writes the compose file of its catalog and overrides to `~/.leyyo/dev/compose.yaml` (one service per server, `ly-postgres` in the profile `postgres`; rewritten on every run) and runs `docker compose -p leyyo-resources -f ~/.leyyo/dev/compose.yaml --profile <name>... up -d --no-recreate <container>...` for the missing and stopped containers of the service: compose pulls a missing image, creates a missing container and starts a stopped one; a paused one is unpaused, a running one used. `--no-recreate` keeps every container of the project as it is, so a container is never made again, stopped or removed, and the data of other projects stays. The services set themselves up as leyyo’s compose file has them: MongoDB its replica set and MSSQL its database in their healthchecks, Couchbase its cluster and buckets in its entrypoint. Each container is waited for: its first host port, then its health where its service has a healthcheck, then its readiness command (`docker exec`, e.g. `pg_isready`), 120 seconds by default. A container of the same name made without compose (`docker run`, an older `leyyo dev`) is started with plain `docker start`, used as it is and reported; remove it to let compose make it. Without `docker compose` (the compose plugin of docker v2) it stops with `leyyo.cli.dev.no-compose`; there is no `docker run` fallback. `--stop` stops the running containers of the service that the project owns (`docker compose ... stop`; they stay, with their data) and starts nothing; `docker compose -p leyyo-resources -f ~/.leyyo/dev/compose.yaml ps` lists them.',
+    'The `.env` of the application gets the keys of its drivers (`SQL_POSTGRES_HOST`, `_PORT`, ...): only missing keys are written, under a comment naming the container, and a key you set to another value is kept and reported, never overwritten. The Aspire dashboard runs beside them (traces on `http://localhost:48888`), and the service starts as `leyyo start` starts it, with `OTEL_EXPORTER_OTLP_ENDPOINT` pointing at it. Ctrl-C stops the service; the containers keep running for the next start.',
+    'The CLI carries its own catalog of servers; `~/.leyyo/dev.json` (yours) and `leyyo.dev` in the application’s package.json (the project’s) override it: another data folder, a port, a server the drivers do not name. A port of the application (`appPorts` of the overrides, `PRJ_PORT`, `PORT` or `SERVER_PORT` of its `.env`) that a container would take fails before anything runs. An override that changes a container which exists already (a port, a password) reaches it only after the container is removed: `--no-recreate` never makes it again. `--dry-run` prints the docker commands and the `.env` changes, and runs or writes nothing (the compose file neither); it still asks docker what exists.',
   ],
   options: [
     { name: '-w <app>', does: 'the application at a monorepo root' },
     { name: '--no-dashboard', does: 'without the trace dashboard' },
     { name: '--no-env', does: 'leaves `.env` alone' },
     { name: '--dry-run', does: 'prints what it would run and write' },
+    {
+      name: '--stop',
+      does: 'stops the running containers of the service (they stay, with their data) and starts nothing',
+    },
     { name: '--migrate', does: 'the migrations of every area at bootstrap' },
     { name: '--seed', does: 'the seeds of every area at bootstrap' },
   ],
@@ -36,6 +42,10 @@ export const COMMAND: CliCommand = {
     },
   ],
   errors: [
+    {
+      key: 'leyyo.cli.dev.no-compose',
+      when: 'docker has no `compose` (the compose plugin of docker v2); there is no `docker run` fallback',
+    },
     {
       key: 'leyyo.cli.dev.port-taken',
       when: 'a port of the application is a host port of a container, or two containers share one',

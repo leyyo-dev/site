@@ -82,4 +82,57 @@ The package defines no literals.
 
 ### Config
 
-- `TimeseriesVictoriaConfig`, prefix `TIMESERIES_VICTORIA`: `TIMESERIES_VICTORIA_URL`: leyyo.core.PlainText, `TIMESERIES_VICTORIA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_USER`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_PASSWORD`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_TOKEN`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_EAGER`: boolean | undefined
+- `TimeseriesVictoriaConfig` (leyyo.timeseries.victoria.TimeseriesVictoriaConfig), prefix `TIMESERIES_VICTORIA`: `TIMESERIES_VICTORIA_URL`: leyyo.core.PlainText, `TIMESERIES_VICTORIA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_USER`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_PASSWORD`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_TOKEN`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.timeseries.victoria.line-break`: A point for VictoriaMetrics has a line break in its measurement, a tag or a field name
+  - Why: Points go in the line protocol, one per line; VictoriaMetrics splits the body at every line break before it reads escapes, so the rest would become another point.
+  - Fix: Remove line breaks (\n, \r) from the measurement, the tag names, the tag values and the field names before write(...), or refuse such input where it enters the application.
+- `leyyo.timeseries.victoria.not-a-number`: VictoriaMetrics stores only numbers; the string field <field> cannot be written
+  - Why: VictoriaMetrics keeps one number per time; it has no room for text.
+  - Fix: Write field <field> as a number, a bigint or a boolean (stored as 1 or 0).
+    Keep text as a tag instead ({ tags: { status } }), or store text values with a driver that has string fields (TimeseriesInflux, TimeseriesPostgres).
+- `leyyo.timeseries.victoria.positional-params`: VictoriaMetrics takes the query arguments (time, start, end, step) as an object
+  - Why: A MetricsQL query has no bound parameters; the arguments of the query API (time, start, end, step) go by name.
+  - Fix: Pass the arguments as an object: query('avg(cpu_usage)', { time: new Date() }), or query(text, { start, end, step: '1m' }) for a range.
+
+## Signatures
+
+```ts
+const TIMESERIES_VICTORIA_CONFIG: "leyyo.timeseries.victoria.TimeseriesVictoriaConfig";
+class TimeseriesVictoriaConfig implements TimeseriesVictoriaConf {
+  url: string;
+  timeoutMs: number | undefined;
+  user: string | undefined;
+  password: string | undefined;
+  token: string | undefined;
+  maxBatchPoints: number | undefined;
+  maxRows: number | undefined;
+  eager: boolean | undefined;
+}
+interface TimeseriesVictoriaConf extends TimeseriesOptions {
+  readonly url: string;
+  readonly timeoutMs?: number | undefined;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly token?: string | undefined;
+}
+interface TimeseriesVictoriaOptions extends TimeseriesVictoriaConf {
+  readonly tokenProvider?: TokenProvider | undefined;
+  readonly basicAuth?: BasicCredentials | BasicAuthProvider | undefined;
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+}
+class TimeseriesVictoria extends TimeseriesBase<HttpClient, TimeseriesVictoriaOptions, TimeseriesVictoriaConf> {
+  static create(name?: string): TimeseriesVictoriaSetup;
+  static linesOf(points: readonly TimeseriesStampedPoint[]): string;
+}
+class TimeseriesVictoriaSetup extends TimeseriesSetup<TimeseriesVictoria, TimeseriesVictoriaOptions, TimeseriesVictoriaConf> {}
+interface VictoriaSeries {
+  readonly metric: Readonly<Record<string, string>>;
+  readonly value?: readonly [number, string];
+  readonly values?: readonly (readonly [number, string])[];
+}
+```

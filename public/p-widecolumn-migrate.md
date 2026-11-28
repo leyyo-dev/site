@@ -76,13 +76,21 @@ closed and opens on its first call later.
 
 ### Config
 
-- `WidecolumnMigrateConfig`, prefix `WIDECOLUMN_MIGRATE`: `WIDECOLUMN_MIGRATE_ON_START`: boolean = false
-- `WidecolumnSeedConfig`, prefix `WIDECOLUMN_SEED`: `WIDECOLUMN_SEED_ON_START`: boolean = false
+- `WidecolumnMigrateConfig` (leyyo.widecolumn.migrate.WidecolumnMigrateConfig), prefix `WIDECOLUMN_MIGRATE`: `WIDECOLUMN_MIGRATE_ON_START`: boolean = false
+- `WidecolumnSeedConfig` (leyyo.widecolumn.migrate.WidecolumnSeedConfig), prefix `WIDECOLUMN_SEED`: `WIDECOLUMN_SEED_ON_START`: boolean = false
 
 ### Other exports
 
 - host: `WidecolumnMigrateHost`
 - host: `WidecolumnSeedHost`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.widecolumn.migrate.no-cql`: <tech>/<name> runs no CQL: <step.origin>
+  - Why: CQL files are steps of Cassandra (and ScyllaDB) connections only.
+  - Fix: Write the step in code: widecolumnMigrations.define({ connection, version, name, up: (db) => db.createTable(...) }).
 
 ## Use cases
 
@@ -104,3 +112,42 @@ HBase's check-and-put, an Azure ETag.
 `@leyyo/widecolumn-migrate` is built on it.
 
 **widecolumn-u19**
+
+## Signatures
+
+```ts
+const widecolumnArea: MigrateArea<WidecolumnBase, WidecolumnBase>;
+const widecolumnMigrate: WidecolumnMigrate;
+const widecolumnMigrations: import("@leyyo/migrate").Migrations<WidecolumnBase<unknown, import("@leyyo/widecolumn").WidecolumnOptions, import("@leyyo/widecolum…
+const widecolumnSeeds: import("@leyyo/migrate").Seeds<WidecolumnBase<unknown, import("@leyyo/widecolumn").WidecolumnOptions, import("@leyyo/widecolumn").Wideco…
+interface WidecolumnMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+const WIDECOLUMN_MIGRATE_CONFIG: "leyyo.widecolumn.migrate.WidecolumnMigrateConfig";
+const WIDECOLUMN_SEED_CONFIG: "leyyo.widecolumn.migrate.WidecolumnSeedConfig";
+class WidecolumnMigrateConfig {
+  onStart: boolean;
+}
+class WidecolumnSeedConfig {
+  onStart: boolean;
+}
+const cqlSplitter: CqlSplitter;
+interface CqlSplitter {
+  split(text: string): string[];
+}
+class WidecolumnMigrateHost {
+  migrate(): Promise<void>;
+}
+class WidecolumnSeedHost {
+  seed(): Promise<void>;
+}
+const WIDECOLUMN_MIGRATE_TABLE: "leyyo_migrations";
+class WidecolumnMigrateTarget implements MigrateTarget<WidecolumnBase> {
+  readonly area: "widecolumn";
+  readonly tech: string;
+  readonly name: string;
+  constructor(_db: WidecolumnBase);
+  locked<T>(work: (session: MigrateSession<WidecolumnBase>) => Promise<T>): Promise<T>;
+}
+```

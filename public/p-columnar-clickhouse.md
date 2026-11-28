@@ -126,4 +126,39 @@ The package defines no literals.
 
 ### Config
 
-- `ColumnarClickhouseConfig`, prefix `COLUMNAR_CLICKHOUSE`: `COLUMNAR_CLICKHOUSE_URL`: leyyo.core.PlainText, `COLUMNAR_CLICKHOUSE_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_CLICKHOUSE_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_CLICKHOUSE_DATABASE`: leyyo.core.PlainText | undefined, `COLUMNAR_CLICKHOUSE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_CLICKHOUSE_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_CLICKHOUSE_EAGER`: boolean | undefined
+- `ColumnarClickhouseConfig` (leyyo.columnar.clickhouse.ColumnarClickhouseConfig), prefix `COLUMNAR_CLICKHOUSE`: `COLUMNAR_CLICKHOUSE_URL`: leyyo.core.PlainText, `COLUMNAR_CLICKHOUSE_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_CLICKHOUSE_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_CLICKHOUSE_DATABASE`: leyyo.core.PlainText | undefined, `COLUMNAR_CLICKHOUSE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_CLICKHOUSE_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_CLICKHOUSE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.columnar.clickhouse.positional-params`: ClickHouse takes named parameters ({name:Type}) as an object
+  - Why: ClickHouse binds parameters by name and type ({name:Type}); it has no positional placeholders.
+  - Fix: Write the placeholders as {name:Type} and pass an object: execute('SELECT * FROM events WHERE day = {day:Date}', { day }).
+
+## Signatures
+
+```ts
+// @leyyo/columnar-clickhouse
+class ColumnarClickhouse extends ColumnarBase<ClickHouseClient, ColumnarClickhouseOptions> {
+  static create(name?: string): ColumnarClickhouseSetup;
+}
+class ColumnarClickhouseSetup extends ColumnarSetup<ColumnarClickhouse, ColumnarClickhouseOptions, ColumnarClickhouseOptions, ColumnarClickhouseNative> {}
+type ColumnarClickhouseNative = Omit<ClickHouseClientConfigOptions, 'url' | 'username' | 'password' | 'database'>;
+const COLUMNAR_CLICKHOUSE_CONFIG: "leyyo.columnar.clickhouse.ColumnarClickhouseConfig";
+class ColumnarClickhouseConfig implements ColumnarClickhouseOptions {
+  url: string;
+  user: string | undefined;
+  password: string | undefined;
+  database: string | undefined;
+  queryTimeoutMs: number | undefined;
+  cancelTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarClickhouseOptions extends ColumnarOptions {
+  readonly url: string;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly database?: string | undefined;
+}
+```

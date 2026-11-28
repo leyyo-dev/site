@@ -83,4 +83,33 @@ The package defines no literals.
 
 ### Config
 
-- `TimeseriesMongoConfig`, prefix `TIMESERIES_MONGO`: `TIMESERIES_MONGO_TIME_FIELD`: leyyo.core.PlainText | undefined, `TIMESERIES_MONGO_META_FIELD`: leyyo.core.PlainText | undefined, `TIMESERIES_MONGO_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_EAGER`: boolean | undefined = undefined
+- `TimeseriesMongoConfig` (leyyo.timeseries.mongo.TimeseriesMongoConfig), prefix `TIMESERIES_MONGO`: `TIMESERIES_MONGO_TIME_FIELD`: leyyo.core.PlainText | undefined, `TIMESERIES_MONGO_META_FIELD`: leyyo.core.PlainText | undefined, `TIMESERIES_MONGO_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_EAGER`: boolean | undefined = undefined
+
+## Signatures
+
+```ts
+const TIMESERIES_MONGO_CONFIG: "leyyo.timeseries.mongo.TimeseriesMongoConfig";
+class TimeseriesMongoConfig extends DocumentMongodbConfig implements TimeseriesMongoOptions {
+  timeField: string | undefined;
+  metaField: string | undefined;
+  maxBatchPoints: number | undefined;
+  maxRows: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface TimeseriesMongoOptions extends DocumentMongodbOptions, TimeseriesOptions {
+  readonly timeField?: string | undefined;
+  readonly metaField?: string | undefined;
+}
+class TimeseriesMongo extends TimeseriesBase<mongodb.Db, TimeseriesMongoOptions> {
+  readonly hasQuery: boolean;
+  static create(name?: string): TimeseriesMongoSetup;
+  createMeasurement(measurement: string, options?: MongoMeasurementOptions): Promise<void>;
+}
+class TimeseriesMongoSetup extends TimeseriesSetup<TimeseriesMongo, TimeseriesMongoOptions, TimeseriesMongoOptions, TimeseriesMongoNative> {}
+interface MongoMeasurementOptions {
+  readonly granularity?: 'seconds' | 'minutes' | 'hours';
+  readonly expireAfterSeconds?: number;
+}
+type TimeseriesMongoNative = Parameters<DocumentMongodbSetup['native']>[0];
+```

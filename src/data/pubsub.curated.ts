@@ -512,6 +512,37 @@ PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).attach(); // PUBSUB_NA
     nest: 'One client per server; environments kept apart by naming channels by hand.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      "`connectionScope` of the options (`PubsubConnectionScope`, a literal whose values `PubsubConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when the connection is eager or a subscriber is on it, else on its first publish) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `pubsub.connectionScope` tells the scope, once the config is loaded for a connection that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`PubsubRedis`, `PubsubPostgres`, `PubsubNats` and `PubsubMemory`); `request` on one is the developer error `leyyo.pubsub.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens. A connection of the `request` scope never opens at start: `eager: true` in its options, or `PUBSUB_{DRIVER}_EAGER` in its driver’s config, is the developer error `leyyo.pubsub.eager-request`, at `.attach()` for options in code or at start for a config, and `PUBSUB_EAGER=true` fails the start with it too while such connection is attached. A subscriber in `pull` mode (the default) is refused on a connection of the `request` scope: the start fails with the developer error `leyyo.pubsub.request-inbound`, for a held or a lazy subscriber too, since a subscriber holds its consumer open for the life of the process while a client of that scope closes with its request. Subscribers mounted in `push` mode (`subscribers.mount({ mode: 'push' })`) take nothing from the connection and are allowed. The check covers the subscribers the pool mounts; `subscribe(...)` and `iterate` called on the connection are not checked.",
+    examples: [
+      {
+        id: 'pubsub-connection-scope',
+        title: 'The live map channel with one client per request, refused',
+        intro:
+          'The live map channel is tried with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it, before any other check of the scope (`eager-request`, `request-inbound`) is asked.',
+        source: 'pubsub-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { PubsubConnectionScopeItems, PubsubHost, pubsubs } from '@leyyo/pubsub';
+import { PubsubMemory } from '@leyyo/pubsub/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', PubsubConnectionScopeItems);
+const app = await testKit.app({ classes: [PubsubHost], setup: () => { PubsubMemory.configure({}).attach(); } }); // hide
+out('connectionScope', pubsubs.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => PubsubMemory.create('edge').configure({ connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A Redis client made in a provider lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'operations',
     principles: ['12f-11'],
     level: 'scale',

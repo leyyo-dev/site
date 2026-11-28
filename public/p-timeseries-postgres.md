@@ -80,4 +80,33 @@ The package defines no literals.
 
 ### Config
 
-- `TimeseriesPostgresConfig`, prefix `TIMESERIES_POSTGRES`: `TIMESERIES_POSTGRES_TIME_COLUMN`: leyyo.core.PlainText | undefined, `TIMESERIES_POSTGRES_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_EAGER`: boolean | undefined = undefined
+- `TimeseriesPostgresConfig` (leyyo.timeseries.postgres.TimeseriesPostgresConfig), prefix `TIMESERIES_POSTGRES`: `TIMESERIES_POSTGRES_TIME_COLUMN`: leyyo.core.PlainText | undefined, `TIMESERIES_POSTGRES_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_EAGER`: boolean | undefined = undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.timeseries.postgres.named-params`: PostgreSQL takes positional parameters ($1, $2, ...) as an array
+  - Why: PostgreSQL binds parameters by position ($1, $2, ...), never by name.
+  - Fix: Number the parameters in the query and pass an array: query('SELECT * FROM cpu WHERE host = $1', [host]).
+
+## Signatures
+
+```ts
+const TIMESERIES_POSTGRES_CONFIG: "leyyo.timeseries.postgres.TimeseriesPostgresConfig";
+class TimeseriesPostgresConfig extends SqlPostgresConfig implements TimeseriesPostgresOptions {
+  timeColumn: string | undefined;
+  maxBatchPoints: number | undefined;
+  maxRows: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface TimeseriesPostgresOptions extends SqlPostgresOptions, TimeseriesOptions {
+  readonly timeColumn?: string | undefined;
+}
+class TimeseriesPostgres extends TimeseriesBase<PgPool, TimeseriesPostgresOptions> {
+  static create(name?: string): TimeseriesPostgresSetup;
+  get database(): SqlPostgres | undefined;
+}
+class TimeseriesPostgresSetup extends TimeseriesSetup<TimeseriesPostgres, TimeseriesPostgresOptions> {}
+```

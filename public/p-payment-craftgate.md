@@ -178,4 +178,46 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentCraftgateConfig`, prefix `PAYMENT_CRAFTGATE`: `PAYMENT_CRAFTGATE_API_KEY`: leyyo.core.PlainText, `PAYMENT_CRAFTGATE_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_CRAFTGATE_WEBHOOK_KEY`: leyyo.core.PlainText | undefined, `PAYMENT_CRAFTGATE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_CRAFTGATE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_CRAFTGATE_EAGER`: boolean | undefined
+- `PaymentCraftgateConfig` (leyyo.payment.craftgate.PaymentCraftgateConfig), prefix `PAYMENT_CRAFTGATE`: `PAYMENT_CRAFTGATE_API_KEY`: leyyo.core.PlainText, `PAYMENT_CRAFTGATE_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_CRAFTGATE_WEBHOOK_KEY`: leyyo.core.PlainText | undefined, `PAYMENT_CRAFTGATE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_CRAFTGATE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_CRAFTGATE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.craftgate.missing-credentials`: A Craftgate connection needs the API key and the secret key
+  - Why: Craftgate signs every request with the API key, the secret key and a random key.
+  - Fix: Give PAYMENT_CRAFTGATE_API_KEY and PAYMENT_CRAFTGATE_SECRET_KEY from the panel (sandbox: sandbox-panel.craftgate.io).
+- `leyyo.payment.craftgate.missing-webhook-key`: Verifying a Craftgate webhook needs the merchant webhook key
+  - Why: Craftgate signs every webhook with the merchant webhook key of the panel; without it nothing can be verified.
+  - Fix: Give PAYMENT_CRAFTGATE_WEBHOOK_KEY from the panel of the merchant.
+
+## Signatures
+
+```ts
+const PAYMENT_CRAFTGATE_BASE_URL: "https://api.craftgate.io";
+const PAYMENT_CRAFTGATE_CONFIG: "leyyo.payment.craftgate.PaymentCraftgateConfig";
+const PAYMENT_CRAFTGATE_SANDBOX_BASE_URL: "https://sandbox-api.craftgate.io";
+class PaymentCraftgateConfig implements PaymentCraftgateOptions {
+  apiKey: string;
+  secretKey: string;
+  webhookKey: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentCraftgateOptions extends PaymentOptions {
+  readonly apiKey: string;
+  readonly secretKey: string;
+  readonly webhookKey?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentCraftgate extends PaymentBase<PaymentCraftgateNative, PaymentCraftgateOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentCraftgateSetup;
+}
+class PaymentCraftgateSetup extends PaymentSetup<PaymentCraftgate, PaymentCraftgateOptions> {}
+interface PaymentCraftgateNative {
+  readonly client: HttpClient;
+  readonly baseUrl: string;
+}
+```

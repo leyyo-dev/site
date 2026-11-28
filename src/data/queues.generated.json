@@ -112,6 +112,20 @@
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report not queued: the queue is down\",\n  \"fields\": {\n    \"shop\": \"kadikoy\"\n  }\n}"
       }
     ],
+    "queues-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.queue.unsupported-scope\""
+      }
+    ],
     "queues-operations": [
       {
         "label": "log line (info)",

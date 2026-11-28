@@ -103,7 +103,15 @@ The package defines no literals.
 
 ### Config
 
-- `WidecolumnCassandraConfig`, prefix `WIDECOLUMN_CASSANDRA`: `WIDECOLUMN_CASSANDRA_CONTACT_POINTS`: List<leyyo.core.PlainText>, `WIDECOLUMN_CASSANDRA_LOCAL_DATA_CENTER`: leyyo.core.PlainText, `WIDECOLUMN_CASSANDRA_KEYSPACE`: leyyo.core.PlainText, `WIDECOLUMN_CASSANDRA_USER`: leyyo.core.PlainText | undefined, `WIDECOLUMN_CASSANDRA_PASSWORD`: leyyo.core.PlainText | undefined, `WIDECOLUMN_CASSANDRA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_CASSANDRA_EXECUTE_MAX_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_CASSANDRA_EAGER`: boolean | undefined
+- `WidecolumnCassandraConfig` (leyyo.widecolumn.cassandra.WidecolumnCassandraConfig), prefix `WIDECOLUMN_CASSANDRA`: `WIDECOLUMN_CASSANDRA_CONTACT_POINTS`: List<leyyo.core.PlainText>, `WIDECOLUMN_CASSANDRA_LOCAL_DATA_CENTER`: leyyo.core.PlainText, `WIDECOLUMN_CASSANDRA_KEYSPACE`: leyyo.core.PlainText, `WIDECOLUMN_CASSANDRA_USER`: leyyo.core.PlainText | undefined, `WIDECOLUMN_CASSANDRA_PASSWORD`: leyyo.core.PlainText | undefined, `WIDECOLUMN_CASSANDRA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_CASSANDRA_EXECUTE_MAX_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_CASSANDRA_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.widecolumn.cassandra.missing-keyspace`: A Cassandra connection needs the keyspace its tables live in
+  - Why: The tables of a connection live in one keyspace; the driver creates and reads them there and has no default.
+  - Fix: Give the "<name>" connection a keyspace: .configure({ contactPoints, localDataCenter, keyspace: 'app' }), or set WIDECOLUMN_CASSANDRA_KEYSPACE (WIDECOLUMN_CASSANDRA_{NAME}_KEYSPACE for a name other than main) with .configure(WIDECOLUMN_CASSANDRA_CONFIG).
 
 ## Use cases
 
@@ -182,3 +190,41 @@ WidecolumnBigtable.create('events').configure(WIDECOLUMN_BIGTABLE_CONFIG).attach
 - Migrations at start open only the connections they have steps for.
 
 **widecolumn-u138** widecolumn-t134, widecolumn-t135, widecolumn-t136, widecolumn-t137
+
+## Signatures
+
+```ts
+// @leyyo/widecolumn-cassandra
+const WIDECOLUMN_CASSANDRA_DEFUNCT_READ_TIMEOUT_THRESHOLD: 3;
+const WIDECOLUMN_CASSANDRA_EXECUTE_MAX_ROWS: 100000;
+class WidecolumnCassandra extends WidecolumnBase<Client, WidecolumnCassandraOptions> {
+  readonly hasScan: false;
+  static create(name?: string): WidecolumnCassandraSetup;
+  execute<R = Record<string, unknown>>(cql: string, params?: WidecolumnCassandraParams): Promise<WidecolumnCassandraResult<R>>;
+}
+class WidecolumnCassandraSetup extends WidecolumnSetup<WidecolumnCassandra, WidecolumnCassandraOptions, WidecolumnCassandraOptions, WidecolumnCassandraNative> {}
+type WidecolumnCassandraNative = Omit<DseClientOptions, 'contactPoints' | 'localDataCenter' | 'keyspace' | 'credentials'>;
+type WidecolumnCassandraParams = readonly unknown[] | Readonly<Record<string, unknown>>;
+interface WidecolumnCassandraResult<R = Record<string, unknown>> {
+  readonly rows: R[];
+}
+const WIDECOLUMN_CASSANDRA_CONFIG: "leyyo.widecolumn.cassandra.WidecolumnCassandraConfig";
+class WidecolumnCassandraConfig implements WidecolumnCassandraOptions {
+  contactPoints: string[];
+  localDataCenter: string;
+  keyspace: string;
+  user: string | undefined;
+  password: string | undefined;
+  timeoutMs: number | undefined;
+  executeMaxRows: number | undefined;
+  eager: boolean | undefined;
+}
+interface WidecolumnCassandraOptions extends WidecolumnOptions {
+  readonly contactPoints: readonly string[];
+  readonly localDataCenter: string;
+  readonly keyspace: string;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly executeMaxRows?: number | undefined;
+}
+```

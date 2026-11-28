@@ -59,3 +59,10 @@ class PaymentNotificationApi {
 ### Other exports
 
 - interceptor: `PaymentWebhook` (leyyo.payment.http.PaymentWebhook)
+
+## Signatures
+
+```ts
+const PAYMENT_EVENTS: import("@leyyo/core").Token<readonly PaymentEvent[]>;
+const PaymentWebhook: ((connection?: string) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").Middle…
+```

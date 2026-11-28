@@ -179,4 +179,48 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentAdyenConfig`, prefix `PAYMENT_ADYEN`: `PAYMENT_ADYEN_API_KEY`: leyyo.core.PlainText, `PAYMENT_ADYEN_MERCHANT_ACCOUNT`: leyyo.core.PlainText, `PAYMENT_ADYEN_LIVE_PREFIX`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_HMAC_KEY`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_WEBHOOK_USER`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_WEBHOOK_PASSWORD`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_ADYEN_EAGER`: boolean | undefined
+- `PaymentAdyenConfig` (leyyo.payment.adyen.PaymentAdyenConfig), prefix `PAYMENT_ADYEN`: `PAYMENT_ADYEN_API_KEY`: leyyo.core.PlainText, `PAYMENT_ADYEN_MERCHANT_ACCOUNT`: leyyo.core.PlainText, `PAYMENT_ADYEN_LIVE_PREFIX`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_HMAC_KEY`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_WEBHOOK_USER`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_WEBHOOK_PASSWORD`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_ADYEN_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_ADYEN_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.adyen.missing-hmac-key`: Verifying an Adyen notification needs the HMAC key of the webhook, as hex
+  - Why: Adyen signs every notification item with the HMAC key of its webhook; without it nothing can be verified.
+  - Fix: Give PAYMENT_ADYEN_HMAC_KEY (Customer Area, Developers, Webhooks, the webhook, HMAC key).
+- `leyyo.payment.adyen.missing-key`: An Adyen connection needs an API key and a merchant account
+  - Why: Adyen takes the API key of a web service user in X-API-Key; every payment names its merchant account.
+  - Fix: Give PAYMENT_ADYEN_API_KEY and PAYMENT_ADYEN_MERCHANT_ACCOUNT from the Customer Area.
+
+## Signatures
+
+```ts
+const PAYMENT_ADYEN_API_VERSION: "v72";
+const PAYMENT_ADYEN_CONFIG: "leyyo.payment.adyen.PaymentAdyenConfig";
+const PAYMENT_ADYEN_TEST_URL: "https://checkout-test.adyen.com";
+class PaymentAdyenConfig implements PaymentAdyenOptions {
+  apiKey: string;
+  merchantAccount: string;
+  livePrefix: string | undefined;
+  hmacKey: string | undefined;
+  webhookUser: string | undefined;
+  webhookPassword: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentAdyenOptions extends PaymentOptions {
+  readonly apiKey: string;
+  readonly merchantAccount: string;
+  readonly livePrefix?: string | undefined;
+  readonly hmacKey?: string | undefined;
+  readonly webhookUser?: string | undefined;
+  readonly webhookPassword?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentAdyen extends PaymentBase<HttpClient, PaymentAdyenOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentAdyenSetup;
+}
+class PaymentAdyenSetup extends PaymentSetup<PaymentAdyen, PaymentAdyenOptions> {}
+```

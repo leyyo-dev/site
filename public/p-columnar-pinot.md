@@ -96,4 +96,37 @@ The package defines no literals.
 
 ### Config
 
-- `ColumnarPinotConfig`, prefix `COLUMNAR_PINOT`: `COLUMNAR_PINOT_URL`: leyyo.core.PlainText, `COLUMNAR_PINOT_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_PINOT_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_PINOT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_PINOT_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_PINOT_MAX_RESPONSE_BYTES`: leyyo.core.Integer | undefined, `COLUMNAR_PINOT_EAGER`: boolean | undefined
+- `ColumnarPinotConfig` (leyyo.columnar.pinot.ColumnarPinotConfig), prefix `COLUMNAR_PINOT`: `COLUMNAR_PINOT_URL`: leyyo.core.PlainText, `COLUMNAR_PINOT_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_PINOT_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_PINOT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_PINOT_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_PINOT_MAX_RESPONSE_BYTES`: leyyo.core.Integer | undefined, `COLUMNAR_PINOT_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+class ColumnarPinot extends ColumnarBase<HttpClient, ColumnarPinotOptions, ColumnarPinotConf> {
+  readonly hasParams: false;
+  readonly hasInsert: false;
+  static create(name?: string): ColumnarPinotSetup;
+}
+class ColumnarPinotSetup extends ColumnarSetup<ColumnarPinot, ColumnarPinotOptions, ColumnarPinotConf> {}
+const COLUMNAR_PINOT_CONFIG: "leyyo.columnar.pinot.ColumnarPinotConfig";
+class ColumnarPinotConfig implements ColumnarPinotConf {
+  url: string;
+  user: string | undefined;
+  password: string | undefined;
+  timeoutMs: number | undefined;
+  queryTimeoutMs: number | undefined;
+  maxResponseBytes: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarPinotConf extends ColumnarOptions {
+  readonly url: string;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly timeoutMs?: number | undefined;
+}
+interface ColumnarPinotOptions extends ColumnarPinotConf {
+  readonly tokenProvider?: TokenProvider | undefined;
+  readonly basicAuth?: BasicCredentials | BasicAuthProvider | undefined;
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+  readonly queryOptions?: Readonly<Record<string, string | number | boolean>> | undefined;
+}
+```

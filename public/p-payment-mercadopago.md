@@ -160,4 +160,41 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentMercadopagoConfig`, prefix `PAYMENT_MERCADOPAGO`: `PAYMENT_MERCADOPAGO_ACCESS_TOKEN`: leyyo.core.PlainText, `PAYMENT_MERCADOPAGO_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_MERCADOPAGO_NOTIFICATION_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MERCADOPAGO_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MERCADOPAGO_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_MERCADOPAGO_EAGER`: boolean | undefined
+- `PaymentMercadopagoConfig` (leyyo.payment.mercadopago.PaymentMercadopagoConfig), prefix `PAYMENT_MERCADOPAGO`: `PAYMENT_MERCADOPAGO_ACCESS_TOKEN`: leyyo.core.PlainText, `PAYMENT_MERCADOPAGO_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_MERCADOPAGO_NOTIFICATION_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MERCADOPAGO_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MERCADOPAGO_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_MERCADOPAGO_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.mercadopago.missing-token`: A Mercado Pago connection needs the access token of the application
+  - Why: Mercado Pago takes the access token of the application (Your integrations > Credentials) as a bearer token.
+  - Fix: Give PAYMENT_MERCADOPAGO_ACCESS_TOKEN=APP_USR-... (or the token of a test user).
+- `leyyo.payment.mercadopago.missing-webhook-secret`: Verifying a Mercado Pago notification needs the secret signature of the webhooks
+  - Why: Mercado Pago signs its webhooks with the secret signature shown under Your integrations > Webhooks.
+  - Fix: Give PAYMENT_MERCADOPAGO_WEBHOOK_SECRET, the secret signature of the application.
+
+## Signatures
+
+```ts
+const PAYMENT_MERCADOPAGO_BASE_URL: "https://api.mercadopago.com";
+const PAYMENT_MERCADOPAGO_CONFIG: "leyyo.payment.mercadopago.PaymentMercadopagoConfig";
+class PaymentMercadopagoConfig implements PaymentMercadopagoOptions {
+  accessToken: string;
+  webhookSecret: string | undefined;
+  notificationUrl: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentMercadopagoOptions extends PaymentOptions {
+  readonly accessToken: string;
+  readonly webhookSecret?: string | undefined;
+  readonly notificationUrl?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentMercadopago extends PaymentBase<HttpClient, PaymentMercadopagoOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentMercadopagoSetup;
+}
+class PaymentMercadopagoSetup extends PaymentSetup<PaymentMercadopago, PaymentMercadopagoOptions> {}
+```

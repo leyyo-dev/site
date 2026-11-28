@@ -58,7 +58,7 @@
       }
     },
     "brokers": {
-      "next": 24,
+      "next": 25,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -82,7 +82,8 @@
         "brokers-lazy-listener": { "n": 20 },
         "brokers-lazy-record": { "n": 21 },
         "brokers-tracing": { "n": 22 },
-        "brokers-push": { "n": 23 }
+        "brokers-push": { "n": 23 },
+        "brokers-connection-scope": { "n": 24 }
       }
     },
     "bucket": {
@@ -159,14 +160,15 @@
       }
     },
     "chunked": {
-      "next": 7,
+      "next": 8,
       "examples": {
         "chunked-route": { "n": 1 },
         "chunked-finished-file": { "n": 2 },
         "chunked-what-happens": { "n": 3 },
         "chunked-browser": { "n": 4 },
         "chunked-body-limit": { "n": 5 },
-        "chunked-sql-store": { "n": 6 }
+        "chunked-sql-store": { "n": 6 },
+        "chunked-events": { "n": 7 }
       }
     },
     "cloud": {
@@ -1076,7 +1078,7 @@
       }
     },
     "mqtt": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "mqtt-connect": { "n": 1 },
         "mqtt-subscribers": { "n": 2 },
@@ -1091,7 +1093,8 @@
         "mqtt-operations": { "n": 11 },
         "mqtt-own-driver": { "n": 12 },
         "mqtt-lazy-subscriber": { "n": 13 },
-        "mqtt-lazy-record": { "n": 14 }
+        "mqtt-lazy-record": { "n": 14 },
+        "mqtt-connection-scope": { "n": 15 }
       }
     },
     "newsql": {
@@ -1248,7 +1251,7 @@
       }
     },
     "pubsub": {
-      "next": 16,
+      "next": 17,
       "examples": {
         "pubsub-connect": { "n": 1 },
         "pubsub-subscribers": { "n": 2 },
@@ -1264,11 +1267,12 @@
         "pubsub-own-driver": { "n": 12 },
         "pubsub-checks-channel": { "n": 13, "gone": true },
         "pubsub-lazy-subscriber": { "n": 14 },
-        "pubsub-lazy-record": { "n": 15 }
+        "pubsub-lazy-record": { "n": 15 },
+        "pubsub-connection-scope": { "n": 16 }
       }
     },
     "queues": {
-      "next": 24,
+      "next": 25,
       "examples": {
         "queues-connect": { "n": 1 },
         "queues-workers": { "n": 2 },
@@ -1292,7 +1296,8 @@
         "queues-workers-interface": { "n": 20 },
         "queues-lazy-worker": { "n": 21 },
         "queues-lazy-record": { "n": 22 },
-        "queues-push": { "n": 23 }
+        "queues-push": { "n": 23 },
+        "queues-connection-scope": { "n": 24 }
       }
     },
     "remote": {

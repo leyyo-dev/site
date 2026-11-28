@@ -154,4 +154,41 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentMollieConfig`, prefix `PAYMENT_MOLLIE`: `PAYMENT_MOLLIE_API_KEY`: leyyo.core.PlainText, `PAYMENT_MOLLIE_WEBHOOK_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MOLLIE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_MOLLIE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MOLLIE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_MOLLIE_EAGER`: boolean | undefined
+- `PaymentMollieConfig` (leyyo.payment.mollie.PaymentMollieConfig), prefix `PAYMENT_MOLLIE`: `PAYMENT_MOLLIE_API_KEY`: leyyo.core.PlainText, `PAYMENT_MOLLIE_WEBHOOK_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MOLLIE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_MOLLIE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_MOLLIE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_MOLLIE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.mollie.missing-key`: A Mollie connection needs an API key or an organization access token
+  - Why: Mollie takes an API key (test_... or live_...) or an organization access token (access_...) as a bearer token.
+  - Fix: Give PAYMENT_MOLLIE_API_KEY=test_... from the Developers page of the Mollie dashboard.
+- `leyyo.payment.mollie.missing-webhook-secret`: Verifying a signed Mollie notification needs the signing secret of the webhook
+  - Why: Next-gen webhooks of Mollie are signed in X-Mollie-Signature with the secret shown when the webhook was made.
+  - Fix: Give PAYMENT_MOLLIE_WEBHOOK_SECRET, the signing secret of the webhook in the Mollie dashboard.
+
+## Signatures
+
+```ts
+const PAYMENT_MOLLIE_BASE_URL: "https://api.mollie.com";
+const PAYMENT_MOLLIE_CONFIG: "leyyo.payment.mollie.PaymentMollieConfig";
+class PaymentMollieConfig implements PaymentMollieOptions {
+  apiKey: string;
+  webhookUrl: string | undefined;
+  webhookSecret: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentMollieOptions extends PaymentOptions {
+  readonly apiKey: string;
+  readonly webhookUrl?: string | undefined;
+  readonly webhookSecret?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentMollie extends PaymentBase<HttpClient, PaymentMollieOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentMollieSetup;
+}
+class PaymentMollieSetup extends PaymentSetup<PaymentMollie, PaymentMollieOptions> {}
+```

@@ -548,6 +548,37 @@ class FleetSubscriber { /* ... */ }`,
     nest: 'One MQTT transport, its options written by hand; AWS IoT through its SDK beside it.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      '`connectionScope` of the options (`MqttConnectionScope`, a literal whose values `MqttConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when the connection is eager or a subscriber uses it, else on its first publish) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `mqtt.connectionScope` tells the scope, once the config is loaded for a connection that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`MqttJs`, `MqttAws` and `MqttMemory`); `request` on one is the developer error `leyyo.mqtt.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens. A connection of the `request` scope never opens at start: `eager: true` in its options, or `MQTT_{DRIVER}_EAGER` in its driver’s config, is the developer error `leyyo.mqtt.eager-request`, at `.attach()` for options in code or at start for a config, and `MQTT_EAGER=true` fails the start with it too while such connection is attached. A subscriber is refused on a connection of the `request` scope: the start fails with the developer error `leyyo.mqtt.request-inbound`, for a held or a lazy subscriber too, since a subscriber holds its subscription open for the life of the process while a client of that scope closes with its request. MQTT has no push mode, so a connection of the `request` scope only publishes.',
+    examples: [
+      {
+        id: 'mqtt-connection-scope',
+        title: 'The bike locks connection with one client per request, refused',
+        intro:
+          'The connection to the bike locks is tried with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it, before any other check of the scope (`eager-request`, `request-inbound`) is asked.',
+        source: 'mqtt-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { MqttConnectionScopeItems, MqttHost, mqtts } from '@leyyo/mqtt';
+import { MqttMemory } from '@leyyo/mqtt/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', MqttConnectionScopeItems);
+const app = await testKit.app({ classes: [MqttHost], setup: () => { MqttMemory.configure({}).attach(); } }); // hide
+out('connectionScope', mqtts.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => MqttMemory.create('edge').configure({ connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'An MQTT client made in a provider lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'operations',
     principles: ['12f-11'],
     level: 'scale',

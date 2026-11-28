@@ -74,6 +74,20 @@
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.rentals\",\n  \"message\": \"unlock not sent: the broker is unreachable\",\n  \"fields\": {\n    \"bikeId\": \"b-17\"\n  }\n}"
       }
     ],
+    "mqtt-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.mqtt.unsupported-scope\""
+      }
+    ],
     "mqtt-operations": [
       {
         "label": "log line (info)",

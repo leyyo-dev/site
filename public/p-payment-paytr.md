@@ -186,4 +186,49 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentPaytrConfig`, prefix `PAYMENT_PAYTR`: `PAYMENT_PAYTR_MERCHANT_ID`: leyyo.core.PlainText, `PAYMENT_PAYTR_MERCHANT_KEY`: leyyo.core.PlainText, `PAYMENT_PAYTR_MERCHANT_SALT`: leyyo.core.PlainText, `PAYMENT_PAYTR_TEST_MODE`: boolean | undefined, `PAYMENT_PAYTR_NO_INSTALLMENT`: boolean | undefined, `PAYMENT_PAYTR_MAX_INSTALLMENT`: leyyo.core.Integer | undefined, `PAYMENT_PAYTR_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PAYTR_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_PAYTR_EAGER`: boolean | undefined
+- `PaymentPaytrConfig` (leyyo.payment.paytr.PaymentPaytrConfig), prefix `PAYMENT_PAYTR`: `PAYMENT_PAYTR_MERCHANT_ID`: leyyo.core.PlainText, `PAYMENT_PAYTR_MERCHANT_KEY`: leyyo.core.PlainText, `PAYMENT_PAYTR_MERCHANT_SALT`: leyyo.core.PlainText, `PAYMENT_PAYTR_TEST_MODE`: boolean | undefined, `PAYMENT_PAYTR_NO_INSTALLMENT`: boolean | undefined, `PAYMENT_PAYTR_MAX_INSTALLMENT`: leyyo.core.Integer | undefined, `PAYMENT_PAYTR_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PAYTR_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_PAYTR_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.paytr.invalid-installment`: The most installments of PayTR are 0 or 2 to 12
+  - Why: max_installment is 0 (the most PayTR allows) or a number of installments from 2 to 12.
+  - Fix: Give PAYMENT_PAYTR_MAX_INSTALLMENT=0, or a value from 2 to 12.
+- `leyyo.payment.paytr.missing-credentials`: A PayTR connection needs the merchant id, key and salt
+  - Why: PayTR hashes every request and every notification with the key and the salt of the store.
+  - Fix: Give PAYMENT_PAYTR_MERCHANT_ID, PAYMENT_PAYTR_MERCHANT_KEY and PAYMENT_PAYTR_MERCHANT_SALT from the store panel (Bilgi).
+
+## Signatures
+
+```ts
+const PAYMENT_PAYTR_BASE_URL: "https://www.paytr.com";
+const PAYMENT_PAYTR_CONFIG: "leyyo.payment.paytr.PaymentPaytrConfig";
+class PaymentPaytrConfig implements PaymentPaytrOptions {
+  merchantId: string;
+  merchantKey: string;
+  merchantSalt: string;
+  testMode: boolean | undefined;
+  noInstallment: boolean | undefined;
+  maxInstallment: number | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentPaytrOptions extends PaymentOptions {
+  readonly merchantId: string;
+  readonly merchantKey: string;
+  readonly merchantSalt: string;
+  readonly testMode?: boolean | undefined;
+  readonly noInstallment?: boolean | undefined;
+  readonly maxInstallment?: number | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentPaytr extends PaymentBase<HttpClient, PaymentPaytrOptions> {
+  readonly notificationAnswer: { contentType: string; body: string; };
+  readonly features: readonly PaymentFeature[];
+  readonly idempotentOperations: readonly PaymentOperation[];
+  static create(name?: string): PaymentPaytrSetup;
+}
+class PaymentPaytrSetup extends PaymentSetup<PaymentPaytr, PaymentPaytrOptions> {}
+```

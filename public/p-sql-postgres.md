@@ -128,7 +128,15 @@ The package defines no literals.
 
 ### Config
 
-- `SqlPostgresConfig`, prefix `SQL_POSTGRES`: `SQL_POSTGRES_HOST`: leyyo.core.PlainText, `SQL_POSTGRES_PORT`: leyyo.core.Integer | undefined, `SQL_POSTGRES_DATABASE`: leyyo.core.PlainText, `SQL_POSTGRES_USER`: leyyo.core.PlainText, `SQL_POSTGRES_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_POSTGRES_POOL`: SqlPoolConfig, `SQL_POSTGRES_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_POSTGRES_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_POSTGRES_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_POSTGRES_SSL`: boolean | undefined, `SQL_POSTGRES_EAGER`: boolean | undefined
+- `SqlPostgresConfig` (leyyo.sql.postgres.SqlPostgresConfig), prefix `SQL_POSTGRES`: `SQL_POSTGRES_HOST`: leyyo.core.PlainText, `SQL_POSTGRES_PORT`: leyyo.core.Integer | undefined, `SQL_POSTGRES_DATABASE`: leyyo.core.PlainText, `SQL_POSTGRES_USER`: leyyo.core.PlainText, `SQL_POSTGRES_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_POSTGRES_POOL`: SqlPoolConfig, `SQL_POSTGRES_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_POSTGRES_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_POSTGRES_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_POSTGRES_SSL`: boolean | undefined, `SQL_POSTGRES_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.sql.postgres.named-params`: PostgreSQL takes positional parameters ($1, $2, ...) as an array
+  - Why: node-postgres binds only positional parameters ($1, $2, ...), given as an array in their order.
+  - Fix: Write $1, $2, ... in the statement and pass an array: db.execute('SELECT * FROM users WHERE id = $1 AND status = $2', [id, status]).
 
 ## Use cases
 
@@ -175,3 +183,31 @@ await sqls.get().execute('SELECT 1');
   for.
 
 **sql-u309** sql-t304, sql-t305, sql-t306, sql-t307, sql-t308, sql-t312
+
+## Signatures
+
+```ts
+// @leyyo/sql-postgres
+const SQL_POSTGRES_CONFIG: "leyyo.sql.postgres.SqlPostgresConfig";
+class SqlPostgresConfig implements SqlPostgresOptions {
+  host: string;
+  port: number | undefined;
+  database: string;
+  user: string;
+  password: string | undefined;
+  pool: SqlPoolConfig;
+  connectTimeoutMs: number;
+  statementTimeoutMs: number;
+  streamIdleTimeoutMs: number;
+  ssl: boolean | undefined;
+  eager: boolean | undefined;
+}
+type SqlPostgresOptions = SqlServerOptions;
+class SqlPostgres extends SqlBase<Pool, SqlPostgresOptions> {
+  static create(name?: string): SqlPostgresSetup;
+}
+class SqlPostgresSetup extends SqlSetup<SqlPostgres, SqlPostgresOptions, SqlPostgresOptions, PoolConfig> {}
+
+// @leyyo/sql-postgres/sdk
+const pg: { defaults: typeof pg.defaults; Client: typeof pg.Client; ClientBase: typeof pg.ClientBase; Events: typeof pg.Events; Query: typeof pg.Query; Pool: t…
+```

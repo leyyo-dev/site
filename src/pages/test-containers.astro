@@ -51,17 +51,20 @@ SQL_POSTGRES_PASSWORD=Foobar123!!`;
     <code>test-containers/compose.yaml</code>, with a profile of its own, so a project starts only
     what it needs. Every name starts with <code>ly-</code> (the containers, the named volumes
     <code>ly-&lt;name&gt;-data</code>, the images built there), and the compose project is
-    <code>leyyo-resources</code>, on the network <code>ly</code>. The host ports are those of the
-    older catalog plus 30000 (PostgreSQL 5432 is 35432, Kafka 9094 is 39094), so they never collide
-    with the ports of applications (4200–4299, 6006, 7100–7299) nor with another catalog's
-    containers of the same server. A server that tells its clients where to connect (Kafka,
-    Redpanda, the Redis cluster, Couchbase, Neo4j, ...) is told the host port. Where a server lets
-    you set them, every container has one user, <code>leyyo</code>, and one password,{' '}
-    <code>Foobar123!!</code> (in single quotes in a shell command, so the shell does not expand{' '}
-    <code>!!</code>); the fixed users of an image (SQL Server's <code>sa</code>, Neo4j's{' '}
-    <code>neo4j</code>, ...) and the fixed keys of Azurite and Cosmos stay as the image has them;
-    test values, printed in the catalog; a server whose tests run without authentication runs
-    without it here too. A server in memory only has no volume, and a restart starts it empty.
+    <code>leyyo-resources</code>, on the network <code>ly</code>. <code>leyyo dev</code> runs its
+    containers in the same compose project (<code>~/.leyyo/dev/compose.yaml</code>, with
+    <code>--no-recreate</code>), so the two share the <code>ly-*</code> containers: one either of
+    them made is used by the other as it is. The host ports are those of the older catalog plus
+    30000 (PostgreSQL 5432 is 35432, Kafka 9094 is 39094), so they never collide with the ports of
+    applications (4200–4299, 6006, 7100–7299) nor with another catalog's containers of the same
+    server. A server that tells its clients where to connect (Kafka, Redpanda, the Redis cluster,
+    Couchbase, Neo4j, ...) is told the host port. Where a server lets you set them, every container
+    has one user, <code>leyyo</code>, and one password, <code>Foobar123!!</code> (in single quotes
+    in a shell command, so the shell does not expand <code>!!</code>); the fixed users of an image
+    (SQL Server's <code>sa</code>, Neo4j's <code>neo4j</code>, ...) and the fixed keys of Azurite
+    and Cosmos stay as the image has them; test values, printed in the catalog; a server whose tests
+    run without authentication runs without it here too. A server in memory only has no volume, and
+    a restart starts it empty.
   </p>
   <p>
     The catalog, <code>test-containers/README.md</code>, has one section per server: its commands,

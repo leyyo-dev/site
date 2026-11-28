@@ -186,4 +186,45 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentPaypalConfig`, prefix `PAYMENT_PAYPAL`: `PAYMENT_PAYPAL_CLIENT_ID`: leyyo.core.PlainText, `PAYMENT_PAYPAL_CLIENT_SECRET`: leyyo.core.PlainText, `PAYMENT_PAYPAL_WEBHOOK_ID`: leyyo.core.PlainText | undefined, `PAYMENT_PAYPAL_SHOULD_VERIFY_OFFLINE`: boolean | undefined, `PAYMENT_PAYPAL_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PAYPAL_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_PAYPAL_EAGER`: boolean | undefined
+- `PaymentPaypalConfig` (leyyo.payment.paypal.PaymentPaypalConfig), prefix `PAYMENT_PAYPAL`: `PAYMENT_PAYPAL_CLIENT_ID`: leyyo.core.PlainText, `PAYMENT_PAYPAL_CLIENT_SECRET`: leyyo.core.PlainText, `PAYMENT_PAYPAL_WEBHOOK_ID`: leyyo.core.PlainText | undefined, `PAYMENT_PAYPAL_SHOULD_VERIFY_OFFLINE`: boolean | undefined, `PAYMENT_PAYPAL_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PAYPAL_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_PAYPAL_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.paypal.missing-credentials`: A PayPal connection needs the client id and the secret of a REST app
+  - Why: PayPal gives an OAuth token for the client id and the secret of a REST app (client credentials).
+  - Fix: Give PAYMENT_PAYPAL_CLIENT_ID and PAYMENT_PAYPAL_CLIENT_SECRET from the app in the developer dashboard.
+- `leyyo.payment.paypal.missing-webhook-id`: Verifying a PayPal notification needs the id of the webhook
+  - Why: PayPal signs every notification for one webhook of the app; its id is part of what is verified.
+  - Fix: Give PAYMENT_PAYPAL_WEBHOOK_ID, the id of the webhook in the app of the developer dashboard.
+
+## Signatures
+
+```ts
+const PAYMENT_PAYPAL_BASE_URL: "https://api-m.paypal.com";
+const PAYMENT_PAYPAL_CONFIG: "leyyo.payment.paypal.PaymentPaypalConfig";
+const PAYMENT_PAYPAL_SANDBOX_URL: "https://api-m.sandbox.paypal.com";
+class PaymentPaypalConfig implements PaymentPaypalOptions {
+  clientId: string;
+  clientSecret: string;
+  webhookId: string | undefined;
+  shouldVerifyOffline: boolean | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentPaypalOptions extends PaymentOptions {
+  readonly clientId: string;
+  readonly clientSecret: string;
+  readonly webhookId?: string | undefined;
+  readonly shouldVerifyOffline?: boolean | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentPaypal extends PaymentBase<HttpClient, PaymentPaypalOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentPaypalSetup;
+  $testTrust(pem: string): void;
+}
+class PaymentPaypalSetup extends PaymentSetup<PaymentPaypal, PaymentPaypalOptions> {}
+```

@@ -199,4 +199,92 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentWechatpayConfig`, prefix `PAYMENT_WECHATPAY`: `PAYMENT_WECHATPAY_MCHID`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_APPID`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_PRIVATE_KEY`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_SERIAL_NO`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_API_V3_KEY`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_PLATFORM_PUBLIC_KEY`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_PLATFORM_PUBLIC_KEY_ID`: leyyo.core.PlainText | undefined, `PAYMENT_WECHATPAY_NOTIFY_URL`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_MODE`: 'native' | 'h5' | undefined, `PAYMENT_WECHATPAY_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_WECHATPAY_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_WECHATPAY_EAGER`: boolean | undefined
+- `PaymentWechatpayConfig` (leyyo.payment.wechatpay.PaymentWechatpayConfig), prefix `PAYMENT_WECHATPAY`: `PAYMENT_WECHATPAY_MCHID`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_APPID`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_PRIVATE_KEY`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_SERIAL_NO`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_API_V3_KEY`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_PLATFORM_PUBLIC_KEY`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_PLATFORM_PUBLIC_KEY_ID`: leyyo.core.PlainText | undefined, `PAYMENT_WECHATPAY_NOTIFY_URL`: leyyo.core.PlainText, `PAYMENT_WECHATPAY_MODE`: 'native' | 'h5' | undefined, `PAYMENT_WECHATPAY_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_WECHATPAY_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_WECHATPAY_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.wechatpay.missing-credentials`: A WeChat Pay connection needs the merchant id, the AppID, the API key pair, the APIv3 key and WeChat Pay's public key
+  - Why: Every request is signed with the private key of the API certificate; every answer is checked with WeChat Pay's public key.
+  - Fix: Give PAYMENT_WECHATPAY_MCHID, _APPID, _PRIVATE_KEY, _SERIAL_NO, _API_V3_KEY and _PLATFORM_PUBLIC_KEY from the merchant platform (Account Center, API security).
+- `leyyo.payment.wechatpay.missing-public-key-id`: The id of WeChat Pay's public key is missing
+  - Why: Answers name the key that signed them in Wechatpay-Serial (PUB_KEY_ID_...).
+  - Fix: Give PAYMENT_WECHATPAY_PLATFORM_PUBLIC_KEY_ID from the merchant platform.
+- `leyyo.payment.wechatpay.wrong-api-v3-key`: The APIv3 key of a WeChat Pay connection has 32 characters
+  - Why: The APIv3 key is the AES-256-GCM key of the notifications: 32 bytes.
+  - Fix: Give PAYMENT_WECHATPAY_API_V3_KEY as set in API security of the merchant platform.
+- `leyyo.payment.wechatpay.wrong-key`: The private key of a WeChat Pay connection is no RSA private key in PEM
+  - Why: WeChat Pay API v3 signs with SHA256withRSA (RSA 2048).
+  - Fix: Give PAYMENT_WECHATPAY_PRIVATE_KEY as the apiclient_key.pem of the API certificate.
+
+## Signatures
+
+```ts
+const PAYMENT_WECHATPAY_BASE_URL: "https://api.mch.weixin.qq.com";
+const PAYMENT_WECHATPAY_CONFIG: "leyyo.payment.wechatpay.PaymentWechatpayConfig";
+class PaymentWechatpayConfig implements PaymentWechatpayOptions {
+  mchid: string;
+  appid: string;
+  privateKey: string;
+  serialNo: string;
+  apiV3Key: string;
+  platformPublicKey: string;
+  platformPublicKeyId: string | undefined;
+  notifyUrl: string;
+  mode: PaymentWechatpayMode | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+type PaymentWechatpayMode = 'native' | 'h5';
+interface PaymentWechatpayOptions extends PaymentOptions {
+  readonly mchid: string;
+  readonly appid: string;
+  readonly privateKey: string;
+  readonly serialNo: string;
+  readonly apiV3Key: string;
+  readonly platformPublicKey: string;
+  readonly platformPublicKeyId?: string | undefined;
+  readonly notifyUrl: string;
+  readonly mode?: PaymentWechatpayMode | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentWechatpay extends PaymentBase<PaymentWechatpayNative, PaymentWechatpayOptions> {
+  readonly features: readonly PaymentFeature[];
+  readonly idempotentOperations: readonly PaymentOperation[];
+  static create(name?: string): PaymentWechatpaySetup;
+}
+class PaymentWechatpaySetup extends PaymentSetup<PaymentWechatpay, PaymentWechatpayOptions> {}
+interface PaymentWechatpayNative {
+  readonly client: HttpClient;
+  readonly platformKey: KeyObject;
+  readonly platformKeyId: string;
+}
+const PAYMENT_WECHATPAY_SCHEME: "WECHATPAY2-SHA256-RSA2048";
+const paymentWechatpaySigner: PaymentWechatpaySigner;
+interface PaymentWechatpayCredentials {
+  readonly mchid: string;
+  readonly serialNo: string;
+  readonly privateKey: KeyObject | string;
+}
+interface PaymentWechatpayResource {
+  readonly ciphertext: string;
+  readonly nonce: string;
+  readonly associatedData?: string | undefined;
+}
+interface PaymentWechatpaySigned {
+  readonly timestamp: string;
+  readonly nonce: string;
+  readonly signature: string;
+  readonly body: string | Uint8Array;
+}
+interface PaymentWechatpaySigner {
+  message(method: string, url: string, timestamp: string, nonce: string, body: string): string;
+  sign(privateKey: KeyObject | string, message: string): string;
+  authorization(credentials: PaymentWechatpayCredentials, method: string, url: string, timestamp: string, nonce: string, body: string): string;
+  isValid(publicKey: KeyObject | string, signed: PaymentWechatpaySigned): boolean;
+  decrypt(key: string, resource: PaymentWechatpayResource): string;
+  signer(credentials: () => PaymentWechatpayCredentials): RequestSigner;
+}
+```

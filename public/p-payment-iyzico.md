@@ -204,4 +204,56 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentIyzicoConfig`, prefix `PAYMENT_IYZICO`: `PAYMENT_IYZICO_API_KEY`: leyyo.core.PlainText, `PAYMENT_IYZICO_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_IYZICO_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_IYZICO_ITEM_CATEGORY`: leyyo.core.PlainText | undefined, `PAYMENT_IYZICO_ITEM_TYPE`: 'PHYSICAL' | 'VIRTUAL' | undefined, `PAYMENT_IYZICO_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_IYZICO_EAGER`: boolean | undefined
+- `PaymentIyzicoConfig` (leyyo.payment.iyzico.PaymentIyzicoConfig), prefix `PAYMENT_IYZICO`: `PAYMENT_IYZICO_API_KEY`: leyyo.core.PlainText, `PAYMENT_IYZICO_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_IYZICO_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_IYZICO_ITEM_CATEGORY`: leyyo.core.PlainText | undefined, `PAYMENT_IYZICO_ITEM_TYPE`: 'PHYSICAL' | 'VIRTUAL' | undefined, `PAYMENT_IYZICO_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_IYZICO_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.iyzico.missing-credentials`: An iyzico connection needs the API key and the secret key
+  - Why: iyzico signs every request (IYZWSv2) with the API key and the secret key.
+  - Fix: Give PAYMENT_IYZICO_API_KEY and PAYMENT_IYZICO_SECRET_KEY from the merchant panel (Settings, Merchant Settings; sandbox: sandbox-merchant.iyzipay.com).
+
+## Signatures
+
+```ts
+const PAYMENT_IYZICO_BASE_URL: "https://api.iyzipay.com";
+const PAYMENT_IYZICO_CONFIG: "leyyo.payment.iyzico.PaymentIyzicoConfig";
+const PAYMENT_IYZICO_SANDBOX_BASE_URL: "https://sandbox-api.iyzipay.com";
+class PaymentIyzicoConfig implements PaymentIyzicoOptions {
+  apiKey: string;
+  secretKey: string;
+  baseUrl: string | undefined;
+  itemCategory: string | undefined;
+  itemType: PaymentIyzicoItemType | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+type PaymentIyzicoItemType = 'PHYSICAL' | 'VIRTUAL';
+interface PaymentIyzicoOptions extends PaymentOptions {
+  readonly apiKey: string;
+  readonly secretKey: string;
+  readonly baseUrl?: string | undefined;
+  readonly itemCategory?: string | undefined;
+  readonly itemType?: PaymentIyzicoItemType | undefined;
+}
+class PaymentIyzico extends PaymentBase<PaymentIyzicoNative, PaymentIyzicoOptions> {
+  readonly features: readonly PaymentFeature[];
+  readonly idempotentOperations: readonly PaymentOperation[];
+  static create(name?: string): PaymentIyzicoSetup;
+}
+class PaymentIyzicoSetup extends PaymentSetup<PaymentIyzico, PaymentIyzicoOptions> {}
+interface PaymentIyzicoNative {
+  readonly client: HttpClient;
+}
+const paymentIyzicoSigner: PaymentIyzicoSigner;
+interface PaymentIyzicoCredentials {
+  readonly apiKey: string;
+  readonly secretKey: string;
+}
+interface PaymentIyzicoSigner {
+  authorization(credentials: PaymentIyzicoCredentials, randomKey: string, uriPath: string, body: string): string;
+  signer(credentials: () => PaymentIyzicoCredentials): RequestSigner;
+  responseSignature(secretKey: string, params: readonly (string | number | null | undefined)[]): string;
+}
+```

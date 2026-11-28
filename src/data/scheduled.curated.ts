@@ -231,9 +231,9 @@ processHost.exit(report.isOk ? 0 : 1);
   {
     id: 'planned',
     level: 'scale',
-    label: 'Planned: the rounds of the packages',
+    label: 'The rounds of the packages: built and planned',
     summary:
-      'The core gives the entry point and its built-in round. The rounds of the scheduler (`@leyyo/scheduler`, its jobs due at a tick), of the delayed jobs (`@leyyo/delayed`) and of the entity loops are planned in their packages; until they come, those packages run on timers, on Node.js only.',
+      'The core gives the entry point and its built-in round. The round of the entity loops is built: `EntityLoopHost` adds `leyyo.entity.loops` at bootstrap, and every tick runs `entityLoops.tick(deadline)`, the outbox relay and the trash purge of a service without loops of its own (the entity page). The rounds of the scheduler (`@leyyo/scheduler`, its jobs due at a tick) and of the delayed jobs (`@leyyo/delayed`) are still planned in their packages; until they come, those two run on timers, on Node.js only.',
     examples: [],
     nest: 'No counterpart.',
   },

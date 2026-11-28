@@ -129,4 +129,31 @@ The package defines no literals.
 
 ### Config
 
-- `SqlMssqlConfig`, prefix `SQL_MSSQL`: `SQL_MSSQL_HOST`: leyyo.core.PlainText, `SQL_MSSQL_PORT`: leyyo.core.Integer | undefined, `SQL_MSSQL_DATABASE`: leyyo.core.PlainText, `SQL_MSSQL_USER`: leyyo.core.PlainText, `SQL_MSSQL_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_MSSQL_POOL`: SqlPoolConfig, `SQL_MSSQL_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_MSSQL_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_MSSQL_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_MSSQL_CANCEL_TIMEOUT_MS`: leyyo.core.Integer = SQL_MSSQL_CANCEL_TIMEOUT_DEFAULT_MS, `SQL_MSSQL_SSL`: boolean | undefined, `SQL_MSSQL_EAGER`: boolean | undefined
+- `SqlMssqlConfig` (leyyo.sql.mssql.SqlMssqlConfig), prefix `SQL_MSSQL`: `SQL_MSSQL_HOST`: leyyo.core.PlainText, `SQL_MSSQL_PORT`: leyyo.core.Integer | undefined, `SQL_MSSQL_DATABASE`: leyyo.core.PlainText, `SQL_MSSQL_USER`: leyyo.core.PlainText, `SQL_MSSQL_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_MSSQL_POOL`: SqlPoolConfig, `SQL_MSSQL_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_MSSQL_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_MSSQL_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_MSSQL_CANCEL_TIMEOUT_MS`: leyyo.core.Integer = SQL_MSSQL_CANCEL_TIMEOUT_DEFAULT_MS, `SQL_MSSQL_SSL`: boolean | undefined, `SQL_MSSQL_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/sql-mssql
+const SQL_MSSQL_CANCEL_TIMEOUT_DEFAULT_MS: 5000;
+const SQL_MSSQL_CONFIG: "leyyo.sql.mssql.SqlMssqlConfig";
+class SqlMssqlConfig implements SqlMssqlOptions {
+  host: string;
+  port: number | undefined;
+  database: string;
+  user: string;
+  password: string | undefined;
+  pool: SqlPoolConfig;
+  connectTimeoutMs: number;
+  statementTimeoutMs: number;
+  streamIdleTimeoutMs: number;
+  cancelTimeoutMs: number;
+  ssl: boolean | undefined;
+  eager: boolean | undefined;
+}
+type SqlMssqlOptions = SqlServerOptions & { readonly cancelTimeoutMs?: number | undefined; };
+class SqlMssql extends SqlBase<ConnectionPool, SqlMssqlOptions> {
+  static create(name?: string): SqlMssqlSetup;
+}
+class SqlMssqlSetup extends SqlSetup<SqlMssql, SqlMssqlOptions, SqlMssqlOptions, Partial<MssqlConfig>> {}
+```

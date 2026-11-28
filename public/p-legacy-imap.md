@@ -135,4 +135,86 @@ The package defines no literals.
 
 ### Config
 
-- `LegacyImapConfig`, prefix `LEGACY_IMAP`: `LEGACY_IMAP_HOST`: leyyo.core.PlainText, `LEGACY_IMAP_PORT`: leyyo.core.Integer | undefined, `LEGACY_IMAP_SECURE`: boolean | undefined, `LEGACY_IMAP_USER`: leyyo.core.PlainText, `LEGACY_IMAP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_IMAP_ACCESS_TOKEN`: leyyo.core.PlainText | undefined, `LEGACY_IMAP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_IMAP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_IMAP_LOCK_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_IMAP_DOWNLOAD_IDLE_TIMEOUT_MS`: leyyo.core.Integer | undefined
+- `LegacyImapConfig` (leyyo.legacy.imap.LegacyImapConfig), prefix `LEGACY_IMAP`: `LEGACY_IMAP_HOST`: leyyo.core.PlainText, `LEGACY_IMAP_PORT`: leyyo.core.Integer | undefined, `LEGACY_IMAP_SECURE`: boolean | undefined, `LEGACY_IMAP_USER`: leyyo.core.PlainText, `LEGACY_IMAP_PASSWORD`: leyyo.core.PlainText | undefined, `LEGACY_IMAP_ACCESS_TOKEN`: leyyo.core.PlainText | undefined, `LEGACY_IMAP_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_IMAP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_IMAP_LOCK_TIMEOUT_MS`: leyyo.core.Integer | undefined, `LEGACY_IMAP_DOWNLOAD_IDLE_TIMEOUT_MS`: leyyo.core.Integer | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.legacy.imap.memory-unsupported`
+  - Why: LegacyImapMemory covers a subset of IMAP; its JSDoc lists what search, fetch and download understand.
+  - Fix: Test this call against an IMAP server (LEGACY_IMAP_* with ly-greenmail), or keep to the keys the memory covers.
+- `leyyo.legacy.imap.missing-credentials`: An IMAP connection needs a password or an access token
+  - Why: The server signs in the user with a password (LOGIN) or an OAuth 2.0 access token (XOAUTH2).
+  - Fix: Set password (LEGACY_IMAP_PASSWORD) or accessToken (LEGACY_IMAP_ACCESS_TOKEN) in the options or the config.
+
+## Signatures
+
+```ts
+// @leyyo/legacy-imap
+const LEGACY_IMAP_CONFIG: "leyyo.legacy.imap.LegacyImapConfig";
+class LegacyImapConfig implements LegacyImapOptions {
+  host: string;
+  port: number | undefined;
+  secure: boolean | undefined;
+  user: string;
+  password: string | undefined;
+  accessToken: string | undefined;
+  connectTimeoutMs: number | undefined;
+  timeoutMs: number | undefined;
+  lockTimeoutMs: number | undefined;
+  downloadIdleTimeoutMs: number | undefined;
+}
+interface LegacyImapOptions extends LegacyOptions {
+  readonly host: string;
+  readonly port?: number | undefined;
+  readonly secure?: boolean | undefined;
+  readonly user: string;
+  readonly password?: string | undefined;
+  readonly accessToken?: string | undefined;
+  readonly lockTimeoutMs?: number | undefined;
+  readonly downloadIdleTimeoutMs?: number | undefined;
+}
+class LegacyImap extends LegacyBase<ImapFlow, LegacyImapOptions> {
+  static create(name?: string): LegacyImapSetup;
+  get native(): ImapFlow;
+  mailboxes(): Promise<LegacyImapMailbox[]>;
+  search(mailbox: string, query: LegacyImapQuery): Promise<number[]>;
+  fetch(mailbox: string, uids: readonly number[], query?: LegacyImapFetchQuery): Promise<LegacyImapMessage[]>;
+  download(mailbox: string, uid: number, part?: string): Promise<Readable>;
+  markSeen(mailbox: string, uids: readonly number[]): Promise<void>;
+  markUnseen(mailbox: string, uids: readonly number[]): Promise<void>;
+  move(mailbox: string, uids: readonly number[], target: string): Promise<ReadonlyMap<number, number>>;
+  delete(mailbox: string, uids: readonly number[]): Promise<void>;
+  append(mailbox: string, raw: string | Uint8Array, flags?: readonly string[]): Promise<number | undefined>;
+}
+class LegacyImapSetup extends LegacySetup<LegacyImap, LegacyImapOptions, LegacyImapOptions, LegacyImapNative> {}
+type LegacyImapFetchQuery = Pick<FetchQueryObject, 'source' | 'envelope' | 'flags' | 'size' | 'internalDate' | 'bodyStructure' | 'headers'>;
+type LegacyImapMailbox = ListResponse;
+type LegacyImapMessage = FetchMessageObject;
+type LegacyImapNative = Omit<ImapFlowOptions, (typeof OWN_KEYS)[number]>;
+type LegacyImapQuery = SearchObject;
+
+// @leyyo/legacy-imap/testing
+class LegacyImapMemory extends LegacyImap {
+  static create(name?: string): LegacyImapMemorySetup;
+  deliver(mailbox: string, raw: string | Uint8Array, flags?: readonly string[]): number;
+  messages(mailbox: string): readonly LegacyImapMemoryMessage[];
+  mailboxes(): Promise<LegacyImapMailbox[]>;
+  search(mailbox: string, query: LegacyImapQuery): Promise<number[]>;
+  fetch(mailbox: string, uids: readonly number[], query?: LegacyImapFetchQuery): Promise<LegacyImapMessage[]>;
+  download(mailbox: string, uid: number, part?: string): Promise<Readable>;
+  markSeen(mailbox: string, uids: readonly number[]): Promise<void>;
+  markUnseen(mailbox: string, uids: readonly number[]): Promise<void>;
+  move(mailbox: string, uids: readonly number[], target: string): Promise<ReadonlyMap<number, number>>;
+  delete(mailbox: string, uids: readonly number[]): Promise<void>;
+  append(mailbox: string, raw: string | Uint8Array, flags?: readonly string[]): Promise<number | undefined>;
+}
+class LegacyImapMemorySetup extends LegacySetup<LegacyImapMemory, LegacyImapOptions, LegacyImapOptions, LegacyImapNative> {}
+interface LegacyImapMemoryMessage {
+  readonly uid: number;
+  readonly source: Buffer;
+  readonly flags: Set<string>;
+  readonly internalDate: Date;
+}
+```

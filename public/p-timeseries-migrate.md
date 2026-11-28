@@ -82,13 +82,21 @@ migrations of a test run with no server.
 
 ### Config
 
-- `TimeseriesMigrateConfig`, prefix `TIMESERIES_MIGRATE`: `TIMESERIES_MIGRATE_ON_START`: boolean = false
-- `TimeseriesSeedConfig`, prefix `TIMESERIES_SEED`: `TIMESERIES_SEED_ON_START`: boolean = false
+- `TimeseriesMigrateConfig` (leyyo.timeseries.migrate.TimeseriesMigrateConfig), prefix `TIMESERIES_MIGRATE`: `TIMESERIES_MIGRATE_ON_START`: boolean = false
+- `TimeseriesSeedConfig` (leyyo.timeseries.migrate.TimeseriesSeedConfig), prefix `TIMESERIES_SEED`: `TIMESERIES_SEED_ON_START`: boolean = false
 
 ### Other exports
 
 - host: `TimeseriesMigrateHost`
 - host: `TimeseriesSeedHost`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.timeseries.migrate.task-only`: The migrations of <tech> (<name>) run only from a task
+  - Why: <tech> has no conditional write, so nothing keeps two pods that start together from running the same step; one process of a deploy job runs them instead (decided 2026-11-20).
+  - Fix: Run them with `leyyo run timeseries.migrate` (and timeseries.seed) in a job before the pods start, and leave TIMESERIES_MIGRATE_ON_START and TIMESERIES_SEED_ON_START off for an application on <tech>.
 
 ## Use cases
 
@@ -119,3 +127,39 @@ timeseriesMigrations.define({ connection: 'main', version: 2, name: 'battery-ttl
 every step again; the plain records live in a store without one.
 
 **timeseries-u15**
+
+## Signatures
+
+```ts
+const timeseriesArea: MigrateArea<TimeseriesBase, TimeseriesBase>;
+const timeseriesMigrate: TimeseriesMigrate;
+const timeseriesMigrations: import("@leyyo/migrate").Migrations<TimeseriesBase<unknown, import("@leyyo/timeseries").TimeseriesOptions, import("@leyyo/timeserie…
+const timeseriesSeeds: import("@leyyo/migrate").Seeds<TimeseriesBase<unknown, import("@leyyo/timeseries").TimeseriesOptions, import("@leyyo/timeseries").Timese…
+interface TimeseriesMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+const TIMESERIES_MIGRATE_CONFIG: "leyyo.timeseries.migrate.TimeseriesMigrateConfig";
+const TIMESERIES_SEED_CONFIG: "leyyo.timeseries.migrate.TimeseriesSeedConfig";
+class TimeseriesMigrateConfig {
+  onStart: boolean;
+}
+class TimeseriesSeedConfig {
+  onStart: boolean;
+}
+const TIMESERIES_MIGRATE_HISTORY_KEY: "leyyo-migrate:history";
+const TIMESERIES_MIGRATE_LEASE_KEY: "leyyo-migrate:lease";
+class TimeseriesMigrateTarget implements MigrateTarget<TimeseriesBase> {
+  readonly area: "timeseries";
+  readonly tech: string;
+  readonly name: string;
+  constructor(_database: TimeseriesBase);
+  locked<T>(work: (session: MigrateSession<TimeseriesBase>) => Promise<T>): Promise<T>;
+}
+class TimeseriesMigrateHost {
+  migrate(): Promise<void>;
+}
+class TimeseriesSeedHost {
+  seed(): Promise<void>;
+}
+```

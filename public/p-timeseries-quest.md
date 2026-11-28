@@ -97,7 +97,15 @@ The package defines no literals.
 
 ### Config
 
-- `TimeseriesQuestConfig`, prefix `TIMESERIES_QUEST`: `TIMESERIES_QUEST_HOST`: leyyo.core.PlainText, `TIMESERIES_QUEST_HTTP_PORT`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_PG_PORT`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_USER`: leyyo.core.PlainText | undefined, `TIMESERIES_QUEST_PASSWORD`: leyyo.core.PlainText | undefined, `TIMESERIES_QUEST_SSL`: boolean | undefined, `TIMESERIES_QUEST_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_EAGER`: boolean | undefined
+- `TimeseriesQuestConfig` (leyyo.timeseries.quest.TimeseriesQuestConfig), prefix `TIMESERIES_QUEST`: `TIMESERIES_QUEST_HOST`: leyyo.core.PlainText, `TIMESERIES_QUEST_HTTP_PORT`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_PG_PORT`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_USER`: leyyo.core.PlainText | undefined, `TIMESERIES_QUEST_PASSWORD`: leyyo.core.PlainText | undefined, `TIMESERIES_QUEST_SSL`: boolean | undefined, `TIMESERIES_QUEST_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.timeseries.quest.named-params`: QuestDB takes positional parameters ($1, $2, ...) as an array
+  - Why: QuestDB runs queries over the PostgreSQL wire protocol, which binds parameters by position ($1, $2, ...), never by name.
+  - Fix: Number the parameters in the query and pass an array: query('SELECT * FROM cpu WHERE host = $1', [host]).
 
 ## Use cases
 
@@ -144,3 +152,42 @@ await timeseries.get().write([{ measurement: 'cpu', tags: { host: 'a' }, fields:
 - Migrations and seeds at start open only the connections they have steps for.
 
 **timeseries-u164** timeseries-t160, timeseries-t161, timeseries-t162, timeseries-t163
+
+## Signatures
+
+```ts
+// @leyyo/timeseries-quest
+const TIMESERIES_QUEST_CONFIG: "leyyo.timeseries.quest.TimeseriesQuestConfig";
+class TimeseriesQuestConfig implements TimeseriesQuestOptions {
+  host: string;
+  httpPort: number | undefined;
+  pgPort: number | undefined;
+  user: string | undefined;
+  password: string | undefined;
+  ssl: boolean | undefined;
+  maxBatchPoints: number | undefined;
+  maxRows: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface TimeseriesQuestOptions extends TimeseriesOptions {
+  readonly host: string;
+  readonly httpPort?: number | undefined;
+  readonly pgPort?: number | undefined;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly ssl?: boolean | undefined;
+}
+class TimeseriesQuest extends TimeseriesBase<QuestClients, TimeseriesQuestOptions> {
+  static create(name?: string): TimeseriesQuestSetup;
+}
+class TimeseriesQuestSetup extends TimeseriesSetup<TimeseriesQuest, TimeseriesQuestOptions, TimeseriesQuestOptions, TimeseriesQuestNative> {}
+interface QuestClients {
+  readonly sender: Sender;
+  readonly pool: pg.Pool;
+}
+interface TimeseriesQuestNative {
+  readonly sender?: Readonly<Record<string, string | number | boolean>>;
+  readonly pg?: pg.PoolConfig;
+}
+```

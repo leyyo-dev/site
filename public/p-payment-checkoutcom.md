@@ -182,4 +182,45 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentCheckoutcomConfig`, prefix `PAYMENT_CHECKOUTCOM`: `PAYMENT_CHECKOUTCOM_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_CHECKOUTCOM_PLATFORM`: 'nas' | 'previous' | undefined, `PAYMENT_CHECKOUTCOM_PROCESSING_CHANNEL_ID`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_PREFIX`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_CHECKOUTCOM_EAGER`: boolean | undefined
+- `PaymentCheckoutcomConfig` (leyyo.payment.checkoutcom.PaymentCheckoutcomConfig), prefix `PAYMENT_CHECKOUTCOM`: `PAYMENT_CHECKOUTCOM_SECRET_KEY`: leyyo.core.PlainText, `PAYMENT_CHECKOUTCOM_PLATFORM`: 'nas' | 'previous' | undefined, `PAYMENT_CHECKOUTCOM_PROCESSING_CHANNEL_ID`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_PREFIX`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_CHECKOUTCOM_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_CHECKOUTCOM_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.checkoutcom.missing-key`: A Checkout.com connection needs a secret key
+  - Why: Checkout.com takes the secret key (sk_sbox_... in the sandbox, sk_... in production) as a bearer token; a public key (pk_...) belongs to the browser.
+  - Fix: Give PAYMENT_CHECKOUTCOM_SECRET_KEY=sk_sbox_... from the Dashboard (Developers, Keys).
+- `leyyo.payment.checkoutcom.missing-webhook-secret`: Verifying a Checkout.com notification needs the signature key of the webhook
+  - Why: Checkout.com signs every webhook with the key of its webhook (Cko-Signature); without it nothing can be verified.
+  - Fix: Give PAYMENT_CHECKOUTCOM_WEBHOOK_SECRET with the signature key of the webhook in the Dashboard.
+
+## Signatures
+
+```ts
+const PAYMENT_CHECKOUTCOM_CONFIG: "leyyo.payment.checkoutcom.PaymentCheckoutcomConfig";
+class PaymentCheckoutcomConfig implements PaymentCheckoutcomOptions {
+  secretKey: string;
+  platform: PaymentCheckoutcomPlatform | undefined;
+  processingChannelId: string | undefined;
+  prefix: string | undefined;
+  webhookSecret: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentCheckoutcomOptions extends PaymentOptions {
+  readonly secretKey: string;
+  readonly platform?: PaymentCheckoutcomPlatform | undefined;
+  readonly processingChannelId?: string | undefined;
+  readonly prefix?: string | undefined;
+  readonly webhookSecret?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+type PaymentCheckoutcomPlatform = 'nas' | 'previous';
+class PaymentCheckoutcom extends PaymentBase<HttpClient, PaymentCheckoutcomOptions> {
+  readonly features: readonly PaymentFeature[];
+  static create(name?: string): PaymentCheckoutcomSetup;
+}
+class PaymentCheckoutcomSetup extends PaymentSetup<PaymentCheckoutcom, PaymentCheckoutcomOptions> {}
+```

@@ -162,4 +162,48 @@ npx vitest run test/live.test.ts
 
 ### Config
 
-- `PaymentPaddleConfig`, prefix `PAYMENT_PADDLE`: `PAYMENT_PADDLE_API_KEY`: leyyo.core.PlainText, `PAYMENT_PADDLE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_CHECKOUT_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_TAX_CATEGORY`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_TAX_MODE`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_PADDLE_WEBHOOK_TOLERANCE_MS`: leyyo.core.Integer | undefined, `PAYMENT_PADDLE_EAGER`: boolean | undefined
+- `PaymentPaddleConfig` (leyyo.payment.paddle.PaymentPaddleConfig), prefix `PAYMENT_PADDLE`: `PAYMENT_PADDLE_API_KEY`: leyyo.core.PlainText, `PAYMENT_PADDLE_WEBHOOK_SECRET`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_CHECKOUT_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_TAX_CATEGORY`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_TAX_MODE`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_BASE_URL`: leyyo.core.PlainText | undefined, `PAYMENT_PADDLE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PAYMENT_PADDLE_WEBHOOK_TOLERANCE_MS`: leyyo.core.Integer | undefined, `PAYMENT_PADDLE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.payment.paddle.missing-key`: A Paddle connection needs an API key
+  - Why: Paddle takes an API key (pdl_sdbx_apikey_... or pdl_live_apikey_...) as a bearer token.
+  - Fix: Give PAYMENT_PADDLE_API_KEY from Paddle > Developer tools > Authentication.
+- `leyyo.payment.paddle.missing-webhook-secret`: Verifying a Paddle notification needs the secret key of the notification destination
+  - Why: Paddle signs every notification with the secret key of its destination (Developer tools > Notifications).
+  - Fix: Give PAYMENT_PADDLE_WEBHOOK_SECRET, the secret key of the destination.
+
+## Signatures
+
+```ts
+const PAYMENT_PADDLE_BASE_URL: "https://api.paddle.com";
+const PAYMENT_PADDLE_CONFIG: "leyyo.payment.paddle.PaymentPaddleConfig";
+const PAYMENT_PADDLE_SANDBOX_URL: "https://sandbox-api.paddle.com";
+class PaymentPaddleConfig implements PaymentPaddleOptions {
+  apiKey: string;
+  webhookSecret: string | undefined;
+  checkoutUrl: string | undefined;
+  taxCategory: string | undefined;
+  taxMode: string | undefined;
+  baseUrl: string | undefined;
+  callTimeoutMs: number | undefined;
+  webhookToleranceMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface PaymentPaddleOptions extends PaymentOptions {
+  readonly apiKey: string;
+  readonly webhookSecret?: string | undefined;
+  readonly checkoutUrl?: string | undefined;
+  readonly taxCategory?: string | undefined;
+  readonly taxMode?: string | undefined;
+  readonly baseUrl?: string | undefined;
+}
+class PaymentPaddle extends PaymentBase<HttpClient, PaymentPaddleOptions> {
+  readonly features: readonly PaymentFeature[];
+  readonly idempotentOperations: readonly PaymentOperation[];
+  static create(name?: string): PaymentPaddleSetup;
+}
+class PaymentPaddleSetup extends PaymentSetup<PaymentPaddle, PaymentPaddleOptions> {}
+```

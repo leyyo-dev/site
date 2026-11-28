@@ -136,4 +136,53 @@ The package defines no literals.
 
 ### Config
 
-- `SqlOracleConfig`, prefix `SQL_ORACLE`: `SQL_ORACLE_HOST`: leyyo.core.PlainText | undefined, `SQL_ORACLE_PORT`: leyyo.core.Integer | undefined, `SQL_ORACLE_DATABASE`: leyyo.core.PlainText | undefined, `SQL_ORACLE_CONNECT_STRING`: leyyo.core.PlainText | undefined, `SQL_ORACLE_USER`: leyyo.core.PlainText, `SQL_ORACLE_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_ORACLE_POOL`: SqlPoolConfig, `SQL_ORACLE_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_ORACLE_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_ORACLE_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_ORACLE_SSL`: boolean | undefined, `SQL_ORACLE_LIB_DIR`: leyyo.core.PlainText | undefined, `SQL_ORACLE_EAGER`: boolean | undefined
+- `SqlOracleConfig` (leyyo.sql.oracle.SqlOracleConfig), prefix `SQL_ORACLE`: `SQL_ORACLE_HOST`: leyyo.core.PlainText | undefined, `SQL_ORACLE_PORT`: leyyo.core.Integer | undefined, `SQL_ORACLE_DATABASE`: leyyo.core.PlainText | undefined, `SQL_ORACLE_CONNECT_STRING`: leyyo.core.PlainText | undefined, `SQL_ORACLE_USER`: leyyo.core.PlainText, `SQL_ORACLE_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_ORACLE_POOL`: SqlPoolConfig, `SQL_ORACLE_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_ORACLE_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_ORACLE_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_ORACLE_SSL`: boolean | undefined, `SQL_ORACLE_LIB_DIR`: leyyo.core.PlainText | undefined, `SQL_ORACLE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.sql.oracle.client-dir`: Every Oracle connection of a process uses the same Instant Client folder
+  - Why: oracledb loads Instant Client once per process and cannot load a second one.
+  - Fix: Give every Oracle connection the same libDir (SQL_ORACLE_LIB_DIR, SQL_ORACLE_{NAME}_LIB_DIR), here <_libDir>, or leave it out of all of them for thin mode.
+- `leyyo.sql.oracle.client-load`: Oracle Instant Client could not be loaded from the folder
+  - Why: With libDir, oracledb runs in thick mode and loads Instant Client from that folder; it must hold the client of this platform.
+  - Fix: Point libDir (SQL_ORACLE_LIB_DIR) at the folder of an Instant Client for this platform and CPU (the reason param says what failed), or leave libDir out for thin mode, which needs nothing installed.
+- `leyyo.sql.oracle.client-mode`: Instant Client cannot be loaded after an Oracle connection opened in thin mode
+  - Why: oracledb cannot switch to thick mode once a connection opened in thin mode; every Oracle connection of a process uses one mode.
+  - Fix: Give every Oracle connection the same libDir (SQL_ORACLE_LIB_DIR, SQL_ORACLE_{NAME}_LIB_DIR), or leave it out of all of them for thin mode.
+- `leyyo.sql.oracle.missing-connect`: An Oracle connection needs host and database, or connectString
+  - Why: oracledb needs a connect string; it is built from host and database (the service), unless connectString is given.
+  - Fix: Set SQL_ORACLE_HOST and SQL_ORACLE_DATABASE (SQL_ORACLE_{NAME}_HOST, _DATABASE for a named connection), or .configure({ host, database, user, ... }).
+    For a TNS alias or a full descriptor set connectString (SQL_ORACLE_CONNECT_STRING) instead.
+
+## Signatures
+
+```ts
+// @leyyo/sql-oracle
+const SQL_ORACLE_CONFIG: "leyyo.sql.oracle.SqlOracleConfig";
+class SqlOracleConfig implements SqlOracleOptions {
+  host: string | undefined;
+  port: number | undefined;
+  database: string | undefined;
+  connectString: string | undefined;
+  user: string;
+  password: string | undefined;
+  pool: SqlPoolConfig;
+  connectTimeoutMs: number;
+  statementTimeoutMs: number;
+  streamIdleTimeoutMs: number;
+  ssl: boolean | undefined;
+  libDir: string | undefined;
+  eager: boolean | undefined;
+}
+type SqlOracleOptions = Omit<SqlServerOptions, 'host' | 'database'> & { readonly host?: string | undefined; readonly database?: string | undefined; readonly co…
+class SqlOracle extends SqlBase<Pool, SqlOracleOptions> {
+  static create(name?: string): SqlOracleSetup;
+}
+class SqlOracleSetup extends SqlSetup<SqlOracle, SqlOracleOptions, SqlOracleOptions, SqlOracleNative> {}
+interface SqlOracleNative {
+  readonly pool?: PoolAttributes;
+  readonly client?: InitialiseOptions;
+}
+```

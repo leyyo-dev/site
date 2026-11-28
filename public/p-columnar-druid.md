@@ -101,4 +101,49 @@ The package defines no literals.
 
 ### Config
 
-- `ColumnarDruidConfig`, prefix `COLUMNAR_DRUID`: `COLUMNAR_DRUID_URL`: leyyo.core.PlainText, `COLUMNAR_DRUID_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_DRUID_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_DRUID_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_MAX_RESPONSE_BYTES`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_EAGER`: boolean | undefined
+- `ColumnarDruidConfig` (leyyo.columnar.druid.ColumnarDruidConfig), prefix `COLUMNAR_DRUID`: `COLUMNAR_DRUID_URL`: leyyo.core.PlainText, `COLUMNAR_DRUID_USER`: leyyo.core.PlainText | undefined, `COLUMNAR_DRUID_PASSWORD`: leyyo.core.PlainText | undefined, `COLUMNAR_DRUID_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_MAX_RESPONSE_BYTES`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `COLUMNAR_DRUID_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.columnar.druid.named-params`: Druid takes positional parameters (?) as an array
+  - Why: Druid SQL binds parameters by position (?); it has no named placeholders.
+  - Fix: Write the placeholders as ? and pass an array in their order: execute('SELECT * FROM events WHERE kind = ? AND __time > ?', [kind, since]).
+- `leyyo.columnar.druid.param-type`: A Druid parameter is a string, a number, a bigint, a boolean or a Date
+  - Why: Each Druid parameter is sent with an SQL type (VARCHAR, BIGINT, DOUBLE, BOOLEAN, TIMESTAMP), known only for these JavaScript types.
+  - Fix: Pass a string, a number, a bigint, a boolean or a Date; turn other values into one of them first (JSON.stringify(value), String(value)).
+    For NULL, write it into the statement instead of passing it.
+
+## Signatures
+
+```ts
+class ColumnarDruid extends ColumnarBase<HttpClient, ColumnarDruidOptions, ColumnarDruidConf> {
+  readonly hasInsert: false;
+  static create(name?: string): ColumnarDruidSetup;
+}
+class ColumnarDruidSetup extends ColumnarSetup<ColumnarDruid, ColumnarDruidOptions, ColumnarDruidConf> {}
+const COLUMNAR_DRUID_CONFIG: "leyyo.columnar.druid.ColumnarDruidConfig";
+class ColumnarDruidConfig implements ColumnarDruidConf {
+  url: string;
+  user: string | undefined;
+  password: string | undefined;
+  timeoutMs: number | undefined;
+  queryTimeoutMs: number | undefined;
+  maxResponseBytes: number | undefined;
+  cancelTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface ColumnarDruidConf extends ColumnarOptions {
+  readonly url: string;
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly timeoutMs?: number | undefined;
+}
+interface ColumnarDruidOptions extends ColumnarDruidConf {
+  readonly tokenProvider?: TokenProvider | undefined;
+  readonly basicAuth?: BasicCredentials | BasicAuthProvider | undefined;
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+  readonly context?: Readonly<Record<string, unknown>> | undefined;
+}
+```

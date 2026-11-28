@@ -191,9 +191,14 @@ refused at attach, or at start when the options come from a config, never ignore
 **bucket-e295** bucket-t293 — A driver that lists `request` in its `connectionScopes` runs per
 request, and a bucket of that scope still opens on its first call.
 
+**bucket-d296** bucket-t293 — `eager` with `connectionScope: 'request'`: refused
+(`leyyo.bucket.eager-request`), the option at attach, or `BUCKET_EAGER=true` at start; never
+ignored.
+
 ## The NestJS way and the Leyyo way
 
 - `connectionScope: 'request'` on a driver that runs `process` only:
+- `eager` with `connectionScope: 'request'`: refused
 
 ## Signatures
 

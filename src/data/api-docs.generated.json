@@ -59,7 +59,7 @@
       },
       {
         "label": "bike",
-        "code": "{\n  \"type\": \"object\",\n  \"description\": \"A bike of the fleet\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"examples\": [\n        \"b-17\"\n      ]\n    },\n    \"station\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"description\": \"Where it was last locked\",\n      \"examples\": [\n        \"Kadıköy pier\"\n      ]\n    },\n    \"dock\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"deprecated\": true\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"station\"\n  ]\n}"
+        "code": "{\n  \"type\": \"object\",\n  \"description\": \"A bike of the fleet\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"examples\": [\n        \"b-17\"\n      ]\n    },\n    \"station\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"description\": \"Where it was last locked\",\n      \"examples\": [\n        \"Kadıköy pier\"\n      ]\n    },\n    \"dock\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"station\"\n  ]\n}"
       }
     ],
     "api-docs-deprecated-route": [

@@ -906,6 +906,37 @@ await app.stop(); // hide`,
     nest: 'Request and reply of `ClientProxy.send(...)` with a reply queue per transport.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      "`connectionScope` of the options (`BrokerConnectionScope`, a literal whose values `BrokerConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when the broker is eager or has a listener, else on its first publish) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `broker.connectionScope` tells the scope, once the config is loaded for a broker that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`BrokerKafka`, `BrokerRabbitmq`, `BrokerNats`, `BrokerAws`, `BrokerGcp`, `BrokerAzure` and `BrokerMemory`); `request` on one is the developer error `leyyo.broker.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens. A broker of the `request` scope never opens at start: `eager: true` in its options, or `BROKER_{DRIVER}_EAGER` in its driver’s config, is the developer error `leyyo.broker.eager-request`, at `.attach()` for options in code or at start for a config, and `BROKER_EAGER=true` fails the start with it too while such broker is attached. A listener that takes its messages from the broker (pull, the default) is refused on a broker of the `request` scope: the start fails with the developer error `leyyo.broker.request-inbound`, for a held or a lazy listener too, since a listener holds its consumer open for the life of the process while a client of that scope closes with its request. Pushed listeners (`listeners.useMode('push')`, the section on messages pushed by a platform) take nothing from the broker and are allowed, so a broker of the `request` scope publishes, and takes messages only when a platform pushes them.",
+    examples: [
+      {
+        id: 'brokers-connection-scope',
+        title: 'The events broker with one client per request, refused',
+        intro:
+          'The events broker is tried with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it, before any other check of the scope (`eager-request`, `request-inbound`) is asked.',
+        source: 'broker-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { BrokerConnectionScopeItems, BrokerHost, brokers } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', BrokerConnectionScopeItems);
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({}).attach(); } }); // hide
+out('connectionScope', brokers.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => BrokerMemory.create('edge').configure({ connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A microservice client made by its module lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'operations',
     principles: ['12f-11'],
     level: 'scale',

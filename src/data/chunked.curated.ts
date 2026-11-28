@@ -349,11 +349,93 @@ ChunkedUploader.create().store(sqlChunkStore('main')).target('frames').attach();
     nest: 'tus-node-server’s `FileStore` keeps the chunks on one disk (one pod), its `S3Store` in S3 parts; a store in your database is code of your own.',
   },
   {
+    id: 'events',
+    level: 'scale',
+    label: 'Events of an upload: created, completed, expired',
+    summary:
+      '`uploader.on(event, listener)` listens to the uploads of an uploader in this process and returns the function that removes the listener. Every pod sends the events of the calls and the sweeps it ran itself; nothing goes over the hub. `created` comes when the creation (`POST`) was stored, with `ChunkedUploadCreated`: `uploader`, `id`, `route`, `owner?`, `lengthBytes`, `metadata`. `completed` comes when the parts were put together, handed over and stored `done`, with `ChunkedUploadCompleted`: the same and `form`, `name?`, `mediaType`, `sizeBytes`, `key?`, `bucket?`, `pair?`, never the bytes. `expired` comes when a sweep removed uploads, or a call found its upload expired, with `ChunkedUploadsExpired`: `uploader` and `ids` (all a sweep removed, none sent when it removed none; one for a call). Listeners run after the state was stored and are awaited, all at once; one that throws is logged and fails neither the upload, the sweep nor the other listeners. A `completed` listener runs before the last `PATCH` answers, so keep slow work out of it (hand a transcode or a mail to a queue), or the client waits. Three counters, labelled `uploader`, through `metricFactory` of `@leyyo/core` (measured once a metrics package such as `@leyyo/app-infra` is plugged in): `file_chunked_uploads_started_total`, `file_chunked_uploads_completed_total` and `file_chunked_uploads_expired_total` (by the ids removed). They count with or without listeners.',
+    examples: [
+      {
+        id: 'chunked-events',
+        title: 'An audit line for every frame photo, and a listener that fails',
+        source: 'file-mono workspaces/chunked/README.md "Events of an upload"; use case file-u132',
+        intro:
+          'The workshop wants an audit line for every photo that arrives, and the start of every upload counted. The listeners are added to the uploader once the service runs; one of them fails, and the upload goes on. The recording metrics of the test kit stand for the metrics package.',
+        kind: 'run',
+        logs: false,
+        code: `import { Output } from '@leyyo/core';
+import { Public } from '@leyyo/security';
+import { Controller } from '@leyyo/server';
+import { ChunkedUpload, ChunkedUploader, chunkedUploaders, type ChunkedFile } from '@leyyo/file-chunked';
+import { memoryChunkStore } from '@leyyo/file-chunked/testing';
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+import { HttpServerHost } from '@leyyo/server'; // hide
+import { ChunkedUploadHost } from '@leyyo/file-chunked'; // hide
+// hide-start
+const PHOTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const meta = (fields: Record<string, string>) => Object.entries(fields).map(([k, v]) => \`\${k} \${Buffer.from(v).toString('base64')}\`).join(',');
+const infra = testTool.infra();
+// hide-end
+
+@Controller({ path: '/bikes' })
+@Public() // open on purpose for this page
+class FramePhotoController {
+  @ChunkedUpload({ path: '/frame-photos', chunkSizeBytes: 64, maxSizeBytes: 1_048_576, as: 'buffer' })
+  @Output('unknown')
+  async uploaded(file: ChunkedFile) {
+    return { sizeBytes: file.sizeBytes };
+  }
+}
+
+// hide-start
+const app = await testKit.app({
+  classes: [FramePhotoController, HttpServerHost, ChunkedUploadHost],
+  setup: () => {
+// hide-end
+ChunkedUploader.create().store(memoryChunkStore()).attach(); // src/main.ts
+// hide-start
+  },
+});
+const tablet = async (method: string, path: string, headers: Record<string, string> = {}, chunk?: Uint8Array) => {
+  const reply = await app.inject({ method, path, headers: { 'Tus-Resumable': '1.0.0', ...(chunk === undefined ? {} : { 'Content-Type': 'application/offset+octet-stream' }), ...headers }, ...(chunk === undefined ? {} : { body: chunk }) } as never);
+  return { status: reply.status, location: reply.headers['Location'] };
+};
+// hide-end
+// src/audit/upload-audit.ts: once the service runs
+const uploader = chunkedUploaders.get('main');
+const events: unknown[] = [];
+uploader.on('created', (e) => {
+  events.push({ event: 'created', route: e.route, lengthBytes: e.lengthBytes, bikeId: e.metadata['bikeId'] });
+});
+const stop = uploader.on('completed', (e) => {
+  events.push({ event: 'completed', mediaType: e.mediaType, sizeBytes: e.sizeBytes, form: e.form });
+});
+uploader.on('completed', () => {
+  throw new Error('audit store down'); // logged; the upload goes on
+});
+
+const created = await tablet('POST', '/bikes/frame-photos', { 'Upload-Length': String(PHOTO.length), 'Upload-Metadata': meta({ filename: 'frame.png', filetype: 'image/png', bikeId: 'vx-1042' }) });
+const upload = String(created.location);
+await tablet('PATCH', upload, { 'Upload-Offset': '0' }, PHOTO.subarray(0, 64));
+const last = await tablet('PATCH', upload, { 'Upload-Offset': '64' }, PHOTO.subarray(64));
+out('the last chunk', last.status);
+out('events', events);
+stop(); // the listener removed
+const counter = (name: string) => infra.metrics.get(name)?.calls.map((c) => \`\${c.op} \${String(c.value)}\`); // hide
+out('file_chunked_uploads_started_total', counter('file_chunked_uploads_started_total'));
+out('file_chunked_uploads_completed_total', counter('file_chunked_uploads_completed_total'));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'tus-node-server has `onUploadCreate` and `onUploadFinish` hooks on the server object, outside the application’s error handling and metrics.',
+  },
+  {
     id: 'setup',
     level: 'extend',
     label: 'The uploader, its options, and testing',
     summary:
-      "`ChunkedUploader.create(name?)` (`main` by default) takes each of these once, then `.attach()`: `.store(store)`, where the sessions and the chunks live, shared by every pod; `.target(bucket)`, the bucket the finished files go to, by name, token or object (optional); `.options({ expiresInMs, doneKeepMs, maxActivePerCaller, sweepIntervalMs, completionLeaseMs, tempDir })`, 24 hours, 1 hour, 10, 1 minute, 10 minutes and `<os.tmpdir()>/leyyo-chunked` by default. `.hook(hook)` (optional, `@leyyo/file` is an optional peer) saves every finished file through a file hook of the company’s file service (the file downloads page): with a target the bytes go to the bucket first and `save` is told where (`location`), without one the temp file or the buffer is streamed into `save`; the upload’s id is the `idempotencyKey`, so a repeat after a failed handler gets the same file. The handler finds the `FilePair` in `file.pair`, and a handler that returns nothing answers it; `ruleId` per route passes a rule of the service on. Without a hook nothing changes and there is no `FilePair`. A route names its uploader (`uploader`) only when there are several. `chunkedUploaders` holds them (`get`, `find`, `list`), and `ChunkedUploadHost` starts them when the application gets ready: a setup never attached, a route naming a missing uploader (`leyyo.file.chunked.uploader-missing`), a chunk over the store’s or the server’s limit, or `as: 'bucket'` without a target stops the start. Per route, `owner(ctx)` replaces the `sub` claim and `probe` gives `fileProber.check` its options (a scanner, ffprobe). In tests, `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000); the shared suite `chunkedUploadSuite(label, { server, uploader })` of `@leyyo/file-chunked/testing/suite` runs the protocol over real HTTP against any store and target, so a store of another database proves itself with it. Hooks of an upload’s life (created, completed, expired) are not there yet.",
+      "`ChunkedUploader.create(name?)` (`main` by default) takes each of these once, then `.attach()`: `.store(store)`, where the sessions and the chunks live, shared by every pod; `.target(bucket)`, the bucket the finished files go to, by name, token or object (optional); `.options({ expiresInMs, doneKeepMs, maxActivePerCaller, sweepIntervalMs, completionLeaseMs, tempDir })`, 24 hours, 1 hour, 10, 1 minute, 10 minutes and `<os.tmpdir()>/leyyo-chunked` by default. `.hook(hook)` (optional, `@leyyo/file` is an optional peer) saves every finished file through a file hook of the company’s file service (the file downloads page): with a target the bytes go to the bucket first and `save` is told where (`location`), without one the temp file or the buffer is streamed into `save`; the upload’s id is the `idempotencyKey`, so a repeat after a failed handler gets the same file. The handler finds the `FilePair` in `file.pair`, and a handler that returns nothing answers it; `ruleId` per route passes a rule of the service on. Without a hook nothing changes and there is no `FilePair`. A route names its uploader (`uploader`) only when there are several. `chunkedUploaders` holds them (`get`, `find`, `list`), and `ChunkedUploadHost` starts them when the application gets ready: a setup never attached, a route naming a missing uploader (`leyyo.file.chunked.uploader-missing`), a chunk over the store’s or the server’s limit, or `as: 'bucket'` without a target stops the start. Per route, `owner(ctx)` replaces the `sub` claim and `probe` gives `fileProber.check` its options (a scanner, ffprobe). In tests, `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000); the shared suite `chunkedUploadSuite(label, { server, uploader })` of `@leyyo/file-chunked/testing/suite` runs the protocol over real HTTP against any store and target, so a store of another database proves itself with it. The events of an upload’s life (`created`, `completed`, `expired`) are in the section above.",
     examples: [],
     nest: 'Options of tus-node-server, set on the server object by hand.',
   },
