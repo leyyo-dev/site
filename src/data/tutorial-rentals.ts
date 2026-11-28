@@ -185,15 +185,11 @@ export class RentalsController {
 
 const MAIN_1 = `// Starts the application: \`npm run dev\` while you work, \`npm start\` for the built one.
 import { lifecycle } from '@leyyo/core';
-import { NodeHttpProvider } from '@leyyo/server-node';
 import './literals.ts';
+import './app-setup.service.ts';
 import './hello.controller.ts';
 import './bikes.controller.ts';
 import './rentals.controller.ts';
-
-NodeHttpProvider.create()
-  .http({ port: Number(process.env['PORT'] ?? 3000) })
-  .attach();
 
 await lifecycle.start();
 `;
@@ -415,17 +411,14 @@ export class BikesController {
 
 const MAIN_4 = `// Starts the application: \`npm run dev\` while you work, \`npm start\` for the built one.
 import { lifecycle } from '@leyyo/core';
-import { NodeHttpProvider } from '@leyyo/server-node';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import '@leyyo/sql-migrate';
 import './literals.ts';
+import './app-setup.service.ts';
 import './hello.controller.ts';
 import './bikes.controller.ts';
 import './rentals.controller.ts';
 
-NodeHttpProvider.create()
-  .http({ port: Number(process.env['PORT'] ?? 3000) })
-  .attach();
 SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE
 
 await lifecycle.start();

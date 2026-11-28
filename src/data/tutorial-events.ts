@@ -365,10 +365,10 @@ const main = (step: 'events' | 'job' | 'queue'): string => {
           "import { httpSchedulerApi } from '@leyyo/scheduler-http';",
         ]
       : []),
-    "import { NodeHttpProvider } from '@leyyo/server-node';",
     "import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';",
     "import '@leyyo/sql-migrate';",
     "import './literals.ts';",
+    "import './app-setup.service.ts';",
     "import './hello.controller.ts';",
     "import './bikes.controller.ts';",
     "import './rentals.controller.ts';",
@@ -377,9 +377,6 @@ const main = (step: 'events' | 'job' | 'queue'): string => {
     ...(isJob ? ["import './receipt-check.scheduler.ts';"] : []),
     ...(isQueue ? ["import './receipt-mail.worker.ts';"] : []),
     '',
-    'NodeHttpProvider.create()',
-    "  .http({ port: Number(process.env['PORT'] ?? 3000) })",
-    '  .attach();',
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
     'BrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*',
     ...(isQueue

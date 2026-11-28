@@ -292,20 +292,11 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
 
   <h2 id="trash">The trash</h2>
   <p>
-    <code>DELETE</code> moves a bike to the trash: it leaves every read, and nothing is lost. The
-    contract has no route that brings it back, and <code>DELETE</code> answers <code>204</code>{' '}
-    without the trash id, so the bike's contract gets a route of its own:
+    <code>DELETE</code> moves a bike to the trash: it leaves every read, and nothing is lost. An
+    entity with a trash also serves the standard route <code>POST /bikes/:id/recover</code>: it
+    finds the trash id the stored record keeps, brings back what that one delete moved and answers{' '}
+    <code>204</code>. Like every write of the controller, it needs <code>bike:manage</code>.
   </p>
-  <Code code={file('tb-trash', 'src/bike.api.ts')} lang="ts" title="src/bike.api.ts" />
-  <p>
-    The stored record knows its trash id, and <code>recover</code> brings back what that one delete
-    moved:
-  </p>
-  <Code
-    code={file('tb-trash', 'src/bike.controller.ts')}
-    lang="ts"
-    title="src/bike.controller.ts"
-  />
   <p>The desk deletes b-70 by mistake:</p>
   <Code code={shell('tb-trash', 0)} lang="bash" />
   <Code code={shell('tb-trash', 1)} lang="bash" />

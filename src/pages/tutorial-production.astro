@@ -242,12 +242,6 @@ PROTECT_MASTER_KEYS=<secret>`;
     the token.
   </p>
   <Code code={OTEL_START} lang="bash" title="the start of a pod (not run here)" />
-  <p>
-    This machine has no Collector. The spans of a run are sent and lost, and at the stop the last of
-    them can not be sent: the stop hook of the exporter fails and the process exits with 1. So the
-    other steps start the service with <code>OTEL_SDK_DISABLED=true</code>, which turns the traces
-    off; set it wherever no Collector runs, a test environment without one for example.
-  </p>
 
   <h2 id="shutdown">A graceful stop</h2>
   <p>
@@ -257,8 +251,8 @@ PROTECT_MASTER_KEYS=<secret>`;
     signal: the readiness probe fails at once, the load balancer gets{' '}
     <Kind kind="env" name="INFRA_DRAIN_DELAY_MS" /> (5 s) to stop sending calls, then the
     application drains (no new work, the running work ends) and closes its connections, in the
-    reverse order of the start. Started as before (with <code>OTEL_SDK_DISABLED=true</code>), the
-    service gets the signal; half a second later it is not ready any more:
+    reverse order of the start. Started as before, the service gets the signal; half a second later
+    it is not ready any more:
   </p>
   <Code code={shell('tp-shutdown', 0)} lang="bash" />
   <p>

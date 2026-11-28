@@ -70,7 +70,13 @@ export const GUIDE_EXAMPLES: readonly CliExample[] = [
       'npm create @leyyo@latest my-api',
       'find my-api -type f -not -path "*/.git/*" | sort',
     ],
-    files: ['my-api/src/main.ts', 'my-api/src/hello.controller.ts', 'my-api/test/hello.test.ts'],
+    files: [
+      'my-api/src/main.ts',
+      'my-api/src/app-setup.service.ts',
+      'my-api/src/config/prj.config.ts',
+      'my-api/src/hello.controller.ts',
+      'my-api/test/hello.test.ts',
+    ],
   },
   {
     id: 'gs-install',

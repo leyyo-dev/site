@@ -63,8 +63,8 @@ const PRODUCTION = 'DEPLOY_ENV=production LOG_FORMAT=json';
 /**
  * Builds the application and starts it as a server does: `node dist/main.js` with the
  * environment of production over `.env`, in the background; its exit code goes to `prod.exit`
- * and its pid to `prod.pid`. `env` is more of the environment (`OTEL_SDK_DISABLED=true`, a rule
- * of the levels). Waits until the readiness probe answers 200, at most 180 seconds.
+ * and its pid to `prod.pid`. `env` is more of the environment (a rule of the levels). Waits until
+ * the readiness probe answers 200, at most 180 seconds.
  */
 const startProd = (env = ''): string =>
   [
@@ -281,7 +281,6 @@ const main = (step: MainStep): string => {
     "import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';",
     "import { CronerProvider } from '@leyyo/scheduler-croner';",
     "import { httpSchedulerApi } from '@leyyo/scheduler-http';",
-    "import { NodeHttpProvider } from '@leyyo/server-node';",
     "import { SQL_POSTGRES_CONFIG, SqlPostgres } from '@leyyo/sql-postgres';",
     "import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';",
     "import '@leyyo/sql-migrate';",
@@ -304,6 +303,7 @@ const main = (step: MainStep): string => {
     "import './literals.ts';",
     ...(at('settings') ? ["import './rental.settings.ts';"] : []),
     ...(at('config') ? ["import './config-report.task.ts';"] : []),
+    "import './app-setup.service.ts';",
     "import './hello.controller.ts';",
     '// The repositories register themselves when their modules load.',
     "import './bike.repo.ts';",
@@ -317,9 +317,6 @@ const main = (step: MainStep): string => {
     "import './receipt-mail.worker.ts';",
     "import './fleet.listener.ts';",
     '',
-    'NodeHttpProvider.create()',
-    "  .http({ port: Number(process.env['PORT'] ?? 3000) })",
-    '  .attach();',
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
     '// The bikes and the brands: a PostgreSQL connection of their own, and the entity store on it.',
     "SqlPostgres.create('fleet').configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_FLEET_*",
@@ -488,7 +485,7 @@ const STEPS: readonly Step[] = [
       call('/infra/ready'),
       call('/infra/info'),
       call('/infra/ready', undefined, {
-        before: `${STOP_DEV}; ${startProd('OTEL_SDK_DISABLED=true')}`,
+        before: `${STOP_DEV}; ${startProd()}`,
       }),
       call('/infra/ready', undefined, { isMetrics: true }),
     ],
@@ -536,7 +533,7 @@ const STEPS: readonly Step[] = [
       title: 'A graceful stop',
       intro: '',
       cwd: 'my-api',
-      prepare: [startProd('OTEL_SDK_DISABLED=true')],
+      prepare: [startProd()],
       cleanup: [STOP_PROD],
     },
     calls: [
@@ -627,7 +624,7 @@ const STEPS: readonly Step[] = [
         INSTALL('@leyyo/log-levels @leyyo/app-hub'),
         `cat >> .env <<'EOF'\n${ENV_HUB}EOF`,
         write('src/main.ts', main('logs')),
-        startProd("OTEL_SDK_DISABLED=true LOG_LEVELS_RULES='leyyo.scheduler.*=warn'"),
+        startProd("LOG_LEVELS_RULES='leyyo.scheduler.*=warn'"),
       ],
       files: ['src/main.ts'],
       cleanup: [

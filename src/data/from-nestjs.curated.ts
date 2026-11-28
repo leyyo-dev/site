@@ -43,22 +43,36 @@ bootstrap();`,
     examples: [
       {
         id: 'from-nestjs-bootstrap',
-        title: 'src/main.ts of `leyyo new`',
+        title: 'src/main.ts and src/app-setup.service.ts of `leyyo new`',
         intro:
           'The whole start of an application; a test starts the same classes without a server.',
         kind: 'code',
         source: 'cli-mono/workspaces/base/src/assets/templates/app/src/main.ts.tpl',
         result:
-          'The server listens on PORT (3000); the controllers imported here are its routes. No module lists them, and no shutdown hook needs turning on.',
-        code: `import { lifecycle } from '@leyyo/core';
-import { NodeHttpProvider } from '@leyyo/server-node';
+          'The server listens on the port of `PrjConfig`: `PRJ_PORT`, else `PORT` (3000), checked when the config loads, so a bad value fails the start with `ConfigLoadError`. The controllers imported here are its routes. No module lists them, and no shutdown hook needs turning on.',
+        code: `// src/main.ts
+import { lifecycle } from '@leyyo/core';
+import './app-setup.service.ts';
 import './hello.controller.ts';
 
-NodeHttpProvider.create()
-  .http({ port: Number(process.env['PORT'] ?? 3000) })
-  .attach();
+await lifecycle.start();
 
-await lifecycle.start();`,
+// src/app-setup.service.ts
+import { config, Fqn, Injectable, OnBootstrap } from '@leyyo/core';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { PrjConfig } from './config/prj.config.ts';
+import { FQN } from './namespace.ts';
+
+@Injectable()
+@Fqn(FQN)
+export class AppSetup {
+  @OnBootstrap()
+  attach(): void {
+    NodeHttpProvider.create()
+      .http({ port: config.get(PrjConfig).port })
+      .attach();
+  }
+}`,
       },
     ],
     more: [

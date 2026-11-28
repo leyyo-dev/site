@@ -57,10 +57,28 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     lang="bash"
   />
   <p>
-    <code>src/main.ts</code> starts the server, on port 3000 unless <code>PORT</code> says
-    otherwise:
+    <code>src/main.ts</code> loads the classes of the application and starts it:
   </p>
   <Code code={file('gs-create', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    <code>src/app-setup.service.ts</code> attaches the HTTP server once the config is loaded, on the
+    port of <code>PrjConfig</code>:
+  </p>
+  <Code
+    code={file('gs-create', 'src/app-setup.service.ts')}
+    lang="ts"
+    title="src/app-setup.service.ts"
+  />
+  <p>
+    <code>src/config/prj.config.ts</code> reads the port from <code>PRJ_PORT</code>, else{' '}
+    <code>PORT</code>, 3000 when neither is set. The value is checked when the config loads: one
+    outside 1 to 65535 fails the start with <code>ConfigLoadError</code>, before anything listens.
+  </p>
+  <Code
+    code={file('gs-create', 'src/config/prj.config.ts')}
+    lang="ts"
+    title="src/config/prj.config.ts"
+  />
   <p>
     <code>src/hello.controller.ts</code> answers <code>GET /hello</code>. A controller is a class, a
     route a method; <code>@Public()</code> says the route is open to everyone, since every route

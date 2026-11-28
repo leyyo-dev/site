@@ -286,13 +286,13 @@ const main = (step: MainStep): string => {
     "import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';",
     "import { CronerProvider } from '@leyyo/scheduler-croner';",
     "import { httpSchedulerApi } from '@leyyo/scheduler-http';",
-    "import { NodeHttpProvider } from '@leyyo/server-node';",
     "import { SQL_POSTGRES_CONFIG, SqlPostgres } from '@leyyo/sql-postgres';",
     "import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';",
     "import '@leyyo/sql-migrate';",
     "import { SqlKeyStore } from './sql-key-store.ts';",
     "import { VeloSecurityProvider } from './velo-security.provider.ts';",
     "import './literals.ts';",
+    "import './app-setup.service.ts';",
     "import './hello.controller.ts';",
     '// The repositories register themselves when their modules load.',
     "import './bike.repo.ts';",
@@ -308,9 +308,6 @@ const main = (step: MainStep): string => {
     "import './receipt-mail.worker.ts';",
     ...(isEvents ? ["import './fleet.listener.ts';"] : []),
     '',
-    'NodeHttpProvider.create()',
-    "  .http({ port: Number(process.env['PORT'] ?? 3000) })",
-    '  .attach();',
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
     '// The bikes and the brands: a PostgreSQL connection of their own, and the entity store on it.',
     "SqlPostgres.create('fleet').configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_FLEET_*",
@@ -411,35 +408,8 @@ ALTER TABLE rentals_new RENAME TO rentals;
 ALTER TABLE receipts_new RENAME TO receipts;
 `;
 
-/** `src/bike.api.ts`: the standard routes, and the route of the trash. */
-const bikeApi = (withRecover: boolean): string =>
-  withRecover
-    ? `import { Fqn } from '@leyyo/core';
-import { contract, HttpApi, Post, Throws } from '@leyyo/common-http';
-import { RecordNotFoundError } from '@leyyo/entity';
-import { EntityApi } from '@leyyo/entity-http';
-import type { PlainText } from '@leyyo/rule-types';
-import { Bike } from './bike.entity.ts';
-import { FQN } from './namespace.ts';
-
-/** A bike named in the path: \`POST /bikes/:id/recover\`. */
-export interface BikeId {
-  id: PlainText<{ min: 3; max: 20 }>;
-}
-
-/** The standard routes of the bikes, for the server and its clients alike: \`/bikes\`. */
-@HttpApi('/bikes')
-@Fqn(FQN)
-export class BikeApi extends EntityApi(Bike, { except: ['clone', 'raw', 'report'] }) {
-  /** Brings a bike back from the trash, as it was; 204. */
-  @Post('/:id/recover')
-  @Throws(RecordNotFoundError)
-  recover(input: BikeId): Promise<void> {
-    return contract(input);
-  }
-}
-`
-    : `import { Fqn } from '@leyyo/core';
+/** `src/bike.api.ts`: the standard routes of the bikes. */
+const BIKE_API = `import { Fqn } from '@leyyo/core';
 import { HttpApi } from '@leyyo/common-http';
 import { EntityApi } from '@leyyo/entity-http';
 import { Bike } from './bike.entity.ts';
@@ -467,10 +437,9 @@ export class BrandApi extends EntityApi(Brand, { except: ['clone', 'raw', 'repor
 const entityController = (
   name: 'Bike' | 'Brand',
   resource: string,
-  withRecover: boolean,
 ): string => `import { Fqn } from '@leyyo/core';
 import type { HttpList } from '@leyyo/common-http';
-import { ${withRecover ? 'RecordNotFoundError, ' : ''}type EntityDocument } from '@leyyo/entity';
+import type { EntityDocument } from '@leyyo/entity';
 import {
   EntityController,
   type FilterInput,
@@ -480,9 +449,9 @@ import {
 } from '@leyyo/entity-http';
 import { Authenticate, HasPermission, LoadPermissions, Public, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
-import { ${name}Api${withRecover ? ', type BikeId' : ''} } from './${resource}.api.ts';
+import { ${name}Api } from './${resource}.api.ts';
 import { ${name} } from './${resource}.entity.ts';
-${withRecover ? `import { ${resource}Repo } from './${resource}.repo.ts';\n` : ''}import { FQN } from './namespace.ts';
+import { FQN } from './namespace.ts';
 
 /** Serves \`${name}Api\` from its repository: the desk (\`${resource}:manage\`) writes, everyone reads. */
 @Controller()
@@ -506,20 +475,7 @@ export class ${name}Controller extends EntityController(${name}Api, ${name}) {
   override one(input: IdInput & ViewInput): Promise<EntityDocument> {
     return super.one(input);
   }
-${
-  withRecover
-    ? `
-  override async recover(input: BikeId): Promise<void> {
-    // DELETE answered 204 without the trash id; the stored record still knows it.
-    const trashId = (await ${resource}Repo.stateIn({}, input.id))?.trashId;
-    if (trashId === undefined) {
-      throw new RecordNotFoundError({ entity: 'trash', id: input.id });
-    }
-    await ${resource}Repo.recover(trashId);
-  }
-`
-    : ''
-}}
+}
 `;
 
 /**
@@ -791,7 +747,7 @@ const files = ['test/rentals.test.ts', 'test/rentals-client.test.ts', 'test/secu
 for (const file of files) {
   let text = fs.readFileSync(file, 'utf8');
   const swaps = [
-    ["import { BikesController } from '../src/bikes.controller.ts';\\n", "import { BikeController } from '../src/bike.controller.ts';\\n"],
+    ["import { BikesController } from '../src/bikes.controller.ts';\\n", "import { BikeController } from '../src/bike.controller.ts';\\nimport '../src/brand.repo.ts'; // the brand of a bike needs its repository\\n"],
     ["import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\\n", "import { MemoryEntityStore } from '@leyyo/entity/testing';\\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\\n"],
     ["      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\\n", "      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\\n      MemoryEntityStore.create().attach();\\n"],
     ["app().call(BikesController, 'add', ", "app().call(BikeController, 'create', "],
@@ -886,10 +842,10 @@ const STEPS: readonly Step[] = [
         write('src/rentals.dto.ts', RENTALS_DTO),
         RENTALS_CONTROLLER_REPO,
         GRANTS_SWAP,
-        write('src/bike.api.ts', bikeApi(false)),
-        write('src/bike.controller.ts', entityController('Bike', 'bike', false)),
+        write('src/bike.api.ts', BIKE_API),
+        write('src/bike.controller.ts', entityController('Bike', 'bike')),
         write('src/brand.api.ts', BRAND_API),
-        write('src/brand.controller.ts', entityController('Brand', 'brand', false)),
+        write('src/brand.controller.ts', entityController('Brand', 'brand')),
         write('src/main.ts', main('routes')),
         ...START_DEV,
       ],
@@ -957,12 +913,7 @@ const STEPS: readonly Step[] = [
       title: 'The trash',
       intro: '',
       cwd: 'my-api',
-      prepare: [
-        write('src/bike.api.ts', bikeApi(true)),
-        write('src/bike.controller.ts', entityController('Bike', 'bike', true)),
-        ...START_DEV,
-      ],
-      files: ['src/bike.api.ts', 'src/bike.controller.ts'],
+      prepare: [...START_DEV],
       cleanup: [KAFKA_COMMITTED, STOP_DEV],
     },
     calls: [
