@@ -46,7 +46,11 @@ const ENDPOINTS = [
     who: 'readinessProbe',
     what: '`{ status }`, 503 when `DOWN`; the report of the checks with the metrics credentials',
   },
-  { path: '/infra/info', who: 'people and tools', what: 'who the service is, its pod, its stage' },
+  {
+    path: '/infra/info',
+    who: 'people and tools',
+    what: 'who the service is, its pod, its stage, `backgroundWorkPending`',
+  },
   { path: '/infra/metrics', who: 'Prometheus', what: 'text, behind `INFRA_METRICS_TOKEN`' },
 ];
 

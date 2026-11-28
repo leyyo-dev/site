@@ -114,9 +114,52 @@ The package defines no developer error codes.
 
 ### Config
 
-- `SearchFlexConfig`, prefix `SEARCH_FLEX`: `SEARCH_FLEX_PRESET`: leyyo.search.flex.FlexPreset | undefined, `SEARCH_FLEX_TOKENIZE`: leyyo.search.flex.FlexTokenize | undefined, `SEARCH_FLEX_RESOLUTION`: leyyo.core.Integer | undefined, `SEARCH_FLEX_RTL`: boolean | undefined, `SEARCH_FLEX_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_FLEX_EAGER`: boolean | undefined
+- `SearchFlexConfig` (leyyo.search.flex.SearchFlexConfig), prefix `SEARCH_FLEX`: `SEARCH_FLEX_PRESET`: leyyo.search.flex.FlexPreset | undefined, `SEARCH_FLEX_TOKENIZE`: leyyo.search.flex.FlexTokenize | undefined, `SEARCH_FLEX_RESOLUTION`: leyyo.core.Integer | undefined, `SEARCH_FLEX_RTL`: boolean | undefined, `SEARCH_FLEX_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_FLEX_EAGER`: boolean | undefined
 
 ### Literals
 
 - `FlexPreset` (leyyo.search.flex.FlexPreset): 'memory', 'performance', 'match', 'score', 'default'
 - `FlexTokenize` (leyyo.search.flex.FlexTokenize): 'strict', 'exact', 'default', 'tolerant', 'forward', 'reverse', 'bidirectional', 'full'
+
+## Signatures
+
+```ts
+// @leyyo/search-flex
+const SEARCH_FLEX_CONFIG: "leyyo.search.flex.SearchFlexConfig";
+class SearchFlexConfig implements SearchFlexOptions {
+  preset: FlexPreset | undefined;
+  tokenize: FlexTokenize | undefined;
+  resolution: number | undefined;
+  rtl: boolean | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchFlexOptions extends SearchOptions {
+  readonly preset?: FlexPreset | undefined;
+  readonly tokenize?: FlexTokenize | undefined;
+  readonly resolution?: number | undefined;
+  readonly rtl?: boolean | undefined;
+}
+const FlexPresetItems: readonly [FlexPreset, ...FlexPreset[]];
+type FlexPreset = (typeof ITEMS)[number];
+const FlexTokenizeItems: readonly [FlexTokenize, ...FlexTokenize[]];
+type FlexTokenize = (typeof ITEMS)[number];
+class SearchFlex extends SearchBase<FlexSearchData, SearchFlexOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldLanguages: boolean;
+  readonly hasSynonyms: boolean;
+  static create(name?: string): SearchFlexSetup;
+  get languages(): readonly SearchLanguage[];
+}
+class SearchFlexSetup extends SearchSetup<SearchFlex, SearchFlexOptions, SearchFlexOptions, SearchFlexNative> {}
+type FlexSearchData = Map<string, FlexSearchIndex>;
+interface FlexSearchIndex {
+  shape: SearchIndexShape;
+  readonly documents: Map<string, SearchDocument>;
+  index: Index;
+}
+type SearchFlexNative = Pick<IndexOptions, 'context' | 'encoder' | 'score'>;
+
+// @leyyo/search-flex/sdk
+const FlexSearch: { Index: typeof Index, Document: typeof Document, Worker: typeof Worker, Encoder: typeof Encoder, Charset: typeof Charset, Resolver: typeof R…
+```

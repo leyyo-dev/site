@@ -97,4 +97,42 @@ The package defines no literals.
 
 ### Config
 
-- `VectorChromaConfig`, prefix `VECTOR_CHROMA`: `VECTOR_CHROMA_HOST`: leyyo.core.PlainText, `VECTOR_CHROMA_PORT`: leyyo.core.Integer | undefined, `VECTOR_CHROMA_SSL`: boolean | undefined, `VECTOR_CHROMA_TENANT`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_DATABASE`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_CHROMA_EAGER`: boolean | undefined
+- `VectorChromaConfig` (leyyo.vector.chroma.VectorChromaConfig), prefix `VECTOR_CHROMA`: `VECTOR_CHROMA_HOST`: leyyo.core.PlainText, `VECTOR_CHROMA_PORT`: leyyo.core.Integer | undefined, `VECTOR_CHROMA_SSL`: boolean | undefined, `VECTOR_CHROMA_TENANT`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_DATABASE`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_CHROMA_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.chroma.not-loaded`: The Chroma library is loaded when a store opens
+  - Why: The driver loads `chromadb` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
+
+## Signatures
+
+```ts
+// @leyyo/vector-chroma
+const VECTOR_CHROMA_CONFIG: "leyyo.vector.chroma.VectorChromaConfig";
+class VectorChromaConfig implements VectorChromaOptions {
+  host: string;
+  port: number | undefined;
+  ssl: boolean | undefined;
+  tenant: string | undefined;
+  database: string | undefined;
+  apiKey: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorChromaOptions extends VectorOptions {
+  readonly host: string;
+  readonly port?: number | undefined;
+  readonly ssl?: boolean | undefined;
+  readonly tenant?: string | undefined;
+  readonly database?: string | undefined;
+  readonly apiKey?: string | undefined;
+}
+class VectorChroma extends VectorBase<ChromaClient, VectorChromaOptions> {
+  static create(name?: string): VectorChromaSetup;
+}
+class VectorChromaSetup extends VectorSetup<VectorChroma, VectorChromaOptions, VectorChromaOptions, VectorChromaNative> {}
+type VectorChromaNative = Omit<ChromaClientArgs, (typeof OWN_KEYS)[number] | 'path'>;
+```

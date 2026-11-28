@@ -115,6 +115,17 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   </p>
   <Code code={file('tb-store', 'src/bike.entity.ts')} lang="ts" title="src/bike.entity.ts" />
   <p>
+    The entity is <code>velo.rentals.Bike</code> now, and an FQN names one type:{' '}
+    <code>leyyo gen</code> refuses two of one name, so the <code>Bike</code> DTO leaves{' '}
+    <code>src/rentals.dto.ts</code> in the same step, and the old SQL service and controller of the
+    bikes take the entity's type (
+    <code>
+      import type {'{'} Bike {'}'} from './bike.entity.ts'
+    </code>
+    ) until they go below:
+  </p>
+  <Code code={file('tb-store', 'src/rentals.dto.ts')} lang="ts" title="src/rentals.dto.ts" />
+  <p>
     A repository reads and writes the records of one entity, in a collection of the entity store. It
     registers itself when it is made, so the routes and the relations find it by its entity; one
     instance per entity, made when its module loads.
@@ -195,11 +206,10 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
 
   <h2 id="routes">The standard routes</h2>
   <p>
-    The SQL bikes go: their table, <code>BikeService</code>, the old controller, the{' '}
-    <code>Bike</code> DTO of <code>src/rentals.dto.ts</code> and the task, which did its job. SQLite
-    can not drop the foreign key of <code>rentals.bike_id</code>, and checks the keys inside the
-    transaction a migration runs in, so a fifth migration makes <code>rentals</code> again without
-    it, and <code>receipts</code>, which refers to <code>rentals</code>, with it:
+    The SQL bikes go: their table, <code>BikeService</code>, the old controller and the task, which
+    did its job. SQLite can not drop the foreign key of <code>rentals.bike_id</code>, and checks the
+    keys inside the transaction a migration runs in, so a fifth migration makes <code>rentals</code>{' '}
+    again without it, and <code>receipts</code>, which refers to <code>rentals</code>, with it:
   </p>
   <Code
     code={file('tb-routes', 'V005__drop_bikes.sql')}

@@ -536,6 +536,21 @@ const GRANTS_SWAP = swap('src/velo-security.provider.ts', [
   ],
 ]);
 
+/**
+ * The old SQL service and controller of the bikes take the type of the entity until the routes
+ * step removes them: `velo.rentals.Bike` names one type, and `leyyo gen` refuses two.
+ */
+const BIKE_IMPORTS_TO_ENTITY = ['src/bike.service.ts', 'src/bikes.controller.ts']
+  .map((file) =>
+    swap(file, [
+      [
+        "import type { Bike } from './rentals.dto.ts';",
+        "import type { Bike } from './bike.entity.ts';",
+      ],
+    ]),
+  )
+  .join(' && ');
+
 /** `src/rentals.dto.ts` without `Bike`: the entity is the bike now. */
 const RENTALS_DTO = `import type { Email, Integer, leyyo, PlainText } from '@leyyo/rule-types';
 
@@ -790,6 +805,9 @@ const STEPS: readonly Step[] = [
         write('src/brand.repo.ts', BRAND_REPO),
         write('src/bike.entity.ts', BIKE_ENTITY),
         write('src/bike.repo.ts', BIKE_REPO),
+        // One FQN per type: the entity is velo.rentals.Bike now, so the DTO of that name goes.
+        write('src/rentals.dto.ts', RENTALS_DTO),
+        BIKE_IMPORTS_TO_ENTITY,
         write('src/main.ts', main('store')),
       ],
       files: [
@@ -797,6 +815,7 @@ const STEPS: readonly Step[] = [
         'src/brand.repo.ts',
         'src/bike.entity.ts',
         'src/bike.repo.ts',
+        'src/rentals.dto.ts',
         'src/main.ts',
       ],
     },
@@ -839,7 +858,6 @@ const STEPS: readonly Step[] = [
       prepare: [
         write('src/assets/migrations/sqlite/main/V005__drop_bikes.sql', MIGRATION_DROP_BIKES),
         'rm src/bikes.controller.ts src/bike.service.ts src/import-bikes.task.ts',
-        write('src/rentals.dto.ts', RENTALS_DTO),
         RENTALS_CONTROLLER_REPO,
         GRANTS_SWAP,
         write('src/bike.api.ts', BIKE_API),

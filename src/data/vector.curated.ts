@@ -440,6 +440,36 @@ vectorMigrations.define({
     nest: 'One client per store, its configuration read by hand; a new model is a script of its own.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      '`connectionScope` of the options (`VectorConnectionScope`, a literal whose values `VectorConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when a store is eager, else on its first call) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `store.connectionScope` tells the scope, once the config is loaded for a store that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`VectorMemory` included); `request` on one is the developer error `leyyo.vector.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens: a `process` store is still left for its first call unless it is eager.',
+    examples: [
+      {
+        id: 'vector-connection-scope',
+        title: 'The help-article store with one client per request, refused',
+        intro:
+          'The store of help articles is tried with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it.',
+        source: 'vector-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { VectorConnectionScopeItems, VectorHost, VectorMemory, vectors } from '@leyyo/vector';
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', VectorConnectionScopeItems);
+const app = await testKit.app({ classes: [VectorHost], setup: () => { VectorMemory.configure({}); } }); // hide
+out('connectionScope', vectors.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => VectorMemory.create('edge').configure({ connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A vector client made in a provider lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'operations',
     principles: ['12f-11'],
     level: 'scale',

@@ -62,6 +62,20 @@
         "code": "{\n  \"type\": \"object\",\n  \"description\": \"A bike of the fleet\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"examples\": [\n        \"b-17\"\n      ]\n    },\n    \"station\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"description\": \"Where it was last locked\",\n      \"examples\": [\n        \"Kadıköy pier\"\n      ]\n    },\n    \"dock\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"deprecated\": true\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"station\"\n  ]\n}"
       }
     ],
+    "api-docs-deprecated-route": [
+      {
+        "label": "deprecated",
+        "code": "true"
+      },
+      {
+        "label": "responses with the headers",
+        "code": "[\n  \"200\",\n  \"422\"\n]"
+      },
+      {
+        "label": "the headers of 200",
+        "code": "{\n  \"Deprecation\": {\n    \"description\": \"The operation is deprecated since this time (RFC 9745)\",\n    \"schema\": {\n      \"type\": \"string\"\n    },\n    \"example\": \"@1796083200\"\n  },\n  \"Sunset\": {\n    \"description\": \"The operation stops working at this time (RFC 8594)\",\n    \"schema\": {\n      \"type\": \"string\"\n    },\n    \"example\": \"Tue, 01 Jun 2027 00:00:00 GMT\"\n  },\n  \"Link\": {\n    \"description\": \"What replaces the operation, rel=\\\"successor-version\\\" (RFC 8288)\",\n    \"schema\": {\n      \"type\": \"string\"\n    },\n    \"example\": \"</v2/bikes>; rel=\\\"successor-version\\\"\"\n  }\n}"
+      }
+    ],
     "api-docs-validators": [
       {
         "label": "schema",

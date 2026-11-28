@@ -108,7 +108,15 @@ The package defines no literals.
 
 ### Config
 
-- `GraphdbNeptuneConfig`, prefix `GRAPHDB_NEPTUNE`: `GRAPHDB_NEPTUNE_URL`: leyyo.core.PlainText, `GRAPHDB_NEPTUNE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `GRAPHDB_NEPTUNE_IS_IAM`: boolean | undefined, `GRAPHDB_NEPTUNE_EAGER`: boolean | undefined
+- `GraphdbNeptuneConfig` (leyyo.graphdb.neptune.GraphdbNeptuneConfig), prefix `GRAPHDB_NEPTUNE`: `GRAPHDB_NEPTUNE_URL`: leyyo.core.PlainText, `GRAPHDB_NEPTUNE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `GRAPHDB_NEPTUNE_IS_IAM`: boolean | undefined, `GRAPHDB_NEPTUNE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.graphdb.neptune.missing-region`: Neptune with IAM authentication needs a region
+  - Why: With isIam every request is signed with SigV4, and the signature names the AWS region of the cluster.
+  - Fix: Give the region in the options, GraphdbNeptune.configure({ url, isIam: true, region: 'eu-west-1' }), or set GRAPHDB_NEPTUNE_REGION (or AWS_REGION) for the config.
 
 ## Use cases
 
@@ -143,3 +151,54 @@ GraphdbNeptune.create().configure({ url, isIam: true, region: 'eu-west-1' }).att
 its WebSocket handshake is planned (todo [3], `acc`).
 
 **graphdb-u14**
+
+## Signatures
+
+```ts
+const GRAPHDB_NEPTUNE_CONFIG: "leyyo.graphdb.neptune.GraphdbNeptuneConfig";
+class GraphdbNeptuneConfig extends GraphdbNeptuneConfig_base implements GraphdbNeptuneConf {
+  url: string;
+  queryTimeoutMs: number | undefined;
+  isIam: boolean | undefined;
+  eager: boolean | undefined;
+}
+interface GraphdbNeptuneConf extends AwsCredentialsOptions, GraphdbOpenOptions {
+  readonly url: string;
+  readonly queryTimeoutMs?: number | undefined;
+  readonly isIam?: boolean | undefined;
+}
+interface GraphdbNeptuneOptions extends GraphdbNeptuneConf {
+  readonly credentials?: NeptuneCredentialProvider | undefined;
+}
+class GraphdbNeptune extends GraphdbBase<NeptuneClient, GraphdbNeptuneOptions, GraphdbNeptuneConf> {
+  static create(name?: string): GraphdbNeptuneSetup;
+}
+class GraphdbNeptuneSetup extends GraphdbSetup<GraphdbNeptune, GraphdbNeptuneOptions, GraphdbNeptuneConf> {}
+class NeptuneClient {
+  readonly url: string;
+  constructor(options: NeptuneClientOptions);
+  openCypher<R = Record<string, unknown>>(query: string, params?: GraphParams, options?: NeptuneCallOptions): Promise<R[]>;
+}
+interface NeptuneCallOptions {
+  readonly op?: string;
+}
+interface NeptuneClientOptions {
+  readonly url: string;
+  readonly region?: string;
+  readonly credentials?: NeptuneCredentialProvider;
+  readonly timeoutMs?: number;
+  readonly mapError: (e: unknown, op: string) => BaseError;
+}
+type NeptuneCredentialProvider = () => Promise<NeptuneCredentials>;
+interface NeptuneCredentials {
+  readonly accessKeyId: string;
+  readonly secretAccessKey: string;
+  readonly sessionToken?: string;
+}
+interface NeptuneFailure {
+  readonly status: number;
+  readonly code?: string;
+  readonly detailedMessage?: string;
+  readonly requestId?: string;
+}
+```

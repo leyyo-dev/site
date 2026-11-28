@@ -72,3 +72,17 @@ partition. Built offline; it has not been run on a Cosmos DB account yet (todo [
 - Off by default, so existing stores keep their keys.
 
 **entity-u49**
+
+## Signatures
+
+```ts
+class CosmosEntityStore extends DocumentEntityStore<DocumentCosmos> {
+  static create(name?: string): CosmosEntityStoreSetup;
+}
+class CosmosEntityStoreSetup extends DocumentEntityStoreSetup<CosmosEntityStore, DocumentCosmos> {}
+const cosmosEntityPartitions: CosmosEntityPartitions;
+interface CosmosEntityPartitions {
+  readonly partitioner: CosmosPartitioner;
+  of(key: string): string;
+}
+```

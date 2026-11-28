@@ -2,16 +2,20 @@
 /**
  * Writes `src/data/test-coverage.generated.json`, the coverage of every package that
  * `/package-status/` shows (site-32), from `dist/leyyo.coverage.json` of each built package. The
- * package writes that file when it is published, from the `json-summary` reporter of Vitest, next to
- * `dist/leyyo.manifest.json`, so the numbers are those of the version that was published. A package
- * without the file shows no coverage. Run by hand on a developer machine, like the catalogs.
+ * package writes that file with `leyyo-build coverage` of `@leyyo/build` after its last build, from
+ * the `json-summary` reporter of Vitest, next to `dist/leyyo.manifest.json`, so the numbers are those
+ * of the version that was published. A package without the file shows no coverage (a publish that
+ * builds again, `x:prepublish` or `mono-publish.cjs`, empties `dist` after the step). Run by hand on
+ * a developer machine, like the catalogs.
  *
  *   node commands/test-coverage.cjs            writes the file
  *   node commands/test-coverage.cjs --check    exits 1 when the file is out of date
  *
  * The file of a package: `{ "version": "2.0.88", "total": { "lines": { "pct": 93.1 }, "statements":
- * { "pct": … }, "functions": { "pct": … }, "branches": { "pct": … } } }`; `total` is the `total`
- * block of Vitest's `coverage-summary.json`, of which only the percentages are kept.
+ * { "pct": … }, "functions": { "pct": … }, "branches": { "pct": … } } }`; `total` is the sum of the
+ * package's own files (the summary's file entries below the package's folder), never the `total`
+ * block of Vitest's `coverage-summary.json`, which in a monorepo covers every workspace; each metric
+ * also has `total`, `covered` and `skipped`, and only the percentages are kept here.
  */
 
 const fs = require('node:fs');

@@ -92,4 +92,35 @@ The package defines no literals.
 
 ### Config
 
-- `VectorAwsConfig`, prefix `VECTOR_AWS`: `VECTOR_AWS_BUCKET`: leyyo.core.PlainText, `VECTOR_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `VECTOR_AWS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_AWS_EAGER`: boolean | undefined
+- `VectorAwsConfig` (leyyo.vector.aws.VectorAwsConfig), prefix `VECTOR_AWS`: `VECTOR_AWS_BUCKET`: leyyo.core.PlainText, `VECTOR_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `VECTOR_AWS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_AWS_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.aws.not-loaded`: The S3 Vectors library is loaded when a store opens
+  - Why: The driver loads `@aws-sdk/client-s3vectors` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
+
+## Signatures
+
+```ts
+// @leyyo/vector-aws
+const VECTOR_AWS_CONFIG: "leyyo.vector.aws.VectorAwsConfig";
+class VectorAwsConfig extends VectorAwsConfig_base implements VectorAwsOptions {
+  bucket: string;
+  endpoint: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorAwsOptions extends VectorOptions, AwsCredentialsOptions {
+  readonly bucket: string;
+  readonly endpoint?: string | undefined;
+}
+class VectorAws extends VectorBase<S3VectorsClient, VectorAwsOptions> {
+  readonly metrics: readonly VectorMetric[];
+  static create(name?: string): VectorAwsSetup;
+}
+class VectorAwsSetup extends VectorSetup<VectorAws, VectorAwsOptions, VectorAwsOptions, VectorAwsNative> {}
+type VectorAwsNative = S3VectorsClientConfig;
+```

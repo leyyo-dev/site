@@ -27,3 +27,14 @@ PostgresEntityStore.create().database('main').schema('sales').attach(); // the e
   partial expression indexes.
 - Its tests run the shared tests of `@leyyo/entity/testing` when `SQL_POSTGRES_HOST` is set,
   with the other `SQL_POSTGRES_*` keys of `@leyyo/sql-postgres`'s config.
+
+## Signatures
+
+```ts
+class PostgresEntityStore extends SqlEntityStore<SqlPostgres> {
+  readonly dialect: SqlDialect;
+  static create(name?: string): PostgresEntityStoreSetup;
+  inTransaction<T>(work: (session: SqlSession) => Promise<T>): Promise<T>;
+}
+class PostgresEntityStoreSetup extends SqlEntityStoreSetup<PostgresEntityStore, SqlPostgres> {}
+```

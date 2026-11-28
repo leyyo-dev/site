@@ -116,6 +116,12 @@ export const HEADER_NAME = /^[!#$%&'*+.^_\`|~0-9A-Za-z-]+$/;`}
             </div>
             <p class="ly-std-text">
               {inline(r.description).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+              {g.pages?.[r.rule] !== undefined && (
+                <>
+                  {' '}
+                  <a href={g.pages[r.rule]}>See it at work</a>
+                </>
+              )}
             </p>
             <ul class="ly-pkgs" aria-label="Packages">
               {r.packages.map((p) => (

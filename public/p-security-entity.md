@@ -163,6 +163,16 @@ partial) for `entity.schema`.
 - `RecordAclCycleError` (leyyo.security.entity.RecordAclCycleError): The record {{record}} cannot be under {{parent}}: it is above it (params record, parent)
 - `RecordAclMoveError` (leyyo.security.entity.RecordAclMoveError): The record {{record}} cannot move from {{from}} to {{to}} while a move runs there (params record, from, to)
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.security.entity.acl.own-field`: The fields of an ACL never set its own
+  - Why: The tokens, the owner and the lineage are written by recordAcls itself; fields are only the application’s own.
+- `leyyo.security.entity.parents.broadcast-set`: The broadcast of the record parents is set twice
+  - Why: One topic clears the parents of every pod; a second one would publish every ACL write twice.
+  - Fix: Call recordParents.broadcast(...) once, at startup.
+
 ## Use cases
 
 ### An index plan from the entity (2026-11-12)
@@ -217,3 +227,89 @@ list(): Promise<ListResponse<Voucher>> {
 - A route with a rule but no installed filter fails at start, never silently.
 
 **entity-u68**
+
+## Signatures
+
+```ts
+class RecordAclCycleError extends UnprocessableContentError {}
+class RecordAclMoveError extends ConflictError {}
+class RecordAclConfig {
+  parentsMax: number;
+  parentsTtlMs: number;
+  parentsBroadcastTtlMs: number;
+  parentsCacheMax: number;
+  moveSyncMax: number;
+}
+const RECORD_ACL_FIELD: "_auth";
+const recordAcls: RecordAcls;
+interface RecordAcl {
+  readonly owner: string | null;
+  readonly allowTokens: readonly string[];
+  readonly denyTokens: readonly string[];
+  readonly parent: string | null;
+  readonly lineage: readonly string[];
+  readonly inheritLineage: readonly string[];
+  readonly isInheriting?: boolean;
+  readonly isMoving?: boolean;
+  readonly movingSince?: string | null;
+  readonly rev: number;
+  readonly [field: string]: unknown;
+}
+interface RecordAclInput {
+  readonly owner?: string;
+  readonly allowTokens?: readonly string[];
+  readonly denyTokens?: readonly string[];
+  readonly parent?: RecordAclParent;
+  readonly fields?: Readonly<Record<string, unknown>>;
+}
+interface RecordAclParent {
+  readonly repo: Repo;
+  readonly id: string;
+  readonly inherit?: boolean;
+}
+interface RecordAcls {
+  set(repo: Repo, id: string, input: RecordAclInput): Promise<RecordAcl>;
+  of(repo: Repo, id: string): Promise<RecordAcl | undefined>;
+  resume(): Promise<number>;
+}
+const recordParents: RecordParents;
+interface ParentQuestion {
+  readonly key: string;
+  readonly cls: AnyClass;
+  readonly tokens: readonly string[];
+}
+interface ParentRecords {
+  readonly allowParents: readonly string[];
+  readonly denyParents: readonly string[];
+}
+interface ParentsBroadcast {
+  readonly topic: string;
+  readonly publish: (topic: string, data: ParentsForgotten) => Promise<void>;
+}
+interface ParentsForgotten {
+  readonly reason: 'acl-written';
+}
+interface RecordParents {
+  of(question: ParentQuestion): Promise<ParentRecords | 'none'>;
+  forget(): void;
+  broadcast(options: ParentsBroadcast): void;
+  $testReset(): void;
+}
+const recordRefs: RecordRefs;
+type RecordRefOf = (repo: Repo, id: string) => string;
+interface RecordRefs {
+  of(repo: Repo, id: string): string;
+  use(refOf: RecordRefOf): void;
+  $testReset(): void;
+}
+const recordTree: RecordTree;
+interface RecordTree {
+  ancestorsOf(cls: AnyClass): readonly AnyClass[];
+  descendantsOf(cls: AnyClass): readonly AnyClass[];
+  $testReset(): void;
+}
+const securityEntity: SecurityEntity;
+interface SecurityEntity {
+  install(): void;
+}
+```

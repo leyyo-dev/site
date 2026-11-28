@@ -112,7 +112,18 @@ MQTT 5) when `MQTT_JS_URL` is set, with `MQTT_JS_USERNAME` and `MQTT_JS_PASSWORD
 
 ### Config
 
-- `MqttJsConfig`, prefix `MQTT_JS`: `MQTT_JS_URL`: leyyo.core.PlainText, `MQTT_JS_USERNAME`: leyyo.core.PlainText | undefined, `MQTT_JS_PASSWORD`: leyyo.core.PlainText | undefined, `MQTT_JS_CLIENT_ID`: leyyo.core.PlainText | undefined, `MQTT_JS_PROTOCOL_VERSION`: leyyo.core.Integer | undefined, `MQTT_JS_KEEPALIVE_SECONDS`: leyyo.core.Integer | undefined, `MQTT_JS_CLEAN`: boolean | undefined, `MQTT_JS_SESSION_EXPIRY_SECONDS`: leyyo.core.Integer | undefined, `MQTT_JS_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_JS_RECONNECT_PERIOD_MS`: leyyo.core.Integer | undefined, `MQTT_JS_SOCKS_PROXY`: leyyo.core.PlainText | undefined, `MQTT_JS_PREFIX`: leyyo.core.PlainText | undefined, `MQTT_JS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `MQTT_JS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_JS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `MQTT_JS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_JS_MAX_PENDING`: leyyo.core.Integer | undefined, `MQTT_JS_EAGER`: boolean | undefined, `MQTT_JS_LISTENERS`: boolean | undefined
+- `MqttJsConfig` (leyyo.mqtt.js.MqttJsConfig), prefix `MQTT_JS`: `MQTT_JS_URL`: leyyo.core.PlainText, `MQTT_JS_USERNAME`: leyyo.core.PlainText | undefined, `MQTT_JS_PASSWORD`: leyyo.core.PlainText | undefined, `MQTT_JS_CLIENT_ID`: leyyo.core.PlainText | undefined, `MQTT_JS_PROTOCOL_VERSION`: leyyo.core.Integer | undefined, `MQTT_JS_KEEPALIVE_SECONDS`: leyyo.core.Integer | undefined, `MQTT_JS_CLEAN`: boolean | undefined, `MQTT_JS_SESSION_EXPIRY_SECONDS`: leyyo.core.Integer | undefined, `MQTT_JS_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_JS_RECONNECT_PERIOD_MS`: leyyo.core.Integer | undefined, `MQTT_JS_SOCKS_PROXY`: leyyo.core.PlainText | undefined, `MQTT_JS_PREFIX`: leyyo.core.PlainText | undefined, `MQTT_JS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `MQTT_JS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_JS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `MQTT_JS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_JS_MAX_PENDING`: leyyo.core.Integer | undefined, `MQTT_JS_EAGER`: boolean | undefined, `MQTT_JS_LISTENERS`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.mqtt.js.invalid-protocol-version`
+  - Why: MQTT.js speaks 3 (MQTT 3.1), 4 (MQTT 3.1.1) and 5 (MQTT 5, with headers).
+  - Fix: Set protocolVersion: 5 (MQTT_JS_PROTOCOL_VERSION=5), or 4 for a server without MQTT 5; leave it out for 5.
+- `leyyo.mqtt.not-open`: The MQTT.js client of MQTT <name> exists once it is connected
+  - Why: The client is created when the connection opens: at bootstrap for a connection with subscribers or an eager one, else on its first publish.
+  - Fix: Await mqtts.get('<name>').connect() before reading .native, read it after a publish, or open the connection at start with .configure({ eager: true }) (MQTT_EAGER=true).
 
 ## Use cases
 
@@ -172,3 +183,53 @@ so importing a driver loads none.
 - Code that needs the library's types or builders imports them from `/sdk` and loads it knowingly.
 
 **mqtt-u206** mqtt-t202, mqtt-t203
+
+## Signatures
+
+```ts
+// @leyyo/mqtt-js
+const MQTT_JS_CONFIG: "leyyo.mqtt.js.MqttJsConfig";
+class MqttJsConfig implements MqttJsOptions {
+  url: string;
+  username: string | undefined;
+  password: string | undefined;
+  clientId: string | undefined;
+  protocolVersion: MqttJsProtocolVersion | undefined;
+  keepaliveSeconds: number | undefined;
+  clean: boolean | undefined;
+  sessionExpirySeconds: number | undefined;
+  connectTimeoutMs: number | undefined;
+  reconnectPeriodMs: number | undefined;
+  socksProxy: string | undefined;
+  prefix: string | undefined;
+  isBaggageTrusted: boolean | undefined;
+  handlerTimeoutMs: number | undefined;
+  handlerGraceMs: number | undefined;
+  callTimeoutMs: number | undefined;
+  maxPending: number | undefined;
+  eager: boolean | undefined;
+  listeners: boolean | undefined;
+}
+interface MqttJsOptions extends MqttOptions {
+  readonly url: string;
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+  readonly clientId?: string | undefined;
+  readonly protocolVersion?: MqttJsProtocolVersion | undefined;
+  readonly keepaliveSeconds?: number | undefined;
+  readonly clean?: boolean | undefined;
+  readonly sessionExpirySeconds?: number | undefined;
+  readonly connectTimeoutMs?: number | undefined;
+  readonly reconnectPeriodMs?: number | undefined;
+  readonly socksProxy?: string | undefined;
+}
+type MqttJsProtocolVersion = 3 | 4 | 5;
+class MqttJs extends MqttBase<MqttClient, MqttJsOptions> {
+  static create(name?: string): MqttJsSetup;
+  get native(): MqttClient;
+  get isConnected(): boolean;
+  get hasProperties(): boolean;
+}
+class MqttJsSetup extends MqttSetup<MqttJs, MqttJsOptions, MqttJsOptions, MqttJsNative> {}
+type MqttJsNative = IClientOptions;
+```

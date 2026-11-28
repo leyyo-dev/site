@@ -22,18 +22,18 @@ export const EDGE_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A service on a Worker: the four lines that differ',
     summary:
-      'On Node.js nothing changes: every port below has a Node.js side that is the default and does exactly what the core did before, so a Node.js application sees nothing new. On an edge runtime the entry of the Worker sets the ports before the application starts: the bundled files (`packageAssets.useSource(new BundledAssetSource(files))`), the process (`processHost.use(isolateProcessHost)`), the name and version a bundle cannot read (`runtimeInfo.use({ name, version })`), and, in `fetch`, the config from the variables the Worker gets with its first request (`config.load({ env })`), then `lifecycle.start()` once. Why ports and not a second framework: the user decided on 2026-11-22 that nothing in the public API may block edge runtimes later and that no feature is cut for them, so every Node.js-bound need sits behind an abstraction whose Node.js implementation is what ran before. Made before 1.0 each port is an addition; made after, each would have changed a public type. The cost is honest: there is no fetch provider of the HTTP server yet (`@leyyo/server-fetch` comes after 1.0), so the Worker below answers with a handler of its own, and many drivers stay Node.js-only (the last section).',
+      'On Node.js nothing changes: every port below has a Node.js side that is the default and does exactly what the core did before, so a Node.js application sees nothing new. On an edge runtime the entry of the Worker sets the ports before the application starts: the bundled files (`packageAssets.useSource(new BundledAssetSource(files))`), the process (`processHost.use(isolateProcessHost)`), the name and version a bundle cannot read (`runtimeInfo.use({ name, version })`), the work after the answer (`backgroundWork.use(isolateBackgroundWorkHost)`: no timers, the loops and retries wait for `backgroundWork.runDue()`), and, in `fetch`, the config from the variables the Worker gets with its first request (`config.load({ env })`), then `lifecycle.start()` once; each call is opened with the platform’s `waitUntil` (`asl.run(kind, fn, { waitUntil })`), so what it defers (`asl.defer`) outlives the answer, and the Worker’s cron triggers call a `scheduled` handler that hands its tick to `scheduledRounds.run(...)` (the work after the answer page, /work-after-the-answer/, and the scheduled entry point page, /scheduled-entry-point/). `files` is the module `leyyo-build assets src/gen/assets.ts --module` of `@leyyo/build` writes. Why ports and not a second framework: the user decided on 2026-11-22 that nothing in the public API may block edge runtimes later and that no feature is cut for them, so every Node.js-bound need sits behind an abstraction whose Node.js implementation is what ran before. Made before 1.0 each port is an addition; made after, each would have changed a public type. The cost is honest: there is no fetch provider of the HTTP server yet (`@leyyo/server-fetch` comes after 1.0), so the Worker below answers with a handler of its own, and many drivers stay Node.js-only (the last section).',
     examples: [
       {
         id: 'edge-worker',
         title: 'The rentals API on a Cloudflare Worker',
         source: 'common-mono/docs/use-cases.md (common-u1444)',
         intro:
-          'The product owner wants the price list served from the edge, next to the riders, without a second code base. The service keeps its config section and its texts; only the entry differs. `files` stands for the module the build generates with the bundled files, and `worker.fetch` is called here the way the Workers runtime calls it.',
+          'The product owner wants the price list served from the edge, next to the riders, without a second code base. The service keeps its config section and its texts; only the entry differs. `files` stands for the module `leyyo-build assets src/gen/assets.ts --module` generates with the bundled files, and `worker.fetch` and `worker.scheduled` are called here the way the Workers runtime calls them, with a `ctx` whose `waitUntil` keeps what it is given.',
         kind: 'run',
         logs: false,
         code: `// src/worker.ts
-import { BundledAssetSource, Config, config, defineNamespace, Field, isolateProcessHost, lifecycle, packageAssets, processHost, runtimeInfo, systemInfo } from '@leyyo/core';
+import { asl, backgroundWork, BundledAssetSource, Config, config, defineNamespace, Field, isolateBackgroundWorkHost, isolateProcessHost, lifecycle, logger, packageAssets, processHost, runtimeInfo, scheduledRounds, systemInfo } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.pricing');
 
@@ -43,29 +43,53 @@ class PricingConfig {
   @Field('leyyo.core.PlainText') city = 'izmir';
 }
 
-// the bundled files: a generated module in a real build
+// the bundled files: in a real build the module of leyyo-build assets src/gen/assets.ts --module
 const files = { 'config/default.json': JSON.stringify({ PRICING_CITY: 'berlin' }) };
 
 // before anything starts: no disk, no process, no package.json in a bundle
 packageAssets.useSource(new BundledAssetSource(files));
 processHost.use(isolateProcessHost);
 runtimeInfo.use({ name: '@velo/pricing', version: '1.4.0' });
+backgroundWork.use(isolateBackgroundWorkHost); // no timers: loops and retries wait for runDue
+
+interface Ctx { waitUntil(work: Promise<unknown>): void }
+const log = logger.named('velo.pricing');
 
 const worker = {
-  async fetch(request: Request, env: Record<string, string>): Promise<Response> {
+  async fetch(request: Request, env: Record<string, string>, ctx: Ctx): Promise<Response> {
     if (!config.isLoaded) {
       config.load({ env }); // the variables come with the first request, not in process.env
       await lifecycle.start();
     }
-    const pricing = config.get(PricingConfig);
-    return Response.json({ service: systemInfo.serviceName, version: systemInfo.version, city: pricing.city, hourlyEur: pricing.hourlyEur });
+    ctx.waitUntil(backgroundWork.runDue()); // the loops and retries due by now
+    return asl.run('http', () => {
+      const pricing = config.get(PricingConfig);
+      asl.defer(Promise.resolve().then(() => log.info('price list served', { city: pricing.city }))); // after the answer
+      return Response.json({ service: systemInfo.serviceName, version: systemInfo.version, city: pricing.city, hourlyEur: pricing.hourlyEur });
+    }, { waitUntil: ctx.waitUntil.bind(ctx) });
+  },
+  // the cron triggers of wrangler.toml call it
+  async scheduled(controller: { scheduledTime: number; cron: string }, env: Record<string, string>, ctx: Ctx): Promise<void> {
+    if (!config.isLoaded) {
+      config.load({ env });
+      await lifecycle.start();
+    }
+    const report = await scheduledRounds.run({ at: new Date(controller.scheduledTime), cron: controller.cron, waitUntil: ctx.waitUntil.bind(ctx) });
+    out('scheduled', report.rounds.map((r) => [r.name, r.isOk]));
   },
 };
 
 // GET https://pricing.velo.workers.dev/prices, with the variables of the deploy
-const answer = await worker.fetch(new Request('https://pricing.velo.workers.dev/prices'), { DEPLOY_ENV: 'production', PRICING_HOURLY_EUR: '5' });
+const kept: Promise<unknown>[] = [];
+const ctx: Ctx = { waitUntil: (work) => { kept.push(work); } };
+const answer = await worker.fetch(new Request('https://pricing.velo.workers.dev/prices'), { DEPLOY_ENV: 'production', PRICING_HOURLY_EUR: '5' }, ctx);
 const prices = await answer.json();
 out('prices', prices);
+out('kept by the platform', kept.length); // runDue and the deferred log line
+await Promise.all(kept);
+
+// the cron trigger */5 * * * * fires
+await worker.scheduled({ scheduledTime: Date.now(), cron: '*/5 * * * *' }, {}, ctx);
 await lifecycle.stop(); // hide`,
       },
     ],
@@ -76,7 +100,7 @@ await lifecycle.stop(); // hide`,
     level: 'scale',
     label: 'Shipped files without a disk: `AssetSource`',
     summary:
-      'Texts, settings, the type records (`types.json`), the files of `config/`, templates and the files of the API viewers are read through one source, `packageAssets.source`, an `AssetSource`: `list`, `readText`, `readBytes`, `watch` and `installed(name, from)` over locations built with `locate`, `appLocation`, `workLocation`, `resolve` and `join`. `nodeAssetSource` is the disk, as before, with `fs.watch` for changes. `BundledAssetSource` takes a map from a key to the content of a file (text, or `Uint8Array` for a binary file) and watches nothing, since a bundle never changes while it runs. The keys are paths joined with `/`: `<package>/<path>` for a file of a package’s `assets` folder (`@leyyo/core/i18n/en.json`), `app/<path>` for the application’s, `config/<file>` for a config file, `node_modules/<package>/<path>` for a file of an installed package (its `package.json` among them). `AssetFolder.dir` and `AssetFile.path` keep their names but are locations of the source: absolute paths on Node.js, keys on an edge runtime; read them with `packageAssets.source.readText(location)`, never with `fs`. A package’s folder is located when it is first read, so a source set after the package registered finds it too. Left for later, and honest about it: the generator of the map (`leyyo-build assets` of leyyo/cli-mono) is not built yet, and the static files of the HTTP server still join paths with `node:path`. The template provider reads through the asset source since template-12 (`app/templates/...` and `<package>/templates/...` in a bundle; the templates page), and the files of `@leyyo/app-web` (`src/assets/web/`, the host-root files page, /host-root-files/) too.',
+      'Texts, settings, the type records (`types.json`), the files of `config/`, templates and the files of the API viewers are read through one source, `packageAssets.source`, an `AssetSource`: `list`, `readText`, `readBytes`, `watch` and `installed(name, from)` over locations built with `locate`, `appLocation`, `workLocation`, `resolve` and `join`. `nodeAssetSource` is the disk, as before, with `fs.watch` for changes. `BundledAssetSource` takes a map from a key to the content of a file (text, or `Uint8Array` for a binary file) and watches nothing, since a bundle never changes while it runs. The keys are paths joined with `/`: `<package>/<path>` for a file of a package’s `assets` folder (`@leyyo/core/i18n/en.json`), `app/<path>` for the application’s, `config/<file>` for a config file, `node_modules/<package>/package.json` for the package.json of an installed package (so `installed(name)` answers its version), `node_modules/<package>/dist/assets/leyyo/types.json` for the records of a package that has them, and `node_modules/<package>/<path>` for the files a package or the application names in `leyyo.bundleFiles` of its package.json (`{ "leyyo": { "bundleFiles": { "swagger-ui-dist": ["swagger-ui.css", "swagger-ui-bundle.js"] } } }`: files of an installed package that are no assets of a Leyyo package, such as a viewer a route serves). `AssetFolder.dir` and `AssetFile.path` keep their names but are locations of the source: absolute paths on Node.js, keys on an edge runtime; read them with `packageAssets.source.readText(location)`, never with `fs`. A package’s folder is located when it is first read, so a source set after the package registered finds it too. The map is generated: `leyyo-build assets src/gen/assets.ts --module` of `@leyyo/build` (the leyyo-build page, /cli-leyyo-build/) writes it as one module, keyed as above, from the `dist/assets` of every package the application runs on (its `dependencies` and `peerDependencies`, and theirs), the application’s own `dist/assets` and the `*.json` files of its `config` folder; text stays a string, any other file is base64 in the source and a `Uint8Array` once the module loads, the keys are sorted and the module holds no date, so the same files give the same module. It counts toward the script size limit of the runtime, and a file read with `fs` from another place, or a package reached only by a `devDependency`, is missing at run time. Left for later, and honest about it: the static files of the HTTP server still join paths with `node:path`. The template provider reads through the asset source since template-12 (`app/templates/...` and `<package>/templates/...` in a bundle; the templates page), and the files of `@leyyo/app-web` (`src/assets/web/`, the host-root files page, /host-root-files/) too.',
     examples: [
       {
         id: 'edge-assets',
@@ -215,7 +239,7 @@ out('steps', steps.map((step) => ({ version: step.version, name: step.name, orig
     level: 'scale',
     label: 'What stays Node.js-only, and what comes after 1.0',
     summary:
-      'What cannot run on an edge runtime by its nature stays, and is marked Node.js-only in its package (a keyword and its README), never cut: server-express, server-fastify, server-node and the Node.js parts of the cloud adapters; the axios, got, superagent and undici clients; pooled TCP and native drivers (ioredis, redis, memcached, mongodb, couchbase, mssql, oracle, `node:sqlite`, duckdb, cassandra, bigtable, spanner, the gRPC-based drivers, Kafka on librdkafka, bullmq, pg-boss); email-smtp; all of the legacy systems; the MQTT broker (aedes); grpc-js and connect-node; llm-ollama; pino; the `--import` loader of app-otel; the graceful drain and shutdown; the CLIs, the editor support and the test tooling. After 1.0, without a change of the API: a multipart parser and a reply compressor with edge sides, a fetch provider of the HTTP server (`@leyyo/server-fetch`), a rate-limit store and a geo lookup for the caller, timers and crypto behind small tools, lazy connects and edge defaults for the data sources, a console log writer, an OpenTelemetry exporter over fetch, a MIME writer for e-mail, WebSocket hosts on Durable Objects, and edge-native drivers (Upstash Redis REST, Cloudflare KV, Deno KV, Neon serverless, PlanetScale, D1, libsql/Turso, TiDB serverless, Firestore REST, OpenSearch over fetch, Typesense, the web client of ClickHouse, Snowflake SQL REST, an R2 binding, Drizzle and Prisma edge adapters). Before 1.0, still open: work after the answer (`CallScope.defer`, `ctx.waitUntil`), `Uint8Array` in public types and the stream helpers of the HTTP server (`pipeStream`, `guardStall`) moved to a Node.js sub-export, the Node.js mid-class of the HTTP server (`NodeHttpServerProvider`) and graphql-ws’s `extra.request`, a connection scope per request, push delivery for brokers, queues and pub/sub, and scheduled entry points. The targets are Cloudflare Workers (with `nodejs_compat`), Deno and Bun, which share most of `node:*`, `AsyncLocalStorage` among them; Vercel Edge comes last, as it has neither `Buffer` nor `node:crypto`.',
+      "What cannot run on an edge runtime by its nature stays, and is marked Node.js-only in its package (a keyword and its README), never cut: server-express, server-fastify, server-node and the Node.js parts of the cloud adapters; the axios, got, superagent and undici clients; pooled TCP and native drivers (ioredis, redis, memcached, mongodb, couchbase, mssql, oracle, `node:sqlite`, duckdb, cassandra, bigtable, spanner, the gRPC-based drivers, Kafka on librdkafka, bullmq, pg-boss); email-smtp; all of the legacy systems; the MQTT broker (aedes); grpc-js and connect-node; llm-ollama; pino; the `--import` loader of app-otel; the graceful drain and shutdown; the CLIs, the editor support and the test tooling. After 1.0, without a change of the API: a multipart parser and a reply compressor with edge sides, a fetch provider of the HTTP server (`@leyyo/server-fetch`), a rate-limit store and a geo lookup for the caller, timers and crypto behind small tools, lazy connects and edge defaults for the data sources, a console log writer, an OpenTelemetry exporter over fetch, a MIME writer for e-mail, WebSocket hosts on Durable Objects, and edge-native drivers (Upstash Redis REST, Cloudflare KV, Deno KV, Neon serverless, PlanetScale, D1, libsql/Turso, TiDB serverless, Firestore REST, OpenSearch over fetch, Typesense, the web client of ClickHouse, Snowflake SQL REST, an R2 binding, Drizzle and Prisma edge adapters). Built in the core since: work after the answer (`asl.defer`, `backgroundWork`, the isolate host and `RunOptions.waitUntil`; /work-after-the-answer/) and the scheduled entry point (`scheduledRounds`, with the built-in round of the background work; /scheduled-entry-point/); left of them are the rounds of the packages (the scheduler, the delayed jobs, the entity loops). The connection scope exists as an option of the data sources (`connectionScope`, `process` or `request`: the document stores, the caches and the SQL connections, the buckets, the search engines, the vector stores and the graph databases), and every driver takes `process` only today: `request` is the developer error `unsupported-scope` until a driver that runs per request comes. Push delivery is built for brokers (`listeners.useMode('push')`, `listeners.deliver`; the brokers page) and queues (`workers.deliver`; the queues page); push for pub/sub is left. Before 1.0, still open: `Uint8Array` in public types and the stream helpers of the HTTP server (`pipeStream`, `guardStall`) moved to a Node.js sub-export, the Node.js mid-class of the HTTP server (`NodeHttpServerProvider`) and graphql-ws’s `extra.request`, drivers that run per request, and push delivery for pub/sub. The targets are Cloudflare Workers (with `nodejs_compat`), Deno and Bun, which share most of `node:*`, `AsyncLocalStorage` among them; Vercel Edge comes last, as it has neither `Buffer` nor `node:crypto`.",
     examples: [],
     nest: 'Nest has no edge story of its own; its adapters are Express and Fastify.',
   },

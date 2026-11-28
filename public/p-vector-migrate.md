@@ -76,13 +76,21 @@ test run with no server.
 
 ### Config
 
-- `VectorMigrateConfig`, prefix `VECTOR_MIGRATE`: `VECTOR_MIGRATE_ON_START`: boolean = false
-- `VectorSeedConfig`, prefix `VECTOR_SEED`: `VECTOR_SEED_ON_START`: boolean = false
+- `VectorMigrateConfig` (leyyo.vector.migrate.VectorMigrateConfig), prefix `VECTOR_MIGRATE`: `VECTOR_MIGRATE_ON_START`: boolean = false
+- `VectorSeedConfig` (leyyo.vector.migrate.VectorSeedConfig), prefix `VECTOR_SEED`: `VECTOR_SEED_ON_START`: boolean = false
 
 ### Other exports
 
 - host: `VectorMigrateHost`
 - host: `VectorSeedHost`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.migrate.task-only`: The migrations of <tech> (<name>) run only from a task
+  - Why: <tech> has no conditional write, so nothing keeps two pods that start together from running the same step; one process of a deploy job runs them instead (decided 2026-11-20).
+  - Fix: Run them with `leyyo run vector.migrate` (and vector.seed) in a job before the pods start, and leave VECTOR_MIGRATE_ON_START and VECTOR_SEED_ON_START off for an application on <tech>.
 
 ## Use cases
 
@@ -115,3 +123,40 @@ vectorMigrations.define({ connection: 'main', version: 2, name: 'products-large-
 tie the store to a connection the application may not have.
 
 **vector-u19** vector-t217, vector-t220
+
+## Signatures
+
+```ts
+const vectorArea: MigrateArea<VectorBase, VectorBase>;
+const vectorMigrate: VectorMigrate;
+const vectorMigrations: import("@leyyo/migrate").Migrations<VectorBase<unknown, import("@leyyo/vector").VectorOptions, import("@leyyo/vector").VectorOptions>>;
+const vectorSeeds: import("@leyyo/migrate").Seeds<VectorBase<unknown, import("@leyyo/vector").VectorOptions, import("@leyyo/vector").VectorOptions>>;
+interface VectorMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+const VECTOR_MIGRATE_CONFIG: "leyyo.vector.migrate.VectorMigrateConfig";
+const VECTOR_SEED_CONFIG: "leyyo.vector.migrate.VectorSeedConfig";
+class VectorMigrateConfig {
+  onStart: boolean;
+}
+class VectorSeedConfig {
+  onStart: boolean;
+}
+const VECTOR_MIGRATE_HISTORY_KEY: "leyyo-migrate:history";
+const VECTOR_MIGRATE_COLLECTION: "leyyo_migrations";
+const VECTOR_MIGRATE_LEASE_KEY: "leyyo-migrate:lease";
+class VectorMigrateTarget implements MigrateTarget<VectorBase> {
+  readonly area: "vector";
+  readonly tech: string;
+  readonly name: string;
+  constructor(_store: VectorBase);
+  locked<T>(work: (session: MigrateSession<VectorBase>) => Promise<T>): Promise<T>;
+}
+class VectorMigrateHost {
+  migrate(): Promise<void>;
+}
+class VectorSeedHost {
+  seed(): Promise<void>;
+}
+```

@@ -236,6 +236,20 @@
         "code": "undefined"
       }
     ],
+    "cache-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.cache.unsupported-scope\""
+      }
+    ],
     "cache-operations": [
       {
         "label": "opened",

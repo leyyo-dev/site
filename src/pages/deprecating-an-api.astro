@@ -1,0 +1,47 @@
+---
+/**
+ * The deprecating an API page: `@Deprecated` of `@leyyo/core`, its checks, its warning, `deprecations` and the route headers. The examples are in `src/data/deprecating.curated.ts`; their outputs are in
+ * `src/data/deprecating.generated.json`, written by `npm run examples:generate deprecating` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/deprecating.generated.json';
+import { DEPRECATING_SECTIONS } from '../data/deprecating.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Deprecating an API',
+    description: `How ${line.label} marks a class or member that will be removed with @Deprecated: its checks, the warning of a use, the list of what is deprecated and the Deprecation, Sunset and Link headers of a route, with the output of running each example.`,
+  }}
+  headings={DEPRECATING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <code>@Deprecated</code> of <code>@leyyo/core</code> marks a class or a public member that will
+    be removed: the version that deprecated it, the first version without it and what replaces it. A
+    use warns once, the tools list what is deprecated, and a route sends the{' '}
+    <code>Deprecation</code>,<code>Sunset</code> and <code>Link</code> headers. Each example is a
+    small piece of a bike rental app, Velo. It runs as it is shown, against the published packages;
+    a <code>// →</code> comment shows what a line printed, and a longer value is shown under the
+    code.
+  </p>
+
+  {DEPRECATING_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="deprecating" natural />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

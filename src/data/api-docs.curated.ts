@@ -247,7 +247,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The doc decorators',
     summary:
-      'What a type, a validator or `@Pii` already says reaches the document by itself; the doc decorators of `@leyyo/doc` add only what code cannot say: `@Description` and `@Example` on a DTO or a field, `@Summary` and `@Tag` on a route or a contract, `@Deprecated` with what to use instead. They describe and never change what runs, so removing one changes the document and nothing else.',
+      'What a type, a validator or `@Pii` already says reaches the document by itself; the doc decorators of `@leyyo/doc` add only what code cannot say: `@Description` and `@Example` on a DTO or a field, `@Summary` and `@Tag` on a route or a contract, `@Deprecated` with what to use instead. They describe and never change what runs, so removing one changes the document and nothing else. A route deprecated with `@Deprecated` of `@leyyo/core` (the deprecating an API page, /deprecating-an-api/) is `deprecated: true` in the document too, the method’s deprecation winning over the class’s and a controller not taking its contract’s class-wide one; with `deprecatedAt` or `sunset`, every response of the operation, its errors included, describes the headers the server sends with it (`Deprecation` of RFC 9745, `Sunset` of RFC 8594, `Link` with `rel="successor-version"` of RFC 8288), each a `string` with its value as `example`, and only those it sends: a deprecation by versions only is `deprecated: true` with no header. `@Deprecated(reason?)` of `@leyyo/doc` is a current limit, to be retired in favour of core’s: both are named `Deprecated`, so a file that needs both imports one under another name (`import { Deprecated as CoreDeprecated } from \'@leyyo/core\'`); on a route both mark the operation, but only core’s documents (and sends) the headers, so prefer core’s there; on a DTO class or field only doc’s marks the schema `deprecated: true` today, as `dock` below shows, while core’s warns when an input carries the field but the schema does not say so yet.',
     examples: [
       {
         id: 'api-docs-decorators',
@@ -295,6 +295,43 @@ out('getBike.summary', getBike.summary);
 out('getBike.tags', getBike.tags);
 out('getBike.operationId', getBike.operationId); // the controller and its method, for generated clients
 out('bike', doc.components.schemas['velo.fleet.Bike']);`,
+      },
+      {
+        id: 'api-docs-deprecated-route',
+        title: 'A route on its way out, in the document',
+        intro:
+          'The first bikes route goes away on 1 June 2027, and `/v2/bikes` replaces it. The route is deprecated with `@Deprecated` of `@leyyo/core`, imported under another name since the doc decorators have their own; the document marks the operation and describes the headers of every answer.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+import { Deprecated as CoreDeprecated } from '@leyyo/core'; // the doc decorators have a Deprecated too
+import { Get, Path } from '@leyyo/common-http';
+import { Controller } from '@leyyo/server';
+import { OpenApiProvider } from '@leyyo/doc-openapi';
+
+const FQN = defineNamespace('velo.fleet');
+
+@Fqn(FQN.of('BikeV1Id'))
+class BikeV1IdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+
+@Controller({ path: '/v1/bikes' })
+class BikesV1Controller {
+  @Get('/:bikeId')
+  @CoreDeprecated({ since: '2.4', removeIn: '3.0', use: '/v2/bikes', deprecatedAt: '2026-12-01', sunset: '2027-06-01' })
+  @Input(BikeV1IdDto)
+  @Output('string')
+  one(input: BikeV1IdDto): string {
+    return input.bikeId;
+  }
+}
+
+const doc = OpenApiProvider.create('fleet-v1').attach().document([BikesV1Controller]) as Record<string, any>;
+const getBike = doc.paths['/v1/bikes/{bikeId}'].get;
+out('deprecated', getBike.deprecated);
+out('responses with the headers', Object.keys(getBike.responses).filter((status) => getBike.responses[status].headers?.Deprecation !== undefined));
+out('the headers of 200', getBike.responses['200'].headers);`,
       },
     ],
     nest: '`@ApiProperty({ description, example, deprecated })` on every field, `@ApiOperation({ summary })` and `@ApiTags` on routes.',

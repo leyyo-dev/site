@@ -149,4 +149,32 @@ The package defines no literals.
 
 ### Config
 
-- `SearchCouchbaseConfig`, prefix `SEARCH_COUCHBASE`: `SEARCH_COUCHBASE_WAIT_MS`: leyyo.core.Integer | undefined, `SEARCH_COUCHBASE_PREFIX`: leyyo.core.PlainText | undefined, `SEARCH_COUCHBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_COUCHBASE_EAGER`: boolean | undefined = undefined
+- `SearchCouchbaseConfig` (leyyo.search.couchbase.SearchCouchbaseConfig), prefix `SEARCH_COUCHBASE`: `SEARCH_COUCHBASE_WAIT_MS`: leyyo.core.Integer | undefined, `SEARCH_COUCHBASE_PREFIX`: leyyo.core.PlainText | undefined, `SEARCH_COUCHBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_COUCHBASE_EAGER`: boolean | undefined = undefined
+
+## Signatures
+
+```ts
+const SEARCH_COUCHBASE_CONFIG: "leyyo.search.couchbase.SearchCouchbaseConfig";
+class SearchCouchbaseConfig extends DocumentCouchbaseConfig implements SearchCouchbaseOptions {
+  waitMs: number | undefined;
+  prefix: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchCouchbaseOptions extends DocumentCouchbaseOptions, SearchOptions {
+  readonly waitMs?: number | undefined;
+  readonly prefix?: string | undefined;
+}
+class SearchCouchbase extends SearchBase<couchbase.Scope, SearchCouchbaseOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchCouchbaseSetup;
+  get languages(): readonly SearchLanguage[];
+  get store(): DocumentCouchbase | undefined;
+  get filterOps(): readonly SearchFilterOp[];
+}
+class SearchCouchbaseSetup extends SearchSetup<SearchCouchbase, SearchCouchbaseOptions, SearchCouchbaseOptions, SearchCouchbaseNative> {}
+type SearchCouchbaseNative = DocumentCouchbaseNative;
+```

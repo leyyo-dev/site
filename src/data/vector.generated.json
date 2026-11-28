@@ -94,6 +94,20 @@
         "code": "\"Vector store main is unavailable (query)\""
       }
     ],
+    "vector-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.vector.unsupported-scope\""
+      }
+    ],
     "vector-operations": [
       {
         "label": "opened",

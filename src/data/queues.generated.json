@@ -40,6 +40,20 @@
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"besiktas\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
+    "queues-push": [
+      {
+        "label": "outcomes",
+        "code": "[\n  \"ok\",\n  \"try again: mailer timed out\",\n  \"final: ValidationError\"\n]"
+      },
+      {
+        "label": "sent",
+        "code": "[\n  \"ada@example.com\"\n]"
+      },
+      {
+        "label": "a queue without a pushed worker",
+        "code": "\"leyyo.queue.no-push-worker\""
+      }
+    ],
     "queues-scheduling": [
       {
         "label": "inspected",

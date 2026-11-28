@@ -1,6 +1,68 @@
 {
   "objects": [
     {
+      "key": "leyyo.file.FileNotFoundError",
+      "package": "@leyyo/file",
+      "removedIn": "0.1.0",
+      "last": {
+        "fqn": "leyyo.file.FileNotFoundError",
+        "kind": "error",
+        "name": "FileNotFoundError",
+        "package": "@leyyo/file",
+        "repo": "file-mono",
+        "source": "workspaces/base/src/errors/file-not-found.error.ts",
+        "line": 8,
+        "status": 404,
+        "isInherited": true,
+        "parent": "NotFoundError",
+        "message": "The file {{id}} was not found",
+        "params": [
+          "id"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.file.FileState",
+      "package": "@leyyo/file",
+      "removedIn": "0.1.0",
+      "last": {
+        "fqn": "leyyo.file.FileState",
+        "kind": "literal",
+        "name": "FileState",
+        "package": "@leyyo/file",
+        "repo": "file-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 6,
+        "values": [
+          "newly",
+          "claimed"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.file.FileVersionConflictError",
+      "package": "@leyyo/file",
+      "removedIn": "0.1.0",
+      "last": {
+        "fqn": "leyyo.file.FileVersionConflictError",
+        "kind": "error",
+        "name": "FileVersionConflictError",
+        "package": "@leyyo/file",
+        "repo": "file-mono",
+        "source": "workspaces/base/src/errors/file-version-conflict.error.ts",
+        "line": 8,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The file {{id}} is at version {{version}}, not {{given}}",
+        "params": [
+          "id",
+          "version",
+          "given"
+        ]
+      }
+    },
+    {
       "key": "leyyo.saga.SagaRun",
       "package": "@leyyo/saga",
       "removedIn": "its last version",

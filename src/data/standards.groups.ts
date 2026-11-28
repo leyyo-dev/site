@@ -13,6 +13,8 @@ export interface StandardsGroup {
   /** One sentence above the table; `code` in backticks. */
   readonly about: string;
   readonly rules: readonly string[];
+  /** A page of the site that shows a rule at work, by rule: shown under its row. */
+  readonly pages?: Readonly<Record<string, string>>;
 }
 
 export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
@@ -40,7 +42,15 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'W3C Content Security Policy',
       'RFC 9309',
       'RFC 9116',
+      'RFC 9745',
+      'RFC 8594',
+      'RFC 5829',
     ],
+    pages: {
+      'RFC 9745': '/deprecating-an-api/',
+      'RFC 8594': '/deprecating-an-api/',
+      'RFC 5829': '/deprecating-an-api/',
+    },
   },
   {
     id: 'api',

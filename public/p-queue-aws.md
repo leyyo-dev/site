@@ -134,7 +134,16 @@ The package defines no literals.
 
 ### Config
 
-- `QueueAwsConfig`, prefix `QUEUE_AWS`: `QUEUE_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `QUEUE_AWS_RETRIES`: leyyo.core.Integer | undefined, `QUEUE_AWS_RETRY_DELAY_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_IS_BACKOFF`: boolean | undefined, `QUEUE_AWS_JOB_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_JOB_GRACE_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_MAX_QUEUES`: leyyo.core.Integer | undefined, `QUEUE_AWS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `QUEUE_AWS_EAGER`: boolean | undefined, `QUEUE_AWS_LISTENERS`: boolean | undefined
+- `QueueAwsConfig` (leyyo.queue.aws.QueueAwsConfig), prefix `QUEUE_AWS`: `QUEUE_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `QUEUE_AWS_RETRIES`: leyyo.core.Integer | undefined, `QUEUE_AWS_RETRY_DELAY_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_IS_BACKOFF`: boolean | undefined, `QUEUE_AWS_JOB_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_JOB_GRACE_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_AWS_MAX_QUEUES`: leyyo.core.Integer | undefined, `QUEUE_AWS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `QUEUE_AWS_EAGER`: boolean | undefined, `QUEUE_AWS_LISTENERS`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.queue.aws.fifo-delay`: An SQS FIFO queue delays no single job
+  - Why: SQS FIFO queues take a delay for the whole queue only, never per message, so a delayed job would break their order.
+  - Fix: Leave delayMs out for this queue, or take the queue out of fifoQueues.
+- `leyyo.queue.aws.name-too-long`
 
 ## Use cases
 
@@ -156,3 +165,39 @@ package is imported. The libraries are re-exported only from the `/sdk` entries
 - Code that needs the library's types or classes imports them from `/sdk` and loads it knowingly.
 
 **queue-u227** queue-t223, queue-t224, queue-t229
+
+## Signatures
+
+```ts
+// @leyyo/queue-aws
+const QUEUE_AWS_CONFIG: "leyyo.queue.aws.QueueAwsConfig";
+class QueueAwsConfig extends QueueAwsConfig_base implements QueueAwsOptions {
+  endpoint: string | undefined;
+  retries: number | undefined;
+  retryDelayMs: number | undefined;
+  isBackoff: boolean | undefined;
+  jobTimeoutMs: number | undefined;
+  jobGraceMs: number | undefined;
+  callTimeoutMs: number | undefined;
+  maxQueues: number | undefined;
+  isBaggageTrusted: boolean | undefined;
+  eager: boolean | undefined;
+  listeners: boolean | undefined;
+}
+interface QueueAwsOptions extends QueueOptions, AwsCredentialsOptions {
+  readonly endpoint?: string | undefined;
+  readonly fifoQueues?: readonly string[] | undefined;
+}
+class QueueAws extends QueueBase<SQSClient, QueueAwsOptions> {
+  static create(name?: string): QueueAwsSetup;
+  readonly hasProgress: boolean;
+  readonly hasPriority: boolean;
+  readonly hasJobState: boolean;
+  readonly hasUniqueKey: boolean;
+  readonly maxDelayMs: number | undefined;
+  get native(): SQSClient;
+  get isConnected(): boolean;
+}
+class QueueAwsSetup extends QueueSetup<QueueAws, QueueAwsOptions, QueueAwsOptions, QueueAwsNative> {}
+type QueueAwsNative = SQSClientConfig;
+```

@@ -20,6 +20,9 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/lazy-loading/': 'Lazy loading',
   '/isolated-workers/': 'Isolated workers',
   '/host-root-files/': 'Host-root files',
+  '/work-after-the-answer/': 'Work after the answer',
+  '/scheduled-entry-point/': 'Scheduled entry point',
+  '/deprecating-an-api/': 'Deprecating an API',
   '/error-classes/': 'Errors',
   '/developer-errors/': 'Developer errors and warnings',
   '/dtos/': 'DTOs',
@@ -3161,6 +3164,64 @@ export const RELATIONS: readonly Relation[] = [
     a: '/remote-client/#tokens',
     b: '/iam/#jwt',
     about: 'a token exchanged for a call to another service',
+  },
+  {
+    a: '/work-after-the-answer/#worker-entry',
+    b: '/edge-runtimes/#worker',
+    about:
+      'the entry of a Worker: the isolate host, `runDue` at each call and the `waitUntil` of the call',
+  },
+  {
+    a: '/work-after-the-answer/#worker-entry',
+    b: '/scheduled-entry-point/#built-in',
+    about: 'the due loops and retries run at a call, and at a platform cron by the built-in round',
+  },
+  {
+    a: '/work-after-the-answer/#pending',
+    b: '/lifecycle/#shutdown',
+    about: 'the stop waits for the deferred work still pending before the shutdown hooks',
+  },
+  {
+    a: '/work-after-the-answer/#lifecycle-defer',
+    b: '/lifecycle/#order',
+    about: '`lifecycle.defer` belongs to the start, and the `@OnVerify` hooks run after it',
+  },
+  {
+    a: '/work-after-the-answer/#why',
+    b: '/deprecating-an-api/#warning',
+    about: 'the warning of a deprecated use is written lazily, as deferred work',
+  },
+  {
+    a: '/scheduled-entry-point/#platforms',
+    b: '/edge-runtimes/#worker',
+    about: 'the `scheduled` handler of a Worker hands its tick to `scheduledRounds.run`',
+  },
+  {
+    a: '/deprecating-an-api/#headers',
+    b: '/standards/',
+    about: 'the `Deprecation`, `Sunset` and `Link` headers of RFC 9745, RFC 8594 and RFC 5829',
+  },
+  {
+    a: '/deprecating-an-api/#warning',
+    b: '/developer-errors/#warnings',
+    about:
+      '`leyyo.core.deprecated.used` is a developer warning, silenced by `@Suppress` or `WarningSettings`',
+  },
+  {
+    a: '/deprecating-an-api/#routes',
+    b: '/http-server/#deprecated-routes',
+    about: 'a deprecated route sends `Deprecation`, `Sunset` and `Link` with every answer',
+  },
+  {
+    a: '/deprecating-an-api/#routes',
+    b: '/api-docs/#decorators',
+    about:
+      'a deprecated route is `deprecated: true` in the OpenAPI document, with its headers described',
+  },
+  {
+    a: '/work-after-the-answer/#pending',
+    b: '/health-metrics-traces/#access',
+    about: '`backgroundWorkPending` of `/infra/info` and the gauge `background_work_pending`',
   },
 ];
 

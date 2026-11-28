@@ -78,6 +78,10 @@
         "code": "\"ready\""
       },
       {
+        "label": "backgroundWorkPending",
+        "code": "0"
+      },
+      {
         "label": "environment",
         "code": "\"production\""
       },

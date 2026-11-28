@@ -41,3 +41,113 @@ database, not this package:
   `@leyyo/entity`; a database of another driver is `leyyo.entity.store.wrong-connection`);
   `.schema(...)` the schema of the tables. Tables (`ensureTable`) and indexes (`ensureIndex`) are created by a command, never on
   connect.
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.entity.sql.invalid-schema`: A schema name is letters, digits and underscores, not starting with a digit: <schema>
+  - Why: The schema goes into every statement as a plain identifier, so it needs no quoting on any database.
+  - Fix: Use a snake_case name: PostgresEntityStore.create().database('main').schema('sales').
+- `leyyo.entity.sql.not-read`: A transaction replaces or removes only records it read itself
+  - Why: A record read in the transaction is locked until it ends; one read outside it could change in between.
+  - Fix: Read the record with tx.get(collection, key) inside the same transaction, then replace or remove what it returned.
+
+### Capabilities
+
+- `SqlEntityStore`: `hasTransactions: true`
+
+## Signatures
+
+```ts
+abstract class SqlBuilder {
+  readonly parameters: unknown[];
+  constructor(dialect: SqlDialect, root: string, isInline?: boolean);
+  where(conditions: readonly StoreWhere[]): string;
+  select(paths: readonly string[]): string;
+  part(part: StoreWhere): string;
+  condition(condition: StoreCondition): string;
+  having(x: string, having: StoreHaving): string;
+  from(): string;
+  path(path: string): string;
+  compare(x: string, condition: Pick<StoreCondition, 'op' | 'values'>): string;
+  any(part: StoreAny): string;
+  aggregate(value: StoreGroupValue): string;
+  groupKey(path: string): string;
+  orderKey(path: string): string;
+}
+interface SqlSelectNode {
+  readonly key: string;
+  readonly path: string;
+  readonly children: readonly SqlSelectNode[];
+}
+abstract class SqlDialect {
+  readonly isTrue: string;
+  readonly isFalse: string;
+  readonly hasUniqueIndexes: boolean;
+  quote(name: string): string;
+  placeholder(position: number): string;
+  jsonParam(placeholder: string): string;
+  numberParam(placeholder: string): string;
+  value(raw: unknown): Record<string, unknown>;
+  groupKey(raw: unknown): unknown;
+  groupValue(raw: unknown): number | null;
+  builder(root: string, isInline?: boolean): SqlBuilder;
+  locked(columns: string, table: string, where: string): string;
+  window(limit: number | undefined, offset: number | undefined, isOrdered: boolean): string;
+  order(expression: string, direction: 'asc' | 'desc'): string;
+  createTable(table: string, name: string): readonly string[];
+  createIndex(table: string, index: StoreIndex): readonly string[];
+  isExistingIndex(e: unknown): boolean;
+  isPrimaryKey(constraint: string): boolean;
+}
+const sqlText: SqlText;
+interface SqlText {
+  jsonPath(segments: readonly string[]): string;
+  likeEscaped(value: string, escape?: string, more?: string): string;
+}
+abstract class SqlEntityStore<Db extends SqlBase = SqlBase> extends PooledEntityStore<Db> {
+  readonly schema: string | undefined;
+  readonly dialect: SqlDialect;
+  get capabilities(): StoreCapabilities;
+  collection(name: string): SqlStoreCollection;
+  table(name: string): string;
+  session(): SqlSession;
+  inTransaction<T>(work: (session: SqlSession) => Promise<T>): Promise<T>;
+  transact<T>(params: ErrorParams, work: (session: SqlSession) => Promise<T>): Promise<T>;
+  mapped<T>(params: ErrorParams, call: () => Promise<T>): Promise<T>;
+  mapError(e: unknown, params: ErrorParams): unknown;
+}
+class SqlEntityStoreSetup<S extends SqlEntityStore<Db>, Db extends SqlBase> extends EntityStoreSetup<S, SqlEntityStoreOptions<Db>> {
+  database(database: PooledConnectionRef<Db>): this;
+  schema(schema: string): this;
+}
+class SqlStoreCollection extends StoreCollection<string> {
+  constructor(store: SqlEntityStore, name: string);
+  get native(): string;
+  get table(): string;
+  ensureTable(): Promise<void>;
+  lockedRead(session: SqlSession, key: string): Promise<StoreRecord | undefined>;
+  insertIn(session: SqlSession, key: string, value: StoreValue): Promise<string>;
+  updateIn(session: SqlSession, key: string, value: StoreValue, cas: string | undefined, next?: string): Promise<number>;
+  deleteIn(session: SqlSession, key: string, cas: string | undefined): Promise<number>;
+}
+interface SqlEntityStoreOptions<Db extends SqlBase> {
+  readonly database?: PooledConnectionRef<Db>;
+  readonly schema?: string;
+}
+interface SqlRun {
+  readonly rows: readonly Record<string, unknown>[];
+  readonly affected: number;
+}
+interface SqlSession {
+  run(sql: string, params?: readonly unknown[]): Promise<SqlRun>;
+}
+interface SqlTransactionSteps {
+  run(sql: string, params: readonly unknown[]): Promise<SqlRun>;
+  begin(): Promise<void>;
+  commit(): Promise<void>;
+  rollback(): Promise<void>;
+  release(isBroken: boolean): Promise<void> | void;
+}
+```

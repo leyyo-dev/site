@@ -559,6 +559,37 @@ BucketFs.named('uploads').configure(BUCKET_FS_CONFIG).attach(); // BUCKET_FS_UPL
     nest: 'One client per storage, its endpoint, region and credentials read by hand.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      '`connectionScope` of the options (`BucketConnectionScope`, a literal whose values `BucketConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when a connection is eager, else on its first call) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `bucket.connectionScope` tells the scope, once the config is loaded for a connection that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`BucketMemory` included); `request` on one is the developer error `leyyo.bucket.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens: a `process` connection is still left for its first call unless it is eager.',
+    examples: [
+      {
+        id: 'bucket-connection-scope',
+        title: 'The contracts bucket with one client per request, refused',
+        intro:
+          'The bucket of rental contracts is tried with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it.',
+        source: 'bucket-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { BucketConnectionScopeItems, BucketHost, buckets } from '@leyyo/bucket';
+import { BucketMemory } from '@leyyo/bucket/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', BucketConnectionScopeItems);
+const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'contracts' }).attach(); } }); // hide
+out('connectionScope', buckets.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => BucketMemory.create('edge').configure({ connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'An S3 client made in a provider lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'operations',
     principles: ['12f-11'],
     level: 'scale',

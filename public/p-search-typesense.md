@@ -103,4 +103,32 @@ The package defines no literals.
 
 ### Config
 
-- `SearchTypesenseConfig`, prefix `SEARCH_TYPESENSE`: `SEARCH_TYPESENSE_NODES`: List<leyyo.core.PlainText>, `SEARCH_TYPESENSE_API_KEY`: leyyo.core.PlainText, `SEARCH_TYPESENSE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_TYPESENSE_EAGER`: boolean | undefined
+- `SearchTypesenseConfig` (leyyo.search.typesense.SearchTypesenseConfig), prefix `SEARCH_TYPESENSE`: `SEARCH_TYPESENSE_NODES`: List<leyyo.core.PlainText>, `SEARCH_TYPESENSE_API_KEY`: leyyo.core.PlainText, `SEARCH_TYPESENSE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_TYPESENSE_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/search-typesense
+const SEARCH_TYPESENSE_CONFIG: "leyyo.search.typesense.SearchTypesenseConfig";
+class SearchTypesenseConfig implements SearchTypesenseOptions {
+  nodes: string[];
+  apiKey: string;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchTypesenseOptions extends SearchOptions {
+  readonly nodes: readonly string[];
+  readonly apiKey: string;
+}
+class SearchTypesense extends SearchBase<Client, SearchTypesenseOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchTypesenseSetup;
+  get languages(): readonly SearchLanguage[];
+  get filterOps(): readonly SearchFilterOp[];
+}
+class SearchTypesenseSetup extends SearchSetup<SearchTypesense, SearchTypesenseOptions, SearchTypesenseOptions, SearchTypesenseNative> {}
+type SearchTypesenseNative = Omit<ConfigurationOptions, 'apiKey' | 'nodes' | 'masterNode' | 'readReplicaNodes'>;
+```

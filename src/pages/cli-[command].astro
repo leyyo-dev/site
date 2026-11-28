@@ -57,7 +57,7 @@ const headings = [
   { depth: 2, slug: 'usage', text: 'Usage' },
   ...(command.options.length > 0 ? [{ depth: 2, slug: 'options', text: 'Options' }] : []),
   ...(command.tables ?? []).map((t) => ({ depth: 2, slug: t.id, text: t.title })),
-  { depth: 2, slug: 'examples', text: 'Examples' },
+  ...(command.examples.length > 0 ? [{ depth: 2, slug: 'examples', text: 'Examples' }] : []),
   ...command.examples.map((e) => ({ depth: 3, slug: e.id, text: e.title })),
   ...((command.errors ?? []).length > 0
     ? [{ depth: 2, slug: 'errors', text: 'Developer errors' }]
@@ -137,7 +137,7 @@ const headings = [
     </>
   ))}
 
-  <h2 id="examples">Examples</h2>
+  {command.examples.length > 0 && <h2 id="examples">Examples</h2>}
   {command.examples.map((e) => (
     <article class="ly-xcard">
       <h3 id={e.id}>{e.title}</h3>

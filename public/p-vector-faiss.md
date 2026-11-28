@@ -80,4 +80,42 @@ The package defines no literals.
 
 ### Config
 
-- `VectorFaissConfig`, prefix `VECTOR_FAISS`: `VECTOR_FAISS_FOLDER`: leyyo.core.PlainText | undefined, `VECTOR_FAISS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_FAISS_EAGER`: boolean | undefined, `VECTOR_FAISS_SAVE_INTERVAL_MS`: leyyo.core.Integer | undefined
+- `VectorFaissConfig` (leyyo.vector.faiss.VectorFaissConfig), prefix `VECTOR_FAISS`: `VECTOR_FAISS_FOLDER`: leyyo.core.PlainText | undefined, `VECTOR_FAISS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_FAISS_EAGER`: boolean | undefined, `VECTOR_FAISS_SAVE_INTERVAL_MS`: leyyo.core.Integer | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.faiss.not-loaded`: The Faiss library is loaded when a store opens
+  - Why: The driver loads `faiss-node` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
+
+## Signatures
+
+```ts
+// @leyyo/vector-faiss
+const VECTOR_FAISS_CONFIG: "leyyo.vector.faiss.VectorFaissConfig";
+const VECTOR_FAISS_DEFAULT_SAVE_INTERVAL_MS: 60000;
+class VectorFaissConfig implements VectorFaissOptions {
+  folder: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+  saveIntervalMs: number | undefined;
+}
+interface VectorFaissOptions extends VectorOptions {
+  readonly folder?: string | undefined;
+  readonly saveIntervalMs?: number | undefined;
+}
+class VectorFaissSetup extends VectorSetup<VectorFaiss, VectorFaissOptions> {}
+class VectorFaiss extends VectorBase<FaissData, VectorFaissOptions> {
+  readonly hasFilter: boolean;
+  static create(name?: string): VectorFaissSetup;
+}
+interface FaissCollection {
+  readonly shape: VectorCollectionShape;
+  readonly records: Map<string, VectorRecord>;
+  ids: string[];
+  index: FlatIndex | undefined;
+}
+type FaissData = Map<string, FaissCollection>;
+```

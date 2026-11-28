@@ -489,6 +489,52 @@ out('legend', legend.replace(process.cwd() + '/', '<working directory>/')); // h
     nest: 'Stacks are written as they are.',
   },
   {
+    id: 'causes',
+    level: 'build',
+    label: 'Causes in the text log: `caused by:`',
+    summary:
+      'The text log of a developer machine shows the causes of an error too, nearest first, each under the error as `caused by: <name> [key, group]: <message>`. A developer error among them keeps its `where`, `why`, `fix` and `docs` lines, and the stack of the error follows the causes, so a developer error that another error wraps still tells what to do: a config that cannot load inside a lifecycle hook fails the hook with `LifecycleHookError`, and its `ConfigLoadError` names every key to set under it. A cause that is not a developer error gets its head line only; one an earlier line already wrote (`alreadyLogged`) is left out; at most 10 causes are written, the rest counted on one line (`caused by: …: [+3 more]`). The JSON log keeps the causes as fields of the error, as it keeps `where`, `hint` and `fix`.',
+    examples: [
+      {
+        id: 'logging-causes',
+        title: 'A hook that reads a config with a typo',
+        intro:
+          'The fleet module opens its database in a bootstrap hook, and the deployment set the port to `five`. The start fails with the hook’s error, and under it the cause says which key to fix. The text of the line is shown without its time and the stack frames (the config source and the lifecycle are hidden).',
+        kind: 'run',
+        logs: false,
+        code: `import { Config, config, Container, Field, Injectable, Lifecycle, logger, OnBootstrap, Registry, renderText } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing'; // hide
+
+// src/fleet/fleet-db.config.ts
+@Config('velo.fleet.FleetDbConfig', { prefix: 'FLEET_DB', onDemand: true }) // built on its first read
+class FleetDbConfig {
+  @Field('leyyo.core.PlainText') host = 'localhost';
+  @Field('leyyo.core.Integer') port = 5432;
+}
+
+// src/fleet/fleet.ts: the section is read in a hook, so its error comes wrapped
+@Injectable()
+class Fleet {
+  @OnBootstrap() open(): void {
+    config.get(FleetDbConfig);
+  }
+}
+
+config.useSources(testTool.source({ FLEET_DB_PORT: 'five' }, 'env')); // hide
+const lines = logger.$testCapture(); // hide
+const lifecycle = new Lifecycle({ container: new Container({ classes: [Fleet] }), registry: new Registry() }); // hide
+await lifecycle.start().catch(() => undefined); // the start fails
+// hide-start
+const failed = lines.find((l) => l.error?.causes !== undefined && l.error.causes.length > 0);
+const text = failed === undefined ? [] : renderText(failed).split('\\n').filter((line) => !/^ {4}(at |Caused by)/.test(line));
+out('the text log', text.map((line, index) => (index === 0 ? line.slice(13).trim().replace(/durationMs=\\d+/, 'durationMs=…').replace(/  app#.*$/, '') : line)));
+config.$testReset();
+// hide-end`,
+      },
+    ],
+    nest: 'The default logger prints the message and the stack of the outer error; a cause is in the stack only when the code that wrapped it chained it, without a fix.',
+  },
+  {
     id: 'warnings',
     level: 'scale',
     label: 'Developer warnings, silenced with a reason',

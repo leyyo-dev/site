@@ -85,4 +85,24 @@ The package defines no literals.
 
 ### Config
 
-- `VectorMongoConfig`, prefix `VECTOR_MONGO`: `VECTOR_MONGO_INDEX_WAIT_MS`: leyyo.core.Integer | undefined, `VECTOR_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_MONGO_EAGER`: boolean | undefined = undefined
+- `VectorMongoConfig` (leyyo.vector.mongo.VectorMongoConfig), prefix `VECTOR_MONGO`: `VECTOR_MONGO_INDEX_WAIT_MS`: leyyo.core.Integer | undefined, `VECTOR_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_MONGO_EAGER`: boolean | undefined = undefined
+
+## Signatures
+
+```ts
+const VECTOR_MONGO_CONFIG: "leyyo.vector.mongo.VectorMongoConfig";
+class VectorMongoConfig extends DocumentMongodbConfig implements VectorMongoOptions {
+  indexWaitMs: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorMongoOptions extends DocumentMongodbOptions, VectorOptions {
+  readonly indexWaitMs?: number | undefined;
+}
+class VectorMongo extends VectorBase<mongodb.Db, VectorMongoOptions> {
+  static create(name?: string): VectorMongoSetup;
+  get store(): DocumentMongodb | undefined;
+}
+class VectorMongoSetup extends VectorSetup<VectorMongo, VectorMongoOptions, VectorMongoOptions, VectorMongoNative> {}
+type VectorMongoNative = Parameters<DocumentMongodbSetup['native']>[0];
+```

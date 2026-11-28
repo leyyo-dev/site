@@ -28,3 +28,12 @@ FirestoreEntityStore.create().store('main').attach(); // the entity store `main`
 - Collections (and their indexes) are created by a command, never on connect.
 - Its tests run the shared tests of `@leyyo/entity/testing` on a real server; see the workspace's
   `test/firestore.test.ts` for the variables.
+
+## Signatures
+
+```ts
+class FirestoreEntityStore extends DocumentEntityStore<DocumentFirestore> {
+  static create(name?: string): FirestoreEntityStoreSetup;
+}
+class FirestoreEntityStoreSetup extends DocumentEntityStoreSetup<FirestoreEntityStore, DocumentFirestore> {}
+```

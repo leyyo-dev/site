@@ -83,4 +83,50 @@ The package defines no literals.
 
 ### Config
 
-- `PubsubNatsConfig`, prefix `PUBSUB_NATS`: `PUBSUB_NATS_SERVERS`: List<leyyo.core.PlainText>, `PUBSUB_NATS_USER`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_PASSWORD`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_TOKEN`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_CHANNEL_PREFIX`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `PUBSUB_NATS_MAX_PENDING`: leyyo.core.Integer | undefined, `PUBSUB_NATS_STOP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_MAX_CHANNELS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_EAGER`: boolean | undefined, `PUBSUB_NATS_LISTENERS`: boolean | undefined
+- `PubsubNatsConfig` (leyyo.pubsub.nats.PubsubNatsConfig), prefix `PUBSUB_NATS`: `PUBSUB_NATS_SERVERS`: List<leyyo.core.PlainText>, `PUBSUB_NATS_USER`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_PASSWORD`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_TOKEN`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_CHANNEL_PREFIX`: leyyo.core.PlainText | undefined, `PUBSUB_NATS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `PUBSUB_NATS_MAX_PENDING`: leyyo.core.Integer | undefined, `PUBSUB_NATS_STOP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_MAX_CHANNELS`: leyyo.core.Integer | undefined, `PUBSUB_NATS_EAGER`: boolean | undefined, `PUBSUB_NATS_LISTENERS`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.pubsub.nats.missing-servers`: Give at least one server
+  - Why: A NATS connection connects to one of its servers; with none it has nowhere to go.
+  - Fix: Give at least one server: .configure({ servers: ['localhost:4222'] }), or set PUBSUB_NATS_SERVERS (PUBSUB_NATS_<NAME>_SERVERS for a named connection).
+- `leyyo.pubsub.not-open`: The NATS connection exists once it is opened
+  - Why: The connection opens at bootstrap when it has subscribers or is eager, else on its first publish; before that it has no NATS client.
+  - Fix: Await pubsub.connect() before reading .native, read it after a publish, or open the connection at start with .configure({ eager: true }) (PUBSUB_NATS_EAGER=true).
+
+## Signatures
+
+```ts
+const PUBSUB_NATS_CONFIG: "leyyo.pubsub.nats.PubsubNatsConfig";
+class PubsubNatsConfig implements PubsubNatsOptions {
+  servers: string[];
+  user: string | undefined;
+  password: string | undefined;
+  token: string | undefined;
+  channelPrefix: string | undefined;
+  isBaggageTrusted: boolean | undefined;
+  maxPending: number | undefined;
+  stopTimeoutMs: number | undefined;
+  handlerTimeoutMs: number | undefined;
+  handlerGraceMs: number | undefined;
+  callTimeoutMs: number | undefined;
+  maxChannels: number | undefined;
+  eager: boolean | undefined;
+  listeners: boolean | undefined;
+}
+interface PubsubNatsOptions extends PubsubOptions {
+  readonly servers: readonly string[];
+  readonly user?: string | undefined;
+  readonly password?: string | undefined;
+  readonly token?: string | undefined;
+}
+class PubsubNats extends PubsubBase<NatsConnection, PubsubNatsOptions> {
+  static create(name?: string): PubsubNatsSetup;
+  get native(): NatsConnection;
+  get isConnected(): boolean;
+}
+class PubsubNatsSetup extends PubsubSetup<PubsubNats, PubsubNatsOptions, PubsubNatsOptions, PubsubNatsNative> {}
+type PubsubNatsNative = NodeConnectionOptions;
+```

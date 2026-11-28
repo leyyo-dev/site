@@ -81,8 +81,8 @@ on its first call later. A connection that cannot open, or a failing step, stops
 
 ### Config
 
-- `GraphdbMigrateConfig`, prefix `GRAPHDB_MIGRATE`: `GRAPHDB_MIGRATE_ON_START`: boolean = false
-- `GraphdbSeedConfig`, prefix `GRAPHDB_SEED`: `GRAPHDB_SEED_ON_START`: boolean = false
+- `GraphdbMigrateConfig` (leyyo.graphdb.migrate.GraphdbMigrateConfig), prefix `GRAPHDB_MIGRATE`: `GRAPHDB_MIGRATE_ON_START`: boolean = false
+- `GraphdbSeedConfig` (leyyo.graphdb.migrate.GraphdbSeedConfig), prefix `GRAPHDB_SEED`: `GRAPHDB_SEED_ON_START`: boolean = false
 
 ### Other exports
 
@@ -111,3 +111,44 @@ the lease of `@leyyo/graphdb-migrate` is built on it. A Gremlin Server without t
 it plainly (`leyyo.graphdb.no-compare-and-set`) instead of pretending.
 
 **graphdb-u19**
+
+## Signatures
+
+```ts
+const GRAPHDB_MIGRATE_EXTENSIONS: Readonly<Record<string, string>>;
+const graphdbArea: MigrateArea<GraphdbBase, GraphdbBase>;
+const graphdbMigrate: GraphdbMigrate;
+const graphdbMigrations: import("@leyyo/migrate").Migrations<GraphdbBase<unknown, object, object>>;
+const graphdbSeeds: import("@leyyo/migrate").Seeds<GraphdbBase<unknown, object, object>>;
+interface GraphdbMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+const GRAPHDB_MIGRATE_CONFIG: "leyyo.graphdb.migrate.GraphdbMigrateConfig";
+const GRAPHDB_SEED_CONFIG: "leyyo.graphdb.migrate.GraphdbSeedConfig";
+class GraphdbMigrateConfig {
+  onStart: boolean;
+}
+class GraphdbSeedConfig {
+  onStart: boolean;
+}
+const GRAPHDB_MIGRATE_HISTORY_KEY: "leyyo-migrate:history";
+const GRAPHDB_MIGRATE_LEASE_KEY: "leyyo-migrate:lease";
+class GraphdbMigrateTarget implements MigrateTarget<GraphdbBase> {
+  readonly area: "graphdb";
+  readonly tech: string;
+  readonly name: string;
+  constructor(_db: GraphdbBase);
+  locked<T>(work: (session: MigrateSession<GraphdbBase>) => Promise<T>): Promise<T>;
+}
+class GraphdbMigrateHost {
+  migrate(): Promise<void>;
+}
+class GraphdbSeedHost {
+  seed(): Promise<void>;
+}
+const statementSplitter: StatementSplitter;
+interface StatementSplitter {
+  split(text: string): string[];
+}
+```

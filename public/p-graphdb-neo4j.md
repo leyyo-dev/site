@@ -97,7 +97,15 @@ The package defines no literals.
 
 ### Config
 
-- `GraphdbNeo4jConfig`, prefix `GRAPHDB_NEO4J`
+- `GraphdbNeo4jConfig` (leyyo.graphdb.neo4j.GraphdbNeo4jConfig), prefix `GRAPHDB_NEO4J`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.graphdb.not-open`: neo4j-driver is loaded when a connection opens
+  - Why: The driver loads neo4j-driver when its connection opens (on its first call, or at bootstrap for an eager one); nothing runs on the library before that.
+  - Fix: Await connect() of the connection, or make a call on it, before the code that needs the library.
 
 ## Use cases
 
@@ -195,5 +203,34 @@ GraphdbArango.create('reports').configure(GRAPHDB_ARANGO_CONFIG).attach(); // GR
   unreachable server shows there, not at start. `GRAPHDB_EAGER=true` brings the start-time check
   back without a code change.
 - Migrations and seeds at start open only the connections they have steps for.
+- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
+  client per request on an edge runtime comes later without changing the API; the open on the
+  first call stays as it is.
 
 **graphdb-u168** graphdb-t164, graphdb-t165, graphdb-t166, graphdb-t167
+
+**graphdb-d171** graphdb-t169 — `connectionScope: 'request'` on a driver that runs `process` only:
+refused at attach, or at start when the options come from a config, never ignored.
+
+**graphdb-e172** graphdb-t170 — A driver that lists `request` in its `connectionScopes` runs per
+request, and a connection of that scope still opens on its first call.
+
+## The NestJS way and the Leyyo way
+
+- `connectionScope: 'request'` on a driver that runs `process` only:
+
+## Signatures
+
+```ts
+// @leyyo/graphdb-neo4j
+const GRAPHDB_NEO4J_CONFIG: "leyyo.graphdb.neo4j.GraphdbNeo4jConfig";
+class GraphdbNeo4jConfig extends GraphdbServerConfig implements GraphdbNeo4jOptions {}
+type GraphdbNeo4jOptions = GraphdbServerOptions;
+class GraphdbNeo4j extends GraphdbBase<Driver, GraphdbNeo4jOptions> {
+  static create(name?: string): GraphdbNeo4jSetup;
+}
+class GraphdbNeo4jSetup<D extends GraphdbNeo4j = GraphdbNeo4j> extends GraphdbSetup<D, GraphdbNeo4jOptions, GraphdbNeo4jOptions, Config> {}
+
+// @leyyo/graphdb-neo4j/sdk
+const neo4j: { authTokenManagers: typeof authTokenManagers driver: typeof driver hasReachableServer: typeof hasReachableServer int: typeof int isInt: typeof is…
+```

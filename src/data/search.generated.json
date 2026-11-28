@@ -130,6 +130,20 @@
         "code": "[\n  {\n    \"id\": \"b-17\",\n    \"model\": \"Trail Blazer\",\n    \"hourlyEur\": 9\n  }\n]"
       }
     ],
+    "search-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.search.unsupported-scope\""
+      }
+    ],
     "search-operations": [
       {
         "label": "opened",

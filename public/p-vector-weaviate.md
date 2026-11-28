@@ -92,4 +92,49 @@ The package defines no literals.
 
 ### Config
 
-- `VectorWeaviateConfig`, prefix `VECTOR_WEAVIATE`: `VECTOR_WEAVIATE_HTTP_HOST`: leyyo.core.PlainText, `VECTOR_WEAVIATE_HTTP_PORT`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_HTTP_PATH`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_HTTP_SECURE`: boolean | undefined, `VECTOR_WEAVIATE_GRPC_HOST`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_GRPC_PORT`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_GRPC_SECURE`: boolean | undefined, `VECTOR_WEAVIATE_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_EAGER`: boolean | undefined
+- `VectorWeaviateConfig` (leyyo.vector.weaviate.VectorWeaviateConfig), prefix `VECTOR_WEAVIATE`: `VECTOR_WEAVIATE_HTTP_HOST`: leyyo.core.PlainText, `VECTOR_WEAVIATE_HTTP_PORT`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_HTTP_PATH`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_HTTP_SECURE`: boolean | undefined, `VECTOR_WEAVIATE_GRPC_HOST`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_GRPC_PORT`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_GRPC_SECURE`: boolean | undefined, `VECTOR_WEAVIATE_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.weaviate.not-loaded`: The Weaviate library is loaded when a store opens
+  - Why: The driver loads `weaviate-client` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
+
+## Signatures
+
+```ts
+// @leyyo/vector-weaviate
+const VECTOR_WEAVIATE_CONFIG: "leyyo.vector.weaviate.VectorWeaviateConfig";
+class VectorWeaviateConfig implements VectorWeaviateOptions {
+  httpHost: string;
+  httpPort: number | undefined;
+  httpPath: string | undefined;
+  httpSecure: boolean | undefined;
+  grpcHost: string | undefined;
+  grpcPort: number | undefined;
+  grpcSecure: boolean | undefined;
+  apiKey: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorWeaviateOptions extends VectorOptions {
+  readonly httpHost: string;
+  readonly httpPort?: number | undefined;
+  readonly httpPath?: string | undefined;
+  readonly httpSecure?: boolean | undefined;
+  readonly grpcHost?: string | undefined;
+  readonly grpcPort?: number | undefined;
+  readonly grpcSecure?: boolean | undefined;
+  readonly apiKey?: string | undefined;
+}
+class VectorWeaviate extends VectorBase<WeaviateClient, VectorWeaviateOptions> {
+  static create(name?: string): VectorWeaviateSetup;
+}
+class VectorWeaviateSetup extends VectorSetup<VectorWeaviate, VectorWeaviateOptions, VectorWeaviateOptions, VectorWeaviateNative> {}
+type VectorWeaviateNative = Omit<ConnectToCustomOptions, (typeof ADDRESS_KEYS)[number]>;
+
+// @leyyo/vector-weaviate/sdk
+const weaviate: { connectToCustom: typeof connectToCustom; connectToLocal: typeof connectToLocal; connectToWCD: typeof connectToWCD; connectToWCS: typeof conne…
+```

@@ -27,3 +27,25 @@ the adapter of their database, not this package:
 - `.store(...)` takes the document store by its name, a DI token or itself; `main` when left out.
   A store of another kind stops the start (`leyyo.entity.store.wrong-connection`).
 - The adapter connects the document store when it is not connected and never closes it.
+
+## Signatures
+
+```ts
+abstract class DocumentEntityStore<D extends DocumentBase = DocumentBase> extends PooledEntityStore<D> {
+  get capabilities(): StoreCapabilities;
+  collection(name: string): DocumentStoreCollection;
+  mapped<T>(params: ErrorParams, call: () => Promise<T>): Promise<T>;
+}
+class DocumentEntityStoreSetup<S extends DocumentEntityStore<D>, D extends DocumentBase> extends EntityStoreSetup<S, DocumentEntityStoreOptions<D>> {
+  store(store: PooledConnectionRef<D>): this;
+  isolationKeys(isOn: boolean): this;
+}
+class DocumentStoreCollection extends StoreCollection<DocumentCollection> {
+  constructor(store: DocumentEntityStore, name: string);
+  get native(): DocumentCollection;
+}
+interface DocumentEntityStoreOptions<D extends DocumentBase> {
+  readonly store?: PooledConnectionRef<D>;
+  readonly hasIsolationKeys?: boolean;
+}
+```

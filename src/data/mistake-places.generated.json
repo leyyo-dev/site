@@ -7,12 +7,14 @@
           "broker-d270",
           "broker-d272"
         ],
-        "listeners": [
-          "broker-d266",
-          "broker-d274"
+        "push": [
+          "broker-d266"
         ],
         "lease": [
           "broker-d268"
+        ],
+        "listeners": [
+          "broker-d274"
         ],
         "retries": [
           "broker-d277"
@@ -20,6 +22,22 @@
         "connect": [
           "broker-d279",
           "broker-d283"
+        ]
+      },
+      "rest": []
+    },
+    "bucket": {
+      "sections": {
+        "connection-scope": [
+          "bucket-d294"
+        ]
+      },
+      "rest": []
+    },
+    "cache": {
+      "sections": {
+        "connection-scope": [
+          "cache-d162"
         ]
       },
       "rest": []
@@ -249,7 +267,7 @@
     },
     "hub": {
       "sections": {
-        "start": [
+        "signatures": [
           "common-d1265"
         ]
       },
@@ -297,7 +315,8 @@
         ]
       },
       "rest": [
-        "server-d288"
+        "server-d288",
+        "server-d420"
       ]
     },
     "remote": {
@@ -399,6 +418,17 @@
       "sections": {
         "validators": [
           "doc-d129"
+        ],
+        "decorators": [
+          "doc-d154"
+        ]
+      },
+      "rest": []
+    },
+    "document": {
+      "sections": {
+        "connection-scope": [
+          "document-d216"
         ]
       },
       "rest": []
@@ -478,6 +508,14 @@
       },
       "rest": []
     },
+    "graphdb": {
+      "sections": {
+        "connection-scope": [
+          "graphdb-d171"
+        ]
+      },
+      "rest": []
+    },
     "mqtt": {
       "sections": {
         "lazy-subscribers": [
@@ -552,8 +590,11 @@
           "queue-d168"
         ],
         "connect": [
-          "queue-d169",
-          "queue-d170"
+          "queue-d169"
+        ],
+        "push": [
+          "queue-d170",
+          "queue-d218"
         ],
         "lease": [
           "queue-d172"
@@ -562,8 +603,7 @@
           "queue-d174"
         ],
         "workers": [
-          "queue-d176",
-          "queue-d218"
+          "queue-d176"
         ],
         "operations": [
           "queue-d179"
@@ -587,6 +627,14 @@
         "scheduler-d258"
       ]
     },
+    "search": {
+      "sections": {
+        "connection-scope": [
+          "search-d380"
+        ]
+      },
+      "rest": []
+    },
     "sms": {
       "sections": {
         "senders": [
@@ -609,10 +657,18 @@
         "sms-d271"
       ]
     },
-    "data-sources": {
+    "sql": {
       "sections": {
-        "setup": [
+        "connection-scope": [
           "sql-d302"
+        ]
+      },
+      "rest": []
+    },
+    "vector": {
+      "sections": {
+        "connection-scope": [
+          "vector-d230"
         ]
       },
       "rest": []
@@ -644,6 +700,8 @@
     "broker-d277": "Endpoint reports and topic policies",
     "broker-d279": "The hook transport over a broker",
     "broker-d283": "At parity with NestJS",
+    "bucket-d294": "A bucket that opens on its first call (2026-11-27)",
+    "cache-d162": "A cache that opens on its first command (2026-11-27)",
     "caller-d223": "The real client address behind proxies (2026-11-13)",
     "caller-d224": "The caller fields from the gateway in one header (2026-11-15)",
     "caller-d232": "Rate limits a client cannot multiply (2026-11-27)",
@@ -706,6 +764,8 @@
     "common-d1407": "Contract names the same on every run (2026-11-26)",
     "common-d1413": "The `$` params of an error stay on the server (2026-11-26)",
     "doc-d129": "Definition names that never move (2026-11-26)",
+    "doc-d154": "A deprecated operation with its dates in the document (2026-11-28)",
+    "document-d216": "Five document stores behind one API (2026-11-07)",
     "email-d230": "E-mail providers as named connections (2026-11-21)",
     "email-d232": "Messages checked before they leave (2026-11-21)",
     "email-d233": "Testing code that sends mail (2026-11-21)",
@@ -725,6 +785,7 @@
     "file-d117": "\"Export the orders to Excel\" without a buffer (2026-11-27)",
     "file-d118": "Uploads straight to the bucket (2026-11-27)",
     "saga-d34": "Saga definitions checked at startup",
+    "graphdb-d171": "A graph connection that opens on its first call (2026-11-27)",
     "graphql-d221": "Resolvers on the same DTOs, rules and middleware as REST (2026-11-06)",
     "graphql-d206": "Schema names that never move, generics included (2026-11-06, 2026-11-26)",
     "graphql-d215": "Batch fields instead of DataLoader (2026-11-06)",
@@ -772,6 +833,7 @@
     "queue-d218": "Jobs pushed by a platform",
     "scheduler-d244": "A job loaded only when it is due (2026-11-27)",
     "scheduler-d258": "Jobs run by a platform cron, without a timer (2026-11-27)",
+    "search-d380": "Search engines that open on their first call (2026-11-27)",
     "security-d197": "Field access in both directions",
     "security-d210": "Conflicting decorators fail at start",
     "server-d288": "Lambda, Azure Functions and Cloud Run functions without an adapter",
@@ -787,6 +849,7 @@
     "server-d305": "Routes matched by specificity on every provider (2026-11-18)",
     "server-d307": "Route checks at startup (2026-11-18)",
     "server-d309": "Signed URLs (2026-11-18)",
+    "server-d420": "A deprecated route that tells its clients (2026-11-28)",
     "server-d312": "At parity with NestJS",
     "sms-d258": "SMS providers as named connections (2026-11-21)",
     "sms-d260": "Numbers and texts checked before they cost money (2026-11-21)",
@@ -797,6 +860,7 @@
     "sms-d271": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
     "sms-d272": "Amazon SMS with the AWS credential chain (2026-11-21)",
     "sql-d302": "Named connections with one setup for every database (2026-11-01, `dsr` 2026-11-08)",
+    "vector-d230": "Vector stores that open on their first call (2026-11-27)",
     "websocket-d162": "Calling the routes through the socket (2026-11-26)",
     "websocket-d163": "Calling the routes through the socket (2026-11-26)",
     "websocket-d164": "Records that changed, told to the screens that show them (2026-11-26)",

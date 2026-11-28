@@ -68,4 +68,15 @@ The package defines no literals.
 
 ### Config
 
-- `GraphdbMemgraphConfig`, prefix `GRAPHDB_MEMGRAPH`
+- `GraphdbMemgraphConfig` (leyyo.graphdb.memgraph.GraphdbMemgraphConfig), prefix `GRAPHDB_MEMGRAPH`
+
+## Signatures
+
+```ts
+const GRAPHDB_MEMGRAPH_CONFIG: "leyyo.graphdb.memgraph.GraphdbMemgraphConfig";
+class GraphdbMemgraphConfig extends GraphdbServerConfig implements GraphdbMemgraphOptions {}
+type GraphdbMemgraphOptions = GraphdbNeo4jOptions;
+class GraphdbMemgraph extends GraphdbNeo4j {
+  static create(name?: string): GraphdbNeo4jSetup<GraphdbMemgraph>;
+}
+```

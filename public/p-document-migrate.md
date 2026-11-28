@@ -84,10 +84,45 @@ later.
 
 ### Config
 
-- `DocumentMigrateConfig`, prefix `DOCUMENT_MIGRATE`: `DOCUMENT_MIGRATE_ON_START`: boolean = false
-- `DocumentSeedConfig`, prefix `DOCUMENT_SEED`: `DOCUMENT_SEED_ON_START`: boolean = false
+- `DocumentMigrateConfig` (leyyo.document.migrate.DocumentMigrateConfig), prefix `DOCUMENT_MIGRATE`: `DOCUMENT_MIGRATE_ON_START`: boolean = false
+- `DocumentSeedConfig` (leyyo.document.migrate.DocumentSeedConfig), prefix `DOCUMENT_SEED`: `DOCUMENT_SEED_ON_START`: boolean = false
 
 ### Other exports
 
 - host: `DocumentMigrateHost`
 - host: `DocumentSeedHost`
+
+## Signatures
+
+```ts
+const documentArea: MigrateArea<DocumentBase, DocumentBase>;
+const documentMigrate: DocumentMigrate;
+const documentMigrations: import("@leyyo/migrate").Migrations<DocumentBase<unknown, import("@leyyo/document").DocumentOptions, import("@leyyo/document").Docume…
+const documentSeeds: import("@leyyo/migrate").Seeds<DocumentBase<unknown, import("@leyyo/document").DocumentOptions, import("@leyyo/document").DocumentOptions>…
+interface DocumentMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+const DOCUMENT_MIGRATE_CONFIG: "leyyo.document.migrate.DocumentMigrateConfig";
+const DOCUMENT_SEED_CONFIG: "leyyo.document.migrate.DocumentSeedConfig";
+class DocumentMigrateConfig {
+  onStart: boolean;
+}
+class DocumentSeedConfig {
+  onStart: boolean;
+}
+const DOCUMENT_MIGRATE_COLLECTION: "leyyo_migrations";
+class DocumentMigrateTarget implements MigrateTarget<DocumentBase> {
+  readonly area: "document";
+  readonly tech: string;
+  readonly name: string;
+  constructor(_store: DocumentBase);
+  locked<T>(work: (session: MigrateSession<DocumentBase>) => Promise<T>): Promise<T>;
+}
+class DocumentMigrateHost {
+  migrate(): Promise<void>;
+}
+class DocumentSeedHost {
+  seed(): Promise<void>;
+}
+```

@@ -1,0 +1,45 @@
+---
+/**
+ * The scheduled entry point page: `scheduledRounds`, its ticks, its report and the platform entries. The examples are in `src/data/scheduled.curated.ts`; their outputs are in
+ * `src/data/scheduled.generated.json`, written by `npm run examples:generate scheduled` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/scheduled.generated.json';
+import { SCHEDULED_SECTIONS } from '../data/scheduled.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Scheduled entry point',
+    description: `How ${line.label} takes the tick of a platform cron (a Workers scheduled handler, a Kubernetes CronJob) in one place, scheduledRounds, with the output of running each example.`,
+  }}
+  headings={SCHEDULED_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <code>scheduledRounds</code> of <code>@leyyo/core</code> is the one place a platform cron hands
+    its tick to: a Cloudflare Workers <code>scheduled</code> handler, a Kubernetes CronJob, Vercel
+    Cron. Packages add their rounds; the platform calls <code>run</code>. Each example is a small
+    piece of a bike rental app, Velo. It runs as it is shown, against the published packages; a
+    <code>// →</code> comment shows what a line printed, and a longer value is shown under the code.
+  </p>
+
+  {SCHEDULED_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="scheduled" natural />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

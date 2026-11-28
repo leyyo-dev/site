@@ -157,4 +157,43 @@ The package defines no literals.
 
 ### Config
 
-- `SearchAzureConfig`, prefix `SEARCH_AZURE`: `SEARCH_AZURE_ENDPOINT`: leyyo.core.PlainText, `SEARCH_AZURE_API_KEY`: leyyo.core.PlainText | undefined, `SEARCH_AZURE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_AZURE_EAGER`: boolean | undefined
+- `SearchAzureConfig` (leyyo.search.azure.SearchAzureConfig), prefix `SEARCH_AZURE`: `SEARCH_AZURE_ENDPOINT`: leyyo.core.PlainText, `SEARCH_AZURE_API_KEY`: leyyo.core.PlainText | undefined, `SEARCH_AZURE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_AZURE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.search.azure.repeated-credential`: An Azure AI Search engine takes one credential: credential, apiKey or Entra ID options
+  - Why: The client authenticates one way; with more it would be unclear which one the calls use.
+  - Fix: Keep one on the "<name>" engine: credential in .configure(...), SEARCH_AZURE_API_KEY, or the Entra ID options (SEARCH_AZURE_CLIENT_SECRET, _CLIENT_CERTIFICATE_PATH, _FEDERATED_TOKEN_FILE, _MANAGED_IDENTITY_CLIENT_ID).
+
+## Signatures
+
+```ts
+// @leyyo/search-azure
+const SEARCH_AZURE_CONFIG: "leyyo.search.azure.SearchAzureConfig";
+class SearchAzureConfig extends SearchAzureConfig_base implements SearchAzureConf {
+  endpoint: string;
+  apiKey: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchAzureConf extends SearchOptions, AzureCredentialsOptions {
+  readonly endpoint: string;
+  readonly apiKey?: string | undefined;
+}
+type SearchAzureCredential = ConstructorParameters<typeof SearchIndexClient>[1];
+interface SearchAzureOptions extends SearchAzureConf {
+  readonly credential?: SearchAzureCredential | undefined;
+}
+class SearchAzure extends SearchBase<SearchIndexClient, SearchAzureOptions, SearchAzureConf> {
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchAzureSetup;
+  get languages(): readonly SearchLanguage[];
+  get filterOps(): readonly SearchFilterOp[];
+}
+class SearchAzureSetup extends SearchSetup<SearchAzure, SearchAzureOptions, SearchAzureConf, SearchAzureNative> {}
+type SearchAzureNative = SearchIndexClientOptions;
+```

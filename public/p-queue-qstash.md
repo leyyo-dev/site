@@ -81,4 +81,53 @@ of the test process on `localhost` (the local server does not deliver to `127.0.
 
 ### Config
 
-- `QueueQstashConfig`, prefix `QUEUE_QSTASH`: `QUEUE_QSTASH_TOKEN`: leyyo.core.PlainText, `QUEUE_QSTASH_CURRENT_SIGNING_KEY`: leyyo.core.PlainText, `QUEUE_QSTASH_NEXT_SIGNING_KEY`: leyyo.core.PlainText | undefined, `QUEUE_QSTASH_DELIVERY_URL`: leyyo.core.PlainText, `QUEUE_QSTASH_BASE_URL`: leyyo.core.PlainText | undefined, `QUEUE_QSTASH_RETRIES`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_RETRY_DELAY_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_IS_BACKOFF`: boolean | undefined, `QUEUE_QSTASH_JOB_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_JOB_GRACE_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_MAX_QUEUES`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_IS_BAGGAGE_TRUSTED`: boolean | undefined, `QUEUE_QSTASH_EAGER`: boolean | undefined, `QUEUE_QSTASH_LISTENERS`: boolean | undefined
+- `QueueQstashConfig` (leyyo.queue.qstash.QueueQstashConfig), prefix `QUEUE_QSTASH`: `QUEUE_QSTASH_TOKEN`: leyyo.core.PlainText, `QUEUE_QSTASH_CURRENT_SIGNING_KEY`: leyyo.core.PlainText, `QUEUE_QSTASH_NEXT_SIGNING_KEY`: leyyo.core.PlainText | undefined, `QUEUE_QSTASH_DELIVERY_URL`: leyyo.core.PlainText, `QUEUE_QSTASH_BASE_URL`: leyyo.core.PlainText | undefined, `QUEUE_QSTASH_RETRIES`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_RETRY_DELAY_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_IS_BACKOFF`: boolean | undefined, `QUEUE_QSTASH_JOB_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_JOB_GRACE_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_MAX_QUEUES`: leyyo.core.Integer | undefined, `QUEUE_QSTASH_IS_BAGGAGE_TRUSTED`: boolean | undefined, `QUEUE_QSTASH_EAGER`: boolean | undefined, `QUEUE_QSTASH_LISTENERS`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.queue.qstash.missing-options`: A QStash connection needs its token, its current signing key and the delivery address
+  - Why: The token adds jobs, the signing key checks their deliveries, and the delivery address is where QStash sends them.
+  - Fix: Set QUEUE_QSTASH_TOKEN, QUEUE_QSTASH_CURRENT_SIGNING_KEY and QUEUE_QSTASH_DELIVERY_URL.
+
+## Signatures
+
+```ts
+const QUEUE_QSTASH_BASE_URL: "https://qstash.upstash.io";
+const QUEUE_QSTASH_CONFIG: "leyyo.queue.qstash.QueueQstashConfig";
+class QueueQstashConfig implements QueueQstashOptions {
+  token: string;
+  currentSigningKey: string;
+  nextSigningKey: string | undefined;
+  deliveryUrl: string;
+  baseUrl: string | undefined;
+  retries: number | undefined;
+  retryDelayMs: number | undefined;
+  isBackoff: boolean | undefined;
+  jobTimeoutMs: number | undefined;
+  jobGraceMs: number | undefined;
+  callTimeoutMs: number | undefined;
+  maxQueues: number | undefined;
+  isBaggageTrusted: boolean | undefined;
+  eager: boolean | undefined;
+  listeners: boolean | undefined;
+}
+interface QueueQstashOptions extends QueueOptions {
+  readonly token: string;
+  readonly currentSigningKey: string;
+  readonly nextSigningKey?: string | undefined;
+  readonly deliveryUrl: string;
+  readonly baseUrl?: string | undefined;
+}
+class QueueQstash extends QueueBase<HttpClient, QueueQstashOptions> {
+  static create(name?: string): QueueQstashSetup;
+  readonly hasProgress: boolean;
+  readonly hasPriority: boolean;
+  readonly hasJobState: boolean;
+  readonly hasUniqueKey: boolean;
+  get native(): HttpClient;
+  get isConnected(): boolean;
+}
+class QueueQstashSetup extends QueueSetup<QueueQstash, QueueQstashOptions> {}
+```

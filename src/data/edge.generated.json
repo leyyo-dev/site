@@ -4,6 +4,14 @@
       {
         "label": "prices",
         "code": "{\n  \"service\": \"pricing\",\n  \"version\": \"1.4.0\",\n  \"city\": \"berlin\",\n  \"hourlyEur\": 5\n}"
+      },
+      {
+        "label": "kept by the platform",
+        "code": "2"
+      },
+      {
+        "label": "scheduled",
+        "code": "[\n  [\n    \"leyyo.core.background-work\",\n    true\n  ]\n]"
       }
     ],
     "edge-assets": [

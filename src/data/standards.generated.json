@@ -2203,7 +2203,7 @@
         }
       ],
       "group": "http",
-      "sees": 24
+      "sees": 25
     },
     {
       "rule": "RFC 9113",
@@ -2638,6 +2638,30 @@
       "sees": 0
     },
     {
+      "rule": "RFC 9745",
+      "description": "The `Deprecation` header (a Structured Fields date, `@<epoch seconds>`) of a route deprecated with a `deprecatedAt` day of `@Deprecated` (`deprecations.toHeaders`).",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 8594",
+      "description": "The `Sunset` header (an IMF-fixdate) of a route deprecated with a `sunset` day of `@Deprecated` (`deprecations.toHeaders`).",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 3
+    },
+    {
       "rule": "RFC 9264",
       "description": "Linkset: the `application/linkset+json` document of the API catalog.",
       "packages": [
@@ -2659,6 +2683,18 @@
         }
       ],
       "group": "api",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 5829",
+      "description": "Link relation types for versions: `successor-version` in the `Link` header of a deprecated route that names its replacement.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "http",
       "sees": 0
     }
   ]

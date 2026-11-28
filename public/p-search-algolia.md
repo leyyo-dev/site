@@ -120,4 +120,33 @@ The package defines no literals.
 
 ### Config
 
-- `SearchAlgoliaConfig`, prefix `SEARCH_ALGOLIA`: `SEARCH_ALGOLIA_APP_ID`: leyyo.core.PlainText, `SEARCH_ALGOLIA_API_KEY`: leyyo.core.PlainText, `SEARCH_ALGOLIA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_ALGOLIA_EAGER`: boolean | undefined
+- `SearchAlgoliaConfig` (leyyo.search.algolia.SearchAlgoliaConfig), prefix `SEARCH_ALGOLIA`: `SEARCH_ALGOLIA_APP_ID`: leyyo.core.PlainText, `SEARCH_ALGOLIA_API_KEY`: leyyo.core.PlainText, `SEARCH_ALGOLIA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_ALGOLIA_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/search-algolia
+const SEARCH_ALGOLIA_CONFIG: "leyyo.search.algolia.SearchAlgoliaConfig";
+class SearchAlgoliaConfig implements SearchAlgoliaOptions {
+  appId: string;
+  apiKey: string;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchAlgoliaOptions extends SearchOptions {
+  readonly appId: string;
+  readonly apiKey: string;
+}
+class SearchAlgolia extends SearchBase<Algoliasearch, SearchAlgoliaOptions> {
+  readonly hasFieldLanguages: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchAlgoliaSetup;
+  get languages(): readonly SearchLanguage[];
+  get filterOps(): readonly SearchFilterOp[];
+  readonly hasFilterGroups: boolean;
+}
+class SearchAlgoliaSetup extends SearchSetup<SearchAlgolia, SearchAlgoliaOptions, SearchAlgoliaOptions, SearchAlgoliaNative> {}
+type SearchAlgoliaNative = NonNullable<Parameters<typeof algoliasearch>[2]>;
+```

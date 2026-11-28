@@ -115,4 +115,38 @@ The package defines no literals.
 
 ### Config
 
-- `SearchOramaConfig`, prefix `SEARCH_ORAMA`: `SEARCH_ORAMA_LANGUAGE`: leyyo.core.PlainText | undefined, `SEARCH_ORAMA_TOLERANCE`: leyyo.core.Integer | undefined, `SEARCH_ORAMA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_ORAMA_EAGER`: boolean | undefined
+- `SearchOramaConfig` (leyyo.search.orama.SearchOramaConfig), prefix `SEARCH_ORAMA`: `SEARCH_ORAMA_LANGUAGE`: leyyo.core.PlainText | undefined, `SEARCH_ORAMA_TOLERANCE`: leyyo.core.Integer | undefined, `SEARCH_ORAMA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_ORAMA_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/search-orama
+const SEARCH_ORAMA_CONFIG: "leyyo.search.orama.SearchOramaConfig";
+class SearchOramaConfig implements SearchOramaOptions {
+  language: string | undefined;
+  tolerance: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchOramaOptions extends SearchOptions {
+  readonly language?: string | undefined;
+  readonly tolerance?: number | undefined;
+}
+class SearchOrama extends SearchBase<OramaSearchData, SearchOramaOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldLanguages: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchOramaSetup;
+  get languages(): readonly SearchLanguage[];
+}
+class SearchOramaSetup extends SearchSetup<SearchOrama, SearchOramaOptions, SearchOramaOptions, SearchOramaNative> {}
+type OramaSearchData = Map<string, OramaSearchIndex>;
+interface OramaSearchIndex {
+  shape: SearchIndexShape;
+  readonly documents: Map<string, SearchDocument>;
+  db: AnyOrama;
+}
+interface SearchOramaNative extends Partial<Pick<CreateArguments, 'components' | 'plugins'>>, Partial<Pick<SearchParamsFullText<AnyOrama>, 'boost' | 'relevance'>> {}
+```

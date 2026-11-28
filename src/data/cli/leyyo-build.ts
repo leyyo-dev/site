@@ -1,0 +1,81 @@
+import type { CliCommand } from './types.ts';
+
+/**
+ * The `leyyo-build` bin of `@leyyo/build` (leyyo/cli-mono `workspaces/build/README.md`). Its
+ * examples are not run yet: `commands/cli-examples.cjs` runs the examples of every page, and this
+ * page was written while another run of it was going; until a run adds them, the page has none.
+ */
+export const COMMAND: CliCommand = {
+  name: 'leyyo-build',
+  title: 'leyyo-build',
+  category: 'build',
+  order: 137,
+  summary:
+    'The build steps a Leyyo package runs: the manifest and llms.md, the assets next to a bundle or as one module for an edge runtime, the GraphQL schema, and the coverage it ships.',
+  usage: [
+    'leyyo-build manifest [dir] [--rename-namespace]',
+    'leyyo-build assets <out> [dir]',
+    'leyyo-build assets <file> [dir] --module',
+    'leyyo-build schema [dir]',
+    'leyyo-build coverage [dir] [--summary <file>]',
+  ],
+  details: [
+    '`leyyo-build` is the bin of `@leyyo/build`, a dev dependency of every Leyyo package: the steps its `build` script runs after `tsc`, so a CI needs no CLI installed (`npm ci`, `npm run build`). It reads the static manifest through `@leyyo/cli-manifest`, its peer, so a project that builds with it installs neither the engine of the CLI nor its dependencies. Each step has its function for code: `writeManifest(dir)`, `checkNamespace(dir, isRename)`, `bundleAssets.copy` and `bundleAssets.generate`, `graphqlSchema.write(dir)`, `packageCoverage.write(dir, summary?)`.',
+    '`manifest` writes `dist/leyyo.manifest.json` at the end of every package’s `build`, so the manifest ships with the package (the manifest page), and next to it `dist/llms.md`, the documentation of the package for coding agents: the README, the public API from the manifest, the use cases that name the package, the pitfalls (the developer errors it throws, with their why and fix, and the capability flags of its drivers) and the signatures of its exports. It fails, writing nothing, while a `@Field()` of the package is still empty (`leyyo fill`). It also keeps the namespace lock in package.json (`"leyyo": { "namespace": { "prefix", "derivedFrom" } }`): a package renamed so that its derived prefix left the lock fails with `leyyo.core.namespace.changed`, since every FQN of the package would change; keep the old prefix in `src/namespace.ts`, or confirm the new one with `--rename-namespace`.',
+    '`assets <out>` copies the assets of an application bundled with esbuild (or for a serverless function) next to the bundle: the `dist/assets` of every package the application runs on (its `dependencies` and `peerDependencies`, and theirs) into a folder per package, `<out>/assets/@leyyo/core/i18n/en.json`, which `packageAssets` of `@leyyo/core` reads, and the application’s own `dist/assets` (with its merged `leyyo/types.json`) into `<out>/assets`.',
+    '`assets <file> --module` writes the same files as one module, for a runtime without a file system (Cloudflare Workers, Vercel Edge): `<file>` ends with `.js` or `.ts`, and its default export is the map that `BundledAssetSource` of `@leyyo/core` reads (the edge runtimes page). The keys are `<package>/<path>` (the `dist/assets` of every package found), `app/<path>` (the application’s own `dist/assets`), `config/<file>` (the `*.json` files of its `config` folder), `node_modules/<package>/package.json` (so `installed(name)` answers its version), `node_modules/<package>/dist/assets/leyyo/types.json` (the records of a package that has them) and `node_modules/<package>/<path>` (the files a package or the application names in `leyyo.bundleFiles` of its package.json, such as the files of a viewer a route serves). Text stays a string; any other file is base64 in the source and a `Uint8Array` once the module loads. The keys are sorted and the module holds no date, so the same files give the same module: commit it, or write it in the build before bundling. It prints the number of files, their size and the packages; the module counts toward the script size limit of the runtime, and a file read with `fs` from another place, or a package reached only by a `devDependency`, is missing at run time.',
+    '`schema` writes `dist/schema.graphql` for a service that is a subgraph of a federated graph and is published to a schema registry from CI: the output of `schemaBuilder` of `@leyyo/graphql` over every `@GraphqlResolver` class the package registers, or with `@leyyo/graphql-federation` in reach the SDL of `graphqlFederation.sdl()` with its federation directives. It imports the package’s built entry in a process of its own, so importing must not start the service. It fails (exit 1, nothing written) when the package has no `@leyyo/graphql` in reach, is not built, fails to load, or has no `@GraphqlQuery`.',
+    '`coverage` writes `dist/leyyo.coverage.json`, so the coverage travels with the published package (the package status page reads it): the package’s `version` and the `total` of `lines`, `statements`, `functions` and `branches`, each `{ total, covered, skipped, pct }`. It reads Vitest’s `coverage/coverage-summary.json`, which only the `json-summary` reporter writes (add it to `coverage.reporter`), from `--summary <file>`, else from `dir`, else from the nearest folder above it, so a monorepo whose coverage runs at its root needs no flag. It counts only the files of the package (the summary’s file entries below `dir`) and sums them, so each workspace gets its own numbers, never the root’s `total`; `pct` is Istanbul’s, floored to two decimals, `100` when there is nothing to cover. The file holds no date. It fails (exit 1, nothing written) when the package.json has no `version`, there is no summary, the summary is not JSON or not a summary, or it has no file of the package (`coverage not written: <reason>`).',
+    'The coverage file lives in `dist`, which `npm run build` empties, so it is written after the last build and the publish takes it with `dist`: `npm run test:coverage`, `npm run build`, `npx leyyo-build coverage` in each published package, then a publish that does not build again. A publish that builds before it publishes (`x:prepublish` of `publish:npm` and `publish:verdaccio`, `commands/mono-publish.cjs`, `leyyo publish`) empties `dist` after the step, so the file does not reach a package published that way.',
+  ],
+  options: [
+    { name: '[dir]', does: 'the package (or application); the current folder by default' },
+    {
+      name: '--rename-namespace',
+      does: '`manifest`: confirms a new derived namespace prefix after a rename',
+    },
+    { name: '<out>', does: '`assets`: the folder of the bundle, which gets an `assets` folder' },
+    {
+      name: '<file> --module',
+      does: '`assets`: one module (`.js` or `.ts`) with every file, for `BundledAssetSource`',
+    },
+    {
+      name: '--summary <file>',
+      does: '`coverage`: Vitest’s `coverage-summary.json`, when it is not in `dir` or above it',
+    },
+  ],
+  tables: [
+    {
+      id: 'steps',
+      title: 'The steps and what they write',
+      head: ['Command', 'Writes'],
+      rows: [
+        [
+          '`leyyo-build manifest [dir] [--rename-namespace]`',
+          '`dist/leyyo.manifest.json` and `dist/llms.md`',
+        ],
+        [
+          '`leyyo-build assets <out> [dir]`',
+          'the assets of the application and its packages next to a bundle',
+        ],
+        [
+          '`leyyo-build assets <file> [dir] --module`',
+          'the same files as one module, for a runtime without a file system',
+        ],
+        ['`leyyo-build schema [dir]`', '`dist/schema.graphql`'],
+        ['`leyyo-build coverage [dir] [--summary <file>]`', '`dist/leyyo.coverage.json`'],
+      ],
+    },
+  ],
+  examples: [],
+  errors: [
+    { key: 'leyyo.core.namespace.changed', when: 'the derived namespace prefix left the lock' },
+  ],
+  related: ['assets', 'publish', 'fill'],
+  see: [
+    { href: '/manifest/', label: 'The manifest of a package' },
+    { href: '/edge-runtimes/', label: 'Edge runtimes' },
+    { href: '/package-status/', label: 'Package status' },
+  ],
+  nest: 'Nest CLI builds with `nest build` (tsc, swc or webpack); it writes no manifest, no assets module and no coverage file.',
+};

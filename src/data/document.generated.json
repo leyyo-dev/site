@@ -115,6 +115,20 @@
         "label": "error.params",
         "code": "{\n  \"store\": \"main\",\n  \"collection\": \"bikes\",\n  \"op\": \"find\",\n  \"limit\": 3,\n  \"$status\": 422\n}"
       }
+    ],
+    "document-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.document.unsupported-scope\""
+      }
     ]
   }
 }

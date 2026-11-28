@@ -113,7 +113,18 @@ The package defines no literals.
 
 ### Config
 
-- `CacheMemcachedConfig`, prefix `CACHE_MEMCACHED`: `CACHE_MEMCACHED_SERVER`: leyyo.core.PlainText, `CACHE_MEMCACHED_PREFIX`: leyyo.core.PlainText | undefined, `CACHE_MEMCACHED_COMMAND_TIMEOUT_MS`: leyyo.core.Integer = CACHE_DEFAULT_COMMAND_TIMEOUT_MS, `CACHE_MEMCACHED_EAGER`: boolean | undefined
+- `CacheMemcachedConfig` (leyyo.cache.memcached.CacheMemcachedConfig), prefix `CACHE_MEMCACHED`: `CACHE_MEMCACHED_SERVER`: leyyo.core.PlainText, `CACHE_MEMCACHED_PREFIX`: leyyo.core.PlainText | undefined, `CACHE_MEMCACHED_COMMAND_TIMEOUT_MS`: leyyo.core.Integer = CACHE_DEFAULT_COMMAND_TIMEOUT_MS, `CACHE_MEMCACHED_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.cache.memcached.invalid-key`: A Memcached key, with its prefix, is at most 250 bytes without whitespace or control characters
+  - Why: Memcached takes keys of at most 250 bytes, the prefix and its colon included, without spaces or control characters.
+  - Fix: Shorten the key or the prefix (CACHE_MEMCACHED_PREFIX), and leave whitespace out of it: build keys from ids, e.g. `order:${id}`, or hash a long part.
+- `leyyo.cache.not-open`: The Memcached client exists once the connection is opened
+  - Why: The client is made when the connection opens: at bootstrap for an eager connection, else on its first command.
+  - Fix: Await connection.connect() before reading .native, read it after a command, or open the connection at start with .configure({ eager: true }) (CACHE_MEMCACHED_EAGER=true); check isConnected when unsure.
 
 ## Use cases
 
@@ -146,5 +157,69 @@ CacheRedis.named('sessions').configure({ url, prefix: 'auth', eager: true }); //
 - A start that loads and connects only what it uses; a wrong key still stops the start.
 - Operations choose per environment, with one key, whether a cache opens at start.
 - A wrong secret or a server that is down fails the first command, and the next one tries again.
+- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
+  client per request on an edge runtime comes later without changing the API; the open on the
+  first command stays as it is.
 
 **cache-u159** cache-t154, cache-t155, cache-t156, cache-t157, cache-t158
+
+**cache-d162** cache-t160 — `connectionScope: 'request'` on a driver that runs `process` only:
+refused at attach, or at start when the options come from a config, never ignored.
+
+**cache-e163** cache-t161 — A driver that lists `request` in its `connectionScopes` runs per
+request.
+
+## The NestJS way and the Leyyo way
+
+- `connectionScope: 'request'` on a driver that runs `process` only:
+
+## Signatures
+
+```ts
+// @leyyo/cache-memcached
+const CACHE_MEMCACHED_CONFIG: "leyyo.cache.memcached.CacheMemcachedConfig";
+class CacheMemcachedConfig implements CacheMemcachedOptions {
+  server: string;
+  prefix: string | undefined;
+  commandTimeoutMs: number;
+  eager: boolean | undefined;
+}
+interface CacheMemcachedOptions extends CacheOptions {
+  readonly server: string;
+}
+class CacheMemcached extends CacheBase<MemcacheClient, CacheMemcachedOptions> {
+  static create(name?: string): CacheMemcachedSetup;
+  get native(): MemcacheClient;
+  get isConnected(): boolean;
+}
+class CacheMemcachedSetup extends CacheSetup<CacheMemcached, CacheMemcachedOptions, CacheMemcachedOptions, CacheMemcachedNative> {}
+type CacheMemcachedNative = Omit<MemcacheClientOptions, 'server'>;
+
+// @leyyo/cache-memcached/sdk
+class MemcacheClient extends EventEmitter {
+  options: MemcacheClientOptions;
+  socketID: number;
+  constructor(options: MemcacheClientOptions);
+  shutdown(): void;
+  send<ValueType>(data: StoreParams | SocketCallback, options?: CommonCommandOption | ErrorFirstCallback, callback?: ErrorFirstCallback): Promise<ValueType>;
+  xsend(data: StoreParams | SocketCallback, options?: StoreCommandOptions): Promise<unknown>;
+  cmd<Response>(data: string, options?: CommonCommandOption, callback?: ErrorFirstCallback): Promise<Response>;
+  set(key: string, value: StoreParams, options?: StoreCommandOptions | OperationCallback<Error, string[]>, callback?: OperationCallback<Error, string[]>): Prom…
+  add(key: string, value: StoreParams, options?: StoreCommandOptions | OperationCallback<Error, string[]>, callback?: OperationCallback<Error, string[]>): Prom…
+  replace(key: string, value: StoreParams, options?: StoreCommandOptions | OperationCallback<Error, string[]>, callback?: OperationCallback<Error, string[]>): …
+  append(key: string, value: StoreParams, options?: StoreCommandOptions | OperationCallback<Error, string[]>, callback?: OperationCallback<Error, string[]>): P…
+  prepend(key: string, value: StoreParams, options?: StoreCommandOptions | OperationCallback<Error, string[]>, callback?: OperationCallback<Error, string[]>): …
+  cas(key: string, value: StoreParams, options: CasCommandOptions, callback?: OperationCallback<Error, string[]>): Promise<string[]>;
+  delete(key: string, options?: CommonCommandOption | OperationCallback<Error, string[]>, callback?: OperationCallback<Error, string[]>): Promise<string[]>;
+  incr(key: string, value: number, options?: StoreCommandOptions | OperationCallback<Error, string>, callback?: OperationCallback<Error, string>): Promise<stri…
+  decr(key: string, value: number, options?: StoreCommandOptions | OperationCallback<Error, string>, callback?: OperationCallback<Error, string>): Promise<stri…
+  touch(key: string, exptime: string | number, options?: CommonCommandOption | OperationCallback<Error, string[]>, callback?: OperationCallback<Error, string[]…
+  version(callback?: OperationCallback<Error, string[]>): Promise<string[]>;
+  store(cmd: string, key: string, value: StoreParams, options?: Partial<CasCommandOptions> | OperationCallback<Error, string[]>, callback?: OperationCallback<E…
+  get<ValueType>(key: string | string[], options?: StoreCommandOptions | OperationCallback<Error, MultiRetrieval<ValueType>>, callback?: OperationCallback<Erro…
+  gets<ValueType>(key: string | string[], options?: StoreCommandOptions | OperationCallback<Error, MultiCasRetrieval<ValueType>>, callback?: OperationCallback<…
+  retrieve<T>(cmd: string, key: string[] | string, options?: StoreCommandOptions | OperationCallback<Error, T>, callback?: ErrorFirstCallback): Promise<T>;
+  xretrieve(cmd: string, key: string | string[], options?: StoreCommandOptions): Promise<unknown>;
+}
+type MemcacheClientOptions = { server: ServerDefinition | SingleServerEntry | MultipleServerEntry | string; ignoreNotStored?: boolean; lifetime?: number; noDel…
+```

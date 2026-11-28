@@ -130,4 +130,58 @@ The package defines no literals.
 
 ### Config
 
-- `DocumentFirestoreConfig`, prefix `DOCUMENT_FIRESTORE`: `DOCUMENT_FIRESTORE_DATABASE_ID`: leyyo.core.PlainText | undefined, `DOCUMENT_FIRESTORE_EMULATOR_HOST`: leyyo.core.PlainText | undefined, `DOCUMENT_FIRESTORE_PING_TIMEOUT_MS`: leyyo.core.Integer | undefined, `DOCUMENT_FIRESTORE_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_FIRESTORE_DEFAULT_REQUEST_TIMEOUT_MS, `DOCUMENT_FIRESTORE_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_FIRESTORE_EAGER`: boolean | undefined
+- `DocumentFirestoreConfig` (leyyo.document.firestore.DocumentFirestoreConfig), prefix `DOCUMENT_FIRESTORE`: `DOCUMENT_FIRESTORE_DATABASE_ID`: leyyo.core.PlainText | undefined, `DOCUMENT_FIRESTORE_EMULATOR_HOST`: leyyo.core.PlainText | undefined, `DOCUMENT_FIRESTORE_PING_TIMEOUT_MS`: leyyo.core.Integer | undefined, `DOCUMENT_FIRESTORE_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_FIRESTORE_DEFAULT_REQUEST_TIMEOUT_MS, `DOCUMENT_FIRESTORE_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_FIRESTORE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.document.firestore.not-loaded`: The Firestore SDK is loaded when a Firestore store opens
+  - Why: The driver loads @google-cloud/firestore on the first open of a store; this code ran before any.
+  - Fix: Open the store first (await connect(), or a call on it), or take the SDK from @leyyo/document-firestore/sdk.
+- `leyyo.document.not-open`: The Firestore client of the store "<name>" exists once the store is connected
+  - Why: A store opens at bootstrap when it is eager, else on its first call; before that, and after close, native has nothing to give.
+  - Fix: Await connect() of the "<name>" store before reading native, read it after a call, check isConnected first, or open it at start with .configure({ ..., eager: true }) (DOCUMENT_EAGER=true).
+
+### Capabilities
+
+- `DocumentFirestore`: `hasUniqueIndexes: false`, `hasTransactions: true`, `hasDateType: false`
+
+## Signatures
+
+```ts
+// @leyyo/document-firestore
+const DOCUMENT_FIRESTORE_CONFIG: "leyyo.document.firestore.DocumentFirestoreConfig";
+const DOCUMENT_FIRESTORE_DEFAULT_PING_TIMEOUT_MS: 10000;
+const DOCUMENT_FIRESTORE_DEFAULT_REQUEST_TIMEOUT_MS: 60000;
+class DocumentFirestoreConfig extends DocumentFirestoreConfig_base implements DocumentFirestoreOptions {
+  databaseId: string | undefined;
+  emulatorHost: string | undefined;
+  pingTimeoutMs: number | undefined;
+  requestTimeoutMs: number;
+  scanLimit: number | undefined;
+  eager: boolean | undefined;
+}
+interface DocumentFirestoreOptions extends DocumentOptions, GcpCredentialsOptions {
+  readonly databaseId?: string | undefined;
+  readonly emulatorHost?: string | undefined;
+  readonly pingTimeoutMs?: number | undefined;
+  readonly requestTimeoutMs?: number | undefined;
+}
+class DocumentFirestore extends DocumentBase<Firestore, DocumentFirestoreOptions> {
+  static create(name?: string): DocumentFirestoreSetup;
+  get native(): Firestore;
+  get isConnected(): boolean;
+  get settings(): Settings;
+  get isEmulator(): boolean;
+  get capabilities(): DocumentCapabilities;
+  mapError(e: unknown, op: string): unknown;
+  collection(name: string): FirestoreCollection;
+  get requestTimeoutMs(): number;
+}
+class DocumentFirestoreSetup extends DocumentSetup<DocumentFirestore, DocumentFirestoreOptions, DocumentFirestoreOptions, Settings> {}
+class FirestoreCollection extends DocumentCollection<CollectionReference> {
+  constructor(store: DocumentFirestore, name: string);
+  get native(): CollectionReference;
+}
+```

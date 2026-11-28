@@ -46,3 +46,127 @@ documents of any shape) gives the system fields as optional, so casts written be
 entity class repeating it.
 
 **entity-u607** entity-t606
+
+## Signatures
+
+```ts
+interface DatePortion {
+  readonly dateKey: number;
+  readonly year: number;
+  readonly quarter: number;
+  readonly month: number;
+  readonly week: number;
+  readonly weekYear: number;
+  readonly day: number;
+  readonly dayOfWeek: number;
+  readonly hour: number;
+}
+type EntityId = string | number | bigint;
+interface ExchangePortion<C extends string = string> {
+  readonly currency: Portion<C>;
+  readonly amount: number;
+  readonly rateAt: string;
+  readonly values: Readonly<Partial<Record<C, number>>>;
+}
+interface Pair<I extends EntityId = string> {
+  id: I;
+  name: string;
+  icon?: string;
+  color?: string;
+  bgColor?: string;
+  url?: string;
+}
+interface PairWrap<T extends Pair<EntityId>, E = Record<string, unknown>> {
+  pair: T;
+  custom?: E;
+}
+interface Portion<I extends EntityId = string> {
+  id: I;
+}
+interface RecordPortion<I extends EntityId = string> {
+  entity: string;
+  id: I;
+}
+interface RecordRef<I extends EntityId = string> {
+  entity: string;
+  id: I;
+  isolation?: Readonly<Record<string, string>>;
+}
+type Stored<T> = T & StoredFields;
+interface StoredFields {
+  createdAt: string;
+  createdBy: SysUser;
+  updatedAt: string;
+  updatedBy: SysUser;
+  _revision: number;
+}
+interface SysUser {
+  user?: string;
+  client?: string;
+  actor?: string;
+  kind?: string;
+  source?: string;
+}
+interface SysUserView {
+  user?: Pair;
+  client?: Pair;
+  actor?: Pair;
+  kind?: string;
+  source?: string;
+}
+interface SystemFields<I extends EntityId = string> {
+  id: I;
+  createdAt?: string;
+  createdBy?: SysUserView;
+  updatedAt?: string;
+  updatedBy?: SysUserView;
+  _revision?: number;
+  _actions?: string[];
+}
+const FilterOpItems: readonly [FilterOp, ...FilterOp[]];
+type FilterOp = (typeof ITEMS)[number];
+const PairKeyItems: readonly [PairKey, ...PairKey[]];
+type PairKey = (typeof ITEMS)[number];
+const ReportFnItems: readonly [ReportFn, ...ReportFn[]];
+type ReportFn = (typeof ITEMS)[number];
+const SearchLevelItems: readonly [SearchLevel, ...SearchLevel[]];
+type SearchLevel = (typeof ITEMS)[number];
+interface ReportRequest {
+  groupBy?: string[];
+  columns?: string[];
+  values?: ReportValue[];
+  where?: FilterCondition[];
+  having?: FilterCondition[];
+  orderBy?: FilterOrder[];
+}
+type ReportRow = Record<string, unknown>;
+interface ReportValue {
+  as: string;
+  fn: ReportFn;
+  name?: string;
+}
+interface FilterCondition {
+  name: string;
+  op: FilterOp;
+  values?: (string | number | boolean)[];
+}
+interface FilterOrder {
+  name: string;
+  direction: 'asc' | 'desc';
+}
+interface FilterRequest {
+  query?: string;
+  where?: FilterCondition[];
+  orderBy?: FilterOrder[];
+}
+interface ListResponse<T> {
+  items: T[];
+  pagination: Pagination;
+}
+interface Pagination {
+  limit?: number;
+  offset?: number;
+  total?: number;
+  more?: boolean;
+}
+```

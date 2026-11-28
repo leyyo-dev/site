@@ -169,4 +169,31 @@ The package defines no literals.
 
 ### Config
 
-- `SearchMongoConfig`, prefix `SEARCH_MONGO`: `SEARCH_MONGO_INDEX_WAIT_MS`: leyyo.core.Integer | undefined, `SEARCH_MONGO_PREFIX`: leyyo.core.PlainText | undefined, `SEARCH_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MONGO_EAGER`: boolean | undefined = undefined
+- `SearchMongoConfig` (leyyo.search.mongo.SearchMongoConfig), prefix `SEARCH_MONGO`: `SEARCH_MONGO_INDEX_WAIT_MS`: leyyo.core.Integer | undefined, `SEARCH_MONGO_PREFIX`: leyyo.core.PlainText | undefined, `SEARCH_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MONGO_EAGER`: boolean | undefined = undefined
+
+## Signatures
+
+```ts
+const SEARCH_MONGO_CONFIG: "leyyo.search.mongo.SearchMongoConfig";
+class SearchMongoConfig extends DocumentMongodbConfig implements SearchMongoOptions {
+  indexWaitMs: number | undefined;
+  prefix: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchMongoOptions extends DocumentMongodbOptions, SearchOptions {
+  readonly indexWaitMs?: number | undefined;
+  readonly prefix?: string | undefined;
+}
+class SearchMongo extends SearchBase<mongodb.Db, SearchMongoOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchMongoSetup;
+  get languages(): readonly SearchLanguage[];
+  get store(): DocumentMongodb | undefined;
+}
+class SearchMongoSetup extends SearchSetup<SearchMongo, SearchMongoOptions, SearchMongoOptions, SearchMongoNative> {}
+type SearchMongoNative = Parameters<DocumentMongodbSetup['native']>[0];
+```

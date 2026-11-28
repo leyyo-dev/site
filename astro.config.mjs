@@ -106,6 +106,8 @@ export default defineConfig({
             { label: 'Handlers and middleware', link: '/handlers/' },
             { label: 'Lifecycle and shutdown', link: '/lifecycle/' },
             { label: 'Edge runtimes', link: '/edge-runtimes/' },
+            { label: 'Work after the answer', link: '/work-after-the-answer/' },
+            { label: 'Scheduled entry point', link: '/scheduled-entry-point/' },
             { label: 'Providers and connections', link: '/providers/' },
             { label: 'Lazy loading', link: '/lazy-loading/' },
             { label: 'Isolated workers', link: '/isolated-workers/' },

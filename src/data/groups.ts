@@ -165,11 +165,12 @@ export const GROUPS: readonly Group[] = [
     isEstablished: true,
     idea: 'What the code is and what it offers is documented from the code itself, and checked with it: the docs of a declaration, the API and the events are made from what the code says, so they never drift.',
     platform:
-      'JSDoc with `@see` to the standards it follows, the manifest of every package, the catalogs of this site, OpenAPI of the routes, AsyncAPI of the events, and the editor that tells while the code is written.',
+      'JSDoc with `@see` to the standards it follows, the manifest of every package, the catalogs of this site, OpenAPI of the routes, AsyncAPI of the events, deprecations that warn, list themselves and send their headers, and the editor that tells while the code is written.',
     pages: [
       { link: '/api-docs/', label: 'OpenAPI and AsyncAPI documents' },
       { link: '/manifest/', label: 'The manifest of a package' },
       { link: '/editor/', label: 'Editor support' },
+      { link: '/deprecating-an-api/', label: 'Deprecating an API' },
     ],
     planned: [],
   },

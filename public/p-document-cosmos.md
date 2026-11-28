@@ -159,4 +159,81 @@ The package defines no literals.
 
 ### Config
 
-- `DocumentCosmosConfig`, prefix `DOCUMENT_COSMOS`: `DOCUMENT_COSMOS_ENDPOINT`: leyyo.core.PlainText, `DOCUMENT_COSMOS_KEY`: leyyo.core.PlainText | undefined, `DOCUMENT_COSMOS_DATABASE`: leyyo.core.PlainText, `DOCUMENT_COSMOS_CONTAINER`: leyyo.core.PlainText | undefined, `DOCUMENT_COSMOS_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_COSMOS_EAGER`: boolean | undefined, `DOCUMENT_COSMOS_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_COSMOS_DEFAULT_REQUEST_TIMEOUT_MS
+- `DocumentCosmosConfig` (leyyo.document.cosmos.DocumentCosmosConfig), prefix `DOCUMENT_COSMOS`: `DOCUMENT_COSMOS_ENDPOINT`: leyyo.core.PlainText, `DOCUMENT_COSMOS_KEY`: leyyo.core.PlainText | undefined, `DOCUMENT_COSMOS_DATABASE`: leyyo.core.PlainText, `DOCUMENT_COSMOS_CONTAINER`: leyyo.core.PlainText | undefined, `DOCUMENT_COSMOS_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_COSMOS_EAGER`: boolean | undefined, `DOCUMENT_COSMOS_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_COSMOS_DEFAULT_REQUEST_TIMEOUT_MS
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.document.cosmos.cross-partition`: A transaction of the Cosmos DB store "<name>" spans several partition key values
+  - Why: A Cosmos DB transactional batch runs in one logical partition; documents of several partition key values cannot commit together.
+  - Fix: Touch only documents of one partition key value in a transaction (keys the partitioner maps alike, e.g. one tenant), or write the others outside it.
+- `leyyo.document.cosmos.foreign-collection`: A transaction of the Cosmos DB store "<name>" writes the collection "<collection.name>" of another store
+  - Why: A transaction commits in one container of its own store; a collection of another store cannot join it.
+  - Fix: Take the collection from the store of the transaction: documents.get('<name>').collection('<collection.name>').
+- `leyyo.document.cosmos.invalid-partition`: The partitioner of the Cosmos DB store "<name>" gave no partition key for the collection "<collection>"
+  - Why: Every document is written under a partition key value; the partitioner of .native(...) must give a non-empty string for every key.
+  - Fix: Return a non-empty string for every key, e.g. .native({ partitioner: (collection, key) => key.split('::')[0] || '_' }).
+- `leyyo.document.cosmos.missing-composite-index`: Cosmos DB needs a composite index for this sort of <target.collection>
+  - Why: A sort by a path ends with the key, so pages never overlap or skip a document; Cosmos DB serves a sort by two or more keys only from a composite index of the container.
+- `leyyo.document.cosmos.no-groups`: Cosmos DB groups are run by the base
+  - Why: canGroup sends every query of groups of Cosmos DB to the base, so this method is never called; an application cannot reach it.
+  - Fix: This is a bug of leyyo; report it with the stack.
+- `leyyo.document.cosmos.repeated-credential`: A Cosmos DB store takes the account key or Entra ID options, not both
+  - Why: The client authenticates one way; with both it would be unclear which one the calls use.
+  - Fix: Keep one on the "<name>" store: DOCUMENT_COSMOS_KEY, or the Entra ID options (DOCUMENT_COSMOS_CLIENT_SECRET, _CLIENT_CERTIFICATE_PATH, _FEDERATED_TOKEN_FILE, _MANAGED_IDENTITY_CLIENT_ID).
+- `leyyo.document.cosmos.transaction-too-large`
+  - Fix: Read and write fewer documents in one transaction: split the work into several transactions, or write the rest outside it.
+- `leyyo.document.not-open`: The Cosmos DB client of the store "<name>" exists once the store is connected
+  - Why: A store opens at bootstrap when it is eager, else on its first call; before that, and after close, native has nothing to give.
+  - Fix: Await connect() of the "<name>" store before reading native, read it after a call, check isConnected first, or open it at start with .configure({ ..., eager: true }) (DOCUMENT_EAGER=true).
+
+### Capabilities
+
+- `DocumentCosmos`: `hasUniqueIndexes: false`, `hasTransactions: true`, `hasDateType: false`
+
+## Signatures
+
+```ts
+// @leyyo/document-cosmos
+const DOCUMENT_COSMOS_CONFIG: "leyyo.document.cosmos.DocumentCosmosConfig";
+const DOCUMENT_COSMOS_DEFAULT_REQUEST_TIMEOUT_MS: 60000;
+class DocumentCosmosConfig extends DocumentCosmosConfig_base implements DocumentCosmosOptions {
+  endpoint: string;
+  key: string | undefined;
+  database: string;
+  container: string | undefined;
+  scanLimit: number | undefined;
+  eager: boolean | undefined;
+  requestTimeoutMs: number;
+}
+interface DocumentCosmosOptions extends DocumentOptions, AzureCredentialsOptions {
+  readonly endpoint: string;
+  readonly key?: string | undefined;
+  readonly database: string;
+  readonly container?: string | undefined;
+  readonly requestTimeoutMs?: number | undefined;
+}
+const COSMOS_DEFAULT_PARTITION: "_";
+class CosmosCollection extends DocumentCollection<Container> {
+  constructor(store: DocumentCosmos, name: string);
+  get native(): Container;
+  itemOf(key: string, value: DocumentValue): Item;
+}
+class DocumentCosmos extends DocumentBase<CosmosClient, DocumentCosmosOptions> {
+  static create(name?: string): DocumentCosmosSetup;
+  get native(): CosmosClient;
+  partitionOf(collection: string, key: string): string;
+  get connected(): Connected;
+  get isConnected(): boolean;
+  get capabilities(): DocumentCapabilities;
+  mapError(e: unknown, op: string): unknown;
+  collection(name: string): CosmosCollection;
+}
+class DocumentCosmosSetup extends DocumentSetup<DocumentCosmos, DocumentCosmosOptions, DocumentCosmosOptions, DocumentCosmosNative> {}
+type CosmosPartitioner = (collection: string, key: string) => string;
+interface DocumentCosmosNative {
+  readonly client?: Partial<CosmosClientOptions>;
+  readonly partitioner?: CosmosPartitioner;
+}
+```

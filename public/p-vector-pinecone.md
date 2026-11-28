@@ -86,4 +86,40 @@ The package defines no literals.
 
 ### Config
 
-- `VectorPineconeConfig`, prefix `VECTOR_PINECONE`: `VECTOR_PINECONE_API_KEY`: leyyo.core.PlainText, `VECTOR_PINECONE_CONTROLLER_HOST_URL`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_CLOUD`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_REGION`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_ENVIRONMENT`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_PINECONE_EAGER`: boolean | undefined
+- `VectorPineconeConfig` (leyyo.vector.pinecone.VectorPineconeConfig), prefix `VECTOR_PINECONE`: `VECTOR_PINECONE_API_KEY`: leyyo.core.PlainText, `VECTOR_PINECONE_CONTROLLER_HOST_URL`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_CLOUD`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_REGION`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_ENVIRONMENT`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_PINECONE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.pinecone.not-loaded`: The Pinecone library is loaded when a store opens
+  - Why: The driver loads `@pinecone-database/pinecone` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
+
+## Signatures
+
+```ts
+// @leyyo/vector-pinecone
+const VECTOR_PINECONE_CONFIG: "leyyo.vector.pinecone.VectorPineconeConfig";
+class VectorPineconeConfig implements VectorPineconeOptions {
+  apiKey: string;
+  controllerHostUrl: string | undefined;
+  cloud: string | undefined;
+  region: string | undefined;
+  environment: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorPineconeOptions extends VectorOptions {
+  readonly apiKey: string;
+  readonly controllerHostUrl?: string | undefined;
+  readonly cloud?: string | undefined;
+  readonly region?: string | undefined;
+  readonly environment?: string | undefined;
+}
+class VectorPinecone extends VectorBase<Pinecone, VectorPineconeOptions> {
+  static create(name?: string): VectorPineconeSetup;
+}
+class VectorPineconeSetup extends VectorSetup<VectorPinecone, VectorPineconeOptions, VectorPineconeOptions, VectorPineconeNative> {}
+type VectorPineconeNative = Omit<PineconeConfiguration, (typeof OWN_KEYS)[number]>;
+```

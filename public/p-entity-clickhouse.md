@@ -48,6 +48,23 @@ currencies)`: the date parts (`sale_date_year`, `created_at_date_key`, ...) and 
   the mirror's tests when `COLUMNAR_CLICKHOUSE_URL` is set, with the other
   `COLUMNAR_CLICKHOUSE_*` keys of `@leyyo/columnar-clickhouse`'s config (`my-clickhouse`).
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.entity.clickhouse.invalid-column`: A plain column of <name> has a snake_case name of its own and a ClickHouse type: <column.name> <column.type>
+  - Fix: Give a column like { name: 'sale_date_year', path: 'saleDateParts.year', type: 'UInt16' }; clickhouseColumns.of(definition) makes them for an entity.
+- `leyyo.entity.clickhouse.no-transactions`: The entity store <name> (clickhouse) has no transactions
+  - Why: ClickHouse writes rows one by one; nothing groups them into one atomic change.
+  - Fix: Write the records in the store that owns them and let ClickhouseEntityMirror copy them here.
+- `leyyo.entity.clickhouse.not-clickhouse`: The entity store <_store> of the ClickHouse mirror is a <store.tech> store
+  - Why: The mirror copies records into the tables of a ClickHouse entity store only.
+  - Fix: Attach one, ClickhouseEntityStore.create('analytics').database('main').attach(), and give its name: new ClickhouseEntityMirror({ store: 'analytics' }).
+
+### Capabilities
+
+- `ClickhouseEntityStore`: `hasUniqueIndexes: false`, `hasTransactions: false`
+
 ## Use cases
 
 ### A ClickHouse replica for reports and BI (2026-11-13)
@@ -80,3 +97,52 @@ await mirror.copyAll(); // once, for records written before the mirror
 **entity-e528** entity-t428, entity-t427
 
 **entity-d529** entity-t433, entity-t425
+
+## Signatures
+
+```ts
+class ClickhouseEntityStore extends PooledEntityStore<ColumnarClickhouse> {
+  static create(name?: string): ClickhouseEntityStoreSetup;
+  get capabilities(): StoreCapabilities;
+  collection(name: string): ClickhouseStoreCollection;
+  mapped<T>(params: ErrorParams, call: () => Promise<T>): Promise<T>;
+}
+class ClickhouseEntityStoreSetup extends EntityStoreSetup<ClickhouseEntityStore, ClickhouseEntityStoreOptions> {
+  database(database: PooledConnectionRef<ColumnarClickhouse>): this;
+}
+class ClickhouseStoreCollection extends StoreCollection<string> {
+  constructor(store: ClickhouseEntityStore, name: string);
+  get native(): string;
+  get table(): string;
+  ensureColumns(columns: readonly ClickhouseColumn[]): Promise<void>;
+}
+interface ClickhouseColumn {
+  readonly name: string;
+  readonly path: string;
+  readonly type: string;
+}
+interface ClickhouseEntityStoreOptions {
+  readonly database?: PooledConnectionRef<ColumnarClickhouse>;
+}
+const clickhouseColumns: ClickhouseColumns;
+interface ClickhouseColumns {
+  of(definition: EntityDefinition, currencies?: readonly string[]): ClickhouseColumn[];
+}
+class ClickhouseEntityMirror implements OutboxHandler {
+  constructor(options: ClickhouseEntityMirrorOptions);
+  get topics(): readonly string[];
+  get repositories(): readonly Repo[];
+  start(): Promise<void>;
+  stop(): Promise<void>;
+  ensureTables(): Promise<void>;
+  copyAll(entity?: AnyClass, options?: ClickhouseCopyOptions): Promise<number>;
+  handle(topic: string, data: OutboxEvent['data']): Promise<void>;
+}
+interface ClickhouseCopyOptions {
+  readonly batchSize?: number;
+}
+interface ClickhouseEntityMirrorOptions {
+  readonly store: string;
+  readonly entities?: readonly AnyClass[];
+}
+```

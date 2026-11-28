@@ -208,7 +208,10 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
     {totalOf('keys')} developer error keys. A count links to their list. Enums have no column: the
     platform defines literals instead. Coverage is the share of lines its tests run, as measured
     when the version was published ({covered} of {packages.length} packages record it so far; the
-    hint has statements, functions and branches). Last real run is the newest run of its tests
+    hint has statements, functions and branches): the package writes it into
+    <code>dist/leyyo.coverage.json</code> with <code>leyyo-build coverage</code> after its last
+    build, from the <code>json-summary</code> reporter of Vitest, counting only its own files (
+    <a href="/cli-leyyo-build/">leyyo-build</a>). Last real run is the newest run of its tests
     against a real server, a cloud account, a container of the Docker catalog or an emulator, as its
     repository records it ({withRuns} packages so far; the hint lists every target). Whether a
     package is stable or experimental comes here once the packages record it.

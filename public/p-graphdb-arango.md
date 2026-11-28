@@ -90,7 +90,7 @@ The package defines no literals.
 
 ### Config
 
-- `GraphdbArangoConfig`, prefix `GRAPHDB_ARANGO`
+- `GraphdbArangoConfig` (leyyo.graphdb.arango.GraphdbArangoConfig), prefix `GRAPHDB_ARANGO`
 
 ## Use cases
 
@@ -150,3 +150,54 @@ the library's own client. A shared API would have been the weakest of seven lang
 both.
 
 **graphdb-u10**
+
+## Signatures
+
+```ts
+// @leyyo/graphdb-arango
+const GRAPHDB_ARANGO_CONFIG: "leyyo.graphdb.arango.GraphdbArangoConfig";
+class GraphdbArangoConfig extends GraphdbServerConfig implements GraphdbArangoOptions {}
+type GraphdbArangoOptions = GraphdbServerOptions;
+class GraphdbArango extends GraphdbBase<Database, GraphdbArangoOptions> {
+  static create(name?: string): GraphdbArangoSetup;
+}
+class GraphdbArangoSetup extends GraphdbSetup<GraphdbArango, GraphdbArangoOptions, GraphdbArangoOptions, ConfigOptions> {}
+
+// @leyyo/graphdb-arango/sdk
+function aql<T = any>(templateStrings: TemplateStringsArray, ...args: AqlValue[]): AqlQuery<T>;
+function arangojs(config?: configuration.ConfigOptions): databases.Database;
+function arangojs(url: string | string[], name?: string): databases.Database;
+class Database {
+  constructor(config?: configuration.ConfigOptions);
+  constructor(url: string | string[], name?: string);
+  constructor(database: Database, name?: string);
+  get isArangoDatabase(): true;
+  get name(): string;
+  route(path?: string, headers?: Headers | Record<string, string>): routes.Route;
+  request<BodyType = any, ReturnType = BodyType>(options: connection.RequestOptions, transform?: (res: connection.ProcessedResponse<BodyType>) => ReturnType): …
+  request<BodyType = any>(options: connection.RequestOptions, transform: false): Promise<connection.ProcessedResponse<BodyType>>;
+  acquireHostList(overwrite?: boolean): Promise<void>;
+  close(): void;
+  waitForPropagation(request: connection.RequestOptions, timeout?: number): Promise<void>;
+  get queueTime(): administration.QueueTimeMetrics;
+  setResponseQueueTimeSamples(responseQueueTimeSamples: number): void;
+  useBasicAuth(username?: string, password?: string): this;
+  useBearerAuth(token: string): this;
+  useAccessToken(token: string): this;
+  login(username?: string, password?: string): Promise<string>;
+  renewAuthToken(): Promise<string | null>;
+  version(details?: boolean): Promise<administration.VersionInfo>;
+  engine(): Promise<administration.EngineInfo>;
+  engineStats(): Promise<administration.EngineStatsInfo>;
+  time(): Promise<number>;
+  status(): Promise<administration.ServerStatusInfo>;
+  availability(graceful?: boolean): Promise<administration.ServerAvailability>;
+  supportInfo(): Promise<administration.SingleServerSupportInfo | administration.ClusterSupportInfo>;
+  getLicense(): Promise<administration.LicenseInfo>;
+  setLicense(license: string, force?: boolean): Promise<void>;
+  compact(options?: administration.CompactOptions): Promise<void>;
+  shutdown(): Promise<void>;
+  getClusterImbalance(): Promise<cluster.ClusterRebalanceState>;
+  // … 131 more members
+}
+```

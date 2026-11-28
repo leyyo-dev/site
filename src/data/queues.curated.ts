@@ -282,6 +282,68 @@ export class ReportWorker {
     nest: 'A `@Processor` of `@nestjs/bullmq` lives in a module imported at start; nothing starts a worker for a processor whose module is not loaded.',
   },
   {
+    id: 'push',
+    level: 'scale',
+    label: 'Jobs pushed by a platform',
+    summary:
+      "Where a platform hands the jobs over instead of being polled (an edge queue consumer, a function a queue triggers, a hosted queue’s webhook), the workers run in `push` mode: no worker of the driver starts, and the platform’s messages go to `workers.deliver(queue, jobs)` (`{ connection }` too), which runs each through the `@OnJob` method of its queue and answers a `JobOutcome` per job, in order. `workers.useMode('push')` is called before the start, so `QueueHost` mounts the workers this way (`workers.mode` reads it, `pull` by default; a mode that is not one of the literals is `leyyo.queue.invalid-options`). A job handed over is a `WireReceived`: `id`, `value` (the JSON body as text), `headers`, `attempt` (the platform’s count, from 1) and `retries`. A `JobOutcome` is `isOk`, a failed try (`isOk: false`, `isFinal: false`, with its `error`: the platform tries it again) or `isFinal` (it failed for good: a `ValidationError`, data that does not pass, or its last try; the platform must not try again). Both are stable public contracts. The platform keeps the retries; nothing is tried again in the process. `concurrency` holds in the process, the other jobs of a batch waiting for a slot. A try that timed out is answered once its handler ended, so the platform never gives the job to another worker while it still runs here. A stopped, paused or closed worker, and the pool after a shutdown, answer every job as a failed try with `QueueWorkerStoppedError`, so the platform delivers it again. A queue without a pushed worker is `leyyo.queue.no-push-worker`; `deliver` on a pulling worker is `leyyo.queue.not-push`. A pushed worker takes no `groupConcurrency` or `rateLimit`: the platform sets those. Without `QueueHost`, `queue.process({ queue, mode: 'push', handler })` answers a `Processor` whose `deliver(jobs)` does the same. The message brokers page has the same for messages (`listeners.deliver`).",
+    examples: [
+      {
+        id: 'queues-push',
+        title: 'Welcome mails, handed over by the platform',
+        intro:
+          'The mail service of Velo runs where a queue consumer of the platform hands it the jobs. Its worker runs pushed: three jobs come in one batch, one of them with an address the worker refuses, one on its first try of a flaky mailer.',
+        source: 'queue-mono workspaces/base/README.md "Jobs pushed by a platform"',
+        kind: 'run',
+        logs: false,
+        code: `import { Input, Output, ValidationError } from '@leyyo/core';
+import { config, Container, Lifecycle, Registry, testResets } from '@leyyo/core'; // hide
+import { OnJob, QueueHost, Worker, workers } from '@leyyo/queue';
+import type { WireReceived } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+const sent: string[] = [];
+
+@Worker()
+class WelcomeWorker {
+  @OnJob('emails.send-welcome')
+  @Input('string')
+  @Output('undefined')
+  async send(to: string): Promise<void> {
+    if (!to.includes('@')) throw new ValidationError({ field: 'to' }); // never better on a next try
+    if (to.startsWith('flaky')) throw new Error('mailer timed out');
+    sent.push(to);
+  }
+}
+
+// src/worker.ts, before the start
+workers.useMode('push');
+// hide-start
+config.load({ sources: [testTool.source()] });
+QueueMemory.configure({}).attach();
+const container = new Container({ classes: (cls) => cls === QueueHost || cls === WelcomeWorker });
+const lifecycle = new Lifecycle({ container, registry: new Registry() });
+await lifecycle.start();
+// hide-end
+// the platform's batch, as the host builds it
+const job = (id: string, data: unknown, attempt = 1): WireReceived => ({ id, value: JSON.stringify(data), headers: {}, attempt, retries: 3 });
+const outcomes = await workers.deliver('emails.send-welcome', [
+  job('j-1', 'ada@example.com'),
+  job('j-2', 'flaky@example.com'),
+  job('j-3', 'not an address'),
+]);
+out('outcomes', outcomes.map((o) => (o.isOk ? 'ok' : o.isFinal ? \`final: \${o.error.name}\` : \`try again: \${o.error.message}\`)));
+out('sent', sent);
+out('a queue without a pushed worker', await testTool.rejectionCodeOf(() => workers.deliver('emails.send-receipt', [])));
+await lifecycle.stop(); // hide
+workers.useMode('pull'); // hide
+await testResets.$testRun(); // hide`,
+      },
+    ],
+    nest: 'A NestJS queue (BullMQ) is polled by its worker; a job a platform pushes is a route of your own that calls the processor by hand.',
+  },
+  {
     id: 'scheduling',
     level: 'build',
     label: 'Delays, priorities and keys',

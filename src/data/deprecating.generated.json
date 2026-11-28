@@ -1,0 +1,138 @@
+{
+  "outputs": {
+    "deprecating-checks": [
+      {
+        "label": "since v2",
+        "code": "\"leyyo.core.deprecated.invalid-version\""
+      },
+      {
+        "label": "3.0 removed in 3.0.0",
+        "code": "\"leyyo.core.deprecated.removal-not-after\""
+      },
+      {
+        "label": "2.10 removed in 2.9",
+        "code": "\"leyyo.core.deprecated.removal-not-after\""
+      },
+      {
+        "label": "a blank use",
+        "code": "\"leyyo.core.deprecated.empty-use\""
+      },
+      {
+        "label": "a private member",
+        "code": "\"leyyo.core.deprecated.private-member\""
+      },
+      {
+        "label": "deprecatedAt 2026-1-01",
+        "code": "\"leyyo.core.deprecated.invalid-date\""
+      },
+      {
+        "label": "deprecatedAt 01.12.2026",
+        "code": "\"leyyo.core.deprecated.invalid-date\""
+      },
+      {
+        "label": "deprecatedAt 2026-02-30",
+        "code": "\"leyyo.core.deprecated.invalid-date\""
+      },
+      {
+        "label": "deprecatedAt 2026-13-01",
+        "code": "\"leyyo.core.deprecated.invalid-date\""
+      },
+      {
+        "label": "a sunset on deprecatedAt",
+        "code": "\"leyyo.core.deprecated.sunset-not-after\""
+      },
+      {
+        "label": "29 February 2024, then 1 March",
+        "code": "\"no error\""
+      }
+    ],
+    "deprecating-warning": [
+      {
+        "label": "price(2), price(3)",
+        "code": "[\n  4,\n  6\n]"
+      },
+      {
+        "label": "rate",
+        "code": "2"
+      },
+      {
+        "label": "the error is made",
+        "code": "\"LockedError\""
+      },
+      {
+        "label": "an input with title",
+        "code": "{\n  \"name\": \"a\",\n  \"title\": \"b\"\n}"
+      },
+      {
+        "label": "warnings",
+        "code": "[\n  \"velo.pricing.LockedError is deprecated since 2.6.1 and removed in 3.0; use velo.pricing.QuoteLockedError\",\n  \"velo.pricing.OldPriceService is deprecated since 2.5 and removed in 3.0; use velo.pricing.PriceService\",\n  \"velo.pricing.PriceService.price is deprecated since 2.4 and removed in 3.0; use velo.pricing.PriceService.quote\",\n  \"velo.pricing.PriceService.rate is deprecated since 2.4 and removed in 3.0\",\n  \"velo.pricing.QuoteInput.title is deprecated since 2.4 and removed in 3.0; use name\"\n]"
+      },
+      {
+        "label": "one warning",
+        "code": "{\n  \"level\": \"warn\",\n  \"name\": \"DeveloperWarning\",\n  \"message\": \"velo.pricing.PriceService.price is deprecated since 2.4 and removed in 3.0; use velo.pricing.PriceService.quote\",\n  \"params\": {\n    \"name\": \"velo.pricing.PriceService.price\",\n    \"since\": \"2.4\",\n    \"removeIn\": \"3.0\",\n    \"use\": \"velo.pricing.PriceService.quote\",\n    \"hint\": \"velo.pricing.PriceService.price still works until 3.0, which no longer has it.\",\n    \"fix\": \"Use velo.pricing.PriceService.quote instead of velo.pricing.PriceService.price before moving to 3.0.\"\n  }\n}"
+      }
+    ],
+    "deprecating-list": [
+      {
+        "label": "list",
+        "code": "[\n  [\n    \"velo.pricing.LockedError\",\n    \"class\",\n    \"2.6.1\",\n    \"3.0\",\n    \"velo.pricing.QuoteLockedError\"\n  ],\n  [\n    \"velo.pricing.PriceService.price\",\n    \"method\",\n    \"2.4\",\n    \"3.0\",\n    \"velo.pricing.PriceService.quote\"\n  ],\n  [\n    \"velo.pricing.PriceService.rate\",\n    \"getter\",\n    \"2.4\",\n    \"3.0\",\n    undefined\n  ]\n]"
+      },
+      {
+        "label": "of(PriceService, price)",
+        "code": "{\n  \"since\": \"2.4\",\n  \"removeIn\": \"3.0\",\n  \"use\": \"velo.pricing.PriceService.quote\"\n}"
+      },
+      {
+        "label": "of(PriceService) is undefined",
+        "code": "true"
+      },
+      {
+        "label": "of(QuoteLockedError) is undefined",
+        "code": "true"
+      }
+    ],
+    "deprecating-headers": [
+      {
+        "label": "list",
+        "code": "{\n  \"Deprecation\": \"@1796083200\",\n  \"Sunset\": \"Tue, 01 Jun 2027 00:00:00 GMT\",\n  \"Link\": \"</v2/rentals>; rel=\\\"successor-version\\\"\"\n}"
+      },
+      {
+        "label": "@1796083200 is",
+        "code": "\"2026-12-01T00:00:00.000Z\""
+      },
+      {
+        "label": "find",
+        "code": "{\n  \"Sunset\": \"Tue, 01 Jun 2027 00:00:00 GMT\"\n}"
+      },
+      {
+        "label": "versions only",
+        "code": "{}"
+      }
+    ],
+    "deprecating-routes": [
+      {
+        "label": "a found rental",
+        "code": "{\n  \"status\": 200,\n  \"Deprecation\": \"@1796083200\",\n  \"Sunset\": \"Tue, 01 Jun 2027 00:00:00 GMT\",\n  \"Link\": \"</v2/rentals>; rel=\\\"successor-version\\\"\"\n}"
+      },
+      {
+        "label": "a locked rental",
+        "code": "{\n  \"status\": 409,\n  \"Deprecation\": \"@1796083200\",\n  \"Sunset\": \"Tue, 01 Jun 2027 00:00:00 GMT\",\n  \"Link\": \"</v2/rentals>; rel=\\\"successor-version\\\"\"\n}"
+      },
+      {
+        "label": "an id that is no number",
+        "code": "{\n  \"status\": 422,\n  \"Deprecation\": \"@1796083200\",\n  \"Sunset\": \"Tue, 01 Jun 2027 00:00:00 GMT\",\n  \"Link\": \"</v2/rentals>; rel=\\\"successor-version\\\"\"\n}"
+      },
+      {
+        "label": "the handler’s own Link, joined",
+        "code": "{\n  \"status\": 200,\n  \"Deprecation\": \"@1796083200\",\n  \"Sunset\": \"Tue, 01 Jun 2027 00:00:00 GMT\",\n  \"Link\": \"</v1/rentals/7/bikes>; rel=\\\"bikes\\\", </v2/rentals>; rel=\\\"successor-version\\\"\"\n}"
+      },
+      {
+        "label": "versions only",
+        "code": "{\n  \"status\": 200\n}"
+      },
+      {
+        "label": "a deprecated controller",
+        "code": "{\n  \"status\": 200,\n  \"Deprecation\": \"@1796083200\"\n}"
+      }
+    ]
+  }
+}

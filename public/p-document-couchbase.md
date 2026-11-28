@@ -114,4 +114,67 @@ The package defines no literals.
 
 ### Config
 
-- `DocumentCouchbaseConfig`, prefix `DOCUMENT_COUCHBASE`: `DOCUMENT_COUCHBASE_URL`: leyyo.core.PlainText, `DOCUMENT_COUCHBASE_USERNAME`: leyyo.core.PlainText, `DOCUMENT_COUCHBASE_PASSWORD`: leyyo.core.PlainText | undefined, `DOCUMENT_COUCHBASE_BUCKET`: leyyo.core.PlainText, `DOCUMENT_COUCHBASE_SCOPE`: leyyo.core.PlainText = '_default', `DOCUMENT_COUCHBASE_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_COUCHBASE_EAGER`: boolean | undefined, `DOCUMENT_COUCHBASE_KV_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_COUCHBASE_DEFAULT_KV_TIMEOUT_MS, `DOCUMENT_COUCHBASE_QUERY_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_COUCHBASE_DEFAULT_QUERY_TIMEOUT_MS
+- `DocumentCouchbaseConfig` (leyyo.document.couchbase.DocumentCouchbaseConfig), prefix `DOCUMENT_COUCHBASE`: `DOCUMENT_COUCHBASE_URL`: leyyo.core.PlainText, `DOCUMENT_COUCHBASE_USERNAME`: leyyo.core.PlainText, `DOCUMENT_COUCHBASE_PASSWORD`: leyyo.core.PlainText | undefined, `DOCUMENT_COUCHBASE_BUCKET`: leyyo.core.PlainText, `DOCUMENT_COUCHBASE_SCOPE`: leyyo.core.PlainText = '_default', `DOCUMENT_COUCHBASE_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_COUCHBASE_EAGER`: boolean | undefined, `DOCUMENT_COUCHBASE_KV_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_COUCHBASE_DEFAULT_KV_TIMEOUT_MS, `DOCUMENT_COUCHBASE_QUERY_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_COUCHBASE_DEFAULT_QUERY_TIMEOUT_MS
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.document.couchbase.not-loaded`: The Couchbase SDK is loaded when a Couchbase store opens
+  - Why: The driver loads couchbase on the first open of a store; this code ran before any.
+  - Fix: Open the store first (await connect(), or a call on it), or take the SDK from @leyyo/document-couchbase/sdk.
+- `leyyo.document.couchbase.not-read`: A transaction replaces or removes a record of the collection "<collection.name>" it did not read
+  - Why: A transaction replaces or removes only what it read itself, under the version it read; a record read outside it has none.
+  - Fix: Read the record with tx.get(collection, key) inside the work and pass that record to tx.replace(...) or tx.remove(...).
+- `leyyo.document.not-open`: The Couchbase cluster of the store "<name>" exists once the store is connected
+  - Why: A store opens at bootstrap when it is eager, else on its first call; before that, and after close, native has nothing to give.
+  - Fix: Await connect() of the "<name>" store before reading native, read it after a call, check isConnected first, or open it at start with .configure({ ..., eager: true }) (DOCUMENT_EAGER=true).
+
+### Capabilities
+
+- `DocumentCouchbase`: `hasUniqueIndexes: false`, `hasTransactions: true`, `hasDateType: false`
+
+## Signatures
+
+```ts
+// @leyyo/document-couchbase
+const DOCUMENT_COUCHBASE_CONFIG: "leyyo.document.couchbase.DocumentCouchbaseConfig";
+const DOCUMENT_COUCHBASE_DEFAULT_KV_TIMEOUT_MS: 10000;
+const DOCUMENT_COUCHBASE_DEFAULT_QUERY_TIMEOUT_MS: 300000;
+class DocumentCouchbaseConfig implements DocumentCouchbaseOptions {
+  url: string;
+  username: string;
+  password: string | undefined;
+  bucket: string;
+  scope: string;
+  scanLimit: number | undefined;
+  eager: boolean | undefined;
+  kvTimeoutMs: number;
+  queryTimeoutMs: number;
+}
+interface DocumentCouchbaseOptions extends DocumentOptions {
+  readonly url: string;
+  readonly username: string;
+  readonly password?: string | undefined;
+  readonly bucket: string;
+  readonly scope?: string | undefined;
+  readonly kvTimeoutMs?: number | undefined;
+  readonly queryTimeoutMs?: number | undefined;
+}
+class CouchbaseCollection extends DocumentCollection<Collection> {
+  constructor(store: DocumentCouchbase, name: string);
+  get native(): Collection;
+  get keyspace(): string;
+}
+class DocumentCouchbase extends DocumentBase<Cluster, DocumentCouchbaseOptions> {
+  static create(name?: string): DocumentCouchbaseSetup;
+  get native(): Cluster;
+  get connected(): Connected;
+  get isConnected(): boolean;
+  get capabilities(): DocumentCapabilities;
+  mapError(e: unknown, op: string): unknown;
+  collection(name: string): CouchbaseCollection;
+}
+class DocumentCouchbaseSetup extends DocumentSetup<DocumentCouchbase, DocumentCouchbaseOptions, DocumentCouchbaseOptions, DocumentCouchbaseNative> {}
+type DocumentCouchbaseNative = ConnectOptions & { readonly durability?: DurabilityLevel; };
+```

@@ -85,7 +85,7 @@ The package defines no literals.
 
 ### Config
 
-- `SearchMeiliConfig`, prefix `SEARCH_MEILI`: `SEARCH_MEILI_URL`: leyyo.core.PlainText, `SEARCH_MEILI_API_KEY`: leyyo.core.PlainText | undefined, `SEARCH_MEILI_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MEILI_EAGER`: boolean | undefined
+- `SearchMeiliConfig` (leyyo.search.meili.SearchMeiliConfig), prefix `SEARCH_MEILI`: `SEARCH_MEILI_URL`: leyyo.core.PlainText, `SEARCH_MEILI_API_KEY`: leyyo.core.PlainText | undefined, `SEARCH_MEILI_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MEILI_EAGER`: boolean | undefined
 
 ## Use cases
 
@@ -148,3 +148,30 @@ feature the engine lacks is a developer error (`leyyo.search.unsupported-filter`
 `leyyo.search.unsupported-setting`), found in the first test, never ignored in silence.
 
 **search-u16**
+
+## Signatures
+
+```ts
+// @leyyo/search-meili
+const SEARCH_MEILI_CONFIG: "leyyo.search.meili.SearchMeiliConfig";
+class SearchMeiliConfig implements SearchMeiliOptions {
+  url: string;
+  apiKey: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchMeiliOptions extends SearchOptions {
+  readonly url: string;
+  readonly apiKey?: string | undefined;
+}
+class SearchMeili extends SearchBase<Meilisearch, SearchMeiliOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchMeiliSetup;
+  get filterOps(): readonly SearchFilterOp[];
+}
+class SearchMeiliSetup extends SearchSetup<SearchMeili, SearchMeiliOptions, SearchMeiliOptions, SearchMeiliNative> {}
+type SearchMeiliNative = Omit<Config, 'host' | 'apiKey'>;
+```

@@ -184,6 +184,53 @@ class RateService {
 | `leyyo.cache.aside.cacheable-conflict`      | two `@Cacheable` of one name differ in TTLs, connection or context          |
 | `leyyo.cache.aside.evict-unknown`           | `@CacheEvict` names no `@Cacheable` of the process                          |
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.cache.aside.broadcast-without-local`: Only a local layer needs its forgets on every pod
+  - Why: A cache server is shared by every pod, so forget clears it once; only the copies in the processes need the broadcast.
+  - Fix: Add the local layer: new CacheAside({ name: '<options.name>', load, local: { maxEntries: 10000 }, broadcast }), or leave broadcast out.
+- `leyyo.cache.aside.cacheable-conflict`: @Cacheable '<options.name>' is used with other settings
+  - Why: Methods that share a name share their values, so their TTLs, connection and context fields are one.
+  - Fix: Give <where> the ttlSeconds, missingTtlSeconds, cache and context of the other @Cacheable('<options.name>'), or another name.
+- `leyyo.cache.aside.evict-unknown`: @CacheEvict '<name>' names no @Cacheable
+  - Why: The key of an eviction is built like the key of its @Cacheable (its context fields and connection); without one in the process the key is unknown.
+  - Fix: Name the @Cacheable of the values <where> changes, or load its class in this process.
+- `leyyo.cache.aside.invalid-clock-skew`: A clock skew is a whole number of milliseconds
+  - Why: forget retires its keys this far ahead of its own clock, so a load of a pod whose clock runs ahead cannot put an old value back.
+  - Fix: Give clockSkewMs as whole milliseconds, 0 or more: new CacheAside({ name, load, clockSkewMs: 1000 }), or leave it out for the default.
+- `leyyo.cache.aside.invalid-local`: The local layer keeps a whole number of entries, 1 or more
+  - Why: The local layer is bounded by count, so a process never holds more than maxEntries ids of a cache-aside.
+  - Fix: Give maxEntries as a whole number: new CacheAside({ name: '<options.name>', load, local: { maxEntries: 10000 } }).
+- `leyyo.cache.aside.invalid-name`: A cache-aside name is kebab-case
+  - Why: The name is the first part of every key of the cache-aside; keys are kebab-case segments joined with a colon (nam.11.1).
+  - Fix: Give a kebab-case name: new CacheAside({ name: 'fx-rate', load }).
+- `leyyo.cache.aside.invalid-ttl`: A TTL is a whole number of seconds
+  - Why: Every entry of cache-aside ends with its TTL, so a missed invalidation does not stay forever (cas.1.5).
+  - Fix: Give <option> as whole seconds, 1 or more: new CacheAside({ name, load, <option>: 600 }), or leave it out for the default.
+- `leyyo.cache.aside.links-need-cache`: Links need a cache connection
+  - Why: A link, its reference and its entries of "not found" live in the cache; the local layer keeps values by id only.
+  - Fix: Give the cache-aside a connection (leave cache out for main), or read by id: new CacheAside({ name: '<options.name>', load, local: { maxEntries: 10000 } }).
+- `leyyo.cache.aside.no-id-of`: Links need the id of a value
+  - Why: A link keeps the id its key leads to, so the value is kept once, under its id.
+  - Fix: Tell how to find the id: new CacheAside({ name: '<options.name>', load, idOf: (v) => v.id, links }).
+- `leyyo.cache.aside.no-key`: <where> needs the key of its calls
+  - Why: Without key, only a method of one string or number argument (or none) is keyed by its arguments.
+  - Fix: Give the key: @Cacheable({ name: '<call.options.name>', key: (a, b) => `${a}:${b}` }).
+- `leyyo.cache.aside.no-store`: A cache-aside without a cache needs its local layer
+  - Why: cache: false keeps values only in the process; without local nothing is kept and every read loads.
+  - Fix: Add the local layer: new CacheAside({ name: '<options.name>', load, cache: false, local: { maxEntries: 10000 } }).
+- `leyyo.cache.aside.not-async`: <decorator> needs a method that returns a promise: <where>
+  - Why: A cached value comes from the cache or its source asynchronously.
+  - Fix: Make <call.member> async.
+- `leyyo.cache.aside.reserved-value`: A serialized value does not start with !
+  - Why: A kept text that starts with ! is the entry of "not found"; the value would read back as missing.
+  - Fix: Make serialize return text that starts with another character, e.g. JSON (serialize: (v) => JSON.stringify(v)).
+- `leyyo.cache.aside.unknown-link`: <name> has no link <link>
+  - Why: A secondary key is read only through a link given when the cache-aside is made.
+  - Fix: Add it: new CacheAside({ name: '<name>', load, idOf, links: { <link>: { load: (key) => store.find(key), keyOf: (v) => v.<link> } } }).
+
 ## Use cases
 
 ### Writes guarded by a revision (2026-11-01)
@@ -289,3 +336,67 @@ context the answer depends on: `@Cacheable({ name: 'price', context: [tenant.tok
   `@Transactional`.
 
 **cache-u13**
+
+## Signatures
+
+```ts
+class CacheAside<T> {
+  readonly name: string;
+  constructor(options: CacheAsideOptions<T>);
+  close(): void;
+  read(id: string, load?: () => Promise<T | undefined>): Promise<T | undefined>;
+  readMany(ids: readonly string[]): Promise<Map<string, T | undefined>>;
+  readBy(link: string, key: string): Promise<T | undefined>;
+  forget(ids: readonly string[]): Promise<void>;
+}
+const cacheAsideCodec: CacheAsideCodec;
+interface CacheAsideBroadcast {
+  readonly topic: string;
+  readonly publish: (topic: string, data: CacheAsideForgotten) => Promise<void>;
+}
+interface CacheAsideCodec {
+  serialize(value: unknown): string;
+  deserialize(text: string): unknown;
+}
+interface CacheAsideForgotten {
+  readonly name: string;
+  readonly ids: readonly string[];
+}
+interface CacheAsideLink<T> {
+  readonly load: (key: string) => Promise<T | undefined>;
+  readonly keyOf: (value: T) => string;
+}
+interface CacheAsideLocal {
+  readonly maxEntries: number;
+}
+interface CacheAsideOptions<T> {
+  readonly name: string;
+  readonly load: (id: string) => Promise<T | undefined>;
+  readonly loadMany?: (ids: readonly string[]) => Promise<ReadonlyMap<string, T>>;
+  readonly links?: Readonly<Record<string, CacheAsideLink<T>>>;
+  readonly idOf?: (value: T) => string;
+  readonly cache?: string | false;
+  readonly local?: CacheAsideLocal;
+  readonly broadcast?: CacheAsideBroadcast;
+  readonly ttlSeconds?: number;
+  readonly missingTtlSeconds?: number;
+  readonly clockSkewMs?: number;
+  readonly serialize?: (value: T) => string;
+  readonly deserialize?: (text: string) => T;
+}
+const CacheEvict: ((options: CacheEvictOptions) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").Dec…
+const Cacheable: ((options: CacheableOptions) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").Decor…
+interface CacheEvictOptions {
+  readonly name: string;
+  readonly key?: (...args: readonly never[]) => string | number | readonly (string | number)[];
+}
+type CacheKeyOf = (...args: readonly never[]) => string | number;
+interface CacheableOptions {
+  readonly name: string;
+  readonly key?: CacheKeyOf;
+  readonly context?: readonly Token<unknown>[];
+  readonly ttlSeconds?: number;
+  readonly missingTtlSeconds?: number;
+  readonly cache?: string;
+}
+```

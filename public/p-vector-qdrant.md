@@ -80,7 +80,15 @@ The package defines no literals.
 
 ### Config
 
-- `VectorQdrantConfig`, prefix `VECTOR_QDRANT`: `VECTOR_QDRANT_URL`: leyyo.core.PlainText, `VECTOR_QDRANT_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_QDRANT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_QDRANT_EAGER`: boolean | undefined
+- `VectorQdrantConfig` (leyyo.vector.qdrant.VectorQdrantConfig), prefix `VECTOR_QDRANT`: `VECTOR_QDRANT_URL`: leyyo.core.PlainText, `VECTOR_QDRANT_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_QDRANT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_QDRANT_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.qdrant.not-loaded`: The Qdrant library is loaded when a store opens
+  - Why: The driver loads `@qdrant/js-client-rest` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
 
 ## Use cases
 
@@ -182,5 +190,40 @@ VectorQdrant.create('docs').configure(VECTOR_QDRANT_CONFIG).attach(); // opens o
   more than a fast start; `VECTOR_EAGER=false` leaves every store, the memory one too, for its
   first call.
 - A wrong config is still a failed start, opened or not.
+- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
+  client per request on an edge runtime comes later without changing the API; the open on the
+  first call stays as it is.
 
 **vector-u219** vector-t215, vector-t216, vector-t218, vector-t221
+
+**vector-d230** vector-t228 — `connectionScope: 'request'` on a driver that runs `process` only:
+refused at attach, or at start when the options come from a config, never ignored.
+
+**vector-e231** vector-t229 — A driver that lists `request` in its `connectionScopes` runs per
+request, and a store of that scope still opens on its first call.
+
+## The NestJS way and the Leyyo way
+
+- `connectionScope: 'request'` on a driver that runs `process` only:
+
+## Signatures
+
+```ts
+// @leyyo/vector-qdrant
+const VECTOR_QDRANT_CONFIG: "leyyo.vector.qdrant.VectorQdrantConfig";
+class VectorQdrantConfig implements VectorQdrantOptions {
+  url: string;
+  apiKey: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorQdrantOptions extends VectorOptions {
+  readonly url: string;
+  readonly apiKey?: string | undefined;
+}
+class VectorQdrant extends VectorBase<QdrantClient, VectorQdrantOptions> {
+  static create(name?: string): VectorQdrantSetup;
+}
+class VectorQdrantSetup extends VectorSetup<VectorQdrant, VectorQdrantOptions, VectorQdrantOptions, VectorQdrantNative> {}
+type VectorQdrantNative = Omit<QdrantClientParams, 'url' | 'host' | 'port' | 'https' | 'prefix' | 'apiKey'>;
+```

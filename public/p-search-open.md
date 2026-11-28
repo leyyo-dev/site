@@ -118,4 +118,33 @@ The package defines no literals.
 
 ### Config
 
-- `SearchOpenConfig`, prefix `SEARCH_OPEN`: `SEARCH_OPEN_NODES`: List<leyyo.core.PlainText>, `SEARCH_OPEN_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_OPEN_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_OPEN_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_OPEN_EAGER`: boolean | undefined
+- `SearchOpenConfig` (leyyo.search.open.SearchOpenConfig), prefix `SEARCH_OPEN`: `SEARCH_OPEN_NODES`: List<leyyo.core.PlainText>, `SEARCH_OPEN_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_OPEN_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_OPEN_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_OPEN_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/search-open
+const SEARCH_OPEN_CONFIG: "leyyo.search.open.SearchOpenConfig";
+class SearchOpenConfig implements SearchOpenOptions {
+  nodes: string[];
+  username: string | undefined;
+  password: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchOpenOptions extends SearchOptions {
+  readonly nodes: readonly string[];
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+}
+class SearchOpen extends SearchBase<Client, SearchOpenOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchOpenSetup;
+  get languages(): readonly SearchLanguage[];
+}
+class SearchOpenSetup extends SearchSetup<SearchOpen, SearchOpenOptions, SearchOpenOptions, SearchOpenNative> {}
+type SearchOpenNative = Omit<ClientOptions, 'node' | 'nodes' | 'auth'>;
+```

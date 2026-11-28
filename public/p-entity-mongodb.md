@@ -28,3 +28,12 @@ MongoEntityStore.create().store('main').attach(); // the entity store `main`
 - Collections (and their indexes) are created by a command, never on connect.
 - Its tests run the shared tests of `@leyyo/entity/testing` on a real server; see the workspace's
   `test/mongodb.test.ts` for the variables.
+
+## Signatures
+
+```ts
+class MongoEntityStore extends DocumentEntityStore<DocumentMongodb> {
+  static create(name?: string): MongoEntityStoreSetup;
+}
+class MongoEntityStoreSetup extends DocumentEntityStoreSetup<MongoEntityStore, DocumentMongodb> {}
+```

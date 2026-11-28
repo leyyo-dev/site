@@ -151,4 +151,79 @@ The package defines no literals.
 
 ### Config
 
-- `SearchManticoreConfig`, prefix `SEARCH_MANTICORE`: `SEARCH_MANTICORE_URL`: leyyo.core.PlainText, `SEARCH_MANTICORE_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_MANTICORE_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_MANTICORE_TOKEN`: leyyo.core.PlainText | undefined, `SEARCH_MANTICORE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MANTICORE_EAGER`: boolean | undefined
+- `SearchManticoreConfig` (leyyo.search.manticore.SearchManticoreConfig), prefix `SEARCH_MANTICORE`: `SEARCH_MANTICORE_URL`: leyyo.core.PlainText, `SEARCH_MANTICORE_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_MANTICORE_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_MANTICORE_TOKEN`: leyyo.core.PlainText | undefined, `SEARCH_MANTICORE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MANTICORE_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/search-manticore
+const SEARCH_MANTICORE_CONFIG: "leyyo.search.manticore.SearchManticoreConfig";
+class SearchManticoreConfig implements SearchManticoreOptions {
+  url: string;
+  username: string | undefined;
+  password: string | undefined;
+  token: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchManticoreOptions extends SearchOptions {
+  readonly url: string;
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+  readonly token?: string | undefined;
+}
+class SearchManticore extends SearchBase<ManticoreClient, SearchManticoreOptions> {
+  readonly hasFacets: boolean;
+  readonly hasArrayFacets: boolean;
+  readonly hasFieldLanguages: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchManticoreSetup;
+  get languages(): readonly SearchLanguage[];
+  get filterOps(): readonly SearchFilterOp[];
+}
+class SearchManticoreSetup extends SearchSetup<SearchManticore, SearchManticoreOptions, SearchManticoreOptions, SearchManticoreNative> {}
+interface ManticoreClient {
+  readonly client: ManticoreApiClient;
+  readonly utils: ManticoreUtilsApi;
+  readonly index: ManticoreIndexApi;
+  readonly search: ManticoreSearchApi;
+}
+interface SearchManticoreNative {
+  readonly timeout?: number | undefined;
+  readonly defaultHeaders?: Readonly<Record<string, string>> | undefined;
+}
+interface ManticoreApiClient {
+  basePath: string;
+  timeout: number;
+  defaultHeaders: Record<string, string>;
+  readonly authentications: { readonly basicAuth: { type: 'basic'; username?: string; password?: string; }; readonly bearerAuth: { type: 'bearer'; accessToken?…
+  callApi(path: string, method: string, pathParams: Record<string, unknown>, queryParams: Record<string, unknown>, headerParams: Record<string, unknown>, formP…
+}
+interface ManticoreIndexApi {
+  insert(request: object): Promise<unknown>;
+  replace(request: object): Promise<unknown>;
+  update(request: object): Promise<unknown>;
+  delete(request: object): Promise<unknown>;
+  bulk(body: string): Promise<unknown>;
+}
+interface ManticoreLibrary {
+  readonly ApiClient: new (basePath?: string) => ManticoreApiClient;
+  readonly UtilsApi: new (client?: ManticoreApiClient) => ManticoreUtilsApi;
+  readonly IndexApi: new (client?: ManticoreApiClient) => ManticoreIndexApi;
+  readonly SearchApi: new (client?: ManticoreApiClient) => ManticoreSearchApi;
+}
+interface ManticoreSearchApi {
+  search(request: object): Promise<unknown>;
+}
+interface ManticoreSqlResponse {
+  getActualInstance(): unknown;
+}
+interface ManticoreUtilsApi {
+  sql(body: string, options?: { readonly rawResponse?: boolean; }): Promise<ManticoreSqlResponse>;
+}
+
+// @leyyo/search-manticore/sdk
+const manticoresearch: ManticoreLibrary;
+```

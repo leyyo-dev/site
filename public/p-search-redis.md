@@ -148,4 +148,31 @@ The package defines no literals.
 
 ### Config
 
-- `SearchRedisConfig`, prefix `SEARCH_REDIS`: `SEARCH_REDIS_KEY_PREFIX`: leyyo.core.PlainText | undefined, `SEARCH_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_REDIS_EAGER`: boolean | undefined = undefined
+- `SearchRedisConfig` (leyyo.search.redis.SearchRedisConfig), prefix `SEARCH_REDIS`: `SEARCH_REDIS_KEY_PREFIX`: leyyo.core.PlainText | undefined, `SEARCH_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_REDIS_EAGER`: boolean | undefined = undefined
+
+## Signatures
+
+```ts
+const SEARCH_REDIS_CONFIG: "leyyo.search.redis.SearchRedisConfig";
+class SearchRedisConfig extends CacheRedisConfig implements SearchRedisOptions {
+  keyPrefix: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchRedisOptions extends CacheRedisOptions, SearchOptions {
+  readonly keyPrefix?: string | undefined;
+}
+class SearchRedis extends SearchBase<RedisSearchClient, SearchRedisOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldLanguages: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchRedisSetup;
+  get languages(): readonly SearchLanguage[];
+  get connection(): CacheRedis | undefined;
+}
+class SearchRedisSetup extends SearchSetup<SearchRedis, SearchRedisOptions, SearchRedisOptions, RedisClientOptions> {}
+type RedisClientOptions = Parameters<CacheRedisSetup['native']>[0];
+type RedisSearchClient = RedisClient;
+```

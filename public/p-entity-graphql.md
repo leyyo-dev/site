@@ -98,3 +98,81 @@ export class BikeResolver extends EntityResolver(Bike) {}
 - dto: `FilterConditionDto`
 - dto: `FilterOrderDto`
 - dto: `PairDto`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.entity.graphql.missing-field-type`: <fqn>.<field.name>: relations and enums of an entity served over GraphQL carry @Field, e.g. @Field('object')
+  - Why: The input types of the mutations are made from the @Field types of the entity; a field without one has no input type.
+  - Fix: Add @Field next to the relation or enum: @Field('object') @Relation(() => Brand) <field.name>!: { id: string };
+- `leyyo.entity.graphql.unnamed-enum`
+  - Why: The pair type of an enum is named after its list, so the list needs an FQN; it also names the texts of its values.
+  - Fix: Register the list: defineLiteral(BikeCategoryItems, 'velo.catalog.BikeCategory');
+
+## Signatures
+
+```ts
+function EntityResolver(entity: AnyClass, options?: EntityResolverOptions): EntityResolverClass;
+type EntityResolverClass = new () => EntityResolverShape;
+interface EntityResolverOptions {
+  readonly name?: string;
+  readonly plural?: string;
+}
+interface EntityResolverShape {
+  one(input: IdInput): Promise<EntityDocument>;
+  list(input: PageInput): Promise<HttpList<EntityDocument>>;
+  filter(input: FilterInput): Promise<HttpList<EntityDocument>>;
+  pairs(input: PairSearchInput): Promise<HttpList<Pair>>;
+  pairsOf(input: IdsInput): Promise<HttpList<Pair>>;
+  pair(input: IdInput): Promise<Pair>;
+  create(input: EntityDocument): Promise<EntityDocument>;
+  replace(input: RevisionInput & EntityDocument): Promise<EntityDocument>;
+  patch(input: RevisionInput & EntityDocument): Promise<EntityDocument>;
+  remove(input: IdInput): Promise<boolean>;
+  clone(input: IdInput & EntityDocument): Promise<EntityDocument>;
+}
+interface FilterInput extends PageInput {
+  query?: string;
+  where?: FilterCondition[];
+  orderBy?: FilterOrder[];
+}
+interface IdInput {
+  id: string;
+}
+interface IdsInput {
+  ids: string[];
+}
+interface PageInput {
+  limit: number;
+  offset: number;
+}
+interface PairSearchInput extends PageInput {
+  query?: string;
+}
+interface RevisionInput extends IdInput {
+  revision?: number;
+}
+class FilterConditionDto {
+  name: string;
+  op: FilterOp;
+  values?: (string | number | boolean)[];
+}
+class FilterOrderDto {
+  name: string;
+  direction: 'asc' | 'desc';
+}
+class PairDto {
+  id: string | number;
+  name: string;
+  icon?: string;
+  color?: string;
+  bgColor?: string;
+  url?: string;
+}
+const pairTypes: PairTypes;
+interface PairTypes {
+  of(entity: AnyClass): DtoClass;
+  ofEnum(keys: readonly string[]): DtoClass;
+}
+```

@@ -82,13 +82,21 @@ test run with no server.
 
 ### Config
 
-- `SearchMigrateConfig`, prefix `SEARCH_MIGRATE`: `SEARCH_MIGRATE_ON_START`: boolean = false
-- `SearchSeedConfig`, prefix `SEARCH_SEED`: `SEARCH_SEED_ON_START`: boolean = false
+- `SearchMigrateConfig` (leyyo.search.migrate.SearchMigrateConfig), prefix `SEARCH_MIGRATE`: `SEARCH_MIGRATE_ON_START`: boolean = false
+- `SearchSeedConfig` (leyyo.search.migrate.SearchSeedConfig), prefix `SEARCH_SEED`: `SEARCH_SEED_ON_START`: boolean = false
 
 ### Other exports
 
 - host: `SearchMigrateHost`
 - host: `SearchSeedHost`
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.search.migrate.task-only`: The migrations of <tech> (<name>) run only from a task
+  - Why: <tech> has no conditional write, so nothing keeps two pods that start together from running the same step; one process of a deploy job runs them instead (decided 2026-11-20).
+  - Fix: Run them with `leyyo run search.migrate` (and search.seed) in a job before the pods start, and leave SEARCH_MIGRATE_ON_START and SEARCH_SEED_ON_START off for an application on <tech>.
 
 ## Use cases
 
@@ -122,3 +130,40 @@ a SQL or Redis connection the application may not have; one process of a deploy 
 way to run once where the engine cannot help.
 
 **search-u26** search-t367, search-t370, search-t376
+
+## Signatures
+
+```ts
+const searchArea: MigrateArea<SearchBase, SearchBase>;
+const searchMigrate: SearchMigrate;
+const searchMigrations: import("@leyyo/migrate").Migrations<SearchBase<unknown, import("@leyyo/search").SearchOptions, import("@leyyo/search").SearchOptions>>;
+const searchSeeds: import("@leyyo/migrate").Seeds<SearchBase<unknown, import("@leyyo/search").SearchOptions, import("@leyyo/search").SearchOptions>>;
+interface SearchMigrate {
+  migrate(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+  seed(args?: readonly string[]): Promise<readonly MigrateReport[]>;
+}
+const SEARCH_MIGRATE_CONFIG: "leyyo.search.migrate.SearchMigrateConfig";
+const SEARCH_SEED_CONFIG: "leyyo.search.migrate.SearchSeedConfig";
+class SearchMigrateConfig {
+  onStart: boolean;
+}
+class SearchSeedConfig {
+  onStart: boolean;
+}
+const SEARCH_MIGRATE_HISTORY_KEY: "leyyo-migrate:history";
+const SEARCH_MIGRATE_INDEX: "leyyo_migrations";
+const SEARCH_MIGRATE_LEASE_KEY: "leyyo-migrate:lease";
+class SearchMigrateTarget implements MigrateTarget<SearchBase> {
+  readonly area: "search";
+  readonly tech: string;
+  readonly name: string;
+  constructor(_engine: SearchBase);
+  locked<T>(work: (session: MigrateSession<SearchBase>) => Promise<T>): Promise<T>;
+}
+class SearchMigrateHost {
+  migrate(): Promise<void>;
+}
+class SearchSeedHost {
+  seed(): Promise<void>;
+}
+```

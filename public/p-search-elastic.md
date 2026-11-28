@@ -119,7 +119,7 @@ The package defines no literals.
 
 ### Config
 
-- `SearchElasticConfig`, prefix `SEARCH_ELASTIC`: `SEARCH_ELASTIC_NODES`: List<leyyo.core.PlainText>, `SEARCH_ELASTIC_API_KEY`: leyyo.core.PlainText | undefined, `SEARCH_ELASTIC_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_ELASTIC_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_ELASTIC_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_ELASTIC_EAGER`: boolean | undefined
+- `SearchElasticConfig` (leyyo.search.elastic.SearchElasticConfig), prefix `SEARCH_ELASTIC`: `SEARCH_ELASTIC_NODES`: List<leyyo.core.PlainText>, `SEARCH_ELASTIC_API_KEY`: leyyo.core.PlainText | undefined, `SEARCH_ELASTIC_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_ELASTIC_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_ELASTIC_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_ELASTIC_EAGER`: boolean | undefined
 
 ## Use cases
 
@@ -158,5 +158,49 @@ SearchElastic.create('catalog').configure(SEARCH_ELASTIC_CONFIG).attach(); // op
 - A wrong config is still a failed start, opened or not.
 - The records of an engine in the process (a migration's lease and history) open it on their first
   use and are measured, as on an engine with a server.
+- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
+  client per request on an edge runtime comes later without changing the API; the open on the
+  first call stays as it is.
 
 **search-u368** search-t364, search-t365, search-t366, search-t369, search-t371, search-t377
+
+**search-d380** search-t378 — `connectionScope: 'request'` on a driver that runs `process` only:
+refused at attach, or at start when the options come from a config, never ignored.
+
+**search-e381** search-t379 — A driver that lists `request` in its `connectionScopes` runs per
+request, and an engine of that scope still opens on its first call.
+
+## The NestJS way and the Leyyo way
+
+- `connectionScope: 'request'` on a driver that runs `process` only:
+
+## Signatures
+
+```ts
+// @leyyo/search-elastic
+const SEARCH_ELASTIC_CONFIG: "leyyo.search.elastic.SearchElasticConfig";
+class SearchElasticConfig implements SearchElasticOptions {
+  nodes: string[];
+  apiKey: string | undefined;
+  username: string | undefined;
+  password: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchElasticOptions extends SearchOptions {
+  readonly nodes: readonly string[];
+  readonly apiKey?: string | undefined;
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+}
+class SearchElastic extends SearchBase<Client, SearchElasticOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchElasticSetup;
+  get languages(): readonly SearchLanguage[];
+}
+class SearchElasticSetup extends SearchSetup<SearchElastic, SearchElasticOptions, SearchElasticOptions, SearchElasticNative> {}
+type SearchElasticNative = Omit<ClientOptions, 'node' | 'nodes' | 'auth' | 'cloud'>;
+```

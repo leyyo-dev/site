@@ -28,3 +28,12 @@ CouchbaseEntityStore.create().store('main').attach(); // the entity store `main`
 - Collections (and their indexes) are created by a command, never on connect.
 - Its tests run the shared tests of `@leyyo/entity/testing` on a real server; see the workspace's
   `test/couchbase.test.ts` for the variables.
+
+## Signatures
+
+```ts
+class CouchbaseEntityStore extends DocumentEntityStore<DocumentCouchbase> {
+  static create(name?: string): CouchbaseEntityStoreSetup;
+}
+class CouchbaseEntityStoreSetup extends DocumentEntityStoreSetup<CouchbaseEntityStore, DocumentCouchbase> {}
+```

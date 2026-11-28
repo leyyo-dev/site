@@ -512,6 +512,36 @@ searchMigrations.define({
     nest: 'One client per engine, its configuration read by hand; migrations of an index written as scripts of their own.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      '`connectionScope` of the options (`SearchConnectionScope`, a literal whose values `SearchConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when an engine is eager, else on its first call) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `engine.connectionScope` tells the scope, once the config is loaded for an engine that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (the in-process ones (FlexSearch, Fuse.js, Orama, MiniSearch) and `SearchMemory` included); `request` on one is the developer error `leyyo.search.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens: a `process` engine is still left for its first call unless it is eager.',
+    examples: [
+      {
+        id: 'search-connection-scope',
+        title: 'The catalog engine with one client per request, refused',
+        intro:
+          'The bike catalog search is tried with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it instead of sharing a socket the runtime forbids.',
+        source: 'search-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { SearchConnectionScopeItems, SearchHost, SearchMemory, searches } from '@leyyo/search';
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', SearchConnectionScopeItems);
+const app = await testKit.app({ classes: [SearchHost], setup: () => { SearchMemory.configure({}); } }); // hide
+out('connectionScope', searches.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => SearchMemory.create('edge').configure({ connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'An Elasticsearch client made by its module lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'operations',
     principles: ['12f-11'],
     level: 'scale',

@@ -473,6 +473,37 @@ await app.stop(); // hide`,
     nest: '`TypeOrmHealthIndicator` of Terminus listed by hand; metrics and connection events are code of your own.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one pool for the process',
+    summary:
+      '`connectionScope` of the options (`SqlConnectionScope`, a literal whose values `SqlConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when it is eager, else on its first statement) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. The drivers of leyyo/sql-mono run on Node.js pools and take `process` only; `request` on them is a developer error at attach (`leyyo.sql.unsupported-scope`). A driver that runs per request (an edge driver) adds it to its `connectionScopes`.',
+    examples: [
+      {
+        id: 'sql-connection-scope',
+        title: 'SQLite with one client per request, refused',
+        intro:
+          'The connection is tried with one client per request, as a Worker would need. The SQLite driver runs on one database for the process, so the attach refuses it.',
+        source: 'sql-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { SqlConnectionScopeItems, SqlHost, sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test'; // hide
+import { testTool } from '@leyyo/core/testing'; // hide
+
+out('scopes', SqlConnectionScopeItems);
+const app = await testKit.app({ classes: [SqlHost], setup: () => { SqlSqlite.create().configure({ file: ':memory:' }).attach(); } }); // hide
+out('connectionScope', sqls.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver of this repository runs it
+out('request', testTool.codeOf(() => SqlSqlite.create().configure({ file: ':memory:', connectionScope: 'request' }).attach()));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A TypeORM data source or a `pg` pool lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'own-driver',
     principles: ['solid-d', 'solid-l'],
     level: 'extend',

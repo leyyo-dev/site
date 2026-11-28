@@ -58,6 +58,20 @@
         "code": "\"Graph database main is unavailable (get-record)\""
       }
     ],
+    "graphdb-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.graphdb.unsupported-scope\""
+      }
+    ],
     "graphdb-operations": [
       {
         "label": "opened",

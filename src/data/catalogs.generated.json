@@ -1972,32 +1972,6 @@
       ]
     },
     {
-      "name": "FileNotFoundError",
-      "fqn": "leyyo.file.FileNotFoundError",
-      "package": "@leyyo/file",
-      "parent": "NotFoundError",
-      "status": 404,
-      "isInherited": true,
-      "message": "The file {{id}} was not found",
-      "params": [
-        "id"
-      ]
-    },
-    {
-      "name": "FileVersionConflictError",
-      "fqn": "leyyo.file.FileVersionConflictError",
-      "package": "@leyyo/file",
-      "parent": "ConflictError",
-      "status": 409,
-      "isInherited": true,
-      "message": "The file {{id}} is at version {{version}}, not {{given}}",
-      "params": [
-        "id",
-        "version",
-        "given"
-      ]
-    },
-    {
       "name": "ChunkedUploadBusyError",
       "fqn": "leyyo.file.chunked.ChunkedUploadBusyError",
       "package": "@leyyo/file-chunked",
@@ -17622,6 +17596,7 @@
           "name": "eager",
           "env": "SEARCH_POSTGRES_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -21529,6 +21504,7 @@
           "name": "eager",
           "env": "VECTOR_POSTGRES_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -21675,6 +21651,7 @@
           "name": "eager",
           "env": "VECTOR_SQLITE_EAGER",
           "type": "boolean | undefined",
+          "initial": "undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -22837,6 +22814,15 @@
       ]
     },
     {
+      "name": "BrokerConnectionScope",
+      "fqn": "leyyo.broker.BrokerConnectionScope",
+      "package": "@leyyo/broker",
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "name": "ConsumeResult",
       "fqn": "leyyo.broker.ConsumeResult",
       "package": "@leyyo/broker",
@@ -22856,6 +22842,42 @@
         "starting",
         "paused",
         "down"
+      ]
+    },
+    {
+      "name": "DeliveryMode",
+      "fqn": "leyyo.broker.DeliveryMode",
+      "package": "@leyyo/broker",
+      "values": [
+        "pull",
+        "push"
+      ]
+    },
+    {
+      "name": "RetryMode",
+      "fqn": "leyyo.broker.RetryMode",
+      "package": "@leyyo/broker",
+      "values": [
+        "in-process",
+        "single-try"
+      ]
+    },
+    {
+      "name": "BucketConnectionScope",
+      "fqn": "leyyo.bucket.BucketConnectionScope",
+      "package": "@leyyo/bucket",
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
+      "name": "CacheConnectionScope",
+      "fqn": "leyyo.cache.CacheConnectionScope",
+      "package": "@leyyo/cache",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -23429,6 +23451,15 @@
       ]
     },
     {
+      "name": "DocumentConnectionScope",
+      "fqn": "leyyo.document.DocumentConnectionScope",
+      "package": "@leyyo/document",
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "name": "DocumentOp",
       "fqn": "leyyo.document.DocumentOp",
       "package": "@leyyo/document",
@@ -23485,6 +23516,15 @@
         "insert",
         "always",
         "if-empty"
+      ]
+    },
+    {
+      "name": "EntityConnectionScope",
+      "fqn": "leyyo.entity.EntityConnectionScope",
+      "package": "@leyyo/entity",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -23575,15 +23615,6 @@
         "recover",
         "clone",
         "raw"
-      ]
-    },
-    {
-      "name": "FileState",
-      "fqn": "leyyo.file.FileState",
-      "package": "@leyyo/file",
-      "values": [
-        "newly",
-        "claimed"
       ]
     },
     {
@@ -23691,6 +23722,15 @@
         "completed",
         "compensated",
         "failed"
+      ]
+    },
+    {
+      "name": "GraphdbConnectionScope",
+      "fqn": "leyyo.graphdb.GraphdbConnectionScope",
+      "package": "@leyyo/graphdb",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -23912,6 +23952,15 @@
       ]
     },
     {
+      "name": "MqttConnectionScope",
+      "fqn": "leyyo.mqtt.MqttConnectionScope",
+      "package": "@leyyo/mqtt",
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "name": "MqttFormat",
       "fqn": "leyyo.mqtt.MqttFormat",
       "package": "@leyyo/mqtt",
@@ -24108,6 +24157,15 @@
       ]
     },
     {
+      "name": "PubsubConnectionScope",
+      "fqn": "leyyo.pubsub.PubsubConnectionScope",
+      "package": "@leyyo/pubsub",
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "name": "DeliveryMode",
       "fqn": "leyyo.queue.DeliveryMode",
       "package": "@leyyo/queue",
@@ -24126,6 +24184,15 @@
         "active",
         "completed",
         "failed"
+      ]
+    },
+    {
+      "name": "QueueConnectionScope",
+      "fqn": "leyyo.queue.QueueConnectionScope",
+      "package": "@leyyo/queue",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -24269,6 +24336,15 @@
         "started",
         "progressed",
         "finished"
+      ]
+    },
+    {
+      "name": "SearchConnectionScope",
+      "fqn": "leyyo.search.SearchConnectionScope",
+      "package": "@leyyo/search",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -24538,6 +24614,15 @@
         "minute",
         "second",
         "millisecond"
+      ]
+    },
+    {
+      "name": "VectorConnectionScope",
+      "fqn": "leyyo.vector.VectorConnectionScope",
+      "package": "@leyyo/vector",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -24957,6 +25042,19 @@
       "prefix": "BROKER"
     },
     {
+      "fqn": "leyyo.broker.BrokerConnectionScope",
+      "kind": "literal",
+      "name": "BrokerConnectionScope",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.broker.BrokerDataVersionInvalidError",
       "kind": "error",
       "name": "BrokerDataVersionInvalidError",
@@ -25083,7 +25181,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 11,
       "values": [
         "ok",
         "retried",
@@ -25098,12 +25196,25 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 12,
       "values": [
         "running",
         "starting",
         "paused",
         "down"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.DeliveryMode",
+      "kind": "literal",
+      "name": "DeliveryMode",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 13,
+      "values": [
+        "pull",
+        "push"
       ]
     },
     {
@@ -25190,7 +25301,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 125,
+      "line": 140,
       "targets": [
         "class"
       ]
@@ -25235,7 +25346,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 133,
+      "line": 148,
       "targets": [
         "method"
       ]
@@ -25273,6 +25384,19 @@
       "source": "workspaces/rabbitmq/src/config/rabbitmq.config.ts",
       "line": 29,
       "prefix": "BROKER_RABBITMQ"
+    },
+    {
+      "fqn": "leyyo.broker.RetryMode",
+      "kind": "literal",
+      "name": "RetryMode",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 14,
+      "values": [
+        "in-process",
+        "single-try"
+      ]
     },
     {
       "fqn": "leyyo.bucket.aws.BucketAwsConfig",
@@ -25347,6 +25471,19 @@
       "params": [
         "bucket",
         "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.bucket.BucketConnectionScope",
+      "kind": "literal",
+      "name": "BucketConnectionScope",
+      "package": "@leyyo/bucket",
+      "repo": "bucket-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -25841,6 +25978,19 @@
       ]
     },
     {
+      "fqn": "leyyo.cache.CacheConnectionScope",
+      "kind": "literal",
+      "name": "CacheConnectionScope",
+      "package": "@leyyo/cache",
+      "repo": "cache-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 7,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.cache.CacheQuotaError",
       "kind": "error",
       "name": "CacheQuotaError",
@@ -25897,7 +26047,7 @@
       "package": "@leyyo/cache",
       "repo": "cache-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 6,
+      "line": 8,
       "values": [
         "standalone",
         "cluster",
@@ -27327,6 +27477,24 @@
       "prefix": "CORRELATION"
     },
     {
+      "fqn": "leyyo.core.Deprecated",
+      "kind": "decorator",
+      "name": "Deprecated",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/registry/deprecated.ts",
+      "line": 86,
+      "targets": [
+        "class",
+        "method",
+        "getter",
+        "setter",
+        "accessor",
+        "field"
+      ],
+      "repeat": "once"
+    },
+    {
       "fqn": "leyyo.core.Discriminator",
       "kind": "decorator",
       "name": "Discriminator",
@@ -27706,7 +27874,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/di/container.ts",
-      "line": 118,
+      "line": 119,
       "targets": [
         "class"
       ]
@@ -28388,7 +28556,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 101,
+      "line": 105,
       "targets": [
         "method"
       ]
@@ -28413,7 +28581,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 117,
+      "line": 129,
       "targets": [
         "method"
       ]
@@ -28425,7 +28593,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 109,
+      "line": 113,
       "targets": [
         "method"
       ]
@@ -28437,7 +28605,19 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 125,
+      "line": 137,
+      "targets": [
+        "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.OnVerify",
+      "kind": "decorator",
+      "name": "OnVerify",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/lifecycle/hooks.ts",
+      "line": 121,
       "targets": [
         "method"
       ]
@@ -29427,7 +29607,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 8,
       "values": [
         "count",
         "sum",
@@ -29496,6 +29676,19 @@
       ]
     },
     {
+      "fqn": "leyyo.document.DocumentConnectionScope",
+      "kind": "literal",
+      "name": "DocumentConnectionScope",
+      "package": "@leyyo/document",
+      "repo": "document-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 9,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.document.DocumentExistsError",
       "kind": "error",
       "name": "DocumentExistsError",
@@ -29553,7 +29746,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 10,
       "values": [
         "null",
         "not-null",
@@ -30163,7 +30356,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 16,
+      "line": 17,
       "values": [
         "trash",
         "recover",
@@ -30177,7 +30370,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 14,
+      "line": 15,
       "values": [
         "insert",
         "always",
@@ -30206,13 +30399,26 @@
       "line": 9
     },
     {
+      "fqn": "leyyo.entity.EntityConnectionScope",
+      "kind": "literal",
+      "name": "EntityConnectionScope",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 23,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.entity.EntityEvent",
       "kind": "literal",
       "name": "EntityEvent",
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 17,
+      "line": 18,
       "values": [
         "portion-changed",
         "record-created",
@@ -30292,7 +30498,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 18
+      "line": 19
     },
     {
       "fqn": "leyyo.entity.http.EntityRoute",
@@ -30414,7 +30620,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 13,
+      "line": 14,
       "values": [
         "keep",
         "mark",
@@ -30437,7 +30643,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 19
+      "line": 20
     },
     {
       "fqn": "leyyo.entity.PortionMode",
@@ -30446,7 +30652,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 12,
+      "line": 13,
       "values": [
         "historical",
         "current"
@@ -30574,7 +30780,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 20
+      "line": 21
     },
     {
       "fqn": "leyyo.entity.ReportSyntaxError",
@@ -30616,7 +30822,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 21
+      "line": 22
     },
     {
       "fqn": "leyyo.entity.StoreChangedError",
@@ -30801,7 +31007,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 15,
+      "line": 16,
       "values": [
         "preserve",
         "strip",
@@ -31195,53 +31401,6 @@
       "params": [
         "name",
         "sizeBytes"
-      ]
-    },
-    {
-      "fqn": "leyyo.file.FileNotFoundError",
-      "kind": "error",
-      "name": "FileNotFoundError",
-      "package": "@leyyo/file",
-      "repo": "file-mono",
-      "source": "workspaces/base/src/errors/file-not-found.error.ts",
-      "line": 8,
-      "status": 404,
-      "isInherited": true,
-      "parent": "NotFoundError",
-      "message": "The file {{id}} was not found",
-      "params": [
-        "id"
-      ]
-    },
-    {
-      "fqn": "leyyo.file.FileState",
-      "kind": "literal",
-      "name": "FileState",
-      "package": "@leyyo/file",
-      "repo": "file-mono",
-      "source": "workspaces/base/src/literals.ts",
-      "line": 6,
-      "values": [
-        "newly",
-        "claimed"
-      ]
-    },
-    {
-      "fqn": "leyyo.file.FileVersionConflictError",
-      "kind": "error",
-      "name": "FileVersionConflictError",
-      "package": "@leyyo/file",
-      "repo": "file-mono",
-      "source": "workspaces/base/src/errors/file-version-conflict.error.ts",
-      "line": 8,
-      "status": 409,
-      "isInherited": true,
-      "parent": "ConflictError",
-      "message": "The file {{id}} is at version {{version}}, not {{given}}",
-      "params": [
-        "id",
-        "version",
-        "given"
       ]
     },
     {
@@ -32385,6 +32544,19 @@
       "prefix": "GRAPHDB"
     },
     {
+      "fqn": "leyyo.graphdb.GraphdbConnectionScope",
+      "kind": "literal",
+      "name": "GraphdbConnectionScope",
+      "package": "@leyyo/graphdb",
+      "repo": "graphdb-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 7,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.graphdb.GraphQueryError",
       "kind": "error",
       "name": "GraphQueryError",
@@ -32491,7 +32663,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 6,
+      "line": 8,
       "values": [
         "out",
         "in",
@@ -33349,7 +33521,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 147,
+      "line": 148,
       "targets": [
         "class"
       ]
@@ -35455,13 +35627,26 @@
       "prefix": "MQTT"
     },
     {
+      "fqn": "leyyo.mqtt.MqttConnectionScope",
+      "kind": "literal",
+      "name": "MqttConnectionScope",
+      "package": "@leyyo/mqtt",
+      "repo": "mqtt-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.mqtt.MqttFormat",
       "kind": "literal",
       "name": "MqttFormat",
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 9,
       "values": [
         "json",
         "text",
@@ -36807,6 +36992,19 @@
       "prefix": "PUBSUB"
     },
     {
+      "fqn": "leyyo.pubsub.PubsubConnectionScope",
+      "kind": "literal",
+      "name": "PubsubConnectionScope",
+      "package": "@leyyo/pubsub",
+      "repo": "pubsub-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.pubsub.PubsubMessageTooLargeError",
       "kind": "error",
       "name": "PubsubMessageTooLargeError",
@@ -36927,7 +37125,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 10,
       "values": [
         "pull",
         "push"
@@ -36964,7 +37162,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 11,
       "values": [
         "waiting",
         "delayed",
@@ -37045,6 +37243,19 @@
       "source": "workspaces/base/src/config/queue.config.ts",
       "line": 11,
       "prefix": "QUEUE"
+    },
+    {
+      "fqn": "leyyo.queue.QueueConnectionScope",
+      "kind": "literal",
+      "name": "QueueConnectionScope",
+      "package": "@leyyo/queue",
+      "repo": "queue-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 9,
+      "values": [
+        "process",
+        "request"
+      ]
     },
     {
       "fqn": "leyyo.queue.QueueJobInvalidError",
@@ -37167,7 +37378,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 12,
       "values": [
         "running",
         "starting",
@@ -39842,13 +40053,26 @@
       "prefix": "SEARCH"
     },
     {
+      "fqn": "leyyo.search.SearchConnectionScope",
+      "kind": "literal",
+      "name": "SearchConnectionScope",
+      "package": "@leyyo/search",
+      "repo": "search-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.search.SearchDirection",
       "kind": "literal",
       "name": "SearchDirection",
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 11,
       "values": [
         "asc",
         "desc"
@@ -39876,7 +40100,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 12,
       "values": [
         "text",
         "keyword",
@@ -39892,7 +40116,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 11,
+      "line": 13,
       "values": [
         "eq",
         "not-eq",
@@ -39920,7 +40144,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 12,
+      "line": 14,
       "values": [
         "en",
         "tr",
@@ -42063,6 +42287,19 @@
       "prefix": "VECTOR"
     },
     {
+      "fqn": "leyyo.vector.VectorConnectionScope",
+      "kind": "literal",
+      "name": "VectorConnectionScope",
+      "package": "@leyyo/vector",
+      "repo": "vector-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 9,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.vector.VectorDatabaseError",
       "kind": "error",
       "name": "VectorDatabaseError",
@@ -42084,7 +42321,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 10,
       "values": [
         "string",
         "number",
@@ -42098,7 +42335,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 11,
       "values": [
         "eq",
         "not-eq",
@@ -42117,7 +42354,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 12,
       "values": [
         "cosine",
         "euclidean",

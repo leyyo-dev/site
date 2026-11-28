@@ -452,6 +452,36 @@ ${STOP}`,
     nest: 'No such layer: a query a store cannot run is rewritten for it by hand, or filtered in memory with no limit.',
   },
   {
+    id: 'connection-scope',
+    level: 'scale',
+    label: 'Connection scope: one client for the process',
+    summary:
+      '`connectionScope` of the options (`DocumentConnectionScope`, a literal whose values `DocumentConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when the store is eager, else on its first call) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `store.connectionScope` tells the scope, once the config is loaded for a store that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (Couchbase, MongoDB, Firestore, DynamoDB, Cosmos DB and the memory store); `request` on one is the developer error `leyyo.document.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when a store opens: a `process` store is still left for its first call unless it is eager. The edge runtimes page tells what else a Worker needs.',
+    examples: [
+      {
+        id: 'document-connection-scope',
+        title: 'The catalog store on a Worker, not yet',
+        intro:
+          'The team tries the catalog store with one client per request, as a Worker would need. No driver runs that way yet, so the attach refuses it instead of sharing a socket the runtime forbids.',
+        source: 'document-mono workspaces/base/README.md "Connection scope"',
+        kind: 'run',
+        logs: false,
+        code: `import { DocumentConnectionScopeItems, DocumentHost, documents } from '@leyyo/document';
+import { testTool } from '@leyyo/core/testing'; // hide
+${HARNESS}
+
+out('scopes', DocumentConnectionScopeItems);
+${start()}
+out('connectionScope', documents.get().connectionScope); // process: one client for the process
+
+// one client per request: no driver runs it today
+out('request', testTool.codeOf(() => DocumentMemory.create().configure({ connectionScope: 'request' }).attach()));
+${STOP}`,
+      },
+    ],
+    nest: 'A client made in a provider lives as long as the module; a per-request client is written by hand.',
+  },
+  {
     id: 'own-driver',
     principles: ['solid-o', 'solid-l'],
     level: 'extend',

@@ -1,0 +1,106 @@
+{
+  "outputs": {
+    "after-answer-defer": [
+      {
+        "label": "asl.waitUntil is the platform’s",
+        "code": "true"
+      },
+      {
+        "label": "works kept by the platform",
+        "code": "2"
+      },
+      {
+        "label": "settled",
+        "code": "[\n  \"fulfilled\",\n  \"fulfilled\"\n]"
+      },
+      {
+        "label": "a waitUntil on Node.js",
+        "code": "false"
+      },
+      {
+        "label": "works kept after the Node.js call",
+        "code": "2"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.core.BackgroundWork\",\n  \"message\": \"deferred work failed\",\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"audit store refused the line\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
+    "after-answer-loop": [
+      {
+        "label": "the host on Node.js",
+        "code": "true"
+      },
+      {
+        "label": "runs while the first one holds",
+        "code": "1"
+      },
+      {
+        "label": "runs after stop",
+        "code": "2"
+      },
+      {
+        "label": "the cancelled retry ran",
+        "code": "0"
+      },
+      {
+        "label": "log line (error)",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.core.BackgroundWork\",\n  \"message\": \"planned retry failed\",\n  \"fields\": {\n    \"name\": \"velo.pricing.feed.try\"\n  },\n  \"error\": {\n    \"name\": \"Error\",\n    \"message\": \"partner feed down\"\n  }\n}"
+      }
+    ],
+    "after-answer-isolate": [
+      {
+        "label": "at 0.5 s",
+        "code": "[]"
+      },
+      {
+        "label": "at 3.5 s",
+        "code": "[\n  \"loop\",\n  \"retry\"\n]"
+      },
+      {
+        "label": "at 4.0 s",
+        "code": "[\n  \"loop\",\n  \"retry\"\n]"
+      },
+      {
+        "label": "at 4.6 s",
+        "code": "[\n  \"loop\",\n  \"retry\",\n  \"loop\"\n]"
+      },
+      {
+        "label": "runDue on the Node.js host",
+        "code": "[\n  \"loop\",\n  \"retry\",\n  \"loop\"\n]"
+      }
+    ],
+    "after-answer-pending": [
+      {
+        "label": "pending",
+        "code": "2"
+      },
+      {
+        "label": "settled with one left",
+        "code": "false"
+      },
+      {
+        "label": "pending at the end",
+        "code": "0"
+      },
+      {
+        "label": "background_work_pending",
+        "code": "{\n  \"kind\": \"gauge\",\n  \"calls\": [\n    \"inc 1\",\n    \"inc 1\",\n    \"dec 1\",\n    \"inc 1\",\n    \"dec 1\",\n    \"dec 1\"\n  ]\n}"
+      }
+    ],
+    "after-answer-stop": [
+      {
+        "label": "first pod",
+        "code": "[\n  \"audit written\",\n  \"store closed, pending 0\"\n]"
+      },
+      {
+        "label": "second pod",
+        "code": "[\n  \"store closed, pending 1\"\n]"
+      },
+      {
+        "label": "the warning of the stop",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Lifecycle\",\n  \"message\": \"deferred work still pending at stop\",\n  \"fields\": {\n    \"pending\": 1,\n    \"timeoutMs\": 50\n  }\n}"
+      }
+    ]
+  }
+}

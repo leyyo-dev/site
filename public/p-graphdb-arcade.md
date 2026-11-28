@@ -95,8 +95,71 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 
 ### Config
 
-- `GraphdbArcadeConfig`, prefix `GRAPHDB_ARCADE`: `GRAPHDB_ARCADE_URL`: leyyo.core.PlainText, `GRAPHDB_ARCADE_DATABASE`: leyyo.core.PlainText, `GRAPHDB_ARCADE_USER`: leyyo.core.PlainText | undefined, `GRAPHDB_ARCADE_PASSWORD`: leyyo.core.PlainText | undefined, `GRAPHDB_ARCADE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `GRAPHDB_ARCADE_LANGUAGE`: leyyo.graphdb.arcade.ArcadeLanguage | undefined, `GRAPHDB_ARCADE_EAGER`: boolean | undefined
+- `GraphdbArcadeConfig` (leyyo.graphdb.arcade.GraphdbArcadeConfig), prefix `GRAPHDB_ARCADE`: `GRAPHDB_ARCADE_URL`: leyyo.core.PlainText, `GRAPHDB_ARCADE_DATABASE`: leyyo.core.PlainText, `GRAPHDB_ARCADE_USER`: leyyo.core.PlainText | undefined, `GRAPHDB_ARCADE_PASSWORD`: leyyo.core.PlainText | undefined, `GRAPHDB_ARCADE_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined, `GRAPHDB_ARCADE_LANGUAGE`: leyyo.graphdb.arcade.ArcadeLanguage | undefined, `GRAPHDB_ARCADE_EAGER`: boolean | undefined
 
 ### Literals
 
 - `ArcadeLanguage` (leyyo.graphdb.arcade.ArcadeLanguage): 'sql', 'sqlscript', 'cypher', 'opencypher', 'gremlin', 'graphql', 'mongo'
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.graphdb.arcade.unknown-language`: An unknown language of ArcadeDB
+  - Fix: Give one of them in the options, e.g. GraphdbArcade.configure({ url, database, user, password, language: 'cypher' }), or leave it out for sql.
+
+## Signatures
+
+```ts
+const GRAPHDB_ARCADE_CONFIG: "leyyo.graphdb.arcade.GraphdbArcadeConfig";
+class GraphdbArcadeConfig implements GraphdbArcadeOptions {
+  url: string;
+  database: string;
+  user: string | undefined;
+  password: string | undefined;
+  queryTimeoutMs: number | undefined;
+  language: ArcadeLanguage | undefined;
+  eager: boolean | undefined;
+}
+interface GraphdbArcadeOptions extends GraphdbServerOptions {
+  readonly database: string;
+  readonly language?: ArcadeLanguage | undefined;
+}
+class GraphdbArcade extends GraphdbBase<ArcadeClient, GraphdbArcadeOptions> {
+  static create(name?: string): GraphdbArcadeSetup;
+}
+class GraphdbArcadeSetup extends GraphdbSetup<GraphdbArcade, GraphdbArcadeOptions> {}
+const ArcadeLanguageItems: readonly [ArcadeLanguage, ...ArcadeLanguage[]];
+type ArcadeLanguage = (typeof ITEMS)[number];
+class ArcadeClient {
+  readonly url: string;
+  readonly database: string;
+  readonly language: ArcadeLanguage;
+  constructor(options: ArcadeClientOptions);
+  command<R = Record<string, unknown>>(command: string, params?: GraphParams, options?: ArcadeCallOptions): Promise<R[]>;
+  query<R = Record<string, unknown>>(query: string, params?: GraphParams, options?: ArcadeCallOptions): Promise<R[]>;
+  begin(): Promise<string>;
+  commit(session: string): Promise<void>;
+  rollback(session: string): Promise<void>;
+}
+interface ArcadeCallOptions {
+  readonly language?: ArcadeLanguage;
+  readonly op?: string;
+  readonly session?: string;
+}
+interface ArcadeClientOptions {
+  readonly url: string;
+  readonly database: string;
+  readonly user?: string;
+  readonly password?: string;
+  readonly language: ArcadeLanguage;
+  readonly timeoutMs?: number;
+  readonly mapError: (e: unknown, op: string) => BaseError;
+}
+interface ArcadeFailure {
+  readonly status: number;
+  readonly exception?: string;
+  readonly error?: string;
+  readonly detail?: string;
+}
+```

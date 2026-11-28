@@ -125,4 +125,65 @@ The package defines no literals.
 
 ### Config
 
-- `SearchFuseConfig`, prefix `SEARCH_FUSE`: `SEARCH_FUSE_THRESHOLD`: number | undefined, `SEARCH_FUSE_DISTANCE`: leyyo.core.Integer | undefined, `SEARCH_FUSE_LOCATION`: leyyo.core.Integer | undefined, `SEARCH_FUSE_IGNORE_LOCATION`: boolean | undefined, `SEARCH_FUSE_IS_CASE_SENSITIVE`: boolean | undefined, `SEARCH_FUSE_IGNORE_DIACRITICS`: boolean | undefined, `SEARCH_FUSE_MIN_MATCH_CHAR_LENGTH`: leyyo.core.Integer | undefined, `SEARCH_FUSE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_FUSE_EAGER`: boolean | undefined
+- `SearchFuseConfig` (leyyo.search.fuse.SearchFuseConfig), prefix `SEARCH_FUSE`: `SEARCH_FUSE_THRESHOLD`: number | undefined, `SEARCH_FUSE_DISTANCE`: leyyo.core.Integer | undefined, `SEARCH_FUSE_LOCATION`: leyyo.core.Integer | undefined, `SEARCH_FUSE_IGNORE_LOCATION`: boolean | undefined, `SEARCH_FUSE_IS_CASE_SENSITIVE`: boolean | undefined, `SEARCH_FUSE_IGNORE_DIACRITICS`: boolean | undefined, `SEARCH_FUSE_MIN_MATCH_CHAR_LENGTH`: leyyo.core.Integer | undefined, `SEARCH_FUSE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_FUSE_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/search-fuse
+const SEARCH_FUSE_CONFIG: "leyyo.search.fuse.SearchFuseConfig";
+class SearchFuseConfig implements SearchFuseOptions {
+  threshold: number | undefined;
+  distance: number | undefined;
+  location: number | undefined;
+  ignoreLocation: boolean | undefined;
+  isCaseSensitive: boolean | undefined;
+  ignoreDiacritics: boolean | undefined;
+  minMatchCharLength: number | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchFuseOptions extends SearchOptions {
+  readonly threshold?: number | undefined;
+  readonly distance?: number | undefined;
+  readonly location?: number | undefined;
+  readonly ignoreLocation?: boolean | undefined;
+  readonly isCaseSensitive?: boolean | undefined;
+  readonly ignoreDiacritics?: boolean | undefined;
+  readonly minMatchCharLength?: number | undefined;
+}
+class SearchFuse extends SearchBase<FuseSearchData, SearchFuseOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchFuseSetup;
+}
+class SearchFuseSetup extends SearchSetup<SearchFuse, SearchFuseOptions, SearchFuseOptions, SearchFuseNative> {}
+type FuseSearchData = Map<string, FuseSearchIndex>;
+interface FuseSearchIndex {
+  shape: SearchIndexShape;
+  readonly documents: Map<string, SearchDocument>;
+  fuse: Fuse<SearchDocument>;
+}
+type SearchFuseNative = Omit<FuseOptions, 'keys' | 'includeScore' | 'getFn' | (typeof OWN_KEYS)[number]>;
+
+// @leyyo/search-fuse/sdk
+class Fuse<T> {
+  options: Required<IFuseOptions<T>>;
+  static version: string;
+  static createIndex: typeof createIndex;
+  static parseIndex: typeof parseIndex;
+  static config: typeof Config;
+  static parseQuery: typeof parse;
+  static use: (...plugins: any[]) => void;
+  static match: (pattern: string, text: string, options?: IFuseOptions<any>) => SearchResult;
+  constructor(docs: ReadonlyArray<T>, options?: IFuseOptions<T>, index?: FuseIndex<T>);
+  setCollection(docs: ReadonlyArray<T>, index?: FuseIndex<T>): void;
+  add(doc: T): void;
+  remove(predicate?: (doc: T, idx: number) => boolean): T[];
+  removeAt(idx: number): T;
+  getIndex(): FuseIndex<T>;
+  search(query: string | Expression, options?: FuseSearchOptions): FuseResult<T>[];
+}
+```

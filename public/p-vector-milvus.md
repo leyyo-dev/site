@@ -88,4 +88,42 @@ The package defines no literals.
 
 ### Config
 
-- `VectorMilvusConfig`, prefix `VECTOR_MILVUS`: `VECTOR_MILVUS_ADDRESS`: leyyo.core.PlainText, `VECTOR_MILVUS_TOKEN`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_USERNAME`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_PASSWORD`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_DATABASE`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_SSL`: boolean | undefined, `VECTOR_MILVUS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_MILVUS_EAGER`: boolean | undefined
+- `VectorMilvusConfig` (leyyo.vector.milvus.VectorMilvusConfig), prefix `VECTOR_MILVUS`: `VECTOR_MILVUS_ADDRESS`: leyyo.core.PlainText, `VECTOR_MILVUS_TOKEN`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_USERNAME`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_PASSWORD`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_DATABASE`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_SSL`: boolean | undefined, `VECTOR_MILVUS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_MILVUS_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.milvus.not-loaded`: The Milvus library is loaded when a store opens
+  - Why: The driver loads `@zilliz/milvus2-sdk-node` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
+
+## Signatures
+
+```ts
+// @leyyo/vector-milvus
+const VECTOR_MILVUS_CONFIG: "leyyo.vector.milvus.VectorMilvusConfig";
+class VectorMilvusConfig implements VectorMilvusOptions {
+  address: string;
+  token: string | undefined;
+  username: string | undefined;
+  password: string | undefined;
+  database: string | undefined;
+  ssl: boolean | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorMilvusOptions extends VectorOptions {
+  readonly address: string;
+  readonly token?: string | undefined;
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+  readonly database?: string | undefined;
+  readonly ssl?: boolean | undefined;
+}
+class VectorMilvus extends VectorBase<MilvusClient, VectorMilvusOptions> {
+  static create(name?: string): VectorMilvusSetup;
+}
+class VectorMilvusSetup extends VectorSetup<VectorMilvus, VectorMilvusOptions, VectorMilvusOptions, VectorMilvusNative> {}
+type VectorMilvusNative = Omit<ClientConfig, (typeof OWN_KEYS)[number]>;
+```

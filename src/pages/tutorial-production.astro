@@ -15,6 +15,7 @@ import Kind from '../components/Kind.astro';
 import generated from '../data/cli.generated.json';
 import {
   ENV_HUB,
+  HUB_KEYS,
   PRODUCTION_START,
   TUTORIAL_INSTALLS,
   TUTORIAL_SHOWN,
@@ -61,7 +62,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
 # the logs: no LOG_FORMAT (a server writes JSON); levels per logger if needed
 LOG_LEVELS_RULES=
 HUB_LOGGER_CAN_SET_LEVELS=true
-HUB_VERIFY_KEY=<the public key of the central application>
+HUB_VERIFY_KEY=<the public key of the central application>   # required: without it the start stops
 # the service
 RENTALS_HOURLY_EUR=12
 SQL_SQLITE_FILE=/data/rentals.db
@@ -418,9 +419,25 @@ PROTECT_MASTER_KEYS=<secret>`;
   </p>
   <Code code={ENV_HUB.trimEnd()} lang="dotenv" title=".env" />
   <p>
-    The desk wants to know why the list of bikes is slow. Standing in for the central application,
-    the tool of Kafka sends the change: the bikes' loggers to <code>debug</code>, with a reason:
+    Anyone who can write to that topic could change the levels, so the hub checks a signature on
+    every message, and in production a hub that listens does not start without a key to check it
+    with: the start stops with <code>leyyo.core.hub.signature.required</code> (on a developer
+    machine it only warns). The central application signs with an Ed25519 private key; the service
+    holds its public key in <Kind kind="env" name="HUB_VERIFY_KEY" />, which cannot sign. This
+    tutorial has no central application, so it makes the pair itself and starts the server with the
+    public key:
   </p>
+  <Code code={HUB_KEYS} lang="bash" />
+  <Code
+    code={'HUB_VERIFY_KEY="$(cat .hub.pub)"   # given to the server with the other variables'}
+    lang="bash"
+  />
+  <p>
+    The desk wants to know why the list of bikes is slow. Standing in for the central application, a
+    small script signs the change (the bikes' loggers to <code>debug</code>, with a reason) with
+    <code>hubSigning.sign</code> of <code>@leyyo/core</code>, and the tool of Kafka sends it:
+  </p>
+  <Code code={file('tp-logs', 'sign-levels.mjs')} lang="js" title="sign-levels.mjs" />
   <Code code={shell('tp-logs', 3)} lang="bash" />
   <Code code={shell('tp-logs', 4)} lang="bash" />
   <p>
@@ -430,11 +447,9 @@ PROTECT_MASTER_KEYS=<secret>`;
   </p>
   <Code code={shell('tp-logs', 5)} lang="bash" />
   <p>
-    Anyone who can write to that topic can change the levels, so the start warned that the hub takes
-    messages without a signature. In production the central application signs them and the service
-    checks the signature: <Kind kind="env" name="HUB_VERIFY_KEY" /> holds the public key of the
-    central application (or a shared <Kind kind="env" name="HUB_SIGNING_KEY" />
-    ), and an unsigned message is dropped.
+    A message without a signature, or signed with another key, is dropped before the logger area
+    sees it; a shared <Kind kind="env" name="HUB_SIGNING_KEY" /> works too, with a warning, but then
+    every service holds a key that can sign commands.
   </p>
 
   <h2 id="checklist">The checklist</h2>
@@ -490,8 +505,10 @@ PROTECT_MASTER_KEYS=<secret>`;
     </li>
     <li>
       <strong>The logs:</strong> no <code>LOG_FORMAT</code> (JSON), <code>LOG_LEVELS_RULES</code>{' '}
-      when a logger needs another level, and the hub's key (<code>HUB_VERIFY_KEY</code>) before{' '}
-      <code>HUB_LOGGER_CAN_SET_LEVELS=true</code> (<a href="/logging/#levels">levels</a>).
+      when a logger needs another level, and the hub's key (<code>HUB_VERIFY_KEY</code>, the public
+      key of the central application): with <code>HUB_LOGGER_CAN_SET_LEVELS=true</code> the hub
+      listens, and in production it does not start without the key (
+      <a href="/logging/#levels">levels</a>, <a href="/hub/#signatures">signed messages</a>).
     </li>
     <li>
       <strong>The scheduler's route:</strong> <code>httpSchedulerApi</code> is open in{' '}

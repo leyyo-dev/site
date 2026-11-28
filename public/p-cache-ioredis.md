@@ -128,7 +128,21 @@ The package defines no literals.
 
 ### Config
 
-- `CacheIoredisConfig`, prefix `CACHE_IOREDIS`: `CACHE_IOREDIS_URL`: leyyo.core.PlainText, `CACHE_IOREDIS_PREFIX`: leyyo.core.PlainText | undefined, `CACHE_IOREDIS_COMMAND_TIMEOUT_MS`: leyyo.core.Integer = CACHE_DEFAULT_COMMAND_TIMEOUT_MS, `CACHE_IOREDIS_EAGER`: boolean | undefined
+- `CacheIoredisConfig` (leyyo.cache.ioredis.CacheIoredisConfig), prefix `CACHE_IOREDIS`: `CACHE_IOREDIS_URL`: leyyo.core.PlainText, `CACHE_IOREDIS_PREFIX`: leyyo.core.PlainText | undefined, `CACHE_IOREDIS_COMMAND_TIMEOUT_MS`: leyyo.core.Integer = CACHE_DEFAULT_COMMAND_TIMEOUT_MS, `CACHE_IOREDIS_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.cache.ioredis.transaction-aborted`: A transaction without WATCH was aborted
+  - Why: ioredis aborts only a transaction under WATCH; the cache never watches, so an application cannot cause this.
+  - Fix: This is a bug of leyyo; report it with the stack.
+- `leyyo.cache.ioredis.wrong-topology`
+  - Why: A connection set up as one server sends commands a cluster answers with MOVED and a proxy does not take, so it would fail later, far from its setup.
+  - Fix: Say what the server is: CacheIoredis.create(...).configure(...).<kind>(), or point the connection at a single Redis server.
+- `leyyo.cache.not-open`: The ioredis client exists once the connection is opened
+  - Why: The client is made when the connection opens: at bootstrap for an eager connection, else on its first command.
+  - Fix: Await connection.connect() before reading .native, read it after a command, or open the connection at start with .configure({ eager: true }) (CACHE_IOREDIS_EAGER=true); check isConnected when unsure.
 
 ## Use cases
 
@@ -161,5 +175,93 @@ CacheRedis.named('sessions').configure({ url, prefix: 'auth', eager: true }); //
 - A start that loads and connects only what it uses; a wrong key still stops the start.
 - Operations choose per environment, with one key, whether a cache opens at start.
 - A wrong secret or a server that is down fails the first command, and the next one tries again.
+- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
+  client per request on an edge runtime comes later without changing the API; the open on the
+  first command stays as it is.
 
 **cache-u159** cache-t154, cache-t155, cache-t156, cache-t157, cache-t158
+
+**cache-d162** cache-t160 — `connectionScope: 'request'` on a driver that runs `process` only:
+refused at attach, or at start when the options come from a config, never ignored.
+
+**cache-e163** cache-t161 — A driver that lists `request` in its `connectionScopes` runs per
+request.
+
+## The NestJS way and the Leyyo way
+
+- `connectionScope: 'request'` on a driver that runs `process` only:
+
+## Signatures
+
+```ts
+// @leyyo/cache-ioredis
+const CACHE_IOREDIS_CONFIG: "leyyo.cache.ioredis.CacheIoredisConfig";
+class CacheIoredisConfig implements CacheIoredisOptions {
+  url: string;
+  prefix: string | undefined;
+  commandTimeoutMs: number;
+  eager: boolean | undefined;
+}
+interface CacheIoredisOptions extends CacheOptions {
+  readonly url: string;
+}
+class CacheIoredis extends CacheBase<Redis | Cluster, CacheIoredisOptions> {
+  static create(name?: string): CacheIoredisSetup;
+  get native(): Redis | Cluster;
+  get isConnected(): boolean;
+}
+class CacheIoredisSetup extends CacheTopologySetup<CacheIoredis, CacheIoredisOptions, CacheIoredisOptions, RedisOptions> {}
+
+// @leyyo/cache-ioredis/sdk
+class Redis<ReplyMapping extends ReplyMappingMode = "legacy"> extends Commander<{ type: "default"; mapping: ReplyMapping extends "resp3" ? "resp3" : "resp2"; }> implements DataHandledable {
+  static Cluster: typeof Cluster;
+  static Command: typeof Command;
+  static createClient(...args: ConstructorParameters<typeof Redis>): Redis;
+  options: RedisOptions;
+  status: RedisStatus;
+  stream: NetStream;
+  isCluster: boolean;
+  condition: Condition | null;
+  commandQueue: Deque<CommandItem>;
+  constructor(port: number, host: string, options: RedisOptions & { replyMapping?: ReplyMapping; });
+  constructor(path: string, options: RedisOptions & { replyMapping?: ReplyMapping; });
+  constructor(port: number, options: RedisOptions & { replyMapping?: ReplyMapping; });
+  constructor(port: number, host: string);
+  constructor(options: RedisOptions & { replyMapping?: ReplyMapping; });
+  constructor(port: number);
+  constructor(path: string);
+  constructor();
+  get autoPipelineQueueSize(): number;
+  connect(callback?: Callback<void>): Promise<void>;
+  disconnect(reconnect?: boolean): void;
+  end(): void;
+  duplicate<Override extends Partial<RedisOptions> | undefined = undefined>(override?: Override): Redis<ReplyMappingFromOptions<ReplyMapping, Override>>;
+  get mode(): "normal" | "subscriber" | "monitor";
+  monitor(callback?: Callback<Redis>): Promise<Redis>;
+  sendCommand(command: Command, stream?: WriteableStream): unknown;
+  scanStream(options?: ScanStreamOptions): ScanStream;
+  scanBufferStream(options?: ScanStreamOptions): ScanStream;
+  sscanStream(key: string, options?: ScanStreamOptions): ScanStream;
+  sscanBufferStream(key: string, options?: ScanStreamOptions): ScanStream;
+  hscanStream(key: string, options?: ScanStreamOptions): ScanStream;
+  // … 6 more members
+}
+interface Redis<ReplyMapping extends "legacy" | "resp3" = "legacy"> extends EventEmitter {
+  on(event: "message", cb: (channel: string, message: string) => void): this;
+  once(event: "message", cb: (channel: string, message: string) => void): this;
+  on(event: "messageBuffer", cb: (channel: Buffer, message: Buffer) => void): this;
+  once(event: "messageBuffer", cb: (channel: Buffer, message: Buffer) => void): this;
+  on(event: "pmessage", cb: (pattern: string, channel: string, message: string) => void): this;
+  once(event: "pmessage", cb: (pattern: string, channel: string, message: string) => void): this;
+  on(event: "pmessageBuffer", cb: (pattern: string, channel: Buffer, message: Buffer) => void): this;
+  once(event: "pmessageBuffer", cb: (pattern: string, channel: Buffer, message: Buffer) => void): this;
+  on(event: "error", cb: (error: Error) => void): this;
+  once(event: "error", cb: (error: Error) => void): this;
+  on(event: RedisStatus, cb: () => void): this;
+  once(event: RedisStatus, cb: () => void): this;
+  on(event: string | symbol, listener: (...args: any[]) => void): this;
+  once(event: string | symbol, listener: (...args: any[]) => void): this;
+}
+interface Redis<ReplyMapping extends "legacy" | "resp3" = "legacy"> extends Transaction<ReplyMapping extends "resp3" ? "resp3" : "resp2"> {}
+type RedisOptions = CommonRedisOptions & SentinelConnectionOptions & StandaloneConnectionOptions;
+```

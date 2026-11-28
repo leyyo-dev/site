@@ -81,4 +81,22 @@ The package defines no literals.
 
 ### Config
 
-- `VectorCouchbaseConfig`, prefix `VECTOR_COUCHBASE`: `VECTOR_COUCHBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_COUCHBASE_EAGER`: boolean | undefined = undefined
+- `VectorCouchbaseConfig` (leyyo.vector.couchbase.VectorCouchbaseConfig), prefix `VECTOR_COUCHBASE`: `VECTOR_COUCHBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_COUCHBASE_EAGER`: boolean | undefined = undefined
+
+## Signatures
+
+```ts
+const VECTOR_COUCHBASE_CONFIG: "leyyo.vector.couchbase.VectorCouchbaseConfig";
+class VectorCouchbaseConfig extends DocumentCouchbaseConfig implements VectorCouchbaseOptions {
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorCouchbaseOptions extends DocumentCouchbaseOptions, VectorOptions {}
+class VectorCouchbase extends VectorBase<VectorCouchbaseConnection, VectorCouchbaseOptions> {
+  static create(name?: string): VectorCouchbaseSetup;
+  get store(): DocumentCouchbase | undefined;
+}
+class VectorCouchbaseSetup extends VectorSetup<VectorCouchbase, VectorCouchbaseOptions, VectorCouchbaseOptions, VectorCouchbaseNative> {}
+type VectorCouchbaseConnection = DocumentCouchbase['connected'];
+type VectorCouchbaseNative = DocumentCouchbaseNative;
+```

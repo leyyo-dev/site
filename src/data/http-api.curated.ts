@@ -358,6 +358,15 @@ await app.stop(); // hide`,
     nest: '`@Res({ passthrough: true })` gives the framework’s own response (`res.status()`, `res.cookie()`, `res.redirect()`), so the handler is tied to Express or Fastify; `@HttpCode` and `@Header` for fixed values.',
   },
   {
+    id: 'deprecated-routes',
+    level: 'scale',
+    label: 'Deprecated routes',
+    summary:
+      'A route whose handler method or controller class carries `@Deprecated` of `@leyyo/core` says so in every answer, its errors and a refused input included: the server sends `Deprecation` (RFC 9745) from `deprecatedAt`, `Sunset` (RFC 8594) from `sunset`, and `Link: </v2/orders>; rel="successor-version"` (RFC 8288 and RFC 5829) when `use` is a path, joined with a `Link` the handler set itself. Only the days given become headers; a deprecation by versions only sends none. The method’s decorator wins over the class’s, and a controller does not take its contract’s class-wide deprecation. The OpenAPI document marks the operation `deprecated: true` and describes the headers. The deprecating an API page (/deprecating-an-api/) runs it.',
+    examples: [],
+    nest: 'Headers set by hand in each handler or an interceptor, and `@ApiOperation({ deprecated: true })` for the document.',
+  },
+  {
     id: 'static-files',
     level: 'build',
     label: 'Static files',

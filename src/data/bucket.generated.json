@@ -138,6 +138,20 @@
         "code": "[\n  \"2026-11.csv\"\n]"
       }
     ],
+    "bucket-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.bucket.unsupported-scope\""
+      }
+    ],
     "bucket-operations": [
       {
         "label": "opened",

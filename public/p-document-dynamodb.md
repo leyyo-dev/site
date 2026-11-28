@@ -137,4 +137,62 @@ The package defines no literals.
 
 ### Config
 
-- `DocumentDynamodbConfig`, prefix `DOCUMENT_DYNAMODB`: `DOCUMENT_DYNAMODB_ENDPOINT`: leyyo.core.PlainText | undefined, `DOCUMENT_DYNAMODB_TABLE_PREFIX`: leyyo.core.PlainText | undefined, `DOCUMENT_DYNAMODB_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_DYNAMODB_EAGER`: boolean | undefined, `DOCUMENT_DYNAMODB_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_DYNAMODB_DEFAULT_CONNECT_TIMEOUT_MS, `DOCUMENT_DYNAMODB_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_DYNAMODB_DEFAULT_REQUEST_TIMEOUT_MS
+- `DocumentDynamodbConfig` (leyyo.document.dynamodb.DocumentDynamodbConfig), prefix `DOCUMENT_DYNAMODB`: `DOCUMENT_DYNAMODB_ENDPOINT`: leyyo.core.PlainText | undefined, `DOCUMENT_DYNAMODB_TABLE_PREFIX`: leyyo.core.PlainText | undefined, `DOCUMENT_DYNAMODB_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_DYNAMODB_EAGER`: boolean | undefined, `DOCUMENT_DYNAMODB_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_DYNAMODB_DEFAULT_CONNECT_TIMEOUT_MS, `DOCUMENT_DYNAMODB_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_DYNAMODB_DEFAULT_REQUEST_TIMEOUT_MS
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.document.dynamodb.no-groups`: DynamoDB groups nothing; the base does
+  - Why: canGroup sends every query of groups of DynamoDB to the base, so this method is never called; an application cannot reach it.
+  - Fix: This is a bug of leyyo; report it with the stack.
+- `leyyo.document.dynamodb.not-loaded`: The AWS SDK of DynamoDB is loaded when a DynamoDB store opens
+  - Why: The driver loads @aws-sdk/client-dynamodb and @aws-sdk/lib-dynamodb on the first open of a store; this code ran before any.
+  - Fix: Open the store first (await connect(), or a call on it), or take the SDK from @leyyo/document-dynamodb/sdk.
+- `leyyo.document.dynamodb.transaction-too-large`
+  - Fix: Read and write fewer documents in one transaction: split the work into several transactions, or write the rest outside it.
+- `leyyo.document.not-open`: The DynamoDB client of the store "<name>" exists once the store is connected
+  - Why: A store opens at bootstrap when it is eager, else on its first call; before that, and after close, native has nothing to give.
+  - Fix: Await connect() of the "<name>" store before reading native, read it after a call, check isConnected first, or open it at start with .configure({ ..., eager: true }) (DOCUMENT_EAGER=true).
+
+### Capabilities
+
+- `DocumentDynamodb`: `hasUniqueIndexes: false`, `hasTransactions: true`, `hasDateType: false`
+
+## Signatures
+
+```ts
+// @leyyo/document-dynamodb
+const DOCUMENT_DYNAMODB_CONFIG: "leyyo.document.dynamodb.DocumentDynamodbConfig";
+const DOCUMENT_DYNAMODB_DEFAULT_CONNECT_TIMEOUT_MS: 5000;
+const DOCUMENT_DYNAMODB_DEFAULT_REQUEST_TIMEOUT_MS: 30000;
+class DocumentDynamodbConfig extends DocumentDynamodbConfig_base implements DocumentDynamodbOptions {
+  endpoint: string | undefined;
+  tablePrefix: string | undefined;
+  scanLimit: number | undefined;
+  eager: boolean | undefined;
+  connectTimeoutMs: number;
+  requestTimeoutMs: number;
+}
+interface DocumentDynamodbOptions extends DocumentOptions, AwsCredentialsOptions {
+  readonly endpoint?: string | undefined;
+  readonly tablePrefix?: string | undefined;
+  readonly connectTimeoutMs?: number | undefined;
+  readonly requestTimeoutMs?: number | undefined;
+}
+class DocumentDynamodb extends DocumentBase<DynamoDBDocumentClient, DocumentDynamodbOptions> {
+  static create(name?: string): DocumentDynamodbSetup;
+  get native(): DynamoDBDocumentClient;
+  get connected(): Connected;
+  get isConnected(): boolean;
+  get capabilities(): DocumentCapabilities;
+  mapError(e: unknown, op: string): unknown;
+  collection(name: string): DynamoCollection;
+}
+class DocumentDynamodbSetup extends DocumentSetup<DocumentDynamodb, DocumentDynamodbOptions, DocumentDynamodbOptions, DynamoDBClientConfig> {}
+class DynamoCollection extends DocumentCollection<DynamoDBDocumentClient> {
+  constructor(store: DocumentDynamodb, name: string);
+  get native(): DynamoDBDocumentClient;
+  get table(): string;
+}
+```

@@ -161,7 +161,20 @@ The package defines no literals.
 
 ### Config
 
-- `QueueBullmqConfig`, prefix `QUEUE_BULLMQ`: `QUEUE_BULLMQ_KEY_PREFIX`: leyyo.core.PlainText | undefined, `QUEUE_BULLMQ_RETRIES`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_RETRY_DELAY_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_IS_BACKOFF`: boolean | undefined, `QUEUE_BULLMQ_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_MAX_QUEUES`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_IS_BAGGAGE_TRUSTED`: boolean | undefined, `QUEUE_BULLMQ_JOB_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_JOB_GRACE_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_COMPLETED_KEEP_SECONDS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_COMPLETED_KEEP_COUNT`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_FAILED_KEEP_SECONDS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_FAILED_KEEP_COUNT`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_LOCK_DURATION_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_MAX_STALLED_COUNT`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_EAGER`: boolean | undefined = undefined, `QUEUE_BULLMQ_LISTENERS`: boolean | undefined
+- `QueueBullmqConfig` (leyyo.queue.bullmq.QueueBullmqConfig), prefix `QUEUE_BULLMQ`: `QUEUE_BULLMQ_KEY_PREFIX`: leyyo.core.PlainText | undefined, `QUEUE_BULLMQ_RETRIES`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_RETRY_DELAY_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_IS_BACKOFF`: boolean | undefined, `QUEUE_BULLMQ_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_MAX_QUEUES`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_IS_BAGGAGE_TRUSTED`: boolean | undefined, `QUEUE_BULLMQ_JOB_TIMEOUT_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_JOB_GRACE_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_COMPLETED_KEEP_SECONDS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_COMPLETED_KEEP_COUNT`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_FAILED_KEEP_SECONDS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_FAILED_KEEP_COUNT`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_LOCK_DURATION_MS`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_MAX_STALLED_COUNT`: leyyo.core.Integer | undefined, `QUEUE_BULLMQ_EAGER`: boolean | undefined = undefined, `QUEUE_BULLMQ_LISTENERS`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.queue.bullmq.flow-slots`: A flow on a Redis Cluster keeps its jobs in one queue
+  - Why: BullMQ adds a flow in one script over the keys of its queues; each queue is in a slot of its own on a Redis Cluster, and a script cannot reach keys of several slots.
+  - Fix: Put the jobs of the flow in one queue (the handler tells them apart by their data), or run the queue on a single Redis or Sentinel.
+- `leyyo.queue.bullmq.proxy`: BullMQ cannot run behind a Redis proxy
+  - Why: BullMQ runs every change of a job in MULTI and Lua scripts over several keys; a proxy such as Twemproxy supports neither. The queue shares this cache connection, which was set up with .proxy().
+  - Fix: Point the queue at a single Redis, Sentinel or a Redis Cluster: give it a URL of its own (it then opens its own connection), or share a CacheIoredis set up without .proxy() (or with .cluster()).
+- `leyyo.queue.invalid-options`
+  - Why: lockDurationMs is how long the lock of a running job lasts (at least a second); maxStalledCount how often a job may stall before it fails.
 
 ## Use cases
 
@@ -183,3 +196,51 @@ package is imported. The libraries are re-exported only from the `/sdk` entries
 - Code that needs the library's types or classes imports them from `/sdk` and loads it knowingly.
 
 **queue-u227** queue-t223, queue-t224, queue-t229
+
+## Signatures
+
+```ts
+// @leyyo/queue-bullmq
+const QUEUE_BULLMQ_CONFIG: "leyyo.queue.bullmq.QueueBullmqConfig";
+class QueueBullmqConfig extends CacheIoredisConfig implements QueueBullmqOptions {
+  keyPrefix: string | undefined;
+  retries: number | undefined;
+  retryDelayMs: number | undefined;
+  isBackoff: boolean | undefined;
+  callTimeoutMs: number | undefined;
+  maxQueues: number | undefined;
+  isBaggageTrusted: boolean | undefined;
+  jobTimeoutMs: number | undefined;
+  jobGraceMs: number | undefined;
+  completedKeepSeconds: number | undefined;
+  completedKeepCount: number | undefined;
+  failedKeepSeconds: number | undefined;
+  failedKeepCount: number | undefined;
+  lockDurationMs: number | undefined;
+  maxStalledCount: number | undefined;
+  eager: boolean | undefined;
+  listeners: boolean | undefined;
+}
+interface QueueBullmqOptions extends CacheIoredisOptions, QueueOptions {
+  readonly keyPrefix?: string | undefined;
+  readonly lockDurationMs?: number | undefined;
+  readonly maxStalledCount?: number | undefined;
+  readonly completedKeepSeconds?: number | undefined;
+  readonly completedKeepCount?: number | undefined;
+  readonly failedKeepSeconds?: number | undefined;
+  readonly failedKeepCount?: number | undefined;
+}
+class QueueBullmq extends QueueBase<RedisClient, QueueBullmqOptions> {
+  readonly hasKeyWindows: boolean;
+  readonly hasDebounce: boolean;
+  readonly hasRateLimit: boolean;
+  readonly hasFailedJobs: boolean;
+  readonly hasFlows: boolean;
+  readonly hasCancel: boolean;
+  static create(name?: string): QueueBullmqSetup;
+  get native(): RedisClient;
+  get isConnected(): boolean;
+}
+class QueueBullmqSetup extends QueueSetup<QueueBullmq, QueueBullmqOptions, QueueBullmqOptions, QueueBullmqNative> {}
+type QueueBullmqNative = RedisOptions;
+```

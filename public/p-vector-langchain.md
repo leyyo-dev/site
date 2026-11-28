@@ -144,3 +144,24 @@ const retriever = store.asRetriever(5);
 so one integration serves every database.
 
 **vector-u16**
+
+## Signatures
+
+```ts
+class LangChainVectorStore extends BaseVectorStore {
+  FilterType: VectorFilter;
+  constructor(embeddings: EmbeddingsInterface, options: LangChainVectorOptions);
+  static fromTexts(texts: string[], metadatas: object[] | object, embeddings: EmbeddingsInterface, options: LangChainVectorOptions): Promise<LangChainVectorSto…
+  static fromDocuments(docs: DocumentInterface[], embeddings: EmbeddingsInterface, options: LangChainVectorOptions): Promise<LangChainVectorStore>;
+  get store(): VectorBase;
+  addDocuments(documents: DocumentInterface[], options?: { ids?: string[]; }): Promise<string[]>;
+  addVectors(vectorList: number[][], documents: DocumentInterface[], options?: { ids?: string[]; }): Promise<string[]>;
+  similaritySearchVectorWithScore(query: number[], k: number, filter?: VectorFilter): Promise<[DocumentInterface, number][]>;
+  delete(params?: { ids?: string[]; }): Promise<void>;
+}
+interface LangChainVectorOptions {
+  readonly store?: string | VectorBase;
+  readonly collection: string;
+  readonly textKey?: string;
+}
+```

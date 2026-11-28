@@ -95,4 +95,41 @@ The package defines no literals.
 
 ### Config
 
-- `PubsubRedisConfig`, prefix `PUBSUB_REDIS`: `PUBSUB_REDIS_CHANNEL_PREFIX`: leyyo.core.PlainText | undefined, `PUBSUB_REDIS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `PUBSUB_REDIS_MAX_PENDING`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_STOP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_MAX_CHANNELS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_EAGER`: boolean | undefined = undefined, `PUBSUB_REDIS_LISTENERS`: boolean | undefined
+- `PubsubRedisConfig` (leyyo.pubsub.redis.PubsubRedisConfig), prefix `PUBSUB_REDIS`: `PUBSUB_REDIS_CHANNEL_PREFIX`: leyyo.core.PlainText | undefined, `PUBSUB_REDIS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `PUBSUB_REDIS_MAX_PENDING`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_STOP_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_MAX_CHANNELS`: leyyo.core.Integer | undefined, `PUBSUB_REDIS_EAGER`: boolean | undefined = undefined, `PUBSUB_REDIS_LISTENERS`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.pubsub.not-open`: The Redis clients exist once the connection is opened
+  - Why: The connection opens at bootstrap when it has subscribers or is eager, else on its first publish; before that it has no Redis clients.
+  - Fix: Await pubsub.connect() before reading .native, read it after a publish, or open the connection at start with .configure({ eager: true }) (PUBSUB_REDIS_EAGER=true).
+
+## Signatures
+
+```ts
+const PUBSUB_REDIS_CONFIG: "leyyo.pubsub.redis.PubsubRedisConfig";
+class PubsubRedisConfig extends CacheRedisConfig implements PubsubRedisOptions {
+  channelPrefix: string | undefined;
+  isBaggageTrusted: boolean | undefined;
+  maxPending: number | undefined;
+  stopTimeoutMs: number | undefined;
+  handlerTimeoutMs: number | undefined;
+  handlerGraceMs: number | undefined;
+  callTimeoutMs: number | undefined;
+  maxChannels: number | undefined;
+  eager: boolean | undefined;
+  listeners: boolean | undefined;
+}
+interface PubsubRedisOptions extends CacheRedisOptions, PubsubOptions {}
+class PubsubRedis extends PubsubBase<RedisClient, PubsubRedisOptions> {
+  static create(name?: string): PubsubRedisSetup;
+  get native(): RedisClient;
+  get isConnected(): boolean;
+}
+class PubsubRedisSetup extends PubsubSetup<PubsubRedis, PubsubRedisOptions, PubsubRedisOptions, PubsubRedisNative> {}
+interface PubsubRedisNative {
+  readonly client?: RedisClientOptions;
+}
+type RedisClientOptions = Parameters<CacheRedisSetup['native']>[0];
+```

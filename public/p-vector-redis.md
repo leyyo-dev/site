@@ -92,4 +92,25 @@ The package defines no literals.
 
 ### Config
 
-- `VectorRedisConfig`, prefix `VECTOR_REDIS`: `VECTOR_REDIS_KEY_PREFIX`: leyyo.core.PlainText | undefined, `VECTOR_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_REDIS_EAGER`: boolean | undefined = undefined
+- `VectorRedisConfig` (leyyo.vector.redis.VectorRedisConfig), prefix `VECTOR_REDIS`: `VECTOR_REDIS_KEY_PREFIX`: leyyo.core.PlainText | undefined, `VECTOR_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_REDIS_EAGER`: boolean | undefined = undefined
+
+## Signatures
+
+```ts
+const VECTOR_REDIS_CONFIG: "leyyo.vector.redis.VectorRedisConfig";
+class VectorRedisConfig extends CacheRedisConfig implements VectorRedisOptions {
+  keyPrefix: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorRedisOptions extends CacheRedisOptions, VectorOptions {
+  readonly keyPrefix?: string | undefined;
+}
+class VectorRedis extends VectorBase<RedisVectorClient, VectorRedisOptions> {
+  static create(name?: string): VectorRedisSetup;
+  get connection(): CacheRedis | undefined;
+}
+class VectorRedisSetup extends VectorSetup<VectorRedis, VectorRedisOptions, VectorRedisOptions, RedisClientOptions> {}
+type RedisClientOptions = Parameters<CacheRedisSetup['native']>[0];
+type RedisVectorClient = RedisClient;
+```

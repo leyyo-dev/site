@@ -117,4 +117,68 @@ The package defines no literals.
 
 ### Config
 
-- `SearchMinisearchConfig`, prefix `SEARCH_MINISEARCH`: `SEARCH_MINISEARCH_FUZZY`: number | undefined, `SEARCH_MINISEARCH_MAX_FUZZY`: leyyo.core.Integer | undefined, `SEARCH_MINISEARCH_PREFIX`: boolean | undefined, `SEARCH_MINISEARCH_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MINISEARCH_EAGER`: boolean | undefined
+- `SearchMinisearchConfig` (leyyo.search.minisearch.SearchMinisearchConfig), prefix `SEARCH_MINISEARCH`: `SEARCH_MINISEARCH_FUZZY`: number | undefined, `SEARCH_MINISEARCH_MAX_FUZZY`: leyyo.core.Integer | undefined, `SEARCH_MINISEARCH_PREFIX`: boolean | undefined, `SEARCH_MINISEARCH_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_MINISEARCH_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+// @leyyo/search-minisearch
+const SEARCH_MINISEARCH_CONFIG: "leyyo.search.minisearch.SearchMinisearchConfig";
+class SearchMinisearchConfig implements SearchMinisearchOptions {
+  fuzzy: number | undefined;
+  maxFuzzy: number | undefined;
+  prefix: boolean | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchMinisearchOptions extends SearchOptions {
+  readonly fuzzy?: number | undefined;
+  readonly maxFuzzy?: number | undefined;
+  readonly prefix?: boolean | undefined;
+}
+class SearchMinisearch extends SearchBase<MiniSearchData, SearchMinisearchOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchMinisearchSetup;
+}
+class SearchMinisearchSetup extends SearchSetup<SearchMinisearch, SearchMinisearchOptions, SearchMinisearchOptions, SearchMinisearchNative> {}
+type MiniSearchData = Map<string, MiniSearchIndex>;
+interface MiniSearchIndex {
+  shape: SearchIndexShape;
+  readonly documents: Map<string, SearchDocument>;
+  index: MiniSearch<TextRecord>;
+}
+type SearchMinisearchNative = Omit<Options<TextRecord>, 'fields' | 'idField' | 'storeFields' | 'extractField' | 'searchOptions'> & { readonly searchOptions?: O…
+
+// @leyyo/search-minisearch/sdk
+class MiniSearch<T = any> {
+  static readonly wildcard: unique symbol;
+  constructor(options: Options<T>);
+  add(document: T): void;
+  addAll(documents: readonly T[]): void;
+  addAllAsync(documents: readonly T[], options?: { chunkSize?: number; }): Promise<void>;
+  remove(document: T): void;
+  removeAll(documents?: readonly T[]): void;
+  discard(id: any): void;
+  discardAll(ids: readonly any[]): void;
+  replace(updatedDocument: T): void;
+  vacuum(options?: VacuumOptions): Promise<void>;
+  get isVacuuming(): boolean;
+  get dirtCount(): number;
+  get dirtFactor(): number;
+  has(id: any): boolean;
+  getStoredFields(id: any): Record<string, unknown> | undefined;
+  search(query: Query, searchOptions?: SearchOptions): SearchResult[];
+  autoSuggest(queryString: string, options?: SearchOptions): Suggestion[];
+  get documentCount(): number;
+  get termCount(): number;
+  static loadJSON<T = any>(json: string, options: Options<T>): MiniSearch<T>;
+  static loadJSONAsync<T = any>(json: string, options: Options<T>): Promise<MiniSearch<T>>;
+  static getDefault(optionName: string): any;
+  static loadJS<T = any>(js: AsPlainObject, options: Options<T>): MiniSearch<T>;
+  static loadJSAsync<T = any>(js: AsPlainObject, options: Options<T>): Promise<MiniSearch<T>>;
+  toJSON(): AsPlainObject;
+}
+```

@@ -30,3 +30,14 @@ MysqlEntityStore.create().database('main').attach(); // the entity store `main`
 - `.schema(...)` names another database of the server for the tables.
 - Its tests run the shared tests of `@leyyo/entity/testing` when `SQL_MYSQL_HOST` is set, with
   the other `SQL_MYSQL_*` keys of `@leyyo/sql-mysql`'s config (a user that may create databases).
+
+## Signatures
+
+```ts
+class MysqlEntityStore extends SqlEntityStore<SqlMysql> {
+  readonly dialect: SqlDialect;
+  static create(name?: string): MysqlEntityStoreSetup;
+  inTransaction<T>(work: (session: SqlSession) => Promise<T>): Promise<T>;
+}
+class MysqlEntityStoreSetup extends SqlEntityStoreSetup<MysqlEntityStore, SqlMysql> {}
+```

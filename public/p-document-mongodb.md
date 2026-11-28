@@ -136,7 +136,31 @@ The package defines no literals.
 
 ### Config
 
-- `DocumentMongodbConfig`, prefix `DOCUMENT_MONGODB`: `DOCUMENT_MONGODB_URL`: leyyo.core.PlainText, `DOCUMENT_MONGODB_DATABASE`: leyyo.core.PlainText, `DOCUMENT_MONGODB_USERNAME`: leyyo.core.PlainText | undefined, `DOCUMENT_MONGODB_PASSWORD`: leyyo.core.PlainText | undefined, `DOCUMENT_MONGODB_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_MONGODB_EAGER`: boolean | undefined, `DOCUMENT_MONGODB_SOCKET_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_MONGODB_DEFAULT_SOCKET_TIMEOUT_MS, `DOCUMENT_MONGODB_ACQUIRE_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_MONGODB_DEFAULT_ACQUIRE_TIMEOUT_MS, `DOCUMENT_MONGODB_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined
+- `DocumentMongodbConfig` (leyyo.document.mongodb.DocumentMongodbConfig), prefix `DOCUMENT_MONGODB`: `DOCUMENT_MONGODB_URL`: leyyo.core.PlainText, `DOCUMENT_MONGODB_DATABASE`: leyyo.core.PlainText, `DOCUMENT_MONGODB_USERNAME`: leyyo.core.PlainText | undefined, `DOCUMENT_MONGODB_PASSWORD`: leyyo.core.PlainText | undefined, `DOCUMENT_MONGODB_SCAN_LIMIT`: leyyo.core.Integer | undefined, `DOCUMENT_MONGODB_EAGER`: boolean | undefined, `DOCUMENT_MONGODB_SOCKET_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_MONGODB_DEFAULT_SOCKET_TIMEOUT_MS, `DOCUMENT_MONGODB_ACQUIRE_TIMEOUT_MS`: leyyo.core.Integer = DOCUMENT_MONGODB_DEFAULT_ACQUIRE_TIMEOUT_MS, `DOCUMENT_MONGODB_QUERY_TIMEOUT_MS`: leyyo.core.Integer | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.document.mongodb.not-loaded`: The MongoDB driver is loaded when a MongoDB store opens
+  - Why: The store loads mongodb on the first open of a store; this code ran before any.
+  - Fix: Open the store first (await connect(), or a call on it), or take the driver from @leyyo/document-mongodb/sdk.
+- `leyyo.document.mongodb.not-read`: A transaction replaces or removes a record of the collection "<collection.name>" it did not read
+  - Why: A transaction replaces or removes only what it read itself, under the version it read; a record read outside it has none.
+  - Fix: Read the record with tx.get(collection, key) inside the work and pass that record to tx.replace(...) or tx.remove(...).
+- `leyyo.document.mongodb.reserved-field`: A document of the MongoDB collection "<collection>" writes _id or _cas
+  - Why: The MongoDB store keeps the key in _id and the CAS in _cas; a body or path naming them would overwrite them.
+  - Fix: Rename the fields of the body (e.g. id or refId instead of _id); the key is the first argument of insert, replace and upsert.
+- `leyyo.document.mongodb.unique-condition`: The unique index "<index.name>" of MongoDB cannot take the condition <condition.op> on "<condition.path>"
+  - Why: A partial filter of a MongoDB unique index takes only equality, booleans, ranges and presence; leaving a condition out would make it stricter.
+  - Fix: Use eq, true, false, null, not-null, undefined, not-undefined, gt, gte, lt, lte or between in the where of the unique index, or drop unique.
+- `leyyo.document.not-open`: The MongoDB client of the store "<name>" exists once the store is connected
+  - Why: A store opens at bootstrap when it is eager, else on its first call; before that, and after close, native has nothing to give.
+  - Fix: Await connect() of the "<name>" store before reading native, read it after a call, check isConnected first, or open it at start with .configure({ ..., eager: true }) (DOCUMENT_EAGER=true).
+
+### Capabilities
+
+- `DocumentMongodb`: `hasUniqueIndexes: true`, `hasTransactions: true`, `hasDateType: false`
 
 ## Use cases
 
@@ -182,3 +206,50 @@ DocumentCouchbase.create('archive').configure(DOCUMENT_COUCHBASE_CONFIG).attach(
 - Migrations and seeds at start open only the stores they have steps for.
 
 **document-u213** document-t208, document-t209, document-t210, document-t211, document-t212
+
+## Signatures
+
+```ts
+// @leyyo/document-mongodb
+const DOCUMENT_MONGODB_CONFIG: "leyyo.document.mongodb.DocumentMongodbConfig";
+const DOCUMENT_MONGODB_DEFAULT_ACQUIRE_TIMEOUT_MS: 10000;
+const DOCUMENT_MONGODB_DEFAULT_SOCKET_TIMEOUT_MS: 300000;
+class DocumentMongodbConfig implements DocumentMongodbOptions {
+  url: string;
+  database: string;
+  username: string | undefined;
+  password: string | undefined;
+  scanLimit: number | undefined;
+  eager: boolean | undefined;
+  socketTimeoutMs: number;
+  acquireTimeoutMs: number;
+  queryTimeoutMs: number | undefined;
+}
+interface DocumentMongodbOptions extends DocumentOptions {
+  readonly url: string;
+  readonly database: string;
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+  readonly socketTimeoutMs?: number | undefined;
+  readonly acquireTimeoutMs?: number | undefined;
+  readonly queryTimeoutMs?: number | undefined;
+}
+class DocumentMongodb extends DocumentBase<MongoClient, DocumentMongodbOptions> {
+  static create(name?: string): DocumentMongodbSetup;
+  get native(): MongoClient;
+  get connected(): Connected;
+  get isConnected(): boolean;
+  get capabilities(): DocumentCapabilities;
+  mapError(e: unknown, op: string): unknown;
+  collection(name: string): MongoCollection;
+}
+class DocumentMongodbSetup extends DocumentSetup<DocumentMongodb, DocumentMongodbOptions, DocumentMongodbOptions, MongoClientOptions> {}
+class MongoCollection extends DocumentCollection<Collection<MongoDocument>> {
+  constructor(store: DocumentMongodb, name: string);
+  get native(): Collection<MongoDocument>;
+}
+interface MongoDocument extends Document {
+  _id: string;
+  _cas?: string;
+}
+```

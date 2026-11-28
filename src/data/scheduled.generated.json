@@ -1,0 +1,48 @@
+{
+  "outputs": {
+    "scheduled-add": [
+      {
+        "label": "names",
+        "code": "[\n  \"velo.rentals.reminders\",\n  \"velo.rentals.daily-report\"\n]"
+      },
+      {
+        "label": "the same name again",
+        "code": "\"leyyo.core.scheduled.repeated\""
+      },
+      {
+        "label": "the built-in name",
+        "code": "\"leyyo.core.scheduled.repeated\""
+      }
+    ],
+    "scheduled-run": [
+      {
+        "label": "the tick a round got",
+        "code": "[\n  {\n    \"isTheAtGiven\": true,\n    \"cron\": \"*/5 * * * *\",\n    \"deadlineSecondsAfterAt\": 30\n  }\n]"
+      },
+      {
+        "label": "the kind of its context",
+        "code": "[\n  \"cron\"\n]"
+      },
+      {
+        "label": "works kept by the platform",
+        "code": "1"
+      },
+      {
+        "label": "the loop ran at the tick",
+        "code": "1"
+      },
+      {
+        "label": "the failed round in the log",
+        "code": "{\n  \"level\": \"error\",\n  \"logger\": \"leyyo.core.ScheduledRounds\",\n  \"message\": \"scheduled round failed\",\n  \"name\": \"velo.rentals.daily-report\",\n  \"isAtTheTick\": true,\n  \"error\": \"report store down\"\n}"
+      },
+      {
+        "label": "report",
+        "code": "{\n  \"isOk\": false,\n  \"rounds\": [\n    {\n      \"name\": \"leyyo.core.background-work\",\n      \"isOk\": true\n    },\n    {\n      \"name\": \"velo.rentals.reminders\",\n      \"isOk\": true\n    },\n    {\n      \"name\": \"velo.rentals.daily-report\",\n      \"isOk\": false,\n      \"error\": \"report store down\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "a plain tick",
+        "code": "{\n  \"rounds\": 2\n}"
+      }
+    ]
+  }
+}

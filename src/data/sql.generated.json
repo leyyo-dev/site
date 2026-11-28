@@ -93,6 +93,20 @@
         "label": "opened",
         "code": "{\n  \"area\": \"sql\",\n  \"tech\": \"sqlite\",\n  \"name\": \"main\",\n  \"given\": \"options\",\n  \"fields\": {\n    \"file\": \":memory:\"\n  }\n}"
       }
+    ],
+    "sql-connection-scope": [
+      {
+        "label": "scopes",
+        "code": "[\n  \"process\",\n  \"request\"\n]"
+      },
+      {
+        "label": "connectionScope",
+        "code": "\"process\""
+      },
+      {
+        "label": "request",
+        "code": "\"leyyo.sql.unsupported-scope\""
+      }
     ]
   }
 }

@@ -44,6 +44,40 @@
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"month\": \"2026-10\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
+    "brokers-push": [
+      {
+        "label": "the broker is open after the start",
+        "code": "false"
+      },
+      {
+        "label": "outcomes",
+        "code": "[\n  {\n    \"isAcked\": true,\n    \"result\": \"ok\"\n  },\n  {\n    \"isAcked\": true,\n    \"result\": \"ok\"\n  },\n  {\n    \"isAcked\": true,\n    \"result\": \"dead-letter\"\n  }\n]"
+      },
+      {
+        "label": "returned",
+        "code": "[\n  \"b-17\",\n  \"b-23\"\n]"
+      },
+      {
+        "label": "the dead letter opened the broker",
+        "code": "true"
+      },
+      {
+        "label": "delivery 1",
+        "code": "{\n  \"isAcked\": false,\n  \"error\": \"no price for r-9\",\n  \"retryDelayMs\": 20\n}"
+      },
+      {
+        "label": "delivery 2",
+        "code": "{\n  \"isAcked\": false,\n  \"error\": \"no price for r-9\",\n  \"retryDelayMs\": 40\n}"
+      },
+      {
+        "label": "delivery 3",
+        "code": "{\n  \"isAcked\": true,\n  \"result\": \"dead-letter\"\n}"
+      },
+      {
+        "label": "unknown topic",
+        "code": "\"leyyo.broker.no-push-listener\""
+      }
+    ],
     "brokers-groups": [
       {
         "label": "billing.group",

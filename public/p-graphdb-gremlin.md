@@ -121,7 +121,21 @@ The package defines no literals.
 
 ### Config
 
-- `GraphdbGremlinConfig`, prefix `GRAPHDB_GREMLIN`: `GRAPHDB_GREMLIN_TRAVERSAL_SOURCE`: leyyo.core.PlainText | undefined, `GRAPHDB_GREMLIN_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = GRAPHDB_GREMLIN_DEFAULT_REQUEST_TIMEOUT_MS
+- `GraphdbGremlinConfig` (leyyo.graphdb.gremlin.GraphdbGremlinConfig), prefix `GRAPHDB_GREMLIN`: `GRAPHDB_GREMLIN_TRAVERSAL_SOURCE`: leyyo.core.PlainText | undefined, `GRAPHDB_GREMLIN_REQUEST_TIMEOUT_MS`: leyyo.core.Integer = GRAPHDB_GREMLIN_DEFAULT_REQUEST_TIMEOUT_MS
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.graphdb.no-compare-and-set`: The graph of <name> (gremlin) cannot write a record atomically
+  - Why: setRecordIf reads, compares and writes in one transaction; a graph without transactions (the plain TinkerGraph, JanusGraph without them) could let two processes take the same lease. getRecord still works.
+  - Fix: Serve a graph with transactions (JanusGraph with them, Neptune, TinkerTransactionGraph of conf/gremlin-server-transaction.yaml), or keep the leases in another database.
+- `leyyo.graphdb.no-transactions`: The graph of <name> (gremlin) has no transactions
+  - Why: A Gremlin transaction needs a graph that has them (JanusGraph, Neptune, TinkerTransactionGraph); the plain TinkerGraph answers supportsTransactions() with false.
+  - Fix: Run the queries one by one with execute, or serve a graph with transactions (conf/gremlin-server-transaction.yaml of Gremlin Server for TinkerTransactionGraph).
+- `leyyo.graphdb.not-open`: gremlin is loaded when a connection opens
+  - Why: The driver loads gremlin when its connection opens (on its first call, or at bootstrap for an eager one); nothing runs on the library before that.
+  - Fix: Await connect() of the connection, or make a call on it, before the code that needs the library.
 
 ## Use cases
 
@@ -156,3 +170,31 @@ GraphdbNeptune.create().configure({ url, isIam: true, region: 'eu-west-1' }).att
 its WebSocket handshake is planned (todo [3], `acc`).
 
 **graphdb-u14**
+
+## Signatures
+
+```ts
+// @leyyo/graphdb-gremlin
+const GRAPHDB_GREMLIN_CONFIG: "leyyo.graphdb.gremlin.GraphdbGremlinConfig";
+const GRAPHDB_GREMLIN_DEFAULT_REQUEST_TIMEOUT_MS: 60000;
+class GraphdbGremlinConfig extends GraphdbServerConfig implements GraphdbGremlinOptions {
+  traversalSource: string | undefined;
+  requestTimeoutMs: number;
+}
+interface GraphdbGremlinOptions extends GraphdbServerOptions {
+  readonly traversalSource?: string | undefined;
+  readonly requestTimeoutMs?: number | undefined;
+}
+class GraphdbGremlin extends GraphdbBase<GremlinClient, GraphdbGremlinOptions> {
+  static create(name?: string): GraphdbGremlinSetup;
+}
+class GraphdbGremlinSetup extends GraphdbSetup<GraphdbGremlin, GraphdbGremlinOptions, GraphdbGremlinOptions, GremlinClientOptions> {}
+interface GremlinClientOptions {
+  readonly traversalSource?: string;
+  readonly mimeType?: string;
+  readonly rejectUnauthorized?: boolean;
+  readonly headers?: Readonly<Record<string, string>>;
+  readonly authenticator?: gremlin.driver.auth.Authenticator;
+  readonly [key: string]: unknown;
+}
+```

@@ -83,4 +83,38 @@ The package defines no literals.
 
 ### Config
 
-- `VectorLanceConfig`, prefix `VECTOR_LANCE`: `VECTOR_LANCE_URI`: leyyo.core.PlainText, `VECTOR_LANCE_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_REGION`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_HOST_OVERRIDE`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_LANCE_EAGER`: boolean | undefined
+- `VectorLanceConfig` (leyyo.vector.lance.VectorLanceConfig), prefix `VECTOR_LANCE`: `VECTOR_LANCE_URI`: leyyo.core.PlainText, `VECTOR_LANCE_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_REGION`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_HOST_OVERRIDE`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_LANCE_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.vector.lance.not-loaded`: The LanceDB library is loaded when a store opens
+  - Why: The driver loads `@lancedb/lancedb` and `apache-arrow` in its open, so importing the driver loads nothing.
+  - Fix: Use the library only on an open store (in open or after it).
+
+## Signatures
+
+```ts
+// @leyyo/vector-lance
+const VECTOR_LANCE_CONFIG: "leyyo.vector.lance.VectorLanceConfig";
+class VectorLanceConfig implements VectorLanceOptions {
+  uri: string;
+  apiKey: string | undefined;
+  region: string | undefined;
+  hostOverride: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface VectorLanceOptions extends VectorOptions {
+  readonly uri: string;
+  readonly apiKey?: string | undefined;
+  readonly region?: string | undefined;
+  readonly hostOverride?: string | undefined;
+}
+class VectorLanceSetup extends VectorSetup<VectorLance, VectorLanceOptions, VectorLanceOptions, VectorLanceNative> {}
+class VectorLance extends VectorBase<Connection, VectorLanceOptions> {
+  static create(name?: string): VectorLanceSetup;
+}
+type VectorLanceNative = Omit<Partial<ConnectionOptions>, 'apiKey' | 'region' | 'hostOverride'>;
+```

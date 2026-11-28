@@ -138,7 +138,23 @@ The package defines no literals.
 
 ### Config
 
-- `CacheRedisConfig`, prefix `CACHE_REDIS`: `CACHE_REDIS_URL`: leyyo.core.PlainText, `CACHE_REDIS_PREFIX`: leyyo.core.PlainText | undefined, `CACHE_REDIS_COMMAND_TIMEOUT_MS`: leyyo.core.Integer = CACHE_DEFAULT_COMMAND_TIMEOUT_MS, `CACHE_REDIS_EAGER`: boolean | undefined
+- `CacheRedisConfig` (leyyo.cache.redis.CacheRedisConfig), prefix `CACHE_REDIS`: `CACHE_REDIS_URL`: leyyo.core.PlainText, `CACHE_REDIS_PREFIX`: leyyo.core.PlainText | undefined, `CACHE_REDIS_COMMAND_TIMEOUT_MS`: leyyo.core.Integer = CACHE_DEFAULT_COMMAND_TIMEOUT_MS, `CACHE_REDIS_EAGER`: boolean | undefined
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.cache.not-open`: The Redis client exists once the connection is opened
+  - Why: The client is made when the connection opens: at bootstrap for an eager connection, else on its first command.
+  - Fix: Await connection.connect() before reading .native, read it after a command, or open the connection at start with .configure({ eager: true }) (CACHE_REDIS_EAGER=true); check isConnected when unsure.
+- `leyyo.cache.redis.not-single-server`
+  - Why: The Redis driver of <user.area> runs on one server: its commands do not span the shards of a Redis Cluster, and a proxy does not pass them.
+- `leyyo.cache.redis.wrong-topology`
+  - Why: A connection set up as one server sends commands a cluster answers with MOVED and a proxy does not take, so it would fail later, far from its setup.
+  - Fix: Say what the server is: CacheRedis.create(...).configure(...).<kind>(), or point the connection at a single Redis server.
+- `leyyo.cache.topology-repeated`: The topology is set once
+  - Why: A connection has one topology; .cluster(), .proxy() and .singleServer(...) exclude each other.
+  - Fix: Keep one of them: CacheRedis.create().configure(...).cluster(), .proxy(), or .singleServer({ area, name }).
 
 ## Use cases
 
@@ -171,5 +187,78 @@ CacheRedis.named('sessions').configure({ url, prefix: 'auth', eager: true }); //
 - A start that loads and connects only what it uses; a wrong key still stops the start.
 - Operations choose per environment, with one key, whether a cache opens at start.
 - A wrong secret or a server that is down fails the first command, and the next one tries again.
+- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
+  client per request on an edge runtime comes later without changing the API; the open on the
+  first command stays as it is.
 
 **cache-u159** cache-t154, cache-t155, cache-t156, cache-t157, cache-t158
+
+**cache-d162** cache-t160 — `connectionScope: 'request'` on a driver that runs `process` only:
+refused at attach, or at start when the options come from a config, never ignored.
+
+**cache-e163** cache-t161 — A driver that lists `request` in its `connectionScopes` runs per
+request.
+
+## The NestJS way and the Leyyo way
+
+- `connectionScope: 'request'` on a driver that runs `process` only:
+
+## Signatures
+
+```ts
+// @leyyo/cache-redis
+const CACHE_REDIS_CONFIG: "leyyo.cache.redis.CacheRedisConfig";
+class CacheRedisConfig implements CacheRedisOptions {
+  url: string;
+  prefix: string | undefined;
+  commandTimeoutMs: number;
+  eager: boolean | undefined;
+}
+interface CacheRedisOptions extends CacheOptions {
+  readonly url: string;
+}
+class CacheRedis extends CacheBase<RedisClient | RedisClusterClient, CacheRedisOptions> {
+  static create(name?: string): CacheRedisSetup;
+  get native(): RedisClient | RedisClusterClient;
+  get isConnected(): boolean;
+}
+class CacheRedisSetup extends CacheTopologySetup<CacheRedis, CacheRedisOptions, CacheRedisOptions, RedisClientOptions> {
+  cluster(): this;
+  proxy(): this;
+  singleServer(user: SingleServerUser): this;
+  get singleServerUser(): SingleServerUser | undefined;
+}
+type RedisClient = ReturnType<typeof createClient>;
+type RedisClusterClient = RedisClusterType<RedisModules, RedisFunctions, RedisScripts, 3, TypeMapping>;
+const redisSingleServer: RedisSingleServer;
+type RedisServerKind = 'single' | 'cluster' | 'proxy';
+interface RedisSingleServer {
+  assertShareable(connection: CacheRedis, user: SingleServerUser): void;
+  verify(client: RedisClient, user: SingleServerUser): Promise<void>;
+  kindOf(client: RedisClient): Promise<RedisServerKind>;
+  errorOf(user: SingleServerUser, kind: 'cluster' | 'proxy', shared?: string): DeveloperError;
+}
+interface SingleServerUser {
+  readonly area: string;
+  readonly name: string;
+}
+
+// @leyyo/cache-redis/sdk
+function createClient<M extends RedisModules = {}, F extends RedisFunctions = {}, S extends RedisScripts = {}, RESP extends RespVersions = 3, TYPE_MAPPING exte…
+function createCluster<M extends RedisModules = {}, F extends RedisFunctions = {}, S extends RedisScripts = {}, RESP extends RespVersions = 3, TYPE_MAPPING ext…
+class ErrorReply extends Error {}
+class SocketClosedUnexpectedlyError extends Error {
+  constructor();
+}
+interface RedisClusterOptions<M extends RedisModules = RedisModules, F extends RedisFunctions = RedisFunctions, S extends RedisScripts = RedisScripts, RESP extends RespVersions = 3, TYPE_MAPPING extends TypeMapping = TypeMapping> extends ClusterCommander<M, F, S, RESP, TYPE_MAPPING> {
+  rootNodes: Array<RedisClusterClientOptions>;
+  defaults?: Partial<RedisClusterClientOptions>;
+  minimizeConnections?: boolean;
+  useReplicas?: boolean;
+  maxCommandRedirections?: number;
+  topologyRefreshOnReconnectionAttemptStrategy?: ClusterTopologyRefreshOnReconnectionAttemptStrategy;
+  nodeAddressMap?: NodeAddressMap;
+  clientSideCache?: PooledClientSideCacheProvider | ClientSideCacheConfig;
+  himportRegistry?: FieldsetRegistry;
+}
+```

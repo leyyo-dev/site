@@ -52,9 +52,10 @@ const STAGES = [
   },
   {
     id: 'ready',
-    what: '`@OnReady` hooks run in dependency order and start the work: servers listen, consumers subscribe. The hub starts last; the last checks run (unions that can be told apart, classes loaded meanwhile).',
-    hooks: '@OnReady',
-    fails: 'A hook that throws or passes its time limit, a server that can not listen.',
+    what: '`@OnReady` hooks run in dependency order and start the work: servers listen, consumers subscribe. Once they and the loads they deferred ended, `@OnVerify` hooks check what the start registered (a stage of the hooks, not a state). The hub starts last; the last checks run (unions that can be told apart, classes loaded meanwhile).',
+    hooks: '@OnReady, @OnVerify',
+    fails:
+      'A hook that throws or passes its time limit, a server that can not listen, a verify hook that finds a mistake.',
   },
   {
     id: 'running',
@@ -65,7 +66,7 @@ const STAGES = [
   },
   {
     id: 'draining',
-    what: 'The hub stops, then `@OnDrain` hooks stop taking new work and let the running one end, in reverse dependency order. The whole stop, this stage and the next, has `LIFECYCLE_STOP_TIMEOUT_MS` (30 s).',
+    what: 'The hub stops, then `@OnDrain` hooks stop taking new work and let the running one end, in reverse dependency order; then the isolated workers end and the stop waits for the deferred work still pending (at most a hook’s time). The whole stop, this stage and the next, has `LIFECYCLE_STOP_TIMEOUT_MS` (30 s).',
     hooks: '@OnDrain',
     fails: 'Nothing: a hook that fails or hangs is logged, and the others still run.',
   },

@@ -39,3 +39,14 @@ OracleEntityStore.create().database('main').schema('SALES').attach(); // the ent
 - Its tests run the shared tests of `@leyyo/entity/testing` when `SQL_ORACLE_HOST` is set,
   with the other `SQL_ORACLE_*` keys of `@leyyo/sql-oracle`'s config (a user that may create users,
   e.g. SYSTEM).
+
+## Signatures
+
+```ts
+class OracleEntityStore extends SqlEntityStore<SqlOracle> {
+  readonly dialect: SqlDialect;
+  static create(name?: string): OracleEntityStoreSetup;
+  inTransaction<T>(work: (session: SqlSession) => Promise<T>): Promise<T>;
+}
+class OracleEntityStoreSetup extends SqlEntityStoreSetup<OracleEntityStore, SqlOracle> {}
+```

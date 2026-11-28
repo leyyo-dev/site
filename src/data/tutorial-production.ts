@@ -346,8 +346,8 @@ const main = (step: MainStep): string => {
           '// Levels per logger: LOG_LEVELS_RULES at the start, the hub while running.',
           'logLevels.install();',
           'hubAreas.logger(logLevels); // HUB_LOGGER_*',
-          '// The hub listens on Kafka; only the levels come this way.',
-          "hub.use(brokerHookTransport(brokers.get()), { areas: ['logger'] });",
+          '// The hub listens on Kafka; HUB_VERIFY_KEY checks what comes.',
+          'hub.use(brokerHookTransport(brokers.get()));',
         ]
       : []),
     '',
@@ -428,12 +428,25 @@ export const ENV_HUB = `HUB_LOGGER_CAN_SET_LEVELS=true
 HUB_LOGGER_SHOULD_FETCH_ON_START=false
 `;
 
-/** The change of the levels a central application would send, as it goes onto Kafka. */
-const LEVELS_CHANGE =
-  '{"version":1,"levels":{"velo.rentals.*":"debug"},"reason":"why is the list of bikes slow"}';
+/**
+ * The key pair of the hub: the central application signs with the private key, the services hold
+ * the public one (`HUB_VERIFY_KEY`). In production a hub that listens does not start without it.
+ */
+export const HUB_KEYS = `openssl genpkey -algorithm ed25519 -out .hub.pem   # the central application keeps it
+openssl pkey -in .hub.pem -pubout -out .hub.pub       # the services get it: HUB_VERIFY_KEY`;
 
-/** Sends the change onto the hub's topic, with the tool of Kafka. */
-const SEND_LEVELS = `echo '${LEVELS_CHANGE}' | docker exec -i my-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9094 --topic leyyo.logger.levels-changed`;
+/** Signs the change of the levels as the central application would, with its private key. */
+export const SIGN_LEVELS = `// Stands in for the central application: signs a change of the levels with its private key.
+import { readFileSync } from 'node:fs';
+import { hubSigning } from '@leyyo/core';
+
+const change = { version: 1, levels: { 'velo.rentals.*': 'debug' }, reason: 'why is the list of bikes slow' };
+const signed = await hubSigning.sign('logger.levels-changed', change, { current: readFileSync('.hub.pem', 'utf8') });
+console.log(JSON.stringify(signed));
+`;
+
+/** Sends the signed change onto the hub's topic, with the tool of Kafka. */
+const SEND_LEVELS = `node sign-levels.mjs | docker exec -i my-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9094 --topic leyyo.logger.levels-changed`;
 
 /**
  * The run sends the change until the server applied it: the hub's consumer joins its group a few
@@ -624,13 +637,15 @@ const STEPS: readonly Step[] = [
         INSTALL('@leyyo/log-levels @leyyo/app-hub'),
         `cat >> .env <<'EOF'\n${ENV_HUB}EOF`,
         write('src/main.ts', main('logs')),
-        startProd("LOG_LEVELS_RULES='leyyo.scheduler.*=warn'"),
+        `${HUB_KEYS.replace(/ +#.*$/gm, '').replace(/\n/g, ' && ')} 2> /dev/null`,
+        write('sign-levels.mjs', SIGN_LEVELS),
+        startProd(`LOG_LEVELS_RULES='leyyo.scheduler.*=warn' HUB_VERIFY_KEY="$(cat .hub.pub)"`),
       ],
-      files: ['src/main.ts'],
+      files: ['src/main.ts', 'sign-levels.mjs'],
       cleanup: [
         KAFKA_COMMITTED,
         STOP_PROD,
-        'rm -f .prod.cjs .lines.cjs .devlines.cjs .metrics.token .ada.token .desk.token answer.json',
+        'rm -f .prod.cjs .lines.cjs .devlines.cjs .metrics.token .ada.token .desk.token answer.json .hub.pem .hub.pub sign-levels.mjs',
       ],
     },
     calls: [

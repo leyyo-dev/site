@@ -148,4 +148,38 @@ The package defines no literals.
 
 ### Config
 
-- `SearchSolrConfig`, prefix `SEARCH_SOLR`: `SEARCH_SOLR_URL`: leyyo.core.PlainText, `SEARCH_SOLR_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_SOLR_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_SOLR_TOKEN`: leyyo.core.PlainText | undefined, `SEARCH_SOLR_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_SOLR_EAGER`: boolean | undefined
+- `SearchSolrConfig` (leyyo.search.solr.SearchSolrConfig), prefix `SEARCH_SOLR`: `SEARCH_SOLR_URL`: leyyo.core.PlainText, `SEARCH_SOLR_USERNAME`: leyyo.core.PlainText | undefined, `SEARCH_SOLR_PASSWORD`: leyyo.core.PlainText | undefined, `SEARCH_SOLR_TOKEN`: leyyo.core.PlainText | undefined, `SEARCH_SOLR_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SEARCH_SOLR_EAGER`: boolean | undefined
+
+## Signatures
+
+```ts
+const SEARCH_SOLR_CONFIG: "leyyo.search.solr.SearchSolrConfig";
+class SearchSolrConfig implements SearchSolrOptions {
+  url: string;
+  username: string | undefined;
+  password: string | undefined;
+  token: string | undefined;
+  timeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface SearchSolrOptions extends SearchOptions {
+  readonly url: string;
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+  readonly token?: string | undefined;
+}
+class SearchSolr extends SearchBase<HttpClient, SearchSolrOptions> {
+  readonly hasFacets: boolean;
+  readonly hasFieldWeights: boolean;
+  readonly hasSynonyms: boolean;
+  readonly hasTypoSettings: boolean;
+  static create(name?: string): SearchSolrSetup;
+  get languages(): readonly SearchLanguage[];
+}
+class SearchSolrSetup extends SearchSetup<SearchSolr, SearchSolrOptions, SearchSolrOptions, SearchSolrNative> {}
+interface SearchSolrNative {
+  readonly tokenProvider?: TokenProvider | undefined;
+  readonly basicAuth?: BasicCredentials | BasicAuthProvider | undefined;
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+}
+```

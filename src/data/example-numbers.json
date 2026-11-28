@@ -12,8 +12,19 @@
         "address-guard-own-provider": { "n": 7 }
       }
     },
+    "after-answer": {
+      "next": 7,
+      "examples": {
+        "after-answer-defer": { "n": 1 },
+        "after-answer-loop": { "n": 2 },
+        "after-answer-isolate": { "n": 3 },
+        "after-answer-worker": { "n": 4 },
+        "after-answer-pending": { "n": 5 },
+        "after-answer-stop": { "n": 6 }
+      }
+    },
     "api-docs": {
-      "next": 10,
+      "next": 11,
       "examples": {
         "api-docs-openapi": { "n": 1 },
         "api-docs-asyncapi": { "n": 2 },
@@ -23,7 +34,8 @@
         "api-docs-validators": { "n": 6 },
         "api-docs-generics": { "n": 7 },
         "api-docs-samples": { "n": 8 },
-        "api-docs-errors": { "n": 9 }
+        "api-docs-errors": { "n": 9 },
+        "api-docs-deprecated-route": { "n": 10 }
       }
     },
     "asl": {
@@ -46,7 +58,7 @@
       }
     },
     "brokers": {
-      "next": 23,
+      "next": 24,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -69,11 +81,12 @@
         "brokers-listeners-interface": { "n": 19 },
         "brokers-lazy-listener": { "n": 20 },
         "brokers-lazy-record": { "n": 21 },
-        "brokers-tracing": { "n": 22 }
+        "brokers-tracing": { "n": 22 },
+        "brokers-push": { "n": 23 }
       }
     },
     "bucket": {
-      "next": 20,
+      "next": 21,
       "examples": {
         "bucket-connect": { "n": 1 },
         "bucket-list": { "n": 2 },
@@ -93,11 +106,12 @@
         "bucket-streams-range": { "n": 16 },
         "bucket-streams-limit": { "n": 17, "gone": true },
         "bucket-fs-check": { "n": 18, "gone": true },
-        "bucket-links-size": { "n": 19 }
+        "bucket-links-size": { "n": 19 },
+        "bucket-connection-scope": { "n": 20 }
       }
     },
     "cache": {
-      "next": 31,
+      "next": 32,
       "examples": {
         "cache-connect": { "n": 1 },
         "cache-aside": { "n": 2 },
@@ -128,7 +142,8 @@
         "cache-errors-aside": { "n": 27, "gone": true },
         "cache-operations-prefix": { "n": 28 },
         "cache-primitives-links": { "n": 29 },
-        "cache-primitives-purge": { "n": 30, "gone": true }
+        "cache-primitives-purge": { "n": 30, "gone": true },
+        "cache-connection-scope": { "n": 31 }
       }
     },
     "carry": {
@@ -323,6 +338,18 @@
         "delayed-schema-step": { "n": 30 }
       }
     },
+    "deprecating": {
+      "next": 8,
+      "examples": {
+        "deprecating-decorator": { "n": 1 },
+        "deprecating-checks": { "n": 2 },
+        "deprecating-warning": { "n": 3 },
+        "deprecating-list": { "n": 4 },
+        "deprecating-headers": { "n": 5 },
+        "deprecating-routes": { "n": 6 },
+        "deprecating-openapi": { "n": 7 }
+      }
+    },
     "dev-errors": {
       "next": 9,
       "examples": {
@@ -359,7 +386,7 @@
       }
     },
     "document": {
-      "next": 21,
+      "next": 22,
       "examples": {
         "document-connect": { "n": 1 },
         "document-queries": { "n": 2 },
@@ -380,7 +407,8 @@
         "document-cas-patch": { "n": 17, "gone": true },
         "document-cas-counter": { "n": 18 },
         "document-errors-missing": { "n": 19, "gone": true },
-        "document-scan-limit": { "n": 20, "gone": true }
+        "document-scan-limit": { "n": 20, "gone": true },
+        "document-connection-scope": { "n": 21 }
       }
     },
     "dtos": {
@@ -643,7 +671,7 @@
       }
     },
     "graphdb": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "graphdb-connect": { "n": 1 },
         "graphdb-walks": { "n": 2 },
@@ -658,7 +686,8 @@
         "graphdb-optional": { "n": 11, "gone": true },
         "graphdb-drivers": { "n": 12 },
         "graphdb-operations": { "n": 13 },
-        "graphdb-own-driver": { "n": 14 }
+        "graphdb-own-driver": { "n": 14 },
+        "graphdb-connection-scope": { "n": 15 }
       }
     },
     "graphql": {
@@ -991,7 +1020,7 @@
       }
     },
     "logging": {
-      "next": 19,
+      "next": 20,
       "examples": {
         "logging-lines": { "n": 1 },
         "logging-inject": { "n": 2 },
@@ -1010,7 +1039,8 @@
         "logging-root-effect": { "n": 15 },
         "logging-root-pii": { "n": 16 },
         "logging-own-writer": { "n": 17 },
-        "logging-own-schema": { "n": 18 }
+        "logging-own-schema": { "n": 18 },
+        "logging-causes": { "n": 19 }
       }
     },
     "manifest": {
@@ -1238,7 +1268,7 @@
       }
     },
     "queues": {
-      "next": 23,
+      "next": 24,
       "examples": {
         "queues-connect": { "n": 1 },
         "queues-workers": { "n": 2 },
@@ -1261,7 +1291,8 @@
         "queues-qstash": { "n": 19 },
         "queues-workers-interface": { "n": 20 },
         "queues-lazy-worker": { "n": 21 },
-        "queues-lazy-record": { "n": 22 }
+        "queues-lazy-record": { "n": 22 },
+        "queues-push": { "n": 23 }
       }
     },
     "remote": {
@@ -1369,6 +1400,15 @@
         "scanners-operations-hooks": { "n": 28 }
       }
     },
+    "scheduled": {
+      "next": 5,
+      "examples": {
+        "scheduled-add": { "n": 1 },
+        "scheduled-run": { "n": 2 },
+        "scheduled-worker": { "n": 3 },
+        "scheduled-cronjob": { "n": 4 }
+      }
+    },
     "scheduler": {
       "next": 29,
       "examples": {
@@ -1403,7 +1443,7 @@
       }
     },
     "search": {
-      "next": 19,
+      "next": 20,
       "examples": {
         "search-connect": { "n": 1 },
         "search-filters": { "n": 2 },
@@ -1422,7 +1462,8 @@
         "search-operations": { "n": 15 },
         "search-own-driver": { "n": 16 },
         "search-connect-get": { "n": 17, "gone": true },
-        "search-user-request-limit": { "n": 18, "gone": true }
+        "search-user-request-limit": { "n": 18, "gone": true },
+        "search-connection-scope": { "n": 19 }
       }
     },
     "security": {
@@ -1499,7 +1540,7 @@
       }
     },
     "sql": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "sql-connect": { "n": 1 },
         "sql-named": { "n": 2 },
@@ -1514,7 +1555,8 @@
         "sql-batch-all-or-none": { "n": 11, "gone": true },
         "sql-operations-metrics": { "n": 12, "gone": true },
         "sql-operations-hook": { "n": 13 },
-        "sql-errors-fields": { "n": 14 }
+        "sql-errors-fields": { "n": 14 },
+        "sql-connection-scope": { "n": 15 }
       }
     },
     "state-machines": {
@@ -1765,7 +1807,7 @@
       }
     },
     "vector": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "vector-connect": { "n": 1 },
         "vector-metrics": { "n": 2 },
@@ -1780,7 +1822,8 @@
         "vector-drivers": { "n": 11 },
         "vector-operations": { "n": 12 },
         "vector-own-driver": { "n": 13 },
-        "vector-connect-get": { "n": 14, "gone": true }
+        "vector-connect-get": { "n": 14, "gone": true },
+        "vector-connection-scope": { "n": 15 }
       }
     },
     "webhook-receivers": {

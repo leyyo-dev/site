@@ -36,3 +36,14 @@ MssqlEntityStore.create().database('main').attach(); // the entity store `main`
 - `.schema(...)` names a schema of the database for the tables.
 - Its tests run the shared tests of `@leyyo/entity/testing` when `SQL_MSSQL_HOST` is set,
   with the other `SQL_MSSQL_*` keys of `@leyyo/sql-mssql`'s config.
+
+## Signatures
+
+```ts
+class MssqlEntityStore extends SqlEntityStore<SqlMssql> {
+  readonly dialect: SqlDialect;
+  static create(name?: string): MssqlEntityStoreSetup;
+  inTransaction<T>(work: (session: SqlSession) => Promise<T>): Promise<T>;
+}
+class MssqlEntityStoreSetup extends SqlEntityStoreSetup<MssqlEntityStore, SqlMssql> {}
+```

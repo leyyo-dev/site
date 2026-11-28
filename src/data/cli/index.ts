@@ -36,6 +36,7 @@ import { COMMAND as convert } from './convert.ts';
 import { COMMAND as fill } from './fill.ts';
 import { COMMAND as gen } from './gen.ts';
 import { COMMAND as info } from './info.ts';
+import { COMMAND as leyyoBuild } from './leyyo-build.ts';
 import { COMMAND as proto } from './proto.ts';
 import { COMMAND as update } from './update.ts';
 import { COMMAND as generate } from './generate.ts';
@@ -67,6 +68,7 @@ export const CLI_COMMANDS: readonly CliCommand[] = [
   generate,
   guard,
   info,
+  leyyoBuild,
   list,
   migrate,
   minify,

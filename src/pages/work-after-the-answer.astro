@@ -1,0 +1,46 @@
+---
+/**
+ * The work after the answer page: `asl.defer`, `backgroundWork`, its two hosts, the pending work and the stop. The examples are in `src/data/after-answer.curated.ts`; their outputs are in
+ * `src/data/after-answer.generated.json`, written by `npm run examples:generate after-answer` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/after-answer.generated.json';
+import { AFTER_ANSWER_SECTIONS } from '../data/after-answer.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Work after the answer',
+    description: `How ${line.label} keeps work going after a call answered and runs loops and retries between calls, on Node.js and on an edge runtime, with the output of running each example.`,
+  }}
+  headings={AFTER_ANSWER_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <code>asl.defer</code> and <code>backgroundWork</code> of <code>@leyyo/core</code> keep work
+    going after a call answered (an audit write, a warning loaded lazily) and run the loops and
+    retries between calls: on Node.js with timers, on an edge runtime with the platform’s
+    <code>waitUntil</code> and <code>backgroundWork.runDue()</code>. Each example is a small piece
+    of a bike rental app, Velo. It runs as it is shown, against the published packages; a
+    <code>// →</code> comment shows what a line printed, and a longer value is shown under the code.
+  </p>
+
+  {AFTER_ANSWER_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="after-answer" natural />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

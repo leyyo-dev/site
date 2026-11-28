@@ -117,11 +117,23 @@ The shared suite runs when `MQTT_AWS_ENDPOINT` is set; against `my-mosquitto` wi
 
 ### Config
 
-- `MqttAwsConfig`, prefix `MQTT_AWS`: `MQTT_AWS_ENDPOINT`: leyyo.core.PlainText, `MQTT_AWS_PORT`: leyyo.core.Integer | undefined, `MQTT_AWS_AUTH`: leyyo.mqtt.aws.MqttAwsAuth | undefined, `MQTT_AWS_CLIENT_ID`: leyyo.core.PlainText | undefined, `MQTT_AWS_CERT_PATH`: leyyo.core.PlainText | undefined, `MQTT_AWS_KEY_PATH`: leyyo.core.PlainText | undefined, `MQTT_AWS_CA_PATH`: leyyo.core.PlainText | undefined, `MQTT_AWS_REGION`: leyyo.core.PlainText | undefined, `MQTT_AWS_KEEP_ALIVE_SECONDS`: leyyo.core.Integer | undefined, `MQTT_AWS_USERNAME`: leyyo.core.PlainText | undefined, `MQTT_AWS_PASSWORD`: leyyo.core.PlainText | undefined, `MQTT_AWS_PREFIX`: leyyo.core.PlainText | undefined, `MQTT_AWS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `MQTT_AWS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_AWS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `MQTT_AWS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_AWS_MAX_PENDING`: leyyo.core.Integer | undefined, `MQTT_AWS_EAGER`: boolean | undefined, `MQTT_AWS_LISTENERS`: boolean | undefined
+- `MqttAwsConfig` (leyyo.mqtt.aws.MqttAwsConfig), prefix `MQTT_AWS`: `MQTT_AWS_ENDPOINT`: leyyo.core.PlainText, `MQTT_AWS_PORT`: leyyo.core.Integer | undefined, `MQTT_AWS_AUTH`: leyyo.mqtt.aws.MqttAwsAuth | undefined, `MQTT_AWS_CLIENT_ID`: leyyo.core.PlainText | undefined, `MQTT_AWS_CERT_PATH`: leyyo.core.PlainText | undefined, `MQTT_AWS_KEY_PATH`: leyyo.core.PlainText | undefined, `MQTT_AWS_CA_PATH`: leyyo.core.PlainText | undefined, `MQTT_AWS_REGION`: leyyo.core.PlainText | undefined, `MQTT_AWS_KEEP_ALIVE_SECONDS`: leyyo.core.Integer | undefined, `MQTT_AWS_USERNAME`: leyyo.core.PlainText | undefined, `MQTT_AWS_PASSWORD`: leyyo.core.PlainText | undefined, `MQTT_AWS_PREFIX`: leyyo.core.PlainText | undefined, `MQTT_AWS_IS_BAGGAGE_TRUSTED`: boolean | undefined, `MQTT_AWS_HANDLER_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_AWS_HANDLER_GRACE_MS`: leyyo.core.Integer | undefined, `MQTT_AWS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `MQTT_AWS_MAX_PENDING`: leyyo.core.Integer | undefined, `MQTT_AWS_EAGER`: boolean | undefined, `MQTT_AWS_LISTENERS`: boolean | undefined
 
 ### Literals
 
 - `MqttAwsAuth` (leyyo.mqtt.aws.MqttAwsAuth): 'x509', 'sigv4', 'none'
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.mqtt.aws.missing-key`: X.509 of MQTT <name> needs both the certificate and the key (MQTT_AWS_CERT_PATH, MQTT_AWS_KEY_PATH)
+  - Why: Mutual TLS signs in with a certificate and its private key together; one without the other cannot connect.
+  - Fix: Set both certPath and keyPath (MQTT_AWS_CERT_PATH, MQTT_AWS_KEY_PATH), or neither for auth: 'sigv4';
+    for a certificate from memory use auth: 'none' with the transport in .native(...).
+- `leyyo.mqtt.not-open`: The aws-crt client of MQTT <name> exists once it is connected
+  - Why: The client is created when the connection opens: at bootstrap for a connection with subscribers or an eager one, else on its first publish.
+  - Fix: Await mqtts.get('<name>').connect() before reading .native, read it after a publish, or open the connection at start with .configure({ eager: true }) (MQTT_EAGER=true).
 
 ## Use cases
 
@@ -181,3 +193,57 @@ so importing a driver loads none.
 - Code that needs the library's types or builders imports them from `/sdk` and loads it knowingly.
 
 **mqtt-u206** mqtt-t202, mqtt-t203
+
+## Signatures
+
+```ts
+// @leyyo/mqtt-aws
+const MQTT_AWS_CONFIG: "leyyo.mqtt.aws.MqttAwsConfig";
+class MqttAwsConfig implements MqttAwsConf {
+  endpoint: string;
+  port: number | undefined;
+  auth: MqttAwsAuth | undefined;
+  clientId: string | undefined;
+  certPath: string | undefined;
+  keyPath: string | undefined;
+  caPath: string | undefined;
+  region: string | undefined;
+  keepAliveSeconds: number | undefined;
+  username: string | undefined;
+  password: string | undefined;
+  prefix: string | undefined;
+  isBaggageTrusted: boolean | undefined;
+  handlerTimeoutMs: number | undefined;
+  handlerGraceMs: number | undefined;
+  callTimeoutMs: number | undefined;
+  maxPending: number | undefined;
+  eager: boolean | undefined;
+  listeners: boolean | undefined;
+}
+interface MqttAwsConf extends MqttOptions {
+  readonly endpoint: string;
+  readonly port?: number | undefined;
+  readonly auth?: MqttAwsAuth | undefined;
+  readonly clientId?: string | undefined;
+  readonly certPath?: string | undefined;
+  readonly keyPath?: string | undefined;
+  readonly caPath?: string | undefined;
+  readonly region?: string | undefined;
+  readonly keepAliveSeconds?: number | undefined;
+  readonly username?: string | undefined;
+  readonly password?: string | undefined;
+}
+interface MqttAwsOptions extends MqttAwsConf {
+  readonly credentialsProvider?: auth.AwsCredentialsProvider | undefined;
+}
+class MqttAws extends MqttBase<mqtt5.Mqtt5Client, MqttAwsOptions, MqttAwsConf> {
+  static create(name?: string): MqttAwsSetup;
+  get native(): mqtt5.Mqtt5Client;
+  get isConnected(): boolean;
+  readonly hasProperties: true;
+}
+class MqttAwsSetup extends MqttSetup<MqttAws, MqttAwsOptions, MqttAwsConf, MqttAwsNative> {}
+type MqttAwsNative = Partial<mqtt5.Mqtt5ClientConfig>;
+const MqttAwsAuthItems: readonly [MqttAwsAuth, ...MqttAwsAuth[]];
+type MqttAwsAuth = (typeof ITEMS)[number];
+```

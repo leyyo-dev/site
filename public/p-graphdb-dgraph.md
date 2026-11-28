@@ -99,8 +99,39 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 
 ### Config
 
-- `GraphdbDgraphConfig`, prefix `GRAPHDB_DGRAPH`: `GRAPHDB_DGRAPH_SSLMODE`: leyyo.graphdb.dgraph.DgraphSslMode | undefined, `GRAPHDB_DGRAPH_API_KEY`: leyyo.core.PlainText | undefined, `GRAPHDB_DGRAPH_BEARER_TOKEN`: leyyo.core.PlainText | undefined
+- `GraphdbDgraphConfig` (leyyo.graphdb.dgraph.GraphdbDgraphConfig), prefix `GRAPHDB_DGRAPH`: `GRAPHDB_DGRAPH_SSLMODE`: leyyo.graphdb.dgraph.DgraphSslMode | undefined, `GRAPHDB_DGRAPH_API_KEY`: leyyo.core.PlainText | undefined, `GRAPHDB_DGRAPH_BEARER_TOKEN`: leyyo.core.PlainText | undefined
 
 ### Literals
 
 - `DgraphSslMode` (leyyo.graphdb.dgraph.DgraphSslMode): 'disable', 'require', 'verify-ca'
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.graphdb.not-open`: dgraph-js is loaded when a connection opens
+  - Why: The driver loads dgraph-js when its connection opens (on its first call, or at bootstrap for an eager one); nothing runs on the library before that.
+  - Fix: Await connect() of the connection, or make a call on it, before the code that needs the library.
+
+## Signatures
+
+```ts
+// @leyyo/graphdb-dgraph
+const GRAPHDB_DGRAPH_CONFIG: "leyyo.graphdb.dgraph.GraphdbDgraphConfig";
+class GraphdbDgraphConfig extends GraphdbServerConfig implements GraphdbDgraphOptions {
+  sslmode: DgraphSslMode | undefined;
+  apiKey: string | undefined;
+  bearerToken: string | undefined;
+}
+interface GraphdbDgraphOptions extends GraphdbServerOptions {
+  readonly sslmode?: DgraphSslMode | undefined;
+  readonly apiKey?: string | undefined;
+  readonly bearerToken?: string | undefined;
+}
+const DgraphSslModeItems: readonly [DgraphSslMode, ...DgraphSslMode[]];
+type DgraphSslMode = (typeof ITEMS)[number];
+class GraphdbDgraph extends GraphdbBase<DgraphClient, GraphdbDgraphOptions> {
+  static create(name?: string): GraphdbDgraphSetup;
+}
+class GraphdbDgraphSetup extends GraphdbSetup<GraphdbDgraph, GraphdbDgraphOptions> {}
+```

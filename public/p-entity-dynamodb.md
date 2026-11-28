@@ -28,3 +28,12 @@ DynamoEntityStore.create().store('main').attach(); // the entity store `main`
 - Collections (and their indexes) are created by a command, never on connect.
 - Its tests run the shared tests of `@leyyo/entity/testing` on a real server; see the workspace's
   `test/dynamodb.test.ts` for the variables.
+
+## Signatures
+
+```ts
+class DynamoEntityStore extends DocumentEntityStore<DocumentDynamodb> {
+  static create(name?: string): DynamoEntityStoreSetup;
+}
+class DynamoEntityStoreSetup extends DocumentEntityStoreSetup<DynamoEntityStore, DocumentDynamodb> {}
+```

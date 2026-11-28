@@ -99,3 +99,90 @@ has no connection hooks.
 process and lifecycle.
 
 **mqtt-u23**
+
+## Signatures
+
+```ts
+class AedesProvider extends MqttBrokerProvider<Aedes> {
+  readonly native: Aedes;
+  static create(name?: string): AedesSetup;
+  get address(): MqttBrokerAddress | undefined;
+  listen(): Promise<MqttBrokerAddress>;
+  close(): Promise<void>;
+}
+class AedesSetup extends MqttBrokerSetup<AedesProvider, AedesSetupOptions> {
+  aedes(options: AedesOptions): this;
+}
+interface AedesSetupOptions extends MqttBrokerSetupOptions {
+  readonly aedes?: AedesOptions;
+}
+class Aedes extends EventEmitter {
+  id: Readonly<string>;
+  connectedClients: Readonly<number>;
+  closed: Readonly<boolean>;
+  brokers: Readonly<Brokers>;
+  constructor(option?: AedesOptions);
+  handle: (stream: Connection, request?: IncomingMessage) => Client;
+  on(event: 'closed', listener: () => void): this;
+  on(event: 'client' | 'clientReady' | 'clientDisconnect' | 'keepaliveTimeout', listener: (client: Client) => void): this;
+  on(event: 'clientError' | 'connectionError', listener: (client: Client, error: Error) => void): this;
+  on(event: 'connackSent', listener: (packet: ConnackPacket, client: Client) => void): this;
+  on(event: 'ping', listener: (packet: PingreqPacket, client: Client) => void): this;
+  on(event: 'publish', listener: (packet: AedesPublishPacket, client: Client | null) => void): this;
+  on(event: 'ack', listener: (packet: PublishPacket | PubrelPacket, client: Client) => void): this;
+  on(event: 'subscribe', listener: (subscriptions: Subscription[], client: Client) => void): this;
+  on(event: 'unsubscribe', listener: (unsubscriptions: string[], client: Client) => void): this;
+  listen(): Promise<void>;
+  static createBroker(option?: AedesOptions): Promise<Aedes>;
+  publish(packet: PublishPacket, callback: (error?: Error) => void): void;
+  subscribe(topic: string, deliverfunc: (packet: AedesPublishPacket, callback: () => void) => void, callback: () => void): void;
+  unsubscribe(topic: string, deliverfunc: (packet: AedesPublishPacket, callback: () => void) => void, callback: () => void): void;
+  close(callback?: () => void): void;
+  preConnect: PreConnectHandler;
+  authenticate: AuthenticateHandler;
+  authorizePublish: AuthorizePublishHandler;
+  authorizeSubscribe: AuthorizeSubscribeHandler;
+  authorizeForward: AuthorizeForwardHandler;
+  published: PublishedHandler;
+}
+interface AedesOptions {
+  mq?: any;
+  id?: string;
+  persistence?: any;
+  concurrency?: number;
+  heartbeatInterval?: number;
+  connectTimeout?: number;
+  drainTimeout?: number;
+  keepaliveLimit?: number;
+  queueLimit?: number;
+  maxInflightInbound?: number;
+  maxClientsIdLength?: number;
+  maxTopicLevels?: number;
+  decodeProtocol?: DecodeProtocolHandler;
+  trustProxy?: boolean;
+  trustedProxies?: string[];
+  preConnect?: PreConnectHandler;
+  authenticate?: AuthenticateHandler;
+  authorizePublish?: AuthorizePublishHandler;
+  authorizeSubscribe?: AuthorizeSubscribeHandler;
+  authorizeForward?: AuthorizeForwardHandler;
+  published?: PublishedHandler;
+}
+interface AedesClient extends EventEmitter {
+  id: Readonly<string>;
+  clean: Readonly<boolean>;
+  version: Readonly<number>;
+  conn: Connection;
+  req?: IncomingMessage;
+  connecting: Readonly<boolean>;
+  connected: Readonly<boolean>;
+  closed: Readonly<boolean>;
+  on(event: 'connected', listener: () => void): this;
+  on(event: 'error', listener: (error: Error) => void): this;
+  publish(message: PublishPacket, callback?: (error?: Error) => void): void;
+  subscribe(subscriptions: | Subscriptions | Subscription | Subscription[] | SubscribePacket, callback?: (error?: Error) => void): void;
+  unsubscribe(topicObjects: | Subscriptions | Subscription | Subscription[] | UnsubscribePacket, callback?: (error?: Error) => void): void;
+  close(callback?: () => void): void;
+  emptyOutgoingQueue(callback?: () => void): void;
+}
+```
