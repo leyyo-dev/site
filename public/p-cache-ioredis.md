@@ -11,6 +11,8 @@ npm install @leyyo/cache-ioredis @leyyo/cache @leyyo/core
 
 ## Guide
 
+Stability: experimental — 0.x, no stability promise yet.
+
 The Redis driver of the Leyyo cache, through ioredis. It is the only package that installs
 `ioredis`; applications and other leyyo packages import `Redis` and `RedisOptions` from
 `@leyyo/cache-ioredis/sdk`. The main entry does not re-export them: importing the driver loads no

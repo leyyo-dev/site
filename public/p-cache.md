@@ -11,6 +11,8 @@ npm install @leyyo/cache @leyyo/core vitest
 
 ## Guide
 
+Stability: stable — follows semantic versioning from 1.0.
+
 The cache base of the Leyyo platform for Node.js. A driver (`@leyyo/cache-redis`, ...) creates a
 named connection; this package gives every connection the same API, prefixes the keys, checks the
 input and turns the driver's failures into its error classes: a lost connection into

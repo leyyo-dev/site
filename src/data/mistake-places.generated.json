@@ -8,7 +8,8 @@
           "broker-d272"
         ],
         "push": [
-          "broker-d266"
+          "broker-d266",
+          "broker-d366"
         ],
         "lease": [
           "broker-d268"
@@ -21,12 +22,12 @@
         ],
         "connect": [
           "broker-d279",
-          "broker-d366",
           "broker-d283"
         ],
         "connection-scope": [
           "broker-d363",
-          "broker-d365"
+          "broker-d365",
+          "broker-d367"
         ]
       },
       "rest": []
@@ -35,7 +36,8 @@
       "sections": {
         "connection-scope": [
           "bucket-d294",
-          "bucket-d296"
+          "bucket-d296",
+          "bucket-d297"
         ]
       },
       "rest": []
@@ -552,7 +554,8 @@
         "connection-scope": [
           "mqtt-d223",
           "mqtt-d225",
-          "mqtt-d226"
+          "mqtt-d226",
+          "mqtt-d227"
         ]
       },
       "rest": []
@@ -599,7 +602,8 @@
         "connection-scope": [
           "pubsub-d189",
           "pubsub-d191",
-          "pubsub-d192"
+          "pubsub-d192",
+          "pubsub-d193"
         ]
       },
       "rest": []
@@ -637,7 +641,8 @@
         "connection-scope": [
           "queue-d250",
           "queue-d252",
-          "queue-d253"
+          "queue-d253",
+          "queue-d254"
         ]
       },
       "rest": []
@@ -730,9 +735,11 @@
     "broker-d363": "A publish-only service opens its broker on its first publish",
     "broker-d365": "A publish-only service opens its broker on its first publish",
     "broker-d366": "A publish-only service opens its broker on its first publish",
+    "broker-d367": "A publish-only service opens its broker on its first publish",
     "broker-d283": "At parity with NestJS",
     "bucket-d294": "A bucket that opens on its first call (2026-11-27)",
     "bucket-d296": "A bucket that opens on its first call (2026-11-27)",
+    "bucket-d297": "A bucket that opens on its first call (2026-11-27)",
     "cache-d162": "A cache that opens on its first command (2026-11-27)",
     "cache-d164": "A cache that opens on its first command (2026-11-27)",
     "caller-d223": "The real client address behind proxies (2026-11-13)",
@@ -847,6 +854,7 @@
     "mqtt-d223": "A connection opens when it is first used",
     "mqtt-d225": "A connection opens when it is first used",
     "mqtt-d226": "A connection opens when it is first used",
+    "mqtt-d227": "A connection opens when it is first used",
     "payment-d274": "A hosted page instead of a card form (2026-11-21)",
     "payment-d276": "Money without floating point (2026-11-21)",
     "payment-d279": "Webhooks that cannot be forged (2026-11-21)",
@@ -864,6 +872,7 @@
     "pubsub-d189": "A publish-only service opens its pub/sub connection on its first publish",
     "pubsub-d191": "A publish-only service opens its pub/sub connection on its first publish",
     "pubsub-d192": "A publish-only service opens its pub/sub connection on its first publish",
+    "pubsub-d193": "A publish-only service opens its pub/sub connection on its first publish",
     "queue-d168": "Job queues on PostgreSQL, Redis or SQS behind one API",
     "queue-d169": "BullMQ's features on pg-boss too",
     "queue-d170": "Capability flags instead of silent no-ops",
@@ -877,6 +886,7 @@
     "queue-d250": "A queue connection opens when it is first used",
     "queue-d252": "A queue connection opens when it is first used",
     "queue-d253": "A queue connection opens when it is first used",
+    "queue-d254": "A queue connection opens when it is first used",
     "scheduler-d244": "A job loaded only when it is due (2026-11-27)",
     "scheduler-d258": "Jobs run by a platform cron, without a timer (2026-11-27)",
     "search-d380": "Search engines that open on their first call (2026-11-27)",

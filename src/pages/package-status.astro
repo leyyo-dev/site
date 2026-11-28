@@ -3,8 +3,8 @@
  * The status of every package (site-11): its tests, and what it defines (not what it uses): its
  * error classes, literals, decorators, validators, pipes, config sections and their environment
  * keys, developer error keys and the other objects of its manifest. A count links to the list of
- * those objects. Stable or experimental (common-222), the coverage and the last run against a real
- * server or account come when the packages record them.
+ * those objects. Stable or experimental is the package's keyword (common-222); the coverage and the
+ * last run against a real server or account come when the packages record them.
  */
 import Kind from '../components/Kind.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
@@ -143,7 +143,11 @@ const COLUMNS: readonly Column[] = [
 const groups = list.repos.map((r) => ({
   id: r.repo,
   name: r.repo,
-  rows: r.packages.map((p) => ({ name: p.name, counts: COLUMNS.map((c) => c.count(p.name)) })),
+  rows: r.packages.map((p) => ({
+    name: p.name,
+    stability: p.stability,
+    counts: COLUMNS.map((c) => c.count(p.name)),
+  })),
 }));
 /** The coverage of a package's published version (site-32): `dist/leyyo.coverage.json`. */
 interface Coverage {
@@ -213,8 +217,10 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
     build, from the <code>json-summary</code> reporter of Vitest, counting only its own files (
     <a href="/cli-leyyo-build/">leyyo-build</a>). Last real run is the newest run of its tests
     against a real server, a cloud account, a container of the Docker catalog or an emulator, as its
-    repository records it ({withRuns} packages so far; the hint lists every target). Whether a
-    package is stable or experimental comes here once the packages record it.
+    repository records it ({withRuns} packages so far; the hint lists every target). Stability is
+    the keyword every package carries (<a href="/support-policy/#stability">the support policy</a>):
+    <code>stable</code> follows semantic versioning from 1.0, <code>experimental</code> is 0.x with
+    no stability promise yet.
   </p>
 
   <CatalogFilter
@@ -234,6 +240,9 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
           <thead>
             <tr>
               <th>Package</th>
+              <th title="stable: follows semantic versioning from 1.0; experimental: 0.x, no stability promise yet">
+                Stability
+              </th>
               <th title="lines its tests run, when the version was published">Coverage</th>
               <th title="the newest run against a real server, account, container or emulator">
                 Last real run
@@ -249,6 +258,13 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
                 <td>
                   <Kind kind="package" name={r.name} href={ref.packageHref(r.name)} />
                 </td>
+                {r.stability === null ? (
+                  <td class="ly-szero">–</td>
+                ) : (
+                  <td class="ly-sstab">
+                    <Kind kind="version" name={r.stability} href="/support-policy/#stability" />
+                  </td>
+                )}
                 {(() => {
                   const c = coverageOf(r.name);
                   return c?.lines === undefined ? (
@@ -311,6 +327,9 @@ const totalOf = (id: string): number => totals[COLUMNS.findIndex((c) => c.id ===
   .ly-stable td:not(:first-child),
   .ly-stable th:not(:first-child) {
     text-align: end;
+  }
+  .ly-stable td.ly-sstab {
+    text-align: start;
   }
   .ly-sfail {
     color: var(--ly-k-error-fg);

@@ -185,6 +185,11 @@ const TYPES: Readonly<Record<string, string>> = {
                 <td>
                   <code>{p.name}</code>
                   <div class="ly-csub">
+                    {p.stability !== null && (
+                      <>
+                        <Kind kind="version" name={p.stability} />{' '}
+                      </>
+                    )}
                     {TYPES[p.type] ?? p.type} ·{' '}
                     <a href={`/p-${p.name.replace(/^@leyyo\//, '')}.md`}>its docs</a>
                   </div>

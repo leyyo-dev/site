@@ -23,6 +23,8 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/work-after-the-answer/': 'Work after the answer',
   '/scheduled-entry-point/': 'Scheduled entry point',
   '/deprecating-an-api/': 'Deprecating an API',
+  '/support-policy/': 'Support policy',
+  '/changelog/': 'Changelog',
   '/error-classes/': 'Errors',
   '/developer-errors/': 'Developer errors and warnings',
   '/dtos/': 'DTOs',
@@ -3228,6 +3230,22 @@ export const RELATIONS: readonly Relation[] = [
     a: '/work-after-the-answer/#pending',
     b: '/health-metrics-traces/#access',
     about: '`backgroundWorkPending` of `/infra/info` and the gauge `background_work_pending`',
+  },
+  {
+    a: '/support-policy/',
+    b: '/changelog/',
+    about:
+      'the fixes of each supported version, and where the changes of each version are recorded',
+  },
+  {
+    a: '/support-policy/',
+    b: '/package-status/',
+    about: 'the stability keyword of every package: `stable` or `experimental`',
+  },
+  {
+    a: '/support-policy/',
+    b: '/edge-runtimes/#node-only',
+    about: 'the runtime floor, Node.js 24 and later, and what runs on an edge runtime already',
   },
 ];
 

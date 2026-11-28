@@ -11,6 +11,8 @@ npm install @leyyo/cache-redis @leyyo/cache @leyyo/core
 
 ## Guide
 
+Stability: stable — follows semantic versioning from 1.0.
+
 The Redis driver of the Leyyo cache, through node-redis. It is the only package that installs
 `redis`; applications and other leyyo packages import it from `@leyyo/cache-redis/sdk`
 (`createClient`, `createCluster`, `ErrorReply`, `SocketClosedUnexpectedlyError`,

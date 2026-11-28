@@ -59,6 +59,9 @@ export default defineConfig({
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyo-dev' }],
       editLink: { baseUrl: 'https://github.com/leyyo-dev/site/edit/main/' },
+      // The launch notice on every page (src/components/LaunchNotice.astro, its switch inside);
+      // remove this line after the launch to get Starlight's own Banner back.
+      components: { Banner: './src/components/LaunchNotice.astro' },
       customCss: [
         '@fontsource/jost/400.css',
         '@fontsource/jost/500.css',
@@ -219,6 +222,8 @@ export default defineConfig({
             { label: 'Standards the code follows', link: '/standards/' },
             { label: 'Packages', link: '/packages/' },
             { label: 'Package status', link: '/package-status/' },
+            { label: 'Support policy', link: '/support-policy/' },
+            { label: 'Changelog', link: '/changelog/' },
             { label: 'Stereotype catalog', link: '/stereotype-catalog/' },
             { label: 'Literal catalog', link: '/literal-catalog/' },
             { label: 'Error catalog', link: '/error-catalog/' },

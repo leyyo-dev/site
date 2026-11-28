@@ -1,0 +1,54 @@
+---
+/**
+ * Starlight's `Banner`, overridden (astro.config.mjs, `components.Banner`): the launch notice at the
+ * top of every page, the home page, the guides and the generated pages alike, so whoever finds the
+ * packages on npm before the launch knows they are a preview. A page's own `banner` frontmatter
+ * still shows below it.
+ *
+ * To remove the notice after the launch: set `isLaunchNoticeShown` to false, or delete this file
+ * and its line in astro.config.mjs (Starlight's own Banner comes back).
+ *
+ * It sits outside `.sl-markdown-content`, so the Markdown twins and `llms*.txt` leave it out, and
+ * `data-pagefind-ignore` keeps it out of the search index.
+ */
+const isLaunchNoticeShown = true;
+
+const { banner } = Astro.locals.starlightRoute.entry.data;
+---
+
+{isLaunchNoticeShown && (
+  <div class="ly-launch" role="note" data-pagefind-ignore>
+    <strong>Leyyo will be published on 1 January 2027.</strong>{' '}
+    <span>Until then the packages and these pages are a preview.</span>
+  </div>
+)}
+{banner && <div class="sl-banner" data-pagefind-ignore set:html={banner.content} />}
+
+<style>
+  .ly-launch {
+    padding: 0.5rem var(--sl-content-pad-x);
+    background: var(--ly-launch-bg);
+    color: var(--ly-launch-fg);
+    border-bottom: 2px solid var(--ly-launch-edge);
+    font-size: var(--sl-text-sm);
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .ly-launch strong {
+    font-weight: 500;
+  }
+  .sl-banner {
+    --__sl-banner-text: var(--sl-color-banner-text, var(--sl-color-text-invert));
+    padding: var(--sl-nav-pad-y) var(--sl-nav-pad-x);
+    background-color: var(--sl-color-banner-bg, var(--sl-color-bg-accent));
+    color: var(--__sl-banner-text);
+    line-height: var(--sl-line-height-headings);
+    text-align: center;
+    text-wrap: balance;
+    box-shadow: var(--sl-shadow-sm);
+  }
+  .sl-banner :global(a) {
+    color: var(--__sl-banner-text);
+  }
+</style>

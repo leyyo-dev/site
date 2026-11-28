@@ -1,0 +1,161 @@
+---
+/**
+ * The support policy (`/support-policy/`): how to report a vulnerability, which versions get
+ * fixes, what `stable` and `experimental` promise, the runtime floor and the supply chain. The
+ * address is fixed: the SECURITY.md of every leyyo repository links it. The source is the user's
+ * decisions of 2026-11-28 in leyyo/common-mono `docs/release.md` ("Release documents and supply
+ * chain") and the repositories' SECURITY.md; what is planned is said to be planned.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { lineTool } from '../data/versions';
+import list from '../data/packages.generated.json';
+
+const line = lineTool.current;
+const all = list.repos.flatMap((r) => r.packages);
+const stable = all.filter((p) => p.stability === 'stable').length;
+const experimental = all.filter((p) => p.stability === 'experimental').length;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Support policy',
+    description: `How to report a vulnerability in ${line.label}, which versions get fixes, what stable and experimental promise, the Node.js versions it runs on and the state of its supply chain.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'report', text: 'Reporting a vulnerability' },
+    { depth: 2, slug: 'versions', text: 'Which versions get fixes' },
+    { depth: 2, slug: 'stability', text: 'Stable and experimental' },
+    { depth: 2, slug: 'runtime', text: 'The runtime' },
+    { depth: 2, slug: 'supply-chain', text: 'The supply chain' },
+  ]}
+>
+  <p>
+    What the packages of {line.label} promise and how a security problem reaches the people who fix
+    it. The <code>SECURITY.md</code> of every repository says the same in short and links here.
+  </p>
+
+  <h2 id="report">Reporting a vulnerability</h2>
+  <p>
+    Please do not open a public issue for a security problem. Report it privately, in one of two
+    ways:
+  </p>
+  <ul>
+    <li>
+      by email to <a href="mailto:security@leyyo.dev">security@leyyo.dev</a>;
+    </li>
+    <li>
+      through GitHub’s private vulnerability reporting, on the repository of the package (its
+      <em>Security</em> tab, <em>Report a vulnerability</em>).
+    </li>
+  </ul>
+  <p>
+    You get a first reply within 3 working days. Please include the package and its version, what an
+    attacker can do, and the steps to reproduce it.
+  </p>
+
+  <h2 id="versions">Which versions get fixes</h2>
+  <div class="ly-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Package</th>
+          <th>Version</th>
+          <th>Gets fixes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>stable (1.x and later)</td>
+          <td>the newest minor of the newest major</td>
+          <td>every fix</td>
+        </tr>
+        <tr>
+          <td>stable (1.x and later)</td>
+          <td>the newest minor of the previous major</td>
+          <td>security fixes only, for 12 months after the next major comes out</td>
+        </tr>
+        <tr>
+          <td>stable (1.x and later)</td>
+          <td>any other version</td>
+          <td>none; upgrade to a supported version</td>
+        </tr>
+        <tr>
+          <td>experimental (0.x)</td>
+          <td>the newest version</td>
+          <td>every fix</td>
+        </tr>
+        <tr>
+          <td>experimental (0.x)</td>
+          <td>any other version</td>
+          <td>none; upgrade to the newest version</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A fix is released as a new version of the package, never by changing a published one. The
+    changes of each version are recorded as the <a href="/changelog/">changelog</a> page describes.
+  </p>
+
+  <h2 id="stability">Stable and experimental</h2>
+  <p>
+    Every published package says what it promises, in its <code>keywords</code> and in a line of its
+    README:
+  </p>
+  <ul>
+    <li>
+      <code>stable</code>: <em>Stability: stable — follows semantic versioning from 1.0.</em> A
+      breaking change comes only with a new major version, and the fixes follow the table above.
+    </li>
+    <li>
+      <code>experimental</code>: <em>Stability: experimental — 0.x, no stability promise yet.</em>
+      Any version may change the API; only the newest version gets fixes.
+    </li>
+  </ul>
+  <p>
+    Today {stable} packages are stable and {experimental} experimental. The platform itself (the
+    core, the bases of the areas, their memory implementations and testing kits) is stable; of the
+    drivers for one database, broker, cache or HTTP server, only <code>@leyyo/broker-kafka</code>,{' '}
+    <code>@leyyo/cache-redis</code>, <code>@leyyo/sql-postgres</code> and the HTTP servers{' '}
+    <code>@leyyo/server-node</code>, <code>@leyyo/server-express</code> and{' '}
+    <code>@leyyo/server-fastify</code> are stable, and the others are experimental. The{' '}
+    <a href="/package-status/">package status</a> page shows the keyword of each package.
+  </p>
+
+  <h2 id="runtime">The runtime</h2>
+  <p>
+    The packages run on Node.js 24 and later. Edge runtimes are a goal of the design, not a
+    supported runtime yet: what already runs there, and what stays Node.js-only, is on the{' '}
+    <a href="/edge-runtimes/">edge runtimes</a> page.
+  </p>
+
+  <h2 id="supply-chain">The supply chain</h2>
+  <ul>
+    <li>
+      <strong>In place:</strong> the npm account that publishes the leyyo packages uses two-factor
+      authentication.
+    </li>
+    <li>
+      <strong>Planned, not yet in place:</strong> npm provenance (publishing to npm from GitHub
+      Actions, so each package names the commit and the workflow that built it) and a CycloneDX SBOM
+      for every package.
+    </li>
+    <li>
+      <strong>Later:</strong> an OpenSSF Scorecard of the public repositories.
+    </li>
+  </ul>
+  <p>This page changes when one of them is in place; until then, none of them is promised.</p>
+
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

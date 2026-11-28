@@ -11,6 +11,8 @@ npm install @leyyo/cache-memcached @leyyo/cache @leyyo/core
 
 ## Guide
 
+Stability: experimental — 0.x, no stability promise yet.
+
 The Memcached driver of the Leyyo cache, through memcache-client. It is the only package that
 installs `memcache-client`; applications import `MemcacheClient` and `MemcacheClientOptions` from
 `@leyyo/cache-memcached/sdk`. The main entry does not re-export them: importing the driver loads no

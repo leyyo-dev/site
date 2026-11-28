@@ -12,7 +12,8 @@
  * A package is listed when it is a component (`x-be-component`, `x-js-component`,
  * `x-nj-component`, `x-ng-component` in its keywords) and not private: applications, examples and
  * monorepo roots are left out. Versions are not written, so the file only changes when a package
- * is added, removed, renamed or described anew.
+ * is added, removed, renamed or described anew. `stability` is the keyword `stable` or
+ * `experimental` of the package (common-222; `null` without one); it is left out of the tags.
  */
 
 const fs = require('node:fs');
@@ -20,6 +21,8 @@ const path = require('node:path');
 const { SITE, workspaces, writeOrCheck } = require('./catalog.cjs');
 
 const COMPONENTS = ['x-be-component', 'x-js-component', 'x-nj-component', 'x-ng-component'];
+/** The keywords that say what a package promises (common-222). */
+const STABILITIES = ['stable', 'experimental'];
 const LEYYO = path.resolve(SITE, '..');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -44,7 +47,10 @@ function collect() {
       name,
       description: typeof pkg.description === 'string' ? pkg.description : '',
       type,
-      tags: keywords.filter((k) => !k.startsWith('x-') && k !== 'leyyo' && k !== 'typescript'),
+      stability: STABILITIES.find((s) => keywords.includes(s)) ?? null,
+      tags: keywords.filter(
+        (k) => !k.startsWith('x-') && k !== 'leyyo' && k !== 'typescript' && !STABILITIES.includes(k),
+      ),
     });
     repos.set(repo, entry);
   }

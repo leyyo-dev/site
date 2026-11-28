@@ -1,0 +1,67 @@
+---
+/**
+ * The changelog page (`/changelog/`): how the changes of the packages are recorded, one
+ * CHANGELOG.md per package, and where to find them. The source is the user's decision of
+ * 2026-11-28 in leyyo/common-mono `docs/release.md` ("Release documents and supply chain"); the
+ * tools that write the files are being built, and the page says so.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { lineTool } from '../data/versions';
+
+const line = lineTool.current;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Changelog',
+    description: `How the changes of every ${line.label} package are recorded: one CHANGELOG.md per package, written from the commit messages at each version raise, and where to read it.`,
+  }}
+  headings={[
+    { depth: 2, slug: 'how', text: 'How changes are recorded' },
+    { depth: 2, slug: 'where', text: 'Where to find them' },
+    { depth: 2, slug: 'state', text: 'Where this stands' },
+  ]}
+>
+  <p>
+    The packages of {line.label} version on their own: each repository is a monorepo, and a commit
+    raises the version of each package it changed and leaves the others as they are. So the changes
+    are recorded per package, not per repository or per release of the whole platform.
+  </p>
+
+  <h2 id="how">How changes are recorded</h2>
+  <ul>
+    <li>
+      Every package has one <code>CHANGELOG.md</code>, next to its <code>package.json</code>.
+    </li>
+    <li>
+      The tools write it from the commit messages when they raise the package’s version: a new
+      section for the new version, with the changes of the commits that touched the package.
+    </li>
+    <li>
+      A person may edit it, to explain a change better or to group it. The tools only add the
+      section of a new version and never rewrite the sections already there, so an edit stays.
+    </li>
+    <li>
+      A breaking change of a stable package comes only with a new major version, and its section
+      says what to change; an experimental (0.x) package may change its API in any version (the{' '}
+      <a href="/support-policy/#stability">support policy</a>).
+    </li>
+  </ul>
+
+  <h2 id="where">Where to find them</h2>
+  <p>
+    The <code>CHANGELOG.md</code> of a package ships with it: read it on the package’s page on npm,
+    in <code>node_modules/&lt;package&gt;/CHANGELOG.md</code> of a project that installed it, or in
+    its folder of the repository on GitHub (<code>workspaces/&lt;name&gt;/CHANGELOG.md</code>). The{' '}
+    <a href="/packages/">packages</a> page lists every package with its repository.
+  </p>
+
+  <h2 id="state">Where this stands</h2>
+  <p>
+    The tools that write the changelogs are being built. Until they are in place, a package may have
+    no <code>CHANGELOG.md</code> yet, and its changes are in the commit history of its repository.
+  </p>
+
+  <SeeAlso />
+</StarlightPage>

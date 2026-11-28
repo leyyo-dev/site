@@ -563,7 +563,7 @@ BucketFs.named('uploads').configure(BUCKET_FS_CONFIG).attach(); // BUCKET_FS_UPL
     level: 'scale',
     label: 'Connection scope: one client for the process',
     summary:
-      '`connectionScope` of the options (`BucketConnectionScope`, a literal whose values `BucketConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when a connection is eager, else on its first call) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `bucket.connectionScope` tells the scope, once the config is loaded for a connection that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`BucketMemory` included); `request` on one is the developer error `leyyo.bucket.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens: a `process` connection is still left for its first call unless it is eager. A connection of the `request` scope never opens at start, also on a driver that opens at start by default: `eager: true` in its options, or `BUCKET_{DRIVER}_EAGER` in its driver’s config, is the developer error `leyyo.bucket.eager-request`, at `.attach()` for options in code or at start for a config, and `BUCKET_EAGER=true` fails the start with it too while such a connection is attached. `shouldCreate` still opens it at bootstrap, to create the bucket.',
+      "`connectionScope` of the options (`BucketConnectionScope`, a literal whose values `BucketConnectionScopeItems` lists: `process` and `request`) says how long the client lives. `process`, the default, opens it once (at bootstrap when a connection is eager, else on its first call) and shares it with every call until shutdown, so `native` is one object for the process. `request` is for runtimes that forbid reusing a socket across requests (Cloudflare Workers): one client per request, so `native` belongs to the request that reads it and is never kept in a field or across requests. `bucket.connectionScope` tells the scope, once the config is loaded for a connection that reads its config. It is given in code only (`.configure({ connectionScope })`): no driver config reads it, since it follows the runtime, not the deployment. Every driver runs `process` only today (`BucketMemory` included); `request` on one is the developer error `leyyo.bucket.unsupported-scope`, never ignored: at `.attach()` for options in code, or at start when a driver turns the values of its config into options that ask for it. A driver that runs per request adds `request` to its `connectionScopes`. The scope does not change when it opens: a `process` connection is still left for its first call unless it is eager. A connection of the `request` scope never opens at start, also on a driver that opens at start by default: `eager: true` in its options, or `BUCKET_{DRIVER}_EAGER` in its driver’s config, is the developer error `leyyo.bucket.eager-request`, at `.attach()` for options in code or at start for a config, and `BUCKET_EAGER=true` fails the start with it too while such a connection is attached. `shouldCreate: true` with the `request` scope is the developer error `leyyo.bucket.create-request`, at `.attach()` for options in code or at start for a config: creating the bucket opens the connection at start, and a request is no place to create one. Create the bucket in a deploy or migration step and leave `shouldCreate` out, or use `connectionScope: 'process'`.",
     examples: [
       {
         id: 'bucket-connection-scope',
@@ -700,7 +700,7 @@ export const BUCKET_SETUP: readonly { method: string; takes: string }[] = [
   {
     method: '.attach()',
     takes:
-      'adds the connection to the pool; it opens at bootstrap with `shouldCreate` or `eager` (the memory bucket by default), else on its first call',
+      'adds the connection to the pool; it opens at bootstrap with `shouldCreate` or `eager` (the memory bucket by default; neither with `request`), else on its first call',
   },
 ];
 
@@ -713,7 +713,7 @@ export const BUCKET_OPTIONS: readonly { option: string; does: string }[] = [
   { option: 'prefix', does: 'the part the connection works under; keys come back without it' },
   {
     option: 'shouldCreate',
-    does: 'opens the connection at the start and creates the bucket when it is missing',
+    does: 'opens the connection at the start and creates the bucket when it is missing; not with `request` (`leyyo.bucket.create-request`)',
   },
   {
     option: 'eager',

@@ -16,6 +16,36 @@ hero:
 
 import Persona from '../../components/Persona.astro';
 
+<figure class="ly-foreword" aria-label="Foreword">
+<blockquote>
+
+If you’re building a clean service with five controllers, a scheduler or two, and BullMQ or a couple of Kafka topics, NestJS will serve you well. Don’t look for adventure — just keep going.
+
+But when you need the same rules across 50 to 100 services, five to ten database drivers on one lifecycle, and services talking over events, HTTP and gRPC alike — add translations, central config, scheduling and event contracts, and run it all the same way in Kubernetes pods, serverless functions, scheduled jobs and isolated workers — a framework stops carrying your system. You end up holding loose packages together with tape and putting out production fires every day.
+
+Leyyo was built to turn firefighting back into engineering. No ceremony: rules become guardrails you don’t notice until they catch you. Every class, error and setting has a fully qualified name; every developer mistake says why it happened and how to fix it; every service carries a manifest of what it is. Software becomes enjoyable to build again — for people and for AI agents.
+
+</blockquote>
+<figcaption>— the author of Leyyo</figcaption>
+</figure>
+
+<div class="ly-agents">
+
+## Built for AI agents first
+
+Is a framework still needed now that AI agents write code? More than before. Leyyo’s rules were written for AI agents first — and what is clear enough for an agent is clear for you. What an agent would have to guess, Leyyo names, records or refuses; when the agent still gets something wrong, the mistake’s own message says how to fix it.
+
+- **One name for everything.** Every class, error, setting and type has one fully qualified name (`velo.shop.RentalService`), recorded in the [manifest](/manifest/) of its package. An agent looks a name up instead of inventing one, and an FQN taken twice fails as the module loads. See [Stereotypes and FQNs](/stereotypes/).
+- **Mistakes that carry their fix.** A [developer error](/developer-errors/) says where it happened, why it is a mistake and how to fix it, and prints its page, `https://leyyo.dev/e-<key>/`, with a Markdown twin at `/e-<key>.md`. An agent repairs its own mistake from the message. Every key is listed in [Developer error keys](/developer-error-keys/).
+- **No magic.** Decorators are explicit, and `leyyo gen` records interfaces, generics and handler signatures at build time. The start checks the whole service and refuses or closes what is ambiguous: a handler without an input or output type, the same route twice, two routes one request can’t tell apart, a command both routed and handled.
+- **Docs an agent reads as text.** [`llms.txt`](/llms.txt) indexes every page, [`llms-full.txt`](/llms-full.txt) holds them in one file, every page has a Markdown twin (`/sql/` → `/sql.md`), and every package its docs at `/p-<name>.md`. A new application carries `AGENTS.md` ([with a coding agent](/getting-started/#agents)).
+- **Claims with their proof.** Every [use case](/use-cases/) names the tests that prove it, so an agent checks a claim instead of trusting it.
+- **One shape everywhere.** Every [data source](/data-sources/) is named, configured and attached the same way, and every driver behaves the same when its server is gone. What an agent learns on one driver holds for the next.
+
+An agent working in Leyyo has less to guess, and less to guess means less to get wrong — for the agent and for you.
+
+</div>
+
 ## Same service. Less to remember.
 
 <Persona />

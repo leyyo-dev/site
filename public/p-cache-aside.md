@@ -11,6 +11,8 @@ npm install @leyyo/cache-aside @leyyo/cache @leyyo/core
 
 ## Guide
 
+Stability: stable — follows semantic versioning from 1.0.
+
 Cache-aside with negative entries over a Leyyo cache connection, for any kind of value: the
 records of a store, the answers of another service, anything loaded by an id. It follows the
 leyyo `cas` rule, so an application does not write it again.
