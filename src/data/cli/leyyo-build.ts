@@ -86,7 +86,7 @@ export const COMMAND: CliCommand = {
       prepare: ['npm run build -w workspaces/base > /dev/null 2>&1'],
       commands: [
         'npx leyyo-build assets assets.gen.js workspaces/base --module',
-        'grep -o -E "\\"[^\\"]+\\": " assets.gen.js | head -5',
+        'grep -o -E \'^  "[^"]+":\' assets.gen.js | head -5',
       ],
       cleanup: ['rm -f assets.gen.js'],
       maxLines: 20,
