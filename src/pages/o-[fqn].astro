@@ -14,6 +14,7 @@ import {
   type RefObject,
   type Removal,
 } from '../data/reference';
+import { deprecationTool as dep } from '../data/deprecations';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
@@ -49,6 +50,31 @@ const catalogOf: Record<string, { href: string; label: string }> = {
   settings: { href: '/environment-keys/#settings', label: 'Environment keys' },
 };
 const catalog = catalogOf[object.kind];
+// Its deprecation, of its values and of its members (site-28), from the manifests' lists.
+const deprecation = dep.find(object.fqn);
+const deprecatedValues = dep.valuesOf(object.fqn);
+const deprecatedMembers = dep.membersOf(object.fqn);
+const memberDeprecations = [...deprecatedMembers.values()].flat();
+// Its members, values and old keys that a version removed (the ledger of its package).
+const removedMembers = dep.removedOf(object.fqn);
+/** The mark of a field, a key or a route's member: deprecated itself, or an old key of it. */
+const markOf = (name: string): { text: string; title: string; href: string } | undefined => {
+  const found = deprecatedMembers.get(name);
+  if (found === undefined || found.length === 0) return undefined;
+  const own = found.find((d) => d.kind !== 'config-alias');
+  const first = own ?? found[0]!;
+  const keys = found
+    .filter((d) => d.kind === 'config-alias')
+    .map((d) => dep.partOf(d).replace(/^.*#/, ''));
+  return {
+    text:
+      own === undefined
+        ? `old key${keys.length > 1 ? 's' : ''} ${keys.join(', ')} deprecated`
+        : 'deprecated',
+    title: found.map((d) => `${dep.partOf(d)}: ${dep.textOf(d)}`).join('\n'),
+    href: `#${dep.anchorOf(first)}`,
+  };
+};
 const lists = [
   ['Targets', object.targets],
   ['Contexts', object.contexts],
@@ -56,6 +82,12 @@ const lists = [
 ] as const;
 const headings = [
   ...(object.values === undefined ? [] : [{ depth: 2, slug: 'values', text: 'Values' }]),
+  ...(memberDeprecations.length === 0
+    ? []
+    : [{ depth: 2, slug: 'deprecated-members', text: 'Deprecated members' }]),
+  ...(removedMembers.length === 0
+    ? []
+    : [{ depth: 2, slug: 'removed-members', text: 'Removed members' }]),
   ...(config === undefined ? [] : [{ depth: 2, slug: 'keys', text: 'Environment keys' }]),
   ...(fields === undefined || fields.length === 0
     ? []
@@ -88,6 +120,14 @@ const headings = [
           <a href={ref.objectHref(removal.movedTo)}>Its page</a>.
         </>
       )}
+    </p>
+  )}
+  {deprecation !== undefined && (
+    <p class="ly-kbox ly-k-deprecated" id="deprecated">
+      <span class="ly-kbox-tab" title={KINDS.deprecated.label}>
+        {KINDS.deprecated.letter}
+      </span>
+      {dep.textOf(deprecation)}. <a href="/deprecations/">Every deprecated object</a>.
     </p>
   )}
   <p class="ly-rcrumb">
@@ -221,10 +261,96 @@ const headings = [
     <>
       <h2 id="values">Values</h2>
       <p class="ly-rchips">
-        {object.values.map((v) => (
-          <code>{v}</code>
-        ))}
+        {object.values.map((v) =>
+          deprecatedValues.has(v) ? (
+            <code
+              id={`value-${v}`}
+              class="ly-rdeprecated"
+              title={dep.textOf(deprecatedValues.get(v)!)}
+            >
+              {v}
+            </code>
+          ) : (
+            <code id={`value-${v}`}>{v}</code>
+          ),
+        )}
       </p>
+      {deprecatedValues.size > 0 && (
+        <p class="ly-rsmall">
+          Deprecated, still accepted until removed:{' '}
+          {[...deprecatedValues].map(([v, d], index) => (
+            <>
+              {index > 0 && '; '}
+              <code>{v}</code> ({dep.textOf(d).replace(/^Deprecated /, '')})
+              {index === deprecatedValues.size - 1 && '.'}
+            </>
+          ))}
+        </p>
+      )}
+    </>
+  )}
+
+  {memberDeprecations.length > 0 && (
+    <>
+      <h2 id="deprecated-members">Deprecated members</h2>
+      <div class="ly-rscroll">
+        <table class="ly-rtable">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Kind</th>
+              <th>Deprecation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {memberDeprecations.map((d) => (
+              <tr id={dep.anchorOf(d)}>
+                <td>
+                  <code>{dep.partOf(d)}</code>
+                </td>
+                <td>
+                  <code>{d.kind}</code>
+                </td>
+                <td>{dep.textOf(d)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  {removedMembers.length > 0 && (
+    <>
+      <h2 id="removed-members">Removed members</h2>
+      <p>
+        Deprecated before and gone since, from the ledger of {object.package}. See also{' '}
+        <a href="/deprecations/#removed">every removed object</a>.
+      </p>
+      <div class="ly-rscroll">
+        <table class="ly-rtable">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Kind</th>
+              <th>Removal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {removedMembers.map((r) => (
+              <tr>
+                <td>
+                  <code>{dep.partOf(r)}</code>
+                </td>
+                <td>
+                  <code>{r.kind}</code>
+                </td>
+                <td>{dep.removedTextOf(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )}
 
@@ -248,6 +374,16 @@ const headings = [
                     <code>{f.env}</code>
                   </a>
                   {f.isSecret && <span class="ly-rsmall"> secret</span>}
+                  {markOf(f.name) !== undefined && (
+                    <a
+                      class="ly-rsmall ly-rdeprecated"
+                      href={markOf(f.name)?.href}
+                      title={markOf(f.name)?.title}
+                    >
+                      {' '}
+                      {markOf(f.name)?.text}
+                    </a>
+                  )}
                 </td>
                 <td>
                   <code>{f.type}</code>
@@ -285,6 +421,16 @@ const headings = [
                 <td>
                   <code>{f.name}</code>
                   {f.isSecret && <span class="ly-rsmall"> secret</span>}
+                  {markOf(f.name) !== undefined && (
+                    <a
+                      class="ly-rsmall ly-rdeprecated"
+                      href={markOf(f.name)?.href}
+                      title={markOf(f.name)?.title}
+                    >
+                      {' '}
+                      {markOf(f.name)?.text}
+                    </a>
+                  )}
                 </td>
                 <td>
                   <code>{f.type}</code>
@@ -325,6 +471,16 @@ const headings = [
                 </td>
                 <td>
                   <code>{r.member}</code>
+                  {markOf(r.member) !== undefined && (
+                    <a
+                      class="ly-rsmall ly-rdeprecated"
+                      href={markOf(r.member)?.href}
+                      title={markOf(r.member)?.title}
+                    >
+                      {' '}
+                      {markOf(r.member)?.text}
+                    </a>
+                  )}
                 </td>
                 <td>{r.input !== undefined && <code>{r.input}</code>}</td>
                 <td>{r.output !== undefined && <code>{r.output}</code>}</td>

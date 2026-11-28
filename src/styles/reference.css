@@ -48,3 +48,13 @@
 .ly-rchips code {
   margin-inline-end: 0.25rem;
 }
+
+/* Deprecated (site-28): a value struck through, a member's mark in the colours of its kind. */
+.ly-rchips code.ly-rdeprecated {
+  text-decoration: line-through;
+  color: var(--ly-k-deprecated-fg);
+  background: var(--ly-k-deprecated-bg);
+}
+a.ly-rdeprecated {
+  color: var(--ly-k-deprecated-fg);
+}

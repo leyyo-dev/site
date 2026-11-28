@@ -1,6 +1,10 @@
 ---
 /**
- * The deprecating an API page: `@Deprecated` of `@leyyo/core`, its checks, its warning, `deprecations` and the route headers. The examples are in `src/data/deprecating.curated.ts`; their outputs are in
+ * The deprecating an API page: `@Deprecated` of `@leyyo/core` and where it goes, deprecated literal
+ * and enum values, renamed config keys (`@Alias`), the checks, the warning, `deprecations`, the
+ * route headers, the API documents, the manifest's list, the build's warning, `llms.md` and the
+ * ledger of removed objects (`leyyo.removed.json`).
+ * The table of places is `DEPRECATION_PLACES`. The examples are in `src/data/deprecating.curated.ts`; their outputs are in
  * `src/data/deprecating.generated.json`, written by `npm run examples:generate deprecating` by running them.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
@@ -8,7 +12,11 @@ import SeeAlso from '../components/SeeAlso.astro';
 import ExampleSection from '../components/ExampleSection.astro';
 import { lineTool } from '../data/versions';
 import generated from '../data/deprecating.generated.json';
-import { DEPRECATING_SECTIONS } from '../data/deprecating.curated';
+import { DEPRECATING_SECTIONS, DEPRECATION_PLACES } from '../data/deprecating.curated';
+
+/** A text with `code` spans, as the sections write theirs. */
+const partsOf = (text: string): readonly { text: string; isCode: boolean }[] =>
+  text.split('`').map((part, index) => ({ text: part, isCode: index % 2 === 1 }));
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
@@ -17,19 +25,51 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
 <StarlightPage
   frontmatter={{
     title: 'Deprecating an API',
-    description: `How ${line.label} marks a class or member that will be removed with @Deprecated: its checks, the warning of a use, the list of what is deprecated and the Deprecation, Sunset and Link headers of a route, with the output of running each example.`,
+    description: `How ${line.label} marks what will be removed: @Deprecated on classes, members, DTO and config fields, deprecated literal and enum values, renamed config keys; their checks and warnings, the Deprecation, Sunset and Link headers of a route, the OpenAPI and AsyncAPI documents, the manifest's list with the build's warning, and the ledger of removed objects with its early-removal warning, with the output of running each example.`,
   }}
   headings={DEPRECATING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
 >
   <p>
     <code>@Deprecated</code> of <code>@leyyo/core</code> marks a class or a public member that will
-    be removed: the version that deprecated it, the first version without it and what replaces it. A
-    use warns once, the tools list what is deprecated, and a route sends the{' '}
-    <code>Deprecation</code>,<code>Sunset</code> and <code>Link</code> headers. Each example is a
-    small piece of a bike rental app, Velo. It runs as it is shown, against the published packages;
-    a <code>// →</code> comment shows what a line printed, and a longer value is shown under the
-    code.
+    be removed: the version that deprecated it, the first version without it and what replaces it.
+    The values of a literal or an enum and the old names of config keys take the same options. A use
+    warns once, a route sends the <code>Deprecation</code>, <code>Sunset</code> and{' '}
+    <code>Link</code> headers, the API documents mark it, and the manifest of the package lists it,
+    so the <a href="/deprecations/">deprecated objects</a> of every package are known without
+    running them. When a version deletes one, the package's committed ledger,{' '}
+    <code>leyyo.removed.json</code>, records which version removed it, and the build warns when that
+    comes before the promised version; the site lists those under{' '}
+    <a href="/deprecations/#removed">removed objects</a>. Each example is a small piece of a bike
+    rental app, Velo. It runs as it is shown, against the published packages; a <code>// →</code>{' '}
+    comment shows what a line printed, and a longer value is shown under the code.
   </p>
+
+  <div class="ly-dscroll">
+    <table class="ly-dtable">
+      <thead>
+        <tr>
+          <th>Where</th>
+          <th>Marked with</th>
+          <th>A use (one warning)</th>
+          <th>In the API documents</th>
+        </tr>
+      </thead>
+      <tbody>
+        {DEPRECATION_PLACES.map((p) => (
+          <tr>
+            <td>
+              <a href={`#${p.section}`}>
+                {partsOf(p.where).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+              </a>
+            </td>
+            <td>{partsOf(p.mark).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            <td>{partsOf(p.use).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            <td>{partsOf(p.documents).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 
   {DEPRECATING_SECTIONS.map((s) => (
     <ExampleSection section={s} outputs={outputs} page="deprecating" natural />
@@ -40,6 +80,15 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
 </StarlightPage>
 
 <style>
+  .ly-dscroll {
+    overflow-x: auto;
+  }
+  .ly-dtable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-dtable td {
+    vertical-align: top;
+  }
   .ly-note {
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);

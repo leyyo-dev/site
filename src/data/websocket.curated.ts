@@ -1396,7 +1396,7 @@ await httpServer.close(); // hide`,
     principles: ['graceful-degradation'],
     label: 'Shutdown that drains the sockets',
     summary:
-      '`WsServerHost` puts the server into the lifecycle: on `@OnReady` it mounts the controllers, starts the provider on the upgrades of its path and the relay; on `@OnDrain` it calls `wsServer.close()`, which stops the relay, stops taking messages, waits for the message handlers still running, closes every connection with 1001 (going away), waits for their `@OnDisconnect` handlers and stops the provider. The waits share one bound, `drainTimeoutMs` (10 000 ms): a handler or a relay still running after it is logged and left behind. The provider waits at most `closeTimeoutMs` (5 000 ms) for the close handshakes and cuts the rest. So clients see 1001 and reconnect to another pod, and no handler runs after the drain against a pool a later `@OnDrain` or `@OnShutdown` hook closed. A handler may close the server itself (`await wsServer.close()`): the close waits for every other handler, never for the one that called it.',
+      '`WsServerHost` puts the server into the lifecycle: on `@OnReady` it mounts the controllers of the application it runs in (the `@WsController` classes its container sees, never every controller of the process; its lazy controllers load into that container too), starts the provider on the upgrades of its path and the relay; on `@OnDrain` it calls `wsServer.close()`, which stops the relay, stops taking messages, waits for the message handlers still running, closes every connection with 1001 (going away), waits for their `@OnDisconnect` handlers and stops the provider. The waits share one bound, `drainTimeoutMs` (10 000 ms): a handler or a relay still running after it is logged and left behind. The provider waits at most `closeTimeoutMs` (5 000 ms) for the close handshakes and cuts the rest. So clients see 1001 and reconnect to another pod, and no handler runs after the drain against a pool a later `@OnDrain` or `@OnShutdown` hook closed. A handler may close the server itself (`await wsServer.close()`): the close waits for every other handler, never for the one that called it.',
     examples: [
       {
         id: 'websocket-shutdown',
@@ -1772,7 +1772,7 @@ export const WS_MEMBERS = [
   { member: 'types', what: 'the message types mounted so far' },
   {
     member: 'mount(options?)',
-    what: 'compiles the handlers of every controller (or `controllers`) and starts the provider; `pipeline` and the options of `compileHandler`; `WsServerHost` does it',
+    what: 'compiles the handlers of `controllers`, else of the controllers of `container` (the global one by default), and starts the provider; `pipeline` and the options of `compileHandler`; `WsServerHost` does it',
   },
   {
     member: 'connectRelay()',

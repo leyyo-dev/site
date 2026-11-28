@@ -1653,6 +1653,18 @@
           ]
         },
         {
+          "name": "@leyyo/file-chunked-document",
+          "description": "The store of chunked uploads on a document store of @leyyo/document: sessions and chunks as documents of two collections (Couchbase, MongoDB, Firestore, Cosmos DB, DynamoDB, the memory store)",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "file",
+            "upload",
+            "chunked",
+            "document"
+          ]
+        },
+        {
           "name": "@leyyo/file-chunked-sql",
           "description": "The store of chunked uploads on a SQL connection of @leyyo/sql: sessions and chunks in two tables (PostgreSQL, CockroachDB, YugabyteDB, SQLite, MySQL, MariaDB, TiDB, SQL Server, Oracle)",
           "type": "x-be-component",

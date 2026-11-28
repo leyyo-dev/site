@@ -23,6 +23,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/work-after-the-answer/': 'Work after the answer',
   '/scheduled-entry-point/': 'Scheduled entry point',
   '/deprecating-an-api/': 'Deprecating an API',
+  '/deprecations/': 'Deprecated objects',
   '/support-policy/': 'Support policy',
   '/changelog/': 'Changelog',
   '/error-classes/': 'Errors',
@@ -3230,6 +3231,48 @@ export const RELATIONS: readonly Relation[] = [
     a: '/deprecating-an-api/#routes',
     b: '/http-server/#deprecated-routes',
     about: 'a deprecated route sends `Deprecation`, `Sunset` and `Link` with every answer',
+  },
+  {
+    a: '/deprecating-an-api/#build',
+    b: '/deprecations/',
+    about:
+      'the deprecated objects of every package, read from the `deprecations` lists of their manifests',
+  },
+  {
+    a: '/error-catalog/',
+    b: '/deprecations/',
+    about: 'a deprecated error class is marked in the catalog and listed with its versions',
+  },
+  {
+    a: '/literal-catalog/',
+    b: '/deprecations/',
+    about: 'a deprecated literal, or one with deprecated values, is marked in the catalog',
+  },
+  {
+    a: '/deprecating-an-api/#deprecations',
+    b: '/deprecations/',
+    about: 'the same names `deprecations.list()` gives, for every published package',
+  },
+  {
+    a: '/deprecating-an-api/#build',
+    b: '/manifest/#format',
+    about: 'the `deprecations` list of the manifest and the warning of `leyyo-build manifest`',
+  },
+  {
+    a: '/deprecating-an-api/#documents',
+    b: '/api-docs/#decorators',
+    about:
+      'DTO schemas, fields, AsyncAPI handlers and literal values marked deprecated in the documents',
+  },
+  {
+    a: '/deprecating-an-api/#config',
+    b: '/config/#define',
+    about: 'a deprecated config field and an old key kept by `@Alias` warn at the load',
+  },
+  {
+    a: '/deprecating-an-api/#values',
+    b: '/literals/#define',
+    about: 'a value of a literal or an enum going away still works and warns',
   },
   {
     a: '/deprecating-an-api/#routes',

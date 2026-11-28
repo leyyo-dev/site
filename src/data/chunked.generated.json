@@ -34,6 +34,32 @@
         "code": "{\n  \"code\": \"leyyo.file.chunked.chunk-over-body-limit\",\n  \"fix\": \"Raise bodyLimitBytes of the server (.http({ bodyLimitBytes: 8388608 })), or take smaller chunks.\"\n}"
       }
     ],
+    "chunked-document-store": [
+      {
+        "label": "largest chunk",
+        "code": "12579840"
+      },
+      {
+        "label": "the two answers",
+        "code": "[\n  204,\n  204\n]"
+      },
+      {
+        "label": "where",
+        "code": "\"32\""
+      },
+      {
+        "label": "chunk documents",
+        "code": "1"
+      },
+      {
+        "label": "last.body",
+        "code": "{\n  \"sizeBytes\": 70\n}"
+      },
+      {
+        "label": "chunk documents after the completion",
+        "code": "0"
+      }
+    ],
     "chunked-events": [
       {
         "label": "the last chunk",

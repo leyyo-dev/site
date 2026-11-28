@@ -100,6 +100,36 @@
         "code": "\"from pod a\""
       }
     ],
+    "bucket-multipart": [
+      {
+        "label": "hasMultipart",
+        "code": "true"
+      },
+      {
+        "label": "partLimits",
+        "code": "{\n  \"minPartBytes\": 5242880,\n  \"maxPartBytes\": 5368709120,\n  \"maxParts\": 10000\n}"
+      },
+      {
+        "label": "second",
+        "code": "{\n  \"partNumber\": 2,\n  \"etag\": \"406e28ff325208fc83b4dca7e88bff06\",\n  \"sizeBytes\": 7\n}"
+      },
+      {
+        "label": "there before the completion",
+        "code": "false"
+      },
+      {
+        "label": "stat",
+        "code": "{\n  \"size\": 5242887,\n  \"contentType\": \"video/mp4\",\n  \"metadata\": {\n    \"repair_id\": \"r-1001\"\n  }\n}"
+      },
+      {
+        "label": "tail",
+        "code": "\"the end\""
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"field\": \"parts\",\n  \"reason\": \"unknown-part\"\n}"
+      }
+    ],
     "bucket-fs": [
       {
         "label": "link",

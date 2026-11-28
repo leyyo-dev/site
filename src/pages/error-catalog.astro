@@ -9,6 +9,8 @@ import SeeAlso from '../components/SeeAlso.astro';
 import CatalogFilter from '../components/CatalogFilter.astro';
 import { lineTool } from '../data/versions';
 import catalogs from '../data/catalogs.generated.json';
+import Kind from '../components/Kind.astro';
+import { deprecationTool as dep } from '../data/deprecations';
 
 type ErrorRow = (typeof catalogs.errors)[number];
 
@@ -84,12 +86,20 @@ const searchOf = (e: ErrorRow): string =>
           <tbody>
             {g.rows.map((e) => {
               const s = statusOf(e);
+              const deprecation = e.fqn === undefined ? undefined : dep.find(e.fqn);
               return (
                 <tr data-row data-package={e.package} data-search={searchOf(e)}>
                   <td>
                     <a href={`/o-${e.fqn}/`}>
                       <code>{e.name}</code>
                     </a>
+                    {deprecation !== undefined && (
+                      <Kind
+                        kind="deprecated"
+                        name={dep.textOf(deprecation)}
+                        href={`/o-${e.fqn}/#deprecated`}
+                      />
+                    )}
                   </td>
                   <td>{s.text}</td>
                   <td>{'message' in e ? e.message?.replace(/\{\{(\w+)\}\}/g, '<$1>') : ''}</td>

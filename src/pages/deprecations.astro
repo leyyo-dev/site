@@ -1,0 +1,253 @@
+---
+/**
+ * The deprecated objects of every package (site-28): the `deprecated` of their ledgers
+ * (`dist/leyyo.removed.json`, written by `leyyo-build manifest` of `@leyyo/build`, with the file,
+ * line and days of their manifests), gathered into `src/data/deprecations.generated.json` by
+ * `npm run deprecations:generate`. One row per object: its FQN, kind, versions, what replaces it,
+ * the days a route sends, and whether it has the decorator and the JSDoc tag. Until a package
+ * records one, the page says so. Below them, the objects a version removed (the `removed` of the
+ * ledgers, `ledger` of `src/data/removed.json`).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import CatalogFilter from '../components/CatalogFilter.astro';
+import { lineTool } from '../data/versions';
+import { deprecationTool as dep, type DeprecatedObject } from '../data/deprecations';
+import { referenceTool as ref } from '../data/reference';
+
+const line = lineTool.current;
+const list = dep.list;
+const packages = [...new Set(list.map((d) => d.package))].sort();
+const groups = packages.map((p) => ({
+  id: p.replace(/[@/]/g, '-').replace(/^-/, ''),
+  name: p,
+  rows: list.filter((d) => d.package === p),
+}));
+const objectFqns = new Set(ref.objects.map((o) => o.fqn));
+/** The page of the object that shows it (the class of a member, the literal of a value), if any. */
+const hrefOf = (d: DeprecatedObject): string | undefined => {
+  const owner = dep.ownerOf(d);
+  if (!objectFqns.has(owner)) return undefined;
+  const anchor = dep.anchorOf(d);
+  return `${ref.objectHref(owner)}#${anchor}`;
+};
+/** What the marks say: the decorator, the JSDoc tag, or one of them only. */
+const marksOf = (d: DeprecatedObject): string => {
+  if (d.isTagged === undefined) return 'decorator';
+  if (d.isDecorated && d.isTagged) return 'both';
+  return d.isDecorated ? 'decorator only' : 'JSDoc only';
+};
+const searchOf = (d: DeprecatedObject): string =>
+  [d.fqn, d.kind, d.package, d.use, d.since, d.removeIn]
+    .filter((s) => s !== undefined)
+    .join(' ')
+    .toLowerCase();
+const removedList = dep.removed;
+/** The page of its owner (or its own page, kept for a removed class), if any. */
+const removedHrefOf = (r: (typeof removedList)[number]): string | undefined => {
+  const owner = dep.ownerOf(r);
+  if (owner === r.fqn) {
+    const isKept = objectFqns.has(owner) || ref.removedObjects.some((o) => o.object.fqn === owner);
+    return isKept ? ref.objectHref(owner) : undefined;
+  }
+  return objectFqns.has(owner) ? `${ref.objectHref(owner)}#removed-members` : undefined;
+};
+const mismatches = list.filter((d) => d.isTagged !== undefined && d.isTagged !== d.isDecorated);
+const countText = `${list.length} deprecated objects in ${packages.length} packages${
+  mismatches.length === 0 ? '' : `, ${mismatches.length} of them with only one of the two marks`
+}.`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Deprecated objects',
+    description: `Every deprecated class, member, literal value and config key of ${line.label}, read from the manifests of the packages: since when, removed in which version, what replaces it.`,
+  }}
+  headings={[
+    ...groups.map((g) => ({ depth: 2, slug: g.id, text: g.name })),
+    { depth: 2, slug: 'removed', text: 'Removed objects' },
+  ]}
+>
+  <p>
+    What the packages of {line.label} deprecate: each still works until the version that removes it,
+    and new code should not use it. The list is read from the ledger every package ships,{' '}
+    <code>dist/leyyo.removed.json</code> (its <code>deprecated</code>, written by{' '}
+    <code>leyyo-build manifest</code> from the committed <code>leyyo.removed.json</code>), with the
+    source line and the days from its manifest; it is the same list that{' '}
+    <code>deprecations.list()</code> of <code>@leyyo/core</code> gives at run time, without running
+    anything. An object with only the JSDoc tag is not in the ledger (it has no versions) and comes
+    from the manifest, so its missing decorator still shows. A package built before it had a ledger
+    is read from its manifest alone. <a href="/deprecating-an-api/">Deprecating an API</a> shows how
+    to deprecate something of your own.
+  </p>
+
+  {list.length === 0 ? (
+    <p class="ly-dempty">
+      No package of {line.label} deprecates anything yet: none of their manifests has a{' '}
+      <code>deprecations</code> list with an entry. The table appears here as deprecations come.
+    </p>
+  ) : (
+    <>
+      <p>
+        {countText}
+        <strong>Days</strong> are those a route sends: <code>Deprecation</code> from the first,{' '}
+        <code>Sunset</code> from the second. <strong>Marks</strong> says whether the object has{' '}
+        <code>@Deprecated</code>, the JSDoc <code>@deprecated</code> tag, or both (only one of them
+        is what <code>leyyo-build</code> warns about); a literal value and a config key have only
+        the decorator's options.
+      </p>
+      <CatalogFilter
+        packages={packages}
+        noun="deprecations"
+        total={list.length}
+        placeholder="FQN, kind, version..."
+      />
+      {groups.map((g) => (
+        <section data-group>
+          <h2 id={g.id}>
+            <code>{g.name}</code> <span class="ly-ccount">({g.rows.length})</span>
+          </h2>
+          <div class="ly-cscroll">
+            <table class="ly-ctable">
+              <thead>
+                <tr>
+                  <th>FQN</th>
+                  <th>Kind</th>
+                  <th>Since</th>
+                  <th>Removed in</th>
+                  <th>Use</th>
+                  <th>Days</th>
+                  <th>Marks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.rows.map((d) => (
+                  <tr data-row data-package={d.package} data-search={searchOf(d)}>
+                    <td>
+                      {hrefOf(d) === undefined ? (
+                        <code>{d.fqn}</code>
+                      ) : (
+                        <a href={hrefOf(d)}>
+                          <code>{d.fqn}</code>
+                        </a>
+                      )}{' '}
+                      {dep.sourceHref(d) !== undefined && (
+                        <a class="ly-rsmall" href={dep.sourceHref(d)}>
+                          source
+                        </a>
+                      )}
+                    </td>
+                    <td class="ly-cline">{d.kind}</td>
+                    <td>{d.since ?? '–'}</td>
+                    <td>{d.removeIn ?? '–'}</td>
+                    <td>{d.use === undefined ? '–' : <code>{d.use}</code>}</td>
+                    <td class="ly-cline">{dep.daysOf(d) || '–'}</td>
+                    <td>{marksOf(d)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </>
+  )}
+  <h2 id="removed">Removed objects</h2>
+  <p>
+    What a version took out after deprecating it, from the <code>removed</code> of the same ledgers.
+    An object counts as removed when the build of a package no longer finds it at all (no class,
+    public member, literal value or <code>@Alias</code> key of that FQN) while the last build had it
+    as deprecated; <strong>Removed in</strong> is the version of the package at that build. One that
+    is still defined but no longer deprecated just leaves the list above. The build warns, without
+    failing, when an object goes before the <code>removeIn</code> its <code>@Deprecated</code>{' '}
+    promised (<code>leyyo.removed.json warning: ...</code>); such a row says so.
+  </p>
+  {removedList.length === 0 ? (
+    <p class="ly-dempty">
+      No package of {line.label} has removed a deprecated object yet: none of their ledgers has a{' '}
+      <code>removed</code> entry. Objects removed before the ledgers existed keep their own pages,
+      marked as removed.
+    </p>
+  ) : (
+    <div class="ly-cscroll">
+      <table class="ly-ctable">
+        <thead>
+          <tr>
+            <th>FQN</th>
+            <th>Kind</th>
+            <th>Package</th>
+            <th>Deprecated since</th>
+            <th>Promised</th>
+            <th>Removed in</th>
+            <th>Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          {removedList.map((r) => (
+            <tr>
+              <td>
+                {removedHrefOf(r) === undefined ? (
+                  <code>{r.fqn}</code>
+                ) : (
+                  <a href={removedHrefOf(r)}>
+                    <code>{r.fqn}</code>
+                  </a>
+                )}
+              </td>
+              <td class="ly-cline">{r.kind}</td>
+              <td>
+                <code>{r.package}</code>
+              </td>
+              <td>{r.since ?? '–'}</td>
+              <td>{r.removeIn ?? '–'}</td>
+              <td>
+                {r.removedIn}
+                {dep.isEarly(r) && <strong> (early)</strong>}
+              </td>
+              <td>{r.use === undefined ? '–' : <code>{r.use}</code>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 64rem;
+  }
+  section[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .ly-dempty {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--ly-k-deprecated-fg);
+    background: var(--sl-color-gray-6);
+  }
+  .ly-ccount {
+    font-size: var(--sl-text-base);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  .ly-cscroll {
+    overflow-x: auto;
+  }
+  .ly-ctable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-ctable td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .ly-cline {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    white-space: nowrap;
+  }
+  .ly-rsmall {
+    font-size: var(--sl-text-xs);
+  }
+</style>

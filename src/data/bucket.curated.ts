@@ -1,6 +1,7 @@
 /**
  * The object storage page (`/bucket/`), in four parts: a bucket and its objects, lists,
  * signed links; a bucket injected into a service, streams and ranges, writes that never replace,
+ * multipart uploads,
  * the file system driver and its links, the errors, connections that share a bucket, the vendors,
  * health and hooks; a driver of your own. The examples run on `BucketMemory` of
  * `@leyyo/bucket/testing` (nothing to install) and on `BucketFs` in a temporary folder; every
@@ -370,6 +371,63 @@ await app.stop(); // hide`,
       },
     ],
     nest: 'An `IfNoneMatch: "*"` on the S3 command, a `ifGenerationMatch: 0` on GCS, a condition of Azure: each written for its storage.',
+  },
+  {
+    id: 'multipart',
+    principles: ['fail-fast'],
+    level: 'scale',
+    label: 'An object written in parts, from any pod',
+    summary:
+      "A `put` of a stream writes one object in one call, from one process. A multipart upload writes it part by part, and each part may come from another process: the chunks of a resumable upload reach whichever pod the load balancer picks, and the object appears only when the parts are put together. `startMultipart(key, options?)` gives `{ key, uploadId }`, plain text the caller keeps (a row of its store) to go on from any pod; the options are those of `put` but `canOverwrite`, since a completion always writes the key. `putPart(upload, partNumber, bytes)` gives `{ partNumber, etag, sizeBytes }`, kept with it; writing a number again replaces that part. `completeMultipart(upload, parts)` puts the parts together in the order of their numbers, and `abortMultipart(upload)` removes them; aborting an upload that is gone is no error. `hasMultipart` says whether the driver has them (`false` on a driver that does not override it), and on a driver without, every call is the developer error `leyyo.bucket.no-multipart`, so a caller checks `hasMultipart` and falls back to `put` with a stream. `partLimits` gives `{ minPartBytes, maxPartBytes, maxParts }`: the smallest part but the last, the largest part and the most parts, S3's 5 MiB, 5 GiB and 10000 by default. The base checks the inputs before the storage sees them, with `BucketInputError` naming the field: a part number from 1 to `maxParts` (`partNumber`, `out-of-range`), bytes from 1 to `maxPartBytes` (`bytes`), a non-empty upload id (`uploadId`, `empty`), and on completion at least one part, numbers in rising order (`not-in-order`) and every part but the last at least `minPartBytes` (`too-small`), all `field: 'parts'`. A part the storage does not have (never written, or the entity tag of another write) is `BucketInputError` with `field: 'parts'` and `reason: 'unknown-part'`; an upload that is gone (completed or aborted) is `BucketObjectNotFoundError`, which S3's `NoSuchUpload` becomes. Every call is measured as the `multipart` operation of `bucket_operations_total`. The table “Multipart uploads by driver” above says how each driver does it. Why the upload id is plain text: the next part may reach another pod, so nothing of the upload may live in a pod’s memory; the caller keeps the id and the parts in its own store.",
+    examples: [
+      {
+        id: 'bucket-multipart',
+        title: 'A repair video in two parts, and a part nobody wrote',
+        source:
+          'bucket-mono/workspaces/base/README.md (multipart uploads); bucket-mono/docs/design.md "Multipart uploads" (bucket-t299, bucket-t301)',
+        intro:
+          'The workshop’s repair videos arrive in chunks, each on whichever pod answers, and each chunk goes to the storage as a part as soon as it arrives. The video appears only when the last part is in. A bug in an old app version then sent a part list with an entity tag nobody wrote. The memory bucket stands in for S3 and has S3’s limits, so the first part is 5 MiB (every part but the last must be); the second part is the tail.',
+        kind: 'run',
+        logs: false,
+        code: `import { BucketInputError, buckets } from '@leyyo/bucket';
+import { BucketHost } from '@leyyo/bucket'; // hide
+import { BucketMemory } from '@leyyo/bucket/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [BucketHost], setup: () => { BucketMemory.configure({ name: 'videos' }).attach(); } }); // hide
+
+// src/repairs/repair-video.store.ts
+const videos = buckets.get();
+out('hasMultipart', videos.hasMultipart);
+out('partLimits', videos.partLimits);
+
+// the first chunk: start the upload and keep { key, uploadId } in the upload's row
+const upload = await videos.startMultipart('repairs/r-1001.mp4', { contentType: 'video/mp4', metadata: { repair_id: 'r-1001' } });
+const first = await videos.putPart(upload, 1, new Uint8Array(5_242_880).fill(1)); // 5 MiB: every part but the last
+// the last chunk, on another pod: the id and the first part come from the row
+const second = await videos.putPart(upload, 2, new TextEncoder().encode('the end'));
+out('second', second);
+out('there before the completion', await videos.exists('repairs/r-1001.mp4'));
+await videos.completeMultipart(upload, [first, second]);
+
+const info = await videos.stat('repairs/r-1001.mp4');
+out('stat', { size: info.size, contentType: info.contentType, metadata: info.metadata });
+const video = await videos.read('repairs/r-1001.mp4');
+out('tail', new TextDecoder().decode(video.subarray(5_242_880)));
+
+// an old app version: a part list with an entity tag nobody wrote
+const other = await videos.startMultipart('repairs/r-1002.mp4');
+const part = await videos.putPart(other, 1, new TextEncoder().encode('frame'));
+try {
+  await videos.completeMultipart(other, [{ ...part, etag: '0'.repeat(32) }]);
+} catch (e) {
+  if (e instanceof BucketInputError) out('refused', { field: e.params['field'], reason: e.params['reason'] });
+}
+await videos.abortMultipart(other); // the parts go; aborting again is no error
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'The AWS SDK’s `CreateMultipartUpload`, `UploadPart` and `CompleteMultipartUpload` called by hand, or `Upload` of `@aws-sdk/lib-storage`, which splits one stream in one process and cannot go on from another pod; Azure’s `stageBlock` and `commitBlockList` are another API, a folder has none.',
   },
   {
     id: 'fs',
@@ -764,6 +822,18 @@ export const BUCKET_MEMBERS: readonly { member: string; does: string }[] = [
   },
   { member: 'ping()', does: 'the bucket exists; the health check uses it' },
   {
+    member: 'startMultipart(key, options?), putPart(upload, n, bytes)',
+    does: '`{ key, uploadId }` of a new multipart upload, plain text to keep; a part, `{ partNumber, etag, sizeBytes }`; only where `hasMultipart`',
+  },
+  {
+    member: 'completeMultipart(upload, parts), abortMultipart(upload)',
+    does: 'the parts put together into the object, in the order of their numbers; the parts removed (an upload that is gone is no error)',
+  },
+  {
+    member: 'hasMultipart, partLimits',
+    does: 'whether the driver has multipart uploads; `{ minPartBytes, maxPartBytes, maxParts }`, S3’s 5 MiB, 5 GiB and 10000 by default',
+  },
+  {
     member: 'native, mapError(e, op?)',
     does: 'the library’s client once open (before, `leyyo.bucket.not-open`); its errors as the classes of the area',
   },
@@ -783,3 +853,34 @@ export const BUCKET_BODY_MOVES: readonly { before: string; now: string }[] = [
     now: 'give it `object.nodeStream()`',
   },
 ];
+
+/** How each driver writes a multipart upload (`hasMultipart`, `partLimits`). */
+export const BUCKET_MULTIPART_DRIVERS: readonly { drivers: string; how: string; limits: string }[] =
+  [
+    {
+      drivers:
+        'S3 and every S3 vendor (AWS, MinIO, Ceph, Garage, SeaweedFS, R2, B2, Wasabi, Spaces)',
+      how: 'native: `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `AbortMultipartUpload`; `NoSuchUpload` is `BucketObjectNotFoundError`; checked on MinIO',
+      limits: '5 MiB to 5 GiB a part but the last, 10000 parts',
+    },
+    {
+      drivers: 'Azure Blob Storage',
+      how: 'native: the blocks of a block blob (`Put Block`, then `Put Block List`); see the note below',
+      limits: '1 byte to 4000 MiB a part, 50000 parts',
+    },
+    {
+      drivers: 'The file system, SFTP',
+      how: 'emulated: the parts in `.leyyo-tmp`, written as one object at the completion, then deleted; on the file system an upload left alone is swept after `sweep.maxAgeMs`',
+      limits: 'S3’s',
+    },
+    {
+      drivers: 'The memory bucket',
+      how: 'the parts in memory',
+      limits: 'S3’s',
+    },
+    {
+      drivers: 'GCS, GridFS',
+      how: 'not yet: `hasMultipart` is `false`, every call is `leyyo.bucket.no-multipart`',
+      limits: '',
+    },
+  ];

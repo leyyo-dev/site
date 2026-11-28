@@ -7,6 +7,7 @@
  */
 import catalogs from './catalogs.generated.json';
 import removed from './removed.json';
+import { deprecationTool } from './deprecations';
 
 type Catalogs = typeof catalogs;
 type ConfigRow = Catalogs['configs'][number];
@@ -295,6 +296,18 @@ class ReferenceToolImpl implements ReferenceTool {
   objectMarkdown(object: RefObject, removal?: Removal): string {
     const out: string[] = [`# ${object.fqn}`, ''];
     if (removal !== undefined) out.push(`> ${this.removalText(removal)}`, '');
+    const deprecation = deprecationTool.find(object.fqn);
+    if (deprecation !== undefined) out.push(`> ${deprecationTool.textOf(deprecation)}.`, '');
+    const removedMembers = deprecationTool.removedOf(object.fqn);
+    if (removedMembers.length > 0) {
+      out.push('Removed members:', '');
+      for (const r of removedMembers) {
+        out.push(
+          `- \`${deprecationTool.partOf(r)}\` (${r.kind}): ${deprecationTool.removedTextOf(r)}`,
+        );
+      }
+      out.push('');
+    }
     out.push(
       `- Kind: ${object.kind}`,
       `- Name: \`${object.name}\``,

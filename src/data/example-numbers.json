@@ -87,7 +87,7 @@
       }
     },
     "bucket": {
-      "next": 21,
+      "next": 22,
       "examples": {
         "bucket-connect": { "n": 1 },
         "bucket-list": { "n": 2 },
@@ -108,7 +108,8 @@
         "bucket-streams-limit": { "n": 17, "gone": true },
         "bucket-fs-check": { "n": 18, "gone": true },
         "bucket-links-size": { "n": 19 },
-        "bucket-connection-scope": { "n": 20 }
+        "bucket-connection-scope": { "n": 20 },
+        "bucket-multipart": { "n": 21 }
       }
     },
     "cache": {
@@ -160,7 +161,7 @@
       }
     },
     "chunked": {
-      "next": 8,
+      "next": 9,
       "examples": {
         "chunked-route": { "n": 1 },
         "chunked-finished-file": { "n": 2 },
@@ -168,7 +169,8 @@
         "chunked-browser": { "n": 4 },
         "chunked-body-limit": { "n": 5 },
         "chunked-sql-store": { "n": 6 },
-        "chunked-events": { "n": 7 }
+        "chunked-events": { "n": 7 },
+        "chunked-document-store": { "n": 8 }
       }
     },
     "cloud": {
@@ -341,7 +343,7 @@
       }
     },
     "deprecating": {
-      "next": 8,
+      "next": 14,
       "examples": {
         "deprecating-decorator": { "n": 1 },
         "deprecating-checks": { "n": 2 },
@@ -349,7 +351,13 @@
         "deprecating-list": { "n": 4 },
         "deprecating-headers": { "n": 5 },
         "deprecating-routes": { "n": 6 },
-        "deprecating-openapi": { "n": 7 }
+        "deprecating-openapi": { "n": 7 },
+        "deprecating-values": { "n": 8 },
+        "deprecating-config": { "n": 9 },
+        "deprecating-schemas": { "n": 10 },
+        "deprecating-asyncapi": { "n": 11 },
+        "deprecating-build": { "n": 12 },
+        "deprecating-ledger": { "n": 13 }
       }
     },
     "dev-errors": {

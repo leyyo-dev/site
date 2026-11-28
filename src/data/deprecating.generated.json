@@ -72,6 +72,50 @@
         "code": "{\n  \"level\": \"warn\",\n  \"name\": \"DeveloperWarning\",\n  \"message\": \"velo.pricing.PriceService.price is deprecated since 2.4 and removed in 3.0; use velo.pricing.PriceService.quote\",\n  \"params\": {\n    \"name\": \"velo.pricing.PriceService.price\",\n    \"since\": \"2.4\",\n    \"removeIn\": \"3.0\",\n    \"use\": \"velo.pricing.PriceService.quote\",\n    \"hint\": \"velo.pricing.PriceService.price still works until 3.0, which no longer has it.\",\n    \"fix\": \"Use velo.pricing.PriceService.quote instead of velo.pricing.PriceService.price before moving to 3.0.\"\n  }\n}"
       }
     ],
+    "deprecating-values": [
+      {
+        "label": "legacy-hold",
+        "code": "{\n  \"status\": \"legacy-hold\"\n}"
+      },
+      {
+        "label": "held and fax",
+        "code": "{\n  \"status\": \"legacy-hold\",\n  \"channel\": \"fax\"\n}"
+      },
+      {
+        "label": "warnings",
+        "code": "[\n  \"The value fax of velo.rentals.NoticeChannel is deprecated since 2.1 and removed in 3.0\",\n  \"The value legacy-hold of velo.rentals.RentalHold is deprecated since 2.4 and removed in 3.0; use on-hold\"\n]"
+      },
+      {
+        "label": "list",
+        "code": "[\n  [\n    \"velo.rentals.RentalHold#legacy-hold\",\n    \"2.4\",\n    \"3.0\",\n    \"on-hold\"\n  ],\n  [\n    \"velo.rentals.NoticeChannel#fax\",\n    \"2.1\",\n    \"3.0\",\n    undefined\n  ]\n]"
+      },
+      {
+        "label": "a typo",
+        "code": "\"leyyo.core.deprecated.unknown-value\""
+      }
+    ],
+    "deprecating-config": [
+      {
+        "label": "new keys",
+        "code": "{\n  \"host\": \"smtp.velo.test\",\n  \"timeoutMs\": 5000\n}"
+      },
+      {
+        "label": "warnings of the new keys",
+        "code": "0"
+      },
+      {
+        "label": "old keys",
+        "code": "{\n  \"server\": \"smtp.velo.test\",\n  \"timeoutMs\": 8000\n}"
+      },
+      {
+        "label": "warnings",
+        "code": "[\n  \"The config key MAIL_SERVER sets velo.mail.MailConfig.server, which is deprecated since 2.4 and removed in 3.0; use host\",\n  \"The config key MAIL_TIMEOUT is deprecated since 2.5 and removed in 3.0; use MAIL_TIMEOUT_MS\"\n]"
+      },
+      {
+        "label": "list",
+        "code": "[\n  [\n    \"velo.mail.MailConfig.server\",\n    \"field\",\n    \"2.4\",\n    \"3.0\",\n    \"host\"\n  ],\n  [\n    \"velo.mail.MailConfig.timeoutMs#MAIL_TIMEOUT\",\n    \"config-alias\",\n    \"2.5\",\n    \"3.0\",\n    undefined\n  ]\n]"
+      }
+    ],
     "deprecating-list": [
       {
         "label": "list",
@@ -132,6 +176,78 @@
       {
         "label": "a deprecated controller",
         "code": "{\n  \"status\": 200,\n  \"Deprecation\": \"@1796083200\"\n}"
+      }
+    ],
+    "deprecating-schemas": [
+      {
+        "label": "LegacyRental",
+        "code": "{\n  \"type\": \"object\",\n  \"deprecated\": true,\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    }\n  },\n  \"required\": [\n    \"id\"\n  ]\n}"
+      },
+      {
+        "label": "Rental",
+        "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    },\n    \"hold\": {\n      \"enum\": [\n        \"active\",\n        \"on-hold\",\n        \"legacy-hold\"\n      ],\n      \"description\": \"Deprecated values: \\\"legacy-hold\\\" (since 2.4, removed in 3.0; use on-hold).\",\n      \"x-deprecated-values\": [\n        {\n          \"value\": \"legacy-hold\",\n          \"since\": \"2.4\",\n          \"removeIn\": \"3.0\",\n          \"use\": \"on-hold\"\n        }\n      ]\n    },\n    \"street\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"deprecated\": true\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"hold\"\n  ]\n}"
+      }
+    ],
+    "deprecating-asyncapi": [
+      {
+        "label": "BillingListener.created",
+        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-created\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-created/messages/rentals.rental-created\"\n    }\n  ],\n  \"x-leyyo-group\": \"rentals.billing\",\n  \"deprecated\": true\n}"
+      },
+      {
+        "label": "LegacyListener.ended",
+        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-ended\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-ended/messages/rentals.rental-ended\"\n    }\n  ],\n  \"x-leyyo-group\": \"rentals.legacy\"\n}"
+      }
+    ],
+    "deprecating-build": [
+      {
+        "label": "exit code",
+        "code": "0"
+      },
+      {
+        "label": "printed",
+        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json\",\n  \"src/rental.service.ts:12 warning: velo.rentals.RentalService.cancel has the JSDoc @deprecated tag but no @Deprecated of @leyyo/core, so nothing warns at run time, a route sends no headers and the manifest has no versions; add @Deprecated({ since, removeIn, use }).\",\n  \"src/rental.service.ts:9 warning: velo.rentals.RentalService.update has @Deprecated but no JSDoc @deprecated tag, so the editor does not strike its uses through; add \\\"@deprecated Since 2.4, removed in 3.0: use RentalService.start.\\\" to its JSDoc.\"\n]"
+      },
+      {
+        "label": "deprecations",
+        "code": "[\n  [\n    \"velo.rentals.MailConfig.timeoutMs#MAIL_TIMEOUT\",\n    \"config-alias\",\n    true,\n    undefined\n  ],\n  [\n    \"velo.rentals.RentalHold#legacy-hold\",\n    \"literal-value\",\n    true,\n    undefined\n  ],\n  [\n    \"velo.rentals.RentalService.cancel\",\n    \"method\",\n    false,\n    true\n  ],\n  [\n    \"velo.rentals.RentalService.create\",\n    \"method\",\n    true,\n    true\n  ],\n  [\n    \"velo.rentals.RentalService.update\",\n    \"method\",\n    true,\n    false\n  ]\n]"
+      },
+      {
+        "label": "one entry",
+        "code": "{\n  \"fqn\": \"velo.rentals.RentalService.update\",\n  \"kind\": \"method\",\n  \"since\": \"2.4\",\n  \"removeIn\": \"3.0\",\n  \"use\": \"RentalService.start\",\n  \"sunset\": \"2027-06-01\",\n  \"file\": \"src/rental.service.ts\",\n  \"line\": 9,\n  \"isDecorated\": true,\n  \"isTagged\": false\n}"
+      },
+      {
+        "label": "llms.md",
+        "code": "[\n  \"## Deprecated\",\n  \"\",\n  \"Do not use these in new code; each still works until the version that removes it.\",\n  \"\",\n  \"- `velo.rentals.MailConfig.timeoutMs#MAIL_TIMEOUT` (config-alias): deprecated since 2.5, removed in 3.0\",\n  \"- `velo.rentals.RentalHold#legacy-hold` (literal-value): deprecated since 2.4, removed in 3.0; use `on-hold`\",\n  \"- `velo.rentals.RentalService.cancel` (method): deprecated\",\n  \"- `velo.rentals.RentalService.create` (method): deprecated since 2.4, removed in 3.0; use `RentalService.start`\",\n  \"- `velo.rentals.RentalService.update` (method): deprecated since 2.4, removed in 3.0, sunset 2027-06-01; use `RentalService.start`\"\n]"
+      }
+    ],
+    "deprecating-ledger": [
+      {
+        "label": "2.4.0 printed",
+        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json\"\n]"
+      },
+      {
+        "label": "2.4.0 ledger",
+        "code": "{\n  \"deprecated\": [\n    {\n      \"fqn\": \"velo.rentals.RentalHold#legacy-hold\",\n      \"kind\": \"literal-value\",\n      \"since\": \"2.4\",\n      \"removeIn\": \"3.0\",\n      \"use\": \"on-hold\"\n    },\n    {\n      \"fqn\": \"velo.rentals.RentalService.create\",\n      \"kind\": \"method\",\n      \"since\": \"2.4\",\n      \"removeIn\": \"3.0\",\n      \"use\": \"RentalService.start\"\n    },\n    {\n      \"fqn\": \"velo.rentals.RentalService.update\",\n      \"kind\": \"method\",\n      \"since\": \"2.4\",\n      \"removeIn\": \"2.5\"\n    }\n  ],\n  \"removed\": []\n}"
+      },
+      {
+        "label": "2.5.0 printed",
+        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json (removed now: velo.rentals.RentalHold#legacy-hold, velo.rentals.RentalService.create, velo.rentals.RentalService.update)\",\n  \"leyyo.removed.json warning: velo.rentals.RentalHold#legacy-hold is removed in 2.5.0, before 3.0 that its @Deprecated promised; its users get no warning period. Keep it until 3.0, or move removeIn if the earlier removal is meant.\",\n  \"leyyo.removed.json warning: velo.rentals.RentalService.create is removed in 2.5.0, before 3.0 that its @Deprecated promised; its users get no warning period. Keep it until 3.0, or move removeIn if the earlier removal is meant.\"\n]"
+      },
+      {
+        "label": "2.5.0 ledger",
+        "code": "{\n  \"deprecated\": [],\n  \"removed\": [\n    {\n      \"fqn\": \"velo.rentals.RentalHold#legacy-hold\",\n      \"kind\": \"literal-value\",\n      \"since\": \"2.4\",\n      \"removeIn\": \"3.0\",\n      \"use\": \"on-hold\",\n      \"removedIn\": \"2.5.0\"\n    },\n    {\n      \"fqn\": \"velo.rentals.RentalService.create\",\n      \"kind\": \"method\",\n      \"since\": \"2.4\",\n      \"removeIn\": \"3.0\",\n      \"use\": \"RentalService.start\",\n      \"removedIn\": \"2.5.0\"\n    },\n    {\n      \"fqn\": \"velo.rentals.RentalService.update\",\n      \"kind\": \"method\",\n      \"since\": \"2.4\",\n      \"removeIn\": \"2.5\",\n      \"removedIn\": \"2.5.0\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "dist copy is the same",
+        "code": "true"
+      },
+      {
+        "label": "files",
+        "code": "[\n  \"dist/index.js\",\n  \"dist/leyyo.removed.json\"\n]"
+      },
+      {
+        "label": "unchanged",
+        "code": "true"
       }
     ]
   }

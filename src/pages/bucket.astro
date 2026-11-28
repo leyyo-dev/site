@@ -3,7 +3,7 @@
  * The object storage page, in four parts: what it is (the drivers and their own keys, the options
  * every driver has, the setup, the members, the errors), getting started (a bucket and its
  * objects, lists, signed links), in production (injection, streams and ranges, create-only
- * writes, the file system driver and its links, errors and optional buckets, prefixes, the
+ * writes, multipart uploads and how each driver does them, the file system driver and its links, errors and optional buckets, prefixes, the
  * vendors, health and hooks) and extending (a driver of your own). The examples are in
  * `src/data/bucket.curated.ts`; their outputs are in `src/data/bucket.generated.json`; the errors
  * come from `src/data/catalogs.generated.json`, and so do the keys of each driver beyond the common
@@ -20,6 +20,7 @@ import catalogs from '../data/catalogs.generated.json';
 import {
   BUCKET_BODY_MOVES,
   BUCKET_MEMBERS,
+  BUCKET_MULTIPART_DRIVERS,
   BUCKET_OPTIONS,
   BUCKET_SECTIONS,
   BUCKET_SETUP,
@@ -351,6 +352,39 @@ const MORE = [
         </tbody>
       </table>
     </div>
+
+    <h3 id="multipart-by-driver">Multipart uploads by driver</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>How</th>
+            <th>Parts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BUCKET_MULTIPART_DRIVERS.map((d) => (
+            <tr>
+              <td>{d.drivers}</td>
+              <td>{inline(d.how).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{d.limits}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Azure has no upload of its own. The upload id carries a random nonce with the media type,
+      headers and metadata the block list is committed with, so it is longer than S3's (a few KB at
+      most; keep it in a text column, not a short one), and a block id is the nonce, the part number
+      and the part's MD5. Uncommitted blocks cannot be removed on their own:
+      <code>abortMultipart</code> does nothing there and Azure drops them after 7 days, and a part
+      written after an abort or a completion is not refused. On S3, a bucket lifecycle rule (
+      <code>AbortIncompleteMultipartUpload</code>) removes the parts of uploads nobody completed or
+      aborted; R2 takes parts of one size but the last. The calls, the limits and the errors are in
+      <a href="#multipart">An object written in parts</a>.
+    </p>
 
     <h3 id="moving-from-a-node-body">Moving from a Node.js body</h3>
     <p>

@@ -1,9 +1,10 @@
 ---
 /**
- * The chunked uploads page: `@leyyo/file-chunked` and `@leyyo/file-chunked-sql` of
- * leyyo/file-mono, resumable uploads by the tus protocol 1.0. What it is (the routes, the
+ * The chunked uploads page: `@leyyo/file-chunked`, `@leyyo/file-chunked-sql` and
+ * `@leyyo/file-chunked-document` of leyyo/file-mono, resumable uploads by the tus protocol 1.0. What it is (the routes, the
  * packages), getting started (a route, the finished file, the browser), in production (cuts,
- * repeats and limits, the departures from tus and the size of a chunk, the store on SQL) and
+ * repeats and limits, the departures from tus and the size of a chunk, the store on SQL, the store
+ * on a document database) and
  * extending (the uploader, its options, testing). The examples are in
  * `src/data/chunked.curated.ts`; their outputs are in `src/data/chunked.generated.json`.
  */
@@ -64,8 +65,9 @@ const ROUTES = [
       uses tus-js-client or Uppy as they are. A decorator on a controller method adds the routes;
       they run the controller's security, errors and texts like every other route, and the handler
       gets the finished file once, checked by the rules of the file uploads.
-      <Kind kind="package" name="@leyyo/file-chunked-sql" /> keeps the chunks on SQL, so the next
-      chunk may reach any pod. A service that does not install the package has none of it.
+      <Kind kind="package" name="@leyyo/file-chunked-sql" /> keeps the chunks on SQL and
+      <Kind kind="package" name="@leyyo/file-chunked-document" /> on a document database, so the
+      next chunk may reach any pod. A service that does not install the package has none of it.
     </p>
 
     <h3 id="the-routes">The routes</h3>
@@ -94,7 +96,7 @@ const ROUTES = [
     <p class="ly-small">
       Every answer carries <code>Tus-Resumable: 1.0.0</code>. The rules of the declared values and
       of the content are the validators and the probe of the file uploads page; the target bucket is
-      any driver of the object storage. Both packages need Node.js 24 or later; the texts of the
+      any driver of the object storage. The packages need Node.js 24 or later; the texts of the
       errors are in their <code>assets/i18n/en.json</code>.
     </p>
   </PartedSections>

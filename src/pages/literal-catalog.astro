@@ -10,6 +10,8 @@ import SeeAlso from '../components/SeeAlso.astro';
 import CatalogFilter from '../components/CatalogFilter.astro';
 import { lineTool } from '../data/versions';
 import catalogs from '../data/catalogs.generated.json';
+import Kind from '../components/Kind.astro';
+import { deprecationTool as dep } from '../data/deprecations';
 
 type Literal = (typeof catalogs.literals)[number];
 
@@ -75,9 +77,25 @@ const searchOf = (l: Literal): string =>
               <tr data-row data-package={l.package} data-search={searchOf(l)}>
                 <td>
                   {'fqn' in l && l.fqn !== undefined ? (
-                    <a href={`/o-${l.fqn}/`}>
-                      <code>{l.name}</code>
-                    </a>
+                    <>
+                      <a href={`/o-${l.fqn}/`}>
+                        <code>{l.name}</code>
+                      </a>
+                      {dep.find(l.fqn) !== undefined && (
+                        <Kind
+                          kind="deprecated"
+                          name={dep.textOf(dep.find(l.fqn)!)}
+                          href={`/o-${l.fqn}/#deprecated`}
+                        />
+                      )}
+                      {dep.valuesOf(l.fqn).size > 0 && (
+                        <Kind
+                          kind="deprecated"
+                          name={`deprecated values: ${[...dep.valuesOf(l.fqn).keys()].join(', ')}`}
+                          href={`/o-${l.fqn}/#values`}
+                        />
+                      )}
+                    </>
                   ) : (
                     <code>{l.name}</code>
                   )}
