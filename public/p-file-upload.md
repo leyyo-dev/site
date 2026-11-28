@@ -62,9 +62,9 @@ variants as `ImageDimensions#max-width`, ...).
 
 ### Other exports
 
-- validator: `ImageDimensions`
-- validator: `IsFileName`
-- validator: `MediaTypeIn`
+- validator: `ImageDimensions` (leyyo.bucket.ImageDimensions)
+- validator: `IsFileName` (leyyo.bucket.IsFileName)
+- validator: `MediaTypeIn` (leyyo.bucket.MediaTypeIn)
 
 ## Use cases
 

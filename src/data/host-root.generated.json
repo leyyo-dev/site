@@ -1,0 +1,80 @@
+{
+  "outputs": {
+    "host-root-robots": [
+      {
+        "label": "robots",
+        "code": "{\n  \"status\": 200,\n  \"contentType\": \"text/plain; charset=utf-8\",\n  \"cacheControl\": \"public, max-age=300\",\n  \"body\": \"User-agent: *\\nDisallow: /\\n\"\n}"
+      },
+      {
+        "label": "again",
+        "code": "{\n  \"status\": 304\n}"
+      },
+      {
+        "label": "below.status",
+        "code": "404"
+      }
+    ],
+    "host-root-api-catalog": [
+      {
+        "label": "contentType",
+        "code": "\"application/linkset+json; profile=\\\"https://www.rfc-editor.org/info/rfc9727\\\"\""
+      },
+      {
+        "label": "link",
+        "code": "\"</.well-known/api-catalog>; rel=\\\"api-catalog\\\"\""
+      },
+      {
+        "label": "linkset",
+        "code": "{\n  \"linkset\": [\n    {\n      \"anchor\": \"/.well-known/api-catalog\",\n      \"item\": [\n        {\n          \"href\": \"/orders-api\"\n        }\n      ]\n    },\n    {\n      \"anchor\": \"/orders-api\",\n      \"service-desc\": [\n        {\n          \"href\": \"/orders-api/infra/openapi.json\",\n          \"type\": \"application/json\"\n        }\n      ]\n    }\n  ]\n}"
+      }
+    ],
+    "host-root-llms": [
+      {
+        "label": "contentType",
+        "code": "\"text/markdown; charset=utf-8\""
+      },
+      {
+        "label": "documents",
+        "code": "[\n  \"- [openapi](/orders-api/infra/openapi.json): orders 1.4.0\"\n]"
+      },
+      {
+        "label": "names the internal one",
+        "code": "false"
+      }
+    ],
+    "host-root-own-robots": [
+      {
+        "label": "body",
+        "code": "\"User-agent: *\\nAllow: /\\n\""
+      },
+      {
+        "label": "origin",
+        "code": "\"app\""
+      }
+    ],
+    "host-root-security": [
+      {
+        "label": "status",
+        "code": "200"
+      },
+      {
+        "label": "lines",
+        "code": "[\n  \"Contact: mailto:security@example.com\",\n  \"Contact: https://example.com/report\",\n  \"Expires: <today + 180 days>\",\n  \"Policy: https://example.com/policy\"\n]"
+      }
+    ],
+    "host-root-llms-full": [
+      {
+        "label": "status",
+        "code": "200"
+      },
+      {
+        "label": "sections",
+        "code": "[\n  \"## API documents\",\n  \"## openapi\"\n]"
+      },
+      {
+        "label": "has the document",
+        "code": "true"
+      }
+    ]
+  }
+}

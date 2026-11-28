@@ -60,4 +60,16 @@ The package defines no literals.
 
 ### Config
 
-- `BucketWasabiConfig`, prefix `BUCKET_WASABI`
+- `BucketWasabiConfig` (leyyo.bucket.wasabi.BucketWasabiConfig), prefix `BUCKET_WASABI`
+
+## Signatures
+
+```ts
+class BucketWasabi extends BucketS3 {
+  static create(name?: string): BucketWasabiSetup;
+}
+class BucketWasabiSetup extends BucketSetup<BucketWasabi, BucketWasabiOptions, BucketWasabiOptions, BucketS3Native> {}
+const BUCKET_WASABI_CONFIG: "leyyo.bucket.wasabi.BucketWasabiConfig";
+class BucketWasabiConfig extends BucketS3CommonConfig {}
+type BucketWasabiOptions = BucketS3Options;
+```

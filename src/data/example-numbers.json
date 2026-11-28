@@ -785,6 +785,19 @@
         "history-types-row": { "n": 20 }
       }
     },
+    "host-root": {
+      "next": 9,
+      "examples": {
+        "host-root-robots": { "n": 1 },
+        "host-root-setup": { "n": 2 },
+        "host-root-api-catalog": { "n": 3 },
+        "host-root-llms": { "n": 4 },
+        "host-root-own-robots": { "n": 5 },
+        "host-root-security": { "n": 6 },
+        "host-root-llms-full": { "n": 7 },
+        "host-root-web-files": { "n": 8 }
+      }
+    },
     "http-api": {
       "next": 24,
       "examples": {
@@ -831,7 +844,7 @@
       }
     },
     "isolated": {
-      "next": 12,
+      "next": 13,
       "examples": {
         "isolated-why": { "n": 1 },
         "isolated-when": { "n": 2 },
@@ -843,7 +856,8 @@
         "isolated-cost": { "n": 8 },
         "isolated-testing": { "n": 9 },
         "isolated-errors": { "n": 10 },
-        "isolated-notices": { "n": 11 }
+        "isolated-notices": { "n": 11 },
+        "isolated-relay": { "n": 12 }
       }
     },
     "lazy": {

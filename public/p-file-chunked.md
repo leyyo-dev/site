@@ -301,6 +301,39 @@ other route, no second server inside the service, and nothing in a pod's memory 
 **file-e46** file-t6, file-t21 — after a cut the client asks with HEAD and goes on from the offset, on any pod
 **file-d47** file-t28 — a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413
 
+### Chunked uploads on the database the company already runs (2026-11-28)
+
+**Situation.** A company runs MySQL (or SQL Server, or Oracle) and no PostgreSQL. Its resumable
+uploads need the sessions and the chunks in a database every pod shares, and the operations team
+will not run a second database for them.
+
+**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to
+share) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a SQL database is written
+by hand, with its own tables, placeholders and size limits per database.
+
+**What Leyyo offers.** `sqlChunkStore(...)` of `@leyyo/file-chunked-sql` runs on PostgreSQL,
+CockroachDB, YugabyteDB, SQLite, MySQL, MariaDB, TiDB, SQL Server and Oracle through the drivers
+of `@leyyo/sql`. Each database gets its own placeholders, table statements that pods may run at
+the same moment (`shouldCreateTables`), and the largest chunk one row takes: 16 MiB − 64 KiB on
+MySQL and MariaDB (`max_allowed_packet`), 6 MiB − 64 KiB on TiDB (`txn-entry-size-limit`), 64 MiB
+elsewhere; a route with larger chunks stops the start.
+
+```ts
+SqlMysql.create().configure(SQL_MYSQL_CONFIG).attach();
+ChunkedUploader.create()
+  .store(sqlChunkStore('main', { shouldCreateTables: true }))
+  .attach();
+```
+
+**What it brings.**
+
+- Resumable uploads on the database the service already has, with one store for every database.
+- A chunk size the database cannot take is found at start, not on the first large upload.
+- Oracle's `BLOB` and `CLOB` columns are read inside a transaction, so their content is read on
+  the connection that fetched them.
+
+**file-u129** file-t127, file-t128
+
 ## The NestJS way and the Leyyo way
 
 - a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413

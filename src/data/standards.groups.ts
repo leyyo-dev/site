@@ -38,6 +38,8 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'Fetch Standard (CORS)',
       'HTML Living Standard (Server-Sent Events)',
       'W3C Content Security Policy',
+      'RFC 9309',
+      'RFC 9116',
     ],
   },
   {
@@ -59,6 +61,9 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'Protocol Buffers (proto3)',
       'RFC 2606',
       'RFC 5737',
+      'RFC 9727',
+      'RFC 9264',
+      'llms.txt (llmstxt.org)',
     ],
   },
   {
@@ -88,6 +93,8 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'RFC 8032',
       'Standard Webhooks v1',
       'RFC 6890',
+      'RFC 4291',
+      'RFC 6177',
       'RFC 8410',
       'RFC 8017',
       'AWS Signature Version 4',
@@ -99,6 +106,7 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
     about: 'Hashes, encryption and key derivation, the encodings of bytes, ids, numbers and text.',
     rules: [
       'FIPS 180-4',
+      'W3C WebCryptoAPI',
       'NIST SP 800-38D',
       'RFC 5869',
       'RFC 4648',

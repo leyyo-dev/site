@@ -19,7 +19,7 @@ export const ISOLATED_SECTIONS: readonly PiiSink[] = [
     level: 'scale',
     label: 'Why: a module on the main thread is never unloaded',
     summary:
-      'A module imported on the main thread stays in memory until the process ends: JavaScript cannot unload it, and a lazy unit (the lazy loading page) only moves the import from the start to the first use. A report that pulls in a large spreadsheet library once a month keeps it in memory on every pod for the rest of the month. A class marked `@Isolated()` runs its methods in a `worker_threads` worker of their own instead: each call starts a worker, which imports the class’s module, runs the one call and is terminated, so everything the call imported is freed again. The method is written like any service method: injection, config, logging and errors work as on the main thread.',
+      'A module imported on the main thread stays in memory until the process ends: JavaScript cannot unload it, and a lazy unit (the lazy loading page) only moves the import from the start to the first use. A report that pulls in a large spreadsheet library once a month keeps it in memory on every pod for the rest of the month. A class marked `@Isolated()` runs its methods in a `worker_threads` worker of their own instead: each call starts a worker, which imports the class’s module, runs the one call and is terminated, so everything the call imported is freed again. The method is written like any service method: injection, config, logging and errors work as on the main thread, and so do publishing an event and adding a job, which go out on the main thread’s open connections (the relay, below).',
     examples: [
       {
         id: 'isolated-why',
@@ -185,11 +185,50 @@ await monthlyReport.run('build', [period], {
     nest: 'A worker started by hand posts progress messages of its own shape; the caller sorts them from the answer by hand.',
   },
   {
+    id: 'relay',
+    level: 'scale',
+    label: 'Publishing from a worker: `isolated.relay`',
+    summary:
+      'A worker opens no connection of its own: a broker, a queue or an MQTT connection would cost it a handshake per call and a second set of clients next to the main thread’s. Work that must go out on the main thread’s open connections goes there through the relay, a request and answer channel from the worker to the main thread, and the messaging areas use it for their producers, so a class in a worker publishes as it would on the main thread. Relayed: `publish` and `publishMany` of `@leyyo/broker`, `add`, `addMany` and `addFlow` of `@leyyo/queue`, `publish` of `@leyyo/pubsub` and of `@leyyo/mqtt`, and the decorated `@Publish`, `@Enqueue`, `@Emit` and `@PublishTopic`; each goes to the main thread’s connection of the same name (`main` when none is named), under the relay names `leyyo.broker.publish`, `leyyo.queue.add`, `leyyo.pubsub.publish` and `leyyo.mqtt.publish`, which the host of each area registers at bootstrap and removes at shutdown. In a worker these hosts do nothing: no connection opens, no listener, worker or subscriber is mounted, and an embedded MQTT broker never listens there. The relay runs the work in the context of the worker’s call (its kind, correlation id, trace, propagated fields and caller), so the headers the main thread writes carry them; the main thread makes the headers, counts the metrics and checks the topic policies, as for its own publishes. JSON data crosses as the JSON that would be sent. The worker waits for the answer (the job ids of an add, or the error of the main thread, revived as its class with the frame `at <isolated main thread> (relay <name>)`); a refused header, a topic outside the policy or a connection that is down fails the worker’s call as it would on the main thread. The calls of a worker start on the main thread in the order the worker made them. An abort of the worker’s call rejects the relayed calls still waiting at once, and a worker that ends aborts the main thread’s handlers still running for it; a publish the main thread already began is not stopped and may still go out. Not relayed: `brokers.get(name).publish(...)` written by hand (and `queues.get`, `pubsubs.get`, `mqtts.get`) needs the connection attached in the worker too, since the worker’s pool is its own, and its publish then still goes to the main thread, while the decorated methods need nothing attached there; the calls that are no producer (the broker’s `ensureTopics` and `replay`, the queue’s `listFailed`, `retryFailed` and `findJob`, the MQTT `clearRetained`) are made on the main thread; and there is no nested relay. Other work uses the same channel: `isolated.relay.register(name, handler)` on the main thread (it answers the function that removes it; the same handler again is counted, another under a taken name is `leyyo.core.isolated.relay.taken`), `isolated.relay.has(name)`, and `isolated.relay.call(name, payload, { signal })` in a worker (`leyyo.core.isolated.relay.not-a-worker` on the main thread). The handler (`IsolatedRelayHandler`) takes the payload and an `AbortSignal`, aborted with `IsolatedAbortedError` when the worker’s call is aborted or the worker ends; the payload and the answer cross as structured clones, a DTO rebuilt as its class (`leyyo.core.isolated.relay.not-cloneable` otherwise), and a name without a handler is `leyyo.core.isolated.relay.unknown`. A relayed broker publish takes about 30 µs awaited one by one and about 13 µs each when many go at once, against about 4 µs on the main thread.',
+    examples: [
+      {
+        id: 'isolated-relay',
+        title: 'The report announces itself when it is built',
+        intro:
+          'Once the monthly report is built, billing and the back office must hear of it. The report runs in a worker, which has no broker; its producer publishes on the main thread’s broker, in the context of the report’s call. An audit entry goes through a relay handler of the service’s own.',
+        source:
+          'common-mono workspaces/core/README.md "Publishing from a worker: `isolated.relay`"; use cases common-u1541, broker-u355',
+        kind: 'code',
+        result:
+          '`reports.report-built` is published once by the main thread’s broker `main`, with the correlation id and the trace of the report’s call in its headers; `isolated.relay.call` answers what `audit.write` returned. A publish the main thread refuses (a topic outside the policy, a broker that is down) rejects `built(...)` in the worker with its class and the frame `at <isolated main thread> (relay leyyo.broker.publish)`.',
+        code: `// src/reports/monthly-report.ts, run in a worker
+@Isolated()
+@Fqn(FQN)
+export class MonthlyReport {
+  private readonly _events = inject(ReportProducer); // a @Producer of @leyyo/broker
+
+  async build(period: ReportPeriod): Promise<ReportSummary> {
+    const summary = await this._summarize(period);
+    await this._events.built({ month: period.month }); // published on the main thread's broker
+    await isolated.relay.call('velo.shop.audit', { action: 'report-built', month: period.month }, { signal: isolated.signal });
+    return summary;
+  }
+}
+
+// src/main.ts, on the main thread at start: a relay handler of the service's own
+const remove = isolated.relay.register('velo.shop.audit', async (payload, signal) => {
+  return audit.write(payload as AuditEntry, { signal }); // in the context of the worker's call
+});`,
+      },
+    ],
+    nest: 'A worker started by hand opens its own client to the broker, or posts its messages to the main thread in a shape of its own; the context of the call is lost on the way.',
+  },
+  {
     id: 'crosses',
     level: 'scale',
     label: 'What crosses into the worker and back',
     summary:
-      'The worker runs the call in a context rebuilt from the caller’s: its kind (`cron`, `http`, ...; `app` outside a call) and correlation id; the context fields marked `propagate` (the language, the tenant, ...) and the trace context, through the codecs of an outgoing call (`baggage`, `traceparent`); the caller (its scheme, claims, token, permissions, roles and groups), since the worker is the same service; and the deadline, as an absolute time. An abort is a message to the worker; it never shares memory with the main thread. Arguments and results cross as structured clones: a DTO crosses as its FQN and its fields and is rebuilt as its class on the other side (`cast`, which builds its DTO fields too); DTOs inside an array or a plain object arrive as plain data. Where the class of a DTO is not loaded it arrives as plain data, with the developer warning `leyyo.core.isolated.dto.unknown` (import the DTO’s module there, or pass plain data); an instance of a class that is no DTO arrives as a plain object, and a value that cannot be cloned (a function) fails the call. An error crosses as leyyo’s error envelope (the FQN of its class, its message, its masked params, the key of a developer error, its status) and is revived on the main thread as its class, with the stack of the worker and a last frame `at <isolated worker> (<fqn>.<method>)`; an error that is no leyyo error crosses by its name and message only.',
+      'The worker runs the call in a context rebuilt from the caller’s: its kind (`cron`, `http`, ...; `app` outside a call) and correlation id; the context fields marked `propagate` (the language, the tenant, ...) and the trace context, through the codecs of an outgoing call (`baggage`, `traceparent`); the caller (its scheme, claims, token, permissions, roles and groups), since the worker is the same service; and the deadline, as an absolute time. An abort is a message to the worker; it never shares memory with the main thread. Arguments and results cross as structured clones: a DTO crosses as its FQN and its fields and is rebuilt as its class on the other side (`cast`, which builds its DTO fields too); DTOs inside an array or a plain object arrive as plain data. Where the class of a DTO is not loaded it arrives as plain data, with the developer warning `leyyo.core.isolated.dto.unknown` (import the DTO’s module there, or pass plain data); an instance of a class that is no DTO arrives as a plain object, and a value that cannot be cloned (a function) fails the call. An error crosses as leyyo’s error envelope (the FQN of its class, its message, its masked params, the key of a developer error, its status) and is revived on the main thread as its class, with the stack of the worker and a last frame `at <isolated worker> (<fqn>.<method>)`; an error that is no leyyo error crosses by its name and message only. The other way, an error of a relayed call (a publish the main thread refused) comes back to the worker as its class with a last frame `at <isolated main thread> (relay <name>)`.',
     examples: [
       {
         id: 'isolated-crosses',
@@ -304,7 +343,7 @@ summarize(period: Period): Summary {
     level: 'scale',
     label: 'What a call costs',
     summary:
-      'Measured on the built core (Node 26, Apple silicon): a trivial call takes about 70 ms, of which starting the worker is about 8 ms, importing the core about 55 ms and the worker’s lifecycle start and stop the rest; a call whose module imports `typescript` about 180 ms. Under `tsx` (tests) a call takes about 200 ms. Every call pays it: there is no pool, each call has a worker of its own, so memory is freed after each call and no state leaks from one call to the next. `resourceLimits` caps the memory of the worker’s isolate; it still counts toward the limits of the pod.',
+      'Measured on the built core (Node 26, Apple silicon): a trivial call takes about 70 ms, of which starting the worker is about 8 ms, importing the core about 55 ms and the worker’s lifecycle start and stop the rest; a call whose module imports `typescript` about 180 ms. Under `tsx` (tests) a call takes about 200 ms. Every call pays it: there is no pool, each call has a worker of its own, so memory is freed after each call and no state leaks from one call to the next. `resourceLimits` caps the memory of the worker’s isolate; it still counts toward the limits of the pod. A relayed publish adds little: a broker publish from a worker takes about 30 µs awaited one by one and about 13 µs each when many go at once, against about 4 µs on the main thread (memory broker, Node 26, Apple silicon).',
     examples: [
       {
         id: 'isolated-cost',
@@ -329,7 +368,7 @@ const price = prices.of(bike); // a service of the main thread, or a lazy unit`,
     level: 'build',
     label: 'Testing',
     summary:
-      "A worker does not go through Vitest’s transform, so tests give it the options that load the TypeScript sources: `execArgv: ['--conditions=@leyyo/source', '--import', 'tsx']`. `testResets.$testRun()` (`isolated.$testReset()`) terminates the workers alive. Tests that call an isolated class directly, on the main thread, set `LEYYO_LAZY=off`, which silences `leyyo.core.isolated.loaded.in.main`.",
+      "A worker does not go through Vitest’s transform, so tests give it the options that load the TypeScript sources: `execArgv: ['--conditions=@leyyo/source', '--import', 'tsx']`. `testResets.$testRun()` (`isolated.$testReset()`) terminates the workers alive and removes the handlers of `isolated.relay`. A test of a relayed publish starts the area’s host on the main thread (`new BrokerHost().connect()`), so its side of the relay is registered. Tests that call an isolated class directly, on the main thread, set `LEYYO_LAZY=off`, which silences `leyyo.core.isolated.loaded.in.main`.",
     examples: [
       {
         id: 'isolated-testing',
@@ -496,6 +535,26 @@ export const ISOLATED_KEYS: readonly { key: string; kind: string; when: string }
     key: 'leyyo.core.isolated.not-a-worker',
     kind: 'developer error',
     when: 'the worker script was started outside `isolated.run`',
+  },
+  {
+    key: 'leyyo.core.isolated.relay.taken',
+    kind: 'developer error',
+    when: 'another handler of the relay name is registered on the main thread',
+  },
+  {
+    key: 'leyyo.core.isolated.relay.unknown',
+    kind: 'developer error',
+    when: 'a worker called a relay name the main thread has no handler of',
+  },
+  {
+    key: 'leyyo.core.isolated.relay.not-a-worker',
+    kind: 'developer error',
+    when: '`isolated.relay.call` on the main thread',
+  },
+  {
+    key: 'leyyo.core.isolated.relay.not-cloneable',
+    kind: 'developer error',
+    when: 'the payload or the answer of a relayed call cannot cross as a structured clone',
   },
   {
     key: 'leyyo.core.config.read-only',

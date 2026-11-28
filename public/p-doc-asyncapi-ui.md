@@ -49,6 +49,14 @@ AsyncApiProvider.create().attach(); // served at /infra/asyncapi.json
 
 - host: `AsyncApiUiHost`
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.doc.invalid-path`: The path of the AsyncAPI viewer is such as '/infra/asyncapi', not '<given>'
+  - Why: The page is served at this path below the context path of the HTTP server, and its files below it; it is one or more URL segments that start with /.
+  - Fix: Give a path such as asyncApiUi.configure({ path: '/events' }), or leave it out for /infra/asyncapi.
+
 ## Use cases
 
 ### Viewers from the package, with no inline script
@@ -70,3 +78,21 @@ has no inline script. One page shows every served document, with a picker.
 - The AsyncAPI viewer is as easy to add as Swagger UI, and needs no React in the application.
 
 **doc-u19**
+
+## Signatures
+
+```ts
+const ASYNCAPI_UI_DEFAULT_PATH: "/infra/asyncapi";
+class AsyncApiUiHost {
+  serve(): void;
+}
+const asyncApiUi: AsyncApiUi;
+interface AsyncApiUi {
+  readonly path: string;
+  configure(options: AsyncApiUiOptions): void;
+  $testReset(): void;
+}
+interface AsyncApiUiOptions {
+  readonly path?: string;
+}
+```

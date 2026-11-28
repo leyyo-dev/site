@@ -142,6 +142,14 @@ one of `@leyyo/legacy-ssh`'s tests; it offers no SFTP extension, so it covers th
 
 - dto: `BucketSftpFields`
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.bucket.not-open`: The SFTP connection exists once the bucket is open
+  - Why: The bucket opens or shares its SFTP connection at bootstrap; before that there is none.
+  - Fix: Read .sftp of the "<name>" bucket after bootstrap (in a method that runs after start, not in a constructor or a field initializer), or check .isConnected first.
+
 ## Use cases
 
 ### A folder that behaves like object storage (2026-11-08, 2026-11-15)
@@ -165,3 +173,20 @@ same layout runs on SFTP (`@leyyo/bucket-sftp`).
 - `list` walks in key order by prefix and stops once its page is full.
 
 **bucket-u14**
+
+## Signatures
+
+```ts
+class BucketSftp extends BucketFsBase {
+  static create(name?: string): BucketSftpSetup;
+  get sftp(): LegacySftp;
+}
+class BucketSftpSetup extends BucketSetup<BucketSftp, BucketSftpOptions, BucketSftpOptions, LegacySshNative> {}
+const BUCKET_SFTP_CONFIG: "leyyo.bucket.sftp.BucketSftpConfig";
+const BucketSftpConfig: ConfigClass<BucketSftpConfig>;
+type BucketSftpConfig = BucketSftpFields;
+interface BucketSftpOptions extends LegacySftpOptions, Omit<BucketFsOptions, 'name' | 'root' | 'requireMount'> {
+  readonly name: string;
+  readonly root: string;
+}
+```

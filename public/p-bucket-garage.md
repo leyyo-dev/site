@@ -60,4 +60,16 @@ The package defines no literals.
 
 ### Config
 
-- `BucketGarageConfig`, prefix `BUCKET_GARAGE`
+- `BucketGarageConfig` (leyyo.bucket.garage.BucketGarageConfig), prefix `BUCKET_GARAGE`
+
+## Signatures
+
+```ts
+class BucketGarage extends BucketS3 {
+  static create(name?: string): BucketGarageSetup;
+}
+class BucketGarageSetup extends BucketSetup<BucketGarage, BucketGarageOptions, BucketGarageOptions, BucketS3Native> {}
+const BUCKET_GARAGE_CONFIG: "leyyo.bucket.garage.BucketGarageConfig";
+class BucketGarageConfig extends BucketS3CommonConfig {}
+type BucketGarageOptions = BucketS3Options;
+```

@@ -257,12 +257,9 @@ class Bike {
   @Field("'city' | 'mtb' | 'e-bike'") @Search('middle') kind!: 'city' | 'mtb' | 'e-bike';
 }
 
-// src/main.ts
-// The engine opens before the adapter makes its index: the adapter's host does not wait for SearchHost yet
-const engine = SearchMemory.configure({}).attach();
-await engine.connect();
-
+// src/main.ts: the adapter's host starts after SearchHost, so its index is made once the engine is open
 function main(): void {
+  SearchMemory.configure({});
   OrmTypeorm.create().configure('sqlite', { file: ':memory:' }).entities(Bike).native({ synchronize: true }).search();
 }
 const app = await testKit.app({ classes: [OrmTypeormHost, SearchHost], setup: main }); // hide

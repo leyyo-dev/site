@@ -60,4 +60,16 @@ The package defines no literals.
 
 ### Config
 
-- `BucketMinioConfig`, prefix `BUCKET_MINIO`
+- `BucketMinioConfig` (leyyo.bucket.minio.BucketMinioConfig), prefix `BUCKET_MINIO`
+
+## Signatures
+
+```ts
+class BucketMinio extends BucketS3 {
+  static create(name?: string): BucketMinioSetup;
+}
+class BucketMinioSetup extends BucketSetup<BucketMinio, BucketMinioOptions, BucketMinioOptions, BucketS3Native> {}
+const BUCKET_MINIO_CONFIG: "leyyo.bucket.minio.BucketMinioConfig";
+class BucketMinioConfig extends BucketS3CommonConfig {}
+type BucketMinioOptions = BucketS3Options;
+```

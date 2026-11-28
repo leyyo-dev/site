@@ -80,4 +80,19 @@ The package defines no literals.
 
 ### Config
 
-- `BucketAwsConfig`, prefix `BUCKET_AWS`: `BUCKET_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `BUCKET_AWS_FORCE_PATH_STYLE`: boolean | undefined
+- `BucketAwsConfig` (leyyo.bucket.aws.BucketAwsConfig), prefix `BUCKET_AWS`: `BUCKET_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `BUCKET_AWS_FORCE_PATH_STYLE`: boolean | undefined
+
+## Signatures
+
+```ts
+class BucketAws extends BucketS3 {
+  static create(name?: string): BucketAwsSetup;
+}
+class BucketAwsSetup extends BucketSetup<BucketAws, BucketAwsOptions, BucketAwsOptions, BucketS3Native> {}
+const BUCKET_AWS_CONFIG: "leyyo.bucket.aws.BucketAwsConfig";
+class BucketAwsConfig extends BucketAwsConfig_base implements BucketAwsOptions {
+  endpoint: string | undefined;
+  forcePathStyle: boolean | undefined;
+}
+interface BucketAwsOptions extends BucketS3Options, AwsCredentialsOptions {}
+```

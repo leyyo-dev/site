@@ -50,6 +50,14 @@ OpenApiProvider.create().attach(); // served at /infra/openapi.json
 
 - host: `SwaggerUiHost`
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.doc.invalid-path`: The path of Swagger UI is such as '/infra/openapi', not '<given>'
+  - Why: The page is served at this path below the context path of the HTTP server, and its files below it; it is one or more URL segments that start with /.
+  - Fix: Give a path such as swaggerUi.configure({ path: '/docs' }), or leave it out for /infra/openapi.
+
 ## Use cases
 
 ### Viewers from the package, with no inline script
@@ -71,3 +79,21 @@ has no inline script. One page shows every served document, with a picker.
 - The AsyncAPI viewer is as easy to add as Swagger UI, and needs no React in the application.
 
 **doc-u19**
+
+## Signatures
+
+```ts
+const SWAGGER_UI_DEFAULT_PATH: "/infra/openapi";
+class SwaggerUiHost {
+  serve(): void;
+}
+const swaggerUi: SwaggerUi;
+interface SwaggerUi {
+  readonly path: string;
+  configure(options: SwaggerUiOptions): void;
+  $testReset(): void;
+}
+interface SwaggerUiOptions {
+  readonly path?: string;
+}
+```

@@ -18,6 +18,7 @@ import { lineTool } from '../data/versions';
 import generated from '../data/bucket.generated.json';
 import catalogs from '../data/catalogs.generated.json';
 import {
+  BUCKET_BODY_MOVES,
   BUCKET_MEMBERS,
   BUCKET_OPTIONS,
   BUCKET_SECTIONS,
@@ -345,6 +346,37 @@ const MORE = [
                 <code>{m.member}</code>
               </td>
               <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="moving-from-a-node-body">Moving from a Node.js body</h3>
+    <p>
+      Before <code>@leyyo/bucket</code> 2.0.27 the body of <code>get</code> was a Node.js
+      <code>Readable</code>; it is now a web stream, which has no <code>.pipe</code>,
+      <code>.on</code>, <code>.once</code> or <code>.destroy</code>. A project changes these lines
+      (a breaking change). <code>for await</code> on the body (its chunks are now
+      <code>Uint8Array</code>s, no longer <code>Buffer</code>s) and <code>buffer</code>,
+      <code>text</code>, <code>json</code> of <code>node:stream/consumers</code> keep working, and
+      <code>put</code> still takes a Node.js <code>Readable</code>. A driver of its own reads and
+      writes web streams too: <code>readObject</code> returns a <code>BucketRead</code>, and a
+      library's Node.js stream goes in as <code>Readable.toWeb(stream)</code>.
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Before</th>
+            <th>Now</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BUCKET_BODY_MOVES.map((m) => (
+            <tr>
+              <td>{inline(m.before).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(m.now).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
             </tr>
           ))}
         </tbody>

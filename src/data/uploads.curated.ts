@@ -411,7 +411,7 @@ class DamagePhotoController {
   @Output(DamagePhotoContent)
   async end(body: EndUpload): Promise<DamagePhotoContent> {
     const { info, body: stream } = await this.photos.get(body.key, { range: { start: 0, end: fileProber.headBytes - 1 } });
-    const head = await buffer(stream); // node:stream/consumers
+    const head = await buffer(stream); // node:stream/consumers reads the web stream of the body
     try {
       return await fileProber.check<DamagePhotoContent>(DamagePhotoContent, { head, sizeBytes: info.size });
     } catch (e) {
@@ -427,7 +427,7 @@ class VideoScanJob {
 
   async run(key: string): Promise<void> {
     const { body } = await this.videos.get(key);
-    const result = await scanners.get('main').scan(body); // a stream goes to one scanner
+    const result = await scanners.get('main').scan(body); // the web stream, as it is read; a stream goes to one scanner
     await this.rides.markScanned(key, result); // shown only when result.verdict === 'clean'
   }
 }`,

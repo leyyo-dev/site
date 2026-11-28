@@ -25,7 +25,7 @@ export const BUCKET_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A bucket and its objects',
     summary:
-      "A bucket is set up once in `main.ts` with its driver: `BucketAws.configure(BUCKET_AWS_CONFIG).attach()` reads `BUCKET_AWS_*` at the start; `BucketHost` checks its config and options at the start, opens it on its first call (or at the start with `shouldCreate`, or `eager: true`, `BUCKET_AWS_EAGER`, `BUCKET_EAGER`, which wins; the memory bucket opens at the start unless `eager: false`) and closes it when it stops. Until then no SDK is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong secret, a missing bucket or a storage that is down shows on that first call; `.native` before it throws `leyyo.bucket.not-open`. The SDK itself is at the driver’s `/sdk` entry (`import { s3 } from '@leyyo/bucket-s3/sdk'`, `@leyyo/bucket-gcs/sdk`, `@leyyo/bucket-azure/sdk`), no longer at its main entry. Code takes it from the pool, `buckets.get()` (`main`) or `buckets.get(name)`, or injects it. An object is a key, a body (text, bytes or a stream), a media type and metadata: `put` writes it, `read` gives the whole body (64 MiB at most by default), `get` a stream, `stat` what the storage knows of it, `exists`, `copy`, `delete` and `deleteMany`; deleting a missing object is no error. Keys are paths (`tenants/velo/a.txt`), never with `..` or a leading `/`.",
+      "A bucket is set up once in `main.ts` with its driver: `BucketAws.configure(BUCKET_AWS_CONFIG).attach()` reads `BUCKET_AWS_*` at the start; `BucketHost` checks its config and options at the start, opens it on its first call (or at the start with `shouldCreate`, or `eager: true`, `BUCKET_AWS_EAGER`, `BUCKET_EAGER`, which wins; the memory bucket opens at the start unless `eager: false`) and closes it when it stops. Until then no SDK is loaded and readiness answers `UP` with `connection: 'idle'`, so a wrong secret, a missing bucket or a storage that is down shows on that first call; `.native` before it throws `leyyo.bucket.not-open`. The SDK itself is at the driver’s `/sdk` entry (`import { s3 } from '@leyyo/bucket-s3/sdk'`, `@leyyo/bucket-gcs/sdk`, `@leyyo/bucket-azure/sdk`), no longer at its main entry. Code takes it from the pool, `buckets.get()` (`main`) or `buckets.get(name)`, or injects it. An object is a key, a body, a media type and metadata: `put` writes it from text, bytes, a web stream, an async iterable or a Node.js `Readable`, `read` gives the whole body (64 MiB at most by default), `get` a web stream (`ReadableStream<Uint8Array>`, with `nodeStream()` for Node.js code that pipes), `stat` what the storage knows of it, `exists`, `copy`, `delete` and `deleteMany`; deleting a missing object is no error. Keys are paths (`tenants/velo/a.txt`), never with `..` or a leading `/`.",
     examples: [
       {
         id: 'bucket-connect',
@@ -270,7 +270,7 @@ Date.now = realNow; // hide`,
     level: 'scale',
     label: 'Streams, ranges and size limits',
     summary:
-      'A body of any size is written from a stream (`put(key, readable)`, a multipart upload on S3) and read as one (`get(key)` gives `{ info, body }`); a `range` reads only those bytes, for a video player or a resumed download, while `info.size` stays the size of the whole object; a range that starts past the end is `BucketRangeError` (416). `read` keeps a whole body in memory, so it stops at `maxBytes` (64 MiB by default) with `BucketObjectTooLargeError` (413) instead of filling the heap. `requestTimeoutMs` (5 minutes, 5 seconds for the file system and SFTP) bounds a request and a transfer whose storage stalls, never one that keeps moving; `downloadIdleTimeoutMs` (60 s) ends the body of a `get` whose reader takes no bytes, so a download nobody reads gives its connection back.',
+      "A body of any size is written from a stream (`put(key, stream)`, a multipart upload on S3) and read as one: `get(key)` gives `{ info, body }`, the body a web stream, `ReadableStream<Uint8Array>`, on every driver and runtime, which a fetch handler answers with as it is (`new Response(object.body)`), a `for await` reads chunk by chunk (`Uint8Array`s) and `text`, `buffer` or `json` of `node:stream/consumers` read whole. `nodeStream()` gives the same content as a Node.js `Readable` for code that pipes (`object.nodeStream().pipe(res)`, `pipeline(object.nodeStream(), file)`); it takes over `body`, so read only one of them, and every call gives the same stream. Read the body to the end, or stop it with `body.cancel()` (`destroy()` of the Node.js stream). `put` takes text (UTF-8), bytes (`Uint8Array`, a `Buffer` too), a web stream, an async iterable of bytes or a Node.js `Readable`; a chunk that is neither bytes nor text fails with `BucketInputError` (`field: 'body'`), and a stream that was not written whole is closed. Before `@leyyo/bucket` 2.0.27 the body was a Node.js `Readable`; the table “Moving from a Node.js body” above lists the lines a project changes (a breaking change). The unread timer of `downloadIdleTimeoutMs` starts when `get` returns and runs again after every chunk the reader took; a `range` reads only those bytes, for a video player or a resumed download, while `info.size` stays the size of the whole object; a range that starts past the end is `BucketRangeError` (416). `read` keeps a whole body in memory, so it stops at `maxBytes` (64 MiB by default) with `BucketObjectTooLargeError` (413) instead of filling the heap. `requestTimeoutMs` (5 minutes, 5 seconds for the file system and SFTP) bounds a request and a transfer whose storage stalls, never one that keeps moving; `downloadIdleTimeoutMs` (60 s) ends the body of a `get` whose reader takes no bytes, so a download nobody reads gives its connection back.",
     examples: [
       {
         id: 'bucket-streams',
@@ -294,7 +294,7 @@ await buckets.get().put('routes/coast.gpx', Readable.from(['<gpx>', '<trk>coast<
 // src/tours/track-download.route.ts
 const route = await buckets.get().get('routes/coast.gpx');
 out('size', route.info.size);
-out('gpx', await text(route.body)); // piped to the response in the route
+out('gpx', await text(route.body)); // in the route: object.nodeStream().pipe(res), or new Response(route.body)
 await app.stop(); // hide`,
       },
       {
@@ -608,7 +608,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A storage the platform has no driver for gets one by extending `BucketBase`, with a setup of `BucketSetup`; an S3-compatible one extends `BucketS3` and sets only its defaults and keys, as the vendor packages do; a file system other than the local one extends `BucketFs` and gives its file operations from `openFiles()` (`BucketFsFiles`), as SFTP does. The driver opens and closes its client (`open`, `shut`), checks and creates its bucket, writes, reads, states, lists, copies and deletes objects (`writeObject`, `readObject`, ...), signs links when it can (`hasLinks`, `signLink`) and maps its library’s errors to the classes of the area. The base gives it the rest: the pool, injection, the checks of keys and metadata, time limits, the size limit of `read`, metrics, health and hooks; `bucketPager` pages for a driver that holds every key itself. `bucketSuite` of `@leyyo/bucket/testing/suite` is the shared suite every driver passes. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor the area’s key decides: `false` on `BucketBase`, `true` on `BucketMemory`, which opens nothing real.',
+      'A storage the platform has no driver for gets one by extending `BucketBase`, with a setup of `BucketSetup`; an S3-compatible one extends `BucketS3` and sets only its defaults and keys, as the vendor packages do; a file system other than the local one extends `BucketFs` and gives its file operations from `openFiles()` (`BucketFsFiles`), as SFTP does. The driver opens and closes its client (`open`, `shut`), checks and creates its bucket, writes, reads, states, lists, copies and deletes objects (`writeObject`, `readObject`, ...), signs links when it can (`hasLinks`, `signLink`) and maps its library’s errors to the classes of the area. The contract is on web streams: `readObject` returns a `BucketRead` (`{ info, body }`, the body a web stream; a library’s Node.js stream goes in as `Readable.toWeb(stream)`), and `BucketWrite.body` of `writeObject` is a `Uint8Array` or a web stream (`Readable.fromWeb(body)` for a library that needs a Node.js one); the base adds `nodeStream()`, the unread timer and the metrics, and `idleRead` / `idleWrite` guard web streams. The base gives it the rest: the pool, injection, the checks of keys and metadata, time limits, the size limit of `read`, metrics, health and hooks; `bucketPager` pages for a driver that holds every key itself. `bucketSuite` of `@leyyo/bucket/testing/suite` is the shared suite every driver passes. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor the area’s key decides: `false` on `BucketBase`, `true` on `BucketMemory`, which opens nothing real.',
     examples: [
       {
         id: 'bucket-own-driver',
@@ -617,7 +617,7 @@ await app.stop();
           'A partner’s storage speaks neither S3 nor any other API the platform knows. A driver writes only what talks to it; the pool, the checks, the limits, the metrics and the health check come from the base. `BucketMemory` of `@leyyo/bucket/testing` is a complete one to read.',
         kind: 'code',
         code: `// src/storage/bucket-acme.ts
-import { BucketBase, BucketSetup, BucketObjectNotFoundError, type BucketErrorClass, type BucketObject, type BucketOptions, type BucketRange, type BucketWrite } from '@leyyo/bucket';
+import { BucketBase, BucketSetup, BucketObjectNotFoundError, type BucketErrorClass, type BucketOptions, type BucketRange, type BucketRead, type BucketWrite } from '@leyyo/bucket';
 
 export interface BucketAcmeOptions extends BucketOptions {
   readonly endpoint: string;
@@ -632,8 +632,8 @@ export class BucketAcme extends BucketBase<AcmeClient, BucketAcmeOptions> {
   protected async shut(client: AcmeClient): Promise<void> { /* close it */ }
   protected async checkBucket(client: AcmeClient): Promise<void> { /* BucketNotFoundError when missing */ }
   protected async createBucket(client: AcmeClient): Promise<void> { /* for shouldCreate */ }
-  protected async writeObject(client: AcmeClient, key: string, write: BucketWrite): Promise<string> { /* the etag */ }
-  protected async readObject(client: AcmeClient, key: string, range?: BucketRange): Promise<BucketObject> { /* ... */ }
+  protected async writeObject(client: AcmeClient, key: string, write: BucketWrite): Promise<string> { /* write.body: a Uint8Array or a web stream; the etag */ }
+  protected async readObject(client: AcmeClient, key: string, range?: BucketRange): Promise<BucketRead> { /* { info, body }: a web stream; a Node.js one as Readable.toWeb(stream) */ }
   // statObject, listObjects (or bucketPager.page), copyObject, deleteObjects, signLink
   protected errorClassOf(e: unknown): BucketErrorClass | undefined {
     return isAcmeNotFound(e) ? BucketObjectNotFoundError : undefined;
@@ -707,9 +707,12 @@ export const BUCKET_MEMBERS: readonly { member: string; does: string }[] = [
   },
   {
     member: 'put(key, body, options?)',
-    does: 'text, bytes or a stream, with `contentType`, `contentDisposition`, `cacheControl`, `metadata`, `canOverwrite`',
+    does: 'text, bytes (`Uint8Array`), a web stream, an async iterable of bytes or a Node.js `Readable`, with `contentType`, `contentDisposition`, `cacheControl`, `metadata`, `canOverwrite`',
   },
-  { member: 'get(key, { range? })', does: '`{ info, body }`, the body a stream' },
+  {
+    member: 'get(key, { range? })',
+    does: '`{ info, body, nodeStream() }`: the body a web stream (`ReadableStream<Uint8Array>`), `nodeStream()` the same as a Node.js `Readable`',
+  },
   { member: 'read(key, { maxBytes? })', does: 'the whole body; 64 MiB at most by default' },
   {
     member: 'stat(key), exists(key)',
@@ -732,5 +735,20 @@ export const BUCKET_MEMBERS: readonly { member: string; does: string }[] = [
   {
     member: 'native, mapError(e, op?)',
     does: 'the library’s client once open (before, `leyyo.bucket.not-open`); its errors as the classes of the area',
+  },
+];
+
+/** What a project changes now that the body of `get` is a web stream (`@leyyo/bucket` 2.0.27). */
+export const BUCKET_BODY_MOVES: readonly { before: string; now: string }[] = [
+  { before: '`object.body.pipe(res)`', now: '`object.nodeStream().pipe(res)`' },
+  { before: '`pipeline(object.body, out)`', now: '`pipeline(object.nodeStream(), out)`' },
+  {
+    before: "`object.body.on('data', ...)`, `.once('end', ...)`",
+    now: '`object.nodeStream().on(...)`, or `for await` on `body`',
+  },
+  { before: '`object.body.destroy()`', now: '`await object.body.cancel()`' },
+  {
+    before: 'a function typed `(body: Readable)` given `body`',
+    now: 'give it `object.nodeStream()`',
   },
 ];

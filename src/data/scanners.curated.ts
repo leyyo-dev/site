@@ -301,7 +301,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Streams: scanned while they are read',
     summary:
-      "A large file is never read into memory to be scanned: a Node.js `Readable` of bytes is an `AsyncIterable<Uint8Array>` and goes to `scan` as it is (a file stream, the body of a `get` of a bucket). The driver sends each chunk as it comes (clamd’s `INSTREAM`), so the stream is read once, to its end. That is also why a stream goes to one connection only: `scanners.scan(stream)` with more than one attached is the developer error `leyyo.scanner.stream-to-many`; read it into a `Buffer` first, or scan it with one connection (`scanners.get('main').scan(stream)`). A stream in text mode (an encoding set) gives strings, not bytes: `leyyo.scanner.invalid-chunk`; a source that is neither bytes nor a stream is `leyyo.scanner.invalid-source`. An error of the caller’s own stream (a disk that failed) comes back as it is: it is not the scanner’s, so it never marks the connection down.",
+      "A large file is never read into memory to be scanned: a stream of bytes is an `AsyncIterable<Uint8Array>` and goes to `scan` as it is: the body of a `get` of a bucket, a web `ReadableStream<Uint8Array>` (async-iterable on Node.js), or a Node.js `Readable` such as a file stream. The driver sends each chunk as it comes (clamd’s `INSTREAM`), so the stream is read once, to its end. That is also why a stream goes to one connection only: `scanners.scan(stream)` with more than one attached is the developer error `leyyo.scanner.stream-to-many`; read it into a `Buffer` first, or scan it with one connection (`scanners.get('main').scan(stream)`). A stream in text mode (an encoding set) gives strings, not bytes: `leyyo.scanner.invalid-chunk`; a source that is neither bytes nor a stream is `leyyo.scanner.invalid-source`. An error of the caller’s own stream (a disk that failed) comes back as it is: it is not the scanner’s, so it never marks the connection down.",
     examples: [
       {
         id: 'scanners-streams',
@@ -310,8 +310,7 @@ await app.stop(); // hide`,
           'The monthly ride export is hundreds of megabytes, and the first version read it into memory to scan it; the pod ran out of memory on the first of the month. Now the body of the bucket’s `get` goes to the scanner as it is read. A stream is read once, so with two scanners attached it goes to one of them by name. The stream here stands for the body of a `get`; the EICAR string is split over its two chunks and still found.',
         kind: 'run',
         logs: false,
-        code: `import { Readable } from 'node:stream';
-import { scanners } from '@leyyo/scanner';
+        code: `import { scanners } from '@leyyo/scanner';
 import { ScannerHost } from '@leyyo/scanner'; // hide
 import { EICAR } from '@leyyo/scanner/testing';
 import { ScannerMemory } from '@leyyo/scanner/testing'; // hide
@@ -327,13 +326,13 @@ const app = await testKit.app({
 });
 // hide-end
 // src/exports/export-scan.job.ts
-function scanExport(body: Readable) {
+function scanExport(body: ReadableStream<Uint8Array>) {
   // two scanners attached, so the stream goes to main only
   return scanners.get('main').scan(body); // sent chunk by chunk as it is read, never held in memory
 }
 
 const csv = Buffer.from('ride,minutes\\nr-1001,42\\n' + EICAR, 'latin1');
-out('export', await scanExport(Readable.from([csv.subarray(0, 30), csv.subarray(30)])));
+out('export', await scanExport(ReadableStream.from([csv.subarray(0, 30), csv.subarray(30)]))); // as the body of a bucket's get
 await app.stop(); // hide`,
       },
     ],

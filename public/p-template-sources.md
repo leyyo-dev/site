@@ -45,6 +45,23 @@ The memory engine of `@leyyo/template/testing` writes `{{source tenant:name}}`.
   (`leyyo.template.late-source`). A key nothing registered is `leyyo.template.unknown-source`.
 - `templateSources.$testReset()` forgets the sources in tests; the helper stays.
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.template.duplicate-source`: The template source <key> is registered; a source is never replaced
+  - Why: Every template reads the same source by its key; a second registration would change what the first one gives.
+  - Fix: Register each source once at startup, under a key of its own.
+- `leyyo.template.invalid-source`: A template source is registered under a kebab-case key that names no helper, not '<key>'
+  - Why: Templates read a source by key:field ({{#source}}tenant:name{{/source}}); the names of the helpers stay theirs.
+  - Fix: Register it under a key of its own: templateSources.register('tenant', tenantService).
+- `leyyo.template.late-source`: The template source <key> comes after a template has rendered
+  - Why: Every template sees the same sources; one registered while templates render would answer some of them and not others.
+  - Fix: Register the source at startup, before the first render.
+- `leyyo.template.unknown-source`: No template source <key>
+  - Why: A source is read by the key the application registered at startup.
+  - Fix: Register it before the first render: templateSources.register('<key>', ...), or read a known key.
+
 ## Use cases
 
 ### The application's own values in every template
@@ -74,3 +91,16 @@ templateSources.register('tenant', (field) => tenantService.field(field));
 - Keys are checked: never a helper's name, registered once, never after the first render.
 
 **template-u8**
+
+## Signatures
+
+```ts
+const templateSources: TemplateSources;
+type TemplateSource = object | ((field: string) => unknown);
+interface TemplateSources {
+  register(key: string, source: TemplateSource): void;
+  read(reference: string): string;
+  readonly keys: readonly string[];
+  $testReset(): void;
+}
+```

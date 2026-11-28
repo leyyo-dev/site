@@ -117,6 +117,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/server-and-remote/', label: 'Server and remote together' },
       { link: '/reading-headers/', label: 'Reading headers' },
       { link: '/behind-a-gateway/', label: 'Behind a gateway' },
+      { link: '/host-root-files/', label: 'Host-root files' },
       { link: '/graphql/', label: 'GraphQL' },
       { link: '/grpc/', label: 'gRPC' },
       { link: '/websocket/', label: 'WebSocket' },

@@ -1,0 +1,109 @@
+---
+/**
+ * The host-root files page: `@leyyo/app-web` answers `/favicon.ico`, `/robots.txt`, `/llms.txt`,
+ * `/llms-full.txt`, `/.well-known/security.txt` and `/.well-known/api-catalog`. The examples are in
+ * `src/data/host-root.curated.ts`; their outputs are in `src/data/host-root.generated.json`,
+ * written by `npm run examples:generate host-root` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/host-root.generated.json';
+import { partsOf } from '../components/inline';
+import { HOST_ROOT_FILES, HOST_ROOT_SECTIONS, HOST_ROOT_SETTINGS } from '../data/host-root.curated';
+
+const line = lineTool.current;
+const cells = (text: string) => partsOf(text);
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Host-root files',
+    description: `How ${line.label} answers the files a host is asked for at its root: favicon.ico, robots.txt, llms.txt, security.txt and the API catalog, with the output of running each example.`,
+  }}
+  headings={HOST_ROOT_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <code>@leyyo/app-web</code> answers the six files that browsers, crawlers, security researchers
+    and language-model tools ask every host for at its root, so a service shows its name, its API
+    documents and its security contact instead of a 404. Each example is a small piece of a bike
+    rental app, Velo: its orders service below the context path <code>orders-api</code>, on the
+    memory HTTP server. It runs as it is shown, against the published packages; a<code>// →</code>{' '}
+    comment shows what a line printed, and a longer value is shown under the code.
+  </p>
+
+  {HOST_ROOT_SECTIONS.map((s) => (
+    <>
+      <ExampleSection section={s} outputs={outputs} page="host-root" natural />
+      {s.id === 'files' && (
+        <div class="ly-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Path</th>
+                <th>Standard</th>
+                <th>Default</th>
+              </tr>
+            </thead>
+            <tbody>
+              {HOST_ROOT_FILES.map((f) => (
+                <tr>
+                  <td>{cells(f.path).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                  <td>{f.standard}</td>
+                  <td>
+                    {cells(f.fallback).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {s.id === 'settings' && (
+        <div class="ly-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Default</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              {HOST_ROOT_SETTINGS.map((k) => (
+                <tr>
+                  <td>{cells(k.key).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                  <td>
+                    {cells(k.fallback).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                  </td>
+                  <td>
+                    {cells(k.meaning).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

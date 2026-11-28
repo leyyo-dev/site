@@ -196,6 +196,32 @@ The area holds several providers, one per format, named after the format.
 
 - area: `ApiDocProvider`
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.doc.cli.no-request`: The CLI entry of a documentation package runs only through the leyyo CLI
+  - Why: The leyyo CLI reads the sources of the project and hands the entry what it found in LEYYO_CLI_REQUEST.
+  - Fix: Run the command through the CLI in the project: leyyo openapi, leyyo asyncapi.
+- `leyyo.doc.cli.not-built`: The document is made from the built code, and some of it is not built
+  - Why: The document is made by the same code as at run time, so it loads the built files (dist/) of the classes it describes.
+  - Fix: Build the project first (npm run build), or let the CLI do it: leyyo openapi --build.
+- `leyyo.doc.invalid-path`: The path of an API document is such as '/openapi.json', not '<path>'
+  - Why: The document is served at this path below the context path of the HTTP server; it is one or more URL segments that start with /.
+  - Fix: Give a path such as .doc({ path: '/openapi.json' }), leave it out for the default (/infra/openapi.json), or give path: false to build the document without serving it.
+- `leyyo.doc.no-answer`: The route <path> gave no answer
+  - Why: The handler of the API document routes answers every call the middleware lets through; an interceptor that skipped it left the call without an answer.
+  - Fix: Let the interceptors of the http context call the handler of leyyo.doc.ApiDocCalls, or leave them off its routes.
+- `leyyo.doc.read-write-conflict`: <cls.name>.<spec.name> is both read-only and write-only (a validator against @Exclude or @Secret)
+  - Why: @Exclude and @Secret make a field write-only (read from the input, never sent out); a validator whose schema says readOnly says the opposite.
+  - Fix: Decide which way <cls.name>.<spec.name> goes: drop @Exclude / @Secret when it is only sent out, or drop the read-only validator when it is only read from the input.
+- `leyyo.doc.viewer.missing-file`: A file of the viewer of the API documents is missing: <location>
+  - Why: The viewer serves the files of its package as they are installed; a version of the package without this file, or a bundle without it, cannot draw the page.
+  - Fix: Install the version of the package the viewer package depends on (npm install), or include the file in the bundle.
+- `leyyo.doc.viewer.not-installed`: The viewer of the API documents needs <name>, which is not installed
+  - Why: A viewer serves the files of the package that draws its page; the package is a dependency of the viewer package and is read from where it is installed (on an edge runtime, from the bundle).
+  - Fix: Install it next to the viewer: npm install <name>; for a bundle, include it in the files of leyyo-build assets.
+
 ## Use cases
 
 ### The document from what the server already runs
@@ -361,3 +387,159 @@ has no inline script. One page shows every served document, with a picker.
 - The AsyncAPI viewer is as easy to add as Swagger UI, and needs no React in the application.
 
 **doc-u19**
+
+## Signatures
+
+```ts
+const DOC_CATEGORY: "doc";
+const Deprecated: ((reason?: string) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<DecoratorDef<string | undefined>>;
+const Description: ((text: string) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<DecoratorDef<string>>;
+function docOf(cls: AnyClass, member?: string): DocInfo;
+const Example: ((value: unknown) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<DecoratorDef<{ readonly value: unknown; …
+const Summary: ((text: string) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<DecoratorDef<string>>;
+const Tag: ((...names: string[]) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<DecoratorDef<readonly string[]>>;
+interface DocInfo {
+  readonly summary?: string;
+  readonly description?: string;
+  readonly examples: readonly unknown[];
+  readonly deprecated?: string | true;
+  readonly tags: readonly string[];
+}
+abstract class ApiDocProvider<N = unknown> extends Provider<N> {
+  readonly area: "api-doc";
+  readonly path: string | undefined;
+  readonly title: string;
+  readonly version: string;
+  readonly mediaType: string;
+  get description(): string | undefined;
+  document(): Readonly<Record<string, unknown>>;
+}
+class ApiDocSetup<P extends ApiDocProvider, O extends ApiDocSetupOptions = ApiDocSetupOptions> extends ProviderSetup<P, O> {
+  doc(options: ApiDocOptions): this;
+}
+interface ApiDocOptions {
+  readonly path?: string | false;
+  readonly title?: string;
+  readonly version?: string;
+  readonly description?: string;
+}
+interface ApiDocSetupOptions {
+  readonly doc?: ApiDocOptions;
+}
+const JSON_SCHEMA_DIALECT: "https://json-schema.org/draft/2020-12/schema";
+class SchemaBuilder {
+  constructor(options?: SchemaBuilderOptions);
+  get direction(): PropertyDirection;
+  get keepsOtherSide(): boolean;
+  get defs(): Readonly<Record<string, JsonSchema>>;
+  get machines(): Readonly<Record<string, JsonSchema>>;
+  get refPrefix(): string;
+  samplesOf(schema: JsonSchema): readonly unknown[];
+  of(type: TypeInput): JsonSchema;
+  fields(cls: AnyClass, args?: readonly TypeNode[]): readonly FieldSchema[];
+}
+function schemaOf(type: TypeInput): JsonSchema;
+const STATE_MACHINES_KEYWORD: "x-leyyo-state-machines";
+interface FieldSchema {
+  readonly name: string;
+  readonly schema: JsonSchema;
+  readonly isRequired: boolean;
+  readonly node: TypeNode;
+  readonly spec: FieldSpec;
+}
+type JsonSchema = Readonly<Record<string, unknown>>;
+interface SchemaBuilderOptions {
+  readonly refPrefix?: string;
+  readonly direction?: PropertyDirection;
+  readonly nameSuffix?: string;
+  readonly keepOtherSide?: boolean;
+  readonly names?: ContractNameScope;
+  readonly machineNames?: ContractNameScope;
+}
+class SampleBuilder {
+  constructor(schemas: SchemaBuilder, options?: SampleBuilderOptions);
+  of(schema: JsonSchema, place: string): unknown;
+}
+function sampleOf<T>(type: abstract new (...args: never[]) => T, options?: SampleOfOptions): T;
+function sampleOf(type: TypeInput, options?: SampleOfOptions): unknown;
+interface SampleBuilderOptions {
+  readonly seed?: string;
+}
+interface SampleOfOptions extends SampleBuilderOptions {
+  readonly direction?: PropertyDirection;
+  readonly place?: string;
+}
+const apiDocHub: ApiDocHub;
+interface ApiDocHub {
+  join(): void;
+  area(): HubArea;
+  $testReset(): void;
+}
+interface DeclaredApiDoc {
+  readonly name: string;
+  readonly tech: string;
+  readonly mediaType: string;
+  readonly path: string | undefined;
+  readonly document: Readonly<Record<string, unknown>>;
+}
+const apiDocCli: ApiDocCli;
+interface ApiDocCli {
+  request(): CliRequest;
+  load(request: CliRequest, kinds: readonly string[]): Promise<number>;
+  flag(request: CliRequest, name: string): string | undefined;
+  docOptions(request: CliRequest): { readonly path: false; readonly title?: string; readonly version?: string; readonly description?: string; };
+  write(request: CliRequest, document: Readonly<Record<string, unknown>>): void;
+}
+interface CliDefinition {
+  readonly kind: string;
+  readonly name: string;
+  readonly dir: string;
+  readonly file: string;
+}
+interface CliRequest {
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly definitions: readonly CliDefinition[];
+  readonly project: { readonly name?: string; readonly version?: string; readonly description?: string; };
+}
+class ApiDocConfig {
+  isServed: boolean | undefined;
+}
+const apiDocServing: ApiDocServing;
+interface ApiDocBuild {
+  readonly document: Readonly<Record<string, unknown>>;
+  readonly isPartial?: boolean;
+}
+type ApiDocPrepare<R extends CallRequest = CallRequest> = (ctx: HandlerContext, request: R) => void;
+interface ApiDocReply {
+  readonly status: number;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly body: unknown;
+  readonly contentType?: string;
+}
+interface ApiDocRoute<R extends CallRequest = CallRequest> {
+  readonly method: 'GET';
+  readonly path: string;
+  handle(request: R): Promise<ApiDocReply>;
+}
+interface ApiDocServing {
+  isPath(path: string): boolean;
+  isServed(): boolean;
+  text(document: Readonly<Record<string, unknown>>, name: string, indent?: number): string;
+  document<R extends CallRequest>(path: string, build: () => ApiDocBuild | Promise<ApiDocBuild>, prepare?: ApiDocPrepare<R>): ApiDocRoute<R>;
+  viewer<R extends CallRequest>(viewer: ApiDocViewer, prepare?: ApiDocPrepare<R>): readonly ApiDocRoute<R>[];
+  installedFile(name: string, from: string, file: string): string;
+  $testReset(): void;
+}
+interface ApiDocViewer {
+  readonly base: string;
+  readonly page: string;
+  readonly init: string;
+  readonly files: readonly ApiDocViewerFile[];
+}
+interface ApiDocViewerFile {
+  readonly published: string;
+  readonly source: () => string;
+  readonly contentType: string;
+}
+```

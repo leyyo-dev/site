@@ -60,4 +60,16 @@ The package defines no literals.
 
 ### Config
 
-- `BucketB2Config`, prefix `BUCKET_B2`
+- `BucketB2Config` (leyyo.bucket.b2.BucketB2Config), prefix `BUCKET_B2`
+
+## Signatures
+
+```ts
+class BucketB2 extends BucketS3 {
+  static create(name?: string): BucketB2Setup;
+}
+class BucketB2Setup extends BucketSetup<BucketB2, BucketB2Options, BucketB2Options, BucketS3Native> {}
+const BUCKET_B2_CONFIG: "leyyo.bucket.b2.BucketB2Config";
+class BucketB2Config extends BucketS3CommonConfig {}
+type BucketB2Options = BucketS3Options;
+```

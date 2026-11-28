@@ -60,4 +60,16 @@ The package defines no literals.
 
 ### Config
 
-- `BucketSeaweedfsConfig`, prefix `BUCKET_SEAWEEDFS`
+- `BucketSeaweedfsConfig` (leyyo.bucket.seaweedfs.BucketSeaweedfsConfig), prefix `BUCKET_SEAWEEDFS`
+
+## Signatures
+
+```ts
+class BucketSeaweedfs extends BucketS3 {
+  static create(name?: string): BucketSeaweedfsSetup;
+}
+class BucketSeaweedfsSetup extends BucketSetup<BucketSeaweedfs, BucketSeaweedfsOptions, BucketSeaweedfsOptions, BucketS3Native> {}
+const BUCKET_SEAWEEDFS_CONFIG: "leyyo.bucket.seaweedfs.BucketSeaweedfsConfig";
+class BucketSeaweedfsConfig extends BucketS3CommonConfig {}
+type BucketSeaweedfsOptions = BucketS3Options;
+```

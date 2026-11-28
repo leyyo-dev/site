@@ -25247,7 +25247,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 58,
+      "line": 60,
       "targets": [
         "class"
       ]
@@ -25259,7 +25259,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 66,
+      "line": 68,
       "targets": [
         "method"
       ]
@@ -25559,6 +25559,21 @@
       "prefix": "BUCKET_GCS"
     },
     {
+      "fqn": "leyyo.bucket.ImageDimensions",
+      "kind": "validator",
+      "name": "ImageDimensions",
+      "package": "@leyyo/file-upload",
+      "repo": "file-mono",
+      "source": "workspaces/upload/src/rules.ts",
+      "line": 163,
+      "message": "Must be an image size",
+      "params": [],
+      "targets": [
+        "field",
+        "class"
+      ]
+    },
+    {
       "fqn": "leyyo.bucket.InjectBucket",
       "kind": "decorator",
       "name": "InjectBucket",
@@ -25568,6 +25583,32 @@
       "line": 12,
       "targets": [
         "accessor"
+      ]
+    },
+    {
+      "fqn": "leyyo.bucket.IsFileName",
+      "kind": "validator",
+      "name": "IsFileName",
+      "package": "@leyyo/file-upload",
+      "repo": "file-mono",
+      "source": "workspaces/upload/src/rules.ts",
+      "line": 64,
+      "message": "Must be a file name of 1 to {{max}} characters, without / or \\",
+      "params": [
+        "max"
+      ]
+    },
+    {
+      "fqn": "leyyo.bucket.MediaTypeIn",
+      "kind": "validator",
+      "name": "MediaTypeIn",
+      "package": "@leyyo/file-upload",
+      "repo": "file-mono",
+      "source": "workspaces/upload/src/rules.ts",
+      "line": 113,
+      "message": "Must be one of the media types {{allowed}}",
+      "params": [
+        "allowed"
       ]
     },
     {
@@ -27765,7 +27806,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/isolated/isolated.ts",
-      "line": 32,
+      "line": 37,
       "targets": [
         "class"
       ]
@@ -35452,7 +35493,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 73,
+      "line": 74,
       "targets": [
         "class"
       ]
@@ -35572,7 +35613,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 81,
+      "line": 82,
       "targets": [
         "method"
       ]
@@ -36690,7 +36731,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 64,
+      "line": 66,
       "targets": [
         "method"
       ]
@@ -36735,7 +36776,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 56,
+      "line": 58,
       "targets": [
         "class"
       ]
@@ -36899,7 +36940,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/dispatcher.ts",
-      "line": 55,
+      "line": 56,
       "targets": [
         "class"
       ]
@@ -36911,7 +36952,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/dispatcher.ts",
-      "line": 63,
+      "line": 64,
       "targets": [
         "method"
       ]

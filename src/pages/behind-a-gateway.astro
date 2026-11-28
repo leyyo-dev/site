@@ -42,6 +42,11 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     gateway and a service in one application, with their requests in memory, and their outputs come
     from running them with <code>npm run examples:generate</code>.
   </p>
+  <p>
+    The files a crawler reads at the root of a host (<code>robots.txt</code>,
+    <code>security.txt</code>, the API catalog) count only on the gateway's own host: behind its
+    path a service's <a href="/host-root-files/#production">host-root files</a> are never read.
+  </p>
 
   {GATEWAY_SECTIONS.map((s) => (
     <ExampleSection section={s} outputs={outputs} page="headers" natural />

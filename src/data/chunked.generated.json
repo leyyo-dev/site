@@ -25,7 +25,7 @@
       },
       {
         "label": "again",
-        "code": "{\n  \"status\": 204,\n  \"offset\": \"70\"\n}"
+        "code": "{\n  \"status\": 200,\n  \"offset\": \"70\",\n  \"body\": {\n    \"key\": \"frames/vx-1042.png\",\n    \"sizeBytes\": 70\n  }\n}"
       }
     ],
     "chunked-body-limit": [

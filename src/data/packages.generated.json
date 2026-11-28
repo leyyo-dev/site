@@ -81,6 +81,19 @@
             "types",
             "bulk"
           ]
+        },
+        {
+          "name": "@leyyo/app-web",
+          "description": "The files a host is asked for at its root, served by @leyyo/server: favicon.ico, robots.txt, llms.txt, security.txt and the API catalog; the application's own files win",
+          "type": "x-be-component",
+          "tags": [
+            "app",
+            "web",
+            "robots-txt",
+            "llms-txt",
+            "security-txt",
+            "api-catalog"
+          ]
         }
       ]
     },
@@ -1430,7 +1443,7 @@
         },
         {
           "name": "@leyyo/file-chunked-sql",
-          "description": "The store of chunked uploads on a SQL connection of @leyyo/sql: sessions and chunks in two tables (PostgreSQL, CockroachDB, YugabyteDB, SQLite)",
+          "description": "The store of chunked uploads on a SQL connection of @leyyo/sql: sessions and chunks in two tables (PostgreSQL, CockroachDB, YugabyteDB, SQLite, MySQL, MariaDB, TiDB, SQL Server, Oracle)",
           "type": "x-be-component",
           "tags": [
             "file",

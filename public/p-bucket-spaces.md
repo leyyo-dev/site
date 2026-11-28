@@ -60,4 +60,16 @@ The package defines no literals.
 
 ### Config
 
-- `BucketSpacesConfig`, prefix `BUCKET_SPACES`
+- `BucketSpacesConfig` (leyyo.bucket.spaces.BucketSpacesConfig), prefix `BUCKET_SPACES`
+
+## Signatures
+
+```ts
+class BucketSpaces extends BucketS3 {
+  static create(name?: string): BucketSpacesSetup;
+}
+class BucketSpacesSetup extends BucketSetup<BucketSpaces, BucketSpacesOptions, BucketSpacesOptions, BucketS3Native> {}
+const BUCKET_SPACES_CONFIG: "leyyo.bucket.spaces.BucketSpacesConfig";
+class BucketSpacesConfig extends BucketS3CommonConfig {}
+type BucketSpacesOptions = BucketS3Options;
+```

@@ -19,6 +19,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/decorator-utilities/': 'Decorator utilities',
   '/lazy-loading/': 'Lazy loading',
   '/isolated-workers/': 'Isolated workers',
+  '/host-root-files/': 'Host-root files',
   '/error-classes/': 'Errors',
   '/developer-errors/': 'Developer errors and warnings',
   '/dtos/': 'DTOs',
@@ -127,6 +128,58 @@ export const RELATIONS: readonly Relation[] = [
     a: '/email/#send',
     b: '/templates/#engine',
     about: 'the body of a mail rendered from a template',
+  },
+  {
+    a: '/host-root-files/#edge-cases',
+    b: '/http-server/#route-checks',
+    about:
+      'a controller route at a host-root path loses to the file, with `leyyo.server.route.duplicate`',
+  },
+  {
+    a: '/host-root-files/#production',
+    b: '/behind-a-gateway/#header',
+    about: 'behind the path of a gateway the root files count only on the gateway’s own host',
+  },
+  {
+    a: '/host-root-files/#documents',
+    b: '/api-docs/#serving',
+    about: '`llms.txt` and the API catalog name only the documents served (`API_DOC_IS_SERVED`)',
+  },
+  {
+    a: '/host-root-files/#why',
+    b: '/health-metrics-traces/#kubernetes',
+    about:
+      'the app packages of a service: probes and metrics, and the files at the root of its host',
+  },
+  {
+    a: '/host-root-files/#own-files',
+    b: '/edge-runtimes/#assets',
+    about: 'the files of `src/assets/web/` read through the asset source, bundled on the edge',
+  },
+  {
+    a: '/templates/#engine',
+    b: '/edge-runtimes/#assets',
+    about: 'templates from a bundle: `app/templates/...` and `<package>/templates/...`',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/brokers/#listeners',
+    about: 'producers in an isolated worker publish through the main thread’s broker',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/queues/#workers',
+    about: 'dispatchers in an isolated worker add their jobs through the main thread',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/pubsub/#subscribers',
+    about: 'publishers in an isolated worker send through the main thread’s connection',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/mqtt/#subscribers',
+    about: 'MQTT publishers in an isolated worker send through the main thread',
   },
   {
     a: '/isolated-workers/#why',

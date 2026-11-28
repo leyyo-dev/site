@@ -735,7 +735,7 @@
         }
       ],
       "group": "locale",
-      "sees": 79
+      "sees": 81
     },
     {
       "rule": "ISO 9362",
@@ -1515,7 +1515,7 @@
         }
       ],
       "group": "security",
-      "sees": 12
+      "sees": 13
     },
     {
       "rule": "RFC 2397",
@@ -1598,6 +1598,18 @@
       "sees": 1
     },
     {
+      "rule": "RFC 4291",
+      "description": "IPv6 addressing: the text forms of an address (2.2) and its 64-bit interface id (2.5.1), so a rate limit counts an IPv6 caller by its /64 (`CALLER_LIMIT_IPV6_PREFIX`); IPv4-mapped addresses (2.5.5.2) are counted as their IPv4 address.",
+      "packages": [
+        {
+          "name": "caller-limit",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 4
+    },
+    {
       "rule": "RFC 4511",
       "description": "LDAP result codes, mapped to error classes.",
       "packages": [
@@ -1635,7 +1647,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 5
+      "sees": 6
     },
     {
       "rule": "RFC 5321",
@@ -1712,6 +1724,18 @@
       ],
       "group": "crypto",
       "sees": 2
+    },
+    {
+      "rule": "RFC 6177",
+      "description": "IPv6 prefixes delegated to end sites (/48 to /64): the range of `CALLER_LIMIT_IPV6_PREFIX` below 64 that groups the subnets of one site.",
+      "packages": [
+        {
+          "name": "caller-limit",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
     },
     {
       "rule": "RFC 6265",
@@ -1995,7 +2019,7 @@
         }
       ],
       "group": "security",
-      "sees": 2
+      "sees": 3
     },
     {
       "rule": "RFC 8176",
@@ -2179,7 +2203,7 @@
         }
       ],
       "group": "http",
-      "sees": 20
+      "sees": 24
     },
     {
       "rule": "RFC 9113",
@@ -2254,6 +2278,10 @@
       "description": "UUID versions 1 to 8; name-based v5 ids (formerly RFC 4122).",
       "packages": [
         {
+          "name": "entity",
+          "repo": "entity-mono"
+        },
+        {
           "name": "payment",
           "repo": "payment-mono"
         },
@@ -2271,7 +2299,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 5
+      "sees": 6
     },
     {
       "rule": "Semantic Versioning 2.0",
@@ -2550,6 +2578,18 @@
       "sees": 1
     },
     {
+      "rule": "W3C WebCryptoAPI",
+      "description": "The Web Cryptography API (`crypto.subtle`): the HMAC-SHA256 and Ed25519 signatures of the hub and the SHA-256 of their key ids, on every runtime (Node.js, Bun, Deno, Cloudflare Workers, Vercel Edge).",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 1
+    },
+    {
       "rule": "XML 1.0 (Fifth Edition)",
       "description": "The characters an XML document may hold (2.2) and the escaping of `&`, `<`, `>`, `\"`, `'`: the request of the Mutlucell gateway, built without a library.",
       "packages": [
@@ -2560,6 +2600,66 @@
       ],
       "group": "crypto",
       "sees": 2
+    },
+    {
+      "rule": "RFC 9309",
+      "description": "Robots Exclusion Protocol: `/robots.txt` at the host root, `text/plain`.",
+      "packages": [
+        {
+          "name": "app-web",
+          "repo": "app-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 9116",
+      "description": "`security.txt`: `/.well-known/security.txt` with `Contact`, `Expires`, `Policy`.",
+      "packages": [
+        {
+          "name": "app-web",
+          "repo": "app-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 9727",
+      "description": "API catalog: `/.well-known/api-catalog` as a linkset, and its `Link: rel=\"api-catalog\"` header.",
+      "packages": [
+        {
+          "name": "app-web",
+          "repo": "app-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 0
+    },
+    {
+      "rule": "RFC 9264",
+      "description": "Linkset: the `application/linkset+json` document of the API catalog.",
+      "packages": [
+        {
+          "name": "app-web",
+          "repo": "app-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 0
+    },
+    {
+      "rule": "llms.txt (llmstxt.org)",
+      "description": "`/llms.txt` (and the optional `/llms-full.txt`): a Markdown summary of the service and its API documents for language models.",
+      "packages": [
+        {
+          "name": "app-web",
+          "repo": "app-mono"
+        }
+      ],
+      "group": "api",
+      "sees": 0
     }
   ]
 }

@@ -96,8 +96,11 @@ if (unnoted.length > 0)
   headings={partHeadings(OBSERVABILITY_SECTIONS)}
 >
   <p>
-    What Kubernetes, Prometheus and a tracing backend ask of a service comes with two packages. The
-    outputs come from running each example against the packages with
+    What Kubernetes, Prometheus and a tracing backend ask of a service comes with two packages,
+    <code>@leyyo/app-infra</code> and <code>@leyyo/app-otel</code>; what crawlers and tools ask at
+    the root of its host comes with a third, <code>@leyyo/app-web</code> (
+    <a href="/host-root-files/">host-root files</a>). The outputs come from running each example
+    against the packages with
     <code>npm run examples:generate</code>; the spans stay in memory instead of going to a
     Collector.
   </p>

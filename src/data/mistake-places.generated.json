@@ -396,10 +396,12 @@
       "rest": []
     },
     "api-docs": {
-      "sections": {},
-      "rest": [
-        "doc-d129"
-      ]
+      "sections": {
+        "validators": [
+          "doc-d129"
+        ]
+      },
+      "rest": []
     },
     "email": {
       "sections": {

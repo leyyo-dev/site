@@ -60,4 +60,16 @@ The package defines no literals.
 
 ### Config
 
-- `BucketCephConfig`, prefix `BUCKET_CEPH`
+- `BucketCephConfig` (leyyo.bucket.ceph.BucketCephConfig), prefix `BUCKET_CEPH`
+
+## Signatures
+
+```ts
+class BucketCeph extends BucketS3 {
+  static create(name?: string): BucketCephSetup;
+}
+class BucketCephSetup extends BucketSetup<BucketCeph, BucketCephOptions, BucketCephOptions, BucketS3Native> {}
+const BUCKET_CEPH_CONFIG: "leyyo.bucket.ceph.BucketCephConfig";
+class BucketCephConfig extends BucketS3CommonConfig {}
+type BucketCephOptions = BucketS3Options;
+```

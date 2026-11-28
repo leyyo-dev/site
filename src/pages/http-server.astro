@@ -126,8 +126,11 @@ if (unnoted.length > 0)
     An HTTP API is a contract of <code>@leyyo/common-http</code>, served by
     <code>@leyyo/server</code> on any HTTP framework or function platform and called by the
     <a href="/remote-client/">remote client</a> of another service; how the two meet is on
-    <a href="/server-and-remote/">server and remote together</a>. The outputs come from running each
-    example against the packages with <code>npm run examples:generate</code>.
+    <a href="/server-and-remote/">server and remote together</a>. The files a host is asked for at
+    its root (<code>robots.txt</code>, <code>llms.txt</code>, <code>security.txt</code>, the API
+    catalog) come with <code>@leyyo/app-web</code>: <a href="/host-root-files/">host-root files</a>.
+    The outputs come from running each example against the packages with
+    <code>npm run examples:generate</code>.
   </p>
 
   <PartedSections sections={HTTP_API_SECTIONS} outputs={outputs} page="http-api" natural>
