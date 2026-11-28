@@ -2550,7 +2550,7 @@
           "title": "A memory cache and a shared suite",
           "isPlanned": true,
           "line": 207,
-          "body": "**Situation.** Tests of code that caches need a cache with the same semantics, and three drivers\nmust behave alike.\n\n**In NestJS.** cache-manager's memory store, which has no revision or link semantics.\n\n**What Leyyo offers.** `CacheMemory` of `@leyyo/cache/testing` implements the whole API;\n`cacheSuite` (of `@leyyo/cache/testing/suite`) is the tests every driver passes, run when its server is set (`CACHE_REDIS_URL`,\n`CACHE_IOREDIS_URL`, `CACHE_MEMCACHED_SERVER`).\n\n**What it brings.**\n\n- Unit tests run without Redis, with production semantics.",
+          "body": "**Situation.** Tests of code that caches need a cache with the same semantics, and three drivers\nmust behave alike.\n\n**In NestJS.** cache-manager's memory store, which has no revision or link semantics.\n\n**What Leyyo offers.** `CacheMemory` of `@leyyo/cache/testing` implements the whole API;\n`cacheSuite` (of `@leyyo/cache-testing`) is the tests every driver passes, run when its server is set (`CACHE_REDIS_URL`,\n`CACHE_IOREDIS_URL`, `CACHE_MEMCACHED_SERVER`).\n\n**What it brings.**\n\n- Unit tests run without Redis, with production semantics.",
           "labels": [{ "id": "cache-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -3424,7 +3424,7 @@
           "title": "`leyyo new` and `npm create leyyo` (2026-11-06, `create-leyyo` 2026-11-14, an application by default 2026-11-22)",
           "isPlanned": false,
           "line": 143,
-          "body": "**Situation.** A developer trying Leyyo wants a running service in a minute, as `nest new` gives\none; a platform or library author wants a new library monorepo with the same root as all the\nothers: workspaces, TypeScript, ESLint, Prettier, Vitest, the hook, `.nvmrc`, the banner, the\nscripts the doctor expects.\n\n**In NestJS.** `nest new` creates a working application, and does it well. It does not create a\nlibrary monorepo set up like the team's other repositories.\n\n**What Leyyo offers.** `leyyo new my-api` creates one application: `src/main.ts` starts it,\n`src/app-setup.service.ts` attaches the node server on bootstrap on port 3000 (`PrjConfig`),\n`src/hello.controller.ts` answers `GET /hello`, a test calls it through the whole pipeline without a\nserver, and `npm run dev`, `npm test` and `npm start` run it. Leyyo's own concepts stay out of\nsight: no guard written by hand, no scope or GitHub organization unless given, the namespace derived\nfrom the package name and locked in package.json, and `leyyo gen` run by `dev`, `build` and `test`,\nso a handler is typed before the server sees it. `AGENTS.md` (with `CLAUDE.md` and `.cursor/rules`\npointing to it) tells a coding agent that this is not NestJS. `leyyo new my-platform --mono` creates\n`<name>-mono` with its base workspace from the templates of the CLI, runs `git init` with the hooks\nfolder set and writes the banners.\nWithout installing the CLI: `npm create @leyyo <name>` or `npm create leyyo <name>`; both depend on\na current `@leyyo/cli`, so npm never runs a new project through an old CLI of its cache.\n\n```bash\nnpm create leyyo my-api\ncd my-api && npm install && npm run dev\n```\n\n**What it brings.**\n\n- The first minute ends with an answer on `GET /hello`, not with a list of setup steps.\n- A new monorepo passes `leyyo doctor` on the first day.\n- The templates follow the root files of the leyyo monorepos, so a change there is a change of\n  the templates, not of forty repositories by hand.\n\n**What Leyyo plans.** A class marked `@Lazy()` already gets its unit from `leyyo.lazy.gen.ts`,\nwritten by `leyyo gen`; the hand-written `defineUnit` units generated from the manifest are\nplanned (cli-1); more templates (`--template crud`, `events`, ..., cli-420).",
+          "body": "**Situation.** A developer trying Leyyo wants a running service in a minute, as `nest new` gives\none; a platform or library author wants a new library monorepo with the same root as all the\nothers: workspaces, TypeScript, ESLint, Prettier, Vitest, the hook, `.nvmrc`, the banner, the\nscripts the doctor expects.\n\n**In NestJS.** `nest new` creates a working application, and does it well. It does not create a\nlibrary monorepo set up like the team's other repositories.\n\n**What Leyyo offers.** `leyyo new my-api` creates one application: `src/main.ts` starts it,\n`src/app-setup.service.ts` attaches the node server on bootstrap on port 3000 (`PrjConfig`),\n`src/hello.controller.ts` answers `GET /hello`, a test calls it through the whole pipeline without a\nserver, and `npm run dev`, `npm test` and `npm start` run it. Leyyo's own concepts stay out of\nsight: no guard written by hand, no scope or GitHub organization unless given, the namespace derived\nfrom the package name and locked in package.json, and `leyyo gen` run by `dev`, `build` and `test`,\nso a handler is typed before the server sees it. `AGENTS.md` (with `CLAUDE.md` and `.cursor/rules`\npointing to it) tells a coding agent that this is not NestJS. `leyyo new my-platform --mono` creates\n`<name>-mono` with its base workspace from the templates of the CLI, runs `git init` with the hooks\nfolder set and writes the banners.\nWithout installing the CLI: `npm create @leyyo <name>` or `npm create leyyo <name>`; both depend on\na current `@leyyo/cli`, so npm never runs a new project through an old CLI of its cache.\n\n```bash\nnpm create leyyo my-api\ncd my-api && npm install && npm run dev\n```\n\n**What it brings.**\n\n- The first minute ends with an answer on `GET /hello`, not with a list of setup steps.\n- The first commit already checks the generated files (`leyyo gen --check` in the commit hook and\n  in `npm run check`).\n- A new monorepo passes `leyyo doctor` on the first day.\n- The templates follow the root files of the leyyo monorepos, so a change there is a change of\n  the templates, not of forty repositories by hand.\n\n**What Leyyo plans.** A class marked `@Lazy()` already gets its unit from `leyyo.lazy.gen.ts`,\nwritten by `leyyo gen`; the hand-written `defineUnit` units generated from the manifest are\nplanned (cli-1); more templates (`--template crud`, `events`, ..., cli-420).",
           "labels": [
             {
               "id": "cli-u59",
@@ -3475,7 +3475,7 @@
           "slug": "cli-u512",
           "title": "A new application reads its port through a config class",
           "isPlanned": false,
-          "line": 184,
+          "line": 186,
           "body": "**Situation.** A service is started with `PORT=abc`, or a port out of range. The value reaches the\nserver only when it listens, and the start fails late with a socket error that names no setting.\n\n**In NestJS.** The generated `main.ts` passes `process.env.PORT ?? 3000` to `app.listen` by hand;\n`ConfigModule` checks a value only when the team writes a schema for it. A value out of range fails\nonly when the server listens (`ERR_SOCKET_BAD_PORT`), and Node.js takes a value that is not a number\nas the path of a pipe.\n\n**What Leyyo offers.** `leyyo new` (and `npm create leyyo`) writes `src/config/prj.config.ts`: a\n`@Config` class `PrjConfig` with the prefix `PRJ` and one field, `port` (`@Port()`, alias `PORT`,\n3000 by default). `src/app-setup.service.ts` attaches the HTTP server in `@OnBootstrap` with\n`config.get(PrjConfig).port`; no generated file reads `process.env`. The config loads at the start,\nso `PORT=abc` or `PRJ_PORT=70000` fails there with `ConfigLoadError`, its item naming `PRJ_PORT`.\n`AGENTS.md` tells a coding agent to read every setting through such a class. `leyyo dev` reads\n`PRJ_PORT` of the `.env` too when it checks the ports against the docker catalog.\n\n**What it brings.**\n\n- A wrong port fails at the start, naming the key, not later as a socket error.\n- The first service already shows where settings live, so the next one is added the same way.",
           "labels": [
             {
@@ -3499,7 +3499,7 @@
           "slug": "cli-u60",
           "title": "The types of a running application stay current (2026-11-22)",
           "isPlanned": false,
-          "line": 209,
+          "line": 211,
           "body": "**Situation.** A handler added while `npm run dev` runs must be typed before the server loads it:\nthe core refuses a handler whose input or output has no type (common-145).\n\n**In NestJS.** Types are erased; nothing checks an untyped `@Body()` at start.\n\n**What Leyyo offers.** The `dev` script of `leyyo new` is `leyyo gen --watch --run \"node --import\ntsx src/main.ts\"`: gen watches `src`, writes `types.json` and only then starts the server again,\nso the restart never meets an untyped handler. A `void` input or return is recorded as\n`undefined` (no input, no output; cli-412).",
           "labels": [
             {
@@ -3530,8 +3530,8 @@
           "slug": "cli-u521",
           "title": "Lazy classes recorded from their source",
           "isPlanned": false,
-          "line": 223,
-          "body": "**Situation.** A nightly job, a listener of a rare topic and a reports controller are marked to\nload on first use. Their area must know at start what to time, what to subscribe to and which\nroutes to mount, without importing their files, and\nthe declaration should stay on the class, where the team reads it.\n\n**In NestJS.** Decorators are read from loaded classes only; no tool reads a `@Cron` or a message\npattern from the source ahead of time, and a controller cannot be lazy at all (`LazyModuleLoader`\nregisters no controllers).\n\n**What Leyyo offers.** `leyyo gen` reads every class marked `@Lazy()` with ts-morph and writes\n`src/leyyo.lazy.gen.ts`: per class its FQN, its area, the literal options of `@Scheduler` or of\n`@Listener` with the arguments of each `@OnEvent` (and the same for workers and subscribers), the\nroutes of a `@Controller` with those of the contract it extends (method, path, version, event\nstream, upload storage), a hash of that declaration and a literal `import()` of its file. `main.ts` of `leyyo new` imports the module first, and `vitest.config.ts`\nsets `LEYYO_LAZY=off` so tests load the classes before the start. `dev`, `build` and `test` run\n`leyyo gen`; `leyyo gen --check` fails while the module is out of date. What cannot be read without\nrunning the class (a constant, an imported policy, a class without an FQN or not exported, a\nlistener without an `@OnEvent` method, a controller whose contract is in another package or that\nhas no route) is reported with its file and line, never guessed. A route of a lazy controller that\nanother controller of the package serves already is reported too, since the server, which mounts\nthe lazy one from its record after the eager ones, would leave it out.\n\n**What it brings.**\n\n- A lazy class needs no hand-written unit and no `lazy(...)` call; its declaration stays on it.\n- Editing a method body never makes the module stale; a new option or topic does, and the check\n  catches it before the commit.\n- A new application is ready for lazy classes from its first commit.",
+          "line": 225,
+          "body": "**Situation.** A nightly job, a listener of a rare topic and a reports controller are marked to\nload on first use. Their area must know at start what to time, what to subscribe to and which\nroutes to mount, without importing their files, and\nthe declaration should stay on the class, where the team reads it.\n\n**In NestJS.** Decorators are read from loaded classes only; no tool reads a `@Cron` or a message\npattern from the source ahead of time, and a controller cannot be lazy at all (`LazyModuleLoader`\nregisters no controllers).\n\n**What Leyyo offers.** `leyyo gen` reads every class marked `@Lazy()` with ts-morph and writes\n`src/leyyo.lazy.gen.ts`: per class its FQN, its area, the literal options of `@Scheduler` or of\n`@Listener` with the arguments of each `@OnEvent`, its own and those of the classes of the package\nit extends (and the same for workers, subscribers and MQTT subscribers), the\nroutes of a `@Controller` with those of the contract it extends (method, path, version, event\nstream, upload storage), a hash of that declaration and a literal `import()` of its file. `main.ts` of `leyyo new` imports the module first, and `vitest.config.ts`\nsets `LEYYO_LAZY=off` so tests load the classes before the start. `dev`, `build` and `test` run\n`leyyo gen`; `leyyo gen --check` fails while the module is out of date. What cannot be read without\nrunning the class (a constant, an imported policy, a class without an FQN or not exported, a\nlistener without an `@OnEvent` method, a lazy class whose base class is in another package, a\ncontroller that has no route) is reported with its file and line, never guessed. A route of a lazy controller that\nanother controller of the package serves already is reported too, since the server, which mounts\nthe lazy one from its record after the eager ones, would leave it out.\n\n**What it brings.**\n\n- A lazy class needs no hand-written unit and no `lazy(...)` call; its declaration stays on it.\n- A listener that inherits its handlers from a base class of the package is recorded as the core\n  reads the loaded class: an override with the decorator replaces the base's handler, one without\n  it keeps it, so the record is never reported stale for an inherited handler.\n- Editing a method body never makes the module stale; a new option or topic does, and the check\n  catches it before the commit.\n- A new application is ready for lazy classes from its first commit.\n\ncli-t558",
           "labels": [
             {
               "id": "cli-u521",
@@ -3599,11 +3599,42 @@
           ]
         },
         {
+          "id": "cli-u569",
+          "slug": "cli-u569",
+          "title": "A stale lazy module never reaches a commit or a deploy (2026-11-28)",
+          "isPlanned": false,
+          "line": 263,
+          "body": "**Situation.** A developer changes the pattern of a `@Lazy()` job or the topic of a lazy listener\nand commits without running `leyyo gen`. The committed `src/leyyo.lazy.gen.ts` still holds the old\ndeclaration, and the start times the job or subscribes the listener by it until the class loads\nand the core warns that the record is stale.\n\n**In NestJS.** There is no generated record of a declaration, so there is nothing to keep in step;\na team that generates code (a client, a schema) wires its own check into a hook or the CI.\n\n**What Leyyo offers.** An application of `leyyo new` checks the files of `leyyo gen` in three\nplaces: its commit hook (`.githooks/pre-commit`, `npx --no leyyo gen --check`, set up by `git init`\nand by the `prepare` script on `npm install`), its `npm run check`, which starts with\n`leyyo gen --check` and is the step a CI runs (so a stale module fails there instead of being\nwritten by `npm test`), and `leyyo doctor`, which reports a missing or out-of-date\n`src/leyyo.lazy.gen.ts` (also one edited by hand) as a warning under `leyyo.cli.gen`. `npm run fix`\nand `leyyo doctor --fix` write the module and `types.json` with one run of `leyyo gen`.\n\n**What it brings.**\n\n- A changed declaration cannot be committed or pass the CI with its old record.\n- One command repairs both generated files.",
+          "labels": [
+            {
+              "id": "cli-u569",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cli-t559",
+                  "name": "an application whose src/leyyo.lazy.gen.ts is out of date gets a warning; --fix writes it with types.json",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/doctor.test.ts",
+                  "line": 503
+                },
+                {
+                  "id": "cli-t560",
+                  "name": "an application checks the files of leyyo gen in its commit hook and in npm run check; npm run fix writes them",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/new.test.ts",
+                  "line": 267
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "cli-u528",
           "slug": "cli-u528",
           "title": "A lazy class that runs in a worker, recorded from its source",
           "isPlanned": false,
-          "line": 256,
+          "line": 288,
           "body": "**Situation.** A nightly job with a heavy import is marked `@Lazy() @Isolated()`: its area should\nrun each run in a worker that imports the file and is terminated after it. The worker cannot take\nthe record's `load` function, and the path of the file differs between the sources and the build.\n\n**In NestJS.** There is no record and no isolated class; a worker is started by hand with the path\nof a compiled file.\n\n**What Leyyo offers.** `leyyo gen` writes, beside `load`, the URL of the same file resolved from\nthe generated module (`url: new URL('./jobs/report.scheduler.ts', import.meta.url).href`), and\n`isolated: true` for a scheduled job that carries `@Isolated()`. A build reads the `.js` beside the\nmissing `.ts`, so the line serves both. Adding or removing `@Isolated()` makes the module stale, and\n`leyyo gen --check` catches it. `@Isolated()` where no worker would run the class (a listener, a\nworker, a subscriber or a controller, which run on the main thread, or a job without `@Lazy()`)\nfails `leyyo gen` with what to do instead, before the core would only warn at run time.\n\n**What it brings.**\n\n- An isolated lazy class needs nothing written by hand: no path, no worker script.\n- The mark lives on the class; the record follows it on the next `leyyo gen`.\n- A mark that would not isolate anything is caught at the build, not found in production.",
           "labels": [
             {
@@ -3641,7 +3672,7 @@
           "slug": "cli-u61",
           "title": "`leyyo convert nest` (built 2026-11-20, markers and records 2026-11-21; growing in todo [3])",
           "isPlanned": false,
-          "line": 281,
+          "line": 313,
           "body": "**Situation.** A team with NestJS services wants to move to Leyyo without rewriting them by hand.\n\n**In NestJS.** No tool leaves Nest; frameworks rarely help users leave.\n\n**What Leyyo does.** A ts-morph codemod that turns a NestJS project into a Leyyo one. First\n`--dry-run`: the same report and record a real run writes, without writing anything. Every place\nis an item of `leyyo-convert.json` (the source of truth; `leyyo-convert.md` is generated from it)\nand a marker in the code with one prefix, so one search shows everything: `grep -rn\nleyyo-convert .`. Ten kinds: what converted (`replaced`, `new`, `moved`, `redundant`; notes that\n`leyyo convert clear` removes) and what is open (`manual`, `unsupported`, `unknown`: the original\ncode stays live in a `start` / `end` region and fails `tsc` once `@nestjs/*` is gone, so nothing\ngoes missing silently; `review` and `contract`: the new code in a region with the old one as\n`> was:`; `config`: env keys, packages, deploy). Mechanical parts: `@Injectable` and lifecycle\nhooks, controllers and route decorators, `@Exclude` / `@Expose`, constructor injection to\n`@Inject` accessors, `@Param` / `@Query` / `@Body` to one input DTO, class-validator to `@Field`\nand validators, the enums of `@IsEnum` registered, the exceptions to the core's error classes (own\nones renamed and moved with `git mv`), module files into the entry point, `main.ts`. Redundant\ncode (a `ValidationPipe` without options, `enableShutdownHooks`, `ConfigModule.forRoot()`,\n`ParseUUIDPipe`) is deleted and noted; with options that change behaviour it is a `review`.\nGuards, interceptors, pipes, string tokens, `@nestjs/config`, dynamic modules, exception filters\nand Jest tests are `manual`; sessions and host routing are what Leyyo lacks (`unsupported`).\n`leyyo doctor` (or `leyyo convert nest --check`) checks the markers against the record and\nreports the open work; the data layer is out of scope.\n\n**What it brings.** An expected 70-90% of a migration done mechanically, with an honest list of\nthe rest: what to tell the clients (contract), what the deploy needs (config), what Leyyo lacks\n(unsupported, for leyyo's todo) and what the codemod did not understand (unknown, for its next\nversion). Its first user is the move of the existing NestJS projects; every fix done by hand there\nbecomes a rule of the codemod.",
           "labels": [
             {
@@ -3749,7 +3780,7 @@
           "slug": "cli-u487",
           "title": "The Live topics in `leyyo list sockets` (2026-11-26)",
           "isPlanned": false,
-          "line": 319,
+          "line": 351,
           "body": "**Situation.** A service turns on Live (`wsLive({ calls, events: { topics } })` of\n`@leyyo/websocket-live`): its socket now takes `http`, `subscribe` and `unsubscribe` and sends the\nrecord events of the declared topics. A front-end developer or a reviewer wants to see what the\nsocket speaks without starting the service or reading its setup.\n\n**In NestJS.** `@nestjs/websockets` has no listing; the gateways' `@SubscribeMessage` handlers are\nfound by searching the code, and what a gateway emits is not declared anywhere.\n\n**What Leyyo offers.** The static manifest reads every `wsLive(...)` call of the sources, and\n`leyyo list sockets` shows, next to the `@OnMessage` handlers, the reserved types each plug takes\n(`message`) and what it sends (`event`: `resync` and the topics with their permission and\nisolation). Options written as literals, also through a `const` that holds one, are read; what is\nnot a literal (a `let`, a function call, a spread of a call, a computed name) is listed as\n`(unknown)`.\n\n**What it brings.** One table of what the socket takes and sends, read from the code without\nrunning it; an honest `(unknown)` where the setup is computed, never a guessed topic.",
           "labels": [
             {
@@ -3787,7 +3818,7 @@
           "slug": "cli-u493",
           "title": "The manifest names every FQN and says what each entry does (2026-11-26)",
           "isPlanned": false,
-          "line": 341,
+          "line": 373,
           "body": "**Situation.** A package names the FQN of a config section with a constant, because the same\nstring is its token in `.configure(...)` (`@Config(BROKER_KAFKA_CONFIG, { prefix: 'BROKER_KAFKA'\n})`). The site and the listings read the manifest of `@leyyo/build`, not the running code: with\nthe constant unread, 183 of 250 config sections of the leyyo packages had no FQN there, and no\nentry had a sentence saying what it does, so a page of a decorator or a check showed only its kind\nand its package.\n\n**In NestJS.** There is no manifest; a provider token or a decorator is documented only where a\nperson writes it down again (a README, a compodoc page built from the sources).\n\n**What Leyyo offers.** The manifest follows a `const` of the package to the string or the\n`FQN.of('X')` it holds, in the same file or imported from another (renamed, through a barrel):\nall 250 config sections have their FQN now. Every entry carries `doc`, the first sentence of its\nJSDoc: of the class, of the definition's statement, else of its factory, the type of its literal\nor its enum (1455 of 1498 entries of the leyyo packages). A name imported from another package\n(`import { REMOTE_CONFIG } from '@acme/remote'`), a `let` or a parameter is not followed: the FQN\nstays missing rather than taken from a const of the same name elsewhere. An entry without a JSDoc\nhas no `doc`, and a Live plug in a list never borrows the JSDoc of the statement around it.\n\n**What it brings.** The site, `leyyo list` and an agent reading `llms.md` take the FQN and the\nsummary from the same file the build writes, without loading the package; the JSDoc written once\nin the code is the text of the page.",
           "labels": [
             {
@@ -3860,7 +3891,7 @@
           "slug": "cli-u539",
           "title": "The dev server never outlives `npm run dev`",
           "isPlanned": false,
-          "line": 372,
+          "line": 404,
           "body": "**Situation.** A developer or a coding agent stops `npm run dev` and starts it again. The tool that\nstops it may kill npm with `SIGKILL`, or kill its whole process group; a server left behind holds\nthe port, and the next start fails with \"address in use\".\n\n**In NestJS.** `nest start --watch` stops its child on a normal signal; nothing stops the child\nwhen the watcher itself is killed with `SIGKILL`, and the operating system leaves it running.\n\n**What Leyyo offers.** `leyyo gen --watch --run` runs the command in a process group led by a small\nguard that holds a pipe from the watch: when the watch dies in any way, the pipe closes and the\nguard kills the group. npm killed alone is seen by the watch within a second (its parent changed),\nand a normal stop sends `SIGTERM`, waits 5 s for the server to drain and then kills the group.\n\n**What it brings.**\n\n- Stopping and starting `npm run dev` always works, whatever stopped it.\n- No stray server processes to find and kill by hand.",
           "labels": [
             {
@@ -3884,7 +3915,7 @@
           "slug": "cli-u540",
           "title": "The records of `leyyo gen` say what the application casts",
           "isPlanned": false,
-          "line": 393,
+          "line": 425,
           "body": "**Situation.** An entity stores a relation as a portion (`@Field('object | undefined') brand?:\n...`), two files of a package each declare an interface `BikeRef`, and an options interface holds\n`pattern?: string | (() => string)` and `signal?: AbortSignal` next to its data fields.\n\n**In NestJS.** Types are erased; nothing records them, so nothing notices a mismatch, a name used\ntwice or a field that is no data.\n\n**What Leyyo offers.** `leyyo gen` records an explicit `@Field(...)` as written, as the core casts\nthe field at run time, also where the TypeScript type has no type expression. A second type under\na taken FQN (the same interface or alias name in another file, an `@Infer` class on the FQN of a\nshape or of another class) fails `leyyo gen` with both places named; the first type keeps its\nrecord. A field that may hold a function and a platform global are left out with a warning.\n\n**What it brings.**\n\n- The record matches what the application validates and casts, not what TypeScript sees.\n- Two types never merge silently into one record that describes neither.\n- Options interfaces can be recorded without being rewritten.",
           "labels": [
             {
@@ -3922,7 +3953,7 @@
           "slug": "cli-u545",
           "title": "Inline object types and tagged unions recorded without extra interfaces (2026-11-28)",
           "isPlanned": false,
-          "line": 416,
+          "line": 448,
           "body": "**Situation.** A list answer has `pagination: { limit: number; cursor?: { next: string } }`, and\nan event is `{ type: 'started' } | { type: 'in-progress'; percent: number }`. The shapes are\nwritten in place, as TypeScript code usually writes them; exporting an interface for each only so\nthat a tool can name it doubles the code.\n\n**In NestJS.** `@nestjs/swagger` cannot read an inline type: each nested object needs a DTO class\nwith `@ApiProperty({ type: ... })`, and a union needs `oneOf` with `getSchemaPath` by hand.\n\n**What Leyyo offers.** `leyyo gen` records an inline object type under the FQN of its path\n(`velo.sales.RunList.pagination`, `...pagination.cursor`) and the object types of a union under\nthe value of the literal field that tells them apart (`velo.sales.Notice.started`,\n`velo.sales.Notice.inProgress`). A shape it cannot name the same way on every run (no such field,\na value that is no FQN segment, a taken FQN, the owner's type parameters) fails `leyyo gen` with\nwhat to add.\n\n**What it brings.**\n\n- The types stay as they are written; the records, the casts and the clients get them all.\n- The names follow the source, so adding a member never renames another.\n- A shape without a stable name is found at build, with the fix, not a numbered guess.",
           "labels": [
             {
@@ -3953,7 +3984,7 @@
           "slug": "cli-u541",
           "title": "A Leyyo application on an edge runtime, with its files in the bundle",
           "isPlanned": false,
-          "line": 441,
+          "line": 473,
           "body": "**Situation.** A team deploys an API to Cloudflare Workers. The core and its packages read texts,\nsettings, `types.json`, migrations and `config/*.json` from shipped files, and the runtime has no\nfile system.\n\n**In NestJS.** NestJS is not built for edge runtimes; files are read with `fs`, so an edge deploy\nmeans removing every file read by hand.\n\n**What Leyyo offers.** `leyyo-build assets src/gen/assets.ts --module` writes every file the\napplication and its packages ship as one module, keyed as the core looks them up (`<package>/...`,\n`app/...`, `config/...`, `node_modules/<package>/package.json`), plus the files a package names in\n`leyyo.bundleFiles`. The entry starts with `packageAssets.useSource(new BundledAssetSource(files))`,\nand every read goes to the module. Text stays a string, binary files are base64; the module is the\nsame for the same files, and the command prints its size.\n\n**What it brings.**\n\n- One build step and one line in the entry; no code reads a file differently on the edge.\n- The printed size shows early how close the bundle is to the runtime's script limit.",
           "labels": [
             {
@@ -3984,7 +4015,7 @@
           "slug": "cli-u542",
           "title": "Every published package carries its coverage",
           "isPlanned": false,
-          "line": 464,
+          "line": 496,
           "body": "**Situation.** A user picking a package wants to see how well it is tested, for the version they\ninstall; the numbers sit in a CI run, if anywhere, and a monorepo measures all its workspaces in\none run.\n\n**In NestJS.** Coverage stays in CI artifacts or a third-party badge; the package carries nothing.\n\n**What Leyyo offers.** After the build, `leyyo-build coverage` writes `dist/leyyo.coverage.json`\nfrom Vitest's `json-summary`: the package's version and its lines, statements, functions and\nbranches, summed over its own files, so each workspace of a monorepo gets its own numbers. It\nfails without a usable summary instead of writing empty numbers.\n\n**What it brings.**\n\n- The coverage of a version is in the version itself; the site's package status reads it from\n  there.\n- Monorepos need no per-workspace coverage runs.",
           "labels": [
             {
@@ -4015,7 +4046,7 @@
           "slug": "cli-u549",
           "title": "One set of containers for `leyyo dev` and the test containers (2026-11-28)",
           "isPlanned": false,
-          "line": 485,
+          "line": 517,
           "body": "**Situation.** A developer runs leyyo's test containers (`test-containers/compose.yaml` of\nleyyo/docker-compose) for the tests of the drivers, and `leyyo dev` for a service that needs\nPostgres and Redis. Both want `ly-postgres` and `ly-redis`, on the same host ports, with the same\ndata.\n\n**In NestJS.** Nest has no local environment command; each project brings a `docker-compose.yml`\nof its own. Two compose projects that name the same container stop at the taken name, and one\nof them recreates the other's container when its config differs.\n\n**What Leyyo offers.** `leyyo dev` writes the compose file of its catalog and overrides to\n`~/.leyyo/dev/compose.yaml` and runs it in the compose project `leyyo-resources`, the project of\nleyyo's test containers, with services equal to theirs. Compose takes a container either file made\nas its own; `--no-recreate` keeps every existing container as it is; `leyyo dev --stop` stops the\nservice's running containers of the project and keeps their data.\n\n**What it brings.**\n\n- One `ly-postgres`, one set of data, whichever command started it first.\n- No name clash and no recreated container between the two.\n- `docker compose -p leyyo-resources ... ps` shows the containers of both in one list.\n\n\ndocker, used as it is and reported; remove it to let compose take it over\n\nand runs nothing; install the compose plugin (Docker Desktop and the docker packages ship it)\n\nthe container only after the container is removed, since `--no-recreate` never makes it again\n\nhealthy, since it sets itself up there",
           "labels": [
             {
@@ -4116,7 +4147,7 @@
           "slug": "cli-u561",
           "title": "Every published package says how stable it is (2026-11-28)",
           "isPlanned": false,
-          "line": 522,
+          "line": 554,
           "body": "**Situation.** A user picks between a Postgres driver and a Couchbase driver of the same area.\nBoth are on version 2.x; nothing tells them which one keeps its API and which may still change.\n\n**In NestJS.** The `@nestjs/*` packages share one major and promise semver as a whole; community\npackages say nothing, or a line in their README that nobody checks.\n\n**What Leyyo offers.** Every published leyyo library carries one keyword, `stable` or\n`experimental`, and the README line that says the same. `leyyo doctor` checks both; `--fix` sets\na missing keyword from the package's role in its sources: `experimental` for a driver (a\n`{Provider}{Driver}Setup` class or a `class X extends <Area>Provider`), unless it is one of the six\nstable drivers, `stable` for a base, a `-types` package or a single package. What it cannot tell\nit leaves to the developer, and a keyword already set is never overridden. A driver becomes stable\nonly by the user's word and a change to the list in the CLI.\n\n**What it brings.**\n\n- The npm page and the README say the promise of each package, in the same words everywhere.\n- No package is published without it; `doctor` fails until it is set.\n- A new driver starts experimental without anyone remembering to mark it.\n\n\nreported as \"set it by hand\", never guessed\n\nremoves it",
           "labels": [
             {
@@ -4168,7 +4199,7 @@
           "slug": "cli-u564",
           "title": "Every release writes its changelog (2026-11-28)",
           "isPlanned": false,
-          "line": 552,
+          "line": 584,
           "body": "**Situation.** A user upgrades a package from 1.2.3 to 1.3.0 and wants to know what changed. The\ncommit messages are in git; the package carries nothing.\n\n**In NestJS.** Nest keeps a changelog through its release tooling (GitHub releases); an\napplication's own libraries need a tool of their own (`changesets`, `standard-version`) and its\nsetup.\n\n**What Leyyo offers.** `leyyo commit` adds `## <version> (YYYY-MM-DD)` with the commit message on\ntop of `CHANGELOG.md` of every published package whose version it raises, by the build number,\nby `bump` or by hand, and lists the file in `files` when the package has them. A new file starts\nwith `# Changelog`; the older sections and the text above them are never touched, and a version\nalready present is skipped. An unstaged edit in a file it would write stops the commit\n(`leyyo.cli.commit.unstaged`); a failed commit removes a changelog it created.\n\n**What it brings.**\n\n- The changelog is in the package, next to its README, without a second tool.\n- Edits by hand stay; the tool only adds on top.\n- A commit never overwrites work the developer has not staged.\n\n\nnone either\n\nremoved, from the index too",
           "labels": [
             {
@@ -4227,7 +4258,7 @@
           "slug": "cli-u567",
           "title": "Every published package can carry its SBOM (2026-11-28)",
           "isPlanned": false,
-          "line": 582,
+          "line": 614,
           "body": "**Situation.** A company's security team asks for the software bill of materials of every\npackage it installs, to match its dependencies against vulnerability feeds and license rules.\n\n**In NestJS.** Nest ships no SBOM; the application runs `npm sbom` or a scanner over its own\ntree.\n\n**What Leyyo offers.** `leyyo-build sbom` writes `dist/leyyo.sbom.json` in CycloneDX 1.6: the\npackage's `dependencies` and `optionalDependencies` and their trees, never its peers or dev\ndependencies, with a package URL, license, tarball hashes and URL for each component and the\ndependency graph. The versions come from the nearest `package-lock.json` (a monorepo's root lock,\nworkspaces followed through links) or from `node_modules`. There is no timestamp or serial, so\nthe same lockfile writes the same file; a missing name, version or dependency writes nothing and\nexits with 1.\n\n**What it brings.**\n\n- The SBOM of a version can travel inside the version, read by any CycloneDX tool.\n- Two versions' files compare line by line; a diff shows only real dependency changes.\n\n\nwritten, exit 1 (`sbom not written: ...`, run `npm install`)",
           "labels": [
             {
@@ -4265,7 +4296,7 @@
           "slug": "cli-u62",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 608,
+          "line": 640,
           "body": "- Builds are plain `npm run build` (tsc, then `leyyo-build manifest`), like `nest build`;\n  `leyyo minify` runs terser over `dist` with class and function names kept.\n- `leyyo start` and `nest start --watch` both run the application in development.\n- `--help` on every command prints its description and never runs it.",
           "labels": [
             {
@@ -10949,11 +10980,161 @@
           ]
         },
         {
+          "id": "common-u1569",
+          "slug": "common-u1569",
+          "title": "A Workers `scheduled` handler drives every package's loops (2026-11-28)",
+          "isPlanned": false,
+          "line": 2541,
+          "body": "**Situation.** A service on Cloudflare Workers has nightly jobs, delayed jobs (a reminder 24 hours\nafter a sign-up), webhook deliveries with retries and an outbox relay. On Node.js each runs on a\ntimer of its own; in an isolate no timer survives the answer, and nothing ends a round still\nwriting when a pod stops.\n\n**In NestJS.** `@nestjs/schedule`, BullMQ workers and hand-written relays each keep their own\ntimers; a `scheduled` handler has to know every package and call each by hand, and the shutdown\nhooks close a store under a round still writing.\n\n**What Leyyo offers.** The packages add their rounds to `scheduledRounds` at bootstrap:\n`leyyo.scheduler` (the jobs due in the minute), `leyyo.delayed` and `leyyo.webhook` (with\n`isTimed: false`), `leyyo.entity.loops` (the relay and the trash purge). The handler calls only\n`scheduledRounds.run({ at, cron, deadline, waitUntil })`. A minute a timer already ran is not run\ntwice. On a long-running pod the same packages defer the rounds, sweeps, wakes and writes a stop\nmust not cut, so `lifecycle.stop()` waits for them before the shutdown hooks close the stores.\n\n```ts\nasync scheduled(controller, env, ctx) {\n  await scheduledRounds.run({ at: new Date(controller.scheduledTime), cron: controller.cron, waitUntil: ctx.waitUntil.bind(ctx) });\n}\n```\n\n**What it brings.**\n\n- One line of wiring for every package the application imports, the same on Workers and in a\n  Kubernetes CronJob.\n- The same code runs on a pod with timers and in an isolate with ticks, without running a job\n  twice.\n- A deploy never cuts a round, a sweep or a heartbeat write halfway.",
+          "labels": [
+            {
+              "id": "common-u1569",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "common-t1553",
+                  "name": "pending counts the deferred work until it settles, on the host and in a waitUntil alike, follows it with the background_work_pending gauge, and settle waits for the work deferred meanwhile",
+                  "package": "@leyyo/core",
+                  "file": "workspaces/core/test/background-work.test.ts",
+                  "line": 222
+                },
+                {
+                  "id": "common-t1554",
+                  "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
+                  "package": "@leyyo/core",
+                  "file": "workspaces/core/test/lifecycle.test.ts",
+                  "line": 589
+                },
+                {
+                  "id": "scheduler-t273",
+                  "name": "the host hangs runTick on scheduledRounds at bootstrap and takes it off at shutdown",
+                  "package": "@leyyo/scheduler",
+                  "file": "workspaces/base/test/tick.test.ts",
+                  "line": 268
+                },
+                {
+                  "id": "delayed-t75",
+                  "name": "the round leyyo.delayed of scheduledRounds ticks the untimed runner from the start until the drain",
+                  "package": "@leyyo/delayed",
+                  "file": "workspaces/base/test/delayed-jobs.test.ts",
+                  "line": 393
+                },
+                {
+                  "id": "delayed-t76",
+                  "name": "the round of scheduledRounds runs nothing while the runner keeps its own timer",
+                  "package": "@leyyo/delayed",
+                  "file": "workspaces/base/test/delayed-jobs.test.ts",
+                  "line": 413
+                },
+                {
+                  "id": "webhook-t133",
+                  "name": "the round leyyo.webhook of scheduledRounds sends for the untimed sender from the start until the drain",
+                  "package": "@leyyo/webhook",
+                  "file": "workspaces/base/test/webhooks.test.ts",
+                  "line": 677
+                },
+                {
+                  "id": "scheduler-t274",
+                  "name": "the takeover a beat starts is pending work until it ends",
+                  "package": "@leyyo/scheduler",
+                  "file": "workspaces/base/test/tick.test.ts",
+                  "line": 286
+                },
+                {
+                  "id": "scheduler-t275",
+                  "name": "a heartbeat on its way to the store is pending work",
+                  "package": "@leyyo/scheduler",
+                  "file": "workspaces/base/test/tick.test.ts",
+                  "line": 315
+                },
+                {
+                  "id": "delayed-t77",
+                  "name": "a round of the timer is pending work of backgroundWork until it ends",
+                  "package": "@leyyo/delayed",
+                  "file": "workspaces/base/test/delayed-jobs.test.ts",
+                  "line": 426
+                },
+                {
+                  "id": "webhook-t134",
+                  "name": "a round of the timer is pending work of backgroundWork until it ends",
+                  "package": "@leyyo/webhook",
+                  "file": "workspaces/base/test/webhooks.test.ts",
+                  "line": 697
+                },
+                {
+                  "id": "flow-t223",
+                  "name": "a wake of timerDelayer is pending work of backgroundWork until it ends",
+                  "package": "@leyyo/flow",
+                  "file": "workspaces/base/test/base.test.ts",
+                  "line": 66
+                },
+                {
+                  "id": "bucket-t298",
+                  "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
+                  "package": "@leyyo/bucket-fs",
+                  "file": "workspaces/fs/test/fs.test.ts",
+                  "line": 694
+                },
+                {
+                  "id": "caller-t234",
+                  "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
+                  "package": "@leyyo/caller-session",
+                  "file": "workspaces/session/test/session.test.ts",
+                  "line": 450
+                },
+                {
+                  "id": "file-t133",
+                  "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
+                  "package": "@leyyo/file-chunked",
+                  "file": "workspaces/chunked/test/setup.test.ts",
+                  "line": 158
+                },
+                {
+                  "id": "app-t173",
+                  "name": "a watched error still going up is deferred work, so the stop waits for it",
+                  "package": "@leyyo/app-hub",
+                  "file": "workspaces/hub/test/error-hub.test.ts",
+                  "line": 222
+                },
+                {
+                  "id": "playbook-t131",
+                  "name": "the expiry of the logger levels a prune starts is pending work the stop waits for",
+                  "package": "@leyyo/playbook-hook",
+                  "file": "workspaces/hook/test/registry-bounds.test.ts",
+                  "line": 204
+                },
+                {
+                  "id": "vector-t233",
+                  "name": "the planned write is deferred work, so the stop of the application waits for it",
+                  "package": "@leyyo/vector-faiss",
+                  "file": "workspaces/faiss/test/faiss.test.ts",
+                  "line": 136
+                },
+                {
+                  "id": "entity-t651",
+                  "name": "a move past SECURITY_RECORD_ACL_MOVE_SYNC_MAX runs in the background as deferred work the stop waits for",
+                  "package": "@leyyo/security-entity",
+                  "file": "workspaces/security/test/record-acls.test.ts",
+                  "line": 204
+                },
+                {
+                  "id": "document-t219",
+                  "name": "the terminate of a client whose connect failed is deferred work the stop waits for",
+                  "package": "@leyyo/document-firestore",
+                  "file": "workspaces/firestore/test/setup.test.ts",
+                  "line": 107
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "common-u1472",
           "slug": "common-u1472",
           "title": "A small body cannot unmask the logs (2026-11-27)",
           "isPlanned": false,
-          "line": 2541,
+          "line": 2575,
           "body": "**Situation.** A DTO marks `salary` and `diagnosis` with `@Pii()` and keeps `meta: unknown` for\npass-through data. An attacker sends the two values with `meta` nested 4,000 arrays deep, 8 KB in\nall, and the handler logs the DTO.\n\n**In NestJS.** Nothing masks a DTO's fields in logs; whatever the logger serializes is written, and\na deep value is left to the logger.\n\n**What Leyyo offers.** The log copy goes 64 levels into objects and writes deeper ones as `[Deep]`;\na copy that throws (a pipe, a getter, a Proxy) writes `[Unreadable]` for that field. The masked\nfields stay masked whatever sits next to them.\n\n**Why it is shaped this way.** `unknown` fields and `allow` extras are kept as they came, so the\nwalk's `INPUT_MAX_DEPTH` never sees them; a fallback to the raw value was the one way around the\nmasks.",
           "labels": [
             {
@@ -10984,7 +11165,7 @@
           "slug": "common-u1473",
           "title": "An entity reference is read one level deep (2026-11-27)",
           "isPlanned": false,
-          "line": 2560,
+          "line": 2594,
           "body": "**Situation.** A `string` field takes `{ \"id\": 5 }` as `\"5\"`, so a client may send the reference\nit read. An attacker sends `{ \"id\": { \"id\": … } }` 12,000 levels deep, about 80 KB.\n\n**In NestJS.** class-validator's `@IsString()` refuses an object; there is no reference to unwrap.\n\n**What Leyyo offers.** The cast unwraps `{ id }` once, and only when the id is a string, a number or\na bigint; anything else is a validation error at the field's path, a 422.\n\n**Why it is shaped this way.** The unwrapping recursed outside the walk's depth limit and overflowed\nthe stack: a 500 from 80 KB.",
           "labels": [
             {
@@ -11015,7 +11196,7 @@
           "slug": "common-u1474",
           "title": "One input, at most a hundred problems (2026-11-27)",
           "isPlanned": false,
-          "line": 2575,
+          "line": 2609,
           "body": "**Situation.** A 1 MiB body of `Array<Array<number>>` holds 250,000 `\"x\"`, each one wrong.\n\n**In NestJS.** class-validator collects every error too; `stopAtFirstError` stops at the first\nerror of each property, not of the input.\n\n**What Leyyo offers.** `INPUT_MAX_ISSUES` (100) counts type problems and broken rules together; at\nthe limit the walk stops and the `ValidationError` ends with a `TooManyIssuesError`. A\n`MultipleError` joins the stacks of five items and counts the rest.\n\n**What it brings.**\n\n- A hostile body costs milliseconds, not 2.2 s of CPU per request.\n- A logger that reads the error's stack or JSON gets a few kilobytes, not a 322 MB string.\n- A client still sees the first hundred problems and knows the rest was not checked.\n\n**Why it is shaped this way.** `maxItems` limits each collection, not the total; only a count per\nwalk bounds the work. A union's trial of a member stops at its first problem, as it fails on any.",
           "labels": [
             {
@@ -11060,7 +11241,7 @@
           "slug": "common-u209",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 2597,
+          "line": 2631,
           "body": "Some features of these packages work about as well in Nest, natively or with a well-known package,\nand need no story of their own:\n\n- `Preset` and `applyDecorators`; view and validation groups (`defineView`, `defineGroup`) and the\n  groups of class-validator and class-transformer.\n- Mapped types (`PartialType`, `PickType`, `OmitType`, `IntersectionType`) and\n  `@nestjs/mapped-types`; Leyyo's also carry PII marks, views and groups.\n- One error class per HTTP status and Nest's built-in exceptions.\n- Logs as text on a developer machine and JSON on a server, with lines held until the setup is\n  verified, and `ConsoleLogger`'s json mode with `bufferLogs`.\n- `compileHandler` as the transport-neutral core of every handler, and Nest's enhancers.\n- File uploads with limits (`@Upload`) and Nest's `FileInterceptor`; `@Status` and `@HttpCode`.",
           "labels": [
             {
@@ -11865,7 +12046,7 @@
                   "name": "a call of a collection without an answer fails after requestTimeoutMs, a write as ambiguous, and the store stays up",
                   "package": "@leyyo/document-firestore",
                   "file": "workspaces/firestore/test/setup.test.ts",
-                  "line": 189
+                  "line": 221
                 }
               ]
             }
@@ -21036,7 +21217,7 @@
           "title": "A rarely used subscriber loaded on its first message",
           "isPlanned": false,
           "line": 528,
-          "body": "**Situation.** A fleet service subscribes to telemetry, status and a few rare topics. One of them,\nthe crash dump a device sends after a failure, is handled by a heavy class that pulls in a\nsymbolizer and a large firmware map. Every pod imports that class at start and keeps it in memory,\nalthough a crash dump comes a few times a week, and a cold start pays its import every time.\n\n**In NestJS.** A handler of the MQTT transport is a method of a controller found by the module\ngraph at start (`@MessagePattern`, `@EventPattern`), so its class and its imports load with the\nmodule. `LazyModuleLoader` loads a module on demand, but only from code that calls it; the team\neither keeps the class eager or writes a thin handler that loads the heavy module by hand.\n\n**What Leyyo offers.** `mqttSubscribers.lazy('velo.devices.DiagnosticsSubscriber', { filters:\n['devices/+/crash-dump'] })` declares the subscriber by the FQN of its class, an entry of a unit.\nThe subscription is made at bootstrap with the declared filters and options, so a shared group has\nits member from the start; the class is imported only when the first message comes, once, shared\nby the messages that arrive together. An FQN that no unit lists stops the start. A load that fails\nfails that message like a failing handler: it is logged and acknowledged, and the next message\nloads again. The class declares nothing but `@MqttSubscriber()` and its `@OnTopic(filter)`\nmethods, and a class whose filters differ from the declared ones fails its messages with the\nfilters named.\n\n```ts\nexport const devicesUnit = defineUnit('velo.devices.DevicesUnit', {\n  entries: { 'velo.devices.DiagnosticsSubscriber': () => import('./diagnostics.subscriber.ts') },\n});\n\nmqttSubscribers.lazy('velo.devices.DiagnosticsSubscriber', {\n  filters: ['devices/+/crash-dump'],\n  group: 'diagnostics',\n});\n```\n\n**What it brings.**\n\n- A pod that never gets the message never loads the class; the cold start skips its import.\n- No message is missed while the class is not loaded: the subscription runs from the start.\n- A typo in the FQN fails the start, not the first message weeks later.\n\n**Why it is shaped this way.** A failed load loses the message: MQTT has no retry and no dead\nletter, and a message that is never acknowledged would block the session. Lazy suits a subscriber\nwhose messages are rare or heavy and may be lost while a deploy is broken; work that must not be\nlost goes through a broker (leyyo/broker-mono), whose lazy listeners retry and dead-letter.",
+          "body": "**Situation.** A fleet service subscribes to telemetry, status and a few rare topics. One of them,\nthe crash dump a device sends after a failure, is handled by a heavy class that pulls in a\nsymbolizer and a large firmware map. Every pod imports that class at start and keeps it in memory,\nalthough a crash dump comes a few times a week, and a cold start pays its import every time.\n\n**In NestJS.** A handler of the MQTT transport is a method of a controller found by the module\ngraph at start (`@MessagePattern`, `@EventPattern`), so its class and its imports load with the\nmodule. `LazyModuleLoader` loads a module on demand, but only from code that calls it; the team\neither keeps the class eager or writes a thin handler that loads the heavy module by hand.\n\n**What Leyyo offers.** `mqttSubscribers.lazy('velo.devices.DiagnosticsSubscriber', { filters:\n['devices/+/crash-dump'] })` declares the subscriber by the FQN of its class, an entry of a unit.\nEach declared filter is subscribed at bootstrap with the declared options, one subscription per\nfilter as a decorated class has one per `@OnTopic` method, so a shared group has its member from\nthe start; the class is imported only when the first message comes, once, shared\nby the messages that arrive together. An FQN that no unit lists stops the start. A load that fails\nfails that message like a failing handler: it is logged and acknowledged, and the next message\nloads again. The class declares nothing but `@MqttSubscriber()` and its `@OnTopic(filter)`\nmethods, and a class whose filters differ from the declared ones fails its messages with the\nfilters named.\n\n```ts\nexport const devicesUnit = defineUnit('velo.devices.DevicesUnit', {\n  entries: { 'velo.devices.DiagnosticsSubscriber': () => import('./diagnostics.subscriber.ts') },\n});\n\nmqttSubscribers.lazy('velo.devices.DiagnosticsSubscriber', {\n  filters: ['devices/+/crash-dump'],\n  group: 'diagnostics',\n});\n```\n\n**What it brings.**\n\n- A pod that never gets the message never loads the class; the cold start skips its import.\n- No message is missed while the class is not loaded: the subscription runs from the start.\n- A typo in the FQN fails the start, not the first message weeks later.\n\n**Why it is shaped this way.** A failed load loses the message: MQTT has no retry and no dead\nletter, and a message that is never acknowledged would block the session. Lazy suits a subscriber\nwhose messages are rare or heavy and may be lost while a deploy is broken; work that must not be\nlost goes through a broker (leyyo/broker-mono), whose lazy listeners retry and dead-letter.",
           "labels": [
             {
               "id": "mqtt-u213",
@@ -21063,6 +21244,13 @@
                   "package": "@leyyo/mqtt",
                   "file": "workspaces/base/test/lazy-subscriber.test.ts",
                   "line": 230
+                },
+                {
+                  "id": "mqtt-t229",
+                  "name": "a declared lazy subscriber subscribes each filter as a decorated class subscribes each @OnTopic method",
+                  "package": "@leyyo/mqtt",
+                  "file": "workspaces/base/test/lazy-subscriber.test.ts",
+                  "line": 150
                 }
               ]
             }
@@ -21073,8 +21261,8 @@
           "slug": "mqtt-u218",
           "title": "A lazy subscriber declared on its class",
           "isPlanned": false,
-          "line": 574,
-          "body": "**Situation.** A diagnostics subscriber with a heavy class should load on its first message, but\nits team keeps the filters, QoS and shared groups where they read them every day: on `@OnTopic` of\neach method. Declaring them a second time with `mqttSubscribers.lazy` in a unit file means two\nplaces to keep in step, and one QoS and group for all the filters of the class.\n\n**In NestJS.** An MQTT handler (`@MessagePattern` or `@EventPattern` of the MQTT transport) is a\nmethod of a controller loaded with its module; `LazyModuleLoader` loads a module only from code\nthat calls it.\n\n**What Leyyo offers.** `@Lazy()` on an `@MqttSubscriber` class. `leyyo gen` reads the class and\nwrites its record (the options of `@MqttSubscriber`, and each `@OnTopic` method with its filters\nand options) into `src/leyyo.lazy.gen.ts`, which `main.ts` imports first. At start each method is\nsubscribed from the record with its own options, as an eager class is, without importing the\nfile; the class loads on its first message and is compared with its record. A stale record is the\ndeveloper warning `leyyo.core.lazy.stale.record`, and a message of a recorded filter the class no\nlonger handles fails with the filter named instead of passing unhandled. With `LEYYO_LAZY=off`, or\na class imported early, the subscriber is mounted eagerly from its class. A class declared by both\na record and `mqttSubscribers.lazy`, or a record without a filter, stops the start.\n\n```ts\n@Fqn('velo.devices.DeviceSubscriber')\n@Lazy()\n@MqttSubscriber({ mqtt: 'devices' })\nexport class DeviceSubscriber {\n  @OnTopic('devices/+/telemetry', { qos: 1, group: 'telemetry-writer' })\n  async received(data: TelemetryDto): Promise<void> { ... }\n\n  @OnTopic(['devices/+/status', 'gateways/+/status'])\n  async status(data: StatusDto): Promise<void> { ... }\n}\n```\n\n**What it brings.**\n\n- One declaration, on the class, for an eager and a lazy subscriber alike, with a QoS and a group\n  per method.\n- The start still imports nothing of the class; its subscriptions and shared groups are there from\n  the start.\n- A forgotten `leyyo gen` shows as a warning and a failed message with the filter named.\n- Tests load every lazy class at start with one variable.",
+          "line": 575,
+          "body": "**Situation.** A diagnostics subscriber with a heavy class should load on its first message, but\nits team keeps the filters, QoS and shared groups where they read them every day: on `@OnTopic` of\neach method. Declaring them a second time with `mqttSubscribers.lazy` in a unit file means two\nplaces to keep in step, and one QoS and group for all the filters of the class.\n\n**In NestJS.** An MQTT handler (`@MessagePattern` or `@EventPattern` of the MQTT transport) is a\nmethod of a controller loaded with its module; `LazyModuleLoader` loads a module only from code\nthat calls it.\n\n**What Leyyo offers.** `@Lazy()` on an `@MqttSubscriber` class. `leyyo gen` reads the class and\nwrites its record (the options of `@MqttSubscriber`, and each `@OnTopic` method with its filters\nand options) into `src/leyyo.lazy.gen.ts`, which `main.ts` imports first. At start each method is\nsubscribed from the record with its own options, as an eager class is, without importing the\nfile; the `@OnTopic` methods it inherits from classes of the package count as its own (an\noverride with `@OnTopic` replaces the base's). The class loads on its first message and is\ncompared with its record. A stale record is the\ndeveloper warning `leyyo.core.lazy.stale.record`, and a message of a recorded filter the class no\nlonger handles fails with the filter named instead of passing unhandled. With `LEYYO_LAZY=off`, or\na class imported early, the subscriber is mounted eagerly from its class. A class declared by both\na record and `mqttSubscribers.lazy`, or a record without a filter, stops the start.\n\n```ts\n@Fqn('velo.devices.DeviceSubscriber')\n@Lazy()\n@MqttSubscriber({ mqtt: 'devices' })\nexport class DeviceSubscriber {\n  @OnTopic('devices/+/telemetry', { qos: 1, group: 'telemetry-writer' })\n  async received(data: TelemetryDto): Promise<void> { ... }\n\n  @OnTopic(['devices/+/status', 'gateways/+/status'])\n  async status(data: StatusDto): Promise<void> { ... }\n}\n```\n\n**What it brings.**\n\n- One declaration, on the class, for an eager and a lazy subscriber alike, with a QoS and a group\n  per method.\n- The start still imports nothing of the class; its subscriptions and shared groups are there from\n  the start.\n- A forgotten `leyyo gen` shows as a warning and a failed message with the filter named.\n- Tests load every lazy class at start with one variable.",
           "labels": [
             {
               "id": "mqtt-u218",
@@ -21104,7 +21292,7 @@
           "slug": "mqtt-u217",
           "title": "A device message's span continues the publisher's trace",
           "isPlanned": false,
-          "line": 619,
+          "line": 622,
           "body": "**Situation.** A gateway publishes meter readings over MQTT 5, and a service stores them. When a\nreading fails to store, the tracing backend should show the service's work in the gateway's trace,\nand the failure line should carry the trace id. Spans named after each meter's topic would make as\nmany span names as meters.\n\n**In NestJS.** Nest has no tracing of its own. The OpenTelemetry instrumentations patch a client\nlibrary, and an MQTT message carries the trace only when the team writes the trace context into a\nuser property and reads it back in every handler.\n\n**What Leyyo offers.** With `@leyyo/app-otel` imported, `publish` writes `traceparent` as an MQTT 5\nuser property from the active span, and every message a subscriber handles runs in a span\n`process <filter>` (`process meters/+/reading`), named after the subscription's filter, that\ncontinues that trace. The subscriber method's span is its child, and the lines written after the\nhandler carry the trace ids. The span ends with `messaging.system` (`mqtt`),\n`messaging.destination.name` (the filter) and the shared group, never the topic, which is marked\npersonal data. An MQTT 3.1.1 message carries no trace context and starts a trace of its own.\n\n**What it brings.**\n\n- A device's message and the service's handling of it in one trace, with no code in subscribers.\n- Few span names however many devices publish.\n- The failure line of a subscriber leads to its trace.\n- Without a tracer nothing is started.",
           "labels": [
             {
@@ -21128,7 +21316,7 @@
           "slug": "mqtt-u23",
           "title": "Broker over WebSocket (planned, todo [3])",
           "isPlanned": true,
-          "line": 647,
+          "line": 650,
           "body": "**Situation.** Browsers and devices behind HTTP proxies cannot open raw TCP to port 1883.\n\n**In NestJS.** Nest has no broker; Aedes over `ws` is wired by hand.\n\n**What Leyyo plans.** The in-process broker of `@leyyo/mqtt-aedes` listens on WebSocket too, through\n`ws`, on a port of its own or on the `http-server`. Today it listens on TCP only.\n\n**What it would bring.** One broker for devices on TCP and browsers on WebSocket, in the same\nprocess and lifecycle.",
           "labels": [{ "id": "mqtt-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21137,7 +21325,7 @@
           "slug": "mqtt-u24",
           "title": "Broker clustering on Redis (planned, todo [5])",
           "isPlanned": true,
-          "line": 661,
+          "line": 664,
           "body": "**Situation.** The in-process broker keeps subscriptions and retained messages in memory, so it\nworks on one pod only.\n\n**In NestJS.** Nothing; Aedes's Redis persistence and emitter would be wired by hand.\n\n**What Leyyo plans.** Several pods of the broker sharing state through `aedes-persistence-redis`\nand `mqemitter-redis`, on the connection of `@leyyo/cache-redis`. Today a team can pass its own\n`.aedes({ persistence, mq })`.\n\n**What it would bring.** The in-process broker scales out with the service, on the Redis it already\nruns.",
           "labels": [{ "id": "mqtt-u24", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21146,7 +21334,7 @@
           "slug": "mqtt-u25",
           "title": "Connections by DI token (planned, todo [8])",
           "isPlanned": true,
-          "line": 677,
+          "line": 680,
           "body": "**Situation.** `@MqttSubscriber({ mqtt })` and `@MqttPublisher({ mqtt })` take a connection by\nname only.\n\n**What Leyyo plans.** A DI token or the instance as the other forms, as for every provider area.\n\n**What it would bring.** A library can ship subscribers bound to a connection without knowing the\nname the application gives it.",
           "labels": [{ "id": "mqtt-u25", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21155,7 +21343,7 @@
           "slug": "mqtt-u220",
           "title": "A job in an isolated worker publishes on the main thread's connection",
           "isPlanned": false,
-          "line": 689,
+          "line": 692,
           "body": "**Situation.** A nightly job runs in an isolated worker of `@leyyo/core` so that its heavy imports\nare freed after each run. At its end it must send a command to the devices it checked. A connection\nof its own in the worker would start on every run and add one more client to the server per worker\nalive.\n\n**In NestJS.** A `worker_threads` worker has none of the application's providers: the team creates a\nclient in the worker, or posts its own messages to the main thread and carries the correlation id\nand the trace by hand.\n\n**What Leyyo offers.** In an isolated worker the `@PublishTopic` methods and `publish` go to the\nmain thread through `isolated.relay` of `@leyyo/core`, which publishes on its open connection of the\nsame name, in the context of the worker's call: the message carries the worker's correlation id and\npropagated fields, and the headers, metrics and policies are the main thread's. An error of the main\nthread (a reserved header) fails the worker's call as its own class. Nothing opens or subscribes in\nthe worker.\n\n**What it brings.**\n\n- A class moves into a worker without changing how it publishes.\n- One connection per pod, whatever runs in its workers.\n- About 30 µs a call, against the tens of milliseconds a worker costs anyway.",
           "labels": [
             {
@@ -21179,7 +21367,7 @@
           "slug": "mqtt-u26",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 715,
+          "line": 718,
           "body": "MQTT 3.1.1 and 5 over TCP, TLS and WebSocket, QoS 0 to 2, retained messages, shared subscriptions\n(`group`, `$share/...` on the wire) and MQTT 5 properties are available in Nest's MQTT transport too\n(`MqttRecordBuilder`). Leyyo adds the same API over aws-crt, `clearRetained(topic)` and payload\nformats (`format: 'text'` or `'binary'` besides JSON); health checks (`mqtt-<name>`, an\nUNSUBSCRIBE of a topic no one has) and the metrics `mqtt_messages_published_total`,\n`mqtt_messages_received_total` and `mqtt_message_duration_seconds` come built in, where Nest needs\n`@nestjs/terminus` and `@willsoto/nestjs-prometheus` with code of its own.",
           "labels": [
             {
@@ -26713,7 +26901,7 @@
           "title": "Jobs run by a platform cron, without a timer (2026-11-27)",
           "isPlanned": false,
           "line": 505,
-          "body": "**Situation.** A service runs where no process stays up (an edge isolate, a function); the platform\ncalls it once a minute and the nightly report must still run at 03:00 in its own time zone, once.\n\n**In NestJS.** `@nestjs/schedule` needs a running process with timers; on a platform cron the team\nwrites a handler that decides which jobs are due and has no claim, control or record.\n\n**What Leyyo offers.** The scheduled handler calls `scheduler.runTick(at, cron?)`: the timing\nprovider's pure matcher picks the jobs due at that minute, each in its time zone, and every one runs\nas a timed run would.\n\n```ts\nctx.waitUntil(scheduler.runTick(new Date(event.scheduledTime), event.cron));\n```\n\n**What it brings.**\n\n- Two ticks of one minute, two isolates, or a pod with a timer of the same minute run a job once.\n- Paused, disabled and stopped jobs are skipped and recorded, as at a timed run.\n- A lazy job is imported only by the one that claims its run.\n- The tick is also a beat: a dead run of an at-least-once job is taken over.",
+          "body": "**Situation.** A service runs where no process stays up (an edge isolate, a function); the platform\ncalls it once a minute and the nightly report must still run at 03:00 in its own time zone, once.\n\n**In NestJS.** `@nestjs/schedule` needs a running process with timers; on a platform cron the team\nwrites a handler that decides which jobs are due and has no claim, control or record.\n\n**What Leyyo offers.** The round `leyyo.scheduler` of `scheduledRounds` (`@leyyo/core`), added by\n`SchedulerHost`, calls `scheduler.runTick(at, cron?)` at every tick: the timing provider's pure\nmatcher picks the jobs due at that minute, each in its time zone, and every one runs as a timed run\nwould. The scheduled handler calls only `scheduledRounds.run`.\n\n```ts\nawait scheduledRounds.run({\n  at: new Date(controller.scheduledTime),\n  cron: controller.cron,\n  waitUntil: ctx.waitUntil.bind(ctx),\n});\n```\n\n**What it brings.**\n\n- Two ticks of one minute, two isolates, or a pod with a timer of the same minute run a job once.\n- Paused, disabled and stopped jobs are skipped and recorded, as at a timed run.\n- A lazy job is imported only by the one that claims its run.\n- The tick is also a beat: a dead run of an at-least-once job is taken over.",
           "labels": [
             {
               "id": "scheduler-e256",
@@ -26756,6 +26944,41 @@
                   "line": 50
                 }
               ]
+            },
+            {
+              "id": "scheduler-d276",
+              "kind": "mistake",
+              "text": "adding the round only when no timing provider times jobs: the round runs only when a platform calls it, and a minute a timer ran already has the same run id and claim, so adding it always costs nothing and needs no setting",
+              "tests": [
+                {
+                  "id": "scheduler-t273",
+                  "name": "the host hangs runTick on scheduledRounds at bootstrap and takes it off at shutdown",
+                  "package": "@leyyo/scheduler",
+                  "file": "workspaces/base/test/tick.test.ts",
+                  "line": 268
+                }
+              ]
+            },
+            {
+              "id": "scheduler-e277",
+              "kind": "edge-case",
+              "text": "a stop while a beat's takeover or a run's heartbeat write is still on its way: both are deferred work, so the stop waits for them before the store closes",
+              "tests": [
+                {
+                  "id": "scheduler-t274",
+                  "name": "the takeover a beat starts is pending work until it ends",
+                  "package": "@leyyo/scheduler",
+                  "file": "workspaces/base/test/tick.test.ts",
+                  "line": 286
+                },
+                {
+                  "id": "scheduler-t275",
+                  "name": "a heartbeat on its way to the store is pending work",
+                  "package": "@leyyo/scheduler",
+                  "file": "workspaces/base/test/tick.test.ts",
+                  "line": 315
+                }
+              ]
             }
           ]
         },
@@ -26764,7 +26987,7 @@
           "slug": "scheduler-u31",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 534,
+          "line": 543,
           "body": "- `@Scheduler` with a cron pattern and a time zone, timed in the process by croner\n  (`@leyyo/scheduler-croner`, with seconds) or node-cron (`@leyyo/scheduler-node-cron`):\n  `@nestjs/schedule` has the same with `@Cron`. Leyyo's difference starts once a store, a broker or\n  the HTTP plug is added.\n- Repeatable jobs inside a queue (BullMQ `repeat`, through `@nestjs/bullmq`): Leyyo keeps them in\n  the scheduler instead; here NestJS with BullMQ is closer to the queue.",
           "labels": [{ "id": "scheduler-u31", "kind": "use-case", "text": null, "tests": [] }]
         }

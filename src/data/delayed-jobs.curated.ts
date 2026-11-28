@@ -477,7 +477,7 @@ delayedJobs.hook({ finished: (e) => audit.write(e) }); // every try: ran, skippe
     principles: ['12f-9'],
     label: 'Without a long-running process',
     summary:
-      'A function or an edge isolate keeps no process between calls, so a timer of the runner would die with the call. There, set `isTimed` of `DelayedSettings` to `false`: the runner still opens its store (and makes its schema, below) when the application starts, but keeps no timer; the platform’s scheduled trigger (a cron of the platform) calls `delayedJobs.tick({ at?, deadline? })` instead. `tick` runs rounds, as the timer would, until one finds less than a batch (`batchSize`) or `deadline` has passed, and answers what they did, summed into one `DueRound`. The deadline is checked between rounds, so a round that started finishes: give a deadline that leaves a round’s time before the trigger’s own limit (25 seconds of a 30-second function, say). The jobs that come due after it, and those left by a deadline, wait for the next trigger, so the trigger’s period is the precision, often a minute; below that, use a queue. `at` is the time the rounds claim at, now by default; a test gives it hours ahead, as with `runDue`. The scheduled entry point of `@leyyo/core`, once it exists, will call `tick` for the application. `runDue` stays the single round of a test.',
+      'A function or an edge isolate keeps no process between calls, so a timer of the runner would die with the call. There, set `isTimed` of `DelayedSettings` to `false`: the runner still opens its store (and makes its schema, below) when the application starts, but keeps no timer. The platform’s scheduled trigger (a Workers `scheduled` handler, the entry of a Kubernetes CronJob) calls only `scheduledRounds.run({ at, cron, deadline, waitUntil })` of `@leyyo/core` (the scheduled entry point page), which runs the rounds of every package: `DelayedHost` adds the round `leyyo.delayed` at bootstrap and removes it at shutdown, and the round runs `delayedJobs.tick({ deadline })`. It acts only with `isTimed: false`, and only from the start of the runner until its drain; with `true`, the default, the runner’s own timer runs the rounds and the round does nothing. The claims use the time the round runs, not the planned time of the tick, so a job that came due between the two runs now. `tick` runs rounds, as the timer would, until one finds less than a batch (`batchSize`) or `deadline` has passed, and answers what they did, summed into one `DueRound`. The deadline is checked between rounds, so a round that started finishes: give a deadline that leaves a round’s time before the trigger’s own limit (25 seconds of a 30-second function, say). The jobs that come due after it, and those left by a deadline, wait for the next trigger, so the trigger’s period is the precision, often a minute; below that, use a queue. `at` is the time the rounds claim at, now by default; a test gives it hours ahead, as with `runDue`. A test calls `tick` itself, as below; `runDue` stays the single round of a test.',
     examples: [
       {
         id: 'delayed-tick',
@@ -517,19 +517,33 @@ await app.stop(); // hide`,
       },
       {
         id: 'delayed-function',
-        title: 'The cron entry of a function',
+        title: 'The cron entry of a Worker',
         intro:
-          'The settings turn the timer off; the platform’s cron calls the export every minute.',
+          'The settings turn the timer off; the Worker’s cron trigger calls `scheduled`, which starts the application on its first call and hands the tick to `scheduledRounds.run`, where the round of `@leyyo/delayed` runs the due jobs.',
+        source: 'delayed-mono workspaces/base/README.md "A platform cron"',
         kind: 'code',
         code: `// settings
 { "leyyo.delayed.DelayedSettings": { "isTimed": false } }
 
-// src/entry.ts: the platform's cron calls it every minute, with 30 seconds to run
-export const scheduled = async (): Promise<void> => {
-  await delayedJobs.tick({ deadline: new Date(Date.now() + 25_000) }); // leave a round's time before the limit
+// src/worker.ts: wrangler.toml's [triggers] crons = ["* * * * *"], 30 seconds to run
+import { config, lifecycle, scheduledRounds } from '@leyyo/core';
+
+export default {
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    if (!config.isLoaded) {
+      config.load({ env });
+      await lifecycle.start();
+    }
+    await scheduledRounds.run({
+      at: new Date(controller.scheduledTime),
+      cron: controller.cron,
+      deadline: new Date(Date.now() + 25_000), // leave a round's time before the limit
+      waitUntil: ctx.waitUntil.bind(ctx),
+    });
+  },
 };`,
         result:
-          'Each call runs rounds of due jobs for at most about 25 seconds and returns; a job comes due at most a minute before a call runs it.',
+          'Each tick runs rounds of due jobs for at most about 25 seconds, next to the rounds of the other packages, and returns; a job comes due at most a minute before a tick runs it.',
       },
     ],
     nest: 'Nothing for functions: `@nestjs/schedule` needs a running process, and a BullMQ worker a long-lived connection to Redis; the platform’s cron calls a handler written by hand.',

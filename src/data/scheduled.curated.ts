@@ -229,11 +229,11 @@ processHost.exit(report.isOk ? 0 : 1);
     nest: 'The same: `@nestjs/schedule` runs in the pod.',
   },
   {
-    id: 'planned',
+    id: 'package-rounds',
     level: 'scale',
-    label: 'The rounds of the packages: built and planned',
+    label: 'The rounds of the packages',
     summary:
-      'The core gives the entry point and its built-in round. The round of the entity loops is built: `EntityLoopHost` adds `leyyo.entity.loops` at bootstrap, and every tick runs `entityLoops.tick(deadline)`, the outbox relay and the trash purge of a service without loops of its own (the entity page). The rounds of the scheduler (`@leyyo/scheduler`, its jobs due at a tick) and of the delayed jobs (`@leyyo/delayed`) are still planned in their packages; until they come, those two run on timers, on Node.js only.',
+      'The core gives the entry point and its built-in round; the packages add their rounds at bootstrap and remove them at shutdown, so one `scheduled` handler or one CronJob drives every package the application imports. Four are built. `leyyo.scheduler` (`@leyyo/scheduler`) runs `scheduler.runTick(at, cron)`: the jobs due in the tick’s minute; a minute that a timer of the process already ran is not run twice (the same run id, the same claim). `leyyo.delayed` (`@leyyo/delayed`) runs `delayedJobs.tick({ deadline })` and `leyyo.webhook` (`@leyyo/webhook`) runs `webhooks.tick({ deadline })`, both only with `isTimed: false` in their settings (`DelayedSettings`, `WebhookSettings`) and only from the start of the runner or sender until its drain. `leyyo.entity.loops` (`@leyyo/entity`) runs `entityLoops.tick(deadline)`: the outbox relay and the trash purge of the loops that run no loop of their own (the entity page). `isTimed` belongs to those two packages, not to the core: `true`, the default, keeps the runner’s own timer in the process and the round then does nothing; `false` is for a platform without a long-running process, where only the round runs them.',
     examples: [],
     nest: 'No counterpart.',
   },

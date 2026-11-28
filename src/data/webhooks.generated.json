@@ -112,8 +112,16 @@
     ],
     "webhooks-tick": [
       {
-        "label": "this run",
-        "code": "{\n  \"succeeded\": 5,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
+        "label": "sent before the tick",
+        "code": "0"
+      },
+      {
+        "label": "rounds of the tick",
+        "code": "[\n  {\n    \"name\": \"leyyo.core.background-work\",\n    \"isOk\": true\n  },\n  {\n    \"name\": \"leyyo.webhook\",\n    \"isOk\": true\n  }\n]"
+      },
+      {
+        "label": "calls Acme received",
+        "code": "5"
       }
     ],
     "webhooks-outbox": [

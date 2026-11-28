@@ -1415,7 +1415,7 @@
       }
     },
     "scheduler": {
-      "next": 29,
+      "next": 30,
       "examples": {
         "scheduler-job": { "n": 1 },
         "scheduler-timing": { "n": 2 },
@@ -1444,7 +1444,8 @@
         "scheduler-own-store-plugs": { "n": 25, "gone": true },
         "scheduler-lazy-job": { "n": 26 },
         "scheduler-lazy-record": { "n": 27 },
-        "scheduler-isolated-job": { "n": 28 }
+        "scheduler-isolated-job": { "n": 28 },
+        "scheduler-platform-cron": { "n": 29 }
       }
     },
     "search": {

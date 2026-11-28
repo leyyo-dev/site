@@ -919,6 +919,42 @@ spec:
     nest: 'A second entry file of your own that bootstraps the application context, calls the method and exits; claiming the time and recording the run are yours.',
   },
   {
+    id: 'platform-cron',
+    level: 'scale',
+    label: 'A platform cron',
+    summary:
+      '`SchedulerHost` adds the round `leyyo.scheduler` to `scheduledRounds` of `@leyyo/core` at bootstrap and removes it at shutdown; the round runs `scheduler.runTick(tick.at, tick.cron)`. The application never calls `runTick` itself: a Workers `scheduled` handler or the entry of a Kubernetes CronJob calls only `scheduledRounds.run({ at, cron, deadline, waitUntil })`, which runs the rounds of every package (the scheduled entry point page, /scheduled-entry-point/). A tick stands for its minute (`at` is cut to the minute): a job is due when the timing provider’s `matches(pattern, timezone, at)` says its pattern has that minute’s first second, in the job’s own time zone. Each run is the scheduled run of that minute, with its run id and its claim, so a tick sent twice, two isolates or pods, or a pod whose timer fired at the same minute run the job once: the round is added always, also next to a provider that times jobs in the process, and a minute a timer already ran is not run twice. Paused, disabled and stopped jobs are recorded `skipped`, a lazy job is imported by the one that won the claim, and the tick also does the beat (the takeover of dead runs of `at-least-once` jobs). Without jobs a tick does nothing; in the worker of an isolated job no round is added.',
+    examples: [
+      {
+        id: 'scheduler-platform-cron',
+        title: 'The scheduler on a Worker’s cron trigger',
+        source: 'scheduler-mono workspaces/base/README.md "A platform cron"',
+        intro:
+          'The Worker’s cron trigger fires every minute. The handler starts the application on its first call and hands the tick over; the round of the scheduler runs the jobs due in that minute, next to the rounds of the other packages.',
+        kind: 'code',
+        code: `// src/worker.ts: wrangler.toml's [triggers] crons = ["* * * * *"]
+import { config, lifecycle, scheduledRounds } from '@leyyo/core';
+
+export default {
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    if (!config.isLoaded) {
+      config.load({ env });
+      await lifecycle.start();
+    }
+    await scheduledRounds.run({
+      at: new Date(controller.scheduledTime),
+      cron: controller.cron,
+      waitUntil: ctx.waitUntil.bind(ctx),
+    });
+  },
+};`,
+        result:
+          'Each tick runs the jobs whose pattern has that minute, once across isolates and pods; a CronJob entry does the same with one tick per run and exits with 1 when a round failed.',
+      },
+    ],
+    nest: '`@nestjs/schedule` needs a running process; on a platform cron the handler calls the job by hand, with no claim against a second run.',
+  },
+  {
     id: 'production',
     level: 'scale',
     principles: ['12f-3', '12f-9'],

@@ -101,8 +101,10 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   <p>
     <code>leyyo doctor</code> checks what a project needs and is easy to forget: the
     <code>.gitignore</code> (<code>node_modules/</code>, <code>dist/</code>, <code>.env</code>), the
-    lock file, <code>.nvmrc</code> and an up-to-date <code>types.json</code>; <code>--fix</code>
-    mends what it can (<a href="/cli-doctor/">leyyo doctor</a>):
+    lock file, <code>.nvmrc</code>, and an up-to-date <code>types.json</code> and lazy module
+    <code>src/leyyo.lazy.gen.ts</code> (a stale one is a warning under <code>leyyo.cli.gen</code>);
+    <code>--fix</code> mends what it can, both files with one run of <code>leyyo gen</code> (
+    <a href="/cli-doctor/">leyyo doctor</a>):
   </p>
   <Code code={shell('npx leyyo doctor', run('gs-doctor'))} lang="bash" />
 

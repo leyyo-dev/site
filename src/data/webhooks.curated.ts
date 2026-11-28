@@ -34,13 +34,14 @@ import { memoryWebhookReceiver, memoryWebhookStore } from '@leyyo/webhook/testin
 /**
  * The test application of the examples, hidden: the key ring of `@leyyo/protect` (the secrets of
  * the endpoints are kept protected), the memory receiver behind the memory HTTP client, and the
- * memory store. `classes: []` keeps `WebhookHost` out, so only `runDue` runs rounds. `reply` makes
+ * memory store. `classes: []` (the default) keeps `WebhookHost` out, so only `runDue` runs rounds;
+ * the tick example passes `[WebhookHost]` for its round of `scheduledRounds`. `reply` makes
  * an answer of the partner's server, `ROUND` is the time of the first round.
  */
-const appOf = (settings = '', config = ''): string => `// hide-start
+const appOf = (settings = '', config = '', classes = '[]'): string => `// hide-start
 const receiver = memoryWebhookReceiver();
 const app = await testKit.app({
-  classes: [],
+  classes: ${classes},
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64')${config} },
   settings: { 'leyyo.webhook.WebhookSettings': { jitter: 0${settings} } },
   setup: async () => {
@@ -544,48 +545,61 @@ try {
     principles: ['12f-3'],
     label: 'Settings, and sending without a long-running process',
     summary:
-      '`WebhookSettings` (`leyyo.webhook.WebhookSettings`) are settings of the application, changeable while it runs: `{ "leyyo.webhook.WebhookSettings": { "pauseAfter": 5 } }`; every value is in the table below. On a platform without a long-running process (a function on a schedule, a Kubernetes CronJob) set `isTimed: false`: the sender keeps no timer, and the platform\'s trigger calls `webhooks.tick({ at, deadline })`, which runs rounds until one finds less than a batch or the deadline passes, and answers their `SendRound` added up (with nothing due, every count is 0). Give the deadline below the platform\'s time limit, minus `timeoutMs`; a claim that a killed function left holds only until `leaseMs` passes. `WebhookSchemaConfig` (`WEBHOOK_SCHEMA_ON_START`) is on Webhook stores (`/webhook-stores/`), with the schema step.',
+      '`WebhookSettings` (`leyyo.webhook.WebhookSettings`) are settings of the application, changeable while it runs: `{ "leyyo.webhook.WebhookSettings": { "pauseAfter": 5 } }`; every value is in the table below. On a platform without a long-running process (a function on a schedule, a Kubernetes CronJob) set `isTimed: false`: the sender keeps no timer, and the platform\'s trigger calls only `scheduledRounds.run({ at, cron, deadline, waitUntil })` of `@leyyo/core` (the scheduled entry point page), which runs the rounds of every package. `WebhookHost` adds the round `leyyo.webhook` at bootstrap and removes it at shutdown; it acts only with `isTimed: false`, and only from the start of the sender until its drain (with `true`, the default, the sender’s own timer runs the rounds and the round does nothing). The round runs `webhooks.tick({ deadline })`, which runs rounds until one finds less than a batch or the deadline passes, and answers their `SendRound` added up (with nothing due, every count is 0); the claims use the time the round runs, not the planned time of the tick, so a delivery that came due between the two is sent now. Give the deadline below the platform\'s time limit, minus `timeoutMs`; a claim that a killed function left holds only until `leaseMs` passes. `WebhookSchemaConfig` (`WEBHOOK_SCHEMA_ON_START`) is on Webhook stores (`/webhook-stores/`), with the schema step.',
     examples: [
       {
         id: 'webhooks-tick',
-        title: 'Webhooks from a function that runs every minute',
+        title: 'Webhooks from a cron trigger that fires every minute',
         intro:
-          'Velo’s small reseller app runs on a function platform: nothing keeps running between calls, so no timer can drive the sender. The platform calls a function every minute instead, and each run sends what is due, round after round, and stops before its deadline. Five rentals ended since the last run; the batch is two (`batchSize: 2`), so one run makes three rounds.',
+          'Velo’s small reseller app runs on a function platform: nothing keeps running between calls, so no timer can drive the sender. The platform’s cron fires every minute instead and hands its tick to `scheduledRounds.run`; the round of `@leyyo/webhook` sends what is due, round after round, and stops before the deadline. Five rentals ended since the last tick; the batch is two (`batchSize: 2`), so the tick makes three rounds.',
+        source: 'webhook-mono workspaces/base/README.md "A platform cron"',
         kind: 'run',
         logs: false,
-        code: `// src/functions/send-webhooks.ts: the platform calls it every minute
-import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+        code: `// src/worker.ts: the platform's cron calls it every minute
+import { scheduledRounds } from '@leyyo/core';
+import { WebhookHost, webhookEndpoints, webhooks } from '@leyyo/webhook';
 ${BASE}
 
-${appOf(', isTimed: false, batchSize: 2')}
+${appOf(', isTimed: false, batchSize: 2', '', '[WebhookHost]')}
 await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['*'] }); // hide
 for (const rentalId of ['r-1', 'r-2', 'r-3', 'r-4', 'r-5']) { // hide
   await webhooks.emit({ owner: 'org-velo', type: 'rentals.rental-ended', data: { rentalId } }); // hide
 } // hide
-async function sendWebhooks() {
-  // a minute of the platform, less the time limit of one call
-  return webhooks.tick({ deadline: new Date(Date.now() + 40_000) });
-}
+out('sent before the tick', receiver.calls.length); // hide
+// the tick of the platform: a minute, less the time limit of one call
+const report = await scheduledRounds.run({ deadline: new Date(Date.now() + 40_000) });
 
-out('this run', await sendWebhooks());
+out('rounds of the tick', report.rounds.map((r) => ({ name: r.name, isOk: r.isOk })));
+out('calls Acme received', receiver.calls.length);
 ${STOP}`,
       },
       {
         id: 'webhooks-function',
         title: 'The trigger and the setting it needs',
         intro:
-          'The same function as the platform sees it. `isTimed: false` in the settings keeps the sender from starting a timer of its own in a process that is frozen between calls.',
+          'The same Worker as the platform sees it. `isTimed: false` in the settings keeps the sender from starting a timer of its own in a process that is frozen between calls; the `scheduled` handler starts the application on its first call and hands every tick to `scheduledRounds.run`.',
+        source: 'webhook-mono workspaces/base/README.md "A platform cron"',
         kind: 'code',
-        code: `// src/functions/send-webhooks.ts
-// settings: { "leyyo.webhook.WebhookSettings": { "isTimed": false } }
-import { webhooks } from '@leyyo/webhook';
+        code: `// settings: { "leyyo.webhook.WebhookSettings": { "isTimed": false } }
+// src/worker.ts: wrangler.toml's [triggers] crons = ["* * * * *"]
+import { config, lifecycle, scheduledRounds } from '@leyyo/core';
 
-export const scheduled = async (): Promise<void> => {
-  // a minute of the platform, less the time limit of a call
-  await webhooks.tick({ deadline: new Date(Date.now() + 40_000) });
+export default {
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    if (!config.isLoaded) {
+      config.load({ env });
+      await lifecycle.start();
+    }
+    await scheduledRounds.run({
+      at: new Date(controller.scheduledTime),
+      cron: controller.cron,
+      deadline: new Date(Date.now() + 25_000), // within the trigger's time
+      waitUntil: ctx.waitUntil.bind(ctx),
+    });
+  },
 };`,
         result:
-          'Each run claims, sends and writes what is due, round after round, and returns before the deadline once a round finds less than a batch.',
+          'Each tick claims, sends and writes what is due, round after round, next to the rounds of the other packages, and returns before the deadline once a round finds less than a batch.',
       },
     ],
     nest: 'A worker process kept running for BullMQ; on a function platform the queue is polled by hand.',

@@ -181,7 +181,8 @@
     "lazy": {
       "sections": {
         "records": [
-          "common-d1451"
+          "common-d1451",
+          "common-d1424"
         ],
         "unit": [
           "common-d1243",
@@ -262,14 +263,6 @@
         "own-connection": [
           "common-d1261",
           "common-d1491"
-        ]
-      },
-      "rest": []
-    },
-    "pii": {
-      "sections": {
-        "log": [
-          "common-d1424"
         ]
       },
       "rest": []
@@ -654,7 +647,8 @@
         ]
       },
       "rest": [
-        "scheduler-d258"
+        "scheduler-d258",
+        "scheduler-d276"
       ]
     },
     "search": {
@@ -889,6 +883,7 @@
     "queue-d254": "A queue connection opens when it is first used",
     "scheduler-d244": "A job loaded only when it is due (2026-11-27)",
     "scheduler-d258": "Jobs run by a platform cron, without a timer (2026-11-27)",
+    "scheduler-d276": "Jobs run by a platform cron, without a timer (2026-11-27)",
     "search-d380": "Search engines that open on their first call (2026-11-27)",
     "search-d382": "Search engines that open on their first call (2026-11-27)",
     "security-d197": "Field access in both directions",
