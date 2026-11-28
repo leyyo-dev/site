@@ -4,7 +4,8 @@
  * fixes, what `stable` and `experimental` promise, the runtime floor and the supply chain. The
  * address is fixed: the SECURITY.md of every leyyo repository links it. The source is the user's
  * decisions of 2026-11-28 in leyyo/common-mono `docs/release.md` ("Release documents and supply
- * chain") and the repositories' SECURITY.md; what is planned is said to be planned.
+ * chain"), the repositories' SECURITY.md, and leyyo/cli-mono (the stability check of
+ * `leyyo doctor`, `leyyo-build sbom`); what is planned is said to be planned.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
@@ -28,6 +29,7 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
     { depth: 2, slug: 'stability', text: 'Stable and experimental' },
     { depth: 2, slug: 'runtime', text: 'The runtime' },
     { depth: 2, slug: 'supply-chain', text: 'The supply chain' },
+    { depth: 2, slug: 'sbom', text: 'The SBOM of a package' },
   ]}
 >
   <p>
@@ -122,6 +124,40 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
     <code>@leyyo/server-fastify</code> are stable, and the others are experimental. The{' '}
     <a href="/package-status/">package status</a> page shows the keyword of each package.
   </p>
+  <p>
+    <a href="/cli-doctor/">
+      <code>leyyo doctor</code>
+    </a>{' '}
+    checks it on every published package of the leyyo scope: exactly one of the two keywords, and
+    the README line under the keyword lines that says the same. A private package or an application
+    carries none. <code>leyyo doctor --fix</code>
+    sets a missing keyword from the package’s role in its sources:
+  </p>
+  <ul>
+    <li>
+      a driver, a package whose sources declare a data source setup class (
+      <code>{'{Provider}{Driver}Setup'}</code>) or a{' '}
+      <code>class X extends &lt;Area&gt;Provider</code>, is <code>experimental</code>, unless it is
+      one of the six stable drivers above;
+    </li>
+    <li>
+      a base, a <code>-types</code> package and a single package are <code>stable</code>;
+    </li>
+    <li>
+      for any other package <code>leyyo doctor</code> does not guess: it reports the keyword as one
+      to set by hand.
+    </li>
+  </ul>
+  <p>
+    It never overrides a keyword that is already there; it writes the README line from it. A new
+    monorepo of <code>leyyo new --mono</code> starts with its base marked stable.
+  </p>
+  <p>
+    A driver becomes stable by a decision, not by its age or its number of users: the maintainer
+    decides it, the driver is added to the list of stable drivers in the CLI, and its keyword and
+    README line change to <code>stable</code> with a release. From then on it follows the table of
+    the fixes above.
+  </p>
 
   <h2 id="runtime">The runtime</h2>
   <p>
@@ -137,15 +173,73 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
       authentication.
     </li>
     <li>
+      <strong>Built, not yet in every publish:</strong> a CycloneDX SBOM of each package, written by{' '}
+      <code>leyyo-build sbom</code> into <code>dist/leyyo.sbom.json</code>, as described{' '}
+      <a href="#sbom">below</a>. The publish tools do not run it yet, so a published package carries
+      the file only when its release ran the step by hand.
+    </li>
+    <li>
       <strong>Planned, not yet in place:</strong> npm provenance (publishing to npm from GitHub
-      Actions, so each package names the commit and the workflow that built it) and a CycloneDX SBOM
-      for every package.
+      Actions, so each package names the commit and the workflow that built it).
     </li>
     <li>
       <strong>Later:</strong> an OpenSSF Scorecard of the public repositories.
     </li>
   </ul>
-  <p>This page changes when one of them is in place; until then, none of them is promised.</p>
+  <p>
+    This page changes when one of them is in place; until then, none of the planned ones is
+    promised.
+  </p>
+
+  <h2 id="sbom">The SBOM of a package</h2>
+  <p>
+    <a href="/cli-leyyo-build/">
+      <code>leyyo-build sbom [dir]</code>
+    </a>{' '}
+    writes the software bill of materials of the package in <code>dir</code> (the current folder by
+    default) to <code>dist/leyyo.sbom.json</code>, as CycloneDX 1.6 JSON, which scanners and
+    dependency tracking tools read.
+  </p>
+  <ul>
+    <li>
+      <strong>In:</strong> the package’s own <code>dependencies</code> and{' '}
+      <code>optionalDependencies</code>, and their trees: what installing the package brings. Each
+      component has its package URL (<code>pkg:npm/%40scope/name@version</code>, also its{' '}
+      <code>bom-ref</code>), its SPDX license, the hashes of its tarball from the lockfile’s{' '}
+      <code>integrity</code> and the tarball’s URL; a dependency graph says which component needs
+      which.
+    </li>
+    <li>
+      <strong>Out:</strong> the package’s <code>peerDependencies</code> and{' '}
+      <code>devDependencies</code>. The application installs its peers itself, so they belong to the
+      application’s own SBOM; dev dependencies never reach it.
+    </li>
+    <li>
+      <strong>Where the versions come from:</strong> the nearest <code>package-lock.json</code> (a
+      monorepo’s lock at its root, workspaces followed through their links), else the installed{' '}
+      <code>node_modules</code>.
+    </li>
+    <li>
+      <strong>Deterministic:</strong> the file has no timestamp and no serial number, so the same
+      lockfile always writes the same file, and the files of two versions compare line by line.
+    </li>
+    <li>
+      <strong>Fails instead of guessing:</strong> without a name or a version in package.json, or
+      with a dependency that is neither in the lockfile nor installed, it writes nothing and exits
+      with 1.
+    </li>
+  </ul>
+  <p>
+    The file lives in <code>dist</code>, which a build empties, so the step runs after the last
+    build, like <code>leyyo-build coverage</code>:
+  </p>
+  <pre><code>npm run build             # rimraf dist, tsc, leyyo-build manifest, ...
+npx leyyo-build sbom      # in each package (or workspace) that is published
+npm publish               # a publish that does not build again</code></pre>
+  <p>
+    A publish tool that builds again before it publishes empties <code>dist</code>, and none of them
+    runs the step yet; wiring it into them is still open.
+  </p>
 
   <SeeAlso />
 </StarlightPage>

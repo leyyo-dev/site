@@ -334,14 +334,14 @@
                   "name": "an attached AWS broker is a `broker:aws-sns`",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 71
+                  "line": 73
                 },
                 {
                   "id": "broker-t36",
                   "name": "BROKER_AWS_* wins over the SDK variables, which are aliases",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 79
+                  "line": 81
                 },
                 {
                   "id": "broker-t189",
@@ -390,14 +390,14 @@
                   "name": "topic and queue names use _ for the dots and end with .fifo by default",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 52
+                  "line": 54
                 },
                 {
                   "id": "broker-t34",
                   "name": "a long queue name ends with a hash and stays within 80",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 61
+                  "line": 63
                 },
                 {
                   "id": "broker-t188",
@@ -439,14 +439,14 @@
                   "name": "each setup method is called once",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 45
+                  "line": 47
                 },
                 {
                   "id": "broker-t38",
                   "name": "credential options that do not fit together fail at connect, before AWS",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 108
+                  "line": 110
                 },
                 {
                   "id": "broker-t186",
@@ -589,7 +589,7 @@
                   "name": "a body that is not JSON goes to the dead letters of the topic at once and is deleted",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 259
+                  "line": 261
                 }
               ]
             },
@@ -690,7 +690,7 @@
                   "name": "its lease is lost before it shows again: the handler is told, the message is not deleted",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 1139
+                  "line": 1170
                 },
                 {
                   "id": "broker-t235",
@@ -892,7 +892,7 @@
                   "name": "a broadcast queue is tagged with its group, instance and heartbeat, and keeps messages an hour",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 620
+                  "line": 622
                 }
               ]
             },
@@ -906,14 +906,14 @@
                   "name": "a stale queue of another instance is removed with its subscription; fresh, own, untagged and foreign ones stay",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 661
+                  "line": 663
                 },
                 {
                   "id": "broker-t48",
                   "name": "missing permissions are logged and never break the consumer",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 698
+                  "line": 729
                 },
                 {
                   "id": "broker-t75",
@@ -934,7 +934,7 @@
                   "name": "a stale time not above twice the heartbeat stops the connect",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 750
+                  "line": 781
                 }
               ]
             }
@@ -1094,14 +1094,14 @@
                   "name": "throttling, a timeout and a message too large fail the call only; the rest marks the broker down",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 848
+                  "line": 879
                 },
                 {
                   "id": "broker-t58",
                   "name": "a failed receive reports the broker down; the next receive that works reports it up",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 935
+                  "line": 966
                 },
                 {
                   "id": "broker-t216",
@@ -1449,7 +1449,7 @@
                   "name": "a delete that never answers is cut at callTimeoutMs; the loop goes on, the broker stays up",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 1069
+                  "line": 1100
                 },
                 {
                   "id": "broker-t261",
@@ -1529,7 +1529,7 @@
                   "name": "a queue removed under its running consumer is created, subscribed and tagged again",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 820
+                  "line": 851
                 },
                 {
                   "id": "broker-t245",
@@ -1581,7 +1581,7 @@
                   "name": "the connection fields are sealed, so a change while running never touches them; tuning fields stay open",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 184
+                  "line": 186
                 },
                 {
                   "id": "broker-t195",
@@ -1626,7 +1626,7 @@
                   "name": "a stop ends a batch at its next message: the rest is given back unhandled",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 375
+                  "line": 377
                 },
                 {
                   "id": "broker-t288",
@@ -2857,7 +2857,7 @@
                   "name": "a rolling session ends maxLifetimeMs after its creation however often it is used",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 469
+                  "line": 497
                 }
               ]
             }
@@ -2929,21 +2929,21 @@
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 500
+                  "line": 528
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 526
+                  "line": 554
                 },
                 {
                   "id": "caller-t230",
                   "name": "@CallerSessionId and @CallerSession read the store once per call",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 549
+                  "line": 577
                 }
               ]
             },
@@ -2971,14 +2971,14 @@
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 500
+                  "line": 528
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 526
+                  "line": 554
                 }
               ]
             }
@@ -3033,7 +3033,7 @@
                   "name": "a sweep the store never answers is given up after sweepTimeoutMs; the next one runs",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 415
+                  "line": 417
                 },
                 {
                   "id": "caller-t202",
@@ -3047,7 +3047,7 @@
                   "name": "a store that fails to save after the handler is logged; the call keeps its answer",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 448
+                  "line": 476
                 }
               ]
             }
@@ -3457,7 +3457,7 @@
                   "name": "a scope, a GitHub organization and a written FQN prefix",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 340
+                  "line": 362
                 },
                 {
                   "id": "cli-t508",
@@ -3488,7 +3488,7 @@
                   "name": "an application reads its port through a config class: PORT=abc fails at the config load",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 294
+                  "line": 316
                 }
               ]
             }
@@ -4112,11 +4112,160 @@
           ]
         },
         {
+          "id": "cli-u561",
+          "slug": "cli-u561",
+          "title": "Every published package says how stable it is (2026-11-28)",
+          "isPlanned": false,
+          "line": 522,
+          "body": "**Situation.** A user picks between a Postgres driver and a Couchbase driver of the same area.\nBoth are on version 2.x; nothing tells them which one keeps its API and which may still change.\n\n**In NestJS.** The `@nestjs/*` packages share one major and promise semver as a whole; community\npackages say nothing, or a line in their README that nobody checks.\n\n**What Leyyo offers.** Every published leyyo library carries one keyword, `stable` or\n`experimental`, and the README line that says the same. `leyyo doctor` checks both; `--fix` sets\na missing keyword from the package's role in its sources: `experimental` for a driver (a\n`{Provider}{Driver}Setup` class or a `class X extends <Area>Provider`), unless it is one of the six\nstable drivers, `stable` for a base, a `-types` package or a single package. What it cannot tell\nit leaves to the developer, and a keyword already set is never overridden. A driver becomes stable\nonly by the user's word and a change to the list in the CLI.\n\n**What it brings.**\n\n- The npm page and the README say the promise of each package, in the same words everywhere.\n- No package is published without it; `doctor` fails until it is set.\n- A new driver starts experimental without anyone remembering to mark it.\n\n\nreported as \"set it by hand\", never guessed\n\nremoves it",
+          "labels": [
+            {
+              "id": "cli-u561",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cli-t554",
+                  "name": "a published leyyo package says its stability once, in its keywords and its README",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/doctor.test.ts",
+                  "line": 585
+                }
+              ]
+            },
+            {
+              "id": "cli-e562",
+              "kind": "edge-case",
+              "text": "A package whose role the sources do not show (an extension, a helper):",
+              "tests": [
+                {
+                  "id": "cli-t554",
+                  "name": "a published leyyo package says its stability once, in its keywords and its README",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/doctor.test.ts",
+                  "line": 585
+                }
+              ]
+            },
+            {
+              "id": "cli-e563",
+              "kind": "edge-case",
+              "text": "An application or a private package with a stability keyword: `--fix`",
+              "tests": [
+                {
+                  "id": "cli-t554",
+                  "name": "a published leyyo package says its stability once, in its keywords and its README",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/doctor.test.ts",
+                  "line": 585
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cli-u564",
+          "slug": "cli-u564",
+          "title": "Every release writes its changelog (2026-11-28)",
+          "isPlanned": false,
+          "line": 552,
+          "body": "**Situation.** A user upgrades a package from 1.2.3 to 1.3.0 and wants to know what changed. The\ncommit messages are in git; the package carries nothing.\n\n**In NestJS.** Nest keeps a changelog through its release tooling (GitHub releases); an\napplication's own libraries need a tool of their own (`changesets`, `standard-version`) and its\nsetup.\n\n**What Leyyo offers.** `leyyo commit` adds `## <version> (YYYY-MM-DD)` with the commit message on\ntop of `CHANGELOG.md` of every published package whose version it raises, by the build number,\nby `bump` or by hand, and lists the file in `files` when the package has them. A new file starts\nwith `# Changelog`; the older sections and the text above them are never touched, and a version\nalready present is skipped. An unstaged edit in a file it would write stops the commit\n(`leyyo.cli.commit.unstaged`); a failed commit removes a changelog it created.\n\n**What it brings.**\n\n- The changelog is in the package, next to its README, without a second tool.\n- Edits by hand stay; the tool only adds on top.\n- A commit never overwrites work the developer has not staged.\n\n\nnone either\n\nremoved, from the index too",
+          "labels": [
+            {
+              "id": "cli-u564",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cli-t555",
+                  "name": "a new section goes on top, the old ones and the text above stay as written",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/local.test.ts",
+                  "line": 1087
+                },
+                {
+                  "id": "cli-t556",
+                  "name": "leyyo commit writes the changelog of every published package it raises",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/local.test.ts",
+                  "line": 1128
+                }
+              ]
+            },
+            {
+              "id": "cli-e565",
+              "kind": "edge-case",
+              "text": "A private package (an application): no changelog; `leyyo reset` writes",
+              "tests": [
+                {
+                  "id": "cli-t556",
+                  "name": "leyyo commit writes the changelog of every published package it raises",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/local.test.ts",
+                  "line": 1128
+                }
+              ]
+            },
+            {
+              "id": "cli-e566",
+              "kind": "edge-case",
+              "text": "The commit fails (the hook refuses it): the changelog it created is",
+              "tests": [
+                {
+                  "id": "cli-t556",
+                  "name": "leyyo commit writes the changelog of every published package it raises",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/local.test.ts",
+                  "line": 1128
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cli-u567",
+          "slug": "cli-u567",
+          "title": "Every published package can carry its SBOM (2026-11-28)",
+          "isPlanned": false,
+          "line": 582,
+          "body": "**Situation.** A company's security team asks for the software bill of materials of every\npackage it installs, to match its dependencies against vulnerability feeds and license rules.\n\n**In NestJS.** Nest ships no SBOM; the application runs `npm sbom` or a scanner over its own\ntree.\n\n**What Leyyo offers.** `leyyo-build sbom` writes `dist/leyyo.sbom.json` in CycloneDX 1.6: the\npackage's `dependencies` and `optionalDependencies` and their trees, never its peers or dev\ndependencies, with a package URL, license, tarball hashes and URL for each component and the\ndependency graph. The versions come from the nearest `package-lock.json` (a monorepo's root lock,\nworkspaces followed through links) or from `node_modules`. There is no timestamp or serial, so\nthe same lockfile writes the same file; a missing name, version or dependency writes nothing and\nexits with 1.\n\n**What it brings.**\n\n- The SBOM of a version can travel inside the version, read by any CycloneDX tool.\n- Two versions' files compare line by line; a diff shows only real dependency changes.\n\n\nwritten, exit 1 (`sbom not written: ...`, run `npm install`)",
+          "labels": [
+            {
+              "id": "cli-u567",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cli-t557",
+                  "name": "the production dependencies of a package as CycloneDX, from the lockfile or the installed tree",
+                  "package": "@leyyo/build",
+                  "file": "workspaces/build/test/sbom.test.ts",
+                  "line": 26
+                }
+              ]
+            },
+            {
+              "id": "cli-e568",
+              "kind": "edge-case",
+              "text": "A dependency that is neither in the lockfile nor installed: nothing is",
+              "tests": [
+                {
+                  "id": "cli-t557",
+                  "name": "the production dependencies of a package as CycloneDX, from the lockfile or the installed tree",
+                  "package": "@leyyo/build",
+                  "file": "workspaces/build/test/sbom.test.ts",
+                  "line": 26
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "cli-u62",
           "slug": "cli-u62",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 522,
+          "line": 608,
           "body": "- Builds are plain `npm run build` (tsc, then `leyyo-build manifest`), like `nest build`;\n  `leyyo minify` runs terser over `dist` with class and function names kept.\n- `leyyo start` and `nest start --watch` both run the application in development.\n- `--help` on every command prints its description and never runs it.",
           "labels": [
             {
@@ -14421,7 +14570,7 @@
                   "name": "a chunk over the store's limit or the server's body limit stops the start",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/setup.test.ts",
-                  "line": 81
+                  "line": 82
                 }
               ]
             }
@@ -15834,28 +15983,28 @@
                   "name": "the package is registered once, and a recovery name once",
                   "package": "@leyyo/flow",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 12
+                  "line": 13
                 },
                 {
                   "id": "flow-t111",
                   "name": "runAll asks every recovery and sums them; one that fails does not stop the others",
                   "package": "@leyyo/flow",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 23
+                  "line": 24
                 },
                 {
                   "id": "flow-t112",
                   "name": "FlowHost runs a round when the application is ready and stops at the drain",
                   "package": "@leyyo/flow",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 38
+                  "line": 39
                 },
                 {
                   "id": "flow-t113",
                   "name": "timerDelayer wakes the target at its time",
                   "package": "@leyyo/flow",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 53
+                  "line": 54
                 }
               ]
             }
@@ -20906,14 +21055,14 @@
                   "name": "its declaration is checked where it is made, and an FQN of no unit stops the start",
                   "package": "@leyyo/mqtt",
                   "file": "workspaces/base/test/lazy-subscriber.test.ts",
-                  "line": 148
+                  "line": 186
                 },
                 {
                   "id": "mqtt-t212",
                   "name": "a load that fails, or a class that does not fit, fails the message like a handler; the subscription runs on and the next message loads again",
                   "package": "@leyyo/mqtt",
                   "file": "workspaces/base/test/lazy-subscriber.test.ts",
-                  "line": 192
+                  "line": 230
                 }
               ]
             }
@@ -26420,35 +26569,35 @@
                   "name": "runs every job whose pattern matches the minute in its own time zone",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 103
+                  "line": 113
                 },
                 {
                   "id": "scheduler-t249",
                   "name": "is claimed, then imported; a claim another pod won imports nothing",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 229
+                  "line": 239
                 },
                 {
                   "id": "scheduler-t250",
                   "name": "two ticks of the same minute, and a timer of it, run the job once",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 132
+                  "line": 142
                 },
                 {
                   "id": "scheduler-t251",
                   "name": "a paused, disabled or stopped job is skipped, as at a timed run",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 151
+                  "line": 161
                 },
                 {
                   "id": "scheduler-t252",
                   "name": "a tick is one beat: it takes over a dead run and tells the hooks",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 171
+                  "line": 181
                 },
                 {
                   "id": "scheduler-t253",
@@ -26576,7 +26725,7 @@
                   "name": "two ticks of the same minute, and a timer of it, run the job once",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 132
+                  "line": 142
                 }
               ]
             },

@@ -9,7 +9,7 @@ export const COMMAND: CliCommand = {
     'Sets every package of the repository to one version and every range on them to ^<version>, in one commit of its own.',
   usage: ['leyyo reset <x.y.z> [-m "<message>"]'],
   details: [
-    'A fresh start for a repository whose packages drifted apart, or the first stable release: every package gets the version, every range of the repository on its own scope becomes `^<x.y.z>` (links like `*` stay), the lock file follows, and only that is committed. The pre-commit hook accepts this one commit as a fresh start (`LEYYO_RESET`); every commit after it follows the usual rule.',
+    'A fresh start for a repository whose packages drifted apart, or the first stable release: every package gets the version, every range of the repository on its own scope becomes `^<x.y.z>` (links like `*` stay), the lock file follows, and only that is committed. The pre-commit hook accepts this one commit as a fresh start (`LEYYO_RESET`); every commit after it follows the usual rule. It writes no `CHANGELOG.md` section; the changelogs start with the next `leyyo commit`.',
   ],
   options: [
     { name: '<x.y.z>', does: 'the version every package gets' },
