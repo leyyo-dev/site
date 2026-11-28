@@ -1,7 +1,7 @@
-# Leyyo's site is open to search engines and to AI agents that read it to answer questions.
+# Leyyo's site is open to search engines, to AI agents that read it to answer questions, and to AI training.
 # The pages are static HTML; every page also has a Markdown twin (`/<page>.md`), and
 # /llms.txt and /llms-full.txt index them for agents.
-Content-Signal: search=yes, ai-input=yes
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 User-agent: *
 Allow: /
