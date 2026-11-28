@@ -34,6 +34,44 @@
         "code": "{\n  \"code\": \"leyyo.file.chunked.chunk-over-body-limit\",\n  \"fix\": \"Raise bodyLimitBytes of the server (.http({ bodyLimitBytes: 8388608 })), or take smaller chunks.\"\n}"
       }
     ],
+    "chunked-native-parts": [
+      {
+        "label": "part size",
+        "code": "5242880"
+      },
+      {
+        "label": "after 4 chunks",
+        "code": "{\n  \"calls\": [],\n  \"chunkRows\": 4\n}"
+      },
+      {
+        "label": "after 7 chunks",
+        "code": "{\n  \"calls\": [\n    \"part 1: 5.00 MiB\"\n  ],\n  \"chunkRows\": 3\n}"
+      },
+      {
+        "label": "after 12 chunks",
+        "code": "{\n  \"calls\": [\n    \"part 1: 5.00 MiB\",\n    \"part 2: 5.00 MiB\"\n  ],\n  \"chunkRows\": 3\n}"
+      },
+      {
+        "label": "last.status",
+        "code": "200"
+      },
+      {
+        "label": "last.body",
+        "code": "{\n  \"key\": \"repairs/r-1001.mp4\",\n  \"sizeBytes\": 12583012\n}"
+      },
+      {
+        "label": "calls",
+        "code": "[\n  \"part 1: 5.00 MiB\",\n  \"part 2: 5.00 MiB\",\n  \"part 3: 2.00 MiB\"\n]"
+      },
+      {
+        "label": "the object",
+        "code": "{\n  \"size\": 12583012,\n  \"contentType\": \"video/mp4\"\n}"
+      },
+      {
+        "label": "chunk rows after the completion",
+        "code": "0"
+      }
+    ],
     "chunked-document-store": [
       {
         "label": "largest chunk",

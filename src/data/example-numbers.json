@@ -161,7 +161,7 @@
       }
     },
     "chunked": {
-      "next": 9,
+      "next": 10,
       "examples": {
         "chunked-route": { "n": 1 },
         "chunked-finished-file": { "n": 2 },
@@ -170,7 +170,8 @@
         "chunked-body-limit": { "n": 5 },
         "chunked-sql-store": { "n": 6 },
         "chunked-events": { "n": 7 },
-        "chunked-document-store": { "n": 8 }
+        "chunked-document-store": { "n": 8 },
+        "chunked-native-parts": { "n": 9 }
       }
     },
     "cloud": {

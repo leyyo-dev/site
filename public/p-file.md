@@ -220,7 +220,43 @@ ChunkedUploader.create()
 - Oracle's `BLOB` and `CLOB` columns are read inside a transaction, so their content is read on
   the connection that fetched them.
 
-**file-u129** file-t127, file-t128
+**file-u129** file-t127, file-t128, file-t137
+
+### Resumable uploads on a document database without transactions (2026-11-28)
+
+**Situation.** A company keeps its data in MongoDB (or Couchbase, Firestore, Cosmos DB, DynamoDB)
+and runs no SQL database. Its resumable uploads need the sessions and the chunks in a database
+every pod shares; two pods may receive the same chunk at once after a retry, and a pod may die
+between two writes.
+
+**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to
+share) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a document database is
+written by hand, with its own answer to two writes at one offset, often a multi-document
+transaction that not every database or deployment offers.
+
+**What Leyyo offers.** `documentChunkStore(...)` of `@leyyo/file-chunked-document` keeps an upload
+as a document of `chunked_uploads` and each chunk as a document of `chunked_upload_parts`, its
+bytes as base64, on every driver of `@leyyo/document` and on the memory store. A chunk is written
+first, then the upload moves its offset with the CAS of the read; each chunk carries the nonce of
+the one before it, so of two writes at one offset only the winner is ever read, and a chunk left
+by a pod that died between the two writes is skipped and removed with the upload. The largest
+chunk is what fits the store's largest document as base64 (about 12 MiB on MongoDB, 297 KiB on
+DynamoDB); `shouldCreateCollections` makes the collections and their indexes.
+
+```ts
+DocumentMongodb.create().configure(DOCUMENT_MONGODB_CONFIG).attach();
+ChunkedUploader.create()
+  .store(documentChunkStore('main', { shouldCreateCollections: true }))
+  .attach();
+```
+
+**What it brings.**
+
+- Resumable uploads on the document database the service already has, with no transaction.
+- A race at one offset ends with one chunk read and the other call told that the offset moved.
+- A chunk size the store cannot take, or a wrong store, stops the start.
+
+**file-u138** file-t134, file-t135, file-t136
 
 ### One upload rule, checked before and after the bytes (2026-11-26)
 
@@ -344,6 +380,39 @@ a sweep removed. The counters `file_chunked_uploads_started_total`, `..._complet
 - The counters come with the package; a dashboard needs no code of the service.
 
 **file-u132** file-t130, file-t131
+
+### Resumable uploads that never copy the file twice (2026-11-28)
+
+**Situation.** A video platform takes 3 GB recordings by tus, chunk by chunk, each chunk on
+whichever pod the load balancer picks. Keeping every chunk in the database until the last one and
+then writing the whole file to S3 again doubles the bytes moved and keeps gigabytes in the
+database per open upload.
+
+**In NestJS.** `@tus/s3-store` of `@tus/server` writes the chunks to S3's multipart upload, but
+keeps its own state in the bucket (an `.info` object, and an incomplete part it uploads and reads
+back around the chunks), each storage needs another store package with its own behaviour, and the
+rules and the probe of the file run nowhere: the service reads the object back to check it.
+
+**What Leyyo offers.** Native parts of `@leyyo/file-chunked`: on a route with `as: 'bucket'` whose
+target has multipart uploads (S3 and its vendors, Azure, GCS, a folder, SFTP, the memory bucket)
+and a file larger than one part, the creation starts the multipart upload, every full part goes to
+`putPart` as soon as its chunks are in and those chunks are dropped, and the completion writes the
+last part and puts the parts together. The part size is
+`max(minPartBytes, 5 MiB, ceil(length / maxParts))` in whole MiB, one size for every part but the
+last. The probe reads the head of the finished object with one ranged `get`. The SQL store keeps
+the parts in `chunked_upload_bucket_parts`, the document store in a collection of that name.
+
+**What it brings.**
+
+- The store holds about one part per upload, and the bytes go to the storage once.
+- A failed handler keeps the object, and the repeat of the last chunk takes it; a termination, the
+  expiry and the sweep abort the multipart upload and delete an assembled object.
+- A multipart upload the storage lost, or chunks that are gone, end the upload with 404 instead of
+  a broken file.
+- Files of one part or less, and targets without multipart uploads, keep the old path, with no
+  setting.
+
+**file-u148** file-t139, file-t140, file-t141, file-t142, file-t143, file-t144, file-t145, file-t146
 
 ## The NestJS way and the Leyyo way
 

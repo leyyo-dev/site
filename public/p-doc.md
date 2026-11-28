@@ -392,8 +392,10 @@ AsyncApiProvider.create()
 - Dead letter targets and Leyyo's own events are left out; every message has a seeded example.
 - None of the messaging packages is a dependency: the decorators are read from the registry by
   their FQNs.
+- `AsyncApiHost` documents the classes of the application it runs in (its container), as
+  `OpenApiHost` does, so a test application with its own `classes` shows only its own.
 
-**doc-u15**
+**doc-u15** doc-t163
 
 ### Every service's documents in one place
 

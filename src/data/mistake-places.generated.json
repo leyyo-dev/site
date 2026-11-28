@@ -478,15 +478,15 @@
       "sections": {
         "tus": [
           "file-d47"
+        ],
+        "what-happens": [
+          "file-d74"
         ]
       },
       "rest": []
     },
     "file-downloads": {
       "sections": {
-        "hook": [
-          "file-d74"
-        ],
         "redirect": [
           "file-d116"
         ],

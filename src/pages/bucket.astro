@@ -385,6 +385,25 @@ const MORE = [
       aborted; R2 takes parts of one size but the last. The calls, the limits and the errors are in
       <a href="#multipart">An object written in parts</a>.
     </p>
+    <p class="ly-small">
+      GCS has no multipart upload of S3's kind (a resumable session takes its bytes only in order
+      and in multiples of 256 KiB), so each part is an object of its own. An upload is the folder
+      <code>.leyyo-parts/&lt;uuid&gt;/</code> under the <code>prefix</code> of the connection:
+      <code>upload.json</code> holds the key and the headers, and each part is the object
+      <code>&lt;number&gt;-&lt;md5&gt;</code>, the MD5 in hex being its entity tag. The completion
+      checks the parts against the folder, composes them in the order of their numbers, 32 per
+      <code>compose</code> request and chained for more (at most 323 requests for 10000 parts); the
+      last one writes the key with the content type, disposition, cache-control and metadata, then
+      the folder is deleted. <code>abortMultipart</code> deletes the folder, and <code>list</code>{' '}
+      never shows it. An upload nobody completed or aborted keeps its parts: add a lifecycle rule to
+      the bucket,{' '}
+      <code>
+        {
+          '{ "action": { "type": "Delete" }, "condition": { "age": 7, "matchesPrefix": [".leyyo-parts/"] } }'
+        }
+      </code>{' '}
+      (with a <code>prefix</code>,<code>&lt;prefix&gt;/.leyyo-parts/</code>).
+    </p>
 
     <h3 id="moving-from-a-node-body">Moving from a Node.js body</h3>
     <p>
