@@ -1,5 +1,9 @@
 ---
-title: Thin core, growing edges
+title: Leyyo — Thin core, growing edges
+# The page's own <title>, kept as it is by src/components/Head.astro (no "Leyyo | " in front).
+head:
+  - tag: title
+    content: Leyyo — Thin core, growing edges
 description: Thin core, growing edges… until your perfect fit. A TypeScript platform for Node.js services.
 template: splash
 hero:
@@ -12,9 +16,28 @@ hero:
     - text: Side by side with NestJS
       link: /vs-nestjs/
       variant: minimal
+  # The right column of the hero (under the buttons on a phone): a short card on AI agents, its
+  # full section at the end of the page (#built-for-ai-agents-first). Styled in brand.css.
+  image:
+    html: |
+      <aside class="ly-hero-agents" aria-labelledby="ly-hero-agents-title">
+        <p class="ly-hero-agents-title" id="ly-hero-agents-title">Built for AI agents first</p>
+        <p class="ly-hero-agents-lead">Leyyo’s rules were written for AI agents first — and what is clear enough for an agent is clear for you.</p>
+        <ul>
+          <li><b>One name for everything:</b> every class, error and setting has one FQN.</li>
+          <li><b>Mistakes that carry their fix:</b> each developer error says how to repair it.</li>
+          <li><b>No magic:</b> the start refuses what is ambiguous.</li>
+          <li><b>Docs an agent reads as text:</b> <code>llms.txt</code> and a Markdown twin of every page.</li>
+        </ul>
+        <a class="ly-hero-agents-more" href="#built-for-ai-agents-first">Why AI agents work well in Leyyo →</a>
+      </aside>
 ---
 
 import Persona from '../../components/Persona.astro';
+
+## Same service. Less to remember.
+
+<Persona>
 
 <figure class="ly-foreword" aria-label="Foreword">
 <blockquote>
@@ -28,6 +51,8 @@ Leyyo was built to turn firefighting back into engineering. No ceremony: rules b
 </blockquote>
 <figcaption>— the author of Leyyo</figcaption>
 </figure>
+
+</Persona>
 
 <div class="ly-agents">
 
@@ -45,7 +70,3 @@ Is a framework still needed now that AI agents write code? More than before. Ley
 An agent working in Leyyo has less to guess, and less to guess means less to get wrong — for the agent and for you.
 
 </div>
-
-## Same service. Less to remember.
-
-<Persona />

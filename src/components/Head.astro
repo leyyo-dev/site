@@ -1,0 +1,37 @@
+---
+/**
+ * Starlight's `Head`, overridden (astro.config.mjs, `components.Head`): the brand comes first in
+ * every title (the user, 2026-11-28), "Leyyo | Caches" instead of Starlight's "Caches | Leyyo", in
+ * `<title>`, `og:title` and `twitter:title` alike.
+ *
+ * A page that sets its own `<title>` in its `head` frontmatter keeps it as it is, and its
+ * `og:title` and `twitter:title` follow it: the home page, "Leyyo — Thin core, growing edges".
+ * The Markdown twins and `llms*.txt` take their headings from the page's `<h1>`, not from here.
+ */
+const { head, entry } = Astro.locals.starlightRoute;
+
+const pageTitle = entry.data.title;
+const siteTitle = head.find((h) => h.tag === 'meta' && h.attrs?.property === 'og:site_name')?.attrs
+  ?.content;
+const ownTitle = head.find((h) => h.tag === 'title')?.content;
+// Starlight's own form, "<page> | <site>" (the default `titleDelimiter`); anything else came from
+// the page's `head` frontmatter and stays.
+const isStarlightTitle = ownTitle === `${pageTitle} | ${siteTitle}`;
+const title =
+  ownTitle !== undefined && !isStarlightTitle ? ownTitle : `${siteTitle} | ${pageTitle}`;
+
+const entries = head
+  .map((h) => {
+    if (h.tag === 'title') return { ...h, content: title };
+    if (h.tag === 'meta' && h.attrs?.property === 'og:title') {
+      return { ...h, attrs: { ...h.attrs, content: title } };
+    }
+    return h;
+  })
+  .filter((h) => !(h.tag === 'meta' && h.attrs?.name === 'twitter:title'));
+entries.push({ tag: 'meta', attrs: { name: 'twitter:title', content: title }, content: '' });
+---
+
+{entries.map(({ tag: Tag, attrs, content }) => (
+  <Tag {...attrs} set:html={content} />
+))}

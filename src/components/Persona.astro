@@ -1,7 +1,8 @@
 ---
 /**
  * The landing page's question "Who are you?": a choice shows a sentence, its next steps and the
- * cards of its tags, and goes into the address (`/?for=serverless`).
+ * cards of its tags, and goes into the address (`/?for=serverless`). What the page passes inside it
+ * (the home page's foreword) stands between the question and the examples.
  */
 import { lineTool } from '../data/versions';
 import { CARDS } from '../data/cards';
@@ -42,6 +43,8 @@ const tagsOf = Object.fromEntries(personas.map((p) => [p.id, p.tags]));
       </div>
     ))}
   </div>
+
+  <slot />
 
   <p class="ly-status">
     <span data-status>All {cards.length} examples</span>

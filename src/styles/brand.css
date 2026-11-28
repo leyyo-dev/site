@@ -665,12 +665,65 @@ code {
 }
 
 /*
- * The home page: the author's foreword, a quiet signed block under the hero, and the section on
- * agents after it (src/content/docs/index.mdx).
+ * The home page (src/content/docs/index.mdx): the card on AI agents in the hero's right column
+ * (Starlight's `hero.image.html`), the author's foreword, a quiet signed block between "Who are
+ * you?" and the examples, and the full section on agents at the end.
  */
+.hero > .hero-html {
+  /* Starlight puts the image above the text on a phone; the card goes under the buttons. */
+  order: 2;
+  width: 100%;
+  margin-inline: 0;
+}
+.ly-hero-agents {
+  padding: 1rem 1.25rem;
+  border-inline-start: 2px solid var(--sl-color-accent);
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+  color: var(--sl-color-gray-2);
+  text-align: start;
+}
+.ly-hero-agents > * + * {
+  margin-top: 0.6rem;
+}
+.ly-hero-agents-title {
+  font-size: var(--sl-text-lg);
+  font-weight: 500;
+  line-height: var(--sl-line-height-headings);
+  color: var(--sl-color-white);
+}
+.ly-hero-agents ul {
+  margin: 0.75rem 0 0;
+  padding-inline-start: 1.1rem;
+}
+.ly-hero-agents li + li {
+  margin-top: 0.35rem;
+}
+.ly-hero-agents b {
+  font-weight: 500;
+  color: var(--sl-color-gray-1);
+}
+.ly-hero-agents code {
+  font-size: 0.9em;
+}
+.ly-hero-agents-more {
+  display: inline-block;
+  margin-top: 0.85rem;
+  font-weight: 500;
+  color: var(--sl-color-accent);
+  text-decoration: none;
+}
+.ly-hero-agents-more:hover {
+  text-decoration: underline;
+}
+@media (min-width: 50rem) {
+  .hero > .hero-html {
+    align-self: center;
+  }
+}
 .ly-foreword {
   max-width: 44rem;
-  margin: 0 auto;
+  margin: 1.5rem auto;
   padding: 1.25rem 1.5rem;
   border-inline-start: 3px solid var(--sl-color-accent);
   background: var(--sl-color-gray-6);

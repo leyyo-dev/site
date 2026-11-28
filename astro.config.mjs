@@ -37,7 +37,7 @@ export default defineConfig({
       },
     }),
     starlight({
-      title: 'leyyo',
+      title: 'Leyyo',
       description:
         'Thin core, growing edges… until your perfect fit. A TypeScript platform for Node.js services.',
       logo: {
@@ -61,7 +61,11 @@ export default defineConfig({
       editLink: { baseUrl: 'https://github.com/leyyo-dev/site/edit/main/' },
       // The launch notice on every page (src/components/LaunchNotice.astro, its switch inside);
       // remove this line after the launch to get Starlight's own Banner back.
-      components: { Banner: './src/components/LaunchNotice.astro' },
+      // The brand first in every title, "Leyyo | Caches" (src/components/Head.astro).
+      components: {
+        Banner: './src/components/LaunchNotice.astro',
+        Head: './src/components/Head.astro',
+      },
       customCss: [
         '@fontsource/jost/400.css',
         '@fontsource/jost/500.css',
