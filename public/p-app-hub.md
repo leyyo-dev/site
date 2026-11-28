@@ -139,3 +139,81 @@ hubAreas.logger(logLevels);
 - Off by default (`HUB_LOGGER_CAN_SET_LEVELS`); a deployment turns it on.
 
 **app-u31**
+
+## Signatures
+
+```ts
+class ConfigArea {
+  constructor(configTarget: ConfigChangesTarget, settingsTarget?: ConfigChangesTarget);
+  area(): HubArea;
+  $testReset(): void;
+}
+interface ConfigChangesTarget {
+  schema(): unknown;
+  apply(values: SectionValues, options: { readonly actor: string; readonly reason?: string; }): Promise<unknown>;
+}
+class HubConfigConfig {
+  shouldFetchOnStart: boolean;
+  canChange: boolean;
+  signingKey: string | undefined;
+  previousSigningKey: string | undefined;
+}
+class HubErrorsConfig {
+  shouldFetchOnStart: boolean;
+  canWatch: boolean;
+  maxWatched: number;
+  windowMs: number;
+  maxPerSecond: number;
+  signingKey: string | undefined;
+  previousSigningKey: string | undefined;
+}
+const errorHub: ErrorHub;
+interface ErrorHub {
+  readonly watched: readonly string[];
+  $testApply(watch: ErrorWatch): void;
+  $testReset(): void;
+}
+interface ErrorRaised extends PublicError {
+  readonly service: string;
+  readonly pod: string;
+  readonly correlationId?: string;
+  readonly at: string;
+  readonly count?: number;
+  readonly firstAt?: string;
+}
+interface ErrorWatch {
+  readonly service?: string;
+  readonly version?: number;
+  readonly on?: readonly string[];
+  readonly off?: readonly string[];
+}
+class HubLoggerConfig {
+  shouldFetchOnStart: boolean;
+  canSetLevels: boolean;
+  signingKey: string | undefined;
+  previousSigningKey: string | undefined;
+}
+class LoggerArea {
+  constructor(target: LoggerLevelsTarget);
+  area(): HubArea;
+  $testReset(): void;
+}
+interface LoggerLevelsTarget {
+  resetLevels(layer: 'ota'): unknown;
+  readonly ota: { setLevels(patch: LevelPatch, change: { readonly actor: string; readonly reason?: string; }): readonly string[]; };
+}
+class HubMessagingConfig {
+  commands: string[];
+}
+class MessagingArea {
+  join(): void;
+}
+const hubAreas: HubAreas;
+interface HubAreas {
+  errors(): void;
+  logger(target: LoggerLevelsTarget): void;
+  config(configTarget: ConfigChangesTarget, settingsTarget?: ConfigChangesTarget): void;
+  messaging(): void;
+  $testReset(): void;
+}
+```

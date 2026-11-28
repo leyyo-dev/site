@@ -188,6 +188,26 @@ service with a scheduler on its defaults sets `INFRA_FORCE_EXIT_AFTER_MS=65000`,
 - controller: `InfraMetricsController` (leyyo.infra.InfraMetricsController)
 - host: `InfraHost`
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.infra.health.duplicate-check`: The health check <check.name> is registered twice
+  - Why: The readiness report has one entry per check name; a second check of the same name would hide the first.
+  - Fix: Register "<check.name>" once (e.g. in one @OnBootstrap hook), or give the second check another name.
+- `leyyo.infra.health.invalid-check-name`: The health check name <check.name> is not lowercase kebab-case
+  - Why: Check names are keys of the readiness report and the health endpoints; they are lowercase kebab-case.
+  - Fix: Name the check in lowercase kebab-case: health.register({ name: 'payment-service', check: () => ... }).
+- `leyyo.infra.info.duplicate-part`: The service info part <name> is added twice
+  - Why: The answer of /infra/info has one entry per part name; a second part of the same name would hide the first.
+  - Fix: Add "<name>" once (e.g. in one @OnBootstrap hook), or give the second part another name.
+- `leyyo.infra.info.invalid-part-name`: The service info part name <name> is not lowercase kebab-case
+  - Why: A part is a key of the answer of /infra/info; its names are lowercase kebab-case, like the names of the health checks.
+  - Fix: Name the part in lowercase kebab-case: serviceInfoReader.addPart('scheduler', () => ({ jobs })).
+- `leyyo.infra.metrics.duplicate`: The metric <name> is created twice
+  - Why: A metric name is registered once per process; a second create would split its values or fail in prom-client.
+  - Fix: Create "<name>" once (e.g. a field of a singleton service) and share the instance, or give the second metric another name.
+
 ## Use cases
 
 ### A drain that fails readiness first (`@leyyo/app-infra`)
@@ -370,3 +390,138 @@ import '@leyyo/app-otel';
 Prometheus endpoint, so a service has one way to export each signal.
 
 **app-u25**
+
+## Signatures
+
+```ts
+class InfraConfig {
+  drainDelayMs: number;
+  forceExitAfterMs: number;
+  checkTimeoutMs: number;
+  cacheTtlMs: number;
+  metricsToken: string | undefined;
+  healthPath: string;
+  metricsPath: string;
+  infoDependencies: InfoDependencies;
+  publicReadyDetails: boolean;
+  criticalRequired: boolean;
+  collectDefaultMetrics: boolean;
+}
+const ComponentStatusItems: readonly [ComponentStatus, ...ComponentStatus[]];
+type ComponentStatus = (typeof ITEMS)[number];
+class HealthCheckTimeoutError extends BaseError {}
+const HealthStatusItems: readonly [HealthStatus, ...HealthStatus[]];
+type HealthStatus = (typeof ITEMS)[number];
+const InfoDependenciesItems: readonly [InfoDependencies, ...InfoDependencies[]];
+type InfoDependencies = (typeof ITEMS)[number];
+const serviceDependencies: ServiceDependencies;
+interface ServiceDependencies {
+  read(mode: InfoDependencies): Readonly<Record<string, string>> | undefined;
+  $testReset(main?: string): void;
+}
+const health: HealthService;
+interface HealthService {
+  readonly isStarted: boolean;
+  readonly isShuttingDown: boolean;
+  register(check: HealthCheck): void;
+  markStarted(): void;
+  markShuttingDown(reason: string): void;
+  $testReset(): void;
+  check(): Promise<HealthReport>;
+}
+interface CheckResult {
+  readonly status: ComponentStatus;
+  readonly details?: Readonly<Record<string, unknown>>;
+}
+interface ComponentReport {
+  status: ComponentStatus;
+  critical: boolean;
+  durationMs: number;
+  details?: Readonly<Record<string, unknown>>;
+  required?: boolean;
+  usedBy?: readonly string[];
+}
+interface HealthCheck {
+  readonly name: string;
+  readonly critical?: boolean;
+  readonly timeoutMs?: number;
+  readonly connection?: Connection;
+  check(signal: AbortSignal): Promise<unknown>;
+}
+interface HealthReport {
+  status: HealthStatus;
+  timestamp: string;
+  reason?: string;
+  components: Record<string, ComponentReport>;
+}
+const serviceInfoReader: ServiceInfoReader;
+interface ServiceInfo {
+  name?: string;
+  version?: string;
+  coreVersion?: string;
+  environment?: string;
+  region?: string;
+  gitCommit?: string;
+  buildTime?: string;
+  hostname: string;
+  node?: string;
+  namespace?: string;
+  podIp?: string;
+  startedAt: string;
+  uptimeSeconds: number;
+  stage: ServiceStage;
+  dependencies?: Readonly<Record<string, string>>;
+  parts?: Record<string, Readonly<Record<string, unknown>>>;
+}
+type ServiceInfoPart = () => Readonly<Record<string, unknown>>;
+const ServiceStageItems: readonly [ServiceStage, ...ServiceStage[]];
+type ServiceStage = (typeof ITEMS)[number];
+class InfraController {
+  live(_input: undefined, ctx?: HandlerContext): ProbeAnswer;
+  startup(_input: undefined, ctx?: HandlerContext): ProbeAnswer;
+  ready(_input: undefined, ctx?: HandlerContext): Promise<HealthReport | ProbeAnswer>;
+  info(_input: undefined, ctx?: HandlerContext): ServiceInfo;
+}
+class InfraMetricsController {
+  metrics(_input: undefined, ctx?: HandlerContext): Promise<string>;
+}
+interface ProbeAnswer {
+  readonly status: HealthStatus;
+}
+class InfraHost {
+  start(): void;
+  drain(): void;
+  stop(): void;
+}
+const SHUTDOWN_SIGNALS: readonly NodeJS.Signals[];
+const metricsAccess: MetricsAccess;
+interface MetricsAccess {
+  use(check: MetricsAccessCheck): void;
+  check(request: MetricsAccessRequest): Promise<MetricsAccessAnswer>;
+  $testReset(): void;
+}
+type MetricsAccessAnswer = { readonly isAllowed: true; } | { readonly isAllowed: false; readonly challenge: string; };
+type MetricsAccessCheck = (request: MetricsAccessRequest) => MetricsAccessAnswer | Promise<MetricsAccessAnswer>;
+interface MetricsAccessRequest {
+  readonly headers: Readonly<Record<string, string | undefined>>;
+}
+class MetricsUnauthorizedError extends UnauthorizedError {}
+const metrics: MetricsService;
+interface MetricsService {
+  readonly contentType: string;
+  start(): void;
+  render(): Promise<string>;
+  createCounter<T extends string>(config: Omit<CounterConfiguration<T>, 'registers'>): Counter<T>;
+  createGauge<T extends string>(config: Omit<GaugeConfiguration<T>, 'registers'>): Gauge<T>;
+  createHistogram<T extends string>(config: Omit<HistogramConfiguration<T>, 'registers'>): Histogram<T>;
+  $testReset(): void;
+}
+interface Shutdown {
+  readonly isRunning: boolean;
+  need(owner: string, ms: number): void;
+  check(): void;
+  run(reason: string, stop?: () => Promise<readonly HookReport[]>): Promise<number>;
+  $testReset(): void;
+}
+const shutdown: Shutdown;
+```

@@ -144,3 +144,35 @@ import '@leyyo/app-otel';
 Prometheus endpoint, so a service has one way to export each signal.
 
 **app-u25**
+
+## Signatures
+
+```ts
+// @leyyo/app-otel
+const otelCallTracer: CallTracer;
+class OtelConfig {
+  sdkDisabled: boolean;
+  exporterOtlpEndpoint: string;
+  exporterOtlpTracesEndpoint: string | undefined;
+  exporterOtlpHeaders: string | undefined;
+  exporterOtlpTimeout: number;
+  exporterOtlpTracesTimeout: number | undefined;
+  tracesSampler: OtelSampler;
+  tracesSamplerArg: number;
+}
+const otelInstrumentations: OtelInstrumentations;
+interface OtelInstrumentations {
+  readonly isRegistered: boolean;
+  register(): void;
+}
+class OtelHost {
+  start(): void;
+  open(exporter: SpanExporter, options?: OtelStartOptions): void;
+  stop(call?: HookCall): Promise<void>;
+}
+interface OtelStartOptions {
+  readonly isImmediate?: boolean;
+}
+const OtelSamplerItems: readonly [OtelSampler, ...OtelSampler[]];
+type OtelSampler = (typeof ITEMS)[number];
+```

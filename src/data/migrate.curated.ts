@@ -77,7 +77,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'SQL files, and the statements in them',
     summary:
-      'A SQL area keeps its steps as files in the database’s own dialect, by the connection’s type and name, so a project with PostgreSQL and MySQL keeps them apart: `src/assets/migrations/postgres/main/V001__create_orders.sql`. The version and the name come from the file name; a file of another form is a developer error. A file may hold several statements: it is cut at the `;` that ends each, outside quotes, comments, PostgreSQL’s dollar quotes and `BEGIN ... END` blocks, with the batch separators of SQL Server (`GO`) and Oracle (`/`). The history keeps the SHA-256 of each file, so a changed file is caught. SQL Server’s batches are cut at `GO` on a line of its own (`CREATE TABLE shops (...)`, `GO`, `CREATE VIEW open_shops ...`, `GO` are two statements), Oracle’s at `/`. Why the engine cuts the file itself: most drivers run one statement per call, and a naive split at every `;` breaks the first trigger or function you write.',
+      "A SQL area keeps its steps as files in the database’s own dialect, by the connection’s type and name, so a project with PostgreSQL and MySQL keeps them apart: `src/assets/migrations/postgres/main/V001__create_orders.sql`. The version and the name come from the file name; a file of another form is a developer error. A file may hold several statements: it is cut at the `;` that ends each, outside quotes, comments, PostgreSQL’s dollar quotes and `BEGIN ... END` blocks, with the batch separators of SQL Server (`GO`) and Oracle (`/`). The history keeps the SHA-256 of each file, so a changed file is caught. `stepFiles` reads the file steps through a `StepSource`; the default, `assetStepSource`, reads the application’s assets through the asset source of `@leyyo/core` (`packageAssets.source` at `packageAssets.appDir`): on Node.js the files on the disk, and on a runtime without a file system (an edge runtime) the bundled files of `packageAssets.useSource(new BundledAssetSource(files))`, under the keys `app/migrations/{tech}/{connection}/V001__name.{ext}` and `app/seeds/{tech}/{connection}/{environment}/S001__name.{ext}`, with nothing else to set. Files of another extension and sub-folders are skipped. An application with its steps elsewhere (a manifest generated at build time, a key-value store) gives a source of its own before the tasks run, `stepFiles.useSource({ name, list(folder), read(folder, name) })`, a folder given as its parts below the assets (`['migrations', 'postgres', 'main']`), never as a path; `stepFiles.source` is the source in use, and `stepFiles.useSource(assetStepSource)` sets the default again. A source must give the same text for the same file wherever it runs, since the checksum is taken from it. SQL Server’s batches are cut at `GO` on a line of its own (`CREATE TABLE shops (...)`, `GO`, `CREATE VIEW open_shops ...`, `GO` are two statements), Oracle’s at `/`. Why the engine cuts the file itself: most drivers run one statement per call, and a naive split at every `;` breaks the first trigger or function you write.",
     examples: [
       {
         id: 'migrate-files',
@@ -99,6 +99,48 @@ $$ LANGUAGE plpgsql;
 const statements = sqlSplitter.split(file, 'postgres');
 out('statements', statements);`,
       },
+      {
+        id: 'migrate-step-source',
+        title: 'Steps from a manifest built with the bundle',
+        intro:
+          'The rentals edge function has no file system: its build writes the migration files into a manifest that ships in the bundle. A step source of two functions reads them from there; the versions, names and checksums are the ones the same files give on the disk.',
+        source:
+          'migrate-mono workspaces/base/README.md "Where the steps come from"; use case migrate-u20',
+        kind: 'run',
+        logs: false,
+        code: `import { assetStepSource, stepFiles, type StepSource } from '@leyyo/migrate';
+
+// written by the build next to the bundle: the files below the assets, by their path
+const manifest: Record<string, string> = {
+  'migrations/postgres/main/V001__create_rentals.sql': 'CREATE TABLE rentals (id TEXT PRIMARY KEY);',
+  'migrations/postgres/main/V002__add_note.sql': 'ALTER TABLE rentals ADD COLUMN note TEXT;',
+};
+
+// src/main.ts: before the tasks run
+const manifestSource: StepSource = {
+  name: 'manifest',
+  // the names in a folder, given as its parts; undefined when there is no such folder
+  list: (folder) => {
+    const prefix = \`\${folder.join('/')}/\`;
+    const names = Object.keys(manifest).filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
+    return names.length === 0 ? undefined : names;
+  },
+  // a file: where it comes from and its text, as it is
+  read: (folder, name) => {
+    const key = \`\${folder.join('/')}/\${name}\`;
+    const text = manifest[key];
+    return text === undefined ? undefined : { origin: \`manifest:\${key}\`, text };
+  },
+};
+stepFiles.useSource(manifestSource);
+out('stepFiles.source.name', stepFiles.source.name);
+
+// what the SQL area reads for its connection main
+const steps = stepFiles.read('migration', 'main', ['postgres', 'main'], 'sql');
+out('steps', steps.map((step) => ({ version: step.version, name: step.name, origin: step.origin, checksum: step.checksum })));
+
+stepFiles.useSource(assetStepSource); // the default again: the assets, on the disk or bundled`,
+      },
     ],
     nest: 'A SQL file run by a tool that splits at every `;`, inside a string or a function body too.',
   },
@@ -108,7 +150,7 @@ out('statements', statements);`,
     level: 'scale',
     label: 'A file that changed after it ran',
     summary:
-      'A step that ran is never run again, so editing it changes nothing on the databases where it ran, and something else on a new one: the environments drift apart silently. So a file whose SHA-256 differs from the one in the history stops the run with a `DeveloperError` before any step runs (`leyyo.migrate.changed-checksum`, line ends read as `\\n`, so a checkout on Windows is the same file). A step in the history whose file is gone is a warning. The engine of `@leyyo/migrate` does this for every area; the example gives it a file step as the SQL area reads one. Why a checksum: the history says a step ran, not what it was; without the checksum the edit above would be invisible. Prisma Migrate keeps one too (in `_prisma_migrations`), Flyway as well; knex and TypeORM keep none, so an edited migration goes unnoticed there.',
+      'A step that ran is never run again, so editing it changes nothing on the databases where it ran, and something else on a new one: the environments drift apart silently. So a file whose SHA-256 differs from the one in the history stops the run with a `DeveloperError` before any step runs (`leyyo.migrate.changed-checksum`, SHA-256 of the text as read, a byte order mark included, line ends read as `\\n`, so a checkout on Windows is the same file, and a step read from the disk or from a bundle keeps its checksum). A step in the history whose file is gone is a warning. The engine of `@leyyo/migrate` does this for every area; the example gives it a file step as the SQL area reads one. Why a checksum: the history says a step ran, not what it was; without the checksum the edit above would be invisible. Prisma Migrate keeps one too (in `_prisma_migrations`), Flyway as well; knex and TypeORM keep none, so an edited migration goes unnoticed there.',
     examples: [
       {
         id: 'migrate-checksums',
@@ -227,7 +269,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'One pod at a time: locks and leases',
     summary:
-      'Ten pods of a new version start together, and each would run the migrations. So a run holds a lock of its data source: the database’s own where it has one (`pg_advisory_xact_lock` on PostgreSQL, `sp_getapplock`, `GET_LOCK`, the file lock of SQLite), else a lease kept in the data source with its conditional write (a lease document, a cell written with `putIf`, a record written with `setRecordIf`). One pod applies the steps; the others wait, up to 5 minutes (`MigrateLockTimeoutError`), then find them applied. A lease is renewed a third of its time before it ends (60 s by default) and is taken over once its holder’s time is up, so a pod that died does not block the next deploy; a pod that could not renew in time stops before its next step (`MigrateLeaseLostError`). A pod that waits longer than its limit gets `MigrateLockTimeoutError`, naming the connection. Why a lock at all: two pods that both run `ALTER TABLE ... ADD COLUMN` fail at best and leave half a history at worst. Prisma Migrate takes a lock too (an advisory lock on PostgreSQL), and knex keeps a lock table; TypeORM’s `migrationsRun` takes none, so pods that start together run its migrations twice.',
+      'Ten pods of a new version start together, and each would run the migrations. So a run holds a lock of its data source: the database’s own where it has one (`pg_advisory_xact_lock` on PostgreSQL, `sp_getapplock`, `GET_LOCK`, the file lock of SQLite), else a lease kept in the data source with its conditional write (a lease document, a cell written with `putIf`, a record written with `setRecordIf`), held by `<instance>:<uuid>` (`systemInfo.instance` of `@leyyo/core`, the pod’s name, and a new UUID for each hold, so no process id is needed and two holders of one instance differ). One pod applies the steps; the others wait, up to 5 minutes (`MigrateLockTimeoutError`), then find them applied. A lease is renewed a third of its time before it ends (60 s by default) and is taken over once its holder’s time is up, so a pod that died does not block the next deploy; a pod that could not renew in time stops before its next step (`MigrateLeaseLostError`). A pod that waits longer than its limit gets `MigrateLockTimeoutError`, naming the connection. Why a lock at all: two pods that both run `ALTER TABLE ... ADD COLUMN` fail at best and leave half a history at worst. Prisma Migrate takes a lock too (an advisory lock on PostgreSQL), and knex keeps a lock table; TypeORM’s `migrationsRun` takes none, so pods that start together run its migrations twice.',
     examples: [
       {
         id: 'migrate-one-pod',
@@ -339,7 +381,7 @@ vectorMigrations.define({ connection: 'docs', version: 2, name: 'large-model', u
     level: 'extend',
     label: 'An area of your own',
     summary:
-      'A data source of another kind gets its migrations by giving the engine what is its own: `createStepBooks(area)` for its books of migrations and seeds, a `MigrateArea` that lists its connections and makes a target for one, and a `MigrateTarget` that holds the lock while the engine works (its own, or `migrateLease.hold` over a `LeaseStore` written with the store’s conditional write), reads the history and applies a step. `migrateRunner.defineTasks(area)` makes its `leyyo run <area>.migrate` and `.seed`, and `migrateHooks.seedHook(...)` runs its seeds after the other bootstrap hooks. The order, the checksums, the selection, the errors and the reports come from the engine.',
+      'A data source of another kind gets its migrations by giving the engine what is its own: `createStepBooks(area)` for its books of migrations and seeds, a `MigrateArea` that lists its connections and makes a target for one, and a `MigrateTarget` that holds the lock while the engine works (its own, or `migrateLease.hold` over a `LeaseStore` written with the store’s conditional write), reads the history and applies a step. Its file steps are read through the step source of `stepFiles` (the assets by default, a source of the application’s own when it set one), so an area needs no file system of its own. `migrateRunner.defineTasks(area)` makes its `leyyo run <area>.migrate` and `.seed`, and `migrateHooks.seedHook(...)` runs its seeds after the other bootstrap hooks. The order, the checksums, the selection, the errors and the reports come from the engine.',
     examples: [
       {
         id: 'migrate-own-area',

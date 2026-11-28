@@ -56,3 +56,45 @@ The answer is always 200, with a result per key: its own `status`, `headers` and
   ends.
 
 **app-u26**
+
+## Signatures
+
+```ts
+interface BulkEntry {
+  method: string;
+  path: string;
+  query?: Record<string, (string | number)[]>;
+  headers?: Record<string, string>;
+  body?: unknown;
+}
+type BulkRequestBody = Record<string, BulkEntry>;
+type BulkResponseBody = Record<string, BulkResult>;
+interface BulkResult {
+  status: number;
+  statusMessage: string;
+  headers: Record<string, string | string[]>;
+  body: unknown;
+}
+interface ConfigResultsReport {
+  service: string;
+  pod: string;
+  version: number;
+  results: ConfigSectionResult[];
+}
+interface ConfigSectionResult {
+  kind: 'config' | 'settings';
+  section: string;
+  outcome: string;
+  error?: string;
+  message?: string;
+}
+interface ConfigServerValues {
+  service?: string;
+  version: number;
+  config?: SectionValues;
+  settings?: SectionValues;
+  actor?: string;
+  reason?: string;
+}
+type SectionValues = Record<string, Record<string, unknown>>;
+```

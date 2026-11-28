@@ -434,10 +434,11 @@ await lifecycle.start(); // the socket is at /rentals/ws`}</code></pre>
       <li>
         Extending: <code>WsProvider</code>, <code>WsSetup</code>, <code>WsSessions</code>,{' '}
         <code>WsSession</code>, <code>WsSocket</code>, <code>WsInbound</code>, <code>WsAnswer</code>
-        , <code>handshakeOf</code>, <code>WsRelay</code>, <code>WsRelayMessage</code>;{' '}
-        <code>wsMetrics</code> (<code>WsMetrics</code>: <code>opened</code>, <code>closed</code>,{' '}
-        <code>handled</code>, with <code>WsMessageResult</code> <code>ok</code> or{' '}
-        <code>error</code>); the suites’ <code>SuiteClient</code> and <code>SuiteConnect</code>.
+        , <code>handshakeOf</code>, <code>WsUpgradeSource</code>, <code>WsUpgradeRequest</code>,{' '}
+        <code>WsRelay</code>, <code>WsRelayMessage</code>; <code>wsMetrics</code> (
+        <code>WsMetrics</code>: <code>opened</code>, <code>closed</code>, <code>handled</code>, with{' '}
+        <code>WsMessageResult</code> <code>ok</code> or <code>error</code>); the suites’{' '}
+        <code>SuiteClient</code> and <code>SuiteConnect</code>.
       </li>
     </ul>
 

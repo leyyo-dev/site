@@ -5657,6 +5657,52 @@
       ]
     },
     {
+      "name": "WebConfig",
+      "fqn": "leyyo.web.WebConfig",
+      "package": "@leyyo/app-web",
+      "prefix": "WEB",
+      "fields": [
+        {
+          "name": "maxAgeSeconds",
+          "env": "WEB_MAX_AGE_SECONDS",
+          "type": "leyyo.core.Integer",
+          "initial": "300",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "securityContact",
+          "env": "WEB_SECURITY_CONTACT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "securityPolicy",
+          "env": "WEB_SECURITY_POLICY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "securityExpiresDays",
+          "env": "WEB_SECURITY_EXPIRES_DAYS",
+          "type": "leyyo.core.Integer",
+          "initial": "180",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "llmsFull",
+          "env": "WEB_LLMS_FULL",
+          "type": "boolean",
+          "initial": "false",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "BrokerConfig",
       "fqn": "leyyo.broker.BrokerConfig",
       "package": "@leyyo/broker",
@@ -27719,7 +27765,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/isolated/isolated.ts",
-      "line": 30,
+      "line": 32,
       "targets": [
         "class"
       ]
@@ -42112,6 +42158,16 @@
       "source": "workspaces/weaviate/src/config/weaviate.config.ts",
       "line": 36,
       "prefix": "VECTOR_WEAVIATE"
+    },
+    {
+      "fqn": "leyyo.web.WebConfig",
+      "kind": "config",
+      "name": "WebConfig",
+      "package": "@leyyo/app-web",
+      "repo": "app-mono",
+      "source": "workspaces/web/src/config/web.config.ts",
+      "line": 7,
+      "prefix": "WEB"
     },
     {
       "fqn": "leyyo.webhook.DeliveryOutcome",

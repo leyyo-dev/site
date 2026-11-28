@@ -403,12 +403,13 @@
       }
     },
     "edge": {
-      "next": 5,
+      "next": 6,
       "examples": {
         "edge-worker": { "n": 1 },
         "edge-assets": { "n": 2 },
         "edge-process": { "n": 3 },
-        "edge-runtime-info": { "n": 4 }
+        "edge-runtime-info": { "n": 4 },
+        "edge-migration-steps": { "n": 5 }
       }
     },
     "editor": {
@@ -830,7 +831,7 @@
       }
     },
     "isolated": {
-      "next": 11,
+      "next": 12,
       "examples": {
         "isolated-why": { "n": 1 },
         "isolated-when": { "n": 2 },
@@ -841,7 +842,8 @@
         "isolated-logs": { "n": 7 },
         "isolated-cost": { "n": 8 },
         "isolated-testing": { "n": 9 },
-        "isolated-errors": { "n": 10 }
+        "isolated-errors": { "n": 10 },
+        "isolated-notices": { "n": 11 }
       }
     },
     "lazy": {
@@ -1013,7 +1015,7 @@
       }
     },
     "migrate": {
-      "next": 12,
+      "next": 13,
       "examples": {
         "migrate-connect": { "n": 1 },
         "migrate-files": { "n": 2 },
@@ -1025,7 +1027,8 @@
         "migrate-own-area": { "n": 8 },
         "migrate-files-mssql": { "n": 9, "gone": true },
         "migrate-checksums-crlf": { "n": 10, "gone": true },
-        "migrate-one-pod-timeout": { "n": 11, "gone": true }
+        "migrate-one-pod-timeout": { "n": 11, "gone": true },
+        "migrate-step-source": { "n": 12 }
       }
     },
     "mqtt": {
@@ -1353,7 +1356,7 @@
       }
     },
     "scheduler": {
-      "next": 28,
+      "next": 29,
       "examples": {
         "scheduler-job": { "n": 1 },
         "scheduler-timing": { "n": 2 },
@@ -1381,7 +1384,8 @@
         "scheduler-own-store-codec": { "n": 24, "gone": true },
         "scheduler-own-store-plugs": { "n": 25, "gone": true },
         "scheduler-lazy-job": { "n": 26 },
-        "scheduler-lazy-record": { "n": 27 }
+        "scheduler-lazy-record": { "n": 27 },
+        "scheduler-isolated-job": { "n": 28 }
       }
     },
     "search": {

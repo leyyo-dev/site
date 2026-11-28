@@ -36,6 +36,16 @@ removes them after the drain (through `lifecycleExtensions`).
 
 - `@OnLocalEvent` (leyyo.events.OnLocalEvent), on method
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.events.local-event.invalid-listener`
+  - Why: The lifecycle attaches the listener on the instance the container creates, so it is a public instance method.
+- `leyyo.events.local-event.invalid-name`: A local event name is dotted kebab-case
+  - Why: Listeners find an event by its name; one form for every package keeps names apart and readable.
+  - Fix: Name it after its package and what happened: defineLocalEvent('leyyo.i18n.catalog-changed').
+
 ## Use cases
 
 ### At parity with NestJS
@@ -49,3 +59,22 @@ removes them after the drain (through `lifecycleExtensions`).
   `@willsoto/nestjs-prometheus`; the gains are the token and the labels described above.
 
 **app-u34**
+
+## Signatures
+
+```ts
+function defineLocalEvent<D>(name: string): LocalEvent<D>;
+const localEvents: LocalEvents;
+const OnLocalEvent: (<D>(event: LocalEvent<D>) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").Deco…
+interface LocalEvent<D> {
+  readonly name: string;
+  readonly data?: D;
+}
+interface LocalEvents {
+  on<D>(event: LocalEvent<D>, listener: LocalListener<D>): () => void;
+  emit<D>(event: LocalEvent<D>, data: D): Promise<void>;
+  count(event: LocalEvent<unknown>): number;
+  $testReset(): void;
+}
+type LocalListener<D> = (data: D) => Promise<void> | void;
+```

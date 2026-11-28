@@ -102,4 +102,21 @@ The package defines no literals.
 
 ### Config
 
-- `NewsqlYugabytedbConfig`, prefix `NEWSQL_YUGABYTEDB`
+- `NewsqlYugabytedbConfig` (leyyo.newsql.yugabytedb.NewsqlYugabytedbConfig), prefix `NEWSQL_YUGABYTEDB`
+
+## Signatures
+
+```ts
+// @leyyo/newsql-yugabytedb
+const NEWSQL_YUGABYTEDB_CONFIG: "leyyo.newsql.yugabytedb.NewsqlYugabytedbConfig";
+class NewsqlYugabytedbConfig extends NewsqlServerConfig implements NewsqlYugabytedbOptions {}
+type NewsqlYugabytedbOptions = SqlPostgresOptions;
+class NewsqlYugabytedb extends SqlPostgres implements NewsqlBase<Pool, NewsqlYugabytedbOptions> {
+  readonly tech: string;
+  readonly defaultPort: number;
+  static create(name?: string): NewsqlYugabytedbSetup;
+}
+class NewsqlYugabytedbSetup extends SqlPostgresSetup {
+  attach(): NewsqlYugabytedb;
+}
+```

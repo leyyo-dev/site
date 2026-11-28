@@ -52,7 +52,7 @@ export class MonthlyReport {
     level: 'scale',
     label: 'When to use it, and when not',
     summary:
-      'For rare calls with heavy imports: a monthly report with a spreadsheet library, an export, a migration, a code generator that imports `typescript`. Not for frequent or small calls: every call starts a worker and imports the core and the module again, about 70 ms for a trivial call (cost, below), and an instance keeps no state between calls, since each call has a worker and a container of its own. A job that only runs on a schedule and is heavy as a whole is better as a Kubernetes CronJob (`@leyyo/scheduler-k8s` and its one-job mode): its pod has its own memory and CPU limits, while an isolated worker runs inside the pod of the application and shares its limits. A class only needed late but often is a lazy unit, loaded once and kept.',
+      'For rare calls with heavy imports: a monthly report with a spreadsheet library, an export, a migration, a code generator that imports `typescript`. Not for frequent or small calls: every call starts a worker and imports the core and the module again, about 70 ms for a trivial call (cost, below), and an instance keeps no state between calls, since each call has a worker and a container of its own. A job that only runs on a schedule and is heavy has two answers. An isolated job (`@Lazy() @Isolated() @Scheduler`, the scheduled jobs page) runs each run in a worker of its own inside the application’s pod, so its imports are freed after the run and it shares the pod’s limits; it suits a job that runs a few times a day. A Kubernetes CronJob (`@leyyo/scheduler-k8s` and its one-job mode) gives the job a pod of its own with its own memory and CPU limits, for a job heavy enough to need them. A class only needed late but often is a lazy unit, loaded once and kept.',
     examples: [
       {
         id: 'isolated-when',
@@ -61,14 +61,17 @@ export class MonthlyReport {
         source: SOURCE,
         kind: 'code',
         result:
-          'the monthly report runs isolated (rare, heavy, freed after each run); the price rules, read on every request but only after the first booking, are a lazy unit; the nightly ledger export, heavy as a whole and only scheduled, is a CronJob of `@leyyo/scheduler-k8s` with its own limits.',
+          'the monthly report runs isolated (rare, heavy, freed after each run); the price rules, read on every request but only after the first booking, are a lazy unit; the nightly report, heavy but small enough for the pod, is an isolated job; the ledger export, which needs more memory than a pod of the service has, is a CronJob of `@leyyo/scheduler-k8s` with its own limits.',
         code: `// rare and heavy, called from a request: isolated
 @Isolated() @Fqn(FQN) export class MonthlyReport { /* ... */ }
 
 // needed late but on most requests after it: a lazy unit, loaded once
 defineUnit(FQN.of('PricingUnit'), { entries: { 'velo.shop.PriceRules': () => import('./price-rules.ts') } });
 
-// heavy as a whole and only scheduled: a CronJob of its own (@leyyo/scheduler-k8s)
+// scheduled and heavy, a few times a day: an isolated job, a worker per run
+@Fqn(FQN) @Lazy() @Isolated() @Scheduler({ pattern: '0 3 * * *' }) export class NightlyReport extends BaseScheduler { /* ... */ }
+
+// scheduled and heavier than the pod: a CronJob of its own (@leyyo/scheduler-k8s)
 @Scheduler({ pattern: '0 2 * * *' }) export class LedgerExport extends BaseScheduler { /* ... */ }`,
       },
     ],
@@ -79,7 +82,7 @@ defineUnit(FQN.of('PricingUnit'), { entries: { 'velo.shop.PriceRules': () => imp
     level: 'build',
     label: 'Mark the class, call it by its entry',
     summary:
-      "Mark the class `@Isolated()` and give it an FQN; it needs no `@Injectable`, since the worker finds it by its FQN in the module and creates it in its own container, and what it injects comes from that container. Where it is called, take the class with `import type`, so the main thread never loads it, and make its entry: `isolated.entry<T>(fqn, new URL('./x.ts', import.meta.url))` gives an `IsolatedEntry<T>` (`fqn`, `url`, `run(method, args, options?)`), typed from `T`: the method is one of `T` (`IsolatedMethod<T>`), the arguments its parameters (`IsolatedArgs`), the result its awaited return value (`IsolatedResult`). The URL is absolute, beside the caller, because the worker imports the module by itself; a `.ts` URL whose file is missing is read as the `.js` beside it, so one URL serves the sources and the build, and a URL that is not absolute is `leyyo.core.isolated.invalid-url`, thrown by `isolated.entry` at once. `isolated.run({ fqn, url }, method, args, options?)` is the same call without the types. In the worker `isolated.isWorker` is `true` and `isolated.signal` is the abort signal of the call; on the main thread they are `false` and `undefined`. `isolated.running` counts the workers alive, and `isolated.terminateAll()` terminates them, e.g. when the application stops. A class marked `@Isolated()` that is defined on the main thread anyway (a value import) keeps its imports in memory there, which the developer warning `leyyo.core.isolated.loaded.in.main` names.",
+      "Mark the class `@Isolated()` and give it an FQN; it needs no `@Injectable`, since the worker finds it by its FQN in the module and creates it in its own container, and what it injects comes from that container. Where it is called, take the class with `import type`, so the main thread never loads it, and make its entry: `isolated.entry<T>(fqn, new URL('./x.ts', import.meta.url))` gives an `IsolatedEntry<T>` (`fqn`, `url`, `run(method, args, options?)`), typed from `T`: the method is one of `T` (`IsolatedMethod<T>`), the arguments its parameters (`IsolatedArgs`), the result its awaited return value (`IsolatedResult`). The URL is absolute, beside the caller, because the worker imports the module by itself; a `.ts` URL whose file is missing is read as the `.js` beside it, so one URL serves the sources and the build, and a URL that is not absolute is `leyyo.core.isolated.invalid-url`, thrown by `isolated.entry` at once. `isolated.run({ fqn, url }, method, args, options?)` is the same call without the types. In the worker `isolated.isWorker` is `true` and `isolated.signal` is the abort signal of the call; on the main thread they are `false` and `undefined`. The module of the URL must export the class: after the worker found the class of the FQN it checks that the module exports it, and a module that only imports it (a class moved to another file, a stale record) is `leyyo.core.isolated.wrong-module`, so the worker never runs a class the caller did not name. `isolated.running` counts the workers alive, and `isolated.terminateAll()` terminates them. The stop ends them on its own: `lifecycle.stop()` calls `isolated.terminateAll()` after the drain hooks and before the shutdown hooks, waiting at most the lifecycle’s `hookTimeoutMs` within the time left of its stop, so a call the drain did not wait for never outlives the application or runs on after the shutdown hooks closed what it uses; its caller rejects with `IsolatedWorkerError`. An area that runs isolated classes (the scheduler) ends its own calls in its drain first, through their signals. A lazy class of an area marked `@Lazy() @Isolated()` is run from its record (`url` and `isolated: true`, written by `leyyo gen`): the area starts it from the record and runs each use in a worker through `isolated.entry(record.fqn, record.url)`, so the main thread never imports it and the worker’s import gives no `leyyo.core.lazy.loaded.at.start`; an isolated record without `url` is refused when it registers (`leyyo.core.lazy.isolated-without-url`), not on a run a month later. The scheduler does it for its jobs. A class marked `@Isolated()` that is defined on the main thread anyway (a value import) keeps its imports in memory there, which the developer warning `leyyo.core.isolated.loaded.in.main` names.",
     examples: [
       {
         id: 'isolated-call',
@@ -145,6 +148,41 @@ try {
       },
     ],
     nest: 'A worker started by hand is stopped with `worker.terminate()`; telling its code first, and the deadline of the request, are written by hand.',
+  },
+  {
+    id: 'notices',
+    level: 'build',
+    label: 'Progress while a call runs: `isolated.notify`',
+    summary:
+      'A long call has nothing to answer until it ends, so its progress goes separately. `isolated.notify(value)` in the worker sends `value` to the caller’s `onNotice` while the call runs (the items done, a stage); on the main thread it does nothing. The value crosses as a structured clone, a DTO rebuilt as its class, as arguments and results do. Notices arrive in the order sent, before the answer of the call; those sent after the call settled (its answer, an abort, the deadline) are dropped, so a caller never sees progress of a call it already closed. An `onNotice` that throws is logged (`a notice of an isolated call failed`) and never fails the call. An isolated scheduled job uses it: `ctx.setProgress` and `ctx.addError` in the worker reach the run on the main thread as notices.',
+    examples: [
+      {
+        id: 'isolated-notices',
+        title: 'The report tells how far it got',
+        intro:
+          'Finance watches the monthly report in the back office; it takes minutes, and a spinner alone made people start it twice. The worker sends its progress after every row, and the main thread logs it for the page to show.',
+        source:
+          'common-mono workspaces/core/README.md "Isolated workers"; use cases common-u1534, common-u1535',
+        kind: 'code',
+        result:
+          'the main thread logs `report progress` with `{ current: 1, total: 3 }`, then 2 and 3, in order, before `build` answers; a notice sent after the call settled is dropped.',
+        code: `// src/reports/monthly-report.ts, in the worker
+async build(period: ReportPeriod): Promise<ReportSummary> {
+  const rows = await this._reports.rentalsOf(period);
+  for (const [index, row] of rows.entries()) {
+    await this._write(row);
+    isolated.notify({ current: index + 1, total: rows.length });
+  }
+  return this._summaryOf(rows);
+}
+
+// src/reports/report.controller.ts, on the main thread
+await monthlyReport.run('build', [period], {
+  onNotice: (value) => log.info('report progress', { value }),
+});`,
+      },
+    ],
+    nest: 'A worker started by hand posts progress messages of its own shape; the caller sorts them from the answer by hand.',
   },
   {
     id: 'crosses',
@@ -331,7 +369,7 @@ test('[velo-t12] summarizes a month in a worker', async () => {
     principles: ['fail-fast'],
     label: 'Errors and keys',
     summary:
-      'Three errors of the call itself (the first table below) carry `target` (the FQN) and `method` in their params; an error the method throws reaches the caller as its own class. The developer errors and warnings (the second table) are thrown or logged where the mistake is: a developer error thrown in the worker reaches the caller as a `DeveloperError` with its key. `leyyo.core.isolated.loaded.in.main` is not logged while `LEYYO_LAZY` is `off`; its fix is to take the class only with `import type` where it is called and run it with `isolated.entry`.',
+      'Three errors of the call itself (the first table below) carry `target` (the FQN) and `method` in their params; an error the method throws reaches the caller as its own class. The developer errors and warnings (the second table) are thrown or logged where the mistake is: a developer error thrown in the worker reaches the caller as a `DeveloperError` with its key, `leyyo.core.isolated.wrong-module` among them (a module that does not export the class it names). `leyyo.core.lazy.isolated-without-url` is thrown when an isolated lazy record registers without its `url`, so a generated module of an older `leyyo gen` is caught at start; run `leyyo gen` again. `leyyo.core.isolated.loaded.in.main` is not logged while `LEYYO_LAZY` is `off`; its fix is to take the class only with `import type` where it is called and run it with `isolated.entry`.',
     examples: [
       {
         id: 'isolated-errors',
@@ -396,6 +434,12 @@ export const ISOLATED_OPTIONS: readonly { option: string; fallback: string; mean
       'the Node.js options of the worker, so a process of `tsx` or `--conditions` gives its workers the same',
   },
   {
+    option: '`onNotice`',
+    fallback: 'none',
+    meaning:
+      'takes what the worker sends with `isolated.notify` while the call runs, on the main thread',
+  },
+  {
     option: '`resourceLimits`',
     fallback: 'none',
     meaning:
@@ -432,6 +476,16 @@ export const ISOLATED_KEYS: readonly { key: string; kind: string; when: string }
     key: 'leyyo.core.isolated.unknown-method',
     kind: 'developer error',
     when: 'the class has no method of the name',
+  },
+  {
+    key: 'leyyo.core.isolated.wrong-module',
+    kind: 'developer error',
+    when: 'the class of the FQN was found, but the module of the URL does not export it',
+  },
+  {
+    key: 'leyyo.core.lazy.isolated-without-url',
+    kind: 'developer error',
+    when: 'an isolated lazy record (`isolated: true`) has no `url`; run `leyyo gen` again',
   },
   {
     key: 'leyyo.core.isolated.invalid-url',

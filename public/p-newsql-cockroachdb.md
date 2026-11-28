@@ -83,4 +83,21 @@ The package defines no literals.
 
 ### Config
 
-- `NewsqlCockroachdbConfig`, prefix `NEWSQL_COCKROACHDB`
+- `NewsqlCockroachdbConfig` (leyyo.newsql.cockroachdb.NewsqlCockroachdbConfig), prefix `NEWSQL_COCKROACHDB`
+
+## Signatures
+
+```ts
+// @leyyo/newsql-cockroachdb
+const NEWSQL_COCKROACHDB_CONFIG: "leyyo.newsql.cockroachdb.NewsqlCockroachdbConfig";
+class NewsqlCockroachdbConfig extends NewsqlServerConfig implements NewsqlCockroachdbOptions {}
+type NewsqlCockroachdbOptions = SqlPostgresOptions;
+class NewsqlCockroachdb extends SqlPostgres implements NewsqlBase<Pool, NewsqlCockroachdbOptions> {
+  readonly tech: string;
+  readonly defaultPort: number;
+  static create(name?: string): NewsqlCockroachdbSetup;
+}
+class NewsqlCockroachdbSetup extends SqlPostgresSetup {
+  attach(): NewsqlCockroachdb;
+}
+```

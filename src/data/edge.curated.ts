@@ -169,11 +169,44 @@ out('service', service);`,
     nest: 'No hub; signing with `node:crypto` ties the code to Node.js.',
   },
   {
+    id: 'migration-steps',
+    level: 'scale',
+    label: 'Migration steps without a disk: `StepSource`',
+    summary:
+      'The migration and seed files of `@leyyo/migrate` are read through a `StepSource` (`list(folder)`, `read(folder, name)`, a folder given as its parts below the assets, never as a path). The default, `assetStepSource`, reads them through the asset source above: the files on the disk on Node.js, as before, and on an edge runtime the bundled files of `packageAssets.useSource(new BundledAssetSource(files))` under `app/migrations/{tech}/{connection}/V001__name.{ext}` and `app/seeds/{tech}/{connection}/{environment}/S001__name.{ext}`, with nothing else to set. A bundle of its own kind (a manifest generated at build time, a key-value store) is a source of the application’s own, `stepFiles.useSource(source)`, set before the tasks run (the migrations page, /migrate/). The text a source gives is the step as it is, a byte order mark included, so a step keeps its checksum on the disk and in the bundle. The lease that keeps one pod migrating is held by `<instance>:<uuid>` (`systemInfo.instance` and a new UUID for each hold), so it needs no process id.',
+    examples: [
+      {
+        id: 'edge-migration-steps',
+        title: 'The pricing Worker reads its migrations from the bundle',
+        intro:
+          'The pricing Worker runs its D1 migrations at deploy, and the files come with the bundle under `app/migrations/...`. The default step source reads them there, with the versions and checksums the same files give on the disk.',
+        kind: 'run',
+        logs: false,
+        code: `// src/worker.ts
+import { BundledAssetSource, packageAssets } from '@leyyo/core';
+import { stepFiles } from '@leyyo/migrate';
+
+packageAssets.useSource(
+  new BundledAssetSource({
+    'app/migrations/postgres/main/V001__create_prices.sql': 'CREATE TABLE prices (id TEXT PRIMARY KEY);',
+    'app/migrations/postgres/main/V002__add_currency.sql': 'ALTER TABLE prices ADD COLUMN currency TEXT;',
+  }),
+);
+
+// what the SQL area reads through the default source, assetStepSource
+out('stepFiles.source.name', stepFiles.source.name);
+const steps = stepFiles.read('migration', 'main', ['postgres', 'main'], 'sql');
+out('steps', steps.map((step) => ({ version: step.version, name: step.name, origin: step.origin })));`,
+      },
+    ],
+    nest: 'Migration tools read a folder with `fs`; on a Worker the files are inlined by hand or the migrations run from a machine with a disk.',
+  },
+  {
     id: 'node-only',
     level: 'scale',
     label: 'What stays Node.js-only, and what comes after 1.0',
     summary:
-      'What cannot run on an edge runtime by its nature stays, and is marked Node.js-only in its package (a keyword and its README), never cut: server-express, server-fastify, server-node and the Node.js parts of the cloud adapters; the axios, got, superagent and undici clients; pooled TCP and native drivers (ioredis, redis, memcached, mongodb, couchbase, mssql, oracle, `node:sqlite`, duckdb, cassandra, bigtable, spanner, the gRPC-based drivers, Kafka on librdkafka, bullmq, pg-boss); email-smtp; all of the legacy systems; the MQTT broker (aedes); grpc-js and connect-node; llm-ollama; pino; the `--import` loader of app-otel; the graceful drain and shutdown; the CLIs, the editor support and the test tooling. After 1.0, without a change of the API: a multipart parser and a reply compressor with edge sides, a fetch provider of the HTTP server (`@leyyo/server-fetch`), a rate-limit store and a geo lookup for the caller, timers and crypto behind small tools, lazy connects and edge defaults for the data sources, a console log writer, an OpenTelemetry exporter over fetch, a MIME writer for e-mail, WebSocket hosts on Durable Objects, and edge-native drivers (Upstash Redis REST, Cloudflare KV, Deno KV, Neon serverless, PlanetScale, D1, libsql/Turso, TiDB serverless, Firestore REST, OpenSearch over fetch, Typesense, the web client of ClickHouse, Snowflake SQL REST, an R2 binding, Drizzle and Prisma edge adapters). Before 1.0, still open: work after the answer (`CallScope.defer`, `ctx.waitUntil`), `Uint8Array` and web streams in public types, the Node.js parts of the HTTP server named as such, a connection scope per request, push delivery for brokers, queues and pub/sub, scheduled entry points and migration steps from a source. The targets are Cloudflare Workers (with `nodejs_compat`), Deno and Bun, which share most of `node:*`, `AsyncLocalStorage` among them; Vercel Edge comes last, as it has neither `Buffer` nor `node:crypto`.',
+      'What cannot run on an edge runtime by its nature stays, and is marked Node.js-only in its package (a keyword and its README), never cut: server-express, server-fastify, server-node and the Node.js parts of the cloud adapters; the axios, got, superagent and undici clients; pooled TCP and native drivers (ioredis, redis, memcached, mongodb, couchbase, mssql, oracle, `node:sqlite`, duckdb, cassandra, bigtable, spanner, the gRPC-based drivers, Kafka on librdkafka, bullmq, pg-boss); email-smtp; all of the legacy systems; the MQTT broker (aedes); grpc-js and connect-node; llm-ollama; pino; the `--import` loader of app-otel; the graceful drain and shutdown; the CLIs, the editor support and the test tooling. After 1.0, without a change of the API: a multipart parser and a reply compressor with edge sides, a fetch provider of the HTTP server (`@leyyo/server-fetch`), a rate-limit store and a geo lookup for the caller, timers and crypto behind small tools, lazy connects and edge defaults for the data sources, a console log writer, an OpenTelemetry exporter over fetch, a MIME writer for e-mail, WebSocket hosts on Durable Objects, and edge-native drivers (Upstash Redis REST, Cloudflare KV, Deno KV, Neon serverless, PlanetScale, D1, libsql/Turso, TiDB serverless, Firestore REST, OpenSearch over fetch, Typesense, the web client of ClickHouse, Snowflake SQL REST, an R2 binding, Drizzle and Prisma edge adapters). Before 1.0, still open: work after the answer (`CallScope.defer`, `ctx.waitUntil`), `Uint8Array` and web streams in public types, the Node.js parts of the HTTP server named as such, a connection scope per request, push delivery for brokers, queues and pub/sub, and scheduled entry points. The targets are Cloudflare Workers (with `nodejs_compat`), Deno and Bun, which share most of `node:*`, `AsyncLocalStorage` among them; Vercel Edge comes last, as it has neither `Buffer` nor `node:crypto`.',
     examples: [],
     nest: 'Nest has no edge story of its own; its adapters are Express and Fastify.',
   },

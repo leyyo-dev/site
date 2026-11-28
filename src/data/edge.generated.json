@@ -27,6 +27,16 @@
         "label": "service",
         "code": "{\n  \"name\": \"@velo/pricing\",\n  \"serviceName\": \"pricing\",\n  \"version\": \"1.4.0\"\n}"
       }
+    ],
+    "edge-migration-steps": [
+      {
+        "label": "stepFiles.source.name",
+        "code": "\"assets\""
+      },
+      {
+        "label": "steps",
+        "code": "[\n  {\n    \"version\": 1,\n    \"name\": \"create_prices\",\n    \"origin\": \"app/migrations/postgres/main/V001__create_prices.sql\"\n  },\n  {\n    \"version\": 2,\n    \"name\": \"add_currency\",\n    \"origin\": \"app/migrations/postgres/main/V002__add_currency.sql\"\n  }\n]"
+      }
     ]
   }
 }

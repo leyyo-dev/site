@@ -188,11 +188,21 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 
 ### Config
 
-- `NewsqlSpannerConfig`, prefix `NEWSQL_SPANNER`: `NEWSQL_SPANNER_INSTANCE`: leyyo.core.PlainText, `NEWSQL_SPANNER_DATABASE`: leyyo.core.PlainText, `NEWSQL_SPANNER_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_SCHEMA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_ACQUIRE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_EAGER`: boolean | undefined
+- `NewsqlSpannerConfig` (leyyo.newsql.spanner.NewsqlSpannerConfig), prefix `NEWSQL_SPANNER`: `NEWSQL_SPANNER_INSTANCE`: leyyo.core.PlainText, `NEWSQL_SPANNER_DATABASE`: leyyo.core.PlainText, `NEWSQL_SPANNER_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_SCHEMA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_ACQUIRE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_CANCEL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `NEWSQL_SPANNER_EAGER`: boolean | undefined
 
 ### Literals
 
 - `NewsqlSpannerTypeName` (leyyo.newsql.spanner.NewsqlSpannerTypeName): 'bool', 'int64', 'float32', 'float64', 'numeric', 'string', 'bytes', 'json', 'date', 'timestamp', 'uuid', 'interval'
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.sql.spanner.positional-params`: Spanner takes named parameters (@id, @name) as an object
+  - Why: Spanner binds parameters by name (@id in the SQL, id in the object); it has no positional ? or $1 parameters.
+  - Fix: Name the parameters in the SQL and pass an object: execute('UPDATE users SET name = @name WHERE id = @id', { id: 7, name: 'Ada' }).
+- `leyyo.sql.spanner.unknown-type`: The type of a Spanner parameter is not one of NewsqlSpannerTypeName or an array of one
+  - Fix: Name the type as @google-cloud/spanner does: new NewsqlSpannerParam(null, 'int64'), new NewsqlSpannerParam(null, { type: 'array', child: 'string' }).
 
 ## Use cases
 
@@ -229,3 +239,43 @@ NewsqlSpanner.create('catalog').configure(NEWSQL_SPANNER_CONFIG).attach(); // op
   connection, NewSQL ones too, without a code change.
 
 **newsql-u112** newsql-t108, newsql-t109, newsql-t110, newsql-t111
+
+## Signatures
+
+```ts
+// @leyyo/newsql-spanner
+const NEWSQL_SPANNER_CONFIG: "leyyo.newsql.spanner.NewsqlSpannerConfig";
+class NewsqlSpannerConfig extends NewsqlSpannerConfig_base implements NewsqlSpannerOptions {
+  instance: string;
+  database: string;
+  statementTimeoutMs: number | undefined;
+  schemaTimeoutMs: number | undefined;
+  acquireTimeoutMs: number | undefined;
+  cancelTimeoutMs: number | undefined;
+  eager: boolean | undefined;
+}
+interface NewsqlSpannerOptions extends GcpCredentialsOptions {
+  readonly instance: string;
+  readonly database: string;
+  readonly statementTimeoutMs?: number | undefined;
+  readonly schemaTimeoutMs?: number | undefined;
+  readonly acquireTimeoutMs?: number | undefined;
+  readonly cancelTimeoutMs?: number | undefined;
+  readonly eager?: boolean | undefined;
+}
+const NewsqlSpannerTypeNameItems: readonly [NewsqlSpannerTypeName, ...NewsqlSpannerTypeName[]];
+type NewsqlSpannerTypeName = (typeof ITEMS)[number];
+class NewsqlSpannerParam {
+  readonly value: unknown;
+  readonly type: NewsqlSpannerType;
+  constructor(value: unknown, type: NewsqlSpannerType);
+}
+type NewsqlSpannerType = NewsqlSpannerTypeName | { readonly type: 'array'; readonly child: NewsqlSpannerTypeName; };
+class NewsqlSpanner extends SqlBase<Database, NewsqlSpannerOptions> implements NewsqlBase<Database, NewsqlSpannerOptions> {
+  readonly defaultPort: undefined;
+  static create(name?: string): NewsqlSpannerSetup;
+  transaction<T>(work: (tx: SqlTransaction) => Promise<T>, options?: SqlTransactionOptions): Promise<T>;
+  mapError(e: unknown, op?: string): BaseError;
+}
+class NewsqlSpannerSetup extends SqlSetup<NewsqlSpanner, NewsqlSpannerOptions, NewsqlSpannerOptions, SpannerOptions> {}
+```

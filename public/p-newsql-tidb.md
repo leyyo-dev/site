@@ -108,4 +108,24 @@ The package defines no literals.
 
 ### Config
 
-- `NewsqlTidbConfig`, prefix `NEWSQL_TIDB`: `NEWSQL_TIDB_KILL_TIMEOUT_MS`: leyyo.core.Integer | undefined
+- `NewsqlTidbConfig` (leyyo.newsql.tidb.NewsqlTidbConfig), prefix `NEWSQL_TIDB`: `NEWSQL_TIDB_KILL_TIMEOUT_MS`: leyyo.core.Integer | undefined
+
+## Signatures
+
+```ts
+// @leyyo/newsql-tidb
+const NEWSQL_TIDB_CONFIG: "leyyo.newsql.tidb.NewsqlTidbConfig";
+class NewsqlTidbConfig extends NewsqlServerConfig implements NewsqlTidbOptions {
+  killTimeoutMs: number | undefined;
+}
+type NewsqlTidbOptions = SqlMysqlOptions;
+class NewsqlTidb extends SqlMysql implements NewsqlBase<Pool, NewsqlTidbOptions> {
+  readonly tech: string;
+  readonly defaultPort: number;
+  static create(name?: string): NewsqlTidbSetup;
+  mapError(e: unknown, op?: string): BaseError;
+}
+class NewsqlTidbSetup extends SqlMysqlSetup {
+  attach(): NewsqlTidb;
+}
+```

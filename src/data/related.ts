@@ -2166,6 +2166,11 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a driver of your own',
   },
   {
+    a: '/edge-runtimes/#migration-steps',
+    b: '/migrate/#files',
+    about: 'migration steps read from a bundle or a source of your own, with the same checksums',
+  },
+  {
     a: '/migrate/#connect',
     b: '/sql/#connect',
     about: 'the tables a SQL connection works on',

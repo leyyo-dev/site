@@ -144,3 +144,69 @@ configServer.use({ client: 'config-server', environment: 'prod' });
 the others; each pod tells its result, and a rollback is a new change, never an edit of history.
 
 **app-u28**
+
+## Signatures
+
+```ts
+const CHANGE_AUDIT_LIMIT: 1000;
+interface ChangeApplier {
+  apply(values: ChangeValues, options: ChangeOptions): Promise<readonly ChangeResult[]>;
+  schema(container?: Container): readonly SchemaSection[];
+  readonly audit: readonly ChangeAuditEntry[];
+  useRemote(source: RemoteValuesSource): void;
+  loadRemote(): Promise<void>;
+  $testReset(): void;
+}
+interface ChangeAuditEntry {
+  readonly at: Date;
+  readonly actor: string;
+  readonly reason: string | undefined;
+  readonly section: string;
+  readonly changes: MaskedChanges;
+  readonly outcome: Extract<ChangeOutcome, 'applied' | 'rolled-back'>;
+  readonly correlationId: string | undefined;
+}
+interface ChangeOptions {
+  readonly actor: string;
+  readonly reason?: string;
+  readonly isRotation?: boolean;
+  readonly container?: Container;
+}
+interface ChangeResult {
+  readonly section: string;
+  readonly outcome: ChangeOutcome;
+  readonly changes: MaskedChanges;
+  readonly error?: BaseError;
+}
+type ChangeValues = Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+type MaskedChanges = Readonly<Record<string, { readonly previous: unknown; readonly next: unknown; }>>;
+interface RemoteValuesSource {
+  readonly name: string;
+  load(): Promise<Readonly<Record<string, unknown>>>;
+}
+interface SchemaField {
+  readonly field: string;
+  readonly key: string;
+  readonly isSealed: boolean;
+  readonly isSecret: boolean;
+  readonly isOpen: boolean;
+}
+interface SchemaSection {
+  readonly name: string;
+  readonly fqn: string;
+  readonly fields: readonly SchemaField[];
+}
+const ChangeOutcomeItems: readonly [ChangeOutcome, ...ChangeOutcome[]];
+type ChangeOutcome = (typeof ITEMS)[number];
+class ConfigChangeRefusedError extends BaseError {}
+class ConfigChangeRolledBackError extends BaseError {}
+class ConfigChangeTimeoutError extends BaseError {}
+class ConfigChangesConfig {
+  handlerTimeoutMs: number;
+}
+const configChanges: ChangeApplier;
+const settingsChanges: SettingsChangeApplier;
+interface SettingsChangeApplier extends ChangeApplier {
+  watch(): () => void;
+}
+```

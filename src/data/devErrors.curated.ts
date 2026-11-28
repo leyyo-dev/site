@@ -417,6 +417,10 @@ export const CORE_WARNINGS: readonly { key: string; when: string }[] = [
     when: 'a lazy class loads and its declaration differs from its record in `src/leyyo.lazy.gen.ts`: `leyyo gen` was not run after it changed. The area keeps the recorded declaration until the next start',
   },
   {
+    key: 'leyyo.scheduler.isolated.stale.record',
+    when: 'the worker of an isolated job (`@Lazy() @Isolated()`) finds that the class declares other `@Scheduler` options than its record: `leyyo gen` was not run after they changed. The run goes on, and the job keeps the recorded options until the next start (scheduler)',
+  },
+  {
     key: 'leyyo.core.isolated.loaded.in.main',
     when: 'a class marked `@Isolated()` is defined on the main thread, so its imports stay in memory; not logged while `LEYYO_LAZY` is off',
   },

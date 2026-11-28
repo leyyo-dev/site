@@ -20,6 +20,16 @@
         "code": "[\n  \"CREATE TABLE rentals (id TEXT PRIMARY KEY, note TEXT DEFAULT 'a; b')\",\n  \"CREATE FUNCTION touch() RETURNS trigger AS $$\\n  BEGIN NEW.updated_at := now(); RETURN NEW; END;\\n  $$ LANGUAGE plpgsql\",\n  \"/* done; */ CREATE INDEX ix_rentals_note ON rentals (note)\"\n]"
       }
     ],
+    "migrate-step-source": [
+      {
+        "label": "stepFiles.source.name",
+        "code": "\"manifest\""
+      },
+      {
+        "label": "steps",
+        "code": "[\n  {\n    \"version\": 1,\n    \"name\": \"create_rentals\",\n    \"origin\": \"manifest:migrations/postgres/main/V001__create_rentals.sql\",\n    \"checksum\": \"dd7fac715a3631238d93222988ea8a2699ac206cbd82054673eafa79edad5b93\"\n  },\n  {\n    \"version\": 2,\n    \"name\": \"add_note\",\n    \"origin\": \"manifest:migrations/postgres/main/V002__add_note.sql\",\n    \"checksum\": \"6abf0843dbce0d0175179c2deff35375edb840158d8d9a7b9cdff7bcf34c7a64\"\n  }\n]"
+      }
+    ],
     "migrate-checksums": [
       {
         "label": "applied",

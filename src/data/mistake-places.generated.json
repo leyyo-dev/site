@@ -151,22 +151,14 @@
       },
       "rest": []
     },
-    "entity": {
+    "lazy": {
       "sections": {
-        "hooks": [
+        "records": [
           "common-d1451"
         ],
-        "events": [
-          "entity-d521",
-          "entity-d523",
-          "entity-d532"
-        ],
-        "define": [
-          "entity-d525"
-        ],
-        "search": [
-          "entity-d527",
-          "entity-d529"
+        "unit": [
+          "common-d1243",
+          "common-d1488"
         ]
       },
       "rest": []
@@ -222,15 +214,6 @@
         ],
         "process": [
           "common-d1263"
-        ]
-      },
-      "rest": []
-    },
-    "lazy": {
-      "sections": {
-        "unit": [
-          "common-d1243",
-          "common-d1488"
         ]
       },
       "rest": []
@@ -434,6 +417,23 @@
           "email-d239",
           "email-d244",
           "email-d245"
+        ]
+      },
+      "rest": []
+    },
+    "entity": {
+      "sections": {
+        "events": [
+          "entity-d521",
+          "entity-d523",
+          "entity-d532"
+        ],
+        "define": [
+          "entity-d525"
+        ],
+        "search": [
+          "entity-d527",
+          "entity-d529"
         ]
       },
       "rest": []

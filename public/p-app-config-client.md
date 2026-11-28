@@ -42,6 +42,17 @@ configServer.use({ client: 'config-server', environment: 'prod' });
 
 - `ConfigServerUnavailableError` (leyyo.config.ConfigServerUnavailableError): The config server cannot be reached
 
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.config.server.invalid-answer`: The config server answered something that is not the values of a service
+  - Why: The answer is ConfigServerValues of @leyyo/app-types: { version, config, settings }.
+  - Fix: Point the HTTP client at the config server, or fix the answer of the server.
+- `leyyo.config.server.invalid-options`: The config server is reached by an HTTP client, for an environment and a service
+  - Why: The values of a service are kept per environment; the service is the name of its package.json unless given.
+  - Fix: configServer.use({ client: 'config-server', environment: 'prod' }), with an HTTP client of that name attached.
+
 ## Use cases
 
 ### A config server client that starts without its server (`@leyyo/app-config-client`, 2026-11-13)
@@ -80,3 +91,29 @@ configServer.use({ client: 'config-server', environment: 'prod' });
 the others; each pod tells its result, and a rollback is a new change, never an edit of history.
 
 **app-u28**
+
+## Signatures
+
+```ts
+// @leyyo/app-config-client
+const configServer: ConfigServer;
+interface ConfigServer {
+  readonly version: number | undefined;
+  use(options: ConfigServerOptions): void;
+  $testReset(): void;
+}
+interface ConfigServerOptions {
+  readonly client: string;
+  readonly environment: string;
+  readonly service?: string;
+}
+class ConfigServerUnavailableError extends ServiceUnavailableError {}
+
+// @leyyo/app-config-client/testing
+class ConfigServerMemory {
+  isDown: boolean;
+  readonly asked: string[];
+  readonly handler: MemoryHttpClientHandler;
+  set(service: string, environment: string, values: ConfigServerValues): this;
+}
+```

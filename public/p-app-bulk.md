@@ -110,3 +110,40 @@ The answer is always 200, with the results by the same keys; each result has its
 ### Other exports
 
 - controller: `BulkController` (leyyo.bulk.BulkController)
+
+## Pitfalls
+
+### Developer errors
+
+- `leyyo.bulk.header-not-allowable`
+  - Why: An entry runs as the caller of the bulk request: who the caller is, where the call comes from and what it carries across services come from the bulk request, never from an entry.
+- `leyyo.bulk.no-request`: The bulk endpoint was called without an HTTP request
+  - Why: The bulk endpoint replays its entries through the HTTP request it came with; it runs only as an HTTP route of @leyyo/server.
+  - Fix: Send POST /{basic-name}/bulk over HTTP (in a test: app.inject({ method: 'POST', path: '/{basic-name}/bulk', body })), never call BulkController.run directly or through app.call(...).
+
+## Signatures
+
+```ts
+class BulkController {
+  run(_input: undefined, ctx?: HandlerContext): Promise<BulkResponseBody>;
+}
+const BULK_PATH: "/bulk";
+class BulkConfig {
+  maxEntries: number;
+  concurrency: number;
+  entryHeaders: string[];
+  entryDeniedHeaders: string[];
+  inheritedCookies: string[] | undefined;
+  entryMaxHeaders: number;
+  entryMaxHeaderBytes: number;
+  timeoutMs: number;
+  maxResponseBytes: number;
+}
+class BulkBodyInvalidError extends BadRequestError {}
+class BulkHeaderNotAllowedError extends BadRequestError {}
+class BulkHeadersTooLargeError extends RequestHeaderFieldsTooLargeError {}
+class BulkResultTooLargeError extends InsufficientStorageError {}
+class BulkTimeoutError extends GatewayTimeoutError {}
+class BulkTooLargeError extends ContentTooLargeError {}
+class NestedBulkError extends BadRequestError {}
+```
