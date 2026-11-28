@@ -87,6 +87,12 @@ export interface ErrorKeyTool {
    * says so, so no row is empty.
    */
   summaryOf(entry: ErrorKey): string;
+  /**
+   * A text with its `{expression}` placeholders made readable, for a description that a social
+   * card or a search result shows as plain text: `{groups.length}` -> `N`, `{topic}` and
+   * `{options.topic}` -> `<topic>`, anything else -> `…`.
+   */
+  plainOf(text: string): string;
   /** The area of a key, its second word: `core` for `leyyo.core.handler.untyped-output`. */
   areaOf(key: string): string;
   /**
@@ -197,6 +203,27 @@ class ErrorKeyToolImpl implements ErrorKeyTool {
 
   areaOf(key: string): string {
     return key.split('.')[1] ?? key;
+  }
+
+  plainOf(text: string): string {
+    const placeholder = (expression: string): string => {
+      const value = expression.trim();
+      if (/\.(length|size)$/.test(value)) return 'N';
+      if (/^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*$/.test(value)) {
+        return `<${value.split(/\??\./).pop()}>`;
+      }
+      return /[()\s]/.test(value) ? '…' : value;
+    };
+    // the innermost `{…}` first: an expression, or a part the message adds only sometimes
+    // (`{ with the name <name>}`), or alternatives (`{in|named <workspace> in}`, the first wins)
+    let plain = text;
+    for (let round = 0; round < 5 && /\{[^{}]*\}/.test(plain); round++) {
+      plain = plain.replace(/\{([^{}]*)\}/g, (_, inner: string) => {
+        if (/^[\s\w$.?()]+$/.test(inner) && !/^\s/.test(inner)) return placeholder(inner);
+        return inner.split('|')[0] ?? inner;
+      });
+    }
+    return plain.replace(/\s{2,}/g, ' ').trim();
   }
 
   markdownOf(entry: ErrorKey, removal?: KeyRemoval): string {

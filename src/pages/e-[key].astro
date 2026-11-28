@@ -46,7 +46,7 @@ const headings = [
 <StarlightPage
   frontmatter={{
     title: entry.key,
-    description: `${kindLabel}: ${errorKeyTool.summaryOf(entry)}`,
+    description: `${kindLabel}: ${errorKeyTool.plainOf(errorKeyTool.summaryOf(entry))}`,
     head:
       errorKeyTool.isIndexed(entry) && removal === undefined
         ? []
