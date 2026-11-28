@@ -56,6 +56,16 @@ export default defineConfig({
         // The first mention of a glossary word on a page links to /glossary/ and shows its meaning
         // on hover or focus (public/glossary-hints.js, its words from commands/glossary.cjs).
         { tag: 'script', attrs: { src: '/glossary-hints.js', defer: true } },
+        // Google Tag Manager (the user, 2026-11-28), on every page: the container's standard
+        // snippet, which starts `dataLayer` with the `gtm.js` event and loads the container.
+        {
+          tag: 'script',
+          content:
+            "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});" +
+            "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;" +
+            "j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);" +
+            "})(window,document,'script','dataLayer','GTM-K765DGCG');",
+        },
       ],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyo-dev' }],
       editLink: { baseUrl: 'https://github.com/leyyo-dev/site/edit/main/' },
@@ -229,6 +239,7 @@ export default defineConfig({
             { label: 'Package status', link: '/package-status/' },
             { label: 'Support policy', link: '/support-policy/' },
             { label: 'Changelog', link: '/changelog/' },
+            { label: 'Deprecated objects', link: '/deprecations/' },
             { label: 'Stereotype catalog', link: '/stereotype-catalog/' },
             { label: 'Literal catalog', link: '/literal-catalog/' },
             { label: 'Error catalog', link: '/error-catalog/' },
