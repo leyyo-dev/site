@@ -29,8 +29,8 @@ const PACKAGES = [
     what: '`MemoryEntityStore`, a store in memory for tests, `repoOf` and `drainOutbox`; it loads without Vitest',
   },
   {
-    pkg: '@leyyo/entity/testing/suite',
-    what: '`entityStoreSuite` and `entityStoreUniqueSuite`, the shared tests of every store adapter (Vitest)',
+    pkg: '@leyyo/entity-testing',
+    what: '`entityStoreSuite` and `entityStoreUniqueSuite`, the shared tests of every store adapter; a dev dependency next to Vitest, which it loads',
   },
   { pkg: '@leyyo/entity-types', what: 'the types and literal lists a front end shares' },
   {

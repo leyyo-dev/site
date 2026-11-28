@@ -728,7 +728,7 @@ webhook_delivery_duration_seconds_count 2`,
     principles: ['dry'],
     label: 'Testing',
     summary:
-      "`@leyyo/webhook/testing` loads no Vitest, so a script or the test kit can take it. `memoryWebhookStore()` is a store of one process (never for an application: every pod would keep its own records and lose them on restart). `memoryWebhookReceiver()` (`MemoryWebhookReceiver`) is a receiver without a network: hand its `handle` to `MemoryHttpClientProvider.create().client(...).handle(receiver.handle).attach()` of `@leyyo/http/testing`; it keeps every call in `calls` (`ReceivedWebhook`: `url`, `headers` in lower case, `body` as text), answers what `answer(call)` gives (200 by default; a status, headers such as `Retry-After`, a body, a delay, or a thrown error of `@leyyo/http`), checks a call's signature with `verify(call, secrets, endpointId?)` as a real receiver would (public keys need the endpoint's id), and `reset()` forgets the calls and answers 200 again. The sender's clock is the `at` of `runDue` and `tick`, so the schedule, the pause and the disable run in a test without waiting; set `jitter: 0` for exact waits. `webhooks.$testReset()` forgets the store and the hooks and stops the sender, and `testResets` of `@leyyo/core` runs it with the reset of `webhookMetrics` when the test application stops. A store of another package runs the shared tests, `webhookStoreSuite(name, create)` of `@leyyo/webhook/testing/suite` (it loads Vitest), as shown on Webhook stores (`/webhook-stores/`).",
+      "`@leyyo/webhook/testing` loads no Vitest, so a script or the test kit can take it. `memoryWebhookStore()` is a store of one process (never for an application: every pod would keep its own records and lose them on restart). `memoryWebhookReceiver()` (`MemoryWebhookReceiver`) is a receiver without a network: hand its `handle` to `MemoryHttpClientProvider.create().client(...).handle(receiver.handle).attach()` of `@leyyo/http/testing`; it keeps every call in `calls` (`ReceivedWebhook`: `url`, `headers` in lower case, `body` as text), answers what `answer(call)` gives (200 by default; a status, headers such as `Retry-After`, a body, a delay, or a thrown error of `@leyyo/http`), checks a call's signature with `verify(call, secrets, endpointId?)` as a real receiver would (public keys need the endpoint's id), and `reset()` forgets the calls and answers 200 again. The sender's clock is the `at` of `runDue` and `tick`, so the schedule, the pause and the disable run in a test without waiting; set `jitter: 0` for exact waits. `webhooks.$testReset()` forgets the store and the hooks and stops the sender, and `testResets` of `@leyyo/core` runs it with the reset of `webhookMetrics` when the test application stops. A store of another package runs the shared tests, `webhookStoreSuite(name, create)` of `@leyyo/webhook-testing` (it loads Vitest), as shown on Webhook stores (`/webhook-stores/`).",
     examples: [
       {
         id: 'webhooks-test',
@@ -890,7 +890,7 @@ export const WEBHOOKS_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'webhookStoreSuite',
-    does: '`@leyyo/webhook/testing/suite`: the tests every store passes; loads Vitest',
+    does: '`@leyyo/webhook-testing`: the tests every store passes; loads Vitest',
   },
 ];
 

@@ -1627,7 +1627,7 @@
       }
     },
     "testing": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "testing-app": { "n": 1 },
         "testing-factories": { "n": 2 },
@@ -1641,7 +1641,8 @@
         "testing-factories-create": { "n": 10 },
         "testing-velo-cities": { "n": 11 },
         "testing-package-assets": { "n": 12 },
-        "testing-test-stage": { "n": 13 }
+        "testing-test-stage": { "n": 13 },
+        "testing-suite-package": { "n": 14 }
       }
     },
     "text-tools": {

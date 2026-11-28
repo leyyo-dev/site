@@ -474,7 +474,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks, so a driver is the code that is really about its database and nothing else. `columnarSuite` of `@leyyo/columnar/testing/suite` is the shared suite every driver passes; it runs against DuckDB in memory on every test run. Why a shared suite: it is the contract written as tests, so a new driver behaves like the others in the cases nobody thinks of (an empty load, a quote in a value, a lost lease), and a service that switches drivers keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `COLUMNAR_EAGER` decides (`false` on `ColumnarBase`), and overrides `eagerOf(options)` when it depends on the options, as DuckDB does for a database in memory; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
+      'A database the platform has no driver for gets one by extending `ColumnarBase`, with a setup of `ColumnarSetup`: the driver opens and closes its client (`open`, `shut`), runs one statement (`run`), loads rows through its bulk path (`append`) and maps its library’s errors (`errorClassOf`). It says what it takes (`hasParams`, whether it has `insert` and records) and turns wide integers into strings. The base gives it the checks of table names and record keys, the time limits and their cancel, the session retry of reads, metrics, health and hooks, so a driver is the code that is really about its database and nothing else. `columnarSuite` of `@leyyo/columnar-testing` is the shared suite every driver passes; it runs against DuckDB in memory on every test run. Why a shared suite: it is the contract written as tests, so a new driver behaves like the others in the cases nobody thinks of (an empty load, a quote in a value, a lost lease), and a service that switches drivers keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `COLUMNAR_EAGER` decides (`false` on `ColumnarBase`), and overrides `eagerOf(options)` when it depends on the options, as DuckDB does for a database in memory; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'columnar-own-driver',
@@ -509,7 +509,7 @@ export class ColumnarAcme extends ColumnarBase<AcmeClient, ColumnarAcmeOptions> 
 }
 
 // test/acme.test.ts: the contract every driver passes
-import { columnarSuite } from '@leyyo/columnar/testing/suite';
+import { columnarSuite } from '@leyyo/columnar-testing';
 
 columnarSuite(3, () => ColumnarAcme.create().configure({ url: process.env.COLUMNAR_ACME_URL! }));`,
       },

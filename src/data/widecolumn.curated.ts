@@ -431,7 +431,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `WidecolumnBase`, with a setup of `WidecolumnSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes tables (`makeTable`, `removeTable`), reads, writes and removes rows, with and without a check (`readRow`, `writeRow`, `writeRowIf`, `removeRow`, `removeRowIf`), scans a range (`scanRows`, or `hasScan = false`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every key, column, check and range, the limit of a scan, the time limit, the filtering of columns, metrics, health and hooks. `widecolumnSuite` of `@leyyo/widecolumn/testing/suite` is the shared suite every driver passes; it runs against the memory database on every test run. Why a shared suite: it is the contract written as tests, so a new database keeps keys, families, conditional writes and scan limits like the others, and a service that moves to it keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `WIDECOLUMN_EAGER` decides: `false` on `WidecolumnBase`, `true` on `WidecolumnMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
+      'A database the platform has no driver for gets one by extending `WidecolumnBase`, with a setup of `WidecolumnSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes tables (`makeTable`, `removeTable`), reads, writes and removes rows, with and without a check (`readRow`, `writeRow`, `writeRowIf`, `removeRow`, `removeRowIf`), scans a range (`scanRows`, or `hasScan = false`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every key, column, check and range, the limit of a scan, the time limit, the filtering of columns, metrics, health and hooks. `widecolumnSuite` of `@leyyo/widecolumn-testing` is the shared suite every driver passes; it runs against the memory database on every test run. Why a shared suite: it is the contract written as tests, so a new database keeps keys, families, conditional writes and scan limits like the others, and a service that moves to it keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `WIDECOLUMN_EAGER` decides: `false` on `WidecolumnBase`, `true` on `WidecolumnMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'widecolumn-own-driver',
@@ -466,7 +466,7 @@ export class WidecolumnAcme extends WidecolumnBase<AcmeClient, WidecolumnAcmeOpt
 }
 
 // test/acme.test.ts: the contract every driver passes
-import { widecolumnSuite } from '@leyyo/widecolumn/testing/suite';
+import { widecolumnSuite } from '@leyyo/widecolumn-testing';
 
 widecolumnSuite(3, () => WidecolumnAcme.create().configure({ url: process.env.WIDECOLUMN_ACME_URL! }));`,
       },

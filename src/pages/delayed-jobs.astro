@@ -135,9 +135,10 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
     <p class="ly-small">
       <code>@leyyo/delayed</code> needs Node.js 24 or later and takes <code>@leyyo/core</code>{' '}
       (2.0.95 or later, for <code>schemaSteps</code>) and <code>@leyyo/util-retry</code> as peers
-      (Vitest too, only for <code>@leyyo/delayed/testing/suite</code>). The schema step,{' '}
-      <code>tick</code>, the references of a job and <code>cancelByRef</code> came with 0.1.3, a 409
-      tried again too, and <code>tick</code> is on the <code>DelayedJobs</code> type since 0.1.4;
+      (no Vitest: the shared suite of the stores is <code>@leyyo/delayed-testing</code>, a dev
+      dependency). The schema step, <code>tick</code>, the references of a job and{' '}
+      <code>cancelByRef</code> came with 0.1.3, a 409 tried again too, and <code>tick</code> is on
+      the <code>DelayedJobs</code> type since 0.1.4;
       <code>RecordRemovedCanceller</code> needs <code>@leyyo/delayed-entity</code> 0.1.3 on it, and
       the stores ask for <code>@leyyo/delayed</code> 0.1.3 or later. Its errors are
       <code>DelayedJobNotFoundError</code> (404), <code>DelayedJobRunningError</code> (409) and

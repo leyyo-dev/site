@@ -389,7 +389,7 @@ out('login', veloText.ascii('Weißenborn'));`,
     level: 'extend',
     label: 'The shared suites of a package',
     summary:
-      'A package that adds a driver, a provider or a data source proves it behaves like its siblings by running the shared suite of its area in its own tests: `dataSourceContractSuite` (the pool, the setup, optional connections, health checks, hooks, metrics of a data source, and with `lazy` a connection that opens on its first use), the suite of each area from its `/testing/suite` entry (`httpClientSuite` of `@leyyo/http/testing/suite`, `serverSuite` of `@leyyo/server/testing/suite`, `sqlSuite` of `@leyyo/sql/testing/suite`, ...), and `guardSuite` (one copy of the package per process). The suites load Vitest, so they live apart: the `/testing` entry of an area keeps only its memory drivers and helpers and loads without Vitest (columnar, sql, i18n and websocket have no such entry, only the suite), so a script or an example takes `BrokerMemory` and `CacheMemory` side by side. The suite numbers its own tests under the file number it is given, so they read like the package’s own.',
+      'A package that adds a driver, a provider or a data source proves it behaves like its siblings by running the shared suite of its area in its own tests: `dataSourceContractSuite` (the pool, the setup, optional connections, health checks, hooks, metrics of a data source, and with `lazy` a connection that opens on its first use), the suite of each area from its `-testing` package (`httpClientSuite` of `@leyyo/http-testing`, `serverSuite` of `@leyyo/server-testing`, `sqlSuite` of `@leyyo/sql-testing`, `cacheSuite` of `@leyyo/cache-testing`, ...), and `guardSuite` (one copy of the package per process). The suites import Vitest, so each monorepo puts them in a package of its own, `@leyyo/<area>-testing` (for the upload protocol `@leyyo/file-testing`, which tests `@leyyo/file-chunked`), installed as a dev dependency next to Vitest, its peer: an application installed for production (`npm ci --omit=dev`) gets no Vitest and nothing of the suites (see /footprint/). No published package of the platform declares Vitest but the test kit, `@leyyo/test`, and these `-testing` packages; the `./testing/suite` entries of the areas are gone. The `/testing` entry of an area stays and keeps only its memory drivers, fakes and helpers, which load without Vitest (columnar, sql, i18n and websocket have no such entry, only the `-testing` package), so a script or an example takes `BrokerMemory` and `CacheMemory` side by side. `leyyo doctor` counts a `-testing` package as stable, like a `-types` one. The suite numbers its own tests under the file number it is given, so they read like the package’s own.',
     examples: [
       {
         id: 'testing-shared-suites',
@@ -433,6 +433,23 @@ dataSourceContractSuite(9, {
 });
 
 guardSuite(2, '@leyyo/graphdb-neo4j', () => import('@leyyo/graphdb-neo4j'));`,
+      },
+      {
+        id: 'testing-suite-package',
+        title: 'The suite of an area, a dev dependency',
+        intro:
+          'A cache driver of your own runs `cacheSuite`. The suite comes from `@leyyo/cache-testing`, next to Vitest in `devDependencies`; `@leyyo/cache/testing` (`CacheMemory`) needs neither.',
+        kind: 'code',
+        code: `// package.json
+{
+  "peerDependencies": { "@leyyo/cache": "^2.0.0", "@leyyo/core": "^2.0.0" },
+  "devDependencies": { "@leyyo/cache-testing": "^2.0.0", "@leyyo/test": "^2.0.0", "vitest": "^5.0.0" }
+}
+
+// test/acme.test.ts
+import { cacheSuite } from '@leyyo/cache-testing';`,
+        result:
+          'npm ci --omit=dev of an application that uses the driver installs neither the suite nor Vitest.',
       },
     ],
     nest: 'Nothing shared: each adapter of a library is tested by its own tests, if at all.',

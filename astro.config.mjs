@@ -97,6 +97,7 @@ export default defineConfig({
             { label: 'Side by side with NestJS', slug: 'vs-nestjs' },
             { label: 'Coming from NestJS', link: '/from-nestjs/' },
             { label: 'Measured against NestJS', link: '/measured-vs-nestjs/' },
+            { label: 'Install footprint', link: '/footprint/' },
             { label: 'Deliberate trade-offs', link: '/trade-offs/' },
             { label: 'Advantages and disadvantages', link: '/pros-and-cons/' },
           ],

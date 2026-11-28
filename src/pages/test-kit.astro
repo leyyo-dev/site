@@ -47,8 +47,13 @@ const PIECES = [
   },
   {
     name: 'Shared suites',
-    from: '@leyyo/test/vitest, @leyyo/<area>/testing/suite',
-    does: 'the contract a driver or a provider keeps, run in its own tests',
+    from: '@leyyo/test/vitest, @leyyo/<area>-testing',
+    does: 'the contract a driver or a provider keeps, run in its own tests; dev dependencies next to Vitest, so production installs neither',
+  },
+  {
+    name: 'Memory drivers, fakes',
+    from: '@leyyo/<area>/testing',
+    does: 'BrokerMemory, CacheMemory, fake providers and helpers; no Vitest, so a script or an example takes them too',
   },
   {
     name: '`testTool`, `testMatch`',

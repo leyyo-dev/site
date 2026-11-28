@@ -38,11 +38,11 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/grpc/testing',
-    what: 'the services of the shared suite, `SuiteService` and `CheckedService`, and `grpcTestTls()` (throwaway certificates, with `openssl`); loads without Vitest',
+    what: 'the services of the shared suite, `SuiteService` and `CheckedService`, with its messages (`OrderSchema`, `WaitRequestSchema`, `ErrorInfoSchema`, ...), the controller `SuiteGrpc` with `OrderLockedError`, `suiteTenant` and `waits`, and `grpcTestTls()` (throwaway certificates, with `openssl`); loads without Vitest',
   },
   {
-    pkg: '@leyyo/grpc/testing/suite',
-    what: '`grpcSuite`, the shared suite of every server and client provider (it loads Vitest)',
+    pkg: '@leyyo/grpc-testing',
+    what: '`grpcSuite`, the shared suite of every server and client provider; a dev dependency next to Vitest, which it loads',
   },
   {
     pkg: '@leyyo/grpc/editor',

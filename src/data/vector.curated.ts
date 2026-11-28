@@ -513,7 +513,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A store the platform has no driver for gets one by extending `VectorBase`, with a setup of `VectorSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes collections from their shape, writes, reads, deletes and counts records, searches (`searchRecords`) and maps its library’s errors (`errorClassOf`). It turns its store’s score into the distance of the base, lower is closer, and says what it has (`metrics`, `hasFilter`, `hasMarkers`). `vectorDriverTool` gives the field and SQL names the drivers share, and `callSignal` the abort signal of each call, to hand to the library so a request that ran out of time ends too. The base gives it the checks of every call, the time limits, metrics, health and hooks. `vectorSuite` of `@leyyo/vector/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new store answers distances, filters and missing ids like the others, and a service that changes stores keeps its thresholds. A driver says in `static defaultEager` whether its stores open at the start when neither their `eager` nor the area’s key decides: `false` on `VectorBase`, `true` on `VectorMemory`, which opens nothing real.',
+      'A store the platform has no driver for gets one by extending `VectorBase`, with a setup of `VectorSetup`: the driver opens, closes and checks its client (`open`, `shut`, `check`), makes and removes collections from their shape, writes, reads, deletes and counts records, searches (`searchRecords`) and maps its library’s errors (`errorClassOf`). It turns its store’s score into the distance of the base, lower is closer, and says what it has (`metrics`, `hasFilter`, `hasMarkers`). `vectorDriverTool` gives the field and SQL names the drivers share, and `callSignal` the abort signal of each call, to hand to the library so a request that ran out of time ends too. The base gives it the checks of every call, the time limits, metrics, health and hooks. `vectorSuite` of `@leyyo/vector-testing` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new store answers distances, filters and missing ids like the others, and a service that changes stores keeps its thresholds. A driver says in `static defaultEager` whether its stores open at the start when neither their `eager` nor the area’s key decides: `false` on `VectorBase`, `true` on `VectorMemory`, which opens nothing real.',
     examples: [
       {
         id: 'vector-own-driver',
@@ -549,7 +549,7 @@ export class VectorAcme extends VectorBase<AcmeClient, VectorAcmeOptions> {
 }
 
 // test/acme.test.ts: the contract every driver passes
-import { vectorSuite } from '@leyyo/vector/testing/suite';
+import { vectorSuite } from '@leyyo/vector-testing';
 
 vectorSuite(3, () => VectorAcme.create().configure({ url: process.env.VECTOR_ACME_URL! }));`,
       },

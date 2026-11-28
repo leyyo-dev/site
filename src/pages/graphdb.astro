@@ -92,8 +92,8 @@ const MORE = [
     what: '`GraphdbMemory`, a graph in memory (nodes, edges, unique constraints, walks; no query language); opens at the start unless `eager: false`; loads without Vitest',
   },
   {
-    pkg: '@leyyo/graphdb/testing/suite',
-    what: '`graphSuite`, the shared suite of every driver (it loads Vitest)',
+    pkg: '@leyyo/graphdb-testing',
+    what: '`graphSuite`, the shared suite of every driver; a dev dependency next to Vitest, which it loads',
   },
   {
     pkg: '@leyyo/graphdb-migrate',

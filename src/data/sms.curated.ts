@@ -501,7 +501,7 @@ out('batchSizes', batchesOf(riders).map((batch) => batch.length));`,
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A driver extends `SmsBase<N, O, C>` and implements `open()`, `disconnect(native)`, `deliver(native, wire, signal)` (answering `SmsDelivery`: the results per recipient and a `batchId`) and `errorClassOf(e)`, with `pingServer` optional and `deliverEach(wire, signal, one)` for a provider that takes one number per call. It lists its `senderChars` with their source. `smsSuite` of `@leyyo/sms/testing/suite` is the behaviour every driver must have: the checks, partial results, the classes of its errors, one listed sender character taken and one unlisted refused.',
+      'A driver extends `SmsBase<N, O, C>` and implements `open()`, `disconnect(native)`, `deliver(native, wire, signal)` (answering `SmsDelivery`: the results per recipient and a `batchId`) and `errorClassOf(e)`, with `pingServer` optional and `deliverEach(wire, signal, one)` for a provider that takes one number per call. It lists its `senderChars` with their source. `smsSuite` of `@leyyo/sms-testing` is the behaviour every driver must have: the checks, partial results, the classes of its errors, one listed sender character taken and one unlisted refused.',
     examples: [],
     nest: 'A service around the provider’s SDK.',
   },

@@ -1028,7 +1028,7 @@ await delayedJobs.reschedule(sms.id, { runAt: '2026-11-27T10:00:00+03:00' }); //
     level: 'scale',
     label: 'Testing a job',
     summary:
-      'A test schedules the job and runs a round at a time it chooses, `runDue(at)` with `at` hours ahead: nothing waits, and nothing runs unless the test asks for a round. `memoryDelayedStore()` of `@leyyo/delayed/testing` is a store of one process for tests: each call gives a new, empty store, and it loses its jobs on restart, so an application never runs on it. `delayedJobs.$testReset()` forgets the store, the hooks and the known jobs (the resets of `testResets` call it, so `app.stop()` of a test application and `testKit.reset()` do too). The testing entry holds only the memory store and loads no Vitest, so a script and an application’s test kit take it too, as the examples of this page do; the shared suite of the stores, which loads Vitest, is `@leyyo/delayed/testing/suite`. A check (`findSkipReason`) is tested by its outcome, which the round counts and the hook hears with its reason.',
+      'A test schedules the job and runs a round at a time it chooses, `runDue(at)` with `at` hours ahead: nothing waits, and nothing runs unless the test asks for a round. `memoryDelayedStore()` of `@leyyo/delayed/testing` is a store of one process for tests: each call gives a new, empty store, and it loses its jobs on restart, so an application never runs on it. `delayedJobs.$testReset()` forgets the store, the hooks and the known jobs (the resets of `testResets` call it, so `app.stop()` of a test application and `testKit.reset()` do too). The testing entry holds only the memory store and loads no Vitest, so a script and an application’s test kit take it too, as the examples of this page do; the shared suite of the stores, which loads Vitest, is `@leyyo/delayed-testing`. A check (`findSkipReason`) is tested by its outcome, which the round counts and the hook hears with its reason.',
     examples: [
       {
         id: 'delayed-test',
@@ -1195,7 +1195,7 @@ await app.stop(); // hide`,
     principles: ['solid-d'],
     label: 'A store of your own',
     summary:
-      'A store is a `DelayedStore`: `name` (for logs), `open()` (resolves what it is plugged into, once), `add(record, policy, now)` (answers `AddOutcome`; a running job is always kept), `find`, `cancel` and `reschedule` (answer `ChangeOutcome`; a parked job waits again with its tries at 0), `claimDue(options)` (`ClaimDueOptions`: `now`, `limit`, `owner`, `until`; the due jobs, not parked, not running, the oldest first), `extend` (`false` when the owner lost the claim), `retry` and `park` (with a `FailedTry`: the tries and the `lastError`; both free the claim), `remove` (only while the owner holds the claim) and `listParked(page)` (a `PageRequest` of `limit` and `offset`, already corrected by `delayedJobs`; it answers a `ParkedPage`: the parked jobs of the page, the latest parked first and then by id, and the `total` of all parked jobs). Three members are optional: `planSchema()` and `applySchema()`, the store’s part of the schema step `delayed` (it makes what is missing, leaves what exists, and may run again and on several pods), and `findByRef(ref)`, the ids of the jobs whose `refs` hold the reference (a job that ran, was cancelled, or was replaced by one without the reference is no longer found). A store without them has no schema step and cancels nothing by reference. A job is a `DelayedJobRecord`: `id`, `job`, `key`, `refs`, `data`, `runAt`, `createdAt`, `attempt`, `claimedBy`, `claimedUntil`, `parkedAt`, `lastError`, times as ISO 8601 in UTC. A job is running while its claim holds (`claimedUntil` after now); a claim that passed holds nothing. Every method that changes a job is atomic for it, across pods: that is the whole of "runs once across pods", so a store that cannot do it cannot be a store. `delayedStoreSuite(name, create)` of `@leyyo/delayed/testing/suite` (it loads Vitest) holds the tests every store passes, the memory store, the SQL store and the document store among them: `create` gives an empty, opened store for each test.',
+      'A store is a `DelayedStore`: `name` (for logs), `open()` (resolves what it is plugged into, once), `add(record, policy, now)` (answers `AddOutcome`; a running job is always kept), `find`, `cancel` and `reschedule` (answer `ChangeOutcome`; a parked job waits again with its tries at 0), `claimDue(options)` (`ClaimDueOptions`: `now`, `limit`, `owner`, `until`; the due jobs, not parked, not running, the oldest first), `extend` (`false` when the owner lost the claim), `retry` and `park` (with a `FailedTry`: the tries and the `lastError`; both free the claim), `remove` (only while the owner holds the claim) and `listParked(page)` (a `PageRequest` of `limit` and `offset`, already corrected by `delayedJobs`; it answers a `ParkedPage`: the parked jobs of the page, the latest parked first and then by id, and the `total` of all parked jobs). Three members are optional: `planSchema()` and `applySchema()`, the store’s part of the schema step `delayed` (it makes what is missing, leaves what exists, and may run again and on several pods), and `findByRef(ref)`, the ids of the jobs whose `refs` hold the reference (a job that ran, was cancelled, or was replaced by one without the reference is no longer found). A store without them has no schema step and cancels nothing by reference. A job is a `DelayedJobRecord`: `id`, `job`, `key`, `refs`, `data`, `runAt`, `createdAt`, `attempt`, `claimedBy`, `claimedUntil`, `parkedAt`, `lastError`, times as ISO 8601 in UTC. A job is running while its claim holds (`claimedUntil` after now); a claim that passed holds nothing. Every method that changes a job is atomic for it, across pods: that is the whole of "runs once across pods", so a store that cannot do it cannot be a store. `delayedStoreSuite(name, create)` of `@leyyo/delayed-testing` (it loads Vitest) holds the tests every store passes, the memory store, the SQL store and the document store among them: `create` gives an empty, opened store for each test.',
     examples: [
       {
         id: 'delayed-store',
@@ -1259,7 +1259,7 @@ await app.stop(); // hide`,
           'A store of your own runs the suite every store passes, with an empty, opened store for each test.',
         kind: 'code',
         code: `// test/cassandra-store.test.ts
-import { delayedStoreSuite } from '@leyyo/delayed/testing/suite';
+import { delayedStoreSuite } from '@leyyo/delayed-testing';
 import { cassandraDelayedStore } from '../src/index.ts';
 
 delayedStoreSuite('cassandra', async () => {
@@ -1354,7 +1354,7 @@ export const DELAYED_JOBS_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'delayedStoreSuite',
-    does: '`@leyyo/delayed/testing/suite`: the tests every store passes; loads Vitest',
+    does: '`@leyyo/delayed-testing`: the tests every store passes; loads Vitest',
   },
   {
     name: 'sqlDelayedStore',

@@ -484,7 +484,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `GraphdbBase`, with a setup of `GraphdbSetup` and a config that extends `GraphdbServerConfig`: the driver opens and closes its client (`open`, `shut`), names its health query (`pingQuery`), runs one query (`run`), begins a transaction where it has them (`begin`), reads and writes records (`readRecord`, `writeRecordIf`, with `prepareRecords` for a constraint) and maps its library’s errors (`errorClassOf`). A driver whose database speaks HTTP sends through `graphHttp.post(...)`, so the timeout, the body and the errors are handled in one place. The base gives it the time limits and their grace, the checks of record keys and options, metrics, health and hooks. `graphSuite` of `@leyyo/graphdb/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new driver answers like the others in the cases nobody remembers (a lost lease, a constraint, a closed connection), and a service that changes its database keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `GRAPHDB_EAGER` decides: `false` on `GraphdbBase`, `true` on `GraphdbMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
+      'A database the platform has no driver for gets one by extending `GraphdbBase`, with a setup of `GraphdbSetup` and a config that extends `GraphdbServerConfig`: the driver opens and closes its client (`open`, `shut`), names its health query (`pingQuery`), runs one query (`run`), begins a transaction where it has them (`begin`), reads and writes records (`readRecord`, `writeRecordIf`, with `prepareRecords` for a constraint) and maps its library’s errors (`errorClassOf`). A driver whose database speaks HTTP sends through `graphHttp.post(...)`, so the timeout, the body and the errors are handled in one place. The base gives it the time limits and their grace, the checks of record keys and options, metrics, health and hooks. `graphSuite` of `@leyyo/graphdb-testing` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new driver answers like the others in the cases nobody remembers (a lost lease, a constraint, a closed connection), and a service that changes its database keeps its behaviour. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `GRAPHDB_EAGER` decides: `false` on `GraphdbBase`, `true` on `GraphdbMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'graphdb-own-driver',
@@ -521,7 +521,7 @@ export class GraphdbAcme extends GraphdbBase<AcmeClient, GraphdbAcmeOptions> {
 }
 
 // test/acme.test.ts: the contract every driver passes
-import { graphSuite } from '@leyyo/graphdb/testing/suite';
+import { graphSuite } from '@leyyo/graphdb-testing';
 
 graphSuite(3, () => GraphdbAcme.create().configure({ url: process.env.GRAPHDB_ACME_URL! }));`,
       },

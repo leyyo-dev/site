@@ -675,7 +675,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'A provider of your own',
     summary:
-      'A library leyyo has no package for is wrapped in a provider: it extends `HttpClientProvider`, its setup extends `HttpClientSetup`, and its `send(request)` gets the full URL, the headers, the encoded body, the time limit and the signal, and answers every status as `{ status, headers, body }`. It throws only the timeout, network and canceled errors, through `this.failure(e, request, kind)`; everything else (retries, the token, errors by class, metrics, limits) is `HttpClient`’s, the same for every provider. The shared tests of `@leyyo/http/testing/suite` (`httpClientSuite`, it loads Vitest) check a provider against the behaviour the others have.',
+      'A library leyyo has no package for is wrapped in a provider: it extends `HttpClientProvider`, its setup extends `HttpClientSetup`, and its `send(request)` gets the full URL, the headers, the encoded body, the time limit and the signal, and answers every status as `{ status, headers, body }`. It throws only the timeout, network and canceled errors, through `this.failure(e, request, kind)`; everything else (retries, the token, errors by class, metrics, limits) is `HttpClient`’s, the same for every provider. The shared tests of `@leyyo/http-testing` (`httpClientSuite`, it loads Vitest; a dev dependency next to it) check a provider against the behaviour the others have; `@leyyo/http/testing`, which loads no Vitest, keeps the memory and fake providers and `droppedStreams`, the watcher of the streams a provider drops, which the suite reads.',
     examples: [
       {
         id: 'remote-own-provider',

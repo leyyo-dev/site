@@ -88,8 +88,8 @@ const MORE = [
     what: '`QueueMemory`, a queue in memory for tests (one worker per job, priorities, delays, keys); opens at the start unless `eager: false` (it loads nothing, so a test finds it open right after the start); loads without Vitest',
   },
   {
-    pkg: '@leyyo/queue/testing/suite',
-    what: '`queueSuite`, the shared suite of every driver (it loads Vitest)',
+    pkg: '@leyyo/queue-testing',
+    what: '`queueSuite`, the shared suite of every driver; a dev dependency next to Vitest, which it loads',
   },
 ];
 ---
@@ -280,7 +280,7 @@ const MORE = [
       <p class="ly-small">
         The tuning variables are those of every driver (<code>QUEUE_QSTASH_RETRIES</code>,{' '}
         <code>QUEUE_QSTASH_JOB_TIMEOUT_MS</code>, ...). The shared suite of{' '}
-        <code>@leyyo/queue/testing/suite</code> runs against the local server of{' '}
+        <code>@leyyo/queue-testing</code> runs against the local server of{' '}
         <code>npx @upstash/qstash-cli dev</code> when <code>QUEUE_QSTASH_BASE_URL</code> is set,
         with the token and the signing keys it prints.
       </p>

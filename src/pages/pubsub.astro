@@ -72,8 +72,8 @@ const MORE = [
     what: '`PubsubMemory`, pub/sub in memory for tests; opens at the start unless `eager: false` (it loads nothing, so a test finds it open right after the start); loads without Vitest',
   },
   {
-    pkg: '@leyyo/pubsub/testing/suite',
-    what: '`pubsubSuite`, the shared suite of every driver (it loads Vitest)',
+    pkg: '@leyyo/pubsub-testing',
+    what: '`pubsubSuite`, the shared suite of every driver; a dev dependency next to Vitest, which it loads',
   },
 ];
 ---

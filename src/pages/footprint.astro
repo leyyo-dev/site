@@ -1,0 +1,108 @@
+---
+/**
+ * "Install footprint" (`/footprint/`): what a production install of a Leyyo app brings, next to
+ * the same app on NestJS, and its first answer after a cold start. The numbers live in
+ * `src/data/footprint.ts`, so a new measure changes only that file. The measure is a sample of two
+ * equal apps; the page never names where it lives.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { FOOTPRINT_MEASURED, FOOTPRINT_RUNS, FOOTPRINT_SIDES } from '../data/footprint';
+
+const ROWS = [
+  ['runtime', 'Runtime (npm ci --omit=dev)'],
+  ['all', 'All, with dev dependencies'],
+  ['first200', 'First 200 after a cold start, median'],
+] as const;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Install footprint',
+    description:
+      'What a production install of a Leyyo app brings next to the same app on NestJS, with the dev install and the first answer after a cold start.',
+  }}
+  headings={[
+    { depth: 2, slug: 'numbers', text: 'The numbers' },
+    { depth: 2, slug: 'why', text: 'Why production installs so little' },
+    { depth: 2, slug: 'how', text: 'How it was measured' },
+    { depth: 2, slug: 'history', text: 'History' },
+  ]}
+>
+  <p>
+    A measured sample, two equal apps: the same routes on Leyyo and on NestJS, installed as a CI
+    installs them and started cold. The runtime install is what a container image carries; the
+    install with dev dependencies is what a developer machine and a CI hold.
+  </p>
+
+  <h2 id="numbers">The numbers</h2>
+  <div class="ly-table">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          {FOOTPRINT_SIDES.map((s) => (
+            <th>{s.label}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {ROWS.map(([key, label]) => (
+          <tr>
+            <td>{label}</td>
+            {FOOTPRINT_SIDES.map((s) => (
+              <td>{s[key]}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The runtime install of Leyyo is smaller: fewer packages and fewer megabytes. The install with
+    dev dependencies has fewer packages on Leyyo but more megabytes, so it is the larger one on the
+    disk. The first answer of Leyyo has the lower median and the wider range.
+  </p>
+
+  <h2 id="why">Why production installs so little</h2>
+  <p>
+    The shared test suites of the areas import Vitest, so each monorepo puts them in a package of
+    its own, <code>@leyyo/&lt;area&gt;-testing</code>, installed as a dev dependency next to Vitest.
+    No published package of the platform declares Vitest but the test kit and these packages, so
+    <code>npm ci --omit=dev</code> installs neither Vitest nor a suite. The memory drivers and fakes
+    stay in the <code>/testing</code> entry of each area and load without Vitest; see{' '}
+    <a href="/test-kit/#shared-suites">the shared suites</a>.
+  </p>
+
+  <h2 id="how">How it was measured</h2>
+  <ul>
+    <li>Against the published packages, on {FOOTPRINT_MEASURED}.</li>
+    <li>
+      Each app installed with <code>npm ci</code> from its lock file, once with{' '}
+      <code>--omit=dev</code> and once with everything; the size is that of{' '}
+      <code>node_modules</code>.
+    </li>
+    <li>
+      {FOOTPRINT_RUNS} cold starts each, from the build, as <code>npm start</code> starts it: the
+      time from the start of the process to the first 200, the median and the range.
+    </li>
+    <li>
+      Memory is not shown: the last run was on a busy machine, and it comes back after a run on a
+      quiet one.
+    </li>
+  </ul>
+
+  <h2 id="history">History</h2>
+  <ul>
+    <li>
+      Before the shared suites moved into the <code>-testing</code> packages, the
+      <code>./testing/suite</code> entry of each area sat in the area’s own package, which took
+      Vitest as a peer, so a production install of a Leyyo app brought Vitest with it.
+    </li>
+  </ul>
+
+  <p class="ly-note">
+    NestJS and Vitest are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>

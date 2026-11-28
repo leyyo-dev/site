@@ -87,8 +87,8 @@ const MORE = [
     what: '`BrokerMemory`, a broker in memory for tests (each group gets every message once, in order); opens at the start unless `eager: false` (it loads nothing, so a test finds it open right after the start); loads without Vitest',
   },
   {
-    pkg: '@leyyo/broker/testing/suite',
-    what: '`brokerSuite`, the shared suite of every driver (it loads Vitest)',
+    pkg: '@leyyo/broker-testing',
+    what: '`brokerSuite`, the shared suite of every driver; a dev dependency next to Vitest, which it loads',
   },
 ];
 ---

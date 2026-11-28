@@ -539,7 +539,7 @@ await app.stop();
     level: 'extend',
     label: 'A driver of your own',
     summary:
-      'A database the platform has no driver for gets one by extending `TimeseriesBase`, with a setup of `TimeseriesSetup`: the driver opens and closes its client (`open`, `shut`), pings it (`sendPing`), writes a batch of points (`append`), reads the rows of a range (`fetch`), runs a query where it has a language (`run`, `hasQuery`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every point and range, the batches, `maxRows` and the time limit, the bucketing of raw rows (`rangeTool`) for a driver that cannot aggregate itself, metrics, health and hooks; `timeseriesDriverTool` has the socket codes, tag values and SQL names the drivers share. `timeseriesSuite` of `@leyyo/timeseries/testing/suite` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new database answers ranges, buckets and limits like the others, and a dashboard that moves to it keeps its charts. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `TIMESERIES_EAGER` decides: `false` on `TimeseriesBase`, `true` on `TimeseriesMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
+      'A database the platform has no driver for gets one by extending `TimeseriesBase`, with a setup of `TimeseriesSetup`: the driver opens and closes its client (`open`, `shut`), pings it (`sendPing`), writes a batch of points (`append`), reads the rows of a range (`fetch`), runs a query where it has a language (`run`, `hasQuery`) and maps its library’s errors (`errorClassOf`). The base gives it the checks of every point and range, the batches, `maxRows` and the time limit, the bucketing of raw rows (`rangeTool`) for a driver that cannot aggregate itself, metrics, health and hooks; `timeseriesDriverTool` has the socket codes, tag values and SQL names the drivers share. `timeseriesSuite` of `@leyyo/timeseries-testing` is the shared suite every driver passes. Why a shared suite: it is the contract written as tests, so a new database answers ranges, buckets and limits like the others, and a dashboard that moves to it keeps its charts. A driver says in `static defaultEager` whether its connections open at the start when neither their `eager` nor `TIMESERIES_EAGER` decides: `false` on `TimeseriesBase`, `true` on `TimeseriesMemory`, which opens nothing real; it loads its library in `open` with `await import(...)` and re-exports it from its `/sdk` entry only.',
     examples: [
       {
         id: 'timeseries-own-driver',
@@ -574,7 +574,7 @@ export class TimeseriesAcme extends TimeseriesBase<AcmeClient, TimeseriesAcmeOpt
 }
 
 // test/acme.test.ts: the contract every driver passes
-import { timeseriesSuite } from '@leyyo/timeseries/testing/suite';
+import { timeseriesSuite } from '@leyyo/timeseries-testing';
 
 timeseriesSuite(3, () => TimeseriesAcme.create().configure({ url: process.env.TIMESERIES_ACME_URL! }));`,
       },

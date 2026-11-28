@@ -45,8 +45,8 @@ const PACKAGES: readonly { pkg: string; what: string }[] = [
     what: '`ScannerMemory`, a scanner in memory that knows the EICAR test string and plays a scanning service (`putObject`, and events of its own shape, `SCANNER_MEMORY_EVENT`); loads without Vitest',
   },
   {
-    pkg: '@leyyo/scanner/testing/suite',
-    what: '`scannerSuite`, the shared suite of every driver (it loads Vitest)',
+    pkg: '@leyyo/scanner-testing',
+    what: '`scannerSuite`, the shared suite of every driver; a dev dependency next to Vitest, which it loads',
   },
   {
     pkg: '@leyyo/scanner-clamav',

@@ -129,10 +129,11 @@ const DEVELOPER_ERRORS: readonly string[] = [
       <code>@leyyo/webhook</code> 0.1.4 needs Node.js 24 or later and takes <code>@leyyo/core</code>
       (2.0.97 or later), <code>@leyyo/http</code> (2.0.29, for the address guard),
       <code>@leyyo/protect</code> (2.0.11), <code>@leyyo/webhook-signature</code> and
-      <code>@leyyo/webhook-types</code> as peers (Vitest too, only for
-      <code>@leyyo/webhook/testing/suite</code>). The literal lists <code>EndpointStatus</code>,
-      <code>DisableReason</code> and <code>DeliveryStatus</code> and the shapes of the records live
-      in <code>@leyyo/webhook-types</code>, which this package re-exports; their texts are under
+      <code>@leyyo/webhook-types</code> as peers (no Vitest: the shared suite of the stores is
+      <code>@leyyo/webhook-testing</code>, a dev dependency). The literal lists{' '}
+      <code>EndpointStatus</code>,<code>DisableReason</code> and <code>DeliveryStatus</code> and the
+      shapes of the records live in <code>@leyyo/webhook-types</code>, which this package
+      re-exports; their texts are under
       <code>leyyo.webhook.&lt;Literal&gt;</code>. Delivery is at least once and not in order: the
       receiver drops repeats by <code>webhook-id</code> and reads <code>timestamp</code>.
     </p>

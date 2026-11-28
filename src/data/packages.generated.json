@@ -185,6 +185,16 @@
             "rabbitmq",
             "amqp"
           ]
+        },
+        {
+          "name": "@leyyo/broker-testing",
+          "description": "The shared tests of the broker packages of the Leyyo platform, on Vitest (brokerSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "broker",
+            "testing"
+          ]
         }
       ]
     },
@@ -395,6 +405,16 @@
           ]
         },
         {
+          "name": "@leyyo/bucket-testing",
+          "description": "The shared tests of the bucket packages of the Leyyo platform, on Vitest (bucketSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "bucket",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/bucket-wasabi",
           "description": "The Wasabi driver of the Leyyo bucket base, built on @leyyo/bucket-s3",
           "type": "x-be-component",
@@ -460,6 +480,16 @@
           "tags": [
             "cache",
             "redis"
+          ]
+        },
+        {
+          "name": "@leyyo/cache-testing",
+          "description": "The shared tests of the cache packages of the Leyyo platform, on Vitest (cacheSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "cache",
+            "testing"
           ]
         }
       ]
@@ -852,6 +882,16 @@
             "database",
             "snowflake"
           ]
+        },
+        {
+          "name": "@leyyo/columnar-testing",
+          "description": "The shared tests of the columnar packages of the Leyyo platform, on Vitest (columnarSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "columnar",
+            "testing"
+          ]
         }
       ]
     },
@@ -982,6 +1022,16 @@
             "delayed",
             "sql",
             "database"
+          ]
+        },
+        {
+          "name": "@leyyo/delayed-testing",
+          "description": "The shared tests of the delayed packages of the Leyyo platform, on Vitest (delayedStoreSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "delayed",
+            "testing"
           ]
         }
       ]
@@ -1125,6 +1175,16 @@
           "tags": [
             "document",
             "mongodb"
+          ]
+        },
+        {
+          "name": "@leyyo/document-testing",
+          "description": "The shared tests of the document packages of the Leyyo platform, on Vitest (documentSuite, documentUniqueSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "document",
+            "testing"
           ]
         }
       ]
@@ -1349,6 +1409,16 @@
           ]
         },
         {
+          "name": "@leyyo/email-testing",
+          "description": "The shared tests of the email packages of the Leyyo platform, on Vitest (emailSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "email",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/email-yandex",
           "description": "The Yandex Cloud Postbox driver of the Leyyo e-mail senders: SendEmail of its Amazon SES v2 compatible API, through the SES driver and the AWS SDK",
           "type": "x-be-component",
@@ -1521,6 +1591,16 @@
           ]
         },
         {
+          "name": "@leyyo/entity-testing",
+          "description": "The shared tests of the entity packages of the Leyyo platform, on Vitest (entityStoreSuite, entityStoreUniqueSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "entity",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/entity-types",
           "description": "Entity types of the Leyyo platform, for Node.js and front ends alike: portions, pairs, system users and lists",
           "type": "x-js-component",
@@ -1620,6 +1700,16 @@
             "probe",
             "magic-bytes",
             "file-type"
+          ]
+        },
+        {
+          "name": "@leyyo/file-testing",
+          "description": "The shared tests of the chunked upload stores of the Leyyo platform, on Vitest (chunkedUploadSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "file",
+            "testing"
           ]
         },
         {
@@ -1878,6 +1968,16 @@
             "aws",
             "opencypher"
           ]
+        },
+        {
+          "name": "@leyyo/graphdb-testing",
+          "description": "The shared tests of the graphdb packages of the Leyyo platform, on Vitest (graphSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "graphdb",
+            "testing"
+          ]
         }
       ]
     },
@@ -1962,6 +2062,16 @@
             "grpc",
             "grpc-js",
             "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/grpc-testing",
+          "description": "The shared tests of the grpc packages of the Leyyo platform, on Vitest (grpcSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "grpc",
+            "testing"
           ]
         },
         {
@@ -2086,6 +2196,16 @@
           ]
         },
         {
+          "name": "@leyyo/http-testing",
+          "description": "The shared tests of the http packages of the Leyyo platform, on Vitest (httpClientSuite, guardSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "http",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/http-undici",
           "description": "The undici provider of the Leyyo http-client area; the only package that installs undici",
           "type": "x-be-component",
@@ -2164,6 +2284,16 @@
             "locale",
             "bcp47",
             "accept-language"
+          ]
+        },
+        {
+          "name": "@leyyo/i18n-testing",
+          "description": "The shared tests of the i18n packages of the Leyyo platform, on Vitest (guardSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "i18n",
+            "testing"
           ]
         },
         {
@@ -2398,6 +2528,16 @@
             "qwen",
             "dashscope"
           ]
+        },
+        {
+          "name": "@leyyo/llm-testing",
+          "description": "The shared tests of the llm packages of the Leyyo platform, on Vitest (llmSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "llm",
+            "testing"
+          ]
         }
       ]
     },
@@ -2521,6 +2661,16 @@
           "tags": [
             "mqtt",
             "mqttjs"
+          ]
+        },
+        {
+          "name": "@leyyo/mqtt-testing",
+          "description": "The shared tests of the mqtt packages of the Leyyo platform, on Vitest (mqttSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "mqtt",
+            "testing"
           ]
         }
       ]
@@ -2857,6 +3007,16 @@
           ]
         },
         {
+          "name": "@leyyo/payment-testing",
+          "description": "The shared tests of the payment packages of the Leyyo platform, on Vitest (paymentSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "payment",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/payment-wechatpay",
           "description": "The WeChat Pay driver of the Leyyo payment providers: Native and H5 orders, queries, closes, refunds and verified notifications of API v3 through HttpClient of @leyyo/http with its SHA256-RSA request signer, without the SDK",
           "type": "x-be-component",
@@ -2941,6 +3101,16 @@
             "pubsub",
             "redis"
           ]
+        },
+        {
+          "name": "@leyyo/pubsub-testing",
+          "description": "The shared tests of the pubsub packages of the Leyyo platform, on Vitest (pubsubSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "pubsub",
+            "testing"
+          ]
         }
       ]
     },
@@ -3001,6 +3171,16 @@
             "jobs",
             "qstash",
             "upstash"
+          ]
+        },
+        {
+          "name": "@leyyo/queue-testing",
+          "description": "The shared tests of the queue packages of the Leyyo platform, on Vitest (queueSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "queue",
+            "testing"
           ]
         }
       ]
@@ -3150,6 +3330,16 @@
             "clamav",
             "antivirus"
           ]
+        },
+        {
+          "name": "@leyyo/scanner-testing",
+          "description": "The shared tests of the scanner packages of the Leyyo platform, on Vitest (scannerSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "scanner",
+            "testing"
+          ]
         }
       ]
     },
@@ -3242,6 +3432,16 @@
             "scheduler",
             "sql",
             "database"
+          ]
+        },
+        {
+          "name": "@leyyo/scheduler-testing",
+          "description": "The shared tests of the scheduler packages of the Leyyo platform, on Vitest (schedulerStoreSuite, schedulerSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "scheduler",
+            "testing"
           ]
         }
       ]
@@ -3445,6 +3645,16 @@
           ]
         },
         {
+          "name": "@leyyo/search-testing",
+          "description": "The shared tests of the search packages of the Leyyo platform, on Vitest (searchKeys, searchSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "search",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/search-typesense",
           "description": "The Typesense driver of the Leyyo search base, on typesense",
           "type": "x-be-component",
@@ -3628,6 +3838,16 @@
             "render",
             "template",
             "html"
+          ]
+        },
+        {
+          "name": "@leyyo/server-testing",
+          "description": "The shared tests of the server packages of the Leyyo platform, on Vitest (guardSuite, inputSuite, serverSuite, signedLinkStoreSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "server",
+            "testing"
           ]
         }
       ]
@@ -3819,6 +4039,16 @@
           ]
         },
         {
+          "name": "@leyyo/sms-testing",
+          "description": "The shared tests of the sms packages of the Leyyo platform, on Vitest (smsSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "sms",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/sms-twilio",
           "description": "The Twilio driver of the Leyyo SMS senders: its Messages API through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -3957,6 +4187,16 @@
             "sql",
             "database",
             "sqlite"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-testing",
+          "description": "The shared tests of the sql packages of the Leyyo platform, on Vitest (sqlSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "sql",
+            "testing"
           ]
         }
       ]
@@ -4135,6 +4375,16 @@
             "database",
             "redis",
             "redistimeseries"
+          ]
+        },
+        {
+          "name": "@leyyo/timeseries-testing",
+          "description": "The shared tests of the timeseries packages of the Leyyo platform, on Vitest (timeseriesSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "timeseries",
+            "testing"
           ]
         },
         {
@@ -4468,6 +4718,16 @@
           ]
         },
         {
+          "name": "@leyyo/vector-testing",
+          "description": "The shared tests of the vector packages of the Leyyo platform, on Vitest (vectorSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "vector",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/vector-weaviate",
           "description": "The Weaviate driver of the Leyyo vector base, on weaviate-client",
           "type": "x-be-component",
@@ -4554,6 +4814,16 @@
           ]
         },
         {
+          "name": "@leyyo/webhook-testing",
+          "description": "The shared tests of the webhook packages of the Leyyo platform, on Vitest (webhookStoreSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "webhook",
+            "testing"
+          ]
+        },
+        {
           "name": "@leyyo/webhook-types",
           "description": "The types and literal lists of Leyyo webhooks, shared with front ends: endpoints, messages, deliveries, attempts and the request bodies of their routes",
           "type": "x-js-component",
@@ -4608,6 +4878,16 @@
             "websocket",
             "socket-io",
             "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/websocket-testing",
+          "description": "The shared tests of the websocket packages of the Leyyo platform, on Vitest (wsAuthSuite, wsSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "websocket",
+            "testing"
           ]
         },
         {
@@ -4710,6 +4990,16 @@
             "database",
             "migration",
             "seed"
+          ]
+        },
+        {
+          "name": "@leyyo/widecolumn-testing",
+          "description": "The shared tests of the widecolumn packages of the Leyyo platform, on Vitest (widecolumnSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "widecolumn",
+            "testing"
           ]
         }
       ]

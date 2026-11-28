@@ -131,9 +131,10 @@ const items = (list: readonly ProsItem[]) => list.map((i) => ({ ...i, tag: tagOf
   ))}
 
   <p class="ly-note">
-    Not measured yet on either side: speed, cold start, throughput and memory (common-78). NestJS is
-    a project of its own authors; leyyo is not affiliated with it. Checked against NestJS 12.6 and
-    the leyyo packages of 2026-11-27.
+    Measured on one sample: the install and the first answer after a cold start (see{' '}
+    <a href="/footprint/">Install footprint</a>). Not measured yet on either side: throughput and
+    memory (common-78). NestJS is a project of its own authors; leyyo is not affiliated with it.
+    Checked against NestJS 12.6 and the leyyo packages of 2026-11-27.
   </p>
 </StarlightPage>
 

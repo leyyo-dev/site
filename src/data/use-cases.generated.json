@@ -266,7 +266,7 @@
           "title": "One API over six brokers",
           "isPlanned": false,
           "line": 8,
-          "body": "**Situation.** A company runs Kafka in one data centre, RabbitMQ in an older product, and a cloud\nbroker (SNS and SQS, Pub/Sub, Service Bus) where a team was moved to the cloud. Each team learns a\ndifferent client, a different way to retry and a different way to keep failed messages.\n\n**In NestJS.** `@nestjs/microservices` has Kafka, RabbitMQ, NATS (core, not JetStream), Redis and\nMQTT transports. NATS JetStream, SNS and SQS, Google Pub/Sub and Azure Service Bus need community\ntransports (each with its own options and its own behaviour on failure) or a client written by\nhand. The transports differ in what they offer: Kafka has no dead letters at all.\n\n**What Leyyo offers.** One base, `BrokerBase`, and a driver per system: `BrokerKafka` (Redpanda\ntoo), `BrokerRabbitmq`, `BrokerNats` (JetStream), `BrokerAws` (SNS and SQS), `BrokerGcp`\n(Pub/Sub) and `BrokerAzure` (Service Bus). Code written against `brokers.get(...)` does not change\nwhen the driver does.\n\n```ts\nimport { brokers } from '@leyyo/broker';\nimport { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';\n\nBrokerKafka.configure(BROKER_KAFKA_CONFIG); // BROKER_KAFKA_*, checked when the start loads the config\n\nawait brokers.get('main').publish('orders.order-created', { key: order.id, data: order });\n```\n\n**What it brings.**\n\n- One way to publish, subscribe, retry and replay, whatever the company runs.\n- Moving a service from RabbitMQ to Kafka changes one setup line, not every handler.\n- Every driver passes the same shared suite (`brokerSuite` of `@leyyo/broker/testing/suite`), so the\n  behaviour promised here is tested on each of them.\n- `BrokerAws` and `BrokerAzure` are built and pass the suite on their emulators or not yet at all:\n  they have not run against a real account (todo [3], `acc`).",
+          "body": "**Situation.** A company runs Kafka in one data centre, RabbitMQ in an older product, and a cloud\nbroker (SNS and SQS, Pub/Sub, Service Bus) where a team was moved to the cloud. Each team learns a\ndifferent client, a different way to retry and a different way to keep failed messages.\n\n**In NestJS.** `@nestjs/microservices` has Kafka, RabbitMQ, NATS (core, not JetStream), Redis and\nMQTT transports. NATS JetStream, SNS and SQS, Google Pub/Sub and Azure Service Bus need community\ntransports (each with its own options and its own behaviour on failure) or a client written by\nhand. The transports differ in what they offer: Kafka has no dead letters at all.\n\n**What Leyyo offers.** One base, `BrokerBase`, and a driver per system: `BrokerKafka` (Redpanda\ntoo), `BrokerRabbitmq`, `BrokerNats` (JetStream), `BrokerAws` (SNS and SQS), `BrokerGcp`\n(Pub/Sub) and `BrokerAzure` (Service Bus). Code written against `brokers.get(...)` does not change\nwhen the driver does.\n\n```ts\nimport { brokers } from '@leyyo/broker';\nimport { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';\n\nBrokerKafka.configure(BROKER_KAFKA_CONFIG); // BROKER_KAFKA_*, checked when the start loads the config\n\nawait brokers.get('main').publish('orders.order-created', { key: order.id, data: order });\n```\n\n**What it brings.**\n\n- One way to publish, subscribe, retry and replay, whatever the company runs.\n- Moving a service from RabbitMQ to Kafka changes one setup line, not every handler.\n- Every driver passes the same shared suite (`brokerSuite` of `@leyyo/broker-testing`), so the\n  behaviour promised here is tested on each of them.\n- `BrokerAws` and `BrokerAzure` are built and pass the suite on their emulators or not yet at all:\n  they have not run against a real account (todo [3], `acc`).",
           "labels": [
             {
               "id": "broker-u15",
@@ -1120,8 +1120,8 @@
                 {
                   "id": "broker-t300",
                   "name": "a consumer is listed running, with the message in hand and its lag where the driver reads it",
-                  "package": "@leyyo/broker",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/broker-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 163
                 },
                 {
@@ -2279,7 +2279,7 @@
           "title": "A memory bucket, a shared suite, health and metrics",
           "isPlanned": true,
           "line": 233,
-          "body": "**Situation.** Tests need a bucket with the same rules, fifteen drivers must not drift apart, and\noperations should be visible.\n\n**In NestJS.** Mocks of the SDK, or MinIO in a container for every test run.\n\n**What Leyyo offers.** `BucketMemory` and `bucketSuite` (of `@leyyo/bucket/testing/suite`) of `@leyyo/bucket/testing` (the memory\nbucket passes the suite too); a health check `bucket-<name>` per connection and\n`bucket_operations_total`, `bucket_operation_duration_seconds` metrics.\n\n**What it brings.**\n\n- Unit tests without a storage server, with production rules.",
+          "body": "**Situation.** Tests need a bucket with the same rules, fifteen drivers must not drift apart, and\noperations should be visible.\n\n**In NestJS.** Mocks of the SDK, or MinIO in a container for every test run.\n\n**What Leyyo offers.** `BucketMemory` of `@leyyo/bucket/testing` and `bucketSuite` of `@leyyo/bucket-testing` (the memory\nbucket passes the suite too); a health check `bucket-<name>` per connection and\n`bucket_operations_total`, `bucket_operation_duration_seconds` metrics.\n\n**What it brings.**\n\n- Unit tests without a storage server, with production rules.",
           "labels": [{ "id": "bucket-u18", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -2431,15 +2431,15 @@
                 {
                   "id": "bucket-t289",
                   "name": "writes a web stream, an async iterable and a Node.js stream of text; a chunk that is no bytes is BucketInputError",
-                  "package": "@leyyo/bucket",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/bucket-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 138
                 },
                 {
                   "id": "bucket-t290",
                   "name": "a body is a web stream; nodeStream gives it as one Node.js stream",
-                  "package": "@leyyo/bucket",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/bucket-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 171
                 }
               ]
@@ -4148,7 +4148,7 @@
           "title": "Every published package says how stable it is (2026-11-28)",
           "isPlanned": false,
           "line": 554,
-          "body": "**Situation.** A user picks between a Postgres driver and a Couchbase driver of the same area.\nBoth are on version 2.x; nothing tells them which one keeps its API and which may still change.\n\n**In NestJS.** The `@nestjs/*` packages share one major and promise semver as a whole; community\npackages say nothing, or a line in their README that nobody checks.\n\n**What Leyyo offers.** Every published leyyo library carries one keyword, `stable` or\n`experimental`, and the README line that says the same. `leyyo doctor` checks both; `--fix` sets\na missing keyword from the package's role in its sources: `experimental` for a driver (a\n`{Provider}{Driver}Setup` class or a `class X extends <Area>Provider`), unless it is one of the six\nstable drivers, `stable` for a base, a `-types` package or a single package. What it cannot tell\nit leaves to the developer, and a keyword already set is never overridden. A driver becomes stable\nonly by the user's word and a change to the list in the CLI.\n\n**What it brings.**\n\n- The npm page and the README say the promise of each package, in the same words everywhere.\n- No package is published without it; `doctor` fails until it is set.\n- A new driver starts experimental without anyone remembering to mark it.\n\n\nreported as \"set it by hand\", never guessed\n\nremoves it",
+          "body": "**Situation.** A user picks between a Postgres driver and a Couchbase driver of the same area.\nBoth are on version 2.x; nothing tells them which one keeps its API and which may still change.\n\n**In NestJS.** The `@nestjs/*` packages share one major and promise semver as a whole; community\npackages say nothing, or a line in their README that nobody checks.\n\n**What Leyyo offers.** Every published leyyo library carries one keyword, `stable` or\n`experimental`, and the README line that says the same. `leyyo doctor` checks both; `--fix` sets\na missing keyword from the package's role in its sources: `experimental` for a driver (a\n`{Provider}{Driver}Setup` class or a `class X extends <Area>Provider`), unless it is one of the six\nstable drivers, `stable` for a base, a `-types` package, a `-testing` package (its shared suites\nare never a driver) or a single package. What it cannot tell\nit leaves to the developer, and a keyword already set is never overridden. A driver becomes stable\nonly by the user's word and a change to the list in the CLI.\n\n**What it brings.**\n\n- The npm page and the README say the promise of each package, in the same words everywhere.\n- No package is published without it; `doctor` fails until it is set.\n- A new driver starts experimental without anyone remembering to mark it.\n\n\nreported as \"set it by hand\", never guessed\n\nremoves it",
           "labels": [
             {
               "id": "cli-u561",
@@ -4199,7 +4199,7 @@
           "slug": "cli-u564",
           "title": "Every release writes its changelog (2026-11-28)",
           "isPlanned": false,
-          "line": 584,
+          "line": 585,
           "body": "**Situation.** A user upgrades a package from 1.2.3 to 1.3.0 and wants to know what changed. The\ncommit messages are in git; the package carries nothing.\n\n**In NestJS.** Nest keeps a changelog through its release tooling (GitHub releases); an\napplication's own libraries need a tool of their own (`changesets`, `standard-version`) and its\nsetup.\n\n**What Leyyo offers.** `leyyo commit` adds `## <version> (YYYY-MM-DD)` with the commit message on\ntop of `CHANGELOG.md` of every published package whose version it raises, by the build number,\nby `bump` or by hand, and lists the file in `files` when the package has them. A new file starts\nwith `# Changelog`; the older sections and the text above them are never touched, and a version\nalready present is skipped. An unstaged edit in a file it would write stops the commit\n(`leyyo.cli.commit.unstaged`); a failed commit removes a changelog it created.\n\n**What it brings.**\n\n- The changelog is in the package, next to its README, without a second tool.\n- Edits by hand stay; the tool only adds on top.\n- A commit never overwrites work the developer has not staged.\n\n\nnone either\n\nremoved, from the index too",
           "labels": [
             {
@@ -4258,7 +4258,7 @@
           "slug": "cli-u567",
           "title": "Every published package can carry its SBOM (2026-11-28)",
           "isPlanned": false,
-          "line": 614,
+          "line": 615,
           "body": "**Situation.** A company's security team asks for the software bill of materials of every\npackage it installs, to match its dependencies against vulnerability feeds and license rules.\n\n**In NestJS.** Nest ships no SBOM; the application runs `npm sbom` or a scanner over its own\ntree.\n\n**What Leyyo offers.** `leyyo-build sbom` writes `dist/leyyo.sbom.json` in CycloneDX 1.6: the\npackage's `dependencies` and `optionalDependencies` and their trees, never its peers or dev\ndependencies, with a package URL, license, tarball hashes and URL for each component and the\ndependency graph. The versions come from the nearest `package-lock.json` (a monorepo's root lock,\nworkspaces followed through links) or from `node_modules`. There is no timestamp or serial, so\nthe same lockfile writes the same file; a missing name, version or dependency writes nothing and\nexits with 1.\n\n**What it brings.**\n\n- The SBOM of a version can travel inside the version, read by any CycloneDX tool.\n- Two versions' files compare line by line; a diff shows only real dependency changes.\n\n\nwritten, exit 1 (`sbom not written: ...`, run `npm install`)",
           "labels": [
             {
@@ -4296,7 +4296,7 @@
           "slug": "cli-u62",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 640,
+          "line": 641,
           "body": "- Builds are plain `npm run build` (tsc, then `leyyo-build manifest`), like `nest build`;\n  `leyyo minify` runs terser over `dist` with class and function names kept.\n- `leyyo start` and `nest start --watch` both run the application in development.\n- `--help` on every command prints its description and never runs it.",
           "labels": [
             {
@@ -4890,7 +4890,7 @@
           "title": "DuckDB in memory as the test database (2026-11-07)",
           "isPlanned": true,
           "line": 173,
-          "body": "**Situation.** Tests of a reporting service need an analytical database. A cloud warehouse per\ntest run is slow and costly; a hand-written fake would need a SQL parser.\n\n**In NestJS.** Teams mock the client or skip the tests.\n\n**What Leyyo offers.** `@leyyo/columnar-duckdb` with `file: ':memory:'` stands in for a memory\ndatabase, as SQLite `:memory:` does for `@leyyo/sql`. `@leyyo/columnar/testing/suite` ships\n`columnarSuite`, which every driver runs: against DuckDB always, against each server when its keys\nare set, with `gaps` for the known differences (the BigQuery emulator, for one).\n\n```ts\nconst local = ColumnarDuckdb.create('scratch').configure({ file: ':memory:' }).attach();\n```\n\n**What it brings.**\n\n- Real SQL in tests, in the process, with no container.\n- Every driver is held to the same behaviour.\n\n**Why it is shaped this way.** A store of its own would cover far less than an embedded engine;\nthe price is that DuckDB's dialect is used, and tests of another dialect run against that system.",
+          "body": "**Situation.** Tests of a reporting service need an analytical database. A cloud warehouse per\ntest run is slow and costly; a hand-written fake would need a SQL parser.\n\n**In NestJS.** Teams mock the client or skip the tests.\n\n**What Leyyo offers.** `@leyyo/columnar-duckdb` with `file: ':memory:'` stands in for a memory\ndatabase, as SQLite `:memory:` does for `@leyyo/sql`. `@leyyo/columnar-testing` ships\n`columnarSuite`, which every driver runs: against DuckDB always, against each server when its keys\nare set, with `gaps` for the known differences (the BigQuery emulator, for one).\n\n```ts\nconst local = ColumnarDuckdb.create('scratch').configure({ file: ':memory:' }).attach();\n```\n\n**What it brings.**\n\n- Real SQL in tests, in the process, with no container.\n- Every driver is held to the same behaviour.\n\n**Why it is shaped this way.** A store of its own would cover far less than an embedded engine;\nthe price is that DuckDB's dialect is used, and tests of another dialect run against that system.",
           "labels": [{ "id": "columnar-u20", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -11237,11 +11237,20 @@
           ]
         },
         {
+          "id": null,
+          "slug": "drivers-keep-their-shared-tests-without-shipping-vitest-2026-11-28",
+          "title": "Drivers keep their shared tests without shipping Vitest (2026-11-28)",
+          "isPlanned": false,
+          "line": 2631,
+          "body": "**Situation.** Every cache driver must pass the same tests, so the cache base ships them for the\ndrivers and for a project's own driver. A test needs Vitest; a package that exports it declares\nVitest, and an application installed with `npm ci --omit=dev` still pulls a test runner into\nproduction through the base.\n\n**In NestJS.** There are no shared driver tests: each community driver writes its own, and a\nhelper that imports Jest stays in the driver's tests or ends up as a dependency of the package.\n\n**What Leyyo offers.** The suites that import Vitest live in a package of their own per\nmonorepo, `@leyyo/<name>-testing` (`workspaces/testing`), which a driver or an application takes\nas a dev dependency next to Vitest:\n\n```bash\nnpm install --save-dev vitest @leyyo/cache-testing\n```\n\n```ts\nimport { cacheSuite } from '@leyyo/cache-testing';\n\ncacheSuite(1, (prefix) => CacheRedis.create(prefix).configure({ url, prefix }).attach());\n```\n\nNo other published package declares Vitest, except the test kit `@leyyo/test`. `@leyyo/<x>/testing`\nof a base keeps the memory drivers, fakes and helpers, which need no Vitest. `@leyyo/cli-eslint`\ncounts `workspaces/testing/src` as test sources (`node:assert` and `$test` calls are allowed\nthere), and `leyyo doctor` marks a `-testing` package `stable`, like a `-types` package.\n\n**What it brings.**\n\n- A production install carries no test runner, whichever leyyo packages it uses.\n- Every driver, also one written outside Leyyo, still runs the same tests as the drivers of the\n  monorepo.\n- One import tells a reader that the file is a test: the package name says it.\n\n**common-uNEW1** cache-t46, sql-t25, cli-t433, cli-t554",
+          "labels": []
+        },
+        {
           "id": "common-u209",
           "slug": "common-u209",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 2631,
+          "line": 2669,
           "body": "Some features of these packages work about as well in Nest, natively or with a well-known package,\nand need no story of their own:\n\n- `Preset` and `applyDecorators`; view and validation groups (`defineView`, `defineGroup`) and the\n  groups of class-validator and class-transformer.\n- Mapped types (`PartialType`, `PickType`, `OmitType`, `IntersectionType`) and\n  `@nestjs/mapped-types`; Leyyo's also carry PII marks, views and groups.\n- One error class per HTTP status and Nest's built-in exceptions.\n- Logs as text on a developer machine and JSON on a server, with lines held until the setup is\n  verified, and `ConsoleLogger`'s json mode with `bufferLogs`.\n- `compileHandler` as the transport-neutral core of every handler, and Nest's enhancers.\n- File uploads with limits (`@Upload`) and Nest's `FileInterceptor`; `@Status` and `@HttpCode`.",
           "labels": [
             {
@@ -12076,7 +12085,7 @@
           "title": "A memory store and a shared suite for every driver",
           "isPlanned": true,
           "line": 218,
-          "body": "**Situation.** Tests of code that uses a document store need a store that behaves like the real\none, and five drivers must not drift apart.\n\n**In NestJS.** `mongodb-memory-server` runs a real MongoDB for tests; the other stores have\nemulators or nothing.\n\n**What Leyyo offers.** `DocumentMemory` of `@leyyo/document/testing` is a full store on the same\nevaluator; `documentSuite` (of `@leyyo/document/testing/suite`) and `documentUniqueSuite` are the tests every driver passes, run on the\nmemory store always and on the real servers when their keys are set.\n\n**What it brings.**\n\n- Fast unit tests with the semantics of production.\n- A new driver is done when it passes the suite.",
+          "body": "**Situation.** Tests of code that uses a document store need a store that behaves like the real\none, and five drivers must not drift apart.\n\n**In NestJS.** `mongodb-memory-server` runs a real MongoDB for tests; the other stores have\nemulators or nothing.\n\n**What Leyyo offers.** `DocumentMemory` of `@leyyo/document/testing` is a full store on the same\nevaluator; `documentSuite` (of `@leyyo/document-testing`) and `documentUniqueSuite` are the tests every driver passes, run on the\nmemory store always and on the real servers when their keys are set.\n\n**What it brings.**\n\n- Fast unit tests with the semantics of production.\n- A new driver is done when it passes the suite.",
           "labels": [{ "id": "document-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -12122,8 +12131,8 @@
                 {
                   "id": "document-t206",
                   "name": "a broken unique index names its fields, never the values",
-                  "package": "@leyyo/document",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/document-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 829
                 }
               ]
@@ -14397,15 +14406,15 @@
                 {
                   "id": "entity-t615",
                   "name": "field errors of beforeInsert and the input pipeline are one 422; nothing is written",
-                  "package": "@leyyo/entity",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/entity-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 751
                 },
                 {
                   "id": "entity-t616",
                   "name": "field errors of beforeUpdate keep the record as it is stored",
-                  "package": "@leyyo/entity",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/entity-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 758
                 }
               ]
@@ -14574,71 +14583,71 @@
                 {
                   "id": "file-t4",
                   "name": "a creation answers 201 with the address, the expiry and the tus headers",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 318
                 },
                 {
                   "id": "file-t5",
                   "name": "chunks in order complete the upload; the handler gets the file and its answer is the last answer",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 334
                 },
                 {
                   "id": "file-t6",
                   "name": "a cut upload resumes from the offset HEAD tells, on any call",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 350
                 },
                 {
                   "id": "file-t11",
                   "name": "the declared rules refuse a creation before a byte is sent",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 500
                 },
                 {
                   "id": "file-t12",
                   "name": "content that breaks the rules is removed with its upload and answers 422",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 522
                 },
                 {
                   "id": "file-t13",
                   "name": "a termination removes the upload: 204, then 404",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 536
                 },
                 {
                   "id": "file-t14",
                   "name": "an expired upload is swept with its chunks and answers 404",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 545
                 },
                 {
                   "id": "file-t15",
                   "name": "only the caller who started an upload sees it; another gets 404",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 553
                 },
                 {
                   "id": "file-t16",
                   "name": "a caller with maxActivePerCaller uploads running gets 429 for one more",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 568
                 },
                 {
                   "id": "file-t19",
                   "name": "as buffer hands over the bytes; as path a temp file of mode 0600, removed after the call unless moved",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 632
                 },
                 {
@@ -14658,50 +14667,50 @@
                 {
                   "id": "file-t8",
                   "name": "a repeat of the last chunk is answered again and never written twice",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 375
                 },
                 {
                   "id": "file-t17",
                   "name": "a failed handler gives the upload back: the repeat of the last chunk completes it again",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 609
                 },
                 {
                   "id": "file-t120",
                   "name": "a repeat of the last chunk after completion gets the same status, headers and body",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 392
                 },
                 {
                   "id": "file-t121",
                   "name": "a repeat of the last chunk while the upload is being completed is 423",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 407
                 },
                 {
                   "id": "file-t122",
                   "name": "after completion a chunk other than the last is 409, and the repeat still gets the answer",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 437
                 },
                 {
                   "id": "file-t123",
                   "name": "an answer over CHUNKED_ANSWER_MAX_BYTES is not kept: the repeat answers 204 with the offset",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 449
                 },
                 {
                   "id": "file-t124",
                   "name": "a route with shouldKeepAnswer false keeps no answer: the repeat answers 204 with the offset",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 460
                 },
                 {
@@ -14728,8 +14737,8 @@
                 {
                   "id": "file-t6",
                   "name": "a cut upload resumes from the offset HEAD tells, on any call",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 350
                 },
                 {
@@ -14968,22 +14977,22 @@
                 {
                   "id": "entity-t621",
                   "name": "a file field stores the portion of its file; a wrapped one keeps its custom values; an unknown file fails the write",
-                  "package": "@leyyo/entity",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/entity-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 790
                 },
                 {
                   "id": "entity-t622",
                   "name": "a write leaves one files-changed event: the files it gained to claim, the ones it lost to release; a removal releases all",
-                  "package": "@leyyo/entity",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/entity-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 810
                 },
                 {
                   "id": "entity-t623",
                   "name": "reads give the pairs of the files; a wrapped file its pair and custom; a file the hook lacks is named by its id",
-                  "package": "@leyyo/entity",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/entity-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 835
                 },
                 {
@@ -15024,8 +15033,8 @@
                 {
                   "id": "entity-t622",
                   "name": "a write leaves one files-changed event: the files it gained to claim, the ones it lost to release; a removal releases all",
-                  "package": "@leyyo/entity",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/entity-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 810
                 },
                 {
@@ -15045,8 +15054,8 @@
                 {
                   "id": "file-t52",
                   "name": "anonymous callers count by the address of the connection, never by X-Forwarded-For",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 580
                 }
               ]
@@ -15059,8 +15068,8 @@
                 {
                   "id": "file-t65",
                   "name": "a route without an owner takes every chunk, after a HEAD too, and answers the last",
-                  "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/src/testing/suite/suite.ts",
+                  "package": "@leyyo/file-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 595
                 },
                 {
@@ -17437,7 +17446,7 @@
           "title": "A shared suite every driver passes, and a memory graph for tests (2026-11-07)",
           "isPlanned": true,
           "line": 145,
-          "body": "**Situation.** Seven drivers written against seven libraries drift: one returns integers as\nobjects, another maps a timeout to the wrong class. A team that tests its own service needs a\ngraph without starting a container.\n\n**In NestJS.** No shared contract exists between graph modules. For tests a team mocks the driver\nor starts a real database.\n\n**What Leyyo offers.** `graphSuite` of `@leyyo/graphdb/testing/suite` runs the same tests (setup checks,\nthe pool, `execute` with parameters, transactions, every error class) on every driver; the driver\nonly gives its queries in its own language. `GraphdbMemory` is a graph in memory whose `native`\nis a `MemoryGraph` with nodes, edges, unique constraints, `neighbors`, `traverse` and\n`shortestPath`.\n\n```ts\nimport { graphSuite } from '@leyyo/graphdb/testing/suite';\n\ngraphSuite(2, {\n  attach: (name) => GraphdbArango.create(name).configure(server).attach(),\n  dialect: {\n    insert: async (db, scope, row) => {\n      await db.execute('INSERT { _key: TO_STRING(@id), id: @id, name: @name } INTO @@c', {\n        '@c': scope,\n        ...row,\n      });\n    },\n    // prepare, cleanup, selectAll, rename, wrong, hasConstraints, transaction ...\n  },\n});\n```\n\n**What it brings.**\n\n- Every driver behaves the same where it matters; a new driver is done when the suite passes.\n- A driver's suite runs when its server is set (`GRAPHDB_{DRIVER}_URL`) and is skipped otherwise,\n  so the repository's tests run on any machine.\n- Service tests can use `GraphdbMemory` for code that works on `native` graph operations, with no\n  container.\n\n**Why it is shaped this way.** The memory graph runs no query language, since the drivers share\nnone: its `execute` refuses every query with a developer error. It is the data structure for tests,\nnot a fake Cypher engine (decision 10).",
+          "body": "**Situation.** Seven drivers written against seven libraries drift: one returns integers as\nobjects, another maps a timeout to the wrong class. A team that tests its own service needs a\ngraph without starting a container.\n\n**In NestJS.** No shared contract exists between graph modules. For tests a team mocks the driver\nor starts a real database.\n\n**What Leyyo offers.** `graphSuite` of `@leyyo/graphdb-testing` runs the same tests (setup checks,\nthe pool, `execute` with parameters, transactions, every error class) on every driver; the driver\nonly gives its queries in its own language. `GraphdbMemory` is a graph in memory whose `native`\nis a `MemoryGraph` with nodes, edges, unique constraints, `neighbors`, `traverse` and\n`shortestPath`.\n\n```ts\nimport { graphSuite } from '@leyyo/graphdb-testing';\n\ngraphSuite(2, {\n  attach: (name) => GraphdbArango.create(name).configure(server).attach(),\n  dialect: {\n    insert: async (db, scope, row) => {\n      await db.execute('INSERT { _key: TO_STRING(@id), id: @id, name: @name } INTO @@c', {\n        '@c': scope,\n        ...row,\n      });\n    },\n    // prepare, cleanup, selectAll, rename, wrong, hasConstraints, transaction ...\n  },\n});\n```\n\n**What it brings.**\n\n- Every driver behaves the same where it matters; a new driver is done when the suite passes.\n- A driver's suite runs when its server is set (`GRAPHDB_{DRIVER}_URL`) and is skipped otherwise,\n  so the repository's tests run on any machine.\n- Service tests can use `GraphdbMemory` for code that works on `native` graph operations, with no\n  container.\n\n**Why it is shaped this way.** The memory graph runs no query language, since the drivers share\nnone: its `execute` refuses every query with a developer error. It is the data structure for tests,\nnot a fake Cypher engine (decision 10).",
           "labels": [{ "id": "graphdb-u13", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -17989,7 +17998,7 @@
           "title": "Two gRPC libraries behind one API, tested against each other (2026-11-06)",
           "isPlanned": true,
           "line": 51,
-          "body": "**Situation.** One team wants the official `@grpc/grpc-js`; another wants Connect-ES, which also\nspeaks gRPC-Web and the Connect protocol. Either may want to switch later, and both must keep\ntalking to each other on the wire.\n\n**In NestJS.** The gRPC transport is built on `@grpc/grpc-js` and `@grpc/proto-loader`; there is\nno other server. A Connect-ES server is a separate program outside Nest's model.\n\n**What Leyyo offers.** The controllers, contexts and errors belong to `@leyyo/grpc`; a provider\nonly takes calls in and writes answers. `@leyyo/grpc-grpcjs` and `@leyyo/grpc-connect` each give a\nserver and a client provider with the same Leyyo options.\n\n```ts\nGrpcJsServerProvider.create()\n  .grpcJs({ 'grpc.max_concurrent_streams': 100 })\n  .grpc({ port: 50052 })\n  .attach();\nGrpcJsClientProvider.create().grpcJs({}).client({ timeoutMs: 5_000 }).attach();\n// or\nConnectServerProvider.create().connect({}).grpc({ port: 50052 }).attach();\nConnectClientProvider.create().connect({}).client({ timeoutMs: 5_000 }).attach();\n```\n\n**What it brings.**\n\n- Switching the library is a change of two lines at the start; no controller changes.\n- `grpcSuite` of `@leyyo/grpc/testing/suite` runs the same tests on every provider, and across them (a\n  grpc-js server with the Connect client, a Connect server with the grpc-js client), so the wire\n  is proved between the two.\n- Both run on the descriptors of protobuf-es v2 (`buf generate`): no `@grpc/proto-loader`, no\n  `grpc-tools`, and plain TypeScript types for the messages.",
+          "body": "**Situation.** One team wants the official `@grpc/grpc-js`; another wants Connect-ES, which also\nspeaks gRPC-Web and the Connect protocol. Either may want to switch later, and both must keep\ntalking to each other on the wire.\n\n**In NestJS.** The gRPC transport is built on `@grpc/grpc-js` and `@grpc/proto-loader`; there is\nno other server. A Connect-ES server is a separate program outside Nest's model.\n\n**What Leyyo offers.** The controllers, contexts and errors belong to `@leyyo/grpc`; a provider\nonly takes calls in and writes answers. `@leyyo/grpc-grpcjs` and `@leyyo/grpc-connect` each give a\nserver and a client provider with the same Leyyo options.\n\n```ts\nGrpcJsServerProvider.create()\n  .grpcJs({ 'grpc.max_concurrent_streams': 100 })\n  .grpc({ port: 50052 })\n  .attach();\nGrpcJsClientProvider.create().grpcJs({}).client({ timeoutMs: 5_000 }).attach();\n// or\nConnectServerProvider.create().connect({}).grpc({ port: 50052 }).attach();\nConnectClientProvider.create().connect({}).client({ timeoutMs: 5_000 }).attach();\n```\n\n**What it brings.**\n\n- Switching the library is a change of two lines at the start; no controller changes.\n- `grpcSuite` of `@leyyo/grpc-testing` runs the same tests on every provider, and across them (a\n  grpc-js server with the Connect client, a Connect server with the grpc-js client), so the wire\n  is proved between the two.\n- Both run on the descriptors of protobuf-es v2 (`buf generate`): no `@grpc/proto-loader`, no\n  `grpc-tools`, and plain TypeScript types for the messages.",
           "labels": [{ "id": "grpc-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -18187,7 +18196,7 @@
           "title": "One HTTP client over six libraries (fetch provider 2026-11-09)",
           "isPlanned": false,
           "line": 8,
-          "body": "**Situation.** One team likes axios, another needs undici for its connection pool, a third already\nhas got with its own agent. Each service grows its own wrapper: its own timeout handling, its own\nerror mapping, its own way of adding the token. A developer who moves between services relearns\nthe client every time.\n\n**In NestJS.** `@nestjs/axios` wraps axios only, and answers with rxjs Observables. A team that\nwants undici, got or `fetch` writes the provider and the error mapping by hand, and nothing keeps\ntwo services' clients alike.\n\n**What Leyyo offers.** One `HttpClient` that the code calls, and a provider that sends its requests\nthrough a library: `@leyyo/http-axios`, `-undici`, `-got`, `-ky`, `-superagent` or `-fetch` (the\n`fetch` of Node.js, no library). The provider is the only package that installs its library; the\nlibrary's own options are passed through its setup method.\n\n```ts\nimport { UndiciProvider } from '@leyyo/http-undici';\n\nUndiciProvider.create().undici({ connections: 50 }).client({ timeoutMs: 5000 }).attach();\n\nconst orders = new HttpClient({ name: 'orders', baseUrl: config.get(OrdersConfig).baseUrl });\nconst res = await orders.get<Order>(`/orders/${orderId}`, { query: { expand: 'lines' } });\n```\n\n**What it brings.**\n\n- Changing the library is one line at startup; no call site changes.\n- URL building, query encoding, headers, body encoding, errors and durations are done once in\n  `HttpClient`, so they are the same whatever sends the request.\n- Every provider runs the same shared test suite (`httpClientSuite` of `@leyyo/http/testing/suite`)\n  against a local server, so \"the same\" is checked, not promised.\n- Library options that `HttpClient` sets itself are dropped with a warning that names them\n  (`ownOptions`), instead of silently fighting the client.\n\n**Why it is shaped this way.** A provider only sends and maps its library's failures; everything\nelse is in the base, so a seventh library is a small class (`HttpClientProvider` and\n`HttpClientSetup`).",
+          "body": "**Situation.** One team likes axios, another needs undici for its connection pool, a third already\nhas got with its own agent. Each service grows its own wrapper: its own timeout handling, its own\nerror mapping, its own way of adding the token. A developer who moves between services relearns\nthe client every time.\n\n**In NestJS.** `@nestjs/axios` wraps axios only, and answers with rxjs Observables. A team that\nwants undici, got or `fetch` writes the provider and the error mapping by hand, and nothing keeps\ntwo services' clients alike.\n\n**What Leyyo offers.** One `HttpClient` that the code calls, and a provider that sends its requests\nthrough a library: `@leyyo/http-axios`, `-undici`, `-got`, `-ky`, `-superagent` or `-fetch` (the\n`fetch` of Node.js, no library). The provider is the only package that installs its library; the\nlibrary's own options are passed through its setup method.\n\n```ts\nimport { UndiciProvider } from '@leyyo/http-undici';\n\nUndiciProvider.create().undici({ connections: 50 }).client({ timeoutMs: 5000 }).attach();\n\nconst orders = new HttpClient({ name: 'orders', baseUrl: config.get(OrdersConfig).baseUrl });\nconst res = await orders.get<Order>(`/orders/${orderId}`, { query: { expand: 'lines' } });\n```\n\n**What it brings.**\n\n- Changing the library is one line at startup; no call site changes.\n- URL building, query encoding, headers, body encoding, errors and durations are done once in\n  `HttpClient`, so they are the same whatever sends the request.\n- Every provider runs the same shared test suite (`httpClientSuite` of `@leyyo/http-testing`)\n  against a local server, so \"the same\" is checked, not promised.\n- Library options that `HttpClient` sets itself are dropped with a warning that names them\n  (`ownOptions`), instead of silently fighting the client.\n\n**Why it is shaped this way.** A provider only sends and maps its library's failures; everything\nelse is in the base, so a seventh library is a small class (`HttpClientProvider` and\n`HttpClientSetup`).",
           "labels": [
             {
               "id": "http-u16",
@@ -19813,7 +19822,7 @@
           "title": "A memory model and a shared suite (2026-11-08)",
           "isPlanned": false,
           "line": 250,
-          "body": "**Situation.** Tests of a service that chats must not call a paid provider, and a new driver must\nbehave like the others in the small things: cut answers, cancelled calls, unknown models, a closed\nconnection.\n\n**In NestJS.** The AI SDK has `MockLanguageModel`, which is good for unit tests. A shared suite that\nevery provider integration must pass does not exist; each one is tested its own way.\n\n**What Leyyo offers.** `LlmMemory` (`@leyyo/llm/testing`) answers in the process: first the replies pushed to\n`native.replies`, then on its own (JSON of the schema, a call of a forced tool, the user's text),\nand it keeps every prompt in `native.prompts`. `llmSuite` of `@leyyo/llm/testing/suite` is the suite every\ndriver runs, against the memory model and against the real provider when its keys are set.\n\n```ts\nconst llm = LlmMemory.create('summary').configure({ model: 'memory' }).attach();\nawait new LlmHost().connect(); // the start: LlmMemory opens there\nllm.native.replies.push('A short summary.');\n// ... call the service ...\nassert.equal(llm.native.prompts.length, 1);\n```\n\n**What it brings.**\n\n- Services are tested with the same `LlmBase` they use in production, attached under the same\n  name.\n- Every driver passes the same checks: ping, chat, a cut answer, a stream, tools, the loop,\n  structured output, embeddings, cancel, a closed model, zod tools and output.\n- Each driver also has offline tests on a fake HTTP server of its API.\n- The suites against the real providers (OpenAI, Qwen, Anthropic, Google, Mistral, Bedrock, Azure\n  OpenAI) are written but not yet run on accounts (todo [1], `acc`).",
+          "body": "**Situation.** Tests of a service that chats must not call a paid provider, and a new driver must\nbehave like the others in the small things: cut answers, cancelled calls, unknown models, a closed\nconnection.\n\n**In NestJS.** The AI SDK has `MockLanguageModel`, which is good for unit tests. A shared suite that\nevery provider integration must pass does not exist; each one is tested its own way.\n\n**What Leyyo offers.** `LlmMemory` (`@leyyo/llm/testing`) answers in the process: first the replies pushed to\n`native.replies`, then on its own (JSON of the schema, a call of a forced tool, the user's text),\nand it keeps every prompt in `native.prompts`. `llmSuite` of `@leyyo/llm-testing` is the suite every\ndriver runs, against the memory model and against the real provider when its keys are set.\n\n```ts\nconst llm = LlmMemory.create('summary').configure({ model: 'memory' }).attach();\nawait new LlmHost().connect(); // the start: LlmMemory opens there\nllm.native.replies.push('A short summary.');\n// ... call the service ...\nassert.equal(llm.native.prompts.length, 1);\n```\n\n**What it brings.**\n\n- Services are tested with the same `LlmBase` they use in production, attached under the same\n  name.\n- Every driver passes the same checks: ping, chat, a cut answer, a stream, tools, the loop,\n  structured output, embeddings, cancel, a closed model, zod tools and output.\n- Each driver also has offline tests on a fake HTTP server of its API.\n- The suites against the real providers (OpenAI, Qwen, Anthropic, Google, Mistral, Bedrock, Azure\n  OpenAI) are written but not yet run on accounts (todo [1], `acc`).",
           "labels": [
             {
               "id": "llm-u24",
@@ -20929,7 +20938,7 @@
           "title": "Connection hooks, a memory server and the shared suite",
           "isPlanned": false,
           "line": 374,
-          "body": "**Situation.** A platform team wants to know which MQTT connections each service opens, without\nseeing secrets; developers want tests without a broker.\n\n**In NestJS.** Nothing reports transports; tests mock `ClientProxy`.\n\n**What Leyyo offers.** `mqtts.hook(...)` sends `mqtt.opened` and `mqtt.closed` with the resolved\noptions, every `@Secret()` field as an HMAC-SHA256 digest. `MqttMemory` of `@leyyo/mqtt/testing` is\na server in memory (`{ hasProperties: false }` acts as MQTT 3.1.1), and `mqttSuite` (of `@leyyo/mqtt/testing/suite`) is the\nbehaviour every driver passes, against Aedes in the test process and against Mosquitto on MQTT 5\nwhen `MQTT_JS_URL` is set.\n\n**What it brings.**\n\n- An inventory of connections without leaking credentials.\n- Fast tests on the real subscribe, ack and context code.\n- MQTT.js and aws-crt behave the same, so switching servers keeps the behaviour.",
+          "body": "**Situation.** A platform team wants to know which MQTT connections each service opens, without\nseeing secrets; developers want tests without a broker.\n\n**In NestJS.** Nothing reports transports; tests mock `ClientProxy`.\n\n**What Leyyo offers.** `mqtts.hook(...)` sends `mqtt.opened` and `mqtt.closed` with the resolved\noptions, every `@Secret()` field as an HMAC-SHA256 digest. `MqttMemory` of `@leyyo/mqtt/testing` is\na server in memory (`{ hasProperties: false }` acts as MQTT 3.1.1), and `mqttSuite` (of `@leyyo/mqtt-testing`) is the\nbehaviour every driver passes, against Aedes in the test process and against Mosquitto on MQTT 5\nwhen `MQTT_JS_URL` is set.\n\n**What it brings.**\n\n- An inventory of connections without leaking credentials.\n- Fast tests on the real subscribe, ack and context code.\n- MQTT.js and aws-crt behave the same, so switching servers keeps the behaviour.",
           "labels": [
             {
               "id": "mqtt-u21",
@@ -23966,7 +23975,7 @@
           "title": "A memory pub/sub and the shared suite for tests",
           "isPlanned": false,
           "line": 426,
-          "body": "**Situation.** Unit tests of code that publishes or subscribes should not need a Redis. A new\ndriver should behave exactly like the others.\n\n**In NestJS.** Tests mock `ClientProxy`; there is no in-memory transport with the same semantics,\nand no shared test suite for transports.\n\n**What Leyyo offers.** `@leyyo/pubsub/testing` has `PubsubMemory`\n(`PubsubMemory.create().configure({}).attach()`), whose `native` keeps every published message, and\n`pubsubSuite` (of `@leyyo/pubsub/testing/suite`), which every driver runs against a real server when its keys are set.\n\n**What it brings.**\n\n- Tests run the real subscribe, envelope and context code, only without a server.\n- Redis, NATS and PostgreSQL pass the same suite, so switching drivers keeps the behaviour.",
+          "body": "**Situation.** Unit tests of code that publishes or subscribes should not need a Redis. A new\ndriver should behave exactly like the others.\n\n**In NestJS.** Tests mock `ClientProxy`; there is no in-memory transport with the same semantics,\nand no shared test suite for transports.\n\n**What Leyyo offers.** `@leyyo/pubsub/testing` has `PubsubMemory`\n(`PubsubMemory.create().configure({}).attach()`), whose `native` keeps every published message, and\n`pubsubSuite` (of `@leyyo/pubsub-testing`), which every driver runs against a real server when its keys are set.\n\n**What it brings.**\n\n- Tests run the real subscribe, envelope and context code, only without a server.\n- Redis, NATS and PostgreSQL pass the same suite, so switching drivers keeps the behaviour.",
           "labels": [
             {
               "id": "pubsub-u15",
@@ -25146,8 +25155,8 @@
                 {
                   "id": "queue-t197",
                   "name": "a worker is listed running, with the job in hand and the jobs waiting where the driver reads them",
-                  "package": "@leyyo/queue",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/queue-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 144
                 },
                 {
@@ -25451,8 +25460,8 @@
                 {
                   "id": "queue-t202",
                   "name": "a delay longer than the driver keeps is refused when the job is added",
-                  "package": "@leyyo/queue",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/queue-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 304
                 },
                 {
@@ -25479,8 +25488,8 @@
                 {
                   "id": "queue-t202",
                   "name": "a delay longer than the driver keeps is refused when the job is added",
-                  "package": "@leyyo/queue",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/queue-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 304
                 },
                 {
@@ -25510,15 +25519,15 @@
                 {
                   "id": "queue-t203",
                   "name": "a cancelled delayed job never runs and frees its key, or the driver refuses cancel",
-                  "package": "@leyyo/queue",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/queue-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 322
                 },
                 {
                   "id": "queue-t204",
                   "name": "a cancel leaves a job that runs, which finishes",
-                  "package": "@leyyo/queue",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/queue-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 362
                 },
                 {
@@ -25538,15 +25547,15 @@
                 {
                   "id": "queue-t203",
                   "name": "a cancelled delayed job never runs and frees its key, or the driver refuses cancel",
-                  "package": "@leyyo/queue",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/queue-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 322
                 },
                 {
                   "id": "queue-t204",
                   "name": "a cancel leaves a job that runs, which finishes",
-                  "package": "@leyyo/queue",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/queue-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 362
                 }
               ]
@@ -26610,7 +26619,7 @@
           "title": "Testing a job without waiting for its time (2026-11-06)",
           "isPlanned": true,
           "line": 370,
-          "body": "**Situation.** A test of a nightly job should not wait until 03:00 or need a database.\n\n**In NestJS.** A test calls the method directly, outside the scheduler, with no context, progress\nor error handling.\n\n**What Leyyo offers.** `@leyyo/scheduler/testing`: `schedulerTesting.run(Job, { payload })` runs a\njob at once through the engine and returns its run record; `ManualSchedulerProvider` makes a job\ndue when a test calls `tick(id, at)`; the memory store needs no database, and `schedulerSuite` (of `@leyyo/scheduler/testing/suite`) is\nthe shared suite every timing provider passes.\n\n```ts\nconst run = await schedulerTesting.run(InvoiceScheduler, { payload: { customerId: 'c-1' } });\n```\n\n**What it brings.**\n\n- The test runs the same path as production: context, progress, errors, status.\n- A new timing provider proves itself against the same suite.",
+          "body": "**Situation.** A test of a nightly job should not wait until 03:00 or need a database.\n\n**In NestJS.** A test calls the method directly, outside the scheduler, with no context, progress\nor error handling.\n\n**What Leyyo offers.** `@leyyo/scheduler/testing`: `schedulerTesting.run(Job, { payload })` runs a\njob at once through the engine and returns its run record; `ManualSchedulerProvider` makes a job\ndue when a test calls `tick(id, at)`; the memory store needs no database, and `schedulerSuite` (of `@leyyo/scheduler-testing`) is\nthe shared suite every timing provider passes.\n\n```ts\nconst run = await schedulerTesting.run(InvoiceScheduler, { payload: { customerId: 'c-1' } });\n```\n\n**What it brings.**\n\n- The test runs the same path as production: context, progress, errors, status.\n- A new timing provider proves itself against the same suite.",
           "labels": [{ "id": "scheduler-u30", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -26671,9 +26680,9 @@
                 {
                   "id": "scheduler-t240",
                   "name": "the next time of a pattern, for the preload of lazy jobs",
-                  "package": "@leyyo/scheduler",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
-                  "line": 111
+                  "package": "@leyyo/scheduler-testing",
+                  "file": "workspaces/testing/src/suite.ts",
+                  "line": 114
                 },
                 {
                   "id": "scheduler-t245",
@@ -26790,9 +26799,9 @@
                 {
                   "id": "scheduler-t253",
                   "name": "whether a time is one of a pattern, in its time zone, for a tick",
-                  "package": "@leyyo/scheduler",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
-                  "line": 132
+                  "package": "@leyyo/scheduler-testing",
+                  "file": "workspaces/testing/src/suite.ts",
+                  "line": 135
                 },
                 {
                   "id": "scheduler-t254",
@@ -27090,7 +27099,7 @@
           "title": "A shared suite every driver passes, and a memory engine for tests (2026-11-07)",
           "isPlanned": true,
           "line": 231,
-          "body": "**Situation.** Sixteen drivers drift: how a missing field meets `not-in`, how a sort breaks ties,\nwhether pages are stable.\n\n**In NestJS.** No contract between search modules; tests mock the client or start a server.\n\n**What Leyyo offers.** `searchSuite(file, { attach, settleMs?, gaps? })` of\n`@leyyo/search/testing/suite` checks indexes, documents, searches, every operator on every type, sorts,\nerrors and the connection on every driver. A driver lists the tests it cannot pass in `gaps`, with\nthe reason. `SearchMemory` is the reference engine and runs the suite itself.\n\n```ts\nimport { searchSuite } from '@leyyo/search/testing/suite';\n\nsearchSuite(2, { attach: (name) => SearchMeili.create(name).configure(server).attach() });\n```\n\n**What it brings.**\n\n- A service's tests run on `SearchMemory` with no container, under the same checks.\n- Differences that cannot be closed are written down with their reason, not found in production.\n- Pages are stable on every engine: `id` is always the last sort key.\n\n**Status.** The Algolia (todo [1]) and Azure AI Search (todo [2]) drivers are built but have not run\nthe suite on a real account yet (`acc`). One test fails on a real Atlas cluster (todo [13], `acc`).",
+          "body": "**Situation.** Sixteen drivers drift: how a missing field meets `not-in`, how a sort breaks ties,\nwhether pages are stable.\n\n**In NestJS.** No contract between search modules; tests mock the client or start a server.\n\n**What Leyyo offers.** `searchSuite(file, { attach, settleMs?, gaps? })` of\n`@leyyo/search-testing` checks indexes, documents, searches, every operator on every type, sorts,\nerrors and the connection on every driver. A driver lists the tests it cannot pass in `gaps`, with\nthe reason. `SearchMemory` is the reference engine and runs the suite itself.\n\n```ts\nimport { searchSuite } from '@leyyo/search-testing';\n\nsearchSuite(2, { attach: (name) => SearchMeili.create(name).configure(server).attach() });\n```\n\n**What it brings.**\n\n- A service's tests run on `SearchMemory` with no container, under the same checks.\n- Differences that cannot be closed are written down with their reason, not found in production.\n- Pages are stable on every engine: `id` is always the last sort key.\n\n**Status.** The Algolia (todo [1]) and Azure AI Search (todo [2]) drivers are built but have not run\nthe suite on a real account yet (`acc`). One test fails on a real Atlas cluster (todo [13], `acc`).",
           "labels": [{ "id": "search-u24", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -27599,7 +27608,7 @@
           "title": "The same application on Express, Fastify, `node:http` and functions",
           "isPlanned": false,
           "line": 9,
-          "body": "**Situation.** A team starts a service on Express, moves the hot one to Fastify a year later, and\nruns a third as a Lambda function. Each move turns up small differences: how a body is limited,\nhow a route is matched, which headers an error carries, what a malformed request gets.\n\n**In NestJS.** Nest runs on `@nestjs/platform-express` or `@nestjs/platform-fastify`, and the\nadapter shows through: Express middleware does not run on Fastify, body parsing and its limits are\nthe framework's, `@Res()` hands out the framework's own object. A function needs a wrapper around\nthe Express app (`@codegenie/serverless-express`, formerly `@vendia/serverless-express`), and\n`@nestjs/azure-func-http` is no longer kept up.\n\n**What Leyyo offers.** The routes, the input pipeline, the errors and the answers belong to\n`@leyyo/server`; a provider only takes requests and writes answers. Choosing a platform is one\nline of the entry module:\n\n```ts\n// A container\nFastifyProvider.create().http({ port: 8040, contextPath: 'orders-api' }).attach();\n// or ExpressProvider.create() / NodeHttpProvider.create(), with the same .http(...)\n\n// AWS Lambda\nAwsLambdaProvider.create().http({ contextPath: 'orders-api' }).attach();\nexport const handler = AwsLambdaProvider.handler();\n```\n\n**What it brings.**\n\n- Every provider runs the shared tests of `@leyyo/server/testing/suite` (`serverSuite`), so \"the same\"\n  is checked, not hoped for: bodies, limits, errors, CORS, streams, static files.\n- Routes match by specificity on every provider, a fixed part before a `:param`, never by the\n  order they were added (see \"Routes matched by specificity on every provider\").\n- Body parsing is Leyyo's (`readBody`), so no Express body parser and no Fastify plugin decide the\n  limits; Fastify's `bodyLimit` is overridden by `bodyLimitBytes`.\n- An error the framework raises itself (Express on a bad percent-encoding) gets Leyyo's error\n  answer, never the framework's HTML page with a stack.\n- A body a framework parses before Leyyo sees it still gets Leyyo's answers. The Functions\n  Framework of Cloud Run functions refuses broken JSON, a top-level JSON value (`42`) and an\n  unknown charset or content encoding with Express's HTML error page, which carries a stack trace\n  with the server's paths; on `GoogleFunctionsProvider` every such body reaches Leyyo: broken\n  JSON is 400 `InvalidBodyError`, a top-level value is accepted, an unknown charset or encoding is\n  read by Leyyo, and a body the framework read but could not keep (a broken gzip body) is 400\n  `InvalidBodyError`.\n- The framework is installed by its provider only and re-exported from it\n  (`import { express } from '@leyyo/server-express'`), so its version is never a second decision.\n\n**Why it is shaped this way.** A framework is a way to take requests, not a programming model.\nKeeping the model in one package is what makes moving between Express, Fastify and the clouds a\nchange of one line.",
+          "body": "**Situation.** A team starts a service on Express, moves the hot one to Fastify a year later, and\nruns a third as a Lambda function. Each move turns up small differences: how a body is limited,\nhow a route is matched, which headers an error carries, what a malformed request gets.\n\n**In NestJS.** Nest runs on `@nestjs/platform-express` or `@nestjs/platform-fastify`, and the\nadapter shows through: Express middleware does not run on Fastify, body parsing and its limits are\nthe framework's, `@Res()` hands out the framework's own object. A function needs a wrapper around\nthe Express app (`@codegenie/serverless-express`, formerly `@vendia/serverless-express`), and\n`@nestjs/azure-func-http` is no longer kept up.\n\n**What Leyyo offers.** The routes, the input pipeline, the errors and the answers belong to\n`@leyyo/server`; a provider only takes requests and writes answers. Choosing a platform is one\nline of the entry module:\n\n```ts\n// A container\nFastifyProvider.create().http({ port: 8040, contextPath: 'orders-api' }).attach();\n// or ExpressProvider.create() / NodeHttpProvider.create(), with the same .http(...)\n\n// AWS Lambda\nAwsLambdaProvider.create().http({ contextPath: 'orders-api' }).attach();\nexport const handler = AwsLambdaProvider.handler();\n```\n\n**What it brings.**\n\n- Every provider runs the shared tests of `@leyyo/server-testing` (`serverSuite`), so \"the same\"\n  is checked, not hoped for: bodies, limits, errors, CORS, streams, static files.\n- Routes match by specificity on every provider, a fixed part before a `:param`, never by the\n  order they were added (see \"Routes matched by specificity on every provider\").\n- Body parsing is Leyyo's (`readBody`), so no Express body parser and no Fastify plugin decide the\n  limits; Fastify's `bodyLimit` is overridden by `bodyLimitBytes`.\n- An error the framework raises itself (Express on a bad percent-encoding) gets Leyyo's error\n  answer, never the framework's HTML page with a stack.\n- A body a framework parses before Leyyo sees it still gets Leyyo's answers. The Functions\n  Framework of Cloud Run functions refuses broken JSON, a top-level JSON value (`42`) and an\n  unknown charset or content encoding with Express's HTML error page, which carries a stack trace\n  with the server's paths; on `GoogleFunctionsProvider` every such body reaches Leyyo: broken\n  JSON is 400 `InvalidBodyError`, a top-level value is accepted, an unknown charset or encoding is\n  read by Leyyo, and a body the framework read but could not keep (a broken gzip body) is 400\n  `InvalidBodyError`.\n- The framework is installed by its provider only and re-exported from it\n  (`import { express } from '@leyyo/server-express'`), so its version is never a second decision.\n\n**Why it is shaped this way.** A framework is a way to take requests, not a programming model.\nKeeping the model in one package is what makes moving between Express, Fastify and the clouds a\nchange of one line.",
           "labels": [
             {
               "id": "server-u43",
@@ -28050,15 +28059,15 @@
                 {
                   "id": "server-t367",
                   "name": "a JSON body that is not an object fails a DTO route with one 422 at $",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1021
                 },
                 {
                   "id": "server-t368",
                   "name": "no body or an empty one is an empty object to a DTO route whose fields are all optional",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1048
                 }
               ]
@@ -28082,15 +28091,15 @@
                 {
                   "id": "server-t372",
                   "name": "close lets a request in flight on a keep-alive connection finish, then closes that connection at once instead of waiting drainTimeoutMs",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 2048
                 },
                 {
                   "id": "server-t373",
                   "name": "close given less time than drainTimeoutMs (a drain hook's limit) cuts the running requests within that time",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 2067
                 }
               ]
@@ -28277,8 +28286,8 @@
                 {
                   "id": "server-t376",
                   "name": "an error filter that changes the status changes the status of the body too",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1005
                 }
               ]
@@ -28954,8 +28963,8 @@
                 {
                   "id": "server-t377",
                   "name": "a case-insensitive controller matches its fixed parts in any case; the handler sees the path as it came",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/input-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/input-suite.ts",
                   "line": 495
                 },
                 {
@@ -28985,22 +28994,22 @@
                 {
                   "id": "server-t379",
                   "name": "uploads kept in temp files: mode 0600 and a random name in the folder, the same HttpFile shape, removed when the call ends",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1085
                 },
                 {
                   "id": "server-t380",
                   "name": "moveTo keeps a temp file after the call, by a rename",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1099
                 },
                 {
                   "id": "server-t381",
                   "name": "a spill threshold keeps a small file in memory and puts a larger one in a temp file",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1115
                 },
                 {
@@ -29020,8 +29029,8 @@
                 {
                   "id": "server-t382",
                   "name": "a form refused past uploadLimitBytes leaves no temp file",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1129
                 },
                 {
@@ -29280,8 +29289,8 @@
                 {
                   "id": "server-t388",
                   "name": "the peer is the socket's address, whatever the client writes in X-Forwarded-For or Forwarded",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1474
                 },
                 {
@@ -29318,43 +29327,43 @@
                 {
                   "id": "server-t397",
                   "name": "streams the bytes of a download as they are read, with the handler's headers",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1328
                 },
                 {
                   "id": "server-t398",
                   "name": "a streamed download answers a range with 206 and Content-Range, from a Node.js Readable",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1340
                 },
                 {
                   "id": "server-t399",
                   "name": "a download answers 304 by its status and no body, 416 by a thrown error",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1352
                 },
                 {
                   "id": "server-t400",
                   "name": "a client that leaves a download stops its generator and aborts the call's signal",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1363
                 },
                 {
                   "id": "server-t401",
                   "name": "item streams stay as they were: an own NDJSON type, NDJSON by default, SSE on Accept",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1382
                 },
                 {
                   "id": "server-t402",
                   "name": "HEAD of a streamed download answers its headers and never reads its bytes",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1394
                 },
                 {
@@ -29391,15 +29400,15 @@
                 {
                   "id": "server-t406",
                   "name": "answers a 404 in a call of its own: the correlation id in the header and the body",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1167
                 },
                 {
                   "id": "server-t407",
                   "name": "replaces a malformed or too long correlation id on a 404, as on a route",
-                  "package": "@leyyo/server",
-                  "file": "workspaces/base/src/testing/suite/server-suite.ts",
+                  "package": "@leyyo/server-testing",
+                  "file": "workspaces/testing/src/server-suite.ts",
                   "line": 1192
                 },
                 {
@@ -30776,7 +30785,7 @@
           "title": "A shared suite every driver passes",
           "isPlanned": true,
           "line": 240,
-          "body": "**Situation.** Five drivers written by hand drift: one maps a timeout differently, one closes its\npool twice.\n\n**In NestJS.** Each module is tested by its own maintainers; nothing checks that they behave alike.\n\n**What Leyyo offers.** `@leyyo/sql/testing` holds the suite every driver must pass: setup checks,\nthe pool, `execute`, the error classes. SQLite runs it always, in memory; the server drivers run it\nwhen their host is set (`SQL_POSTGRES_HOST`, ...).\n\n**What it brings.**\n\n- Behaviour is the same on every database, checked on every change.\n- Unit tests of an application can run on SQLite with the same error classes.",
+          "body": "**Situation.** Five drivers written by hand drift: one maps a timeout differently, one closes its\npool twice.\n\n**In NestJS.** Each module is tested by its own maintainers; nothing checks that they behave alike.\n\n**What Leyyo offers.** `sqlSuite` of `@leyyo/sql-testing` (a dev dependency, next to\nVitest) is the suite every driver must pass: setup checks,\nthe pool, `execute`, the error classes. SQLite runs it always, in memory; the server drivers run it\nwhen their host is set (`SQL_POSTGRES_HOST`, ...).\n\n**What it brings.**\n\n- Behaviour is the same on every database, checked on every change.\n- Unit tests of an application can run on SQLite with the same error classes.",
           "labels": [{ "id": "sql-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -30784,7 +30793,7 @@
           "slug": "sql-u20",
           "title": "Health, metrics and lifecycle hooks of every connection",
           "isPlanned": true,
-          "line": 258,
+          "line": 259,
           "body": "**Situation.** Each connection should show up in readiness checks, count its queries and tell\nother systems when it opened or closed.\n\n**In NestJS.** `@nestjs/terminus` has a TypeORM indicator; Prometheus metrics per connection are\nwritten by hand.\n\n**What Leyyo offers.** Every connection is a connection of `@leyyo/core` with a `ping`, counts\n`sql_queries_total` and `sql_query_duration_seconds`, and sends `opened` and `closed` through\n`sqls.hook(...)`.\n\n**What it brings.**\n\n- Readiness and metrics without wiring, the same for all five databases.",
           "labels": [{ "id": "sql-u20", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -30793,7 +30802,7 @@
           "slug": "sql-u291",
           "title": "\"This e-mail is taken\" as the error of its field (2026-11-26)",
           "isPlanned": false,
-          "line": 276,
+          "line": 277,
           "body": "**Situation.** A sign-up form must say \"this e-mail is already taken\" under the e-mail field. The\ncheck looks like validation, but it needs the database, and checking before the write races: two\nrequests both pass it, so the unique constraint must guard anyway. And the database's errors name\nthe clash each in its own way: PostgreSQL in `detail` (`Key (email)=(ann@example.com)`), SQLite\nin its message (`UNIQUE constraint failed: users.email`), Oracle 23ai with the table and the\ncolumns, MySQL and SQL Server only with the name of the key.\n\n**In NestJS.** The usual answer is an async class-validator constraint (`@IsEmailUnique()`) that\nqueries the repository before the handler runs. Getting the repository into the constraint needs\n`useContainer(app.select(AppModule), { fallbackOnErrors: true })` and an `@Injectable()`\nconstraint class (nest#528 has years of workarounds); the check still races, runs a query on every\nvalidation, and tells strangers which e-mail addresses have accounts. The clash that still\nhappens comes back as the driver's error, which teams parse by hand.\n\n**What Leyyo offers.** Field rules stay synchronous and pure (rule-mono's `CONTRIBUTING.md`, \"Field\nrules are synchronous and pure\"); the write is the check. `SqlDuplicateError` (409) names the\n`table` and the `fields` of the taken key, never the values: from the error itself where the\ndatabase tells the columns (PostgreSQL, SQLite, Oracle 23ai), from `.uniques(...)` of the setup\nwhere it tells only the constraint (MySQL, SQL Server); a declared constraint wins. The service\nturns it into its own error of the field, one class for the kind (`{ entity, field }`), which a\nfront end shows under that field.\n\n```ts\nSqlMysql.create()\n  .configure(SQL_MYSQL_CONFIG)\n  .uniques({ uq_users_email: ['email'] })\n  .attach();\n\ntry {\n  await db.execute('INSERT INTO users (id, email) VALUES (?, ?)', [id, email]);\n} catch (e) {\n  if (e instanceof SqlDuplicateError && e.fields.includes('email')) {\n    throw new FieldTakenError({ entity: 'user', field: 'email' });\n  }\n  throw e;\n}\n```\n\n**What it brings.**\n\n- One round trip and no race: the constraint decides, the error names the field.\n- No async validators, no DI inside them, no query before every write.\n- No values in the params: an e-mail address never reaches a log line or an answer through the\n  error.\n- The same shape on every driver (and Kysely, knex and the ORM adapters, which reuse the mapping),\n  checked by the shared suite.",
           "labels": [
             {
@@ -30804,8 +30813,8 @@
                 {
                   "id": "sql-t283",
                   "name": "a taken unique value names its table and fields, never the value; declared fields win",
-                  "package": "@leyyo/sql",
-                  "file": "workspaces/base/src/testing/suite/suite.ts",
+                  "package": "@leyyo/sql-testing",
+                  "file": "workspaces/testing/src/suite.ts",
                   "line": 115
                 },
                 {
@@ -30859,7 +30868,7 @@
           "slug": "sql-u296",
           "title": "Seeing the statements a connection sends (2026-11-27)",
           "isPlanned": false,
-          "line": 327,
+          "line": 328,
           "body": "**Situation.** A repository, an entity layer or a migration builds its SQL for the developer. When\na list comes back empty or a write is slow, the developer wants to see the statement that went\nout, with its parameters and how long it took, without patching the driver and without writing\nthe password or the e-mail address of a user into the log.\n\n**In NestJS.** TypeORM has `logging: ['query']` and a custom `Logger` class; Prisma has\n`log: ['query']` events; with raw drivers teams wrap `pg.Client.prototype.query` by hand. The\nparameters are written as they are, so personal data reaches the log unless someone masks it.\n\n**What Leyyo offers.** Every statement of every driver is a `debug` line of the logger\n`leyyo.sql.SqlStatements`: the connection, the text, the parameters, whether it ran in a\ntransaction, the rows, the result and the duration. It is turned on by its level,\n`LOG_LEVELS_RULES=leyyo.sql.SqlStatements=debug`; while it is\noff, nothing is built. The parameters go through the logger's masking like every field.\n\n```dotenv\nLOG_LEVELS_RULES=leyyo.sql.SqlStatements=debug\n```\n\n**What it brings.**\n\n- One switch for every driver (and the entity layer on top), no wrapper around the library.\n- Named parameters masked by the PII keys (`@password`, `@email`), any value by the known\n  personal data and its shape.\n- A failed statement names its error class, never its message; a batch names how many sets it\n  sent, never their values.",
           "labels": [
             {
@@ -30918,7 +30927,7 @@
           "slug": "sql-u309",
           "title": "A SQL connection that opens on its first statement (2026-11-27)",
           "isPlanned": false,
-          "line": 362,
+          "line": 363,
           "body": "**Situation.** A service attaches a PostgreSQL connection for a few admin endpoints and a reporting\nreplica that only a nightly job reads. Its pods start often (autoscaling, deploys), and every start\nloads `pg`, opens both pools and waits for them, though most pods never touch the replica before\nthey are replaced. A CLI task of the same image pays the same to run one statement.\n\n**In NestJS.** `TypeOrmModule` initializes its `DataSource` when the module starts and retries\nuntil it connects, unless `manualInitialization` is set and the code calls `initialize()` itself;\nPrisma connects on its first query unless `$connect()` is called. The driver package is imported\nwith the module either way, and whether a connection opens early or late is decided per module in\ncode.\n\n**What Leyyo offers.** A connection opens on its first `execute`, `transaction`, `stream` or\n`batch`; its config is still read and checked at start, with every other section, so a missing key\nstops the start. The driver loads its library only when the connection opens, and keeps it out of\nits main entry (`@leyyo/sql-postgres/sdk`). `.configure({ eager: true })`, `SQL_POSTGRES_EAGER` or\n`SQL_EAGER` opens it at bootstrap again where that matters more.\n\n```ts\nSqlPostgres.configure(SQL_POSTGRES_CONFIG); // checked at start, opened by its first statement\nSqlPostgres.named('reports').configure(SQL_POSTGRES_CONFIG); // SQL_POSTGRES_REPORTS_EAGER=true to open it at start\n\nawait sqls.get().execute('SELECT 1');\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` without a ping until the connection opens, so a connection nobody used\n  yet never takes a pod out of traffic.\n- Concurrent first statements share one open.\n- A first open that fails costs one statement: a required connection fails it and tries again on\n  its next; an optional one is marked down, fails its statements at once and is opened again in\n  the background.\n- The cost moves to the first statement: it pays the connect and the load, and a wrong password\n  or an unreachable server shows there, not at start. `SQL_EAGER=true` brings the start-time check\n  back without a code change.\n- knex and Kysely share the connection as before (`eager` is not a connection parameter) and open\n  it at their own start; migrations and seeds at start open only the connections they have steps\n  for.",
           "labels": [
             {
@@ -30977,7 +30986,7 @@
           "slug": "sql-u310",
           "title": "Oracle thick mode opens at start (2026-11-27)",
           "isPlanned": false,
-          "line": 406,
+          "line": 407,
           "body": "**Situation.** A service talks to an Oracle 11g server through Instant Client (thick mode,\n`SQL_ORACLE_LIB_DIR`) and to a newer one in thin mode. oracledb loads Instant Client once per\nprocess, and never after a connection opened in thin mode. If both connections opened on their\nfirst statement, the order of the first requests would decide whether the thick one can load its\nclient.\n\n**In NestJS.** The application calls `oracledb.initOracleClient(...)` itself, early in `main.ts`,\nbefore any module opens a pool; forgetting it, or a module that opens a thin pool first, shows as\nan error at runtime.\n\n**What Leyyo offers.** A connection in thick mode (`libDir`) is eager by default: it opens at\nbootstrap and loads Instant Client there, before any thin connection opens on its first statement.\nThin connections stay lazy. `eager` of the connection (`SQL_ORACLE_EAGER`) or `SQL_EAGER` still\nwins.\n\n```ts\nSqlOracle.named('legacy').configure(SQL_ORACLE_CONFIG); // SQL_ORACLE_LEGACY_LIB_DIR set: opens at start\nSqlOracle.configure(SQL_ORACLE_CONFIG); // thin: opens on its first statement\n```\n\n**What it brings.**\n\n- Mixed thin and thick connections work whatever order the requests come in.\n- A missing or wrong Instant Client folder fails at start, not on the first request that needs it.\n- No `initOracleClient` call in the application's code.",
           "labels": [
             {
@@ -31001,7 +31010,7 @@
           "slug": "sql-u21",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 436,
+          "line": 437,
           "body": "- Named connections and injection: `TypeOrmModule` and `@InjectDataSource` give the same for\n  TypeORM; TypeORM supports more databases.\n- knex and Kysely themselves: `nestjs-knex` and `nestjs-kysely` wrap the same libraries.\n- One placeholder style for every database is not offered (todo [3], not possible today); each\n  database keeps its own.",
           "labels": [{ "id": "sql-u21", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -31422,7 +31431,7 @@
           "title": "A memory database and a shared suite (2026-11-07)",
           "isPlanned": true,
           "line": 139,
-          "body": "**Situation.** Code that writes points needs tests without an InfluxDB container.\n\n**In NestJS.** Teams mock the client.\n\n**What Leyyo offers.** `@leyyo/timeseries/testing` ships `TimeseriesMemory` and `timeseriesSuite` (of `@leyyo/timeseries/testing/suite`).\nThe memory database keeps points across `close` and `connect`, merges a point of the same series\nand time like InfluxDB, and is read with `range` or the structured `native.select`, never a\nparsed subset of SQL. The suite runs against it always and against each server when its URL is\nset.\n\n```ts\nconst metrics = TimeseriesMemory.create('metrics').configure({}).attach();\nawait metrics.write([{ measurement: 'cpu', tags: { host: 'a' }, fields: { usage: 0.4 } }]);\nmetrics.native.select({ measurement: 'cpu', tags: { host: 'a' }, from, to });\n```\n\n**What it brings.**\n\n- Fast service tests, with a fake that behaves like the drivers because it passes the same suite.",
+          "body": "**Situation.** Code that writes points needs tests without an InfluxDB container.\n\n**In NestJS.** Teams mock the client.\n\n**What Leyyo offers.** `@leyyo/timeseries/testing` ships `TimeseriesMemory` and `timeseriesSuite` (of `@leyyo/timeseries-testing`).\nThe memory database keeps points across `close` and `connect`, merges a point of the same series\nand time like InfluxDB, and is read with `range` or the structured `native.select`, never a\nparsed subset of SQL. The suite runs against it always and against each server when its URL is\nset.\n\n```ts\nconst metrics = TimeseriesMemory.create('metrics').configure({}).attach();\nawait metrics.write([{ measurement: 'cpu', tags: { host: 'a' }, fields: { usage: 0.4 } }]);\nmetrics.native.select({ measurement: 'cpu', tags: { host: 'a' }, from, to });\n```\n\n**What it brings.**\n\n- Fast service tests, with a fake that behaves like the drivers because it passes the same suite.",
           "labels": [{ "id": "timeseries-u13", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -31683,7 +31692,7 @@
           "title": "A shared suite every driver passes, and a memory store for tests (2026-11-07)",
           "isPlanned": false,
           "line": 191,
-          "body": "**Situation.** Thirteen drivers drift in the details: how a missing field meets `not-in`, whether\nan upsert merges metadata (Chroma does), whether cosine vectors are normalized (Qdrant does).\n\n**In NestJS.** No contract between integrations; tests mock the client or start a server.\n\n**What Leyyo offers.** `vectorSuite` of `@leyyo/vector/testing/suite` checks collections, records,\nevery operator, the three metrics and their distances, errors and the connection on every driver.\nA driver declares its `gaps` with the reason (Faiss has no filters), `settleMs` for stores that\nindex in the background and `isNormalizing`. `VectorMemory` is as strict as the strictest store and\nruns the suite itself:\n\n```ts\nimport { VectorMemory } from '@leyyo/vector';\nimport { vectorSuite } from '@leyyo/vector/testing/suite';\n\nvectorSuite(6, { attach: (name) => VectorMemory.create(name).configure({}).attach() });\n```\n\n**What it brings.**\n\n- A service's tests run on `VectorMemory` with no container, and still fail on a dimension or a\n  filter that a real store would refuse.\n- Driver differences that cannot be closed are written down as gaps, not found by surprise.\n- An upsert replaces the metadata on every driver, Chroma's merging upsert too; a test of the\n  Chroma client fails once the client sends a `null` value again, so the driver can go back to one\n  call.\n\n**Status.** The suite passes on memory, LanceDB, Faiss, SQLite, Qdrant, Chroma, pgvector, Redis,\nMongoDB Atlas Local, Milvus and Couchbase 8. Pinecone (todo [1]) and S3 Vectors (todo [3]) are\nbuilt but have not run on a real account yet; Weaviate passed on 1.33 but has not run since the\nsetup chain changed (todo [8]); all three are `acc`.",
+          "body": "**Situation.** Thirteen drivers drift in the details: how a missing field meets `not-in`, whether\nan upsert merges metadata (Chroma does), whether cosine vectors are normalized (Qdrant does).\n\n**In NestJS.** No contract between integrations; tests mock the client or start a server.\n\n**What Leyyo offers.** `vectorSuite` of `@leyyo/vector-testing` checks collections, records,\nevery operator, the three metrics and their distances, errors and the connection on every driver.\nA driver declares its `gaps` with the reason (Faiss has no filters), `settleMs` for stores that\nindex in the background and `isNormalizing`. `VectorMemory` is as strict as the strictest store and\nruns the suite itself:\n\n```ts\nimport { VectorMemory } from '@leyyo/vector';\nimport { vectorSuite } from '@leyyo/vector-testing';\n\nvectorSuite(6, { attach: (name) => VectorMemory.create(name).configure({}).attach() });\n```\n\n**What it brings.**\n\n- A service's tests run on `VectorMemory` with no container, and still fail on a dimension or a\n  filter that a real store would refuse.\n- Driver differences that cannot be closed are written down as gaps, not found by surprise.\n- An upsert replaces the metadata on every driver, Chroma's merging upsert too; a test of the\n  Chroma client fails once the client sends a `null` value again, so the driver can go back to one\n  call.\n\n**Status.** The suite passes on memory, LanceDB, Faiss, SQLite, Qdrant, Chroma, pgvector, Redis,\nMongoDB Atlas Local, Milvus and Couchbase 8. Pinecone (todo [1]) and S3 Vectors (todo [3]) are\nbuilt but have not run on a real account yet; Weaviate passed on 1.33 but has not run since the\nsetup chain changed (todo [8]); all three are `acc`.",
           "labels": [
             {
               "id": "vector-u17",
@@ -32416,7 +32425,7 @@
           "title": "A memory database and a suite every driver passes (2026-11-07)",
           "isPlanned": true,
           "line": 132,
-          "body": "**Situation.** A team wants unit tests for code that writes rows, without a Cassandra cluster on\nevery laptop, and wants to know that a new driver behaves like the others.\n\n**In NestJS.** There is no in-memory wide-column store; teams mock the client, and the mock\nbehaves as its author thought the database does.\n\n**What Leyyo offers.** `@leyyo/widecolumn/testing` ships `WidecolumnMemory`, a database in the\nprocess, and `widecolumnSuite` (of `@leyyo/widecolumn/testing/suite`), the behaviour every driver must have. The suite runs against the\nmemory database on every build and against each server when its address is set; `gaps` names the\ntests a target skips, with the reason.\n\n```ts\nwidecolumnSuite(2, {\n  attach: (name) => WidecolumnCassandra.create(name).configure(options).attach(),\n  gaps: { '5.2': 'Cassandra has no column families; the table keeps any family' },\n});\n```\n\n**What it brings.**\n\n- Service tests run on the memory database, which behaves like the drivers because it passes the\n  same suite.\n- Differences between databases are written down in `gaps`, not discovered in production.\n- Bigtable has passed it only on the emulator, Azure only on Azurite and Cassandra only on\n  ScyllaDB; real accounts are still to come (todo [7], `acc`).",
+          "body": "**Situation.** A team wants unit tests for code that writes rows, without a Cassandra cluster on\nevery laptop, and wants to know that a new driver behaves like the others.\n\n**In NestJS.** There is no in-memory wide-column store; teams mock the client, and the mock\nbehaves as its author thought the database does.\n\n**What Leyyo offers.** `@leyyo/widecolumn/testing` ships `WidecolumnMemory`, a database in the\nprocess, and `widecolumnSuite` (of `@leyyo/widecolumn-testing`), the behaviour every driver must have. The suite runs against the\nmemory database on every build and against each server when its address is set; `gaps` names the\ntests a target skips, with the reason.\n\n```ts\nwidecolumnSuite(2, {\n  attach: (name) => WidecolumnCassandra.create(name).configure(options).attach(),\n  gaps: { '5.2': 'Cassandra has no column families; the table keeps any family' },\n});\n```\n\n**What it brings.**\n\n- Service tests run on the memory database, which behaves like the drivers because it passes the\n  same suite.\n- Differences between databases are written down in `gaps`, not discovered in production.\n- Bigtable has passed it only on the emulator, Azure only on Azurite and Cassandra only on\n  ScyllaDB; real accounts are still to come (todo [7], `acc`).",
           "labels": [{ "id": "widecolumn-u14", "kind": "use-case", "text": null, "tests": [] }]
         },
         {

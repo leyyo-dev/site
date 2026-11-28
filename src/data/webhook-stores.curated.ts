@@ -368,7 +368,7 @@ await app.stop(); // hide`,
     principles: ['solid-l', 'dry'],
     label: 'A store of your own',
     summary:
-      'A store is a `WebhookStore`: `name` (for logs), `open()` (resolve and check what it is plugged into, called once before the first use; a failed open is tried again by the next call), optional `planSchema()` and `applySchema()` (the step `webhook`), `addEndpoint`, `findEndpoint`, `updateEndpoint(id, patch)` (`EndpointPatch`: a field left out stays, `null` clears it; gives the endpoint as written, `undefined` when gone), `removeEndpoint` (its deliveries stay), `listEndpoints(owner, page)` (the oldest first, then by id), `endpointsOf(owner)` (those not disabled: where a new message goes), `addMessage`, `findMessage`, `addDelivery` (a replay), `findDelivery`, `claimDue`, `postpone`, `finishTry`, `listDeliveries(filter, page)` (`DeliveryFilter`, the latest created first, then by id), `listAttempts` and `pruneAttempts(before)`. A page is a `PageRequest` (`limit`, `offset`) and the answer a `StorePage` (`items`, `total`). Records are `WebhookEndpointRecord` (the endpoint with `secret`, `previousSecret` and `previousUntil`, protected), `WebhookMessageRecord`, `WebhookDeliveryRecord` (with `claimedBy` and `claimedUntil`) and `WebhookAttemptRecord`. A method that changes a record is atomic for it, across pods. The shared suite proves it: `webhookStoreSuite(name, create)` of `@leyyo/webhook/testing/suite` (it loads Vitest) runs the contract against a new store per test, as the SQL and document stores do in their own tests.',
+      'A store is a `WebhookStore`: `name` (for logs), `open()` (resolve and check what it is plugged into, called once before the first use; a failed open is tried again by the next call), optional `planSchema()` and `applySchema()` (the step `webhook`), `addEndpoint`, `findEndpoint`, `updateEndpoint(id, patch)` (`EndpointPatch`: a field left out stays, `null` clears it; gives the endpoint as written, `undefined` when gone), `removeEndpoint` (its deliveries stay), `listEndpoints(owner, page)` (the oldest first, then by id), `endpointsOf(owner)` (those not disabled: where a new message goes), `addMessage`, `findMessage`, `addDelivery` (a replay), `findDelivery`, `claimDue`, `postpone`, `finishTry`, `listDeliveries(filter, page)` (`DeliveryFilter`, the latest created first, then by id), `listAttempts` and `pruneAttempts(before)`. A page is a `PageRequest` (`limit`, `offset`) and the answer a `StorePage` (`items`, `total`). Records are `WebhookEndpointRecord` (the endpoint with `secret`, `previousSecret` and `previousUntil`, protected), `WebhookMessageRecord`, `WebhookDeliveryRecord` (with `claimedBy` and `claimedUntil`) and `WebhookAttemptRecord`. A method that changes a record is atomic for it, across pods. The shared suite proves it: `webhookStoreSuite(name, create)` of `@leyyo/webhook-testing` (it loads Vitest) runs the contract against a new store per test, as the SQL and document stores do in their own tests.',
     examples: [
       {
         id: 'webhook-stores-suite',
@@ -377,7 +377,7 @@ await app.stop(); // hide`,
           'Velo’s platform team wanted the webhooks in their Cassandra cluster, which neither store covers. They wrote a store of their own and ran the same suite the SQL and document stores pass; one line runs the whole contract, on a fresh database per test.',
         kind: 'code',
         code: `// test/table-store.test.ts of a package with its own store
-import { webhookStoreSuite } from '@leyyo/webhook/testing/suite';
+import { webhookStoreSuite } from '@leyyo/webhook-testing';
 import { tableWebhookStore } from '../src/table-store';
 
 webhookStoreSuite('table', async () => {
@@ -420,7 +420,7 @@ export const WEBHOOK_STORES_MEMBERS: readonly { name: string; does: string }[] =
   { name: 'WebhookSchemaConfig', does: '`WEBHOOK_SCHEMA_ON_START`' },
   {
     name: 'webhookStoreSuite',
-    does: '`@leyyo/webhook/testing/suite`: the tests every store passes; loads Vitest',
+    does: '`@leyyo/webhook-testing`: the tests every store passes; loads Vitest',
   },
 ];
 

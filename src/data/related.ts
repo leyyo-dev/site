@@ -51,6 +51,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/test-containers/': 'Test containers',
   '/common-mistakes/': 'Common mistakes',
   '/measured-vs-nestjs/': 'Measured against NestJS',
+  '/footprint/': 'Install footprint',
   '/trade-offs/': 'Deliberate trade-offs',
   '/edge-runtimes/': 'Edge runtimes',
   '/chunked-uploads/': 'Chunked uploads',
@@ -262,6 +263,16 @@ export const RELATIONS: readonly Relation[] = [
     a: '/uploads/#form-storage',
     b: '/chunked-uploads/#finished-file',
     about: 'temp files and `moveTo`',
+  },
+  {
+    a: '/footprint/',
+    b: '/test-kit/#shared-suites',
+    about: 'the suites in `-testing` dev dependencies, so production installs no Vitest',
+  },
+  {
+    a: '/footprint/',
+    b: '/measured-vs-nestjs/',
+    about: 'the same comparison with NestJS, for the install and the first answer',
   },
   {
     a: '/measured-vs-nestjs/',
