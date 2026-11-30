@@ -1507,6 +1507,16 @@
         "security-fields-iam-down": { "n": 21 }
       }
     },
+    "serverless": {
+      "next": 6,
+      "examples": {
+        "serverless-lambda": { "n": 1 },
+        "serverless-aws-shapes": { "n": 2 },
+        "serverless-azure": { "n": 3 },
+        "serverless-gcp": { "n": 4 },
+        "serverless-cold-start": { "n": 5 }
+      }
+    },
     "sessions": {
       "next": 11,
       "examples": {
@@ -1575,7 +1585,7 @@
       }
     },
     "state-machines": {
-      "next": 25,
+      "next": 26,
       "examples": {
         "fsm-first": { "n": 1 },
         "fsm-targets": { "n": 2 },
@@ -1600,7 +1610,8 @@
         "fsm-entity-patch": { "n": 21 },
         "fsm-record-timeout-conflict": { "n": 22, "gone": true },
         "fsm-extend-sale": { "n": 23, "gone": true },
-        "fsm-json-invalid": { "n": 24 }
+        "fsm-json-invalid": { "n": 24 },
+        "fsm-openapi": { "n": 25 }
       }
     },
     "stereotypes": {

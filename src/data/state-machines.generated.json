@@ -172,6 +172,20 @@
         "code": "\"The state machine velo.fleet.BikeState is not valid: the state available is given twice\""
       }
     ],
+    "fsm-openapi": [
+      {
+        "label": "the state field",
+        "code": "{\n  \"type\": \"string\",\n  \"minLength\": 1,\n  \"enum\": [\n    \"available\",\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ],\n  \"x-leyyo-state-machine\": \"velo.partners.BikeState\"\n}"
+      },
+      {
+        "label": "components.x-leyyo-state-machines",
+        "code": "{\n  \"velo.partners.BikeState\": {\n    \"states\": [\n      \"available\",\n      \"rented\",\n      \"in-repair\",\n      \"retired\"\n    ],\n    \"initial\": \"available\",\n    \"transitions\": {\n      \"available\": {\n        \"rented\": {\n          \"guard\": \"isCharged\",\n          \"action\": \"addRental\"\n        },\n        \"in-repair\": true,\n        \"retired\": true\n      },\n      \"rented\": {\n        \"available\": true\n      },\n      \"in-repair\": {\n        \"available\": {\n          \"action\": \"charge\"\n        }\n      }\n    }\n  }\n}"
+      },
+      {
+        "label": "findByField",
+        "code": "true"
+      }
+    ],
     "fsm-test": [
       {
         "label": "passed",

@@ -4,7 +4,8 @@
  * errors of a move that cannot happen; the copy it works on and the record the caller saves with
  * its revision, the hooks and the events after a move, timeouts, the machine bound to the state
  * field of an entity by `@leyyo/flow-entity` and its timeouts as delayed jobs (isolated records in
- * their isolation), the check at creation, testing; a machine that extends another, a machine kept
+ * their isolation), the check at creation, the state field in the API documents (`IsState`),
+ * testing; a machine that extends another, a machine kept
  * as JSON, and how it relates to the sagas and the flow engine. Each example starts from a moment
  * of a Velo developer told in its intro and shows the code where it lives in the app, with its
  * file name; the test application and the memory stores are hidden (`// hide`). The examples run
@@ -920,6 +921,65 @@ try {
     nest: 'Nothing checks a hand-written map of targets; XState checks its config in TypeScript when its typegen or `setup()` is used, and at run time only when a transition is taken.',
   },
   {
+    id: 'documents',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'A state field in the API documents',
+    summary:
+      "A client that shows the buttons of a record needs the moves too, not only the list of states. `@IsState(() => bikeMachine)` of `@leyyo/flow-fsm` on a DTO field says the field holds the state of that machine; a function gives a machine defined after the class (`IsStateOptions`, a machine or a function that gives it; the machine as `MachineOfField`). As a validator it checks only that the value is one of the machine’s states (`Must be a state of velo.partners.BikeState`); whether a move is allowed stays the machine’s. For the documents of `@leyyo/doc` it gives two named properties: `json-schema` keeps the field’s `enum` and adds the machine’s name, `x-leyyo-state-machine: 'velo.partners.BikeState'`, and `state-machine` gives the machine as `toJSON()` writes it without its name, guards, actions and hooks by name only. The OpenAPI document writes that machine once, keyed by its name, under `components` as `x-leyyo-state-machines`, whichever side (the request or the answer) and however many fields use it; the AsyncAPI document does the same under its `components`, and a plain schema of `schemaOf` at its root. A document without such a field has no block. Two different machines under one name are the developer error `leyyo.core.contract.name-clash`. `stateMachines.findByField(cls, field)` gives the machine a field names, `undefined` for a field without the rule. It is information, not validation: the document shows every move the machine has, and the guards decide at run time which of them a record may take now (`listAllowed`).",
+    examples: [
+      {
+        id: 'fsm-openapi',
+        title: 'The partner app asks which buttons a bike can have',
+        intro:
+          'A partner builds its own fleet screen on the bikes API and asked which states follow which, since the `enum` of the field only lists them. Nobody writes that table for them: the field names its machine, and the OpenAPI document carries the machine once. The machine is the one of the first section, named `velo.partners.BikeState` here.',
+        kind: 'run',
+        logs: false,
+        code: `// src/partners/bike.api.ts
+import { defineNamespace, Field, Fqn, Input, Output } from '@leyyo/core';
+import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
+import { Controller } from '@leyyo/server';
+import { IsState, stateMachines } from '@leyyo/flow-fsm';
+import { OpenApiProvider } from '@leyyo/doc-openapi';
+
+${hiddenMachineOf('velo.partners')}
+@Fqn('velo.partners.Bike')
+class BikeDto {
+  @Field('leyyo.core.PlainText') id!: string;
+  @IsState(() => bikeMachine) @Field('leyyo.core.PlainText') state!: BikeState;
+}
+@Fqn('velo.partners.BikeId')
+class BikeIdDto {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+
+@HttpApi('/bikes')
+class BikeApi {
+  @Get('/:bikeId') @Input(BikeIdDto) @Output(BikeDto)
+  one(input: BikeIdDto): Promise<BikeDto> {
+    return contract(input);
+  }
+}
+// src/partners/bike.controller.ts
+@Controller()
+class BikeController extends BikeApi {}
+
+// scripts/print-openapi.ts
+const openapi = OpenApiProvider.create('partners').doc({ title: 'Partners', version: '1.0.0' }).attach();
+const doc = openapi.document([BikeController]) as Record<string, any>;
+
+// the field: its states, and the name of its machine
+out('the state field', doc.components.schemas['velo.partners.Bike'].properties.state);
+// the machine, once for the whole document
+out('components.x-leyyo-state-machines', doc.components['x-leyyo-state-machines']);
+
+// the same machine, from the class
+out('findByField', stateMachines.findByField(BikeDto, 'state') === bikeMachine);`,
+      },
+    ],
+    nest: '`@ApiProperty({ enum: BikeState })` lists the values; the moves are a table in a wiki, or an `x-` extension written by hand next to the service code and kept in step by hand.',
+  },
+  {
     id: 'testing',
     level: 'scale',
     label: 'Testing a machine',
@@ -1111,7 +1171,11 @@ try {
 export const STATE_MACHINES_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'stateMachines',
-    does: '`define<State, Doc>()(spec)` and `fromJson(json, functions)`; its type is `StateMachines`',
+    does: '`define<State, Doc>()(spec)`, `fromJson(json, functions)` and `findByField(cls, field)`; its type is `StateMachines`',
+  },
+  {
+    name: 'IsState',
+    does: 'the validator of a DTO field that holds the state of a machine, `@IsState(() => machine)` (`IsStateOptions`: a `MachineOfField`, the `name`, `states` and `toJSON` of a machine, or a function that gives it); names the machine in the API documents',
   },
   {
     name: 'StateMachine',

@@ -172,6 +172,9 @@ const PAGES = {
   // Each example starts a server of its own on a free port, with its uploaders.
   chunked: { curated: 'chunked.curated.ts', sections: 'CHUNKED_SECTIONS', noun: 'chunked uploads', isolate: true },
   edge: { curated: 'edge.curated.ts', sections: 'EDGE_SECTIONS', noun: 'edge runtimes', isolate: true },
+  // Each example attaches the HTTP server of a function platform and starts the application with
+  // its first call, once per process.
+  serverless: { curated: 'serverless.curated.ts', sections: 'SERVERLESS_SECTIONS', noun: 'serverless functions', isolate: true },
   sessions: { curated: 'sessions.curated.ts', sections: 'SESSIONS_SECTIONS', noun: 'cookies, sessions and limits' , isolate: true },
   // Each example starts an in-memory server with a memory file hook (and bucket) of its own.
   'file-downloads': { curated: 'file-downloads.curated.ts', sections: 'FILE_DOWNLOADS_SECTIONS', noun: 'file downloads', isolate: true },

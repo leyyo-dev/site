@@ -55,6 +55,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/footprint/': 'Install footprint',
   '/trade-offs/': 'Deliberate trade-offs',
   '/edge-runtimes/': 'Edge runtimes',
+  '/serverless-functions/': 'Serverless functions',
   '/chunked-uploads/': 'Chunked uploads',
   '/file-downloads/': 'File downloads',
   '/direct-uploads/': 'Direct uploads',
@@ -920,6 +921,54 @@ export const RELATIONS: readonly Relation[] = [
     a: '/flow-engine/#connectors',
     b: '/state-machines/#machine',
     about: 'a status on fixed paths is a machine; a process of nodes and ports is a flow',
+  },
+  {
+    a: '/serverless-functions/#what',
+    b: '/http-server/#providers',
+    about: 'a function platform is one more provider of the HTTP server; only main.ts differs',
+  },
+  {
+    a: '/serverless-functions/#limits',
+    b: '/http-server/#streams',
+    about: 'a function sends its answer whole: a stream is read to its end, an endless one is 504',
+  },
+  {
+    a: '/serverless-functions/#cold-start',
+    b: '/http-server/#lazy-controllers',
+    about: 'a @Lazy controller is imported by its first call, not by the cold start',
+  },
+  {
+    a: '/serverless-functions/#cold-start',
+    b: '/lazy-loading/#unit',
+    about: 'a rarely used part of the service stays out of the cold start',
+  },
+  {
+    a: '/serverless-functions/#cold-start',
+    b: '/sql/#connect',
+    about: 'a connection opens on its first statement, so a call without the database opens none',
+  },
+  {
+    a: '/serverless-functions/#limits',
+    b: '/work-after-the-answer/#defer',
+    about:
+      'a function hands the platform no waitUntil: deferred work is not kept alive after the answer',
+  },
+  {
+    a: '/serverless-functions/#limits',
+    b: '/scheduled-entry-point/#platforms',
+    about:
+      'timers do not run on a frozen instance; a platform cron hands its tick to scheduledRounds',
+  },
+  {
+    a: '/serverless-functions/#limits',
+    b: '/edge-runtimes/#node-only',
+    about: 'the function providers run on Node.js; an edge runtime has no HTTP server provider yet',
+  },
+  {
+    a: '/state-machines/#documents',
+    b: '/api-docs/#validators',
+    about:
+      'a state field names its machine (x-leyyo-state-machine) and the document carries the machine once, with the output of a run',
   },
   {
     a: '/flow-engine/#describe',

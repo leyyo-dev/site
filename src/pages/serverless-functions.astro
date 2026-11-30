@@ -1,0 +1,103 @@
+---
+/**
+ * The serverless functions page: the HTTP servers of leyyo/server-mono for function platforms
+ * (`@leyyo/server-aws`, `@leyyo/server-azure`, `@leyyo/server-gcp`). What it is (a function as one
+ * more HTTP server, the three packages), getting started (the entry module of each platform), in
+ * production (the AWS events and their answers, the cold start, what a function cannot do, the
+ * Node.js runtime of each platform). The examples are in `src/data/serverless.curated.ts`; their
+ * outputs are in `src/data/serverless.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/serverless.generated.json';
+import { SERVERLESS_PLATFORMS, SERVERLESS_SECTIONS } from '../data/serverless.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Serverless functions',
+    description: `How a ${line.label} service answers HTTP calls on AWS Lambda, Azure Functions and Cloud Run functions with the controllers it already has: the entry module of each platform, the cold start, and what a function cannot do.`,
+  }}
+  headings={partHeadings(SERVERLESS_SECTIONS)}
+>
+  <p>
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in. The
+    Lambda and Azure examples run as they are shown, on Node.js, against the published packages:
+    they call the function's handler the way the platform does, with an event built in the example,
+    and a <code>// →</code> comment or the box under the code shows the answer. Nothing here was run
+    on a cloud account; the Cloud Run entry is shown as code.
+  </p>
+
+  <PartedSections sections={SERVERLESS_SECTIONS} outputs={outputs} page="serverless" natural>
+    <p>
+      A service that is called a few times an hour need not keep a pod running. On a function
+      platform the cloud calls a handler with one request and takes one answer; there is no port to
+      listen on. Leyyo treats that as one more provider of its HTTP server: the entry module
+      attaches the provider of the platform and exports or registers its handler, and the routes,
+      inputs, errors and answers stay those of the application. The first call of an instance starts
+      the application, and later calls reuse it.
+    </p>
+
+    <h3 id="the-platforms">The platforms</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Package and provider</th>
+            <th>Called by</th>
+            <th>The entry module</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SERVERLESS_PLATFORMS.map((p) => (
+            <tr>
+              <td>{p.platform}</td>
+              <td>{inline(p.provider).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.calledBy).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(p.entry).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The three packages are experimental (0.x, no stability promise yet) and take HTTP calls only.
+      Their tests run the shared suite of the HTTP server through each provider, on events and
+      requests built in the tests.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    AWS Lambda, Azure Functions and Cloud Run functions are products of their own companies; NestJS
+    is a project of its own authors. leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

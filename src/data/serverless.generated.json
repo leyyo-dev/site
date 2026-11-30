@@ -1,0 +1,76 @@
+{
+  "outputs": {
+    "serverless-lambda": [
+      {
+        "label": "station 12",
+        "code": "{\n  \"statusCode\": 200,\n  \"body\": {\n    \"id\": 12,\n    \"freeBikes\": 7\n  },\n  \"isBase64Encoded\": false\n}"
+      },
+      {
+        "label": "its headers",
+        "code": "{\n  \"Correlation-Id\": \"req-1\",\n  \"Content-Type\": \"application/json; charset=utf-8\"\n}"
+      },
+      {
+        "label": "not a number",
+        "code": "{\n  \"statusCode\": 422,\n  \"name\": \"leyyo.core.ValidationError\"\n}"
+      },
+      {
+        "label": "no such route",
+        "code": "{\n  \"statusCode\": 404,\n  \"name\": \"leyyo.http.RouteNotFoundError\"\n}"
+      }
+    ],
+    "serverless-aws-shapes": [
+      {
+        "label": "REST API",
+        "code": "[\n  \"statusCode\",\n  \"headers\",\n  \"body\",\n  \"isBase64Encoded\"\n]"
+      },
+      {
+        "label": "the correlation id it came with",
+        "code": "\"tools-41\""
+      },
+      {
+        "label": "ALB",
+        "code": "[\n  \"statusCode\",\n  \"statusDescription\",\n  \"multiValueHeaders\",\n  \"body\",\n  \"isBase64Encoded\"\n]"
+      },
+      {
+        "label": "statusDescription",
+        "code": "\"200 OK\""
+      },
+      {
+        "label": "Content-Type",
+        "code": "[\n  \"application/json; charset=utf-8\"\n]"
+      },
+      {
+        "label": "a route that does not exist, on the ALB",
+        "code": "\"404 Not Found\""
+      }
+    ],
+    "serverless-azure": [
+      {
+        "label": "answer",
+        "code": "{\n  \"status\": 200,\n  \"body\": {\n    \"id\": 12,\n    \"freeBikes\": 7\n  }\n}"
+      },
+      {
+        "label": "Correlation-Id",
+        "code": "\"inv-1\""
+      }
+    ],
+    "serverless-cold-start": [
+      {
+        "label": "after attach",
+        "code": "\"define\""
+      },
+      {
+        "label": "state",
+        "code": "\"running\""
+      },
+      {
+        "label": "the three calls",
+        "code": "[\n  {\n    \"invocation\": \"req-1\",\n    \"isColdStart\": true\n  },\n  {\n    \"invocation\": \"req-2\",\n    \"isColdStart\": false\n  },\n  {\n    \"invocation\": \"req-3\",\n    \"isColdStart\": false\n  }\n]"
+      },
+      {
+        "label": "a later call",
+        "code": "{\n  \"invocation\": \"req-4\",\n  \"isColdStart\": false\n}"
+      }
+    ]
+  }
+}
