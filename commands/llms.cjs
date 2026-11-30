@@ -186,6 +186,38 @@ function main() {
   }
   const rest = [...byHref.values()].filter((p) => !listed.has(p.href)).sort((a, b) => a.href.localeCompare(b.href));
   for (const page of rest) if (!page.href.startsWith('/u-')) full.push(page.text);
+
+  // pages.md: every page with its description, by the sections of the sidebar. `llms.txt` is a
+  // definition only (the leyyo rule `llm.1.3`), so the index of the pages lives here and
+  // `llms.txt` links it, as it links the package docs and the error pages.
+  const lineOf = (label, page) =>
+    `- [${label}](${ORIGIN}${twinOf(page.href)})${page.description === '' ? '' : `: ${page.description}`}`;
+  const pageIndex = [
+    '# Pages of leyyo.dev',
+    '',
+    `> Every page of ${ORIGIN} with what it is about, in the order of the site's sidebar. Each link is the page's Markdown twin.`,
+    '',
+    `The reference pages are not listed one by one; their addresses follow a form: a developer error or warning key at \`${ORIGIN}/e-<key>.md\`, an object at \`${ORIGIN}/o-<fqn>.md\`, a namespace at \`${ORIGIN}/n-<namespace>.md\`, an environment key at \`${ORIGIN}/c-<ENV_KEY>.md\`, a package at \`${ORIGIN}/p-<name>.md\`, the use cases of a repository at \`${ORIGIN}/u-<repo>.md\`.`,
+    '',
+  ];
+  const indexed = new Set();
+  for (const section of sidebarOf()) {
+    const lines = [];
+    for (const link of section.links) {
+      const page = byHref.get(link.href.split('#')[0]);
+      if (page === undefined || indexed.has(page.href)) continue;
+      indexed.add(page.href);
+      lines.push(lineOf(link.label, page));
+    }
+    if (lines.length > 0) pageIndex.push(`## ${section.label}`, '', ...lines, '');
+  }
+  // the use cases of a repository (/u-<repo>/) follow a form too; /use-cases/ lists them
+  const others = rest.filter((p) => !p.href.startsWith('/u-'));
+  if (others.length > 0) pageIndex.push('## Other pages', '', ...others.map((p) => lineOf(p.title, p)), '');
+  fs.writeFileSync(path.join(DIST, 'pages.md'), `${pageIndex.join('\n')}\n`);
+  // tools that fetch a page for a model cut it at about 40000 characters
+  const pagesLength = pageIndex.join('\n').length;
+  if (pagesLength > 40000) console.warn(`llms: pages.md is ${pagesLength} characters, over 40000: shorten the descriptions or split it`);
   const packages = packagesOf();
   const index = [
     '# Leyyo',
@@ -194,6 +226,7 @@ function main() {
     '',
     `Every page of ${ORIGIN} has a Markdown twin at its address with \`.md\` (\`${ORIGIN}/sql/\` -> \`${ORIGIN}/sql.md\`).`,
     '',
+    `- [Pages](${ORIGIN}/pages.md): every page with what it is about`,
     `- [All pages in one file](${ORIGIN}/llms-full.txt)`,
     `- [Package docs](${ORIGIN}/packages.md): every \`@leyyo/<name>\` package has its docs at \`${ORIGIN}/p-<name>.md\``,
     `- [Developer errors](${ORIGIN}/errors.md): every error key has a page at \`${ORIGIN}/e-<key>.md\``,
