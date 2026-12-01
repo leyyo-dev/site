@@ -1,0 +1,2 @@
+# The usual address of a sitemap; the site writes sitemap-index.xml (and sitemap-0.xml below it).
+/sitemap.xml /sitemap-index.xml 301
