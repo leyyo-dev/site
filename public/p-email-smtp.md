@@ -169,3 +169,19 @@ start instead. An application that uses nodemailer itself imports it from
   its first send, to test the lazy path.
 
 **email-u253** email-t249, email-t250, email-t251, email-t252, email-t202, email-t254
+
+**email-d258** email-t256 — `connectionScope: 'request'` on a driver that runs `process` only:
+refused at attach, or at start when the options come from a config, never ignored.
+
+**email-e259** email-t257 — A driver that lists `request` in its `connectionScopes` runs per
+request, and a connection of that scope still opens on its first send, also on a driver that is
+eager by default.
+
+**email-d260** email-t257 — `eager` with `connectionScope: 'request'`: refused
+(`leyyo.email.eager-request`), the option at attach, or `EMAIL_EAGER=true` at start; never
+ignored.
+
+## The NestJS way and the Leyyo way
+
+- `connectionScope: 'request'` on a driver that runs `process` only:
+- `eager` with `connectionScope: 'request'`: refused

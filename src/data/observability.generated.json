@@ -2,20 +2,16 @@
   "outputs": {
     "observability-health": [
       {
-        "label": "live",
+        "label": "live.body",
         "code": "{\n  \"status\": \"UP\"\n}"
       },
       {
-        "label": "ready",
+        "label": "ready.status",
         "code": "200"
       },
       {
-        "label": "service",
+        "label": "report.status",
         "code": "\"DEGRADED\""
-      },
-      {
-        "label": "sql-rentals",
-        "code": "\"UP\""
       },
       {
         "label": "mail",
@@ -34,37 +30,37 @@
     ],
     "observability-traces": [
       {
-        "label": "booking",
+        "label": "booking.name",
         "code": "\"POST /rentals\""
       },
       {
-        "label": "trace",
+        "label": "traceId",
         "code": "\"4bf92f3577b34da6a3ce929d0e0e4736\""
       },
       {
-        "label": "closing",
+        "label": "error.type",
         "code": "\"leyyo.core.NotFoundError\""
       },
       {
-        "label": "status",
+        "label": "status.code",
         "code": "0"
       }
     ],
     "observability-access": [
       {
-        "label": "without",
+        "label": "refused.status",
         "code": "401"
       },
       {
-        "label": "error",
+        "label": "name",
         "code": "\"leyyo.infra.MetricsUnauthorizedError\""
       },
       {
-        "label": "challenge",
+        "label": "WWW-Authenticate",
         "code": "\"Bearer\""
       },
       {
-        "label": "with the token",
+        "label": "scraped.status",
         "code": "200"
       }
     ],
@@ -106,11 +102,11 @@
     ],
     "observability-tracer": [
       {
-        "label": "tracing",
+        "label": "tracing.isOn",
         "code": "true"
       },
       {
-        "label": "instrumented",
+        "label": "otelInstrumentations.isRegistered",
         "code": "true"
       },
       {

@@ -22,14 +22,15 @@ export const EDITOR_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'editor-setup',
-        title: 'One command, or two lines by hand',
+        title: 'Get leyyo’s hints in the editor you already use',
         intro:
-          '`leyyo editor` writes the plugin into the tsconfig and points VS Code to the project’s TypeScript.',
+          'Half of Velo’s developers use VS Code, the other half IntelliJ, and nobody wanted one more extension to keep up to date. The plugin runs inside the TypeScript both editors already run. `leyyo editor` writes it into the tsconfig and points VS Code to the project’s TypeScript; the two lines by hand do the same.',
         kind: 'code',
         source: 'cli-mono/workspaces/ts/README.md',
         result:
           'the plugin loads with the project’s TypeScript; the tsserver log shows lines starting with [@leyyo/cli-ts]',
-        code: `npm install --save-dev @leyyo/cli-ts @leyyo/cli
+        code: `# once per project
+npm install --save-dev @leyyo/cli-ts @leyyo/cli
 leyyo editor
 
 // tsconfig.base.json (or tsconfig.json), what leyyo editor writes
@@ -54,23 +55,26 @@ leyyo editor
     examples: [
       {
         id: 'editor-fqn',
-        title: 'Two FQNs that do not end with their class (one typed by hand)',
+        title: 'Catch a renamed class whose FQN stayed behind',
         intro:
-          'Checked through a real tsserver started on a project with the plugin in its tsconfig.',
+          'Someone renamed `OutOfStock` to `OutOfStockError` and left the FQN as it was; another typed a DTO’s FQN by hand and shortened it. Both would have shown up as odd names in the error catalog and the API document. The editor underlines them while the file is open and offers the fix. The messages are the ones a real tsserver gives in the plugin’s tests.',
         kind: 'code',
         source: 'cli-mono/workspaces/ts/test/plugin.test.ts',
         result:
           "the FQN 'OutOfStock' does not end with the class name OutOfStockError (leyyo.fqn.name)\nthe FQN 'velo.orders.Line' does not end with the class name LineDto (leyyo.fqn.name)\nquick fix: leyyo-fqn-name",
-        code: `import { ConflictError, ErrorDef } from '@leyyo/core';
+        code: `// src/errors/out-of-stock.error.ts
+import { ConflictError, ErrorDef } from '@leyyo/core';
 import { FQN } from '../namespace.ts';
 
+// renamed from OutOfStock; the FQN was not
 @ErrorDef(FQN.of('OutOfStock'), { message: 'Out of stock' })
 export class OutOfStockError extends ConflictError {}
 
+// typed by hand, and shortened
 @Fqn('velo.orders.Line')
 export class LineDto {}
 
-// A use, not a definition: never checked.
+// a use, not a definition: never checked
 export const fail = (): string => FQN.of('Other');`,
       },
     ],
@@ -85,14 +89,15 @@ export const fail = (): string => FQN.of('Other');`,
     examples: [
       {
         id: 'editor-env',
-        title: 'The orders database, with two keys nobody set',
+        title: 'See the missing database keys while writing the config class',
         intro:
-          'The `.env` has the host and `PGDATABASE`; `.env.example` has neither the password nor the pool size.',
+          'A developer added a password and a pool size to the orders database config. On the old setup the first deploy to staging would have failed on them, one key at a time. Here the editor says so in the class itself, and its fix adds `KEY=` lines to `.env.example`. The `.env` has the host and `PGDATABASE`; `.env.example` has neither the password nor the pool size.',
         kind: 'code',
         source: 'common-mono/workspaces/core/test/editor.test.ts',
         result:
           'leyyo.env.missing: ORDERS_DB_PASSWORD is required, but set in none of .env, .env.example\nleyyo.env.missing: ORDERS_DB_POOL_MAX is required, but set in none of .env, .env.example',
-        code: `class PoolDto {
+        code: `// src/config/orders-db.config.ts
+class PoolDto {
   @Field('leyyo.core.Integer') max!: number;
 }
 
@@ -102,7 +107,7 @@ export class OrdersDbConfig {
   @Field('leyyo.core.PlainText') @Secret() password!: string;
   @Field('leyyo.core.PlainText') @Alias('PGDATABASE') database!: string;
   @Field('leyyo.core.PlainText') schema?: string;
-  @Field(PoolDto) pool!: PoolDto;
+  @Field(PoolDto) pool!: PoolDto; // its max is ORDERS_DB_POOL_MAX
 }
 
 // .env
@@ -121,22 +126,23 @@ PGDATABASE=orders`,
     examples: [
       {
         id: 'editor-context',
-        title: 'Three type names with a typo',
+        title: 'Spot a typo in a context type before a call writes the field',
         intro:
-          '`velo.catalog.BikeKind` and `velo.catalog.FrameSize` come from the manifest of the `@velo/catalog` dependency.',
+          'The order context of the shop names a type for each field, and a typo there used to wait for the first call that wrote the field. Now the editor knows every type the package and its dependencies define, from their manifests: `velo.catalog.BikeKind` and `velo.catalog.FrameSize` come from `@velo/catalog`. Three names below are wrong; the others pass.',
         kind: 'code',
         source: 'common-mono/workspaces/core/test/editor.test.ts',
         result:
           "leyyo.ctx.type: channel of FQN.of('OrderCtx'): the type 'velo.orders.OrderChanel' is not defined in velo.orders\nleyyo.ctx.type: size of FQN.of('OrderCtx'): the type 'velo.catalog.FrameSise' is not defined in velo.catalog\nleyyo.ctx.type: legacy of FQN.of('OrderCtx'): 'text' is not a built-in type",
-        code: `export const OrderChannelItems = ['web', 'shop'] as const;
+        code: `// src/orders/order.context.ts
+export const OrderChannelItems = ['web', 'shop'] as const;
 defineLiteral(OrderChannelItems, FQN.of('OrderChannel'));
 
 export const orderCtx = defineAslRules<OrderFields>(FQN.of('OrderCtx'), {
   shopId: { type: 'leyyo.core.PlainText', setOnce: true },
-  channel: 'velo.orders.OrderChanel',
+  channel: 'velo.orders.OrderChanel', // one n short
   kind: 'List<velo.catalog.BikeKind>',
-  size: { type: 'velo.catalog.FrameSise' },
-  legacy: 'text',
+  size: { type: 'velo.catalog.FrameSise' }, // an s for a z
+  legacy: 'text', // from another framework
   other: 'velo.billing.Invoice | null',
 });`,
       },
@@ -152,14 +158,15 @@ export const orderCtx = defineAslRules<OrderFields>(FQN.of('OrderCtx'), {
     examples: [
       {
         id: 'editor-contracts',
-        title: 'A controller that forgot a route and moved another',
+        title: 'Keep the bike controller on the contract the app calls',
         intro:
-          'The contract has `one` and `book`; the controller writes only `one`, on a path of its own.',
+          'The mobile app calls the bike service through its contract, `BikeApi`. A developer wrote the controller, gave `one` a path that looked nicer, and had not got to `book` yet. Both would have reached the app as failures; the editor flags both, with the fixes. The contract has `one` and `book`; the controller writes only `one`, on a path of its own.',
         kind: 'code',
         source: 'server-mono/workspaces/base/README.md',
         result:
           'leyyo.http.contract-method: BikeApi.book is not overridden, so a call answers leyyo.http.not-implemented (quick fix: add the method)\nleyyo.http.contract-route: BikeController.one has route decorators of its own; the clients call the contract’s route (quick fix: remove them)',
-        code: `@HttpApi('/bikes')
+        code: `// bikes-types/src/bike.api.ts
+@HttpApi('/bikes')
 export class BikeApi {
   @Get('/:bikeId') @Input(BikeIdDto) @Output(BikeDto)
   one(input: BikeIdDto): Promise<BikeDto> {
@@ -171,9 +178,10 @@ export class BikeApi {
   }
 }
 
+// bikes-service/src/bike.controller.ts
 @Controller()
 export class BikeController extends BikeApi {
-  @Get('/bike/:bikeId') // a route of its own
+  @Get('/bike/:bikeId') // a path that looked nicer
   override async one(input: BikeIdDto): Promise<BikeDto> { ... }
   // book is missing
 }`,
@@ -190,13 +198,15 @@ export class BikeController extends BikeApi {
     examples: [
       {
         id: 'editor-areas',
-        title: 'An entity query with two mistakes, and an error with no text',
-        intro: '`Bike` has `model` and `hourlyEur` (filterable), but `stock` is not filterable.',
+        title: 'Fix the bike list query before it reaches the database',
+        intro:
+          'The station page lists the bikes in stock. Its first query had a misspelt field and filtered on one the entity does not let you filter, and the new error had no English text yet. The editor caught all three while the file was open. `Bike` has `model` and `hourlyEur` (filterable), but `stock` is not filterable.',
         kind: 'code',
         source: 'entity-mono/workspaces/base/README.md, common-mono/workspaces/i18n/README.md',
         result:
           'leyyo.entity.field: modle is no field of velo.catalog.Bike\nleyyo.entity.filterable: stock is not @Filterable\nleyyo.i18n.error-text: velo.catalog.OutOfStockError has no text in src/assets/i18n/en.json under velo.catalog.error (quick fix: insert "Out of stock")',
-        code: `const bikes = await bikeRepo.list({
+        code: `// src/stations/station-bikes.service.ts
+const bikes = await bikeRepo.list({
   select: ['modle', 'hourlyEur'],
   where: [{ name: 'stock', op: 'gt', values: [0] }],
 });
@@ -216,8 +226,9 @@ export class OutOfStockError extends ConflictError {}`,
     examples: [
       {
         id: 'editor-own-entry',
-        title: 'Catalog keys of @velo/catalog, checked while they are written',
-        intro: "A key given to `catalog.find('…')` must be one of the keys of the catalog file.",
+        title: 'Give your own package’s keys the same hints',
+        intro:
+          "Velo’s catalog package looks things up by key (`catalog.find('frame.color')`), and a British spelling once cost an afternoon. Its team added an editor entry to the package, so every project that installs it gets the warning, and the plugin loads it with nothing to configure. A key given to `catalog.find('…')` must be one of the keys of the catalog file.",
         kind: 'code',
         source: 'cli-mono/workspaces/ts/README.md',
         result:

@@ -123,6 +123,7 @@ export default defineConfig({
             { label: 'Carrying values', link: '/carrying-values/' },
             { label: 'Handlers and middleware', link: '/handlers/' },
             { label: 'Lifecycle and shutdown', link: '/lifecycle/' },
+            { label: 'Cold start', link: '/cold-start/' },
             { label: 'Edge runtimes', link: '/edge-runtimes/' },
             { label: 'Serverless functions', link: '/serverless-functions/' },
             { label: 'Work after the answer', link: '/work-after-the-answer/' },

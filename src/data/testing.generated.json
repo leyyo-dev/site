@@ -2,7 +2,7 @@
   "outputs": {
     "testing-app": [
       {
-        "label": "rental",
+        "label": "found.body",
         "code": "{\n  \"id\": \"r-1042\",\n  \"total\": \"27 TRY\"\n}"
       },
       {
@@ -10,7 +10,7 @@
         "code": "{\n  \"entity\": \"rental\",\n  \"id\": \"r-9\",\n  \"$status\": 404\n}"
       },
       {
-        "label": "status",
+        "label": "reply.status",
         "code": "404"
       }
     ],
@@ -36,17 +36,17 @@
     ],
     "testing-calls": [
       {
-        "label": "charged",
+        "label": "result.body",
         "code": "{\n  \"fee\": 7\n}"
       },
       {
-        "label": "logged",
+        "label": "line?.fields",
         "code": "{\n  \"tenant\": \"izmir\",\n  \"fee\": 7,\n  \"card\": \"[Redacted]\"\n}"
       }
     ],
     "testing-fake-server": [
       {
-        "label": "charge",
+        "label": "charge.body",
         "code": "{\n  \"id\": \"ch_1\",\n  \"status\": \"paid\"\n}"
       },
       {
@@ -102,7 +102,7 @@
     ],
     "testing-package-state": [
       {
-        "label": "error",
+        "label": "e.code",
         "code": "\"leyyo.core.package.duplicate\""
       },
       {
@@ -110,7 +110,7 @@
         "code": "true"
       },
       {
-        "label": "package",
+        "label": "packageOf",
         "code": "\"@velo/greetings\""
       }
     ],

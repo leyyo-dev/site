@@ -40,6 +40,24 @@
         "code": "[]"
       }
     ],
+    "literals-display": [
+      {
+        "label": "find(BikeKindItems, 'electric')",
+        "code": "{\n  \"icon\": \"bolt\",\n  \"color\": \"#f9a825\"\n}"
+      },
+      {
+        "label": "find('velo.shop.BikeKind', 'cargo')",
+        "code": "{\n  \"icon\": \"box\"\n}"
+      },
+      {
+        "label": "find(BikeKindItems, 'city')",
+        "code": "undefined"
+      },
+      {
+        "label": "(e as DeveloperError).code",
+        "code": "\"leyyo.core.display.unknown-value\""
+      }
+    ],
     "literals-platform-language": [
       {
         "label": "profile.language",

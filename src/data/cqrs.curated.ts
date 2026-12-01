@@ -28,27 +28,30 @@ export const CQRS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'cqrs-commands',
-        title: 'Starting a rental',
+        title: 'Start a rental with one command',
         intro:
-          '`app` stands for the running service, started with these classes as `main.ts` would start it with the classes it imports.',
+          'A rider taps “Unlock” on bike b-17, and a rental starts. That is Velo’s first command: the handler stores the rental and answers its id, the one value a command may give back. The service is started with these classes as `main.ts` starts it (hidden).',
         kind: 'run',
         logs: false,
         compiled: 'start-rental',
-        code: `import { Field, inject, Injectable } from '@leyyo/core';
+        code: `// src/rentals/rental.store.ts
+import { Field, inject, Injectable } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
 import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class RentalStore {
-  readonly rentals = new Map<string, { bikeId: string; riderId: string }>();
+  readonly rentals = new Map<string, { bikeId: string; riderId: string }>(); // the database, for now
 }
 
+// src/rentals/start-rental.command.ts
 @Command()
-class StartRental extends CommandDto<string> {
+class StartRental extends CommandDto<string> { // string: the id of the new rental
   @Field('leyyo.core.PlainText') bikeId!: string;
   @Field('leyyo.core.PlainText') riderId!: string;
 }
 
+// src/rentals/start-rental.handler.ts
 @CommandHandler(StartRental)
 class StartRentalHandler implements CommandExecutor<StartRental> {
   private readonly _store = inject(RentalStore);
@@ -63,20 +66,22 @@ class StartRentalHandler implements CommandExecutor<StartRental> {
 
 const app = await testKit.app({ classes: [RentalStore, StartRentalHandler] }); // hide
 
+// src/rentals/rentals.controller.ts: POST /rentals
 const rentalId = await commands.send(Object.assign(new StartRental(), { bikeId: 'b-17', riderId: 'u-42' }));
 out('rentalId', rentalId);
-out('rental', app.get(RentalStore).rentals.get(rentalId));
+out('rental', app.get(RentalStore).rentals.get(rentalId)); // hide
 await app.stop(); // hide`,
       },
       {
         id: 'cqrs-commands-infer',
-        title: 'The same command with its types from TypeScript (suggested)',
+        title: 'The same command, each type written once (suggested)',
         intro:
-          'A command stays a class, since it is sent and routed by its class; `@Infer` takes the types of its fields from TypeScript instead of `@Field`, recorded by `leyyo gen`. `app` stands for the running service.',
+          'A week later someone renamed `riderId` in the TypeScript type and forgot the `@Field` next to it. With `@Infer` there is nothing to forget: the command stays a class, since it is sent and routed by its class, but its fields take their types from TypeScript, recorded by `leyyo gen`. A rental without a rider is still refused. The service is started as before (hidden).',
         kind: 'run',
         logs: false,
         compiled: 'start-rental',
-        code: `import { defineNamespace, Fqn, Infer, inject, Injectable, ValidationError } from '@leyyo/core';
+        code: `// src/rentals/rental.store.ts
+import { defineNamespace, Fqn, Infer, inject, Injectable, ValidationError } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
 import type { PlainText } from '@leyyo/rule-types';
 import { testKit } from '@leyyo/test'; // hide
@@ -88,14 +93,16 @@ export class RentalStore {
   readonly rentals = new Map<string, { bikeId: string; riderId: string }>();
 }
 
+// src/rentals/start-rental.command.ts
 @Fqn(FQN)
 @Command()
 @Infer()
 export class StartRental extends CommandDto<string> {
   bikeId!: PlainText;
-  riderId!: PlainText;
+  riderId!: PlainText; // the type is the rule
 }
 
+// src/rentals/start-rental.handler.ts
 @CommandHandler(StartRental)
 export class StartRentalHandler implements CommandExecutor<StartRental> {
   private readonly _store = inject(RentalStore);
@@ -110,25 +117,31 @@ export class StartRentalHandler implements CommandExecutor<StartRental> {
 
 const app = await testKit.app({ classes: [RentalStore, StartRentalHandler] }); // hide
 
+// src/rentals/rentals.controller.ts: POST /rentals
 const rentalId = await commands.send(Object.assign(new StartRental(), { bikeId: 'b-17', riderId: 'u-42' }));
 out('rentalId', rentalId);
+
+// A request that lost its rider on the way
 try {
   await commands.send(Object.assign(new StartRental(), { bikeId: 'b-18' }));
 } catch (e) {
-  out('refused', (e as ValidationError).items.map((item) => \`\${String(item.params['path'])}: \${item.message}\`));
+  out('refused', (e as ValidationError).items.map((item) => item.message)); // a 422; the handler never ran
 }
 await app.stop(); // hide`,
       },
       {
         id: 'cqrs-commands-invalid',
-        title: 'A rental without a rider',
-        intro: 'The field rules refuse it before the handler runs; nothing is stored.',
+        title: 'An app update that forgot the rider',
+        intro:
+          'One Friday a build of the mobile app sent rentals without a rider id. The field rules refused every one of them before the handler ran, so no half rental ever reached the database, and the 422s pointed straight at the missing field. The service runs the handler of the first example (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field, ValidationError } from '@leyyo/core';
+        code: `// src/rentals/rentals.controller.ts
+import { Field, ValidationError } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 @Command()
 class StartRental extends CommandDto<string> {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -143,12 +156,14 @@ class StartRentalHandler implements CommandExecutor<StartRental> {
 }
 
 const app = await testKit.app({ classes: [StartRentalHandler] });
+// hide-end
 
+// The body as the broken build sent it
 try {
   await commands.send(Object.assign(new StartRental(), { bikeId: 'b-17' }));
 } catch (e) {
   if (e instanceof ValidationError) {
-    out('invalid fields', e.items.map((item) => item.params['path']));
+    out('paths', e.items.map((item) => item.params['path']));
   }
 }
 await app.stop(); // hide`,
@@ -166,22 +181,26 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-queries',
-        title: 'The rentals of a rider',
-        intro: 'The answer is typed `RentalView[]`, from `QueryDto<RentalView[]>`.',
+        title: 'Show a rider their last ride',
+        intro:
+          'The app’s home screen shows the rider’s last ride. A query reads and answers; its answer is typed `RentalView[]`, from `QueryDto<RentalView[]>`, so the screen’s code knows what it gets. A map stands for the read model (hidden), and the service starts as before (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `// src/rentals/list-rentals.query.ts
+import { Field } from '@leyyo/core';
 import { queries, Query, QueryDto, QueryHandler, type QueryExecutor } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 interface RentalView {
   id: string;
   bikeId: string;
 }
 
+// hide-start
 const rentalsOf: Record<string, RentalView[]> = {
   'u-42': [{ id: 'r-1', bikeId: 'b-17' }, { id: 'r-4', bikeId: 'b-30' }],
 };
+// hide-end
 
 @Query()
 class ListRentals extends QueryDto<RentalView[]> {
@@ -189,20 +208,19 @@ class ListRentals extends QueryDto<RentalView[]> {
   @Field('leyyo.core.Integer') limit!: number;
 }
 
+// src/rentals/list-rentals.handler.ts
 @QueryHandler(ListRentals)
 class ListRentalsHandler implements QueryExecutor<ListRentals> {
   execute(query: ListRentals): RentalView[] {
-    return (rentalsOf[query.riderId] ?? []).slice(0, query.limit);
+    return (rentalsOf[query.riderId] ?? []).slice(0, query.limit); // newest first in the read model
   }
 }
 
-const app = await testKit.app({ classes: [ListRentalsHandler] });
+const app = await testKit.app({ classes: [ListRentalsHandler] }); // hide
 
+// src/home/home.controller.ts: the rider's home screen
 const latest = await queries.ask(Object.assign(new ListRentals(), { riderId: 'u-42', limit: 1 }));
 out('latest', latest);
-
-const none = await queries.ask(Object.assign(new ListRentals(), { riderId: 'u-7', limit: 10 }));
-out('none', none);
 await app.stop(); // hide`,
       },
     ],
@@ -218,12 +236,13 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-start-checks',
-        title: 'A command nobody handles',
+        title: 'Find the missing handler at the deploy, not at the end of a ride',
         intro:
-          '`EndRental` is declared, but no handler of it is among the classes: the start stops.',
+          '`EndRental` was merged into the rentals service, but its handler was still on someone’s branch. In Nest that shows up when the first rider tries to end a ride. Here the service refused to start, and the error named the class, so the deploy stopped instead.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field } from '@leyyo/core';
+        code: `// src/rentals/end-rental.command.ts
+import { DeveloperError, Field } from '@leyyo/core';
 import { Command, CommandDto } from '@leyyo/cqrs';
 import { testKit } from '@leyyo/test';
 
@@ -232,11 +251,13 @@ class EndRental extends CommandDto {
   @Field('leyyo.core.PlainText') rentalId!: string;
 }
 
+// src/main.ts: the deploy starts the service, without EndRental's handler
 try {
   await testKit.app({ classes: [] });
 } catch (e) {
   const error = e as DeveloperError;
-  out('error', { code: error.code, messages: error.params['messages'] });
+  out('error.code', error.code);
+  out('messages', error.params['messages']); // the classes with no handler
 }`,
       },
     ],
@@ -251,18 +272,20 @@ try {
     examples: [
       {
         id: 'cqrs-transactions',
-        title: 'Paying a rental',
+        title: 'Pay for a rental in one transaction',
         intro:
-          'The transaction is a stand-in that writes what the database would see into `database`.',
+          'Paying a rental writes twice: the payment, and the rental marked as paid. Both or neither, so the handler asks for a transaction and the bus opens it around `execute`. A stand-in database notes what it is told (hidden); in the service the transaction is the data source’s own.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `// src/main.ts
+import { Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const database: string[] = [];
-commands.configure({
-  transaction: async (work) => {
+const db = {
+  transaction: async <T>(work: () => Promise<T>): Promise<T> => {
     database.push('begin');
     try {
       const result = await work();
@@ -273,8 +296,12 @@ commands.configure({
       throw e;
     }
   },
-});
+};
+// hide-end
+// Once, for every handler that asks for a transaction
+commands.configure({ transaction: (work) => db.transaction(work) });
 
+// src/payments/pay-rental.handler.ts
 @Command()
 class PayRental extends CommandDto<string> {
   @Field('leyyo.core.PlainText') rentalId!: string;
@@ -290,24 +317,27 @@ class PayRentalHandler implements CommandExecutor<PayRental> {
   }
 }
 
-const app = await testKit.app({ classes: [PayRentalHandler] });
+const app = await testKit.app({ classes: [PayRentalHandler] }); // hide
 
+// src/payments/payments.controller.ts: the rider pays 8 euros
 const paymentId = await commands.send(Object.assign(new PayRental(), { rentalId: 'r-1', amountCents: 800 }));
 out('paymentId', paymentId);
-out('database', database);
+out('database', database); // what the database saw
 await app.stop(); // hide`,
       },
       {
         id: 'cqrs-transactions-rollback',
-        title: 'Over the card limit',
+        title: 'A charge over the card limit leaves nothing behind',
         intro:
-          'The handler throws after its first write; the transaction rolls it back and the caller gets the error.',
+          'A group booked six cargo bikes for a weekend, 200 euros on one card, over its limit. The payment row was already written when the handler noticed; the transaction rolled it back, and the rider got the error instead of a rental marked half paid. The stand-in database is hidden again.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, Field } from '@leyyo/core';
+        code: `// src/payments/pay-rental.handler.ts
+import { ConflictError, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 const database: string[] = [];
 commands.configure({
   transaction: async (work) => {
@@ -322,6 +352,7 @@ commands.configure({
     }
   },
 });
+// hide-end
 
 @Command()
 class PayRental extends CommandDto<string> {
@@ -339,14 +370,15 @@ class PayRentalHandler implements CommandExecutor<PayRental> {
   }
 }
 
-const app = await testKit.app({ classes: [PayRentalHandler] });
+const app = await testKit.app({ classes: [PayRentalHandler] }); // hide
 
+// src/payments/payments.controller.ts: the weekend booking
 try {
   await commands.send(Object.assign(new PayRental(), { rentalId: 'r-2', amountCents: 20_000 }));
 } catch (e) {
-  out('error', (e as ConflictError).message);
+  out('e.message', (e as ConflictError).message); // a 409 for the rider
 }
-out('database', database);
+out('database', database); // the payment row is gone again
 await app.stop(); // hide`,
       },
     ],
@@ -361,15 +393,16 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-observability',
-        title: 'Three calls, as the metrics count them',
+        title: 'See failing locks on the dashboard before support does',
         intro:
-          '`testTool.infra().plug()` stands for `@leyyo/app-infra`; the durations are left out. One lock works, one fails in the handler, one is refused by the field rules.',
+          'One Monday the lock command started failing for a few bikes, and the dashboard showed it before the first rider called: every command is counted by its class and its result, with no line of metrics code in the handler. Here one lock works, one fails in the handler, and one arrives without a bike. A stand-in for `@leyyo/app-infra` collects the counts (hidden); durations are left out.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Field } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+        code: `// src/fleet/lock-bike.handler.ts
+import { DeveloperError, Field } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing'; // hide
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 @Command()
 class LockBike extends CommandDto {
@@ -379,20 +412,23 @@ class LockBike extends CommandDto {
 @CommandHandler(LockBike)
 class LockBikeHandler implements CommandExecutor<LockBike> {
   execute(command: LockBike): void {
-    if (command.bikeId === 'b-0') throw new DeveloperError('velo.fleet.no-such-bike');
+    if (command.bikeId === 'b-0') throw new DeveloperError('velo.fleet.no-such-bike'); // the bug of that Monday
   }
 }
 
-const infra = testTool.infra().plug();
-const app = await testKit.app({ classes: [LockBikeHandler] });
+const infra = testTool.infra().plug(); // hide
+const app = await testKit.app({ classes: [LockBikeHandler] }); // hide
 
+// src/fleet/locks.controller.ts: three riders end their rides
 await commands.send(Object.assign(new LockBike(), { bikeId: 'b-17' }));
 await commands.send(Object.assign(new LockBike(), { bikeId: 'b-0' })).catch(() => undefined);
 await commands.send(Object.assign(new LockBike(), {})).catch(() => undefined);
 
+// hide-start
 const counted = infra.metrics.get('cqrs_commands_total')?.calls.map((call) => call.labels);
-out('cqrs_commands_total', counted);
-await app.stop(); // hide`,
+out('cqrs_commands_total on /infra/metrics', counted);
+await app.stop();
+// hide-end`,
       },
     ],
     nest: 'Nothing around the bus: an interceptor does not see `CommandBus.execute`, so logging, metrics and spans are a wrapper each team writes.',
@@ -407,16 +443,16 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-routes',
-        title: 'The fleet service moves out of the rentals service',
+        title: 'Move the fleet into its own service without touching a caller',
         intro:
-          'Two transports ship with Leyyo, HTTP and a job queue (both below); `fleet` here is a stand-in that prints what it carries and answers for the fleet service.',
+          'The fleet code grew big enough to become a service of its own. The rentals service kept every `commands.send` and `queries.ask` as it was; the only new lines route the fleet’s classes to a transport at start. Two transports ship with Leyyo, HTTP and a job queue (both below); here `fleet` is a stand-in that prints what it carries and answers for the fleet service (hidden).',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, queries, Query, QueryDto, type CommandExecutor, type CqrsCall, type CqrsTransport } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
-// From @velo/fleet-contracts; the handlers live in the fleet service.
+// packages/fleet-contracts/src/bikes.ts: the handlers now live in the fleet service
 @Command()
 class LockBike extends CommandDto<string> {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -430,7 +466,7 @@ class FindBike extends QueryDto<{ id: string; isLocked: boolean }> {
   @Field('leyyo.core.PlainText') bikeId!: string;
 }
 
-// Handled in this service.
+// src/reports/report-bike.handler.ts: this one stays in the rentals service
 @Command()
 class ReportBike extends CommandDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -440,6 +476,7 @@ class ReportBikeHandler implements CommandExecutor<ReportBike> {
   execute(): void {}
 }
 
+// hide-start
 const fleet: CqrsTransport = {
   tech: 'recorder',
   canCarryQueries: true,
@@ -448,11 +485,13 @@ const fleet: CqrsTransport = {
     return call.isQuery ? { id: 'b-17', isLocked: true } : 'locked';
   },
 };
+// hide-end
+// src/main.ts: the one change of the move
 commands.route([LockBike, UnlockBike], fleet);
 queries.route(FindBike, fleet);
+const app = await testKit.app({ classes: [ReportBikeHandler] }); // hide
 
-const app = await testKit.app({ classes: [ReportBikeHandler] }); // no handlers for the routed classes
-
+// src/rentals/end-ride.service.ts: as it was before the move
 const lock = await commands.send(Object.assign(new LockBike(), { bikeId: 'b-17' }));
 out('lock', lock);
 
@@ -473,19 +512,19 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-over-http',
-        title: 'The rentals service asks the fleet service',
+        title: 'Ask the fleet service over HTTP, its errors included',
         intro:
-          '`remote: true` sends every request of the client to the application’s own in-memory server, so one process plays both services; each contract class is made twice (hidden), as each service imports its own copy of `@velo/fleet-contracts`.',
+          'With the fleet in its own service, the rentals service locks bikes and looks them up over HTTP. When a bike is already rented, the fleet’s `ConflictError` comes back as a `ConflictError`, not as a status code to decode. One process plays both services here: the HTTP client goes to the process’s own in-memory server, and each contract class is made twice, as each service imports its own copy of `@velo/fleet-contracts` (hidden).',
         kind: 'run',
         logs: false,
         code: `import { ConflictError, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, queries, Query, QueryDto, QueryHandler, type CommandExecutor, type QueryExecutor } from '@leyyo/cqrs';
 import { cqrsHttp, cqrsHttpReceiver } from '@leyyo/cqrs-http';
-import { HttpClient } from '@leyyo/http';
-import { HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { HttpClient } from '@leyyo/http'; // hide
+import { HttpServerHost } from '@leyyo/server'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-// @velo/fleet-contracts
+// packages/fleet-contracts/src/bikes.ts
 const contracts = () => {
   @Command()
   class LockBike extends CommandDto<string> {
@@ -500,7 +539,7 @@ const contracts = () => {
 const rentals = contracts(); // hide
 const fleet = contracts(); // hide
 
-// The fleet service: its handlers and its endpoints.
+// fleet-service/src/bikes.handlers.ts
 @CommandHandler(fleet.LockBike)
 class LockBikeHandler implements CommandExecutor<InstanceType<typeof fleet.LockBike>> {
   execute(command: InstanceType<typeof fleet.LockBike>): string {
@@ -514,32 +553,36 @@ class FindBikeHandler implements QueryExecutor<InstanceType<typeof fleet.FindBik
     return { id: query.bikeId, model: 'Trail Blazer' };
   }
 }
+// fleet-service/src/main.ts: the endpoints of those classes
 const controller = cqrsHttpReceiver.serve(
   { commands: [fleet.LockBike], queries: [fleet.FindBike] },
-  { authorize: () => true }, // every caller is trusted here
+  { authorize: () => true }, // trusts every caller for now; the next section checks them
 );
 
-// The rentals service: the same classes, routed.
+// rentals-service/src/main.ts: the same classes, routed to the fleet's HTTP client
 commands.route(rentals.LockBike, cqrsHttp('fleet'));
 queries.route(rentals.FindBike, cqrsHttp('fleet'));
-
+// hide-start
 const app = await testKit.app({
   classes: [HttpServerHost, controller, LockBikeHandler, FindBikeHandler],
   remote: true,
   setup: () => { new HttpClient({ name: 'fleet', baseUrl: 'http://fleet.test' }).attach(); },
 });
+// hide-end
 
+// rentals-service/src/rentals/start-ride.service.ts
 const lock = await commands.send(Object.assign(new rentals.LockBike(), { bikeId: 'b-17' }));
 out('lock', lock);
 
 const bike = await queries.ask(Object.assign(new rentals.FindBike(), { bikeId: 'b-17' }));
 out('bike', bike);
 
+// b-30 is in someone else's rental
 try {
   await commands.send(Object.assign(new rentals.LockBike(), { bikeId: 'b-30' }));
 } catch (e) {
   if (e instanceof ConflictError) {
-    out('conflict', e.message);
+    out('e.message', e.message); // the fleet's own error class, revived here
   }
 }
 await app.stop(); // hide`,
@@ -557,17 +600,19 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-http-protection',
-        title: 'Retiring a bike needs fleet.retire',
+        title: 'Only the fleet managers retire a bike',
         intro:
-          'The requests come straight to the endpoint here. `authorize` trusts the caller, but no security package answers for the permission yet.',
+          'Retiring a bike takes it off the map for good, so the fleet service serves `RetireBike` only to callers with `fleet.retire`. The security package was not wired in yet on the day this endpoint went live, and the endpoint stayed closed rather than open: no one answers for the permission, so it is a 403. The request comes straight to the endpoint here.',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `// fleet-service/src/main.ts
+import { Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
 import { cqrsHttpReceiver } from '@leyyo/cqrs-http';
-import { HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { HttpServerHost } from '@leyyo/server'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 @Command()
 class RetireBike extends CommandDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -576,31 +621,34 @@ class RetireBike extends CommandDto {
 class RetireBikeHandler implements CommandExecutor<RetireBike> {
   execute(): void {}
 }
+// hide-end
 
 const controller = cqrsHttpReceiver.serve(
   { commands: [{ type: RetireBike, permission: 'fleet.retire' }] },
-  { authorize: () => true },
+  { authorize: () => true }, // the caller is fine; the permission is asked on top
 );
-const app = await testKit.app({ classes: [HttpServerHost, controller, RetireBikeHandler] });
+const app = await testKit.app({ classes: [HttpServerHost, controller, RetireBikeHandler] }); // hide
 
 const reply = await app.inject({ method: 'POST', path: '/leyyo/cqrs/commands/RetireBike', body: { bikeId: 'b-17' } });
 out('status', reply.status);
-out('error', (reply.body as { name: string }).name);
+out('name', (reply.body as { name: string }).name);
 await app.stop(); // hide`,
       },
       {
         id: 'cqrs-http-protection-permission',
-        title: 'The permission granted',
+        title: 'A fleet manager retires a worn-out bike',
         intro:
-          '`permissionCheck.use` stands for a security package that grants `fleet.retire` to this caller.',
+          'A week later the security package was in, and Ayşe from fleet management has `fleet.retire`. `permissionCheck.use` stands for that package here, granting the permission to this caller.',
         kind: 'run',
         logs: false,
-        code: `import { Field, permissionCheck } from '@leyyo/core';
+        code: `// fleet-service/src/main.ts
+import { Field, permissionCheck } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
 import { cqrsHttpReceiver } from '@leyyo/cqrs-http';
-import { HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { HttpServerHost } from '@leyyo/server'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 @Command()
 class RetireBike extends CommandDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -609,13 +657,14 @@ class RetireBike extends CommandDto {
 class RetireBikeHandler implements CommandExecutor<RetireBike> {
   execute(): void {}
 }
+// hide-end
 
 const controller = cqrsHttpReceiver.serve(
   { commands: [{ type: RetireBike, permission: 'fleet.retire' }] },
   { authorize: () => true },
 );
-permissionCheck.use((action) => (action === 'fleet.retire' ? true : undefined));
-const app = await testKit.app({ classes: [HttpServerHost, controller, RetireBikeHandler] });
+permissionCheck.use((action) => (action === 'fleet.retire' ? true : undefined)); // the security package's answer
+const app = await testKit.app({ classes: [HttpServerHost, controller, RetireBikeHandler] }); // hide
 
 const reply = await app.inject({ method: 'POST', path: '/leyyo/cqrs/commands/RetireBike', body: { bikeId: 'b-17' } });
 out('status', reply.status);
@@ -634,20 +683,20 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-through-a-queue',
-        title: 'Servicing a bike, queued',
+        title: 'Book a bike into the workshop, even while the workshop restarts',
         intro:
-          'One process plays both services on the memory queue: a copy of the contract is routed by the sales service, the other handled by the workshop (hidden). The sales service names itself on every job; the workshop accepts version 2 of the contract from it.',
+          'When a customer at the shop counter reports bad brakes, the sales service books the bike into the workshop. The workshop service restarts now and then, and the booking must not be lost, so it travels as a job: it waits on the queue and runs when the workshop takes it, with the correlation id of the request that sent it. The sales service names itself on every job, and the workshop takes version 2 of the contract from it. One process plays both services on the memory queue (hidden).',
         source: 'cqrs-mono/docs/use-cases.md (cqrs-u6), workspaces/queue/test/queue.test.ts',
         kind: 'run',
         logs: false,
         code: `import { asl, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor, type CqrsReceived } from '@leyyo/cqrs';
 import { cqrsQueue, CqrsQueueHost, cqrsQueueWorker } from '@leyyo/cqrs-queue';
-import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+import { QueueHost, queues } from '@leyyo/queue'; // hide
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-// @velo/workshop-contracts
+// packages/workshop-contracts/src/service-bike.ts
 const contract = () => {
   @Command()
   class ServiceBike extends CommandDto {
@@ -659,44 +708,52 @@ const contract = () => {
 const Sent = contract(); // hide
 const Handled = contract(); // hide
 
-// The workshop service
+// workshop-service/src/service-bike.handler.ts
 @CommandHandler(Handled)
 class ServiceBikeHandler implements CommandExecutor<InstanceType<typeof Handled>> {
   execute(command: InstanceType<typeof Handled>, received?: CqrsReceived): void {
+    // the correlation id of the shop's request, for the logs of both services
     out('servicing', { bikeId: command.bikeId, correlationId: asl.correlationId, dataVersion: received?.dataVersion });
   }
 }
+
+// workshop-service/src/main.ts: take version 2 jobs from the sales service only
 const worker = cqrsQueueWorker(Handled, 'workshop.service-bike', {
   authorize: (call) => call.headers['Caller'] === 'sales-service' && call.dataVersion >= 2,
 });
 
-// The sales service
+// sales-service/src/main.ts: every job says who sent it
 commands.route(Sent, cqrsQueue({ queue: 'workshop.service-bike', job: { dataVersion: 2, retries: 0, headers: { Caller: 'sales-service' } } }));
-
+// hide-start
 const app = await testKit.app({
   classes: [QueueHost, CqrsQueueHost, worker, ServiceBikeHandler],
   setup: () => { QueueMemory.configure({}).attach(); },
 });
+await asl.run('http', async () => {
+// hide-end
 
-// in a request of the sales service
-await asl.run('http', () => commands.send(Object.assign(new Sent(), { bikeId: 'b-17', reason: 'brakes' })), { correlationId: 'c-7f3a91' });
+// sales-service/src/repairs.controller.ts: the counter books b-17 for its brakes
+await commands.send(Object.assign(new Sent(), { bikeId: 'b-17', reason: 'brakes' })); // answers once the job is added
+}, { correlationId: 'c-7f3a91' }); // hide
 await (queues.get() as QueueMemory).drain(); // hide
 await app.stop(); // hide`,
       },
       {
         id: 'cqrs-through-a-queue-authorize',
-        title: 'A job of an old sender',
+        title: 'Turn away jobs from a sender that never upgraded',
         intro:
-          'A sender still on version 1 of the contract, which does not name itself, adds a job by hand; `authorize` refuses it and the try fails.',
+          'An old pricing script, forgotten on a cron somewhere, still adds workshop jobs by hand: version 1 of the contract, and no name. The workshop’s `authorize` refuses it, and the try fails instead of booking a bike nobody asked about. One process plays the script and the workshop on the memory queue (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
+        code: `// workshop-service/src/main.ts
+import { Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
 import { CqrsQueueHost, cqrsQueueWorker } from '@leyyo/cqrs-queue';
 import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
+// hide-start
 @Command()
 class ServiceBike extends CommandDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -706,21 +763,25 @@ class ServiceBike extends CommandDto {
 class ServiceBikeHandler implements CommandExecutor<ServiceBike> {
   execute(): void {}
 }
+// hide-end
 const worker = cqrsQueueWorker(ServiceBike, 'workshop.service-bike', {
   authorize: (call) => call.headers['Caller'] === 'sales-service' && call.dataVersion >= 2,
 });
-
+// hide-start
 const app = await testKit.app({
   classes: [QueueHost, CqrsQueueHost, worker, ServiceBikeHandler],
   setup: () => { QueueMemory.configure({}).attach(); },
 });
+// hide-end
 const queue = queues.get();
 
+// scripts/old-pricing.ts: a job added by hand, version 1, no Caller header
 const jobId = await queue.add('workshop.service-bike', { data: { bikeId: 'b-30', reason: 'flat tyre' }, dataVersion: 1, retries: 0 });
 await (queue as QueueMemory).drain(); // hide
 
+// What the workshop's queue shows for it
 const job = await queue.findJob('workshop.service-bike', jobId);
-out('state', job?.state);
+out('job.state', job?.state); // refused by authorize: a failed try, ForbiddenError
 await app.stop(); // hide`,
       },
     ],
@@ -736,9 +797,9 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-queue-replies',
-        title: 'Charging a rental through the payments queue',
+        title: 'Know how each charge ended, even after the pod that sent it is gone',
         intro:
-          'One process plays both services on the memory queue, as above. Three charges: one the bank takes, one it declines (a `ConflictError`, a refusal), and one that meets a busy bank first (a `ServiceUnavailableError`, a runtime failure) and passes on the second try. The rentals service matches each reply to its charge by the job id.',
+          'Rentals are charged through the payments queue, and the rentals service needs the answer: the payment id, or why the card was refused. Pods come and go during a deploy, so nothing waits in memory; the answers come back on a reply queue, and whichever pod takes one matches it to its charge by the job id. Three charges of one evening: one the bank takes, one it declines (a `ConflictError`, a refusal, answered at once), and one that meets a busy bank (a `ServiceUnavailableError`, a runtime failure) and passes on the second try. One process plays both services on the memory queue, as above (hidden).',
         source:
           'cqrs-mono/docs/use-cases.md (cqrs-u11), workspaces/queue/test/queue.test.ts (cqrs-t59, cqrs-t60)',
         kind: 'run',
@@ -746,11 +807,11 @@ await app.stop(); // hide`,
         code: `import { ConflictError, Field, ServiceUnavailableError } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor } from '@leyyo/cqrs';
 import { cqrsQueue, CqrsQueueHost, cqrsQueueReplies, cqrsQueueWorker } from '@leyyo/cqrs-queue';
-import { QueueHost, queues } from '@leyyo/queue';
-import { QueueMemory } from '@leyyo/queue/testing';
-import { testKit } from '@leyyo/test';
+import { QueueHost, queues } from '@leyyo/queue'; // hide
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
 
-// @velo/payments-contracts: the handler returns the id of the payment
+// packages/payments-contracts/src/charge-card.ts: the handler returns the id of the payment
 const contract = () => {
   @Command()
   class ChargeCard extends CommandDto<string> {
@@ -762,8 +823,8 @@ const contract = () => {
 const Sent = contract(); // hide
 const Handled = contract(); // hide
 
-// The payments service
-const isBankBusy = new Set(['r-12']);
+// payments-service/src/charge-card.handler.ts
+const isBankBusy = new Set(['r-12']); // the bank is busy once for r-12
 @CommandHandler(Handled)
 class ChargeCardHandler implements CommandExecutor<InstanceType<typeof Handled>> {
   execute(command: InstanceType<typeof Handled>): string {
@@ -772,9 +833,10 @@ class ChargeCardHandler implements CommandExecutor<InstanceType<typeof Handled>>
     return \`pay-\${command.rentalId}\`;
   }
 }
+// payments-service/src/main.ts
 const worker = cqrsQueueWorker(Handled, 'payments.charge-card');
 
-// The rentals service: the route names the reply queue, and a worker of its own takes the replies.
+// rentals-service/src/main.ts: the route names the reply queue, and a worker of its own takes the replies
 commands.route(Sent, cqrsQueue({ queue: 'payments.charge-card', reply: 'payments.replies', job: { retries: 2, retryDelayMs: 1 } }));
 
 const answers = new Map<string, unknown>(); // by job id
@@ -784,29 +846,34 @@ const replyWorker = cqrsQueueReplies('payments.replies', (reply) => {
   answers.set(jobId, answer); // a saga goes on here: sagas.reply(reply)
 });
 
+// hide-start
 const app = await testKit.app({
   classes: [QueueHost, CqrsQueueHost, worker, replyWorker, ChargeCardHandler],
   setup: () => { QueueMemory.configure({}).attach(); },
 });
+// hide-end
 
+// rentals-service/src/billing/evening-charges.ts
 const jobOfRental: Record<string, string> = {};
 for (const [rentalId, amountCents] of [['r-10', 4_500], ['r-11', 25_000], ['r-12', 3_000]] as const) {
   jobOfRental[rentalId] = await commands.send(Object.assign(new Sent(), { rentalId, amountCents }));
 }
 for (let i = 0; i < 400 && answers.size < 3; i++) await new Promise((resolve) => setTimeout(resolve, 5)); // hide
 
-out('r-10', answers.get(jobOfRental['r-10']!));
-out('r-11', answers.get(jobOfRental['r-11']!));
-out('r-12', answers.get(jobOfRental['r-12']!));
+// Later, as the replies come in
+out('r-10', answers.get(jobOfRental['r-10']!)); // paid
+out('r-11', answers.get(jobOfRental['r-11']!)); // declined: no retry, the answer is the error
+out('r-12', answers.get(jobOfRental['r-12']!)); // paid on the second try
 await app.stop(); // hide`,
       },
       {
         id: 'cqrs-queue-replies-servers',
-        title: 'The same route on BullMQ or SQS',
+        title: 'Take the same route to production on BullMQ or SQS',
         intro:
-          'Only the connection changes; the route, the worker and the reply worker stay as above. Both services attach a connection to the same queue system (the names of the queues are the contract).',
+          'Moving from the memory queue to the real one changed only the connection; the route, the worker and the reply worker stayed as above. Both services attach a connection to the same queue system, and the names of the queues are the contract between them.',
         kind: 'code',
-        code: `import { QUEUE_BULLMQ_CONFIG, QueueBullmq } from '@leyyo/queue-bullmq';
+        code: `// src/main.ts
+import { QUEUE_BULLMQ_CONFIG, QueueBullmq } from '@leyyo/queue-bullmq';
 import { QUEUE_AWS_CONFIG, QueueAws } from '@leyyo/queue-aws';
 
 // BullMQ: QUEUE_BULLMQ_URL, a Redis that keeps its data (AOF), not the cache.
@@ -831,13 +898,14 @@ cqrsQueueReplies('payments.replies', (reply) => sagas.reply(reply));`,
     examples: [
       {
         id: 'cqrs-start-and-stop',
-        title: 'A hold keeps the handlers past the drain',
+        title: 'Let a late job finish while the service shuts down',
         intro:
-          '`testTool.lifecycle` of `@leyyo/core/testing` starts and stops the lifecycle alone, as a host sees it; a late job of a consumer that is still draining arrives after the stop.',
+          'Velo wrote a host for its own message consumer, and its consumers stop after the lifecycle has drained. During a deploy a last “park bike” message arrived in that gap and failed with `leyyo.cqrs.unknown-message`. Now the host holds the handlers until its consumers have stopped. `testTool.lifecycle` of `@leyyo/core/testing` starts and stops the lifecycle as the host sees it (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { Field } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+        code: `// src/stations/park-bike.handler.ts
+import { Field } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing'; // hide
 import { Command, CommandDto, CommandHandler, commands, cqrsLifecycle, type CommandExecutor } from '@leyyo/cqrs';
 
 @Command()
@@ -851,13 +919,18 @@ class ParkBikeHandler implements CommandExecutor<ParkBike> {
   }
 }
 
-const lifecycle = testTool.lifecycle([ParkBikeHandler]);
-await lifecycle.start();
+const lifecycle = testTool.lifecycle([ParkBikeHandler]); // hide
+await lifecycle.start(); // hide
 
-cqrsLifecycle.hold(); // a host whose consumers stop after the drain
-await lifecycle.stop();
-await commands.receive(ParkBike, { bikeId: 'b-17' }); // the late job
-cqrsLifecycle.release(); // the handlers are forgotten now`,
+// src/stations/station-consumer.host.ts: before its consumers start
+cqrsLifecycle.hold();
+await lifecycle.stop(); // hide
+
+// the deploy: the lifecycle has drained, a consumer is still finishing
+await commands.receive(ParkBike, { bikeId: 'b-17' });
+
+// the consumers have stopped: let the handlers go
+cqrsLifecycle.release();`,
       },
     ],
     nest: 'The order of `onModuleInit` and `onModuleDestroy` across modules decides it; teams find out under load.',
@@ -872,15 +945,16 @@ cqrsLifecycle.release(); // the handlers are forgotten now`,
     examples: [
       {
         id: 'cqrs-own-transport',
-        title: 'A transport over a channel, with its receiver',
+        title: 'Carry commands over a channel of your own',
         intro:
-          'The channel stands for the network: the message goes as JSON, the receiver finds the class among the ones it serves. Each side has its own copy of the class (hidden).',
+          'Velo’s billing team already had a message channel between its services and wanted commands to ride on it. A transport is one class with `send`; the receiving side finds the class by its name among the ones it serves, and hands it to `commands.receive`, so the field rules, the line and the metrics stay the same. A function call stands for the network here, and each side has its own copy of the class (hidden).',
         kind: 'run',
         logs: false,
         code: `import { DeveloperError, Field, serialize } from '@leyyo/core';
 import { CommandHandler, commands, Command, CommandDto, type CommandExecutor, type CqrsCall, type CqrsTransport } from '@leyyo/cqrs';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
+// packages/billing-contracts/src/charge-rider.ts
 const contract = () => {
   @Command()
   class ChargeRider extends CommandDto<string> {
@@ -892,7 +966,7 @@ const contract = () => {
 const Sent = contract(); // hide
 const Handled = contract(); // hide
 
-// The receiving side: the classes it serves, by name.
+// billing-service/src/channel.receiver.ts: only the classes it serves, by name
 const served = new Map<string, Function>([['ChargeRider', Handled]]);
 const receive = async (json: string) => {
   const { name, data } = JSON.parse(json) as { name: string; data: unknown };
@@ -901,6 +975,7 @@ const receive = async (json: string) => {
   return commands.receive(type as never, data);
 };
 
+// rentals-service/src/channel.transport.ts
 class ChannelTransport implements CqrsTransport {
   readonly tech = 'channel';
   readonly canCarryQueries = false;
@@ -908,10 +983,11 @@ class ChannelTransport implements CqrsTransport {
   async send(message: object, call: CqrsCall): Promise<unknown> {
     const json = JSON.stringify({ name: call.name, data: serialize(message) });
     out('on the wire', json);
-    return receive(json); // the network
+    return receive(json); // the channel: a function call here
   }
 }
 
+// billing-service/src/charge-rider.handler.ts
 @CommandHandler(Handled)
 class ChargeRiderHandler implements CommandExecutor<InstanceType<typeof Handled>> {
   execute(command: InstanceType<typeof Handled>): string {
@@ -919,9 +995,11 @@ class ChargeRiderHandler implements CommandExecutor<InstanceType<typeof Handled>
   }
 }
 
+// rentals-service/src/main.ts
 commands.route(Sent, new ChannelTransport());
-const app = await testKit.app({ classes: [ChargeRiderHandler] });
+const app = await testKit.app({ classes: [ChargeRiderHandler] }); // hide
 
+// rentals-service/src/rentals/end-ride.service.ts
 const answer = await commands.send(Object.assign(new Sent(), { riderId: 'u-42', amountCents: 800 }));
 out('answer', answer);
 await app.stop(); // hide`,
@@ -938,13 +1016,14 @@ await app.stop(); // hide`,
     examples: [
       {
         id: 'cqrs-testing',
-        title: 'A test file of the rentals service',
+        title: 'Test the rental handler without a database or a server',
         intro:
-          'Each test starts its own application and stops it, so the handlers never leak into the next test.',
+          'The rentals team’s test of `StartRental`: each test starts its own application with the classes it needs and stops it, and the reset after each test keeps one test’s handlers out of the next.',
         kind: 'code',
         result:
           'The test passes without a database, a server or a queue; `$testReset` keeps the start check of the next test from asking for handlers of classes this file loaded.',
-        code: `import { afterEach, describe, test } from 'vitest';
+        code: `// test/start-rental.test.ts
+import { afterEach, describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { commands, queries } from '@leyyo/cqrs';
 import { testKit } from '@leyyo/test';

@@ -86,7 +86,7 @@
     ],
     "context-rules": [
       {
-        "label": "error",
+        "label": "e.code",
         "code": "\"leyyo.core.asl.attribute-pii\""
       }
     ]

@@ -84,7 +84,7 @@
     ],
     "logging-template": [
       {
-        "label": "dynamic templates",
+        "label": "dynamic_templates",
         "code": "[\n  {\n    \"labels\": {\n      \"path_match\": \"labels.*\",\n      \"match_mapping_type\": \"string\",\n      \"mapping\": {\n        \"type\": \"keyword\"\n      }\n    }\n  }\n]"
       },
       {
@@ -98,7 +98,7 @@
     ],
     "logging-pressure": [
       {
-        "label": "dropped.lines",
+        "label": "agent.dropped.lines",
         "code": "90"
       }
     ],
@@ -121,26 +121,26 @@
     "logging-warnings": [
       {
         "label": "warned",
-        "code": "[\n  {\n    \"message\": \"MyMailService writes no member of MailService\",\n    \"fix\": \"Write again the @Overridable members of MailService that MyMailService should change, or remove @Overrider(MailService); on purpose, put @Suppress('leyyo.core.override.empty', reason) on MyMailService.\"\n  }\n]"
+        "code": "[\n  {\n    \"message\": \"VeloMailService writes no member of MailService\",\n    \"fix\": \"Write again the @Overridable members of MailService that VeloMailService should change, or remove @Overrider(MailService); on purpose, put @Suppress('leyyo.core.override.empty', reason) on VeloMailService.\"\n  }\n]"
       }
     ],
     "logging-root": [
       {
-        "label": "valid",
+        "label": "verbose",
         "code": "false"
       },
       {
-        "label": "levels",
+        "label": "LogLevelItems",
         "code": "[\n  \"fatal\",\n  \"error\",\n  \"warn\",\n  \"info\",\n  \"debug\",\n  \"trace\",\n  \"silent\"\n]"
       }
     ],
     "logging-root-effect": [
       {
-        "label": "format",
+        "label": "logger.format",
         "code": "\"json\""
       },
       {
-        "label": "schema",
+        "label": "logger.schema?.tech",
         "code": "\"ecs\""
       },
       {
@@ -152,7 +152,7 @@
         "code": "[\n  \"velo.shop.PaymentClient\",\n  \"velo.shop.PriceService\",\n  \"velo.shop.RentalService\",\n  \"velo.shop.StockService\",\n  \"velo.shop.TariffService\"\n]"
       },
       {
-        "label": "limits",
+        "label": "DEFAULT_LOG_LIMITS",
         "code": "{\n  \"maxString\": 8192,\n  \"maxItems\": 100,\n  \"maxKeys\": 100,\n  \"maxDepth\": 10,\n  \"maxLine\": 65536\n}"
       }
     ],
@@ -162,13 +162,13 @@
         "code": "[\n  {\n    \"key\": \"iban\",\n    \"source\": \"code\"\n  }\n]"
       },
       {
-        "label": "masked",
+        "label": "logger.mask(payout)",
         "code": "{\n  \"customerEmail\": \"a***@example.com\",\n  \"iban\": \"[Redacted]\",\n  \"apiToken\": \"[Redacted]\",\n  \"plan\": \"weekly\"\n}"
       }
     ],
     "logging-own-writer": [
       {
-        "label": "stored",
+        "label": "store.native",
         "code": "[\n  {\n    \"level\": \"info\",\n    \"logger\": \"velo.shop.RentalService\",\n    \"message\": \"rental closed\",\n    \"fields\": {\n      \"rentalId\": \"r-1042\",\n      \"password\": \"[Redacted]\"\n    }\n  }\n]"
       }
     ]

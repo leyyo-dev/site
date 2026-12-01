@@ -53,6 +53,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/common-mistakes/': 'Common mistakes',
   '/measured-vs-nestjs/': 'Measured against NestJS',
   '/footprint/': 'Install footprint',
+  '/cold-start/': 'Cold start',
   '/trade-offs/': 'Deliberate trade-offs',
   '/edge-runtimes/': 'Edge runtimes',
   '/serverless-functions/': 'Serverless functions',
@@ -92,7 +93,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/legacy-systems/': 'Legacy systems',
   '/templates/': 'Templates',
   '/text-tools/': 'Text tools',
-  '/portions-and-pairs/': 'Portions and pairs',
+  '/refs-and-lookups/': 'Refs and lookups',
   '/sql/': 'SQL',
   '/document/': 'Document stores',
   '/cache/': 'Caches',
@@ -222,9 +223,9 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a put link bound to the exact size',
   },
   {
-    a: '/portions-and-pairs/#pair',
+    a: '/refs-and-lookups/#lookup',
     b: '/entity/#files',
-    about: '`FileWrap`, a `PairWrap` of a file',
+    about: '`FileWrap`, a `LookupWrap` of a file',
   },
   {
     a: '/entity/#files',
@@ -270,6 +271,41 @@ export const RELATIONS: readonly Relation[] = [
     a: '/footprint/',
     b: '/test-kit/#shared-suites',
     about: 'the suites in `-testing` dev dependencies, so production installs no Vitest',
+  },
+  {
+    a: '/cold-start/',
+    b: '/footprint/',
+    about: 'the first answer next to the same application on NestJS, and the size of the install',
+  },
+  {
+    a: '/cold-start/',
+    b: '/lazy-loading/#unit',
+    about: 'a part few calls need, kept out of the start',
+  },
+  {
+    a: '/cold-start/',
+    b: '/serverless-functions/#cold-start',
+    about: 'the cold start of a function instance: once, shared by the calls that wait',
+  },
+  {
+    a: '/cold-start/',
+    b: '/providers/#connections',
+    about: 'connections that open on their first use, so the start does not wait for them',
+  },
+  {
+    a: '/cold-start/',
+    b: '/isolated-workers/#why',
+    about: 'the worker’s entry, one of the files of the bundled core',
+  },
+  {
+    a: '/literals/#display',
+    b: '/refs-and-lookups/#display',
+    about: 'the display fields of a value, filled into a view next to its name',
+  },
+  {
+    a: '/cold-start/',
+    b: '/developer-errors/#reading',
+    about: '`leyyo.core.package.duplicate`, a second copy of a package in one process',
   },
   {
     a: '/footprint/',
@@ -884,7 +920,7 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/delayed-jobs/#records',
-    b: '/portions-and-pairs/#remote',
+    b: '/refs-and-lookups/#remote',
     about: 'a job tied to a record of another service, read through its remote',
   },
   {
@@ -1087,14 +1123,14 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the kind and source of a writer, read from the call context',
   },
   {
-    a: '/portions-and-pairs/#writers',
+    a: '/refs-and-lookups/#writers',
     b: '/entity/#system-fields',
     about: 'who wrote a record, stored as ids and named when read',
   },
   {
-    a: '/portions-and-pairs/#pair',
+    a: '/refs-and-lookups/#lookup',
     b: '/entity/#select',
-    about: 'a cut answer still fills its pairs',
+    about: 'a cut answer still fills its lookups',
   },
   {
     a: '/data-sources/#names',
@@ -1302,7 +1338,7 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the cases a text can take, as a literal',
   },
   {
-    a: '/portions-and-pairs/#portion',
+    a: '/refs-and-lookups/#ref',
     b: '/entity/#relations',
     about: 'how a relation is stored and shown, in detail',
   },
@@ -2341,7 +2377,7 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a connection shared by name and parameters',
   },
   {
-    a: '/orm/#pairs-search',
+    a: '/orm/#lookups-search',
     b: '/search/#connect',
     about: 'the search engine an adapter writes into',
   },
@@ -2914,7 +2950,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/graphql/#federation',
     b: '/entity/#relations',
-    about: 'entity pair types as shareable value types of a subgraph',
+    about: 'entity lookup types as shareable value types of a subgraph',
   },
   {
     a: '/graphql/#limits',

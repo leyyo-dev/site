@@ -22,36 +22,40 @@ export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'stereotypes-fqn',
-        title: 'The namespace of the shop',
+        title: 'Names that outlive a move to another folder',
         intro:
-          'In a package `FQN` comes from `src/namespace.ts`; here it is defined in the script. The decorators add the class names.',
+          'When Velo’s shop moved invoicing into a `billing` folder, the support tool that found classes by file path broke overnight. Now every class carries a name made from the package’s namespace, and the tool looks it up by that. In the package `FQN` lives in `src/namespace.ts`; here it sits at the top of the file.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, findByFqn, Fqn, getFqn } from '@leyyo/core';
+        code: `// src/billing/invoice.service.ts
+import { defineNamespace, findByFqn, Fqn, getFqn } from '@leyyo/core';
 
-const FQN = defineNamespace('velo.shop');
+const FQN = defineNamespace('velo.shop'); // src/namespace.ts, once per package
 const BILLING = FQN.sub('billing');
 
+// The decorators add the class names; nobody types them by hand
 @Fqn(FQN)
 class RentalService {}
 
 @Fqn(BILLING)
 class InvoiceService {}
 
-out('rental', getFqn(RentalService));
-out('invoice', getFqn(InvoiceService));
+out('getFqn(RentalService)', getFqn(RentalService));
+out('getFqn(InvoiceService)', getFqn(InvoiceService));
 
+// The support tool reads the name from an error report and finds the class by it
 const found = findByFqn('velo.shop.billing.InvoiceService') as typeof InvoiceService;
-out('found', found.name);`,
+out('found.name', found.name);`,
       },
       {
         id: 'stereotypes-fqn-twice',
-        title: 'A class copied under another name',
+        title: 'Catch a copied class on your machine, not in production',
         intro:
-          'The copy keeps the FQN of the original: the second one fails when the class is defined, not when an error crosses a service.',
+          'During the returns refactor someone copied `ReturnService` to keep the old flow around, decorator and all. Two classes answering to one name would mix up the errors other services revive. The copy fails the moment it is defined, not when an error crosses a service.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError, Fqn } from '@leyyo/core';
+        code: `// src/returns/legacy-return.service.ts
+import { defineNamespace, DeveloperError, Fqn } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -59,10 +63,11 @@ const FQN = defineNamespace('velo.shop');
 class ReturnService {}
 
 try {
+  // copied for the old flow, still claiming the original's name
   @Fqn(FQN.of('ReturnService'))
   class LegacyReturnService {}
 } catch (e) {
-  out('error', (e as DeveloperError).code);
+  out('e.code', (e as DeveloperError).code);
 }`,
       },
     ],
@@ -78,52 +83,61 @@ try {
     examples: [
       {
         id: 'stereotypes-roles',
-        title: 'Classes of the shop and their roles',
-        intro: '`stereotypes.of` answers the role of one target.',
+        title: 'What each class of the rentals module is',
+        intro:
+          'A new developer at Velo asked why `RentalsConfig` was not listed with the DTOs although it has fields. Each class gets its role from what defines it, and `stereotypes.of` answers it for one target.',
         kind: 'run',
         logs: false,
-        code: `import { Config, ConflictError, defineNamespace, ErrorDef, Field, Injectable, stereotypes } from '@leyyo/core';
+        code: `// src/namespace.ts
+import { Config, ConflictError, defineNamespace, ErrorDef, Field, Injectable, stereotypes } from '@leyyo/core';
 import { Controller } from '@leyyo/server';
 import { Public } from '@leyyo/security';
 
 const FQN = defineNamespace('velo.shop');
 
+// src/rentals/rental.service.ts
 @Injectable()
 class RentalService {}
 
+// src/rentals/rentals.controller.ts
 @Controller({ path: '/rentals' })
 @Public()
 class RentalsController {}
 
+// src/rentals/dock-full.error.ts
 @ErrorDef(FQN, { message: 'Dock {{dockId}} is full' })
 class DockFullError extends ConflictError {}
 
+// src/config/rentals.config.ts
 @Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
   @Field('leyyo.core.Integer') maxHours = 48;
 }
 
+// What each class is, asked one by one
 out('RentalService', stereotypes.of(RentalService));
 out('RentalsController', stereotypes.of(RentalsController));
 out('DockFullError', stereotypes.of(DockFullError));
-out('RentalsConfig', stereotypes.of(RentalsConfig));`,
+out('RentalsConfig', stereotypes.of(RentalsConfig)); // a config, not a dto`,
       },
       {
         id: 'stereotypes-roles-dto',
-        title: 'A DTO and its patch',
-        intro: 'A plain class with fields becomes a `dto` when its fields are first read.',
+        title: 'The body of a rental patch is a DTO too',
+        intro:
+          'Riders can change the bike of a booked rental, so the patch body is every field of a new rental, each optional. Nothing marks it: a plain class with fields becomes a `dto` when its fields are first read, and a mapped type adds its sub-kind.',
         kind: 'run',
         logs: false,
-        code: `import { Field, isDto, PartialType, stereotypes } from '@leyyo/core';
+        code: `// src/rentals/rental-patch.dto.ts
+import { Field, isDto, PartialType, stereotypes } from '@leyyo/core';
 
 class NewRentalDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
 }
 class RentalPatchDto extends PartialType(NewRentalDto) {}
 
-isDto(RentalPatchDto); // the first read of its fields
+isDto(RentalPatchDto); // the first read of its fields, as validation does
 out('RentalPatchDto', stereotypes.of(RentalPatchDto));
-out('service', stereotypes.info('service').description);`,
+out('service', stereotypes.info('service').description); // every role says what it is`,
       },
     ],
     nest: 'A class is a provider, a controller or a module by where it is listed; an exception, a DTO or a config has no role the framework knows.',
@@ -137,8 +151,9 @@ out('service', stereotypes.info('service').description);`,
     examples: [
       {
         id: 'stereotypes-manifest',
-        title: 'Two entries of @leyyo/caller-geo',
-        intro: 'Written by `leyyo-build manifest`, the last step of `npm run build`.',
+        title: 'What the catalogs read about @leyyo/caller-geo',
+        intro:
+          'Two entries of the package’s manifest, written by `leyyo-build manifest`, the last step of `npm run build`. Nobody reads the source again: the tools read this.',
         kind: 'code',
         source: 'caller-mono/workspaces/geo/dist/leyyo.manifest.json',
         result:
@@ -176,12 +191,13 @@ out('service', stereotypes.info('service').description);`,
     examples: [
       {
         id: 'stereotypes-report',
-        title: 'The roles of the process, counted',
+        title: 'Notice when a service suddenly has a hundred errors more',
         intro:
-          'This process has loaded the packages of the page that add roles of their own (entity, http, scheduler, broker, graphql, grpc, websocket, cqrs); a service counts its own.',
+          'The fleet service writes a count of its roles when it starts, and the team compares it after each upgrade: a controller fewer or a hundred errors more shows at once. This process has loaded the packages of the page that add roles of their own (entity, http, scheduler, broker, graphql, grpc, websocket, cqrs; hidden), so its numbers are bigger than one service’s.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, stereotypes } from '@leyyo/core';
+        code: `// src/fleet/role-report.ts
+import { ConflictError, defineNamespace, ErrorDef, stereotypes } from '@leyyo/core';
 import '@leyyo/entity'; // hide
 import '@leyyo/http'; // hide
 import '@leyyo/scheduler'; // hide
@@ -196,10 +212,12 @@ const FQN = defineNamespace('velo.fleet');
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}
 
+// The line the start writes: how many targets each role has
 const report = stereotypes.report();
 out('services', report['service']);
 out('errors', report['error']);
 
+// Which of the errors are the fleet's own
 const fleetErrors = stereotypes.list('error').map((entry) => entry.name).filter((name) => name.startsWith('velo.fleet.'));
 out('fleetErrors', fleetErrors);
 // hide-start
@@ -226,14 +244,17 @@ out(
     examples: [
       {
         id: 'stereotypes-own',
-        title: 'Jobs, a role of the scheduler',
-        intro: 'The decorator gives the role; nothing else marks the class.',
+        title: 'Give the shop’s jobs a role of their own',
+        intro:
+          'Velo’s shop runs a stock report every night and a price sync every hour. Once jobs are a role, the start counts them, the manifest lists them and the CLI knows where their files go. The decorator gives the role; nothing else marks the class.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, registry, stereotypes } from '@leyyo/core';
+        code: `// src/namespace.ts
+import { defineNamespace, registry, stereotypes } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
+// src/jobs/shop-job.ts
 declare module '@leyyo/core' {
   interface StereotypeMap {
     'shop-job': true;
@@ -249,11 +270,15 @@ stereotypes.define('shop-job', {
 const jobDef = registry.define<'nightly' | 'hourly'>({ fqn: FQN.of('ShopJob'), targets: ['class'], stereotype: 'shop-job' });
 const ShopJob = jobDef.factory((when: 'nightly' | 'hourly') => jobDef.decorate(when));
 
+// src/jobs/stock-report.job.ts
 @ShopJob('nightly')
 class StockReportJob {}
+
+// src/jobs/price-sync.job.ts
 @ShopJob('hourly')
 class PriceSyncJob {}
 
+// What the start, the manifest and the CLI now see
 out('StockReportJob', stereotypes.of(StockReportJob));
 out('jobs', stereotypes.list('shop-job').map((entry) => entry.name));
 out('shop-job', stereotypes.info('shop-job'));`,
@@ -270,11 +295,13 @@ out('shop-job', stereotypes.info('shop-job'));`,
     examples: [
       {
         id: 'stereotypes-fqn-in-code',
-        title: 'Rules made from a table',
-        intro: 'The rules come from a table, so no decorator names them.',
+        title: 'Name the rider rules that live in a table',
+        intro:
+          'The checks before a rental (a helmet for young riders, a working lock) are a small table, not classes, so no decorator names them. `setFqn` gives each one its name, so the logs and the settings can refer to them.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, getFqn, setFqn } from '@leyyo/core';
+        code: `// src/rules/rental-rules.ts
+import { defineNamespace, getFqn, setFqn } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 const RULES = FQN.sub('rules');
@@ -285,34 +312,39 @@ const rules = {
 };
 for (const [name, rule] of Object.entries(rules)) setFqn(rule, RULES.of(name));
 
-out('helmet', getFqn(rules.Helmet));
-out('prefix', RULES.prefix);`,
+out('getFqn(rules.Helmet)', getFqn(rules.Helmet));
+out('RULES.prefix', RULES.prefix);`,
       },
       {
         id: 'stereotypes-fqn-valid',
-        title: 'A rule name from a settings file',
-        intro: 'Checked before it is used to find the rule.',
+        title: 'Check a rule name typed into the settings',
+        intro:
+          'Ops switch rules on and off by name in the settings file, and names typed by hand pick up typos. The loader checks each name before it looks the rule up.',
         kind: 'run',
         logs: false,
-        code: `import { isValidFqn } from '@leyyo/core';
+        code: `// src/rules/rule-settings.ts
+import { isValidFqn } from '@leyyo/core';
 
 out('valid', isValidFqn('velo.shop.rules.Helmet'));
-out('typo', isValidFqn('velo..shop.rules.Helmet'));`,
+out('typo', isValidFqn('velo..shop.rules.Helmet')); // two dots: an empty segment`,
       },
       {
         id: 'stereotypes-namespace-derive',
-        title: 'The namespace of a package, and a rename',
+        title: 'Rename a package without quietly renaming everything in it',
         intro:
-          'What `defineNamespace()` without a prefix derives, and the warning the build gives when the package was renamed after its lock was written.',
+          'Velo renamed `@velo/rental-api` to `@velo/bike-rentals`. With a derived namespace every FQN of the package would have moved with it, the stored values and text keys included. The build compares the new prefix with the lock and warns; this is the same check, called by hand.',
         kind: 'run',
         logs: false,
-        code: `import { namespaceTool } from '@leyyo/core';
+        code: `// tools/namespace-check.ts
+import { namespaceTool } from '@leyyo/core';
 
+// What defineNamespace() without a prefix gives the package
 out('derived', namespaceTool.derive('@velo/rental-api'));
 
+// The lock the manifest kept from before the rename
 const lock = { prefix: 'velo.rentalapi', derivedFrom: '@velo/rental-api' };
 const warning = namespaceTool.check('@velo/bike-rentals', 'velo.bikerentals', lock);
-out('warning', warning?.message);`,
+out('warning?.message', warning?.message);`,
       },
     ],
     nest: 'Providers are told apart by class reference or by a string token you choose; nothing checks that two tokens differ or that a name stays the same.',

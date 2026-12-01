@@ -83,7 +83,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/types/', label: 'Types' },
       { link: '/literals/', label: 'Literals' },
       { link: '/entity/', label: 'Entities' },
-      { link: '/portions-and-pairs/', label: 'Portions and pairs' },
+      { link: '/refs-and-lookups/', label: 'Refs and lookups' },
       { link: '/history/', label: 'Record history' },
       { link: '/cqrs/', label: 'Commands and queries' },
     ],
@@ -357,4 +357,5 @@ export const MOVED: Readonly<Record<string, string>> = {
   '/cli/update/': '/cli-update/',
   '/cli/version/': '/cli-version/',
   '/guides/getting-started/': '/getting-started/',
+  '/portions-and-pairs/': '/refs-and-lookups/',
 };

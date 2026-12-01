@@ -25,17 +25,18 @@ export const SETTINGS_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'settings-define',
-        title: 'How late a bike may come back',
+        title: 'Decide how late a bike may come back',
         intro:
-          'The values given to `settings.load` stand for the application’s `assets/settings/default.json`. A list is replaced, a record is merged key by key, and the loaded section is frozen.',
+          'Riders bring bikes back late, and Velo had argued for weeks about how late is too late. The answer went into a settings section: 15 minutes of grace, then a fee. The shop package ships its defaults in code; Velo’s own file raises the late fee, sends one reminder instead of two and makes the day rate cheaper. The values given to `settings.load` stand for that file, `assets/settings/default.json`: the list is replaced, the record is merged key by key, and the loaded section is frozen.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
+        code: `// src/returns/return.settings.ts
+import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
 import { Min } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.shop');
 
-@Settings(FQN)
+@Settings(FQN) // found by its full name: velo.shop.ReturnSettings
 class ReturnSettings {
   @Field('leyyo.core.Integer') @Min(0) graceMinutes = 15;
   @Field('leyyo.core.Integer') lateFeeEur = 5;
@@ -46,13 +47,16 @@ class ReturnSettings {
   };
 }
 
+// Velo's assets/settings/default.json, as the start loads it
 settings.load({
   values: {
     'velo.shop.ReturnSettings': { lateFeeEur: 7, remindBeforeMinutes: [30], fees: { day: 25 } },
   },
 });
+
+// src/returns/late-return.service.ts
 const returns = settings.get(ReturnSettings);
-out('returns', returns);`,
+out('returns', returns); // the code's defaults, with Velo's file on top`,
       },
     ],
     nest: 'No such kind: tuning values are config keys like any other (`ConfigService.get`), read from the environment unless a custom loader reads a file.',
@@ -66,11 +70,13 @@ out('returns', returns);`,
     examples: [
       {
         id: 'settings-in-a-service',
-        title: 'How many bikes one cart may hold',
-        intro: 'One read where it is used, one copy kept from the start; then the limit is raised.',
+        title: 'Raise the cart limit for spring without a restart',
+        intro:
+          'Families rent several bikes at once when the weather turns, and a cart held three. Ops raised it to five for the spring season. The checkout read the limit where it used it, so the next cart saw five; an older piece of code had copied the limit into a field at the start and kept saying three.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
+        code: `// src/cart/cart.settings.ts
+import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
 import { settingsChanges } from '@leyyo/app-config';
 
 const FQN = defineNamespace('velo.shop');
@@ -80,12 +86,17 @@ class CartSettings {
   @Field('leyyo.core.Integer') maxBikes = 3;
 }
 
-settings.onChange(CartSettings, 'maxBikes'); // opens the field; nothing else to do
-const maxAtStart = settings.get(CartSettings).maxBikes; // a copy: never changes
+settings.onChange(CartSettings, 'maxBikes'); // ops may change it while we run; nothing else to do
 
+// src/cart/legacy-cart.ts: copied once at the start
+const maxAtStart = settings.get(CartSettings).maxBikes;
+
+// what ops sent from the settings screen
 await settingsChanges.apply({ 'velo.shop.CartSettings': { maxBikes: 5 } }, { actor: 'ops', reason: 'spring season' });
-out('read where used', settings.get(CartSettings).maxBikes);
-out('the copy', maxAtStart);`,
+
+// src/cart/cart.service.ts: read where it is used
+out('settings.get(CartSettings).maxBikes', settings.get(CartSettings).maxBikes);
+out('maxAtStart', maxAtStart); // still the value of the start`,
       },
     ],
     nest: 'A value injected through `ConfigService` is read once; a new value needs a restart or a provider written to read again.',
@@ -99,12 +110,13 @@ out('the copy', maxAtStart);`,
     examples: [
       {
         id: 'settings-changes',
-        title: 'A longer grace period and a higher fee',
+        title: 'Give riders more time in a rainy week',
         intro:
-          'The grace period is open with a listener of its own; the late fee only through the listener of the section, which refuses fees above 50. The sealed currency of the same change is dropped. Applying the same values again ends `unchanged`.',
+          'A week of rain, and riders were stuck under bridges waiting it out. Ops doubled the grace period and raised the late fee a little in one change; the form also carried the currency, which nobody may change while the service runs, so that part was dropped and the rest applied. The deposit rules say what may move: the grace period has a listener of its own, the late fee goes through the listener of the section, which refuses fees above 50, and the currency is `@Sealed`. Sending the same values again would end `unchanged`.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, ForbiddenError, Sealed, Settings, settings } from '@leyyo/core';
+        code: `// src/deposits/deposit.settings.ts
+import { defineNamespace, Field, ForbiddenError, Sealed, Settings, settings } from '@leyyo/core';
 import { Min } from '@leyyo/rule-validator';
 import { settingsChanges } from '@leyyo/app-config';
 
@@ -117,45 +129,52 @@ class DepositSettings {
   @Field('leyyo.core.PlainText') @Sealed() currency = 'EUR';
 }
 
+// src/deposits/deposit-rules.ts
 settings.onChange(DepositSettings, 'graceMinutes', (next, previous) => {
-  out('graceMinutes changed', { previous, next });
+  out('graceMinutes', { previous, next }); // tell the reminder job its new window
 });
 settings.onChange(DepositSettings, (changes) => {
+  // A fee this high is the board's decision, not ops'
   if (Number(changes['lateFeeEur']?.next ?? 0) > 50) {
     throw new ForbiddenError('A late fee above 50 needs the board');
   }
 });
 
+// what ops sent
 const [result] = await settingsChanges.apply(
   { 'velo.shop.DepositSettings': { graceMinutes: 30, lateFeeEur: 9, currency: 'TRY' } },
   { actor: 'ops' },
 );
-out('outcome', result?.outcome);
-out('deposit', settings.get(DepositSettings));`,
+out('result.outcome', result?.outcome);
+out('deposit', settings.get(DepositSettings)); // the currency stayed EUR`,
       },
       {
         id: 'settings-changes-refused',
-        title: 'A grace period below zero',
-        intro: 'The rule of the field refuses the change before any listener hears it.',
+        title: 'A typo on the settings screen',
+        intro:
+          'Someone meant to type 5 and typed -5. The field’s own rule (`@Min(0)`) refuses the change before any listener hears it, and the grace period stays at 30.',
         kind: 'run',
         logs: false,
-        code: `import { settingsChanges } from '@leyyo/app-config';
+        code: `// src/deposits/deposit-rules.ts
+import { settingsChanges } from '@leyyo/app-config';
 
 const [result] = await settingsChanges.apply({ 'velo.shop.DepositSettings': { graceMinutes: -5 } }, { actor: 'ops' });
-out('outcome', result?.outcome);
-out('error', result?.error?.name);`,
+out('result.outcome', result?.outcome);
+out('result.error.name', result?.error?.name);`,
       },
       {
         id: 'settings-changes-rolled-back',
-        title: 'A fee the board must approve',
-        intro: 'The listener of the section throws, so the change is taken back.',
+        title: 'Keep a fee the board must approve out of ops’ hands',
+        intro:
+          'After a run of bikes came back days late, someone in ops tried a late fee of 80. The listener of the section throws, so the change is taken back and the fee stays at 9 until the board says otherwise.',
         kind: 'run',
         logs: false,
-        code: `import { settingsChanges } from '@leyyo/app-config';
+        code: `// src/deposits/deposit-rules.ts
+import { settingsChanges } from '@leyyo/app-config';
 
 const [result] = await settingsChanges.apply({ 'velo.shop.DepositSettings': { lateFeeEur: 80 } }, { actor: 'ops' });
-out('outcome', result?.outcome);
-out('error', result?.error?.name);`,
+out('result.outcome', result?.outcome);
+out('result.error.name', result?.error?.name);`,
       },
     ],
     nest: '`ConfigService` values are read once at the start; changing them while the service runs is code of your own (a watcher, a reload, the order of the listeners and what to do when one fails).',
@@ -169,29 +188,32 @@ out('error', result?.error?.name);`,
     examples: [
       {
         id: 'settings-audit',
-        title: 'What can change in the deposit rules',
-        intro: 'The schema of one section, as a settings screen reads it.',
+        title: 'Grey out what nobody may change',
+        intro:
+          'The currency field on the settings screen looked editable, and people kept trying. The screen now asks the service what can change: the schema of the deposit section, as the screen reads it, marks the currency sealed.',
         kind: 'run',
         logs: false,
-        code: `import { settingsChanges } from '@leyyo/app-config';
+        code: `// src/admin/settings-screen.ts
+import { settingsChanges } from '@leyyo/app-config';
 
 const deposit = settingsChanges.schema().find((section) => section.fqn === 'velo.shop.DepositSettings');
-out('fields', deposit?.fields);`,
+out('deposit.fields', deposit?.fields); // isOpen: someone listens, so a change takes effect`,
       },
       {
         id: 'settings-audit-record',
-        title: 'The record of the changes above',
+        title: 'Answer “who changed the late fee?”',
         intro:
-          'The changes that reached the values: the cart limit, the grace period and the fee taken back. The refused one is not there.',
+          'Support asked whether the late fee had really been set to 80. The record answers: the changes that reached the values this week, the cart limit, the grace period and the fee taken back. The refused one never reached them, so it is not there.',
         kind: 'run',
         logs: false,
-        code: `import { settingsChanges } from '@leyyo/app-config';
+        code: `// src/admin/settings-history.ts
+import { settingsChanges } from '@leyyo/app-config';
 
 out('sections', settingsChanges.audit.map((entry) => entry.section));
 
 const last = settingsChanges.audit.at(-1);
-out('outcome', last?.outcome);
-out('changes', last?.changes);`,
+out('last.outcome', last?.outcome);
+out('last.changes', last?.changes);`,
       },
     ],
     nest: 'Nothing kept: who changed what is the log of whatever tool changed it.',
@@ -205,11 +227,13 @@ out('changes', last?.changes);`,
     examples: [
       {
         id: 'settings-remote',
-        title: 'Opening hours from the settings server',
-        intro: 'The default closes at 19; the server says 21.',
+        title: 'Stay open until nine in summer',
+        intro:
+          'In summer Velo’s stations stay open until 21, and the hours are kept on Velo’s own settings server with everything else seasonal. The code still says 19, the right default for the rest of the year; the source brings the server’s values in at the bootstrap stage (its call is hidden here), over the 19 of the code.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
+        code: `// src/stations/opening.settings.ts
+import { defineNamespace, Field, Settings, settings } from '@leyyo/core';
 import { settingsChanges } from '@leyyo/app-config';
 
 const FQN = defineNamespace('velo.shop');
@@ -220,6 +244,7 @@ class OpeningSettings {
   @Field('leyyo.core.Integer') closingHour = 19;
 }
 
+// src/main.ts
 settingsChanges.useRemote({
   name: 'velo-settings-server',
   async load() {
@@ -227,9 +252,10 @@ settingsChanges.useRemote({
     return { 'velo.shop.OpeningSettings': { closingHour: 21 } };
   },
 });
-out('before', settings.get(OpeningSettings).closingHour);
-await settingsChanges.loadRemote(); // the bootstrap stage calls it
-out('after', settings.get(OpeningSettings).closingHour);`,
+await settingsChanges.loadRemote(); // hide
+
+// src/stations/station.service.ts
+out('closingHour', settings.get(OpeningSettings).closingHour);`,
       },
     ],
     nest: 'A custom configuration loader (`ConfigModule.forRoot({ load: [async () => ...] })`), read once at the start.',
@@ -243,52 +269,58 @@ out('after', settings.get(OpeningSettings).closingHour);`,
     examples: [
       {
         id: 'settings-mistakes',
-        title: 'Two wrong values',
+        title: 'A settings file edited in a hurry',
         intro:
-          'The load is refused as a whole; the values of the earlier examples stay as they were.',
+          'A late-night edit of the returns file put `-1` in the grace period and the word `high` in the late fee. The load is refused as a whole and names both; the values loaded before stay as they were.',
         kind: 'run',
         logs: false,
-        code: `import { ConfigLoadError, settings } from '@leyyo/core';
+        code: `// assets/settings/default.json, as the load reads it
+import { ConfigLoadError, settings } from '@leyyo/core';
 
 try {
   settings.load({ values: { 'velo.shop.ReturnSettings': { graceMinutes: -1, lateFeeEur: 'high' } } });
 } catch (e) {
   const error = e as ConfigLoadError;
-  out('refused', error.items.map((item) => item.message));
+  out('error.items', error.items.map((item) => item.message));
 }`,
       },
       {
         id: 'settings-mistakes-typo',
-        title: 'A typo in a section name',
-        intro: 'The load goes on and answers the warning.',
+        title: 'Catch a section name with a letter missing',
+        intro:
+          'Someone raised the late fee to 9 in the file and nothing changed: the section was spelled `ReturnSetings`. No class has that name, so the load goes on and answers a warning that points at the typo.',
         kind: 'run',
         logs: false,
-        code: `import { settings } from '@leyyo/core';
+        code: `// assets/settings/default.json, as the load reads it
+import { settings } from '@leyyo/core';
 
 const warnings = settings.load({ values: { 'velo.shop.ReturnSetings': { lateFeeEur: 9 } } });
 out('warnings', warnings);`,
       },
       {
         id: 'settings-mistakes-default',
-        title: 'A field with no default',
-        intro: 'A mistake in the code, so the start stops with a developer error.',
+        title: 'A new setting without a default',
+        intro:
+          'A developer added the pick-up opening hour and meant to fill it in later. Settings never come from the environment, so nothing else could fill it: the start stops with a developer error that says what to write.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, DeveloperError, Field, Settings, settings } from '@leyyo/core';
+        code: `// src/pick-up/pick-up.settings.ts
+import { defineNamespace, DeveloperError, Field, Settings, settings } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
 @Settings(FQN)
 class PickUpSettings {
-  @Field('leyyo.core.Integer') openingHour!: number;
+  @Field('leyyo.core.Integer') openingHour!: number; // to be decided
 }
 
+// src/main.ts
 try {
   settings.load();
 } catch (e) {
   const error = e as DeveloperError;
-  out('code', error.code);
-  out('fix', error.params['fix']);
+  out('error.code', error.code);
+  out('error.params.fix', error.params['fix']);
 }`,
       },
     ],

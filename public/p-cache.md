@@ -369,7 +369,7 @@ await main.retire('order:1', revision, 600); // after the record changed in the 
 **What it brings.**
 
 - A read that started before a write can never put the old value back.
-- leyyo/entity-mono's repositories and pair caches build on it; so does `@leyyo/cache-aside`.
+- leyyo/entity-mono's repositories and lookup caches build on it; so does `@leyyo/cache-aside`.
 
 **cache-u9**
 

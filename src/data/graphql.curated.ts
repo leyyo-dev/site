@@ -1042,13 +1042,13 @@ if (result.errors !== undefined) {
     level: 'extend',
     label: 'Interfaces, unions, value types and given names',
     summary:
-      "`@GraphqlInterface()` on a DTO class makes its output type an interface (`PairDto` → `interface Pair`), and every output type whose class extends it implements it (`type BrandPair implements Pair`), so a client selects the shared fields with one fragment; it is not inherited, the subclass implements it. A field typed with the interface finds the type of a value by its class, else by its `__typename`; as an input the class is an ordinary input type. A union of object types told apart by `variants` of `@leyyo/core` is a GraphQL union named after its members (`BikeOrPart`), or as `graphqlUnions.name('SearchResult', [BikeDto, PartDto])` names it (`graphqlUnions.nameOf(members)` reads it back; one set of members has one name, else `leyyo.graphql.union-name-conflict`); members told apart by `variants.define('__typename', undefined, { Bike: BikeDto, Part: PartDto })` are found by the `__typename` of a plain value. `@GraphqlName('BikeFilter')` gives a type its name as it is, as an input too, for a schema that must keep its names (code made from an SDL). `@GraphqlValueType()` marks data without an identity of its own (a pair, a paging block), inherited by subclasses; `isGraphqlValueType(cls)` reads it, and the paging DTOs of `@leyyo/common-http` (`HttpPagination`, `HttpList` and every list bound to an item) are value types by their FQN. The base gives the marker no meaning; the federation package prints `@shareable` on each such object type, so two subgraphs may both answer `BrandPair`. `isGraphqlInterface(cls)` tells whether the class itself carries `@GraphqlInterface` (`BrandPairDto`, which implements it, does not; `BikeDto` is no value type).",
+      "`@GraphqlInterface()` on a DTO class makes its output type an interface (`LookupDto` → `interface Lookup`), and every output type whose class extends it implements it (`type BrandLookup implements Lookup`), so a client selects the shared fields with one fragment; it is not inherited, the subclass implements it. A field typed with the interface finds the type of a value by its class, else by its `__typename`; as an input the class is an ordinary input type. A union of object types told apart by `variants` of `@leyyo/core` is a GraphQL union named after its members (`BikeOrPart`), or as `graphqlUnions.name('SearchResult', [BikeDto, PartDto])` names it (`graphqlUnions.nameOf(members)` reads it back; one set of members has one name, else `leyyo.graphql.union-name-conflict`); members told apart by `variants.define('__typename', undefined, { Bike: BikeDto, Part: PartDto })` are found by the `__typename` of a plain value. `@GraphqlName('BikeFilter')` gives a type its name as it is, as an input too, for a schema that must keep its names (code made from an SDL). `@GraphqlValueType()` marks data without an identity of its own (a lookup, a paging block), inherited by subclasses; `isGraphqlValueType(cls)` reads it, and the paging DTOs of `@leyyo/common-http` (`HttpPagination`, `HttpList` and every list bound to an item) are value types by their FQN. The base gives the marker no meaning; the federation package prints `@shareable` on each such object type, so two subgraphs may both answer `BrandLookup`. `isGraphqlInterface(cls)` tells whether the class itself carries `@GraphqlInterface` (`BrandLookupDto`, which implements it, does not; `BikeDto` is no value type).",
     examples: [
       {
         id: 'graphql-shapes',
-        title: 'Pairs, a search result and a filter with its own name',
+        title: 'Lookups, a search result and a filter with its own name',
         intro:
-          'The catalog’s search box finds bikes and parts at once, and its pickers show brands as id-and-name pairs. A pair is the `Pair` interface; the search answers one union of bikes and parts, told apart by `__typename`, which `variants` reads. A filter gets a name of its own with `@GraphqlName`.',
+          'The catalog’s search box finds bikes and parts at once, and its pickers show brands as id-and-name lookups. A lookup is the `Lookup` interface; the search answers one union of bikes and parts, told apart by `__typename`, which `variants` reads. A filter gets a name of its own with `@GraphqlName`.',
         kind: 'run',
         logs: false,
         code: `// src/catalog/catalog.resolver.ts
@@ -1064,12 +1064,12 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 @GraphqlValueType()
 @GraphqlInterface()
 @Fqn(FQN)
-class PairDto {
+class LookupDto {
   @Field('string') id!: string;
   @Field('string') name!: string;
 }
 @Fqn(FQN)
-class BrandPairDto extends PairDto {
+class BrandLookupDto extends LookupDto {
   @Field('string | undefined') country?: string;
 }
 
@@ -1097,8 +1097,8 @@ class SearchDto {
 @GraphqlResolver()
 class CatalogResolver {
   @GraphqlQuery()
-  @Output('velo.catalog.BrandPairDto[]')
-  brands(): BrandPairDto[] {
+  @Output('velo.catalog.BrandLookupDto[]')
+  brands(): BrandLookupDto[] {
     return [{ id: 'br-1', name: 'Velo', country: 'TR' }];
   }
 
@@ -1112,17 +1112,17 @@ class CatalogResolver {
 
 const runtime = graphqlEngine.create({ resolvers: [CatalogResolver] });
 const sdl = printSchema(runtime.schema).split('\\n\\n');
-out('the types', sdl.filter((t) => /^(interface Pair|type BrandPair|union|input BikeFilter)/.test(t)).map((t) => t.split('\\n')));
+out('the types', sdl.filter((t) => /^(interface Lookup|type BrandLookup|union|input BikeFilter)/.test(t)).map((t) => t.split('\\n')));
 const result = await runtime.execute({
-  query: '{ brands { ... on Pair { id name } country } search(filter: { text: "velo" }) { __typename ... on Bike { model } ... on Part { sku } } }',
+  query: '{ brands { ... on Lookup { id name } country } search(filter: { text: "velo" }) { __typename ... on Bike { model } ... on Part { sku } } }',
 });
 out('the answer', result.data);
-out('PairDto is an interface', isGraphqlInterface(PairDto));
-out('BrandPairDto is a value type', isGraphqlValueType(BrandPairDto));
+out('LookupDto is an interface', isGraphqlInterface(LookupDto));
+out('BrandLookupDto is a value type', isGraphqlValueType(BrandLookupDto));
 out('the union of Part and Bike', graphqlUnions.nameOf([PartDto, BikeDto]));`,
       },
     ],
-    nest: '`@InterfaceType()` with `implements: () => [Pair]` and `createUnionType({ resolveType })` written by hand; `@shareable` is a `@Directive` string.',
+    nest: '`@InterfaceType()` with `implements: () => [Lookup]` and `createUnionType({ resolveType })` written by hand; `@shareable` is a `@Directive` string.',
   },
   {
     id: 'sdl',

@@ -25,17 +25,18 @@ export const HUB_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'hub-start',
-        title: 'A rentals service joins the hub',
+        title: 'Let the ops console reach the rentals service',
         intro:
-          '`central` stands for the transport; in production it is `brokerHookTransport(...)` or `httpHookTransport(...)` (below). The boxes show what reached it: the declared loggers (of its own; leyyo’s are listed too) and the channels it listens to.',
+          'Velo’s ops team built a small console to turn up logging and watch errors across services, and the rentals service was the first to join. Two things in `main.ts` do it: the areas it takes part in, and one transport. The deploy sets the signing key the console signs with and turns the two areas on (hidden). `central` stands for the transport; in production it is `brokerHookTransport(...)` or `httpHookTransport(...)` (below). The boxes show what reached the console: the loggers the service declared (its own; leyyo’s are listed too) and the channels it now listens to.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, hub, logger } from '@leyyo/core';
-import { testTool } from '@leyyo/core/testing';
+        code: `// src/main.ts
+import { config, envSource, hub, logger } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing'; // hide
 import { hubAreas } from '@leyyo/app-hub';
 import { logLevels } from '@leyyo/log-levels';
 
-// The variables of the deploy; the central application signs with the same key.
+// hide-start
 config.load({
   sources: [
     envSource({
@@ -50,16 +51,18 @@ config.load({
     }),
   ],
 });
+// hide-end
 
-// main.ts: the areas the service takes part in, then its transport
+// the console may set log levels and watch errors
 logLevels.install();
 hubAreas.logger(logLevels);
 hubAreas.errors();
-const central = testTool.transport();
-hub.use(central);
+
+const central = testTool.transport(); // hide
+hub.use(central); // in production: the broker the services already use
 
 logger.named('velo.shop.PriceService').info('price table loaded'); // the loggers used so far are declared
-await hub.start(); // the lifecycle calls it after the ready hooks
+await hub.start(); // hide
 // hide-start
 const declared = central.sent.find((m) => m.channel === 'logger.declared')?.data as { service: string; loggers: string[] };
 out('sent: logger.declared', { service: declared.service, loggers: declared.loggers.filter((n) => n.startsWith('velo.')) });
@@ -78,11 +81,12 @@ out('listens to', Object.fromEntries(central.modes));
     examples: [
       {
         id: 'hub-change',
-        title: 'Debug for the price service, for one ticket',
+        title: 'Turn on debug for one service while a rider waits',
         intro:
-          'The hub of the example above; `central.deliver` is a message the central application sends. The two audit lines are written before the change applies.',
+          'A rider wrote in (ticket 4711): the app showed one price and charged another. Support needed the price service’s debug lines, now, not after a deploy. From the console, ops set `debug` on that one logger; every pod applied it without a restart. The hub is the one of the example above; `central.deliver` is the message the console sends. The two audit lines are written before the change applies, so the record never misses one.',
         kind: 'run',
-        code: `import { hub, hubSigning } from '@leyyo/core';
+        code: `// what the ops console sends
+import { hub, hubSigning } from '@leyyo/core';
 import type { RecordingTransport } from '@leyyo/core/testing';
 import { logLevels } from '@leyyo/log-levels';
 
@@ -92,7 +96,7 @@ out('before', logLevels.match('velo.shop.PriceService'));
 const change = { version: 1, levels: { 'velo.shop.PriceService': 'debug' }, reason: 'ticket 4711' };
 await central.deliver('logger.levels-changed', await hubSigning.sign('logger.levels-changed', change));
 
-out('after', logLevels.match('velo.shop.PriceService'));`,
+out('after', logLevels.match('velo.shop.PriceService')); // source: ota, set from the hub`,
       },
     ],
     nest: 'A level is set at start (`app.useLogger([...])`); a change is a deploy.',
@@ -107,10 +111,12 @@ out('after', logLevels.match('velo.shop.PriceService'));`,
     examples: [
       {
         id: 'hub-signatures',
-        title: 'Six messages, one applied',
-        intro: 'Each is delivered as the broker would; only the signed one changes the level.',
+        title: 'What a pen tester on the broker could do: nothing',
+        intro:
+          'Before the hub went to production, Velo’s pen tester got write access to the broker and tried what an attacker would: an unsigned message, a signed one with the levels swapped for `silent`, a signature made for another channel, one made with a key of their own, and a real message sent twice. Each is delivered as the broker would. Only the genuine message changed the level; the drops are logged by reason, once a minute, never per message.',
         kind: 'run',
-        code: `import { hub, hubSigning } from '@leyyo/core';
+        code: `// what reached the rentals service
+import { hub, hubSigning } from '@leyyo/core';
 import type { RecordingTransport } from '@leyyo/core/testing';
 import { logLevels } from '@leyyo/log-levels';
 
@@ -119,16 +125,18 @@ const channel = 'logger.levels-changed';
 const change = { version: 2, levels: { 'velo.shop.PriceService': 'trace' }, reason: 'ticket 4712' };
 const signed = await hubSigning.sign(channel, change);
 
+// the tester's attempts
 await central.deliver(channel, change); // unsigned
-await central.deliver(channel, { ...signed, levels: { '*': 'silent' } }); // changed after signing
-await central.deliver(channel, await hubSigning.sign('config.values-changed', change)); // for another channel
-await central.deliver(channel, await hubSigning.sign(channel, change, { current: 'x'.repeat(40) })); // another key
-out('level', logLevels.match('velo.shop.PriceService').level);
+await central.deliver(channel, { ...signed, levels: { '*': 'silent' } }); // silence everything
+await central.deliver(channel, await hubSigning.sign('config.values-changed', change)); // signed for another channel
+await central.deliver(channel, await hubSigning.sign(channel, change, { current: 'x'.repeat(40) })); // their own key
+out('level', logLevels.match('velo.shop.PriceService').level); // still debug
 
+// the console's real message
 await central.deliver(channel, signed);
 out('level', logLevels.match('velo.shop.PriceService').level);
 
-await central.deliver(channel, signed); // the same again`,
+await central.deliver(channel, signed); // replayed by the tester`,
       },
     ],
     nest: 'No signatures: whoever can publish to the topic a service reads can change it.',
@@ -142,12 +150,13 @@ await central.deliver(channel, signed); // the same again`,
     examples: [
       {
         id: 'hub-watched',
-        title: 'Fifty refused rentals in a moment',
+        title: 'Hear about double bookings without drowning in them',
         intro:
-          'The central application watches `BikeTakenError`; the window is 300 ms here. The coupon error is watched by nobody and stays home. The box shows what went up: the first error at once, the 49 others as one message (with a `firstAt` time, left out here).',
+          'On the first sunny Saturday a school class tried to rent the same row of bikes at once. Ops had asked the console to watch `BikeTakenError`, and got two messages, not fifty: the first error at once, the 49 others counted in one (with a `firstAt` time, left out here). The coupon error is watched by nobody and stays home. The window is 300 ms here, 10 s by default.',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineNamespace, ErrorDef, hub, hubSigning } from '@leyyo/core';
+        code: `// src/rentals/rental.errors.ts
+import { ConflictError, defineNamespace, ErrorDef, hub, hubSigning } from '@leyyo/core';
 import type { RecordingTransport } from '@leyyo/core/testing';
 
 const FQN = defineNamespace('velo.shop');
@@ -158,15 +167,17 @@ class BikeTakenError extends ConflictError {}
 class CouponExpiredError extends ConflictError {}
 
 const central = hub.transport as RecordingTransport; // hide
+// the console: "tell me when a bike is taken"
 await central.deliver('errors.watch-changed', await hubSigning.sign('errors.watch-changed', { version: 1, on: ['velo.shop.BikeTakenError'] }));
 const before = central.sent.length; // hide
 
+// src/rentals/rental.service.ts: the class, all at once
 for (let index = 1; index <= 50; index++) {
   new BikeTakenError({ bikeId: \`b-\${index}\` });
 }
-new CouponExpiredError({ code: 'SPRING' });
+new CouponExpiredError({ code: 'SPRING' }); // nobody watches it
 
-await new Promise((resolve) => setTimeout(resolve, 700)); // past the window
+await new Promise((resolve) => setTimeout(resolve, 700)); // hide
 // hide-start
 const raised = central.sent.slice(before).filter((m) => m.channel === 'errors.raised');
 out(
@@ -190,13 +201,15 @@ out(
     examples: [
       {
         id: 'hub-transports',
-        title: 'main.ts of a service in production',
-        intro: 'One default transport; one area on a transport of its own.',
+        title: 'Run the hub on the broker you already have',
+        intro:
+          'Velo’s services already share a Kafka cluster, so the hub rides on it; nothing new to run. Config is the exception: it comes from Velo’s config server, which speaks HTTP, so that one area gets a transport of its own.',
         kind: 'code',
         source: 'Written for this page, from broker-mono and http-mono `hook-transport.ts`',
         result:
           'logger and errors talk over the broker named bus; config talks over HTTP to the config server; a pod that starts while one of them is down starts anyway and joins when it is back',
-        code: `import { hub } from '@leyyo/core';
+        code: `// src/main.ts
+import { hub } from '@leyyo/core';
 import { brokerHookTransport, brokers } from '@leyyo/broker';
 import { HttpClient, httpHookTransport } from '@leyyo/http';
 
@@ -219,16 +232,16 @@ hub.use(httpHookTransport(configServer, { pollMs: 5000 }), { areas: ['config'] }
     examples: [
       {
         id: 'hub-own-area',
-        title: 'The price table, changed from the central application',
+        title: 'Push a new price table to every pod',
         intro:
-          'The hub of the examples above is stopped first: an area joins before the hub starts. Its own transport keeps the price area apart from the default one.',
+          'Velo’s pricing team publishes a new price table a few times a season, and every rentals pod should pick it up without a deploy. The pricing package registers an area for it, and the application connects it to the pricing server with a transport of its own. A pod that starts asks for the current table first; a change sent later wins, and an old one that arrives late is ignored. The transport is in memory here; a real one speaks the server’s protocol. The hub of the examples above is stopped first (hidden): an area joins before the hub starts.',
         kind: 'run',
         logs: false,
-        code: `import { hub, hubSigning, type HookTransport } from '@leyyo/core';
+        code: `// src/pricing/price-server.transport.ts
+import { hub, hubSigning, type HookTransport } from '@leyyo/core';
 
 await hub.stop(); // hide
 
-// A transport of your own: in memory here; a real one speaks its protocol.
 class PriceServerTransport implements HookTransport {
   readonly sent: { channel: string; data: object }[] = [];
   readonly handlers = new Map<string, (data: unknown) => Promise<void>>();
@@ -246,11 +259,11 @@ class PriceServerTransport implements HookTransport {
   }
 }
 
-// The area, registered by a package at import.
+// node_modules/@velo/pricing/prices.area.ts: registered at import
 let table = { version: 0, rows: 0 };
 const apply = (data: unknown) => {
   const next = data as typeof table;
-  if (next.version > table.version) table = { version: next.version, rows: next.rows };
+  if (next.version > table.version) table = { version: next.version, rows: next.rows }; // versions are the area's business
 };
 hub.area({
   name: 'prices',
@@ -259,15 +272,15 @@ hub.area({
   resync: { channel: 'prices.table', isOn: () => true, request: () => ({ service: 'rentals' }), apply },
 });
 
-// main.ts of the application
+// src/main.ts
 const prices = new PriceServerTransport();
 hub.use(prices, { areas: ['prices'] });
 await hub.start();
 
-out('table', table);
+out('table', table); // asked for at the start
 out('sent', prices.sent.map((m) => m.channel));
 
-// the central application sends a change, then an older one arrives late
+// the pricing team publishes version 4; a stale version 2 arrives after it
 const tableChanged = prices.handlers.get('prices.table-changed');
 await tableChanged?.(await hubSigning.sign('prices.table-changed', { version: 4, rows: 250 }));
 await tableChanged?.(await hubSigning.sign('prices.table-changed', { version: 2, rows: 10 }));
@@ -277,12 +290,13 @@ await hub.stop(); // hide`,
       },
       {
         id: 'hub-replies',
-        title: 'Replies of a request, over a transport without statuses',
+        title: 'Answer a request over Kafka without leaking the database address',
         intro:
-          'What the broker transport sends back on its reply topic: a 4xx error as it is, anything else as a bare 500, each with its `status` beside the error, since the error’s own `$` params never travel and a caller that does not know the class still keeps a client status.',
+          'The pricing server answers the pods’ requests over a Kafka reply topic, which has no HTTP status. A table that does not exist should reach the caller as a 404; a database failure must not carry `10.0.4.9` out of the process. The reply sends a 4xx error as it is and anything else as a bare 500, each with its `status` beside the error, since the error’s own `$` params never travel and a caller that does not know the class still keeps a client status.',
         kind: 'run',
         logs: false,
-        code: `import { hookReplyTool, NotFoundError } from '@leyyo/core';
+        code: `// pricing server: src/tables/table.handler.ts
+import { hookReplyTool, NotFoundError } from '@leyyo/core';
 
 const found = hookReplyTool.ok({ version: 4, rows: 250 });
 out('found', found);
@@ -290,16 +304,19 @@ out('found', found);
 const missing = hookReplyTool.fail(new NotFoundError('No price table for TRY'));
 out('missing', missing);
 
+// what the database driver threw
 const broken = hookReplyTool.fail(new Error('connection to 10.0.4.9 refused'));
-out('broken', broken);`,
+out('broken', broken); // nothing of it left the process`,
       },
       {
         id: 'hub-replies-unwrap',
-        title: 'The caller reads the reply',
-        intro: 'The error comes back as its class.',
+        title: 'Read the reply as if it were a local call',
+        intro:
+          'On the rentals side, the pod unwraps the reply: the table, or the error thrown again as its class, so a `catch` for `NotFoundError` works as it would for a local call.',
         kind: 'run',
         logs: false,
-        code: `import { hookReplyTool, NotFoundError } from '@leyyo/core';
+        code: `// src/pricing/price-table.client.ts
+import { hookReplyTool, NotFoundError } from '@leyyo/core';
 
 const found = hookReplyTool.ok({ version: 4, rows: 250 }); // hide
 const missing = hookReplyTool.fail(new NotFoundError('No price table for TRY')); // hide
@@ -309,11 +326,11 @@ try {
   hookReplyTool.unwrap(missing);
 } catch (e) {
   if (e instanceof NotFoundError) {
-    out('error', e.message);
+    out('e.message', e.message); // no TRY table yet: fall back to EUR
   }
 }
 
-out('isReply', hookReplyTool.isReply({ version: 4 }));`,
+out('isReply', hookReplyTool.isReply({ version: 4 })); // plain data, not a reply`,
       },
     ],
     nest: 'A microservice transport of `@nestjs/microservices` with handlers of your own; what is signed, versioned and fetched at start is code of your own.',
@@ -327,15 +344,16 @@ out('isReply', hookReplyTool.isReply({ version: 4 }));`,
     examples: [
       {
         id: 'hub-reports',
-        title: 'A connection opens and closes',
+        title: 'See what each service connects to, without asking its team',
         intro:
-          'A hook of every data source, on an in-memory cache; with a transport instead, each event goes on its channel (`cache.opened`).',
+          'When Velo moved its Redis, nobody was sure which services used it. Now every data source tells when a connection opens and closes, with the driver and how it was configured. A hook of every data source hears it here, on an in-memory cache standing for Redis; with a transport instead, each event goes on its channel (`cache.opened`). The app is started by the test kit (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { sourceHooks } from '@leyyo/core';
+        code: `// src/main.ts
+import { sourceHooks } from '@leyyo/core';
 import { CacheHost, cache } from '@leyyo/cache';
 import { CacheMemory } from '@leyyo/cache/testing';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 const heard: unknown[] = [];
 const hook = {
@@ -344,27 +362,28 @@ const hook = {
   closed: (e: { name: string }) => void heard.push({ event: 'closed', name: e.name }),
 };
 
-const app = await testKit.app({
-  classes: [CacheHost],
-  setup: () => {
+const app = await testKit.app({ // hide
+  classes: [CacheHost], // hide
+  setup: () => { // hide
     sourceHooks.hook(hook);
     CacheMemory.configure({ prefix: 'bikes' }).attach();
-  },
-});
-await cache.get().set('rate:b-17', '9', 600);
-await app.stop();
+  }, // hide
+}); // hide
+await cache.get().set('rate:b-17', '9', 600); // the service works as usual
+await app.stop(); // hide
 sourceHooks.$testReset(); // hide
 
 out('heard', heard);`,
       },
       {
         id: 'hub-reports-digest',
-        title: 'A password, as it goes up',
+        title: 'Find services sharing one database password',
         intro:
-          'Two services with the same password show the same digest; nobody sees the password.',
+          'An audit asked which services still log in to the database with the same password. The reports carry a secret only as an HMAC digest: two services with the same password show the same digest, and nobody sees the password.',
         kind: 'run',
         logs: false,
-        code: `import { sourceHookTool } from '@leyyo/core';
+        code: `// what a data source reports for its password
+import { sourceHookTool } from '@leyyo/core';
 
 const digest = sourceHookTool.digest('velo-db-password', { id: 'k-2026', secret: 'a digest key of the platform' });
 out('digest', digest);`,
@@ -381,13 +400,14 @@ out('digest', digest);`,
     examples: [
       {
         id: 'hub-policies',
-        title: 'The policy of orders.order-created',
-        intro: 'The services are named here; a base asks for the service it runs in.',
+        title: 'Say who may read the new-order topic',
+        intro:
+          'Order events carry riders’ addresses, and Velo found a stock service reading them “just to count”. The orders team now writes the topic’s policy next to its declaration: the import service may write, billing and mail may read. The services are named here; a base asks for the service it runs in.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, messagingPolicyTool } from '@leyyo/core';
+        code: `// @velo/orders-types: src/order-created.topic.ts
+import { DeveloperError, messagingPolicyTool } from '@leyyo/core';
 
-// in @velo/orders-types
 const OrderCreated = {
   target: 'orders.order-created',
   owner: 'order-service',
@@ -395,32 +415,34 @@ const OrderCreated = {
   category: 'order',
 } as const;
 
-out('name', messagingPolicyTool.nameOf(OrderCreated));
+out('name', messagingPolicyTool.nameOf(OrderCreated)); // the policy stands wherever the target does
 out('import-service writes', messagingPolicyTool.isAllowed(OrderCreated, 'writer', 'import-service'));
 out('stock-service reads', messagingPolicyTool.isAllowed(OrderCreated, 'reader', 'stock-service'));
 
+// stock-service: src/stock/order-counter.ts, declaring itself a reader
 try {
-  messagingPolicyTool.checkDeclared('broker', OrderCreated, 'reader'); // this service is no reader of the list
+  messagingPolicyTool.checkDeclared('broker', OrderCreated, 'reader');
 } catch (e) {
-  out('error', (e as DeveloperError).code);
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
 }`,
       },
       {
         id: 'hub-policies-commands',
-        title: 'A pause command and the reader it names',
+        title: 'Pause the invoice reader while billing is fixed',
         intro:
-          'A base registers how its area pauses; the command matches readers by the fields it gives.',
+          'Billing wrote wrong invoices for an hour, and the fix needed the order events to wait. A pause from the console names readers by the fields it gives: by topic it reaches billing’s invoice reader, by another group it does not. Velo’s broker base registers how its area pauses; nothing is paused yet, so the reader has no pause to ask for.',
         kind: 'run',
         logs: false,
-        code: `import { messagingCommandTool } from '@leyyo/core';
+        code: `// src/broker/velo-broker.base.ts
+import { messagingCommandTool } from '@leyyo/core';
 
-messagingCommandTool.register('velo-broker', { pause: () => {}, resume: () => {} });
+messagingCommandTool.register('velo-broker', { pause: () => {}, resume: () => {} }); // how this area pauses
 
 const reader = { source: 'main', target: 'orders.order-created', group: 'billing-service.invoices' };
 out('every reader of the topic', messagingCommandTool.matches({ target: 'orders.order-created' }, reader));
 out('another group', messagingCommandTool.matches({ group: 'mail-service.receipts' }, reader));
 
-out('pause', messagingCommandTool.pauseOf('velo-broker', reader));`,
+out('pause', messagingCommandTool.pauseOf('velo-broker', reader)); // asked by a reader as it starts`,
       },
     ],
     nest: 'The microservice transports of Nest know no owner or readers of a topic, and pausing a consumer is the client library’s own call, made by hand on each pod.',

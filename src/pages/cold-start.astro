@@ -1,0 +1,239 @@
+---
+/**
+ * "Cold start" (`/cold-start/`): where the time from the start of a process to its first answer
+ * goes in a Leyyo application, what the bundled `@leyyo/core` changed, and what follows from the
+ * bundle for an application (deep imports, a second copy, source maps). The numbers live in
+ * `src/data/footprint.ts` (`COLD_START`, and the sides of the footprint measure).
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import SeeAlso from '../components/SeeAlso.astro';
+import { COLD_START, FOOTPRINT_RUNS, FOOTPRINT_SIDES } from '../data/footprint';
+
+const [leyyo, nest] = FOOTPRINT_SIDES;
+const rest = COLD_START.first200Ms - COLD_START.nodeMs - COLD_START.coreMs;
+
+const DEEP = `// a file of the build by its path: that file is no longer there
+import { registry } from '../node_modules/@leyyo/core/dist/registry/registry.js';
+
+// the entries of the package
+import { registry } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';`;
+
+const OVERRIDES = `{
+  "overrides": {
+    "@leyyo/core": "$@leyyo/core"
+  }
+}`;
+
+const MAPS = `node --enable-source-maps dist/main.js`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Cold start',
+    description:
+      'Where the time to the first answer of a Leyyo application goes: Node.js, the core, the application. The core ships as bundled ES modules, and what that means for deep imports, a second copy and source maps.',
+  }}
+  headings={[
+    { depth: 2, slug: 'numbers', text: 'The numbers' },
+    { depth: 2, slug: 'where', text: 'Where the time goes' },
+    { depth: 2, slug: 'bundle', text: 'The core as a few files' },
+    { depth: 2, slug: 'changes', text: 'What changes for an application' },
+    { depth: 2, slug: 'not-done', text: 'What was measured and not done' },
+    { depth: 2, slug: 'yours', text: 'Your own cold start' },
+    { depth: 2, slug: 'how', text: 'How it was measured' },
+  ]}
+>
+  <p>
+    A cold start is a new process: a pod that a scale-out adds, a function a platform starts for a
+    burst, a dev server restarted after a change. Until its first answer the process has done three
+    things: Node.js started, the modules loaded, and the application started (config, routes,
+    providers, the port). This page says how long each takes in a fresh
+    <code>leyyo new</code> application, and why the second one got shorter.
+  </p>
+
+  <h2 id="numbers">The numbers</h2>
+  <div class="ly-table">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>Before</th>
+          <th>Since core 2.0.135</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>import('@leyyo/core')</code>
+          </td>
+          <td>{COLD_START.coreBeforeMs} ms</td>
+          <td>{COLD_START.coreMs} ms</td>
+        </tr>
+        <tr>
+          <td>
+            First 200 of a fresh <code>leyyo new</code> application
+          </td>
+          <td>{COLD_START.first200BeforeMs} ms</td>
+          <td>{COLD_START.first200Ms} ms</td>
+        </tr>
+        <tr>
+          <td>Files in the core’s package</td>
+          <td>{COLD_START.filesBefore}</td>
+          <td>{COLD_START.files}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Medians of 20 fresh processes. Next to the same application on NestJS, in the measure of{' '}
+    <a href="/footprint/">Install footprint</a> ({FOOTPRINT_RUNS} cold starts each, alternating):
+    {leyyo.label} answers after {leyyo.first200}, {nest.label} after {nest.first200}.
+  </p>
+
+  <h2 id="where">Where the time goes</h2>
+  <div class="ly-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Part</th>
+          <th>Time</th>
+          <th>What it is</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Node.js</td>
+          <td>about {COLD_START.nodeMs} ms</td>
+          <td>
+            the runtime itself, <code>node -e ""</code>; no framework changes it
+          </td>
+        </tr>
+        <tr>
+          <td>The core</td>
+          <td>about {COLD_START.coreMs} ms</td>
+          <td>
+            <code>@leyyo/core</code> loaded and its registry, container and lifecycle defined
+          </td>
+        </tr>
+        <tr>
+          <td>The application</td>
+          <td>about {rest} ms</td>
+          <td>
+            the other packages (the server, security), the application’s own classes, the lifecycle
+            start (config read and checked, routes compiled, providers attached: about 32 ms by its
+            own log), the port, and the first request
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The first two are the floor of every Leyyo process. The third grows with the application: every
+    package it imports and every connection it opens at the start. Connections open on their first
+    use unless they are marked eager (<a href="/providers/">Providers and connections</a>), and a
+    part of the application that few calls need can stay out of the start as a lazy unit (
+    <a href="/lazy-loading/">Lazy loading</a>).
+  </p>
+
+  <h2 id="bundle">The core as a few files</h2>
+  <p>
+    Before, the core shipped as the TypeScript compiler writes it, a file per source file, and an
+    application loaded about {COLD_START.modulesBefore} of them at its start. The cost was the
+    number of files, not the code in them: Node.js finds, reads and links each module on its own.
+    Since 2.0.135 <code>@leyyo/core</code> ships as bundled ES modules: one file per entry of the
+    package (<code>@leyyo/core</code>, <code>@leyyo/core/testing</code>,{' '}
+    <code>@leyyo/core/editor</code>), the entry of the{' '}
+    <a href="/isolated-workers/">isolated workers</a>, and the chunks they share, with the type
+    declarations beside them. The same code runs; the names of classes and functions are kept, so
+    FQNs, logs and error names are what they were.
+  </p>
+  <p>
+    Only the core is bundled: it is the package every application loads, and the one with that many
+    modules. The other packages ship as before. An application builds as before too, with
+    <code>tsc</code>; it needs no bundler of its own to get the shorter start.
+  </p>
+
+  <h2 id="changes">What changes for an application</h2>
+  <p>Nothing, for one that imports the core by its entries. Three things are worth knowing.</p>
+  <h3 id="deep-imports">The files under dist are gone</h3>
+  <p>
+    The entries of the package were always its API: <code>@leyyo/core/dist/...</code> as a specifier
+    was refused by the package’s <code>exports</code> before too. What is new is that the files
+    themselves are no longer there, so a script, a patch or a tool that reached one by its path on
+    the disk finds chunks with other names. It fails when the module loads, at the first start.
+  </p>
+  <Code code={DEEP} lang="ts" title="src/anything.ts" />
+  <h3 id="second-copy">A second copy of the core fails at once</h3>
+  <p>
+    Two copies of the core in one process would be two registries: a class decorated in one is
+    unknown to the other. The second copy fails before it defines anything, with the developer error{' '}
+    <code>leyyo.core.package.duplicate</code>, also when both are the same version. It happens when
+    a dependency asks for a range the application’s version is outside of, or with a linked package
+    in development; <code>npm ls @leyyo/core</code> shows both. The fix is one version for all,
+    which npm’s <code>overrides</code> state in the application’s package.json:
+  </p>
+  <Code code={OVERRIDES} lang="json" title="package.json" />
+  <h3 id="source-maps">Stack traces through source maps</h3>
+  <p>
+    A stack line inside the core names a chunk of the bundle. The package ships linked source maps
+    that carry the sources, so Node.js names the source file and line when it is started with its
+    own flag:
+  </p>
+  <Code code={MAPS} lang="bash" />
+  <p>The lines of the application’s own code are not affected.</p>
+
+  <h2 id="not-done">What was measured and not done</h2>
+  <p>
+    The core has groups an application may never use: the runtime of the hub, the isolated workers,
+    the catalog of lazy units, the variants. Loading each on its first use was measured with all of
+    them left out of the bundle: the import got at most {COLD_START.onUseMs} ms shorter. Each sits
+    behind a synchronous API (a decorator, <code>hub.use</code>), so loading it on use would mean an
+    import that the start waits for, and a first use after the start that has to wait or fail. That
+    is a behaviour to explain for {COLD_START.onUseMs} ms, so it was not built.
+  </p>
+
+  <h2 id="yours">Your own cold start</h2>
+  <ul>
+    <li>
+      Measure it as it runs in production: the built application, <code>NODE_ENV=production</code>,
+      a new process each time, the clock from the start of the process to the first 200. The first
+      start after an install is slower than the next ones, since the operating system has not read
+      the files yet; a container’s first start on a node is that case.
+    </li>
+    <li>
+      The lifecycle logs how long its start took; the difference to the whole is Node.js and the
+      loading of modules.
+    </li>
+    <li>
+      A connection opened at the start is waited for at the start. Keep the default (open on the
+      first use) unless the service must fail early on a wrong address.
+    </li>
+    <li>
+      On a function platform the cold start is paid per instance; see{' '}
+      <a href="/serverless-functions/#cold-start">Serverless functions</a>.
+    </li>
+  </ul>
+
+  <h2 id="how">How it was measured</h2>
+  <ul>
+    <li>
+      On {COLD_START.measured}, Node.js 26 on Apple silicon, against the published packages; every
+      number is the median of fresh processes, 20 for the table at the top and for Node.js and the
+      core alone.
+    </li>
+    <li>
+      The import is the time of a process that imports the core and ends, less the time of one that
+      does nothing. The first 200 is the time from the start of the process to the first answer of
+      the hello route of a fresh <code>leyyo new</code> application.
+    </li>
+    <li>
+      Not measured: throughput and memory, and a cold file cache (every number is with the files
+      already read once).
+    </li>
+  </ul>
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>

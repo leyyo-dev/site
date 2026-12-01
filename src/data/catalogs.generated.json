@@ -1738,13 +1738,13 @@
       ]
     },
     {
-      "name": "InvalidPortionError",
-      "fqn": "leyyo.entity.InvalidPortionError",
+      "name": "InvalidRefError",
+      "fqn": "leyyo.entity.InvalidRefError",
       "package": "@leyyo/entity",
       "parent": "UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "{{entity}}.{{field}} is not a valid portion",
+      "message": "{{entity}}.{{field}} is not a valid ref",
       "params": [
         "entity",
         "field"
@@ -22437,35 +22437,35 @@
           "isSecret": false
         },
         {
-          "name": "pairCacheTtlMs",
+          "name": "lookupCacheTtlMs",
           "type": "leyyo.core.Integer",
           "initial": "300_000",
           "isOptional": false,
           "isSecret": false
         },
         {
-          "name": "pairCacheMax",
+          "name": "lookupCacheMax",
           "type": "leyyo.core.Integer",
           "initial": "10_000",
           "isOptional": false,
           "isSecret": false
         },
         {
-          "name": "sharedPairCache",
+          "name": "sharedLookupCache",
           "type": "string",
           "initial": "''",
           "isOptional": false,
           "isSecret": false
         },
         {
-          "name": "sharedPairCacheTtlMs",
+          "name": "sharedLookupCacheTtlMs",
           "type": "leyyo.core.Integer",
           "initial": "600_000",
           "isOptional": false,
           "isSecret": false
         },
         {
-          "name": "pairEvents",
+          "name": "lookupEvents",
           "type": "boolean",
           "initial": "false",
           "isOptional": false,
@@ -23573,7 +23573,7 @@
       "fqn": "leyyo.entity.EntityEvent",
       "package": "@leyyo/entity",
       "values": [
-        "portion-changed",
+        "ref-changed",
         "record-created",
         "record-updated",
         "record-trashed",
@@ -23588,6 +23588,12 @@
       "values": []
     },
     {
+      "name": "LookupKey",
+      "fqn": "leyyo.entity.LookupKey",
+      "package": "@leyyo/entity",
+      "values": []
+    },
+    {
       "name": "OnDelete",
       "fqn": "leyyo.entity.OnDelete",
       "package": "@leyyo/entity",
@@ -23598,14 +23604,8 @@
       ]
     },
     {
-      "name": "PairKey",
-      "fqn": "leyyo.entity.PairKey",
-      "package": "@leyyo/entity",
-      "values": []
-    },
-    {
-      "name": "PortionMode",
-      "fqn": "leyyo.entity.PortionMode",
+      "name": "RefMode",
+      "fqn": "leyyo.entity.RefMode",
       "package": "@leyyo/entity",
       "values": [
         "historical",
@@ -23639,12 +23639,12 @@
       "fqn": "leyyo.entity.http.EntityRoute",
       "package": "@leyyo/entity-http",
       "values": [
-        "pairs",
-        "pairsOf",
-        "pair",
-        "portionsOf",
-        "portionsByCode",
-        "portion",
+        "lookups",
+        "lookupsOf",
+        "lookup",
+        "refsOf",
+        "refsByCode",
+        "ref",
         "filter",
         "report",
         "list",
@@ -30425,7 +30425,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 17,
+      "line": 22,
       "values": [
         "trash",
         "recover",
@@ -30439,7 +30439,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 15,
+      "line": 20,
       "values": [
         "insert",
         "always",
@@ -30453,7 +30453,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 288,
+      "line": 291,
       "targets": [
         "class"
       ]
@@ -30474,7 +30474,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 23,
+      "line": 28,
       "values": [
         "process",
         "request"
@@ -30487,9 +30487,9 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 18,
+      "line": 23,
       "values": [
-        "portion-changed",
+        "ref-changed",
         "record-created",
         "record-updated",
         "record-trashed",
@@ -30567,7 +30567,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 19
+      "line": 24
     },
     {
       "fqn": "leyyo.entity.http.EntityRoute",
@@ -30578,12 +30578,12 @@
       "source": "workspaces/http/src/literals.ts",
       "line": 6,
       "values": [
-        "pairs",
-        "pairsOf",
-        "pair",
-        "portionsOf",
-        "portionsByCode",
-        "portion",
+        "lookups",
+        "lookupsOf",
+        "lookup",
+        "refsOf",
+        "refsByCode",
+        "ref",
         "filter",
         "report",
         "list",
@@ -30649,17 +30649,17 @@
       ]
     },
     {
-      "fqn": "leyyo.entity.InvalidPortionError",
+      "fqn": "leyyo.entity.InvalidRefError",
       "kind": "error",
-      "name": "InvalidPortionError",
+      "name": "InvalidRefError",
       "package": "@leyyo/entity",
       "repo": "entity-mono",
-      "source": "workspaces/base/src/errors/invalid-portion.error.ts",
+      "source": "workspaces/base/src/errors/invalid-ref.error.ts",
       "line": 5,
       "status": 422,
       "isInherited": true,
       "parent": "UnprocessableContentError",
-      "message": "{{entity}}.{{field}} is not a valid portion",
+      "message": "{{entity}}.{{field}} is not a valid ref",
       "params": [
         "entity",
         "field"
@@ -30683,13 +30683,22 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.LookupKey",
+      "kind": "literal",
+      "name": "LookupKey",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 25
+    },
+    {
       "fqn": "leyyo.entity.OnDelete",
       "kind": "literal",
       "name": "OnDelete",
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 14,
+      "line": 19,
       "values": [
         "keep",
         "mark",
@@ -30704,28 +30713,6 @@
       "repo": "entity-mono",
       "source": "workspaces/base/src/outbox.settings.ts",
       "line": 7
-    },
-    {
-      "fqn": "leyyo.entity.PairKey",
-      "kind": "literal",
-      "name": "PairKey",
-      "package": "@leyyo/entity",
-      "repo": "entity-mono",
-      "source": "workspaces/base/src/literals.ts",
-      "line": 20
-    },
-    {
-      "fqn": "leyyo.entity.PortionMode",
-      "kind": "literal",
-      "name": "PortionMode",
-      "package": "@leyyo/entity",
-      "repo": "entity-mono",
-      "source": "workspaces/base/src/literals.ts",
-      "line": 13,
-      "values": [
-        "historical",
-        "current"
-      ]
     },
     {
       "fqn": "leyyo.entity.RawDeniedError",
@@ -30816,6 +30803,19 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.RefMode",
+      "kind": "literal",
+      "name": "RefMode",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 18,
+      "values": [
+        "historical",
+        "current"
+      ]
+    },
+    {
       "fqn": "leyyo.entity.RelationNotFoundError",
       "kind": "error",
       "name": "RelationNotFoundError",
@@ -30849,7 +30849,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 21
+      "line": 26
     },
     {
       "fqn": "leyyo.entity.ReportSyntaxError",
@@ -30891,7 +30891,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 22
+      "line": 27
     },
     {
       "fqn": "leyyo.entity.StoreChangedError",
@@ -31076,7 +31076,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 16,
+      "line": 21,
       "values": [
         "preserve",
         "strip",
@@ -36042,9 +36042,9 @@
       ]
     },
     {
-      "fqn": "leyyo.orm.InPair",
+      "fqn": "leyyo.orm.InLookup",
       "kind": "decorator",
-      "name": "InPair",
+      "name": "InLookup",
       "package": "@leyyo/orm",
       "repo": "orm-mono",
       "source": "workspaces/base/src/decorators.ts",

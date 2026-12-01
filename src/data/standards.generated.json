@@ -2203,7 +2203,7 @@
         }
       ],
       "group": "http",
-      "sees": 25
+      "sees": 26
     },
     {
       "rule": "RFC 9113",
@@ -2644,10 +2644,18 @@
         {
           "name": "core",
           "repo": "common-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
         }
       ],
       "group": "http",
-      "sees": 3
+      "sees": 4
     },
     {
       "rule": "RFC 8594",
@@ -2656,10 +2664,18 @@
         {
           "name": "core",
           "repo": "common-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
         }
       ],
       "group": "http",
-      "sees": 3
+      "sees": 4
     },
     {
       "rule": "RFC 9264",
@@ -2708,10 +2724,18 @@
         {
           "name": "app-web",
           "repo": "app-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
         }
       ],
       "group": "http",
-      "sees": 1
+      "sees": 2
     }
   ]
 }

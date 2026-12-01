@@ -1,8 +1,8 @@
 ---
 /**
- * The portions and pairs page: how `@leyyo/entity` stores a relation (a portion) and shows it (a
- * pair), and why that needs no join, no N+1 and no stale copy. The examples are in
- * `src/data/portions.curated.ts`; their outputs are in `src/data/portions.generated.json`.
+ * The refs and lookups page: how `@leyyo/entity` stores a relation (a ref) and shows it (a
+ * lookup), and why that needs no join, no N+1 and no stale copy. The examples are in
+ * `src/data/refs.curated.ts`; their outputs are in `src/data/refs.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code } from '@astrojs/starlight/components';
@@ -10,14 +10,14 @@ import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
-import generated from '../data/portions.generated.json';
+import generated from '../data/refs.generated.json';
 import {
   ISSUED_AGAIN_SQL,
   ISSUED_SQL,
   JOIN_ROWS,
   JOIN_SQL,
-  PORTIONS_SECTIONS,
-} from '../data/portions.curated';
+  REFS_SECTIONS,
+} from '../data/refs.curated';
 
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const inline = (text: string) => partsOf(text);
@@ -45,7 +45,7 @@ const WAYS = [
     names: 'stale when a brand is renamed; one language',
   },
   {
-    way: 'A portion and a pair (Leyyo)',
+    way: 'A ref and a lookup (Leyyo)',
     stored: '`brand: { id, country: { id } }`',
     list: 'no join: filter, sort and group by the stored ids',
     names: 'always current, in the caller’s language, one read per target for a whole list',
@@ -55,11 +55,11 @@ const WAYS = [
 
 <StarlightPage
   frontmatter={{
-    title: 'Portions and pairs',
+    title: 'Refs and lookups',
     description:
-      'How a Leyyo entity stores a relation (a portion: ids only) and shows it (a pair: the display shape, filled at the read): no join, no N+1, no stale names, current or historical, and relations to another service.',
+      'How a Leyyo entity stores a relation (a ref: ids only) and shows it (a lookup: the display shape, filled at the read): no join, no N+1, no stale names, current or historical, the lookup and ref types `leyyo gen` writes, display fields of literals and enums, and relations to another service.',
   }}
-  headings={partHeadings(PORTIONS_SECTIONS)}
+  headings={partHeadings(REFS_SECTIONS)}
 >
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
@@ -71,13 +71,13 @@ const WAYS = [
     examples were run; a longer value is shown under the code.
   </p>
 
-  <PartedSections sections={PORTIONS_SECTIONS} outputs={outputs} page="portions" natural>
-    <h3 id="why-portions">Why portions: a list that never needs a join</h3>
+  <PartedSections sections={REFS_SECTIONS} outputs={outputs} page="refs" natural>
+    <h3 id="why-refs">Why refs: a list that never needs a join</h3>
     <p>
       A rental points to a bike, the bike to its model and its station. The station manager’s screen
       wants “the open rentals at Kadıköy Pier”, and in a relational schema that is a join through
       bikes to stations. Leyyo was built to read without joins: when a rental is written, it keeps a{' '}
-      <strong>portion</strong> of the bike, the ids this rental needs to be found by (
+      <strong>ref</strong> of the bike, the ids this rental needs to be found by (
       <code>
         bike: {'{'} id, station: {'{'} id {'}'}, model: {'{'} id {'}'} {'}'}
       </code>
@@ -85,27 +85,26 @@ const WAYS = [
       with an index on that path and no join. That is not only faster on SQL; it is the only way
       that works everywhere a Leyyo service keeps records: on a document store (MongoDB, Couchbase,
       DynamoDB) a join does not exist, and a bike model kept by another service, reached through its
-      <code>@Remote</code>, lives in a database no join can reach. A portion holds ids only, never a
+      <code>@Remote</code>, lives in a database no join can reach. A ref holds ids only, never a
       name: an id does not change, so the copy almost never needs refreshing, and the names are
-      filled at the read as <strong>pairs</strong>, one read per related entity for the whole list,
-      kept for 5 minutes in the pod’s pair cache, so the second read of a busy screen is cheaper
-      still.
+      filled at the read as <strong>lookups</strong>, one read per related entity for the whole
+      list, kept for 5 minutes in the pod’s lookup cache, so the second read of a busy screen is
+      cheaper still.
     </p>
     <p>
-      The honest cost is the copy. When a related record changes an id of its own portion (a brand
-      moves to another country), every record that stores it on a <code>current</code> path must
-      follow: the write leaves <code>{'{entity}.portion-changed'}</code> in the outbox, in its own
-      transaction, and <code>EntityWorker</code> (on one pod of the service) rewrites the owners in
-      the background, from the source as it is now, never from the event’s copy, in batches that a
-      crash or a second delivery continues safely; a <code>historical</code> path (a sale) is never
+      The honest cost is the copy. When a related record changes an id of its own ref (a brand moves
+      to another country), every record that stores it on a <code>current</code> path must follow:
+      the write leaves <code>{'{entity}.ref-changed'}</code> in the outbox, in its own transaction,
+      and <code>EntityWorker</code> (on one pod of the service) rewrites the owners in the
+      background, from the source as it is now, never from the event’s copy, in batches that a crash
+      or a second delivery continues safely; a <code>historical</code> path (a sale) is never
       touched. Until the worker is through, a list may still find a record by the old id. A renamed
-      record needs no rewrite at all, only its pairs leave the caches: at once in the pod that wrote
-      it, in the others through <code>{'{entity}.pair-changed'}</code> when{' '}
-      <code>RelationSettings.pairEvents</code> is on, otherwise within the 5 minutes. And a portion
+      record needs no rewrite at all, only its lookups leave the caches: at once in the pod that
+      wrote it, in the others through <code>{'{entity}.lookup-changed'}</code> when{' '}
+      <code>RelationSettings.lookupEvents</code> is on, otherwise within the 5 minutes. And a ref
       keeps only ids, so “sort by the rider’s name” or an ad-hoc report across tables is still a job
-      for a join or a reporting replica. The section{' '}
-      <a href="#join-or-portions">A join next to portions</a> measures both on PostgreSQL, statement
-      by statement.
+      for a join or a reporting replica. The section <a href="#join-or-refs">A join next to refs</a>{' '}
+      measures both on PostgreSQL, statement by statement.
     </p>
     <p>
       So a list of bikes needs two things from the records it points to: to <strong>filter</strong>{' '}
@@ -121,18 +120,18 @@ const WAYS = [
         <Code code={SENT} lang="json" />
       </div>
       <div>
-        <p class="ly-mtitle">2. Stored: the portion, ids only</p>
+        <p class="ly-mtitle">2. Stored: the ref, ids only</p>
         <Code code={STORED} lang="json" />
       </div>
       <div>
-        <p class="ly-mtitle">3. Shown: every level filled with its pair</p>
+        <p class="ly-mtitle">3. Shown: every level filled with its lookup</p>
         <Code code={SHOWN} lang="json" />
       </div>
     </div>
     <p>
       The repository reads the brand at the write and stores its chain of ids (the
-      <strong>portion</strong>); at the read it fills every id with the
-      <strong>pair</strong> of its record (its name, icon, colour, in the caller’s language). Ids
+      <strong>ref</strong>); at the read it fills every id with the
+      <strong>lookup</strong> of its record (its name, icon, colour, in the caller’s language). Ids
       never change, so what is stored is never stale and serves every filter; names change, so they
       are never stored.
     </p>
@@ -161,7 +160,7 @@ const WAYS = [
       </table>
     </div>
 
-    <Fragment slot="after-join-or-portions">
+    <Fragment slot="after-join-or-refs">
       <h4 id="join-sql">The join, written by hand</h4>
       <p class="ly-sqlnote">
         Run on tables of the same records, with <code>rental_extras</code> for the many relation.
@@ -188,49 +187,49 @@ const WAYS = [
       <Code code={ISSUED_AGAIN_SQL} lang="sql" title="the same read again: 2 statements" />
       <p>
         Each record is a JSON document in a <code>(key, value, cas)</code> table. The list reads the
-        3 rentals and their total; its condition on the station is a path of the rental’s own
-        portion (<code>bike.station.id</code>, stored when the rental was written), so it needs no
-        join. Then <code>views</code> reads every related record once by key, one statement per
-        target entity, the five at the same time: 3 bikes, 2 models, 1 station, 3 accessories and 3
-        riders, 12 records for 3 rentals, with “Kadıköy Pier” read once. The nested levels (the
-        bike’s model and station) come from the rental’s stored portion, so they need no second
-        step. Every statement carries the tenant (the <code>tenant.id</code> condition, the
+        3 rentals and their total; its condition on the station is a path of the rental’s own ref (
+        <code>bike.station.id</code>, stored when the rental was written), so it needs no join. Then{' '}
+        <code>views</code> reads every related record once by key, one statement per target entity,
+        the five at the same time: 3 bikes, 2 models, 1 station, 3 accessories and 3 riders, 12
+        records for 3 rentals, with “Kadıköy Pier” read once. The nested levels (the bike’s model
+        and station) come from the rental’s stored ref, so they need no second step. Every statement
+        carries the tenant (the <code>tenant.id</code> condition, the
         <code>velo-istanbul::</code> key prefix) and the list leaves trashed records out, without a
-        line of the developer’s. The pairs stay 5 minutes in the pod’s pair cache (
+        line of the developer’s. The lookups stay 5 minutes in the pod’s lookup cache (
         <code>RelationSettings</code>): the same screen again sent only the list and its total.
       </p>
 
-      <h4 id="join-or-portions-which">Which one wins where</h4>
+      <h4 id="join-or-refs-which">Which one wins where</h4>
       <p>The join wins:</p>
       <ul>
         <li>
           on latency: one round trip, where the repository needs two (the list and its total, then
-          the pairs), more with a remote database far away;
+          the lookups), more with a remote database far away;
         </li>
         <li>
-          on a consistent picture: it reads one snapshot, while the pairs are read a moment after
+          on a consistent picture: it reads one snapshot, while the lookups are read a moment after
           the list (a rename in between already shows the new name);
         </li>
         <li>
           on reading by related fields that are not ids: “sort by the rider’s name”, “group by the
-          model’s name” or an ad-hoc report runs in the database, where a portion keeps only ids;
+          model’s name” or an ad-hoc report runs in the database, where a ref keeps only ids;
         </li>
         <li>
-          on payload per related record today: a pair read selects the whole stored document (
-          <code>d."value"</code>) where the pair needs its id and name.
+          on payload per related record today: a lookup read selects the whole stored document (
+          <code>d."value"</code>) where the lookup needs its id and name.
         </li>
       </ul>
-      <p>Portions win:</p>
+      <p>Refs win:</p>
       <ul>
         <li>
           on row count: 3 records, never 6 rows, and each related record crosses the network once
           per list however many rentals name it; the gap grows with every many relation;
         </li>
         <li>
-          on repeated reads: the pairs of a busy screen come from the pair cache (2 statements
+          on repeated reads: the lookups of a busy screen come from the lookup cache (2 statements
           instead of 7 here); a rename clears them at once in the pod that wrote it, and in the
-          others through <code>{'{entity}.pair-changed'}</code> once
-          <code>RelationSettings.pairEvents</code> is on (else within the 5 minutes);
+          others through <code>{'{entity}.lookup-changed'}</code> once
+          <code>RelationSettings.lookupEvents</code> is on (else within the 5 minutes);
         </li>
         <li>
           on the filter: “rentals at Kadıköy Pier” is a condition on the rental itself, served by an

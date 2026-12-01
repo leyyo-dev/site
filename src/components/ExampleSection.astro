@@ -117,9 +117,9 @@ const CALL_LINE = /^(?:(?:const|let) [^=]+= )?await (?:request\(|browser\.|app\.
  */
 const USE_LINE = /^(?:(?:const|let)\s+[^=]+=\s*)?await\s|^console\./;
 
-/** A file whose top-level calls are its own job: the entry point and its setup. */
+/** A file whose top-level calls are its own job: the entry point, its setup, a test. */
 const SETUP_FILE =
-  /(?:^|\/)scripts\/|(?:^|\/)(?:main|[\w-]+\.main|setup|[\w-]+\.setup|index|app)\.ts$/;
+  /(?:^|\/)scripts\/|(?:^|\/)(?:main|[\w-]+\.main|setup|[\w-]+\.setup|index|app)\.ts$|\.(?:test|spec)\.ts$/;
 
 /** The title of a box with the code that uses what the files above declare. */
 const USING_TITLE = 'Using it';
@@ -288,6 +288,9 @@ const DECLARED =
 const moduleOf = (from: string, to: string): string => {
   const pkg = /^packages\/([\w-]+)\/src\//.exec(to);
   if (pkg !== null) return `@velo/${pkg[1]}`;
+  // a file of an installed package, seen from outside it, is imported by the package's name
+  const dep = /^node_modules\/((?:@[\w.-]+\/)?[\w.-]+)\//.exec(to);
+  if (dep !== null && !from.startsWith(`node_modules/${dep[1]}/`)) return dep[1] ?? '';
   const path = posix.relative(posix.dirname(from), to.replace(/\.(ts|tsx|js|mjs|cjs)$/, ''));
   return path.startsWith('.') ? path : `./${path}`;
 };
@@ -305,7 +308,8 @@ const localImports = (
   const here = boxes[index]?.title;
   if (here === undefined || !here.includes('.')) return [];
   const body = codeOnly(bodies[index] ?? '');
-  const lines: string[] = [];
+  // one import per module, also when several files of an installed package are shown
+  const byModule = new Map<string, string[]>();
   boxes.forEach((other, at) => {
     if (at === index || other.title === undefined || !other.title.includes('.')) return;
     const names = [...(bodies[at] ?? '').matchAll(DECLARED)]
@@ -316,10 +320,11 @@ const localImports = (
           new RegExp(`(^|[^\\w$.'"])${n.replace(/\$/g, '\\$')}([^\\w$]|$)`, 'm').test(body),
       )
       .filter((n) => ![...body.matchAll(DECLARED)].some((m) => m[1] === n));
-    if (names.length > 0)
-      lines.push(`import { ${names.join(', ')} } from '${moduleOf(here, other.title)}';`);
+    if (names.length === 0) return;
+    const from = moduleOf(here, other.title);
+    byModule.set(from, [...(byModule.get(from) ?? []), ...names]);
   });
-  return lines;
+  return [...byModule].map(([from, names]) => `import { ${names.join(', ')} } from '${from}';`);
 };
 
 /**
@@ -335,8 +340,18 @@ const importsSpread = (
   const { imports, rest, lead } = importsOf(head.code);
   if (imports.length === 0) return boxes;
   const bodies = [rest, ...boxes.slice(1).map((b) => b.code)];
-  const uses = (body: string, name: string): boolean =>
-    new RegExp(`(^|[^\\w$.'"])${name.replace(/\$/g, '\\$')}([^\\w$]|$)`, 'm').test(codeOnly(body));
+  const uses = (body: string, name: string): boolean => {
+    // only what the page shows: a name used by hidden lines alone is not imported in the box
+    const code = codeOnly(exampleDisplay.visible(body));
+    const found = new RegExp(`(^|[^\\w$.'"])${name.replace(/\$/g, '\\$')}(?=[^\\w$]|$)`, 'gm');
+    return [...code.matchAll(found)].some((m) => {
+      const end = (m.index ?? 0) + m[0].length;
+      const before = code.slice(0, (m.index ?? 0) + (m[1] ?? '').length);
+      // a key of an object or a parameter (`config: {...}`, `(id: string)`) is not a use
+      const isKey = /^\s*:(?!:)/.test(code.slice(end)) && /(?:^|[{,(])\s*$/.test(before);
+      return !isKey;
+    });
+  };
   const used = new Set<string>();
   const out = bodies.map((body, index) => {
     const lines: string[] = [];
@@ -377,12 +392,36 @@ const importsSpread = (
   });
   return boxes.map((box, index) => {
     const part = out[index];
+    // imports the box already starts with join the others, before the imports of local files
+    const own = (part?.body ?? box.code).trim().split('\n');
+    const head = own.findIndex((l) => !/^import\s.*;\s*$/.test(l));
+    const rest = head < 0 ? '' : own.slice(head).join('\n');
+    // a name the hidden lines used is left out of the import the box shows
+    const written = (head < 0 ? own : own.slice(0, head)).flatMap((l) => {
+      const m = /^import (type )?\{ ([^}]*) \} from (.+)$/.exec(l);
+      if (m === null) return [l];
+      const names = (m[2] ?? '')
+        .split(',')
+        .map((n) => n.trim())
+        .filter((n) => n !== '');
+      const kept = names.filter((n) =>
+        uses(
+          rest,
+          n
+            .replace(/^type /, '')
+            .split(' as ')
+            .pop() ?? n,
+        ),
+      );
+      return kept.length === 0 ? [] : [`import ${m[1] ?? ''}{ ${kept.join(', ')} } from ${m[3]}`];
+    });
     const lines = [
       ...(index === 0 ? left.map((l) => l.text) : []),
       ...(part?.lines ?? []),
+      ...written,
       ...localImports(boxes, bodies, index),
     ];
-    let body = (part?.body ?? box.code).trim();
+    let body = rest.trim();
     for (const name of exported.get(index) ?? []) {
       body = body.replace(
         new RegExp(

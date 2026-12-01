@@ -26,12 +26,13 @@ export const CONFIG_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'config-define',
-        title: 'The rental settings of a shop',
+        title: 'Rentals that last up to three days in Istanbul',
         intro:
-          '`envSource()` reads `process.env`; the example passes its own variables, as a test would. The report has a line per key: the currency kept its default, the time zone came from `TZ`.',
+          'Velo opened in Istanbul and Berlin, and the rental service had `48` and `izmir` written into its code. They moved into a config section with those values as defaults, so each deployment says only what differs: three days instead of two, two cities, the local time zone. The time zone was already in `TZ` on every pod, so the field reads that name too. `envSource()` reads `process.env`; here it gets the deployment’s variables directly (hidden in a real service). The report tells where each value came from: the currency kept its default, the time zone came from `TZ`.',
         kind: 'run',
         logs: false,
-        code: `import { Alias, Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
+        code: `// src/rentals/rentals.config.ts
+import { Alias, Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.shop');
@@ -41,9 +42,10 @@ class RentalsConfig {
   @Field('leyyo.core.Integer') @Max(168) maxHours = 48;
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
   @Field('List<leyyo.core.PlainText>') cities: string[] = ['izmir'];
-  @Field('leyyo.core.PlainText') @Alias('TZ') timeZone = 'UTC';
+  @Field('leyyo.core.PlainText') @Alias('TZ') timeZone = 'UTC'; // the pods already set TZ
 }
 
+// src/main.ts: the Istanbul deployment's variables
 config.load({
   sources: [
     envSource({
@@ -51,9 +53,12 @@ config.load({
     }),
   ],
 });
+
+// src/rentals/rental.service.ts
 const rentals = config.get(RentalsConfig);
 out('rentals', rentals);
 
+// "where did 72 come from?" asked on a call: the report answers
 const report = config.report().filter((line) => line.section === 'velo.shop.RentalsConfig');
 out('report', report);`,
       },
@@ -70,11 +75,13 @@ out('report', report);`,
     examples: [
       {
         id: 'config-sources',
-        title: 'Prices from the config server, one key overridden on the pod',
-        intro: 'The `server` source stands for a config server the service reads at the start.',
+        title: 'Raise the late fee on one pod while the server keeps the prices',
+        intro:
+          'Velo’s prices live on a config server, shared by every service that shows a price. During a trial in one city, the team wanted a higher late fee on that pod alone, without touching the server. The environment comes after the server, so one variable wins over it. The `server` source stands for the config server the service reads at the start.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, ConfigKey, defineNamespace, envSource, Field, type ConfigSource } from '@leyyo/core';
+        code: `// src/pricing/pricing.config.ts
+import { Config, config, ConfigKey, defineNamespace, envSource, Field, type ConfigSource } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -85,6 +92,8 @@ class PricingConfig {
   @Field('leyyo.core.Integer') @ConfigKey() lateFeeEur = 5;
 }
 
+// src/main.ts
+// what the config server holds under velo.pricing
 const values = new Map<string, unknown>([
   ['velo.pricing.vat-rate', 20],
   ['velo.pricing.deposit', 80],
@@ -92,9 +101,9 @@ const values = new Map<string, unknown>([
 ]);
 const server: ConfigSource = { name: 'server', keys: () => values.keys(), get: (key) => values.get(key) };
 
+// later wins: the trial pod's variable comes after the server
 config.load({ sources: [server, envSource({ env: { PRICING_LATE_FEE_EUR: '10' } })] });
-const pricing = config.get(PricingConfig);
-out('pricing', pricing);
+out('pricing', config.get(PricingConfig));
 
 const report = config.report().filter((line) => line.section === 'velo.shop.PricingConfig');
 out('report', report);`,
@@ -103,7 +112,7 @@ out('report', report);`,
         id: 'config-sources-env',
         title: 'The variables arrive with the request, not in process.env',
         intro:
-          'On a Cloudflare Worker the deploy’s variables come as the `env` of the first `fetch`, so `process.env` is empty when the service loads. `config.load({ env })` builds the usual sources (the files of `config/`, then the variables) from them. The second load is the mistake a colleague made the next day: variables and a source of his own together.',
+          'Velo moved its fleet lookup to a Cloudflare Worker. There the deploy’s variables come as the `env` of the first `fetch`, so `process.env` is empty when the service loads, and the first deploy ran on every default. `config.load({ env })` builds the usual sources (the files of `config/`, then the variables) from them. The second load is the mistake a colleague made the next day: the variables and a source of his own together. Neither would quietly win; the load refuses.',
         kind: 'run',
         logs: false,
         code: `// src/worker.ts
@@ -121,13 +130,13 @@ config.$testReset(); // hide
 // what the Worker's fetch(request, env) got
 const env = { DEPLOY_ENV: 'staging', FLEET_MAX_BIKES_PER_RIDER: '3', FLEET_CITY: 'berlin' };
 config.load({ env });
-const fleet = config.get(FleetConfig);
-out('fleet', fleet);
+out('fleet', config.get(FleetConfig));
 
+// the next day: variables and an own source together
 try {
-  config.load({ env, sources: [envSource({ env })] }); // which would win? neither: refused
+  config.load({ env, sources: [envSource({ env })] });
 } catch (e) {
-  out('error', (e as DeveloperError).code);
+  out('(e as DeveloperError).code', (e as DeveloperError).code); // pass env to your own source instead
 }`,
       },
     ],
@@ -143,12 +152,13 @@ try {
     examples: [
       {
         id: 'config-mistakes',
-        title: 'Three wrong values',
+        title: 'Hear about every wrong value at once',
         intro:
-          'The load is refused as a whole, and the values of the previous load stay as they were.',
+          'A deploy to the new US region came with a week of rentals in hours (200), a currency Velo does not take (`USD`) and a VAT rate typed as a word. In the old service the first one stopped the start, then the next deploy found the second. The load now names all three, refuses as a whole, and the values of the previous load stay.',
         kind: 'run',
         logs: false,
-        code: `import { config, ConfigLoadError, envSource } from '@leyyo/core';
+        code: `// src/main.ts: the US region's variables
+import { config, ConfigLoadError, envSource } from '@leyyo/core';
 
 try {
   config.load({
@@ -160,20 +170,21 @@ try {
   });
 } catch (e) {
   const error = e as ConfigLoadError;
-  out('refused', error.items.map((item) => item.message));
+  out('error.items', error.items.map((item) => item.message));
 }
 
-const Rentals = config.classOf<{ maxHours: number }>('velo.shop.RentalsConfig');
-out('maxHours', config.get(Rentals).maxHours);`,
+const Rentals = config.classOf<{ maxHours: number }>('velo.shop.RentalsConfig'); // hide
+out('maxHours', config.get(Rentals).maxHours); // the previous load's value, untouched`,
       },
       {
         id: 'config-mistakes-typo',
-        title: 'A typo in a key',
+        title: 'Find out why 72 hours never arrived',
         intro:
-          '`RENTALS_MAX_HOUR` has the prefix of a section but no field reads it; the load goes on and answers the warning.',
+          'Ops set the rental limit to 72 and riders still could not book a third day. The variable was `RENTALS_MAX_HOUR`, one letter short. It has the prefix of a section but no field reads it, so the load goes on and answers a warning that points at it.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource } from '@leyyo/core';
+        code: `// src/main.ts
+import { config, envSource } from '@leyyo/core';
 
 const warnings = config.load({ sources: [envSource({ env: { RENTALS_MAX_HOUR: '72' } })] });
 out('warnings', warnings);`,
@@ -190,11 +201,13 @@ out('warnings', warnings);`,
     examples: [
       {
         id: 'config-copies',
-        title: 'The live store and the archive',
-        intro: 'The fork keeps the fields with their rules and markers, under its own prefix.',
+        title: 'Point the archive at its own database',
+        intro:
+          'Finished rentals older than a year go to an archive database, which needs exactly the settings of the live one: a host and a pool. Instead of a second class with the same two fields, the archive is a fork of the store’s section, with the fields, their rules and markers, under its own prefix.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, defineNamespace, envSource, Field, forkConfig } from '@leyyo/core';
+        code: `// src/store/store.config.ts
+import { Config, config, defineNamespace, envSource, Field, forkConfig } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -203,21 +216,26 @@ class StoreConfig {
   @Field('leyyo.core.PlainText') host = 'localhost';
   @Field('leyyo.core.Integer') poolSize = 10;
 }
+
+// src/store/archive-store.config.ts
 const ArchiveStoreConfig = forkConfig(StoreConfig, 'velo.shop.ArchiveStore', { prefix: 'ARCHIVE_STORE' });
 
+// src/main.ts
 config.load({
   sources: [envSource({ env: { STORE_HOST: 'db.velo.internal', ARCHIVE_STORE_HOST: 'archive.velo.internal' } })],
 });
-out('live', config.get(StoreConfig).host);
-out('archive', config.get(ArchiveStoreConfig).host);`,
+out('config.get(StoreConfig).host', config.get(StoreConfig).host);
+out('config.get(ArchiveStoreConfig).host', config.get(ArchiveStoreConfig).host);`,
       },
       {
         id: 'config-copies-off',
-        title: 'The cache turned off',
-        intro: 'Nothing of the section is read; the code asks before it connects.',
+        title: 'Run a small city without Redis',
+        intro:
+          'A pilot town has a few dozen bikes, and a Redis there would cost more than it saves. The cache section is `switchable`, so that deployment sets `CACHE=off`: nothing of the section is read, and the code asks before it connects.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
+        code: `// src/cache/cache.config.ts
+import { Config, config, defineNamespace, envSource, Field } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -226,8 +244,11 @@ class CacheConfig {
   @Field('leyyo.core.PlainText') url = 'redis://localhost';
 }
 
+// src/main.ts: the pilot town's variables
 config.load({ sources: [envSource({ env: { CACHE: 'off' } })] });
-out('cache', config.isEnabled(CacheConfig));`,
+
+// src/cache/cache.module.ts: connect only when the cache is on
+out('config.isEnabled(CacheConfig)', config.isEnabled(CacheConfig));`,
       },
     ],
     nest: 'Two `registerAs` namespaces written out twice, or a factory that builds both from a prefix; turning a feature off is a key the code checks itself.',
@@ -242,12 +263,13 @@ out('cache', config.isEnabled(CacheConfig));`,
     examples: [
       {
         id: 'config-secrets',
-        title: 'The key of the payment provider, not given',
+        title: 'Start the shop before the payment key is there',
         intro:
-          'The section is read by the payment service only, so the shop starts without the key when payments are off; reading it is what fails.',
+          'The payment provider’s key arrives days after a new city’s shop goes up, and the shop should still start: it shows the fleet, it just does not take money yet. Only the payment service reads the section, so it is `onDemand`: the start goes on without the key, and the first read of the section is what fails.',
         kind: 'run',
         logs: false,
-        code: `import { ClearEnv, Config, config, ConfigLoadError, defineNamespace, envSource, Field, Secret } from '@leyyo/core';
+        code: `// src/payments/payments.config.ts
+import { ClearEnv, Config, config, ConfigLoadError, defineNamespace, envSource, Field, Secret } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -255,25 +277,29 @@ const FQN = defineNamespace('velo.shop');
 class PaymentsConfig {
   @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
   @Field('leyyo.core.PlainText') merchant = 'velo';
-  @Field('leyyo.core.PlainText | undefined') @ClearEnv() webhookUrl?: string;
+  @Field('leyyo.core.PlainText | undefined') @ClearEnv() webhookUrl?: string; // no child process inherits it
 }
 
+// src/main.ts: a new city, no key yet
 config.load({ sources: [envSource({ env: {} })] });
+
+// src/payments/payment.service.ts: the first rider who pays
 try {
   config.get(PaymentsConfig);
 } catch (e) {
   const error = e as ConfigLoadError;
-  out('refused', error.items.map((item) => item.message));
+  out('error.items', error.items.map((item) => item.message));
 }`,
       },
       {
         id: 'config-secrets-loaded',
-        title: 'The key given',
+        title: 'Keep the payment key out of the logs and the environment',
         intro:
-          'The code reads `apiKey` as it is; a log line gets it masked, the report never shows it, and its key and that of the webhook are gone from the environment after the load.',
+          'The key arrived. The payment service reads `apiKey` as it is; a log line of the section gets it masked, the report never shows it, and its variable and the webhook’s are gone from the environment after the load, so a child process or a crash dump never sees them.',
         kind: 'run',
         logs: false,
-        code: `import { config, envSource, redact } from '@leyyo/core';
+        code: `// src/main.ts
+import { config, envSource, redact } from '@leyyo/core';
 
 const env: Record<string, string | undefined> = {
   PAYMENTS_API_KEY: 'pk_live_51Hc0ffee',
@@ -282,10 +308,10 @@ const env: Record<string, string | undefined> = {
 };
 config.load({ sources: [envSource({ env })] });
 
-const Payments = config.classOf('velo.shop.PaymentsConfig');
+const Payments = config.classOf('velo.shop.PaymentsConfig'); // hide
 out('in a log line', redact(config.get(Payments)));
 out('report', config.report().find((line) => line.key === 'PAYMENTS_API_KEY'));
-out('environment', env);`,
+out('env', env); // only the merchant is left`,
       },
     ],
     nest: 'No secret marker: a key read from `ConfigService` is a plain string in logs and errors, and it stays in `process.env`.',
@@ -299,54 +325,58 @@ out('environment', env);`,
     examples: [
       {
         id: 'config-changes',
-        title: 'The VAT rate changes, the deposit does not',
+        title: 'Follow a new VAT rate without a restart',
         intro:
-          'The pricing section of the earlier example; only its VAT rate has a listener, so the deposit of the same change is dropped. Applying the same values again ends `unchanged`.',
+          'A new tax law moved VAT to 21 on the first of the month, and nobody wanted to restart every pricing pod at midnight. The quote service listens to the VAT rate, so it takes the new value at once. The deposit, sent in the same change, has no listener and is dropped: nothing in the service would notice it, so it waits for the next start. Applying the same values again would end `unchanged`. The pricing section is the one of the earlier example.',
         kind: 'run',
         logs: false,
-        code: `import { config } from '@leyyo/core';
+        code: `// src/pricing/quote.service.ts
+import { config } from '@leyyo/core';
 import { configChanges } from '@leyyo/app-config';
 
-const Pricing = config.classOf<{ vatRate: number; depositEur: number }>('velo.shop.PricingConfig');
+const Pricing = config.classOf<{ vatRate: number; depositEur: number }>('velo.shop.PricingConfig'); // hide
 config.onChange(Pricing, 'vatRate', (next, previous) => {
-  out('vatRate changed', { previous, next });
+  out('vatRate', { previous, next }); // reprice the open quotes
 });
 
 const [result] = await configChanges.apply(
   { 'velo.pricing': { 'vat-rate': 21, deposit: 100 } },
   { actor: 'ops', reason: 'new tax law' },
 );
-out('outcome', result?.outcome);
-out('vatRate', config.get(Pricing).vatRate);
-out('depositEur', config.get(Pricing).depositEur);`,
+out('result.outcome', result?.outcome);
+out('depositEur', config.get(Pricing).depositEur); // still the value of the start`,
       },
       {
         id: 'config-changes-refused',
-        title: 'A change with a wrong value',
-        intro: 'The whole change is refused; the VAT rate stays 21.',
+        title: 'A word where a number belongs',
+        intro:
+          'Someone typed `high` into the VAT field of the console. The value does not fit the field’s type, so the whole change is refused and the VAT rate stays 21.',
         kind: 'run',
         logs: false,
-        code: `import { configChanges } from '@leyyo/app-config';
+        code: `// what the console sent
+import { configChanges } from '@leyyo/app-config';
 
 const [result] = await configChanges.apply(
   { 'velo.pricing': { 'vat-rate': 'high' } },
   { actor: 'ops', reason: 'typo in the console' },
 );
-out('outcome', result?.outcome);
-out('error', result?.error?.name);`,
+out('result.outcome', result?.outcome);
+out('result.error.name', result?.error?.name);`,
       },
       {
         id: 'config-changes-audit',
-        title: 'Who changed what',
-        intro: 'Only the change that reached the values is in the record.',
+        title: 'Answer “when did VAT change, and why?”',
+        intro:
+          'Finance asked when prices started showing 21% and who decided it. The record keeps only the change that reached the values; the refused one never did.',
         kind: 'run',
         logs: false,
-        code: `import { configChanges } from '@leyyo/app-config';
+        code: `// src/admin/config-history.ts
+import { configChanges } from '@leyyo/app-config';
 
 const [change] = configChanges.audit;
-out('actor', change?.actor);
-out('reason', change?.reason);
-out('changes', change?.changes);`,
+out('change.actor', change?.actor);
+out('change.reason', change?.reason);
+out('change.changes', change?.changes);`,
       },
     ],
     nest: '`ConfigService` values are read once at the start; a new value is a restart, or a watcher and a reload of your own.',
@@ -361,12 +391,13 @@ out('changes', change?.changes);`,
     examples: [
       {
         id: 'config-server',
-        title: 'The rental service, with the server and without it',
+        title: 'Take the values from the config server, and start even when it is down',
         intro:
-          'Wired once at the start, before the application starts; the values come in the bootstrap stage.',
+          'Velo keeps the values of every service on one config server, with a history and a way back. The rental service wires it once in `main.ts`, before the application starts; the values come in the bootstrap stage. One night the server was down during a deploy, and the rental service still started on its own files and variables, then took the server’s values when it came back.',
         kind: 'code',
         source: 'app-mono: workspaces/config-client (README, test/config-server.test.ts)',
-        code: `import { config, Config, ConfigKey, defineNamespace, Field } from '@leyyo/core';
+        code: `// src/orders/orders.config.ts
+import { config, Config, ConfigKey, defineNamespace, Field } from '@leyyo/core';
 import { HttpClient } from '@leyyo/http';
 import { configServer } from '@leyyo/app-config-client';
 
@@ -378,6 +409,7 @@ class OrdersConfig {
 }
 config.onChange(OrdersConfig, 'pageSize'); // may change while running
 
+// src/main.ts
 // AppConfig: a section of the application with the address of the server
 new HttpClient({ name: 'config-server', baseUrl: config.get(AppConfig).configServerUrl }).attach();
 configServer.use({ client: 'config-server', environment: 'prod' });
@@ -399,13 +431,14 @@ configServer.use({ client: 'config-server', environment: 'prod' });
     examples: [
       {
         id: 'config-mounted-secrets',
-        title: 'The database password, from /var/run/secrets',
+        title: 'Read the database password from the mounted secret',
         intro:
-          'A temporary folder (`folder`) stands for the mounted volume; the host and the pool come from the environment.',
+          'Velo’s security review asked that no password sit in the environment of a pod, where any child process inherits it. The platform team mounts secrets as files instead, one per key, under `/var/run/secrets`. A source of a few lines reads them; it comes after the environment, so it wins, and the report names it. A temporary folder stands for the mounted volume (hidden); the host and the pool come from the environment.',
         kind: 'run',
         logs: false,
-        code: `import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+        code: `// src/orders/orders-db.config.ts
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os'; // hide
 import { join } from 'node:path';
 import { Config, config, defineNamespace, envSource, Field, redact, Secret, type ConfigSource } from '@leyyo/core';
 
@@ -418,6 +451,7 @@ class OrdersDbConfig {
   @Field('leyyo.core.Integer') poolMax = 10;
 }
 
+// src/config/secret-files.source.ts
 function secretFiles(path: string): ConfigSource {
   const cache = new Map<string, string>();
   return {
@@ -427,7 +461,7 @@ function secretFiles(path: string): ConfigSource {
       if (!cache.has(key) && readdirSync(path).includes(key)) cache.set(key, readFileSync(join(path, key), 'utf8').trim());
       return cache.get(key);
     },
-    clear: (keys) => keys.forEach((key) => cache.delete(key)),
+    clear: (keys) => keys.forEach((key) => cache.delete(key)), // forget them after a good load
   };
 }
 
@@ -435,6 +469,7 @@ function secretFiles(path: string): ConfigSource {
 const folder = mkdtempSync(join(tmpdir(), 'velo-secrets-'));
 writeFileSync(join(folder, 'ORDERS_DB_PASSWORD'), 's3cr3t-from-vault\\n');
 // hide-end
+// src/main.ts: folder is /var/run/secrets/orders-db on the pod
 config.load({
   sources: [envSource({ env: { ORDERS_DB_HOST: 'db.velo.internal', ORDERS_DB_POOL_MAX: '20' } }), secretFiles(folder)],
 });
@@ -456,11 +491,13 @@ rmSync(folder, { recursive: true }); // hide`,
     examples: [
       {
         id: 'config-for-authors',
-        title: 'A source that reads a JSON file',
-        intro: 'The file holds values by section; the source gives them as keys.',
+        title: 'Let the pricing team keep their values in one JSON file',
+        intro:
+          'The pricing team keeps its values in a JSON file grouped by section, the way they think of them. A source has to give keys, so `flattenConfig` turns the groups into the keys `@ConfigKey` fields are read under.',
         kind: 'run',
         logs: false,
-        code: `import { type ConfigSource, flattenConfig } from '@leyyo/core';
+        code: `// src/config/pricing-file.source.ts
+import { type ConfigSource, flattenConfig } from '@leyyo/core';
 
 const file = { 'velo.pricing': { 'vat-rate': 20, deposit: 80 }, LOG_LEVEL: 'info' };
 const keys = flattenConfig(file);
@@ -470,12 +507,13 @@ out('keys', [...pricingFile.keys()]);`,
       },
       {
         id: 'config-for-authors-instance',
-        title: 'The second instance of a driver',
+        title: 'Give a driver a second, named instance',
         intro:
-          'The store section of an earlier example stands for the config of a driver; the instance `reports` reads a fork of it under its own prefix.',
+          'A driver author wants a service to run a second connection for its reports, configured apart from the main one. The store section of an earlier example stands for the driver’s config; the instance `reports` reads a fork of it under its own prefix.',
         kind: 'run',
         logs: false,
-        code: `import { config, configOptionsOf, sourceSettings } from '@leyyo/core';
+        code: `// src/store-driver.ts
+import { config, configOptionsOf, sourceSettings } from '@leyyo/core';
 
 const StoreConfig = config.classOf('velo.shop.StoreConfig');
 const reports = sourceSettings.of('velo.shop.StoreConfig', StoreConfig, { area: 'store', name: 'reports' }, 'default');

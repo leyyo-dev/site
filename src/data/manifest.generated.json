@@ -2,11 +2,11 @@
   "outputs": {
     "manifest-read": [
       {
-        "label": "package",
+        "label": "manifest.package",
         "code": "{\n  \"name\": \"@velo/rentals\",\n  \"version\": \"1.4.0\"\n}"
       },
       {
-        "label": "fqnPrefix",
+        "label": "manifest.fqnPrefix",
         "code": "\"velo.rentals\""
       },
       {

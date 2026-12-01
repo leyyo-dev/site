@@ -161,9 +161,10 @@ export const DIAGRAMS: readonly Diagram[] = [
     ],
   },
   {
-    page: 'portions',
-    section: 'pair',
-    title: 'Pairs filled at the read: one read per target entity, whatever the length of the list',
+    page: 'refs',
+    section: 'lookup',
+    title:
+      'Lookups filled at the read: one read per target entity, whatever the length of the list',
     actors: [
       { id: 'app', label: 'Shop page' },
       { id: 'service', label: 'Catalog service' },
@@ -174,13 +175,13 @@ export const DIAGRAMS: readonly Diagram[] = [
       {
         from: 'service',
         to: 'db',
-        label: 'read the bikes: each stores\nits brand as a portion (the id)',
+        label: 'read the bikes: each stores\nits brand as a ref (the id)',
       },
       { from: 'service', to: 'db', label: 'one read of the brands\nof all the bikes' },
       {
         from: 'service',
         to: 'service',
-        label: 'fill each portion with its pair:\n{ id, name } in the caller’s language',
+        label: 'fill each ref with its lookup:\n{ id, name } in the caller’s language',
       },
       { from: 'service', to: 'app', label: 'bikes with brand { id, name }', isReply: true },
       {

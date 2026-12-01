@@ -1434,11 +1434,11 @@
     },
     {
       "repo": "entity-mono",
-      "description": "Entities of the Leyyo platform for Node.js: portions, projections, isolation, trash and cache-aside over document stores",
+      "description": "Entities of the Leyyo platform for Node.js: refs, projections, isolation, trash and cache-aside over document stores",
       "packages": [
         {
           "name": "@leyyo/entity",
-          "description": "Entities of the Leyyo platform for Node.js: definitions, repositories, portions, isolation, trash and cache-aside",
+          "description": "Entities of the Leyyo platform for Node.js: definitions, repositories, refs, isolation, trash and cache-aside",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -1520,7 +1520,7 @@
         },
         {
           "name": "@leyyo/entity-http",
-          "description": "The standard endpoints of a Leyyo entity as an HTTP contract: lists, filters, views and pairs",
+          "description": "The standard endpoints of a Leyyo entity as an HTTP contract: lists, filters, views and lookups",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -1602,7 +1602,7 @@
         },
         {
           "name": "@leyyo/entity-types",
-          "description": "Entity types of the Leyyo platform, for Node.js and front ends alike: portions, pairs, system users and lists",
+          "description": "Entity types of the Leyyo platform, for Node.js and front ends alike: refs, lookups, system users and lists",
           "type": "x-js-component",
           "stability": "stable",
           "tags": [
@@ -1726,7 +1726,7 @@
         },
         {
           "name": "@leyyo/file-types",
-          "description": "File types of the Leyyo platform, for Node.js and front ends alike: the portion an entity keeps of a file, its pair and its wrap",
+          "description": "File types of the Leyyo platform, for Node.js and front ends alike: the ref an entity keeps of a file, its lookup and its wrap",
           "type": "x-js-component",
           "stability": "stable",
           "tags": [
@@ -2766,7 +2766,7 @@
         },
         {
           "name": "@leyyo/orm-drizzle",
-          "description": "Drizzle on a pool of a Leyyo SQL driver, shared when the parameters match, with pairs and search",
+          "description": "Drizzle on a pool of a Leyyo SQL driver, shared when the parameters match, with lookups and search",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [

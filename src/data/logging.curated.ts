@@ -20,37 +20,48 @@ export const LOGGING_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'logging-lines',
-        title: 'A rental, logged as it is booked',
-        intro: 'The boxes are the lines the logger wrote.',
+        title: 'Lines the support desk can search by rental',
+        intro:
+          'When a rider calls the Izmir shop about a rental, the desk searches the logs for its id. That only works when the id is a field, not a word glued into a sentence. So the rental service writes a message and its fields, the shop goes on every line once, and the price override the desk did by hand lands in the audit family. The boxes are the lines the logger wrote.',
         kind: 'run',
-        code: `import { logger, NotFoundError } from '@leyyo/core';
+        code: `// src/rentals/rental.service.ts
+import { logger, NotFoundError } from '@leyyo/core';
 
 const log = logger.named('velo.shop.RentalService');
-const rentals = log.child({ shop: 'izmir' });
+const izmir = log.child({ shop: 'izmir' }); // every line of this shop says so
 
-rentals.info('rental booked', { rentalId: 'r-1042', bikeId: 'b-17', hours: 3 });
-rentals.tagged('audit').warn('price overridden', { rentalId: 'r-1042', by: 'desk-1' });
-rentals.debug('price table', () => ({ rows: 240 })); // not written: debug is off by default
-rentals.error('rental not closed', new NotFoundError('No rental r-9'), { rentalId: 'r-9' });`,
+izmir.info('rental booked', { rentalId: 'r-1042', bikeId: 'b-17', hours: 3 });
+
+// the desk lowered the price by hand: audit wants to see that
+izmir.tagged('audit').warn('price overridden', { rentalId: 'r-1042', by: 'desk-1' });
+
+// debug is off by default, so the function never runs and the table is never counted
+izmir.debug('price table', () => ({ rows: 240 }));
+
+izmir.error('rental not closed', new NotFoundError('No rental r-9'), { rentalId: 'r-9' });`,
       },
       {
         id: 'logging-inject',
-        title: 'A logger per class, injected',
-        intro: 'The subclass logs under its own name, with no code of its own for it.',
+        title: 'Tell bike returns from e-bike returns in the logs',
+        intro:
+          'E-bikes came to Velo later, and their return needs a battery check, so `EbikeReturnService` extends the plain one. Nobody wanted to pass a logger name through constructors for that. The injected logger is named after the class of the instance, so each return logs under its own name.',
         kind: 'run',
-        code: `import { InjectLogger, type Logger } from '@leyyo/core';
+        code: `// src/returns/return.service.ts
+import { InjectLogger, type Logger } from '@leyyo/core';
 
 class ReturnService {
-  @InjectLogger() accessor log!: Logger;
+  @InjectLogger() accessor log!: Logger; // made on first read, named after this.constructor
 
   close(rentalId: string): void {
     this.log.info('rental closed', { rentalId });
   }
 }
+
+// src/returns/ebike-return.service.ts
 class EbikeReturnService extends ReturnService {}
 
 new ReturnService().close('r-1042');
-new EbikeReturnService().close('r-1043');`,
+new EbikeReturnService().close('r-1043'); // logs as EbikeReturnService, with no code for it`,
       },
     ],
     nest: '`new Logger(RentalService.name)` of `@nestjs/common` writes a message with an optional context; fields, tags and the correlation id of the call are code of your own or a library such as nestjs-pino.',
@@ -65,12 +76,16 @@ new EbikeReturnService().close('r-1043');`,
     examples: [
       {
         id: 'logging-masked',
-        title: 'A careless line',
-        intro: 'Everything here was given to the logger as it is.',
+        title: 'Debug a payment call without leaking the keys',
+        intro:
+          'The payment provider was timing out, and a developer logged the whole request to see why: headers, account and all. Nobody had to remember which values were secret. The logger masked the token, the password, the credentials in the proxy and even the ones inside a sentence before any writer saw the line, and the error written twice is in full only once.',
         kind: 'run',
-        code: `import { logger, ServiceUnavailableError } from '@leyyo/core';
+        code: `// src/payments/payment.client.ts
+import { logger, ServiceUnavailableError } from '@leyyo/core';
 
 const log = logger.named('velo.shop.PaymentClient');
+
+// everything as it is, in a hurry
 log.info('calling the provider', {
   url: 'https://pay.example/charge',
   headers: { authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZGEifQ.c2lnbmF0dXJl' },
@@ -80,10 +95,10 @@ log.info('calling the provider', {
 });
 const failed = new ServiceUnavailableError('The provider did not answer', {
   provider: 'kestrel-pay',
-  $sensitive: { merchantKey: 'mk_live_9' },
+  $sensitive: { merchantKey: 'mk_live_9' }, // never written
 });
 log.error('charge failed', failed);
-log.error('charge failed again', failed);`,
+log.error('charge failed again', failed); // the same error: only its head this time`,
       },
     ],
     nest: 'The built-in `ConsoleLogger` writes what it is given; since 12.6 its `redact` option takes paths to mask, and a JWT in a text stays as it is.',
@@ -98,14 +113,16 @@ log.error('charge failed again', failed);`,
     examples: [
       {
         id: 'logging-writer',
-        title: 'The stdout writer, attached at startup',
+        title: 'Get the rental service’s lines to the cluster’s log agent',
         intro:
-          'A stream of the example stands in for `process.stdout`, so the page can show what reached it; a service leaves `stream` out. The time and the context are left out of the outputs; the second box is the same line in the text form (`LOG_FORMAT=text`).',
+          'The rental service moved into Kubernetes, and the cluster’s log agent collects whatever a pod writes to stdout, one JSON line per record. So `main.ts` attaches the stdout writer before anything logs. Here a stream stands in for `process.stdout` (hidden), so the page can show what reached it; a service leaves `stream` out. The time and the context are left out of the outputs; the second box is the same line as a developer sees it with `LOG_FORMAT=text`.',
         kind: 'run',
         logs: false,
-        code: `import { logger, renderText } from '@leyyo/core';
+        code: `// src/main.ts
+import { logger } from '@leyyo/core';
+import { renderText } from '@leyyo/core'; // hide
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
-import { Writable } from 'node:stream';
+import { Writable } from 'node:stream'; // hide
 
 // hide-start
 const written: string[] = [];
@@ -116,13 +133,16 @@ const stream = new Writable({
   },
 });
 // hide-end
-// main.ts, before anything logs:
+// first thing at startup, before anything logs
 StdoutWriterProvider.create().stdout({ stream }).attach();
-logger.setFormat('json'); // or LOG_FORMAT=json
+logger.setFormat('json'); // what the agent parses; LOG_FORMAT=json does the same
 
+// src/rentals/rental.service.ts
 const log = logger.named('velo.shop.RentalService').child({ shop: 'izmir' });
 log.info('rental booked', { rentalId: 'r-1042', hours: 3 });
-await logger.flush(); // lines wait for the next turn of the event loop; flush writes them now
+
+// lines wait for the next turn of the event loop; a task that ends now flushes them
+await logger.flush();
 // hide-start
 const [json] = written.join('').trim().split('\\n').map((l) => JSON.parse(l) as Record<string, unknown>);
 const { time, context, ...line } = json ?? {};
@@ -135,19 +155,20 @@ out('the same line as text', record === undefined ? '' : renderText(record).slic
       },
       {
         id: 'logging-pino',
-        title: 'pino instead: stdout and a file at once',
+        title: 'Keep a log file on the old station box, and stdout too',
         intro:
-          'pino’s transports run in worker threads, so a slow file never holds up a call. pino comes with the package; import it from there when you need it.',
+          'One station still runs the service on a small box with no log agent, and the technician who visits it wants a file to read. pino writes to stdout and to a file at once; its transports run in worker threads, so a slow disk never holds up a rental. pino comes with the package; import it from there when you need it.',
         kind: 'code',
         source: 'log-mono/workspaces/pino/README.md',
         result:
           'every line goes to stdout and to ./logs/app.log, as JSON in the active schema; leyyo masked it before pino got it',
-        code: `import { PinoWriterProvider } from '@leyyo/log-pino';
+        code: `// src/main.ts
+import { PinoWriterProvider } from '@leyyo/log-pino';
 
-// stdout, asynchronously
+// on a pod: stdout, asynchronously
 PinoWriterProvider.create().attach();
 
-// or several targets through pino transports
+// on the station box: stdout and a file, through pino transports
 PinoWriterProvider.create()
   .pino({
     transport: {
@@ -172,25 +193,28 @@ PinoWriterProvider.create()
     examples: [
       {
         id: 'logging-levels',
-        title: 'Debug for one class, quiet for the rest of the shop',
+        title: 'Find a wrong price on a running service, without a redeploy',
         intro:
-          'The shop logs at `warn`; a change over the air turns on `debug` for the price service alone, and the change itself is an audit line.',
+          'A rider was charged the weekend price on a Tuesday, and only the price service knows why. The shop logs at `warn`, as it should on a busy day. Ops turned on `debug` for the price service alone, over the air, with the ticket as the reason; the change itself is written first, as an audit line, and the stock service stays quiet.',
         kind: 'run',
-        code: `import { logger } from '@leyyo/core';
+        code: `// src/main.ts
+import { logger } from '@leyyo/core';
 import { logLevels } from '@leyyo/log-levels';
 
 logLevels.install(); // once at startup
 logLevels.setLevels({ 'velo.shop.*': 'warn' });
 
+// src/pricing/price.service.ts and src/stock/stock.service.ts
 const prices = logger.named('velo.shop.PriceService');
 const stock = logger.named('velo.shop.StockService');
-prices.debug('price table read'); // not written
+prices.debug('price table read'); // not written: the shop is at warn
 stock.warn('stock low');
 
+// from the central application, on every pod
 logLevels.ota.setLevels({ 'velo.shop.PriceService': 'debug' }, { actor: 'ops', reason: 'ticket 4711' });
 prices.debug('price table read'); // written now
-stock.info('stock counted'); // still not written
-out('rule', logLevels.match('velo.shop.PriceService'));
+stock.info('stock counted'); // still quiet
+out('rule', logLevels.match('velo.shop.PriceService')); // which rule decided
 logLevels.resetLevels('ota').resetLevels('code'); // hide`,
       },
     ],
@@ -205,40 +229,48 @@ logLevels.resetLevels('ota').resetLevels('code'); // hide`,
     examples: [
       {
         id: 'logging-ecs',
-        title: 'A refused rental, as Elasticsearch gets it',
+        title: 'Filter Kibana by shop when a booking is refused',
         intro:
-          'One request to a service with the ECS schema; the boxes are the lines its handler wrote, as the writer writes them. The time, the host, the process, the ids of the run and the rest of the stack are left out.',
+          'Velo’s logs go to Elasticsearch, and the ops dashboard is built on Elastic’s own field names. On a busy Saturday the Izmir shop reported refused bookings, and ops wanted every refusal of that shop and that user in one filter. The service maps its call context once in `main.ts`: the user to an ECS field, the shop to a label, the plan to an extra value. The boxes are the lines the handler wrote, as Elasticsearch gets them; the time, the host, the process, the ids of the run and the rest of the stack are left out. The request comes from a test kit (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { ConflictError, defineAslRules, defineNamespace, Field, Input, logger, Output } from '@leyyo/core';
-import { Post } from '@leyyo/common-http';
-import { EcsSchemaProvider } from '@leyyo/log-ecs';
-import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
-import { Public } from '@leyyo/security';
+        code: `// src/shop/shop.context.ts
+import { defineAslRules, defineNamespace } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
+// what every call of the shop knows about itself
 const shopCtx = defineAslRules<{ userId: string; shopId: string; plan: string }>(FQN.of('ShopCtx'), {
   userId: 'leyyo.core.PlainText',
   shopId: 'leyyo.core.PlainText',
   plan: 'leyyo.core.PlainText',
 });
 
-// main.ts: where each context value goes in Elasticsearch.
+// src/main.ts
+import { EcsSchemaProvider } from '@leyyo/log-ecs';
+
+// where each context value goes in Elasticsearch
 const ecs = EcsSchemaProvider.create()
   .schema({
     context: (read, to) => {
       to.field('user.id', read(shopCtx.tokens.userId)); // an ECS field
-      to.label('shop', read(shopCtx.tokens.shopId)); // labels.shop, a keyword
-      to.extra('plan', read(shopCtx.tokens.plan)); // ctx.custom, a JSON text
+      to.label('shop', read(shopCtx.tokens.shopId)); // labels.shop, a keyword to filter on
+      to.extra('plan', read(shopCtx.tokens.plan)); // ctx.custom: searchable, never a column
     },
   })
   .attach();
 
+// src/rentals/rentals.controller.ts
+import { ConflictError, Field, Input, logger, Output } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
 class BookDto {
   @Field('leyyo.core.PlainText') bikeId!: string;
 }
+
 @Controller({ path: '/rentals' })
 @Public()
 class RentalsController {
@@ -246,6 +278,7 @@ class RentalsController {
   @Input(BookDto)
   @Output('undefined')
   book(input: BookDto): void {
+    // in Velo the sign-in guard fills these; written here to keep it short
     shopCtx.set('userId', 'u-42');
     shopCtx.set('shopId', 'izmir');
     shopCtx.set('plan', 'basic');
@@ -257,11 +290,11 @@ class RentalsController {
   }
 }
 
+// hide-start
 const app = await testKit.app({ classes: [RentalsController, HttpServerHost] });
-const lines = logger.$testCapture(); // hide
+const lines = logger.$testCapture();
 await app.inject({ method: 'POST', path: '/rentals', body: { bikeId: 'b-17' } });
 await app.stop();
-// hide-start
 const RUN = ['@timestamp', 'host', 'process', 'trace', 'span', 'service'];
 const shown = (line: Record<string, unknown>) => {
   const kept = Object.fromEntries(Object.entries(line).filter(([k]) => !RUN.includes(k)));
@@ -289,17 +322,18 @@ out('a line with an error', refused === undefined ? {} : shown(ecs.toObject(refu
     examples: [
       {
         id: 'logging-correlation',
-        title: 'A rental in the shop that asks the stock service',
+        title: 'Follow one booking through two services',
         intro:
-          'Both services run in one process here; the remote goes through the in-memory server, as it would go over the network. The box lists the lines of both services with the kind and the correlation id of their context.',
+          'A rider complained that a booking at the Izmir shop took ages, and support wanted to see what happened. The booking had gone through the shop and the stock service, and nobody had ever passed an id between them by hand. One search for the call’s correlation id, `c-7f3a91`, found both services’ lines, in order. Here both services run in one process (hidden); the remote goes through the in-memory server as it would over the network. The box lists the lines of both services with the kind and the correlation id of their context.',
         kind: 'run',
         logs: false,
-        code: `import { Field, Inject, Input, logger, Output } from '@leyyo/core';
+        code: `// stock-api/src/stock.api.ts: the contract both services share
+import { Field, Inject, Input, logger, Output } from '@leyyo/core';
 import { contract, Get, HttpApi, Path, Post } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { testKit } from '@leyyo/test';
+import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
   @Path() @Field('leyyo.core.PlainText') bikeId!: string;
@@ -315,7 +349,7 @@ class StockApi {
   }
 }
 
-// The stock service
+// stock-service/src/stock.controller.ts
 @Controller()
 @Public()
 class StockController extends StockApi {
@@ -324,33 +358,37 @@ class StockController extends StockApi {
     return Object.assign(new StockDto(), { inStock: 3 });
   }
 }
-// The shop, calling it
+
+// shop-service/src/bookings.controller.ts
 @Remote({ baseUrl: 'http://stock/shop-api', timeoutMs: 1000 })
 class StockRemote extends StockApi {}
+
 @Controller({ path: '/bookings' })
 @Public()
 class BookingsController {
   @Inject(StockRemote) accessor stock!: StockRemote;
+
   @Post()
   async book(): Promise<void> {
     const log = logger.named('velo.shop.RentalService');
     log.info('booking b-17');
+    // no id passed here: the remote sends the call's correlation id on by itself
     const { inStock } = await this.stock.count(Object.assign(new BikeIdDto(), { bikeId: 'b-17' }));
     log.info('booked', { inStock });
   }
 }
 
+// hide-start
 const app = await testKit.app({ classes: [StockController, StockRemote, BookingsController, HttpServerHost], http: { contextPath: 'shop-api' }, remote: true });
 await app.inject({ method: 'POST', path: '/shop-api/bookings', headers: { 'correlation-id': 'c-7f3a91' } });
-// hide-start
 out(
   'the lines of both services',
   app.logs
     .filter((l) => l.logger.startsWith('velo.'))
     .map((l) => ({ logger: l.logger, message: l.message, kind: l.context?.kind, correlationId: l.context?.correlationId })),
 );
-// hide-end
-await app.stop();`,
+await app.stop();
+// hide-end`,
       },
     ],
     nest: 'An id passed by hand: a middleware reads it, an interceptor of the HTTP client sends it, and a logger library of your own (nestjs-cls with pino) writes it on every line.',
@@ -364,18 +402,19 @@ await app.stop();`,
     examples: [
       {
         id: 'logging-template',
-        title: 'The template, built from the code',
+        title: 'Stop Elasticsearch from guessing the log fields',
         intro:
-          'The full list of fields and types is the table below; here, the shape Elasticsearch receives for the labels and the error. `ctx` is not mapped dynamically.',
+          'Velo’s first week on Elasticsearch: `error.type` had been guessed as `text`, so the alert “more than ten `ConflictError`s a minute” could not count it, and a field one service invented made a column for all. The mapping now comes from the same code that writes the lines. The full list of fields and types is the table below; here, the shape Elasticsearch receives for the labels and the error. `ctx` is not mapped dynamically.',
         kind: 'run',
         logs: false,
-        code: `import { EcsSchemaProvider } from '@leyyo/log-ecs';
+        code: `// tools/log-template.ts
+import { EcsSchemaProvider } from '@leyyo/log-ecs';
 
 const ecs = EcsSchemaProvider.create().attach();
 const template = ecs.buildTemplate();
 const { properties, dynamic_templates } = template.template.mappings;
-out('dynamic templates', dynamic_templates);
-out('error', properties['error']);
+out('dynamic_templates', dynamic_templates); // labels.* as keywords: filter and count
+out('error', properties['error']); // error.type a keyword, the message searched by words
 // hide-start
 const flat: Record<string, string> = {};
 const walk = (props: Record<string, { type?: string; properties?: Record<string, unknown> }>, prefix: string) => {
@@ -390,14 +429,14 @@ out('every field', flat);
       },
       {
         id: 'logging-template-install',
-        title: 'Into the cluster: once per release',
+        title: 'Put the template in before the new version logs',
         intro:
-          'A step of the deploy (or a job of the release) writes the template; the data stream of the service uses it from its next rollover.',
+          'A release that adds a call field must not let its first lines arrive before the mapping that types them. So Velo’s deploy pipeline writes the template in a step of its own, before the rollout; the service’s data stream uses it from its next rollover.',
         kind: 'code',
         source: 'A deploy step, written for this page; the template comes from @leyyo/log-ecs',
         result:
           'logs-velo.rentals-production is a data stream whose fields are typed by the template; Kibana filters labels.shop: izmir and error.type: ConflictError as exact values',
-        code: `// deploy step: the template of this release
+        code: `// tools/write-log-template.ts: a step of the deploy, before the rollout
 import { writeFileSync } from 'node:fs';
 import { EcsSchemaProvider } from '@leyyo/log-ecs';
 
@@ -430,28 +469,31 @@ PUT _index_template/logs-velo
     examples: [
       {
         id: 'logging-pressure',
-        title: 'A log agent that stopped reading',
+        title: 'Keep renting bikes when the log agent hangs',
         intro:
-          'A second writer, named, on a stream that takes 1 KB and never drains; its backlog is limited to 2 KB, so most of the 100 lines are dropped and counted, and the drop is reported on stderr.',
+          'During a cluster upgrade the log agent on one node stopped reading for a few minutes. The stock count of the Alsancak branch kept logging, and rentals kept working: what the agent did not take waited up to the limit, the rest was dropped and counted, and stderr said so. Here a stream that takes 1 KB and never drains stands in for the hung agent (hidden), with the backlog limited to 2 KB so the page does not need 16 MiB of lines. When the agent goes away for good, the writer stops and the process goes on.',
         kind: 'run',
         logs: false,
-        code: `import { logger } from '@leyyo/core';
+        code: `// src/main.ts
+import { logger } from '@leyyo/core';
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
-import { Writable } from 'node:stream';
+import { Writable } from 'node:stream'; // hide
 
-// A target that takes one write and then hangs: its callback never comes.
+// hide-start
 const stuck = new Writable({ highWaterMark: 1024, write() {} });
+// hide-end
 const agent = StdoutWriterProvider.create('agent')
   .stdout({ stream: stuck, isBuffered: false, maxBacklogBytes: 2048 })
   .attach();
 
+// src/stock/stock-count.job.ts
 const log = logger.named('velo.shop.StockService');
 for (let index = 0; index < 100; index++) {
-  log.info('stock counted', { branch: 'izmir-alsancak', bikes: index });
+  log.info('stock counted', { branch: 'izmir-alsancak', bikes: index }); // never waits for the agent
 }
-const dropped = agent.dropped; // { lines, bytes }
-out('dropped.lines', dropped.lines);
-stuck.destroy(); // the agent goes away: the writer stops, the process goes on`,
+
+out('agent.dropped.lines', agent.dropped.lines); // what never reached the agent, counted
+stuck.destroy(); // hide`,
       },
     ],
     nest: 'Whatever the logger library does: `console.log` to a blocked pipe holds the event loop, pino’s destination drops or waits by its own options.',
@@ -465,14 +507,17 @@ stuck.destroy(); // the agent goes away: the writer stops, the process goes on`,
     examples: [
       {
         id: 'logging-stack',
-        title: 'A stack before and after',
+        title: 'Read a stack on a phone during an outage',
         intro:
-          '`shorten` is what the logger applies to every stack it writes; the legend is logged once at the start (the working directory left out here).',
+          'The on-call developer at Velo reads alerts on a phone, and a stack of the rental service was mostly `/srv/rentals/node_modules/@...` before the part that mattered. With the log stack installed, the project, `node_modules` and the scopes shrink to a few characters, and Node’s own frames go. `shorten` is what the logger applies to every stack it writes. The legend is logged once at the start (the working directory left out here).',
         kind: 'run',
         logs: false,
-        code: `import { logStack } from '@leyyo/log-stack';
+        code: `// src/main.ts
+import { logStack } from '@leyyo/log-stack';
 
-logStack.addShortcut('v', 'velo').addPrefix('/srv/rentals');
+logStack.addShortcut('v', 'velo').addPrefix('/srv/rentals'); // @velo is v, the pod's folder is ~/
+
+// a stack as it came in the alert
 const stack = [
   'ConflictError: Bike b-17 is taken',
   '    at RentalService.book (/srv/rentals/dist/rentals/rental.service.js:42:11)',
@@ -497,12 +542,13 @@ out('legend', legend.replace(process.cwd() + '/', '<working directory>/')); // h
     examples: [
       {
         id: 'logging-causes',
-        title: 'A hook that reads a config with a typo',
+        title: 'Know which key to fix when the start fails in a hook',
         intro:
-          'The fleet module opens its database in a bootstrap hook, and the deployment set the port to `five`. The start fails with the hook’s error, and under it the cause says which key to fix. The text of the line is shown without its time and the stack frames (the config source and the lifecycle are hidden).',
+          'A new developer on the fleet team copied the staging env file and typed the port as `five`. The fleet service opens its database in a bootstrap hook, so the start failed with the hook’s error, and on its own that would only say “a hook failed”. Under it, the cause names the key to fix. The text of the line is shown without its time and the stack frames; the config source and the lifecycle are hidden.',
         kind: 'run',
         logs: false,
-        code: `import { Config, config, Container, Field, Injectable, Lifecycle, logger, OnBootstrap, Registry, renderText } from '@leyyo/core';
+        code: `import { Config, config, Field, Injectable, OnBootstrap } from '@leyyo/core';
+import { Container, Lifecycle, logger, Registry, renderText } from '@leyyo/core'; // hide
 import { testTool } from '@leyyo/core/testing'; // hide
 
 // src/fleet/fleet-db.config.ts
@@ -512,7 +558,7 @@ class FleetDbConfig {
   @Field('leyyo.core.Integer') port = 5432;
 }
 
-// src/fleet/fleet.ts: the section is read in a hook, so its error comes wrapped
+// src/fleet/fleet.ts: the section is read in a hook, so its error comes wrapped in the hook's
 @Injectable()
 class Fleet {
   @OnBootstrap() open(): void {
@@ -523,8 +569,8 @@ class Fleet {
 config.useSources(testTool.source({ FLEET_DB_PORT: 'five' }, 'env')); // hide
 const lines = logger.$testCapture(); // hide
 const lifecycle = new Lifecycle({ container: new Container({ classes: [Fleet] }), registry: new Registry() }); // hide
-await lifecycle.start().catch(() => undefined); // the start fails
 // hide-start
+await lifecycle.start().catch(() => undefined); // the start fails
 const failed = lines.find((l) => l.error?.causes !== undefined && l.error.causes.length > 0);
 const text = failed === undefined ? [] : renderText(failed).split('\\n').filter((line) => !/^ {4}(at |Caused by)/.test(line));
 out('the text log', text.map((line, index) => (index === 0 ? line.slice(13).trim().replace(/durationMs=\\d+/, 'durationMs=…').replace(/  app#.*$/, '') : line)));
@@ -543,11 +589,14 @@ config.$testReset();
     examples: [
       {
         id: 'logging-warnings',
-        title: 'Two overriders that change nothing, one on purpose',
-        intro: 'The start warns about the one without `@Suppress` only; the box is its warning.',
+        title: 'Keep an empty overrider on purpose, and say why',
+        intro:
+          'Velo’s rental service overrides the mail and SMS services of its shared notification package. The mail overrider was left empty after a refactor by mistake; the SMS one is empty on purpose, a placeholder until the SMS provider is chosen. The start warns about the first only, because the second says why it is empty. The box is the warning; the lifecycle is hidden.',
         kind: 'run',
         logs: false,
-        code: `import { Container, Injectable, Lifecycle, logger, Overridable, Overrider, Registry, Suppress } from '@leyyo/core';
+        code: `// packages/notifications/src/notifications.ts: Velo's shared package
+import { Injectable, Overridable, Overrider, Suppress } from '@leyyo/core';
+import { Container, Lifecycle, logger, Registry } from '@leyyo/core'; // hide
 
 @Injectable()
 class MailService {
@@ -562,12 +611,14 @@ class SmsService {
   }
 }
 
+// src/notifications/velo-mail.service.ts: emptied by a refactor, nobody noticed
 @Overrider(MailService)
-class MyMailService extends MailService {}
+class VeloMailService extends MailService {}
 
+// src/notifications/velo-sms.service.ts
 @Overrider(SmsService)
 @Suppress('leyyo.core.override.empty', 'a placeholder until the SMS provider is chosen')
-class MySmsService extends SmsService {}
+class VeloSmsService extends SmsService {}
 
 // hide-start
 const lines = logger.$testCapture();
@@ -575,10 +626,8 @@ const lifecycle = new Lifecycle({
   container: new Container({ classes: [MailService, SmsService] }),
   registry: new Registry(),
 });
-// hide-end
 await lifecycle.start();
 await lifecycle.stop();
-// hide-start
 out(
   'warned',
   lines
@@ -599,47 +648,55 @@ out(
     examples: [
       {
         id: 'logging-root',
-        title: 'A level that comes from an admin form',
-        intro: '`verbose` is no level, so the form refuses it.',
+        title: 'Refuse a log level the admin form made up',
+        intro:
+          'Velo’s ops panel has a free text box for the level of a logger, and someone typed `verbose`, a level of another tool. The panel now checks the text against the levels leyyo knows and offers them as the choices instead.',
         kind: 'run',
         logs: false,
-        code: `import { LogLevelItems } from '@leyyo/core';
+        code: `// src/admin/log-level.validator.ts
+import { LogLevelItems } from '@leyyo/core';
 
-const asked = 'verbose';
-const isLevel = (LogLevelItems as readonly string[]).includes(asked);
-out('valid', isLevel);
-out('levels', LogLevelItems);`,
+function isLogLevel(text: string): boolean {
+  return (LogLevelItems as readonly string[]).includes(text);
+}
+
+out('verbose', isLogLevel('verbose')); // not a leyyo level
+out('LogLevelItems', LogLevelItems); // the choices, most severe first`,
       },
       {
         id: 'logging-root-effect',
-        title: 'What is in effect',
+        title: 'Ask a running service how it logs',
         intro:
-          'Run after the examples above, in the same process: the ECS schema and the rules of `@leyyo/log-levels` are attached, and the loggers above were used. The limits are the defaults.',
+          'Before a release, someone asked whether the shop really writes ECS JSON and which loggers it has. The service’s diagnostics route answers from the root logger itself instead of from someone’s memory of the config. Run after the examples above, in the same process: the ECS schema and the rules of `@leyyo/log-levels` are attached, and the loggers above were used. The limits are the defaults.',
         kind: 'run',
         logs: false,
-        code: `import { DEFAULT_LOG_LIMITS, logger } from '@leyyo/core';
+        code: `// src/admin/logging-diagnostics.ts
+import { DEFAULT_LOG_LIMITS, logger } from '@leyyo/core';
 
 logger.named('velo.shop.TariffService').info('tariffs loaded', { count: 12 });
-out('format', logger.format);
-out('schema', logger.schema?.tech);
-out('level', logger.levelOf('velo.shop.TariffService'));
+
+out('logger.format', logger.format);
+out('logger.schema?.tech', logger.schema?.tech);
+out('level', logger.levelOf('velo.shop.TariffService')); // the rules' level, else LOG_LEVEL, else info
 out('loggers', logger.names().filter((name) => name.startsWith('velo.shop.')));
-out('limits', DEFAULT_LOG_LIMITS);`,
+out('DEFAULT_LOG_LIMITS', DEFAULT_LOG_LIMITS);`,
       },
       {
         id: 'logging-root-pii',
-        title: 'A key of the shop’s own, masked',
+        title: 'Mask the IBANs of partner payouts',
         intro:
-          '`mask` shows a value as a line would hold it: the e-mail and the token by the built-in keys, the IBAN once the shop names its key.',
+          'Velo pays its station partners every week, and the payout lines carried their IBANs in clear, since `iban` is no key leyyo knows. One line in `main.ts` names it. `mask` shows a payout as a line would hold it: the e-mail and the token masked by the built-in keys, the IBAN by the new one.',
         kind: 'run',
         logs: false,
-        code: `import { logger } from '@leyyo/core';
+        code: `// src/main.ts
+import { logger } from '@leyyo/core';
 
 logger.addPiiKeys(['iban']);
 out('own keys', logger.piiKeys().filter((key) => key.source !== 'builtin'));
 
+// src/payouts/payout.service.ts
 const payout = { customerEmail: 'ayse.kaya@example.com', iban: 'TR33 0006 1005 1978 6457 8413 26', apiToken: 'kp_live_51', plan: 'weekly' };
-out('masked', logger.mask(payout));`,
+out('logger.mask(payout)', logger.mask(payout));`,
       },
     ],
     nest: '`app.useLogger(...)` and `Logger.overrideLogger(...)` pick the logger; limits, masked keys and levels per class are the work of the logger library you add.',
@@ -653,12 +710,13 @@ out('masked', logger.mask(payout));`,
     examples: [
       {
         id: 'logging-own-writer',
-        title: 'Lines into a log store of the shop',
+        title: 'Send the shop’s lines to the log store it already pays for',
         intro:
-          "The store is an array here; a real writer sends a batch on `flush` too. The writer is labelled `shop-store:store`, in the `log-writer` area, and writes JSON only (`supports('text', 'leyyo')` is `false`).",
+          "Velo’s shops already had a log store from their point-of-sale vendor, and leyyo has no package for it. The writer is a small class: it gets lines already built and masked, so it only puts them somewhere; the password below never reaches it. The store is an array here; a real writer sends a batch on `flush` too. The writer is labelled `shop-store:store`, in the `log-writer` area, and writes JSON only (`supports('text', 'leyyo')` is `false`).",
         kind: 'run',
         logs: false,
-        code: `import { logger, LogWriterProvider, LogWriterSetup, type LogFormat, type LogLine, type LogWriterSetupOptions, type ProviderFactory } from '@leyyo/core';
+        code: `// src/logging/shop-store.writer.ts
+import { logger, LogWriterProvider, LogWriterSetup, type LogFormat, type LogLine, type LogWriterSetupOptions, type ProviderFactory } from '@leyyo/core';
 
 class ShopStoreWriter extends LogWriterProvider<unknown[]> {
   readonly formats: readonly LogFormat[] = ['json'];
@@ -672,14 +730,18 @@ class ShopStoreWriter extends LogWriterProvider<unknown[]> {
     super('shop-store', name, options.writer);
   }
   protected write(line: LogLine, _format: LogFormat): void {
+    // the line is masked and limited already: only put it somewhere
     const { level, logger: name, message } = line.record;
     this.native.push({ level, logger: name, message, fields: line.record.fields });
   }
 }
 
+// src/main.ts
 const store = ShopStoreWriter.create('store').attach();
+
+// src/rentals/rental.service.ts
 logger.named('velo.shop.RentalService').info('rental closed', { rentalId: 'r-1042', password: 'hunter2' });
-out('stored', store.native);`,
+out('store.native', store.native);`,
       },
     ],
     nest: 'A class implementing `LoggerService`, given to `app.useLogger`: it gets the message and its arguments as they were written, and masking, levels and the JSON shape are its own work.',
@@ -693,14 +755,15 @@ out('stored', store.native);`,
     examples: [
       {
         id: 'logging-own-schema',
-        title: 'Lines for a store that wants flat keys and stream labels',
+        title: 'Give a Loki-style store the labels it indexes',
         intro:
-          'Built without attaching here, as the page already attached the ECS schema; an application attaches its one schema with `.attach()`.',
+          'A partner city runs Velo on its own cluster, where logs go to a store that wants flat keys and a few stream labels, not ECS. A schema of their own turns each record into that shape, and the context mapping says the shop is a stream label, in the store’s own words. Built without attaching here, as the page already attached the ECS schema; an application attaches its one schema with `.attach()`.',
         kind: 'code',
         source: 'Written for this page, on the shape of log-mono/workspaces/ecs/src/ecs.ts',
         result:
           '{ "ts": "2026-11-21T10:00:00.000Z", "lvl": "info", "msg": "rental booked", "stream": { "service": "rentals", "shop": "izmir" }, "rentalId": "r-1042" }',
-        code: `import { LogSchemaProvider, LogSchemaSetup, type LogRecord, type LogSchemaOptions, type LogSchemaSetupOptions, type ProviderFactory } from '@leyyo/core';
+        code: `// src/logging/stream-schema.provider.ts
+import { LogSchemaProvider, LogSchemaSetup, type LogRecord, type LogSchemaOptions, type LogSchemaSetupOptions, type ProviderFactory } from '@leyyo/core';
 
 interface StreamTarget {
   /** A stream label: few values, indexed by the store. */
@@ -735,7 +798,7 @@ export class StreamSchemaProvider extends LogSchemaProvider<StreamTarget> {
   }
 }
 
-// main.ts (shopCtx: the context fields of the shop, as in the Elastic example)
+// src/main.ts (shopCtx: the context fields of the shop, as in the Elastic example)
 StreamSchemaProvider.create()
   .schema({ context: (read, to) => to.stream('shop', read(shopCtx.tokens.shopId)) })
   .attach();`,

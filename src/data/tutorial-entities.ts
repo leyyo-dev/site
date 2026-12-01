@@ -3,7 +3,7 @@
  * `npm run cli:generate` (`commands/cli-examples.cjs`; `--guide` runs only the guides) after the
  * security tutorial, in the project it left (`my-api`): the bikes leave the SQLite table for
  * `@leyyo/entity` on PostgreSQL, with a new entity, Brand; their data is copied by a task, their
- * routes come from one declaration, a bike stores its brand's portion, a delete goes to the trash,
+ * routes come from one declaration, a bike stores its brand's ref, a delete goes to the trash,
  * every write leaves its event, which the rentals side hears on Kafka, and the tests run on the
  * memory store. The rentals stay in SQL.
  *
@@ -191,8 +191,8 @@ SQL_POSTGRES_FLEET_PASSWORD=Foobar123!!
  */
 const ENV_POSTGRES = `cat >> .env <<'EOF'\n${ENV_FLEET}EOF`;
 const BRAND_ENTITY = `import { Field, Infer } from '@leyyo/core';
-import { Entity, Enum, Filterable, InPair } from '@leyyo/entity';
-import type { Portion } from '@leyyo/entity-types';
+import { Entity, Enum, Filterable, InLookup } from '@leyyo/entity';
+import type { BaseRef } from '@leyyo/entity-types';
 import type { PlainText } from '@leyyo/rule-types';
 import { FQN } from './namespace.ts';
 
@@ -205,10 +205,15 @@ export const BRAND_COUNTRIES = ['IT', 'NL', 'DK'] as const;
 export class Brand {
   /** Given by the desk: \`corvelli\`. */
   id!: PlainText<{ min: 2; max: 30 }>;
-  /** What a pair of a brand calls its name. */
-  @InPair('name') name!: PlainText<{ max: 60 }>;
-  /** inPortion: a bike that stores its brand stores the brand's country with it. */
-  @Field('object') @Enum(BRAND_COUNTRIES, { inPortion: true }) @Filterable() country!: Portion;
+  /** What a lookup of a brand calls its name. */
+  @InLookup('name') name!: PlainText<{ max: 60 }>;
+  /** inRef: a bike that stores its brand stores the brand's country with it. */
+  @Field('object') @Enum(BRAND_COUNTRIES, { inRef: true }) @Filterable() country!: BaseRef;
+}
+
+/** What another record stores of a brand: its id and its country's. */
+export interface BrandRef extends BaseRef {
+  country: BaseRef;
 }
 `;
 
@@ -226,11 +231,10 @@ export const brandRepo = new BrandRepo();
 `;
 
 const BIKE_ENTITY = `import { Field, Infer } from '@leyyo/core';
-import { Entity, Filterable, InHistory, InPair, Relation } from '@leyyo/entity';
-import type { Portion } from '@leyyo/entity-types';
+import { Entity, Filterable, InHistory, InLookup, Relation } from '@leyyo/entity';
 import type { PlainText } from '@leyyo/rule-types';
 import type { BikeKind } from './bike-kind.ts';
-import { Brand } from './brand.entity.ts';
+import { Brand, type BrandRef } from './brand.entity.ts';
 import { FQN } from './namespace.ts';
 
 /** A bike of the fleet: \`velo.rentals.Bike\`. */
@@ -239,11 +243,11 @@ import { FQN } from './namespace.ts';
 export class Bike {
   /** Given, as the rentals know it: \`b-17\`. */
   id!: PlainText<{ min: 3; max: 20 }>;
-  /** What a pair of a bike calls its name. */
-  @InPair('name') model!: PlainText<{ max: 60 }>;
+  /** What a lookup of a bike calls its name. */
+  @InLookup('name') model!: PlainText<{ max: 60 }>;
   @Filterable() kind!: BikeKind;
-  /** Stored as the brand's portion: its id and its country's. */
-  @Field('object | undefined') @Relation(() => Brand) @Filterable() brand?: Portion;
+  /** Stored as the brand's ref: its id and its country's. */
+  @Field('object | undefined') @Relation(() => Brand) @Filterable() brand?: BrandRef;
   /** In the workshop: not rented. Its before and after travel with \`record-updated\`. */
   @InHistory() isInRepair?: boolean;
 }
@@ -482,10 +486,10 @@ export class ${name}Controller extends EntityController(${name}Api, ${name}) {
  * Changes a file of the tutorials before by its text: each pair replaces its first text with the
  * second. Fails when a text is not there, so a change of those tutorials is seen here.
  */
-const swap = (file: string, pairs: readonly (readonly [string, string])[]): string =>
+const swap = (file: string, lookups: readonly (readonly [string, string])[]): string =>
   `node -e '${`const fs = require("node:fs");
 let text = fs.readFileSync(${JSON.stringify(file)}, "utf8");
-for (const [from, to] of ${JSON.stringify(pairs)}) {
+for (const [from, to] of ${JSON.stringify(lookups)}) {
   if (!text.includes(from)) throw new Error(${JSON.stringify(file)} + ": not found: " + from);
   text = text.split(from).join(to);
 }
@@ -698,7 +702,7 @@ describe('the fleet as entities', () => {
   const relay = (): Promise<void> =>
     drainOutbox(new OutboxRelay({ broker: bus() }), () => bus().drain());
 
-  test('a bike keeps its brand as a portion, and a list filters on its country', async () => {
+  test('a bike keeps its brand as a ref, and a list filters on its country', async () => {
     const desk = await as('desk');
     const brand = { id: 'corvelli', name: 'Corvelli', country: { id: 'IT' } };
     testKit.assertSuccess(await app().call(BrandController, 'create', brand, desk));
@@ -891,8 +895,8 @@ const STEPS: readonly Step[] = [
   },
   {
     example: {
-      id: 'tb-portions',
-      title: 'Portions and pairs',
+      id: 'tb-refs',
+      title: 'Refs and lookups',
       intro: '',
       cwd: 'my-api',
       prepare: [...START_DEV],

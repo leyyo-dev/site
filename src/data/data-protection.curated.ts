@@ -18,7 +18,7 @@ import type { PiiSink } from './pii.curated.ts';
  * The setup of every example: a master key made for the run, the memory store, the ring loaded.
  * Hidden in the natural display; the comment line says what an application does instead.
  */
-const SETUP = `// main.ts: dataProtection.configure({ store: new EntityKeyStore() }); PROTECT_MASTER_KEYS from the secrets
+const SETUP = `// src/main.ts: dataProtection.configure({ store: new EntityKeyStore() }), PROTECT_MASTER_KEYS from the secrets
 // hide-start
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
 dataProtection.configure({ store: new MemoryKeyStore() });
@@ -53,7 +53,7 @@ import { dataProtection, ProtectedPayloadInvalidError } from '@leyyo/protect';
 
 ${SETUP}
 
-// password-reset.service.ts
+// src/accounts/password-reset.service.ts
 // hide-start
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const respell = (text: string) => text.slice(0, -1) + ALPHABET[ALPHABET.indexOf(text.at(-1) ?? 'A') ^ 1];
@@ -61,7 +61,7 @@ const respell = (text: string) => text.slice(0, -1) + ALPHABET[ALPHABET.indexOf(
 const resetLinks = dataProtection.forPurpose('velo.account.reset-link');
 const token = resetLinks.protect('u-emma', { ttlMs: 15 * 60_000 }); // goes into ?token=... of the mail
 
-// when the link is opened
+// Emma opens the link
 out('userId', resetLinks.unprotect(token));
 
 const edited = token.slice(0, 40) + (token[40] === 'A' ? 'B' : 'A') + token.slice(41); // someone changed a character
@@ -102,13 +102,14 @@ import { dataProtection } from '@leyyo/protect';
 
 ${SETUP}
 
-// fleet-export.service.ts
+// src/fleet/fleet-export.service.ts
 const exports = dataProtection.forPurpose('velo.export');
 const istanbul = exports.forPurpose('tenant=velo-istanbul');
 
-const file = istanbul.protectBytes(Buffer.from('VX-1042;80;kadikoy'));
+const file = istanbul.protectBytes(Buffer.from('VX-1042;80;kadikoy')); // what Istanbul downloads
 out('csv', istanbul.unprotectBytes(file).toString());
 
+// Copenhagen's manager got hold of the file
 try {
   exports.forPurpose('tenant=velo-kobenhavn').unprotectBytes(file);
 } catch (e) {
@@ -137,10 +138,11 @@ import { dataProtection, ProtectedPayloadExpiredError } from '@leyyo/protect';
 
 ${SETUP}
 
-// staff-invite.service.ts
+// src/staff/staff-invite.service.ts
 const invites = dataProtection.forPurpose('velo.staff.invite');
-const invite = invites.protect('defne-yildirim', { expiresAt: '2026-01-31T23:59:59Z' });
+const invite = invites.protect('defne-yildirim', { expiresAt: '2026-01-31T23:59:59Z' }); // sent in January
 
+// opened in March
 try {
   invites.unprotect(invite);
 } catch (e) {
@@ -170,14 +172,16 @@ import { dataProtection, ProtectedPayloadInvalidError } from '@leyyo/protect';
 
 ${SETUP}
 
-// newsletter.service.ts
+// src/newsletters/newsletter.service.ts
 const unsubscribe = dataProtection.forPurpose('velo.newsletter.unsubscribe-link');
 const path = '/newsletters/unsubscribe?email=emma%40velo.example';
 const signature = unsubscribe.sign(path); // &sig=... next to the path
 
+// Emma clicks her own link
 unsubscribe.verify(path, signature); // throws when it does not hold
 out('unsubscribed', path);
 
+// someone swaps in another address and keeps the signature
 try {
   unsubscribe.verify(path.replace('emma', 'mert'), signature);
 } catch (e) {
@@ -214,12 +218,12 @@ const memory = MemoryEntityStore.create().attach();
 await memory.connect();
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
 // hide-end
-// encrypt-ibans.script.ts
+// scripts/encrypt-ibans.ts
 dataProtection.configure({ store: new EntityKeyStore() });
 const ibans = dataProtection.forPurpose('velo.billing.iban');
 
 try {
-  ibans.protect('TR33 0006 1005 1978 6457 8413 26');
+  ibans.protect('TR33 0006 1005 1978 6457 8413 26'); // the first IBAN, too early
 } catch (e) {
   out('error', (e as DeveloperError).code);
 }
@@ -230,15 +234,16 @@ out('defaultKey', keyRing.defaultKey?.id);`,
       },
       {
         id: 'protect-main',
-        title: 'main.ts and the secret',
-        intro: 'The key store goes where the application sets up its stores.',
+        title: 'Set it up once in main.ts, the master key from the secrets',
+        intro:
+          'In a service there is no script to await: the key store goes where the application sets up its stores, and the master key comes from the secret store of the deployment.',
         kind: 'code',
-        code: `// .env (from the secret store of the deployment, never committed)
-// PROTECT_MASTER_KEYS=<openssl rand -base64 32>
-
+        code: `// src/main.ts
 import { dataProtection } from '@leyyo/protect';
 import { EntityKeyStore } from '@leyyo/protect-entity';
 
+// PROTECT_MASTER_KEYS=<openssl rand -base64 32>, from the secret store of the deployment
+// (a local .env on a developer machine, never committed)
 dataProtection.configure({ store: new EntityKeyStore() }); // store 'main', collection protection_keys`,
         result:
           'At bootstrap the entity stores open, then the ring is loaded from them (its first key made when the collection is empty); cookies, CSRF tokens, `@Encrypted` fields and signed links of the service are protected from then on.',
@@ -266,8 +271,9 @@ import { dataProtection, keyRing } from '@leyyo/protect';
 
 ${SETUP}
 
+// src/sessions/session-keys.ts
 const sessions = dataProtection.forPurpose('caller.cookie').forPurpose('sid');
-const cookie = sessions.protect('session-7'); // made with key 1
+const cookie = sessions.protect('session-7'); // a rider logged in last month: key 1
 
 const next = await keyRing.create(); // what the rotation makes 2 days before the default expires
 out('next', next.id);
@@ -275,7 +281,7 @@ out('protects with', keyRing.defaultKey?.id);
 
 await keyRing.create({ activatesAt: new Date() }); // a key active at once
 out('now protects with', keyRing.defaultKey?.id);
-out('old cookie', sessions.unprotect(cookie));`,
+out('old cookie', sessions.unprotect(cookie)); // the rider is still logged in`,
       },
     ],
     nest: 'A key that never changes, or a new key that logs every user out and makes old records unreadable; ASP.NET Core’s Data Protection API has this ring, Node.js and NestJS have none.',
@@ -300,8 +306,9 @@ import { dataProtection, keyRing, ProtectionKeyRevokedError } from '@leyyo/prote
 
 ${SETUP}
 
+// src/security/leaked-key.ts
 const sessions = dataProtection.forPurpose('caller.cookie').forPurpose('sid');
-const cookie = sessions.protect('session-7');
+const cookie = sessions.protect('session-7'); // a rider's cookie, made with key 1
 
 // the security team, from an admin endpoint
 await keyRing.revoke(1, 'printed in a log');
@@ -315,10 +322,12 @@ out('protects with', keyRing.defaultKey?.id);`,
       },
       {
         id: 'protect-tell-pods',
-        title: 'Telling the other pods at once',
-        intro: 'The package needs no broker; the application tells its pods with its own.',
+        title: 'Tell the other pods at once, not within the hour',
+        intro:
+          'An hour is long when a key has leaked. The package needs no broker; Velo tells its pods with its own.',
         kind: 'code',
-        code: `import { brokers } from '@leyyo/broker';
+        code: `// src/security/key-ring.events.ts
+import { brokers } from '@leyyo/broker';
 import { keyRing } from '@leyyo/protect';
 
 // every pod: a change on one pod makes the others reload before their hour is up
@@ -367,6 +376,7 @@ config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: a })] });
 dataProtection.configure({ store: new MemoryKeyStore() });
 await keyRing.refresh();
 // hide-end
+// src/billing/customer-iban.ts
 const ibans = dataProtection.forPurpose('entity.velo.billing.Customer.iban').forPurpose('tenant=velo-istanbul');
 const iban = ibans.protect('TR33 0006 1005 1978 6457 8413 26'); // under master key a
 
@@ -415,11 +425,12 @@ const memory = MemoryEntityStore.create().attach();
 await memory.connect();
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
 // hide-end
-// main.ts
+// src/main.ts
 const store = new EntityKeyStore(); // { store: 'main', collection: 'protection_keys' }
 dataProtection.configure({ store });
 await keyRing.refresh(); // hide
 
+// Key 2 is due, and two pods try to store it at the same moment
 const [first] = await store.list();
 const key2 = { ...first!, id: 2 };
 out('pod A', await store.insert(key2));
@@ -451,14 +462,15 @@ import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect';
 import { EntityKeyStore } from '@leyyo/protect-entity';
 
+// src/namespace.ts
 const FQN = defineNamespace('velo.billing');
 
-// customer.entity.ts
+// src/billing/customer.entity.ts
 @Entity(FQN, { isolation: ['tenant'] })
 class Customer {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.PlainText') @Encrypted() iban!: string;
+  @Field('leyyo.core.PlainText') @Encrypted() iban!: string; // the database only ever sees a payload
 }
 
 // hide-start
@@ -469,27 +481,30 @@ config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).t
 dataProtection.configure({ store: new EntityKeyStore() });
 await keyRing.refresh();
 // hide-end
-// customer.repo.ts
+// src/billing/customer.repo.ts
 class CustomerRepo extends Repo<Customer> {
   constructor() {
     super(Customer, { collection: 'customers' });
   }
 }
 
+// src/billing/customers.service.ts
 const customers = new CustomerRepo();
 const emma = await customers.insert({ name: 'Emma Lind', iban: 'TR33 0006 1005 1978 6457 8413 26' });
-out('iban', (await customers.get(emma.id)).iban);
+out('iban', (await customers.get(emma.id)).iban); // in clear for the code that reads it
 const stored = [...memory.docs('customers').values()].map((d) => d.value).find((r) => r['name'] === 'Emma Lind') ?? {}; // hide
 out('in the database, a payload of', \`\${String(stored['iban']).length} characters, without TR33: \${!String(stored['iban']).includes('TR33')}\`); // hide`,
       },
       {
         id: 'protect-cookies',
-        title: 'Cookies and CSRF tokens',
+        title: 'Encrypted session cookies without touching a handler',
         intro:
-          'Nothing to change in the handlers; the jar finds data protection when it is set up.',
+          'Velo’s session cookie used to be signed but readable. Once data protection is set up, the cookie jar finds it and encrypts; the handlers stay as they were.',
         kind: 'code',
-        code: `dataProtection.configure({ store: new EntityKeyStore() });
+        code: `// src/main.ts
+dataProtection.configure({ store: new EntityKeyStore() });
 
+// src/sessions/session.middleware.ts
 cookieJar.setSigned(ctx, 'sid', sessionId); // encrypted: caller.cookie > sid
 cookieJar.getSigned(ctx, 'sid');            // undefined when changed, foreign, expired or revoked`,
         result:
@@ -509,7 +524,8 @@ cookieJar.getSigned(ctx, 'sid');            // undefined when changed, foreign, 
       {
         id: 'protect-settings',
         title: 'Shorter keys for a regulated tenant',
-        intro: 'A settings file of the service; the defaults are those of ASP.NET Core.',
+        intro:
+          'The billing service of a city tenant has to rotate its keys monthly. Its settings file shortens the times; the defaults are those of ASP.NET Core.',
         kind: 'code',
         code: `// assets/settings/default.json
 {
@@ -546,9 +562,9 @@ import { config } from '@leyyo/core'; // hide
 import { testTool } from '@leyyo/core/testing'; // hide
 import { dataProtection, keyRing, type ProtectionKeyChanges, type ProtectionKeyStore, type StoredProtectionKey } from '@leyyo/protect';
 
-// vault-key.store.ts
+// src/security/vault-key.store.ts
 class VaultKeyStore implements ProtectionKeyStore {
-  readonly calls: string[] = [];
+  readonly calls: string[] = []; // what the ring asked, for this page
   private readonly _keys = new Map<number, StoredProtectionKey>();
 
   list(): Promise<readonly StoredProtectionKey[]> {
@@ -570,7 +586,7 @@ class VaultKeyStore implements ProtectionKeyStore {
 }
 
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] }); // hide
-// main.ts
+// src/main.ts
 const vault = new VaultKeyStore();
 dataProtection.configure({ store: vault });
 await keyRing.refresh(); // what ProtectionHost does at bootstrap

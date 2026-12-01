@@ -1,6 +1,77 @@
 {
   "objects": [
     {
+      "key": "leyyo.entity.InvalidPortionError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "fqn": "leyyo.entity.InvalidPortionError",
+        "kind": "error",
+        "name": "InvalidPortionError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/errors/invalid-portion.error.ts",
+        "line": 5,
+        "status": 422,
+        "isInherited": true,
+        "parent": "UnprocessableContentError",
+        "message": "{{entity}}.{{field}} is not a valid portion",
+        "params": [
+          "entity",
+          "field"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.PairKey",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "fqn": "leyyo.entity.PairKey",
+        "kind": "literal",
+        "name": "PairKey",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 20
+      }
+    },
+    {
+      "key": "leyyo.entity.PortionMode",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "fqn": "leyyo.entity.PortionMode",
+        "kind": "literal",
+        "name": "PortionMode",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 13,
+        "values": [
+          "historical",
+          "current"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.orm.InPair",
+      "package": "@leyyo/orm",
+      "removedIn": "2.0.23",
+      "last": {
+        "fqn": "leyyo.orm.InPair",
+        "kind": "decorator",
+        "name": "InPair",
+        "package": "@leyyo/orm",
+        "repo": "orm-mono",
+        "source": "workspaces/base/src/decorators.ts",
+        "line": 10,
+        "targets": [
+          "field"
+        ]
+      }
+    },
+    {
       "key": "leyyo.saga.SagaRun",
       "package": "@leyyo/saga",
       "removedIn": "its last version",
@@ -413,6 +484,198 @@
         ],
         "tests": [],
         "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.duplicate-pair-source",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "key": "leyyo.entity.duplicate-pair-source",
+        "kind": "error",
+        "message": "{fqn} has a remote pair source already",
+        "hint": "Relations read the pairs and portions of an entity from one source, so it is registered once.",
+        "fix": "Call pairSources.remote(Product, inject(ProductRemote)) once at startup, not per module or request.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/relations.ts",
+            "line": 149,
+            "message": "{fqn} has a remote pair source already"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.invalid-pair",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "key": "leyyo.entity.invalid-pair",
+        "kind": "error",
+        "message": "pair maps name, icon, color, bgColor or url to a function; {key} is not one",
+        "hint": "A pair has the fixed fields id, name, icon, color, bgColor and url; each computed one is a function of the document.",
+        "fix": "Use one of the keys with a function: @Entity(fqn, { pair: { name: (d) => `${d.first} ${d.last}` } }).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/decorators.ts",
+            "line": 195,
+            "message": "pair maps name, icon, color, bgColor or url to a function; {key} is not one"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/decorators.ts",
+            "line": 432,
+            "message": "A pair field is name, icon, color, bgColor or url, not {o.key}"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/meta.ts",
+            "line": 734,
+            "message": "{getFqn(cls) ?? cls.name}: the pair key {key} comes from one field or one function"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t233",
+            "name": "refuses a key given twice, an unknown key and a field that is not a text",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/pair.test.ts",
+            "line": 85
+          }
+        ],
+        "example": "  test('[entity-t233] refuses a key given twice, an unknown key and a field that is not a text', () => {\n    assert.equal(\n      testTool.codeOf(() => {\n        @Entity('test.pair.Twice', { pair: { icon: () => 'x' } })\n        class Twice {\n          @Field('leyyo.core.PlainText') @InPair('icon') icon!: string;\n        }\n        return entityMeta.of(Twice);\n      }),\n      'leyyo.entity.invalid-pair',\n    );\n    assert.equal(\n      testTool.codeOf(() => InPair('badge' as 'icon')),\n      'leyyo.entity.invalid-pair',\n    );\n    @Entity('test.pair.NotText')\n    class NotText {\n      @Field('leyyo.core.Integer') @InPair('color') color!: number;\n    }\n    assert.equal(\n      testTool.codeOf(() => {\n        entityMeta.verify([NotText]);\n      }),\n      'leyyo.entity.invalid-pair-field',\n    );\n  });\n});\n\ndescribe('pairs', () => {",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.invalid-pair-field",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "key": "leyyo.entity.invalid-pair-field",
+        "kind": "error",
+        "message": "{def.fqn}.{name}: a pair field is a text (or an I18n text for name)",
+        "hint": "A pair is shown as a label, so its fields are texts; only name may be an I18n map, flattened to the language.",
+        "fix": "Declare {name} as a string (name may also be an @I18n() field), or compute the {key} with @Entity(fqn, { pair: { {key}: (d) => ... } }).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/meta.ts",
+            "line": 488,
+            "message": "{def.fqn}.{name}: a pair field is a text (or an I18n text for name)"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t233",
+            "name": "refuses a key given twice, an unknown key and a field that is not a text",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/pair.test.ts",
+            "line": 85
+          }
+        ],
+        "example": "  test('[entity-t233] refuses a key given twice, an unknown key and a field that is not a text', () => {\n    assert.equal(\n      testTool.codeOf(() => {\n        @Entity('test.pair.Twice', { pair: { icon: () => 'x' } })\n        class Twice {\n          @Field('leyyo.core.PlainText') @InPair('icon') icon!: string;\n        }\n        return entityMeta.of(Twice);\n      }),\n      'leyyo.entity.invalid-pair',\n    );\n    assert.equal(\n      testTool.codeOf(() => InPair('badge' as 'icon')),\n      'leyyo.entity.invalid-pair',\n    );\n    @Entity('test.pair.NotText')\n    class NotText {\n      @Field('leyyo.core.Integer') @InPair('color') color!: number;\n    }\n    assert.equal(\n      testTool.codeOf(() => {\n        entityMeta.verify([NotText]);\n      }),\n      'leyyo.entity.invalid-pair-field',\n    );\n  });\n});\n\ndescribe('pairs', () => {",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.no-pair-source",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "key": "leyyo.entity.no-pair-source",
+        "kind": "error",
+        "message": "{def.fqn}.{field.name}: the relation targets {fqn}, which has no repository or remote (pairSources.remote)",
+        "hint": "A relation reads the portions of its target from the local repository or from the remote of the service that owns it; a repository is registered when its module loads, so a module that nothing imports never registers it.",
+        "fix": "Import the module of the repository of {target.name} where the application starts (src/main.ts), create one, or register the owner: pairSources.remote({target.name}, inject({target.name}Remote)).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/entity-source.host.ts",
+            "line": 31,
+            "message": "{def.fqn}.{field.name}: the relation targets {fqn}, which has no repository or remote (pairSources.remote)"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/repo.ts",
+            "line": 4904,
+            "message": "{definition.fqn}.{first?.field.name ?? '?'}: the relation targets {entity}, which has no repository or remote (pairSources.remote)"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t639",
+            "name": "a relation whose target has no repository or remote fails the start, not the first write",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/entity-schema.test.ts",
+            "line": 451
+          },
+          {
+            "id": "entity-t642",
+            "name": "a pair source registered in an @OnReady hook counts; a missing one still fails the start",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/entity-schema.test.ts",
+            "line": 476
+          }
+        ],
+        "example": "test('[entity-t639] a relation whose target has no repository or remote fails the start, not the first write', async () => {\n  const started = testTool.lifecycle([EntityStoreHost, EntitySourceHost]);\n  await started.start();\n  await started.stop();\n\n  @Entity('test.schema.Maker', { mode: 'current' })\n  class Maker {\n    @Field('leyyo.core.PlainText') id!: string;\n  }\n  @Entity('test.schema.Cycle', { mode: 'current' })\n  class Cycle {\n    @Field('leyyo.core.PlainText') id!: string;\n    @Relation(() => Maker) maker!: unknown;\n  }\n  repo(Cycle, 'cycles');\n  const error = await testTool.rejectionOf(\n    testTool.lifecycle([EntityStoreHost, EntitySourceHost]).start(),\n  );\n  testMatch.like(error, { code: 'leyyo.entity.no-pair-source' });\n  repo(Maker, 'makers');\n  const again = testTool.lifecycle([EntityStoreHost, EntitySourceHost]);\n  await again.start();\n  await again.stop();\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.system-portion",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.59",
+      "last": {
+        "key": "leyyo.entity.system-portion",
+        "kind": "error",
+        "message": "{def.fqn}.{field.name}: system and isolation fields are written by the repository and never follow a source",
+        "hint": "id, the system dates, createdBy/updatedBy and the isolation fields are set by the repository, never by a relation, enum or polymorphic.",
+        "fix": "Remove @Relation, @Enum or @Polymorphic from {field.name}, or give the relation a field of another name.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/meta.ts",
+            "line": 357,
+            "message": "{def.fqn}.{field.name}: system and isolation fields are written by the repository and never follow a source"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t207",
+            "name": "system and isolation fields are never relations or enums",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/meta.test.ts",
+            "line": 383
+          }
+        ],
+        "example": "test('[entity-t207] system and isolation fields are never relations or enums', () => {\n  @Entity('test.entity.SystemRelation', { mode: 'current' })\n  class SystemRelation {\n    @Relation(() => Country) createdBy!: unknown;\n  }\n  @Entity('test.entity.IsolationRelation', { isolation: ['tenant'], mode: 'current' })\n  class IsolationRelation {\n    @Relation(() => Country) tenant!: unknown;\n  }\n  assert.equal(\n    testTool.codeOf(() => {\n      entityMeta.verify([SystemRelation]);\n    }),\n    'leyyo.entity.system-portion',\n  );\n  assert.equal(\n    testTool.codeOf(() => {\n      entityMeta.verify([IsolationRelation]);\n    }),\n    'leyyo.entity.system-portion',\n  );\n});",
         "mistakes": []
       }
     },

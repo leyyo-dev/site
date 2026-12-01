@@ -955,7 +955,7 @@
       }
     },
     "literals": {
-      "next": 13,
+      "next": 14,
       "examples": {
         "literals-define": { "n": 1 },
         "literals-use": { "n": 2 },
@@ -968,7 +968,8 @@
         "literals-platform-tags": { "n": 9 },
         "literals-enum": { "n": 10 },
         "literals-enum-refused": { "n": 11, "gone": true },
-        "literals-define-js": { "n": 12 }
+        "literals-define-js": { "n": 12 },
+        "literals-display": { "n": 13 }
       }
     },
     "llm": {
@@ -1143,7 +1144,7 @@
         "orm-fields": { "n": 2 },
         "orm-drizzle": { "n": 3 },
         "orm-sequelize": { "n": 4 },
-        "orm-pairs-search": { "n": 5 },
+        "orm-lookups-search": { "n": 5 },
         "orm-errors": { "n": 6 },
         "orm-others": { "n": 7 },
         "orm-operations": { "n": 8 },
@@ -1151,7 +1152,7 @@
         "orm-own-adapter": { "n": 10 },
         "orm-connect-one": { "n": 11, "gone": true },
         "orm-drizzle-shared": { "n": 12, "gone": true },
-        "orm-pairs-of": { "n": 13, "gone": true },
+        "orm-lookups-of": { "n": 13, "gone": true },
         "orm-search": { "n": 14, "gone": true }
       }
     },
@@ -1227,24 +1228,6 @@
         "stores-template": { "n": 14 }
       }
     },
-    "portions": {
-      "next": 14,
-      "examples": {
-        "portions-stored": { "n": 1 },
-        "portions-filter": { "n": 2 },
-        "portions-pairs": { "n": 3 },
-        "portions-current": { "n": 4 },
-        "portions-gone": { "n": 5 },
-        "portions-writers": { "n": 6 },
-        "portions-remote": { "n": 7 },
-        "portions-pairs-rename": { "n": 8, "gone": true },
-        "portions-pairs-picker": { "n": 9, "gone": true },
-        "portions-pairs-fields": { "n": 10 },
-        "portions-pairs-path": { "n": 11, "gone": true },
-        "portions-gone-write": { "n": 12, "gone": true },
-        "portions-join-rentals": { "n": 13 }
-      }
-    },
     "providers": {
       "next": 10,
       "examples": {
@@ -1307,6 +1290,27 @@
         "queues-lazy-record": { "n": 22 },
         "queues-push": { "n": 23 },
         "queues-connection-scope": { "n": 24 }
+      }
+    },
+    "refs": {
+      "next": 17,
+      "examples": {
+        "refs-stored": { "n": 1 },
+        "refs-filter": { "n": 2 },
+        "refs-lookups": { "n": 3 },
+        "refs-current": { "n": 4 },
+        "refs-gone": { "n": 5 },
+        "refs-writers": { "n": 6 },
+        "refs-remote": { "n": 7 },
+        "refs-lookups-rename": { "n": 8, "gone": true },
+        "refs-lookups-picker": { "n": 9, "gone": true },
+        "refs-lookups-fields": { "n": 10 },
+        "refs-lookups-path": { "n": 11, "gone": true },
+        "refs-gone-write": { "n": 12, "gone": true },
+        "refs-join-rentals": { "n": 13 },
+        "refs-named-types": { "n": 14 },
+        "refs-display": { "n": 15 },
+        "refs-types-package": { "n": 16 }
       }
     },
     "remote": {

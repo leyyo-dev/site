@@ -133,7 +133,7 @@ export const PROS_QUESTIONS: readonly ProsQuestion[] = [
   {
     question: 'Is the entity layer an ORM like TypeORM or Prisma?',
     answer:
-      'No: entities are documents with portions and pairs, an outbox, history and trash, on SQL or a document store; a portion stores what a record needs of its relation, so a read needs no join. Relational models with joins use Prisma, Drizzle, MikroORM, TypeORM and the others through the ORM adapters.',
+      'No: entities are documents with refs and lookups, an outbox, history and trash, on SQL or a document store; a ref stores what a record needs of its relation, so a read needs no join. Relational models with joins use Prisma, Drizzle, MikroORM, TypeORM and the others through the ORM adapters.',
     tradeOff: 'document-entities',
   },
   {
@@ -616,7 +616,7 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
       {
         id: 'entities',
         title: 'Entities with what a service needs around a record',
-        text: 'Isolation that fails closed, views, pairs and portions, trash, schema upgrades, an outbox, a search or ClickHouse replica, revision-guarded cache-aside, record rules as query conditions and standard HTTP and GraphQL endpoints.',
+        text: 'Isolation that fails closed, views, lookups and refs, trash, schema upgrades, an outbox, a search or ClickHouse replica, revision-guarded cache-aside, record rules as query conditions and standard HTTP and GraphQL endpoints.',
         nest: NONE,
         href: '/entity/#isolation',
       },

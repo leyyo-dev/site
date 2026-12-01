@@ -22,7 +22,7 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/entity',
-    what: 'entities, repositories, portions and pairs, isolation, the trash, the outbox and its relay, the workers',
+    what: 'entities, repositories, refs and lookups, isolation, the trash, the outbox and its relay, the workers',
   },
   {
     pkg: '@leyyo/entity/testing',
@@ -35,7 +35,7 @@ const PACKAGES = [
   { pkg: '@leyyo/entity-types', what: 'the types and literal lists a front end shares' },
   {
     pkg: '@leyyo/entity-http',
-    what: 'the standard routes of an entity (list, filter, pairs, view, add, edit, trash, ...) from one declaration',
+    what: 'the standard routes of an entity (list, filter, lookups, view, add, edit, trash, ...) from one declaration',
   },
   { pkg: '@leyyo/entity-graphql', what: 'the standard GraphQL fields of an entity' },
   {
@@ -61,10 +61,10 @@ const TERMS = [
   { term: 'Entity', means: 'the record as it is stored' },
   {
     term: 'View',
-    means: 'the shape a client gets: no `_` fields, every relation filled with its pair',
+    means: 'the shape a client gets: no `_` fields, every relation filled with its lookup',
   },
   {
-    term: 'Pair',
+    term: 'Lookup',
     means:
       '`{ id, name, icon?, color?, bgColor?, url? }` for pickers and suggestions, the same keys for every entity',
   },
@@ -74,8 +74,8 @@ const TERMS = [
       '`id`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy`, `_revision`, and `_actions` when asked: written by the repository, sent in every answer (`SystemFields`)',
   },
   {
-    term: 'Portion',
-    means: 'a related record stored inside its owner: its id and the ids it marks `inPortion`',
+    term: 'Ref',
+    means: 'a related record stored inside its owner: its id and the ids it marks `inRef`',
   },
 ];
 ---
@@ -83,7 +83,7 @@ const TERMS = [
 <StarlightPage
   frontmatter={{
     title: 'Entities',
-    description: `Leyyo's own data layer in ${line.label}: entities and their repositories, relations stored as portions and shown as pairs, lists with the filters of a caller checked by type, isolation per tenant, the trash, unique fields, an event for every write in the outbox, and the stores the records live in.`,
+    description: `Leyyo's own data layer in ${line.label}: entities and their repositories, relations stored as refs and shown as lookups, lists with the filters of a caller checked by type, isolation per tenant, the trash, unique fields, an event for every write in the outbox, and the stores the records live in.`,
   }}
   headings={partHeadings(ENTITY_SECTIONS)}
 >
@@ -100,7 +100,7 @@ const TERMS = [
   <PartedSections sections={ENTITY_SECTIONS} outputs={outputs} page="entity" natural>
     <p>
       <code>@leyyo/entity</code> is what every record of a service needs, declared once: the shapes
-      that leave the service (view, pair, portion), reads without joins, cache-aside, isolation per
+      that leave the service (view, lookup, ref), reads without joins, cache-aside, isolation per
       tenant, soft delete, system fields, schema versions and an event for every change, in the
       transaction of the write. It keeps records a service owns and serves; for relational data and
       reports, see <a href="/sql/">SQL</a>, and for a project that still runs on an ORM,

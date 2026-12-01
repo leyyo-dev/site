@@ -1,6 +1,6 @@
 /**
  * The ORM adapters page (`/orm/`), in four parts: keep the ORM a project has, columns from
- * `@Field`, Drizzle's typed schema on a shared connection; Sequelize, pairs and search, errors as
+ * `@Field`, Drizzle's typed schema on a shared connection; Sequelize, lookups and search, errors as
  * the classes of SQL, Prisma, MikroORM and Mongoose, the lifecycle, health and metrics, moving to
  * Leyyo's own data layer; what an adapter is made of. The examples run TypeORM, Sequelize and
  * Drizzle on SQLite in memory (nothing to install); Prisma, MikroORM and Mongoose are code. Each
@@ -230,21 +230,21 @@ await app.stop(); // hide`,
     nest: '`@nestjs/sequelize` with `sequelize-typescript` models (legacy decorators) beside the DTOs.',
   },
   {
-    id: 'pairs-search',
+    id: 'lookups-search',
     level: 'scale',
-    label: 'Pairs and search, on every adapter',
+    label: 'Lookups and search, on every adapter',
     summary:
-      "A list page needs pairs for its pickers (`{ id, name, icon, color, url }`, the shape every Leyyo front end reads) and a search over the records. The adapters give both the way entity-mono does: `@InPair()` names the field of a pair, `@Search('high' | 'middle')` puts a field into the index of an engine of `@leyyo/search`, and `.search()` attaches the engine. The adapter writes every saved or removed entity into the index (after the commit where the ORM tells it), `pairs` answers a page in the shape of the list endpoints, `pairsOf` the pairs of some ids in their order, `search` the full search, and `reindex` writes every row again after a bulk change the hooks did not see. A failure of the engine is logged, never thrown to the writer whose row is already written. The engine is opened before the adapter makes its indexes: today the host of an adapter does not wait for `SearchHost` at the start, so the example opens the engine first. Why the index is written by the adapter and never by the writer’s code: a search fed by hand forgets the one save path nobody remembered, and why an engine failure is only logged: the row is already in the database, and failing the writer would make it retry a write that succeeded.",
+      "A list page needs lookups for its pickers (`{ id, name, icon, color, url }`, the shape every Leyyo front end reads) and a search over the records. The adapters give both the way entity-mono does: `@InLookup()` names the field of a lookup, `@Search('high' | 'middle')` puts a field into the index of an engine of `@leyyo/search`, and `.search()` attaches the engine. The adapter writes every saved or removed entity into the index (after the commit where the ORM tells it), `lookups` answers a page in the shape of the list endpoints, `lookupsOf` the lookups of some ids in their order, `search` the full search, and `reindex` writes every row again after a bulk change the hooks did not see. A failure of the engine is logged, never thrown to the writer whose row is already written. The engine is opened before the adapter makes its indexes: today the host of an adapter does not wait for `SearchHost` at the start, so the example opens the engine first. Why the index is written by the adapter and never by the writer’s code: a search fed by hand forgets the one save path nobody remembered, and why an engine failure is only logged: the row is already in the database, and failing the writer would make it retry a write that succeeded.",
     examples: [
       {
-        id: 'orm-pairs-search',
+        id: 'orm-lookups-search',
         title: 'The bike picker of the rental form',
         intro:
           'The rental form has a bike picker: the agent types “trail” and gets a page of bikes, an edit form shows the bikes it already holds in their order, and the list page filters e-bikes. Three answers, one entity on TypeORM, the memory search engine of `@leyyo/search` standing in for OpenSearch.',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
-import { InPair, Search } from '@leyyo/orm';
+import { InLookup, Search } from '@leyyo/orm';
 import { SearchHost, SearchMemory } from '@leyyo/search';
 import { OrmTypeorm, OrmTypeormHost, PrimaryKey, TypeormEntity, typeorms } from '@leyyo/orm-typeorm';
 import { testKit } from '@leyyo/test'; // hide
@@ -253,7 +253,7 @@ import { testKit } from '@leyyo/test'; // hide
 @TypeormEntity('bikes')
 class Bike {
   @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
-  @Field('string') @InPair() @Search('high') model!: string; // the name of a pair, searched first
+  @Field('string') @InLookup() @Search('high') model!: string; // the name of a lookup, searched first
   @Field("'city' | 'mtb' | 'e-bike'") @Search('middle') kind!: 'city' | 'mtb' | 'e-bike';
 }
 
@@ -267,11 +267,11 @@ const db = typeorms.get(); // hide
 await db.repository(Bike).save([{ model: 'Trail Blazer', kind: 'mtb' }, { model: 'Volt Trail', kind: 'e-bike' }, { model: 'City Glide', kind: 'city' }]); // hide
 
 // src/fleet/bike-picker.controller.ts: the picker typed "trail"
-const page = await typeorms.get().pairs(Bike, { query: 'trail', offset: 0, limit: 10 });
+const page = await typeorms.get().lookups(Bike, { query: 'trail', offset: 0, limit: 10 });
 out('page', page);
 
 // the edit form holds bikes 3 and 1, in that order
-const held = await typeorms.get().pairsOf(Bike, ['3', '1']);
+const held = await typeorms.get().lookupsOf(Bike, ['3', '1']);
 out('held', held);
 
 // the list page, filtered to e-bikes
@@ -339,7 +339,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Prisma, MikroORM and Mongoose',
     summary:
-      'Prisma keeps its schema file and its generated client: the adapter gives the client the connection of `@leyyo/sql-postgres` (shared when one is attached) and `native` is the client, typed by it. MikroORM takes entities from `@Field` through its `EntitySchema`, on a shared pg pool. Mongoose takes schemas from `@Field` (with the validators’ limits as its own `maxlength`, `min`, `max`) on a store of `@leyyo/document-mongodb`, `DOCUMENT_MONGODB_*`. The three have pairs and search too (Prisma’s through its setup), the same lifecycle and the same error mapping.',
+      'Prisma keeps its schema file and its generated client: the adapter gives the client the connection of `@leyyo/sql-postgres` (shared when one is attached) and `native` is the client, typed by it. MikroORM takes entities from `@Field` through its `EntitySchema`, on a shared pg pool. Mongoose takes schemas from `@Field` (with the validators’ limits as its own `maxlength`, `min`, `max`) on a store of `@leyyo/document-mongodb`, `DOCUMENT_MONGODB_*`. The three have lookups and search too (Prisma’s through its setup), the same lifecycle and the same error mapping.',
     examples: [
       {
         id: 'orm-others',
@@ -413,7 +413,7 @@ OrmTypeorm.create('reports')
     level: 'scale',
     label: 'Moving to Leyyo’s own data layer',
     summary:
-      'The adapters stay thin on purpose: they keep a project running while it moves. What they do not offer belongs to Leyyo’s own data layer: the entity repositories of `@leyyo/entity` (portions, related rows kept current on write, soft delete and trash, history, the list endpoints of `pag` from one declaration) on SQL or a document store. A project moves one entity at a time: the class is already a DTO with `@Field`s, so it becomes an entity of entity-mono and its repository changes, while the other entities stay on the ORM.',
+      'The adapters stay thin on purpose: they keep a project running while it moves. What they do not offer belongs to Leyyo’s own data layer: the entity repositories of `@leyyo/entity` (refs, related rows kept current on write, soft delete and trash, history, the list endpoints of `pag` from one declaration) on SQL or a document store. A project moves one entity at a time: the class is already a DTO with `@Field`s, so it becomes an entity of entity-mono and its repository changes, while the other entities stay on the ORM.',
     examples: [
       {
         id: 'orm-moving',
@@ -425,7 +425,7 @@ OrmTypeorm.create('reports')
 @TypeormEntity('bikes')
 class Bike {
   @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
-  @Field('string') @InPair() @Search('high') model!: string;
+  @Field('string') @InLookup() @Search('high') model!: string;
 }
 typeorms.get().repository(Bike).find({ where: { model: 'Volt' } });
 
@@ -435,9 +435,9 @@ const FQN = defineNamespace('velo.fleet');
 @Entity(FQN)
 class Bike {
   @Field('string') id!: string;
-  @Field('string') @InPair() @Search('high') model!: string;
+  @Field('string') @InLookup() @Search('high') model!: string;
 }
-// list, pairs, search, trash, history and the list endpoints from this one declaration`,
+// list, lookups, search, trash, history and the list endpoints from this one declaration`,
       },
     ],
     nest: 'Moving off an ORM is a rewrite of every repository at once.',
@@ -448,7 +448,7 @@ class Bike {
     level: 'extend',
     label: 'What an adapter is made of',
     summary:
-      'Every adapter is built of the same parts of `@leyyo/orm`, so a new one (Objection, Kysely, ...) is short: `createOrmPool(kind)` for its named instances, `OrmSetup` for its setup (each method once, required ones checked at `.attach()`, `.optional()`), `ormModel.fields(Class)` for the models of the `@Field`s (each field with its `kind`, `isRequired`, `isNullable`, the literal `values` of a union, and the limits of the validators: `maxLength`, `minimum`, `maximum`; a `| null` field is nullable and not required, a type name the platform does not know is the kind `unknown`), `ormRelational.create(...)` for the entity, key, index and relation decorators under its own names, `ormInject.create(...)` for `@Inject{Adapter}`, `ormHost.open` and `.close` for the lifecycle, `ormShare.find(...)` to share an attached Leyyo connection, `ormSqlType` for `.configure(type)` and the time limits, `ormErrorMapper.map(...)` for the errors and `OrmListing` for pairs and search.',
+      'Every adapter is built of the same parts of `@leyyo/orm`, so a new one (Objection, Kysely, ...) is short: `createOrmPool(kind)` for its named instances, `OrmSetup` for its setup (each method once, required ones checked at `.attach()`, `.optional()`), `ormModel.fields(Class)` for the models of the `@Field`s (each field with its `kind`, `isRequired`, `isNullable`, the literal `values` of a union, and the limits of the validators: `maxLength`, `minimum`, `maximum`; a `| null` field is nullable and not required, a type name the platform does not know is the kind `unknown`), `ormRelational.create(...)` for the entity, key, index and relation decorators under its own names, `ormInject.create(...)` for `@Inject{Adapter}`, `ormHost.open` and `.close` for the lifecycle, `ormShare.find(...)` to share an attached Leyyo connection, `ormSqlType` for `.configure(type)` and the time limits, `ormErrorMapper.map(...)` for the errors and `OrmListing` for lookups and search.',
     examples: [
       {
         id: 'orm-own-adapter',

@@ -102,7 +102,7 @@
         "code": "{\n  \"version\": 4,\n  \"rows\": 250\n}"
       },
       {
-        "label": "error",
+        "label": "e.message",
         "code": "\"No price table for TRY\""
       },
       {
@@ -136,7 +136,7 @@
         "code": "false"
       },
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.messaging.not-allowed\""
       }
     ],

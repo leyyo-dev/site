@@ -1,5 +1,5 @@
 /**
- * The glossary's own words (the user, 2026-11-27: pair, portion, entity, DTO, saga, ... "a principle,
+ * The glossary's own words (the user, 2026-11-27: lookup, ref, entity, DTO, saga, ... "a principle,
  * a pill kind, a stereotype, a jargon, ..."): the jargon of backend work that the guides use, each
  * said in one or two sentences and linked to the section that shows it in leyyo. The leyyo words
  * come from common-mono `docs/glossary.md` (`commands/glossary.cjs`); principles, stereotypes, pill
@@ -48,7 +48,7 @@ export const GLOSSARY_LINKS: Readonly<Record<string, string>> = {
   module: '/dependency-injection/#basics',
   namespace: '/stereotypes/#fqn',
   overrider: '/overrider/',
-  'pair-portion': '/portions-and-pairs/#portion',
+  'lookup-ref': '/refs-and-lookups/#ref',
   provider: '/providers/#providers',
   relation: '/entity/#relations',
   remote: '/remote-client/#contract',

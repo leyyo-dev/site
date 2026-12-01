@@ -95,7 +95,7 @@ const PAGES = {
   security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security', isolate: true },
   'from-nestjs': { curated: 'from-nestjs.curated.ts', sections: 'FROM_NESTJS_SECTIONS', noun: 'coming from NestJS', isolate: true },
   entity: { curated: 'entity.curated.ts', sections: 'ENTITY_SECTIONS', noun: 'entity', isolate: true },
-  portions: { curated: 'portions.curated.ts', sections: 'PORTIONS_SECTIONS', noun: 'portions and pairs', isolate: true },
+  refs: { curated: 'refs.curated.ts', sections: 'REFS_SECTIONS', noun: 'refs and lookups', isolate: true },
   scheduler: { curated: 'scheduler.curated.ts', sections: 'SCHEDULER_SECTIONS', noun: 'scheduler', isolate: true },
   llm: { curated: 'llm.curated.ts', sections: 'LLM_SECTIONS', noun: 'LLM', isolate: true },
   resilience: { curated: 'resilience.curated.ts', sections: 'RESILIENCE_SECTIONS', noun: 'resilience', isolate: true },
@@ -367,6 +367,9 @@ function genOf(e, ts) {
       .sort()
       .map((name) => [name, '*']),
   );
+  // an application with entities depends on their types, as `leyyo new` and `leyyo add` leave it:
+  // `leyyo gen` writes the lookup and ref types of its entities into src/leyyo.models.gen.ts
+  if (deps['@leyyo/entity'] !== undefined) deps['@leyyo/entity-types'] = '*';
   fs.writeFileSync(
     path.join(dir, 'package.json'),
     JSON.stringify({ name: '@velo/rentals', version: '1.0.0', type: 'module', dependencies: deps }),

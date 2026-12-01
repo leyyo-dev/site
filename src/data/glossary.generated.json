@@ -95,7 +95,7 @@
     {
       "id": "entity",
       "term": "entity",
-      "meaning": "A persisted record class: `@Entity(fqn, { isolation, mode, schema })` of `@leyyo/entity` (stereotype `dto`, sub-kind `entity`), read and written through a `Repo`. The entity is the record in the store; a view, pair and portion are its projections.",
+      "meaning": "A persisted record class: `@Entity(fqn, { isolation, mode, schema })` of `@leyyo/entity` (stereotype `dto`, sub-kind `entity`), read and written through a `Repo`. The entity is the record in the store; a view, lookup and ref are its projections.",
       "not": "A DDD aggregate; any DTO.",
       "nest": "a TypeORM / MikroORM `@Entity`"
     },
@@ -170,6 +170,13 @@
       "nest": "none (a TS enum or a string union)"
     },
     {
+      "id": "lookup-ref",
+      "term": "lookup / ref",
+      "meaning": "Of an entity (formerly pair / portion, renamed 2026-11-30): a lookup is `{ id, name }` going out (`BaseLookup`; `DisplayLookup` adds `icon`, `color`, `bgColor`, `url`); a ref is what a relation stores (the ids, nested ids; `BaseRef`).",
+      "not": "A key-value pair in general.",
+      "nest": "none."
+    },
+    {
       "id": "memo-asl-memo",
       "term": "memo (asl memo)",
       "meaning": "`asl.memo(key, compute)`: computes a value once per context and keeps it there; a pending promise is shared, a rejected one dropped. The entity \"request memo\" uses it: what a call read stays for the rest of the call, a write of the record forgets it; the startup context has none.",
@@ -186,7 +193,7 @@
     {
       "id": "mode",
       "term": "mode",
-      "meaning": "Several, always with their owner: pipe mode (`PipeMode`: `beforeCast`, `beforeValidate`, `afterValidate`, `response`, `log`; \"before / after / response\" in conversation), extra mode (`ExtraMode`: `strip`, `allow`, `reject`), portion mode (`historical`, `current`) and hub channel mode (`broadcast`, `shared`).",
+      "meaning": "Several, always with their owner: pipe mode (`PipeMode`: `beforeCast`, `beforeValidate`, `afterValidate`, `response`, `log`; \"before / after / response\" in conversation), extra mode (`ExtraMode`: `strip`, `allow`, `reject`), ref mode (`historical`, `current`) and hub channel mode (`broadcast`, `shared`).",
       "not": "",
       "nest": "none."
     },
@@ -219,13 +226,6 @@
       "nest": "a library (`@nestjs/common`)"
     },
     {
-      "id": "pair-portion",
-      "term": "pair / portion",
-      "meaning": "Of an entity: a pair is `{ id, name }` going out; a portion is what a relation stores (the ids, nested ids).",
-      "not": "A key-value pair in general.",
-      "nest": "none."
-    },
-    {
       "id": "provider",
       "term": "provider",
       "meaning": "What runs the application or does a local job for it, one per area: `<Tech>Provider.create().<tech>().<area>().attach()` (stereotype `provider`, its area the sub-kind).",
@@ -235,7 +235,7 @@
     {
       "id": "relation",
       "term": "relation",
-      "meaning": "Of an entity: `@Relation(() => Target, { mode, onDelete, inPortion })`, stored as a portion, always an object (`brand: { id }`, never `brandId`). `mode` is `historical` or `current`; `onDelete` is `keep` (default), `mark` or `cascade`. Unrelated: `ruleRelations` of `@leyyo/core` (what a field rule covers).",
+      "meaning": "Of an entity: `@Relation(() => Target, { mode, onDelete, inRef })`, stored as a ref, always an object (`brand: { id }`, never `brandId`). `mode` is `historical` or `current`; `onDelete` is `keep` (default), `mark` or `cascade`. Unrelated: `ruleRelations` of `@leyyo/core` (what a field rule covers).",
       "not": "A SQL foreign key or join.",
       "nest": "a TypeORM `@ManyToOne` / `@OneToMany`"
     },
@@ -291,14 +291,14 @@
     {
       "id": "urn",
       "term": "URN",
-      "meaning": "Of an entity record: `repo.urn(doc)` gives `<entity>:<isolation values>:<id>`. A derived key, used only as the event key (it keeps a record's events in order) and in logs, never stored; no view, pair or event data carries it. A record is named by `repo.ref(doc)` (`RecordRef`: `{ entity, id, isolation? }`).",
+      "meaning": "Of an entity record: `repo.urn(doc)` gives `<entity>:<isolation values>:<id>`. A derived key, used only as the event key (it keeps a record's events in order) and in logs, never stored; no view, lookup or event data carries it. A record is named by `repo.identity(doc)` (`RecordIdentity`: `{ entity, id, isolation? }`).",
       "not": "The identity of a record; the `urn:nid:nss` of standards.",
       "nest": "none."
     },
     {
       "id": "view",
       "term": "view",
-      "meaning": "Of an entity: the shape sent to clients, projected and never stored. `repo.view(doc)` is the record without its `_` fields; `repo.views(docs)` also fills every portion with its source's pair (`?{id}` for a gone source).",
+      "meaning": "Of an entity: the shape sent to clients, projected and never stored. `repo.view(doc)` is the record without its `_` fields; `repo.views(docs)` also fills every ref with its source's lookup (`?{id}` for a gone source).",
       "not": "A database view; an Angular view.",
       "nest": "none (the output of a serializer)"
     },

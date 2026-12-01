@@ -61,7 +61,9 @@ const ROWS = [
   <p>
     The runtime install of Leyyo is smaller: fewer packages and fewer megabytes. The install with
     dev dependencies has fewer packages on Leyyo but more megabytes, so it is the larger one on the
-    disk. The first answer of Leyyo has the lower median and the wider range.
+    disk. The first answer of Leyyo has the lower median; the top of its range is the first start of
+    the run, before the operating system had the files in its cache. Where that time goes is on{' '}
+    <a href="/cold-start/">Cold start</a>.
   </p>
 
   <h2 id="why">Why production installs so little</h2>
@@ -83,8 +85,9 @@ const ROWS = [
       <code>node_modules</code>.
     </li>
     <li>
-      {FOOTPRINT_RUNS} cold starts each, from the build, as <code>npm start</code> starts it: the
-      time from the start of the process to the first 200, the median and the range.
+      {FOOTPRINT_RUNS} cold starts each, the two apps alternating, from the build, as{' '}
+      <code>npm start</code> starts it: the time from the start of the process to the first 200, the
+      median and the range.
     </li>
     <li>
       Memory is not shown: the last run was on a busy machine, and it comes back after a run on a
@@ -94,6 +97,12 @@ const ROWS = [
 
   <h2 id="history">History</h2>
   <ul>
+    <li>
+      On 2026-11-28, with core 2.0.131 and 5 cold starts each, the runtime install of Leyyo was 8.1
+      MB (1,398 files) and its first answer came after 181 ms (172–261). Since core 2.0.135 the core
+      ships as a few bundled files instead of a file per source file (
+      <a href="/cold-start/">Cold start</a>).
+    </li>
     <li>
       Before the shared suites moved into the <code>-testing</code> packages, the
       <code>./testing/suite</code> entry of each area sat in the area’s own package, which took

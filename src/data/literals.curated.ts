@@ -254,6 +254,53 @@ out('missingIn(tr)', missingIn(tr));`,
     nest: 'The texts of an enum are a map of your own, in code or in a translation file, with nothing that keeps them next to the values.',
   },
   {
+    id: 'display',
+    level: 'scale',
+    label: 'An icon and a colour per value',
+    summary:
+      'What a menu, a combo or a badge shows next to the text of a value is given once, with the list: `defineLiteral(Items, fqn, { display: { value: { icon, color, bgColor, url } } })`, each field optional, each value optional; `defineEnum` takes the same, by value (its text for a number). `valueDisplays.of(Items)` gives the fields of every value and `valueDisplays.find(Items, value)` those of one, both by the FQN too; a value without an entry has none, and a list without `display` gives `undefined`. The fields change nothing of the type: cast, schema and texts stay as they are. Such a list is shown with a `DisplayLookup` (`{ id, name, icon?, color?, bgColor?, url? }`): an entity’s view fills the fields next to the name of a stored value, its GraphQL type implements `DisplayLookup`, and `leyyo gen` writes `type BikeKindLookup = DisplayLookup<BikeKind>`, which is why `display` is written in place in the call (`/refs-and-lookups/#display`). The definition is checked before anything is registered: a key that is not a value is `leyyo.core.display.unknown-value`, a field other than the four `leyyo.core.display.unknown-field`, an entry that is not an object or a field that is not a non-empty text `leyyo.core.display.invalid-field`, each a developer error where the list is defined.',
+    examples: [
+      {
+        id: 'literals-display',
+        title: 'The same bolt icon in the app, the kiosk and the report',
+        intro:
+          'Electric bikes had a bolt in the app, a plug at the kiosk and nothing in the weekly report. The icons moved next to the values, so every screen asks one place. A week later someone added a display entry for `tandem`, a kind Velo does not have: the service did not start.',
+        kind: 'run',
+        logs: false,
+        code: `// src/fleet/bike-kind.ts
+import { defineLiteral, defineNamespace, valueDisplays } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core'; // hide
+
+const FQN = defineNamespace('velo.shop');
+
+// leyyo-define:literal
+const ITEMS = ['city', 'cargo', 'electric'] as const;
+type BikeKind = (typeof ITEMS)[number];
+const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
+defineLiteral(BikeKindItems, FQN.of('BikeKind'), {
+  display: {
+    cargo: { icon: 'box' },
+    electric: { icon: 'bolt', color: '#f9a825' },
+  },
+});
+
+// src/fleet/kind-badge.ts
+out("find(BikeKindItems, 'electric')", valueDisplays.find(BikeKindItems, 'electric'));
+out("find('velo.shop.BikeKind', 'cargo')", valueDisplays.find('velo.shop.BikeKind', 'cargo')); // by the FQN too
+out("find(BikeKindItems, 'city')", valueDisplays.find(BikeKindItems, 'city')); // no entry, no fields
+
+// src/fleet/tandem.ts: an entry for a value the list does not have
+const TANDEM = ['solo', 'duo'] as const;
+try {
+  defineLiteral(TANDEM, FQN.of('Seats'), { display: { tandem: { icon: 'users' } } } as never);
+} catch (e) {
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
+}`,
+      },
+    ],
+    nest: 'An enum has no place for it: a `Record<BikeKind, string>` of icons in every front end, checked by nobody.',
+  },
+  {
     id: 'platform',
     level: 'scale',
     label: 'The literals the platform defines',

@@ -70,29 +70,31 @@ export const MANIFEST_SECTIONS: readonly PiiSink[] = [
     examples: [
       {
         id: 'manifest-read',
-        title: 'What the rentals package defines',
+        title: 'Answer “what does this error mean” without opening the code',
         intro:
-          '`rentalsDir` is the folder of `@velo/rentals`, a small package with a literal `BikeKind` (its values listed in `bike-kind.ts`, registered in `literals.ts`), an error `BikeLockedError` and a `RentalDto`; hidden lines write its sources into a temporary folder.',
+          'Velo’s support team kept asking developers what `velo.rentals.BikeLockedError` means and where it comes from. A small script of the support tools now reads the rentals package’s manifest and answers: the parent, the message, the params, the file and the line, without running a line of the package. `rentalsDir` is the folder of `@velo/rentals`, a small package with a literal `BikeKind`, an error `BikeLockedError` and a `RentalDto`; hidden lines write its sources into a temporary folder.',
         kind: 'run',
         logs: false,
-        code: `import { readManifest } from '@leyyo/cli-manifest';
+        code: `// tools/explain-error.ts
+import { readManifest } from '@leyyo/cli-manifest';
 ${RENTALS_DIR}
 
-const manifest = readManifest(rentalsDir);
-out('package', manifest.package);
-out('fqnPrefix', manifest.fqnPrefix);
+const manifest = readManifest(rentalsDir); // reads the sources, runs nothing
+out('manifest.package', manifest.package);
+out('manifest.fqnPrefix', manifest.fqnPrefix);
 
 const lockedError = manifest.entries.find((entry) => entry.name === 'BikeLockedError');
 out('lockedError', lockedError);`,
       },
       {
         id: 'manifest-read-literal',
-        title: 'A literal and a DTO',
+        title: 'Fill the bike kind filter of the admin panel from the package',
         intro:
-          'The values of `BikeKind` come from the file that lists them; the fields keep their types.',
+          'The admin panel had its own copy of the bike kinds, and it missed `e-bike` for a month. Now its build reads them from the rentals package: the values of `BikeKind` come from the file that lists them, and the fields of `RentalDto` keep their types.',
         kind: 'run',
         logs: false,
-        code: `import { readManifest } from '@leyyo/cli-manifest';
+        code: `// admin/tools/bike-kinds.ts
+import { readManifest } from '@leyyo/cli-manifest';
 ${RENTALS_DIR}
 
 const manifest = readManifest(rentalsDir);
@@ -114,17 +116,18 @@ out('rentalDto.fields', rentalDto?.fields);`,
     examples: [
       {
         id: 'manifest-build',
-        title: 'The file the build writes',
+        title: 'Ship what the rentals package defines with the package',
         intro:
-          'The last step of the build script (`tsc ... && leyyo-build manifest`), called from code.',
+          'The admin panel installs `@velo/rentals` from the registry, without its sources, and still wants to read what it defines. So the last step of the package’s build script (`tsc ... && leyyo-build manifest`) writes the manifest into `dist`, and it is published with the package. Here the step is called from code.',
         kind: 'run',
         logs: false,
-        code: `import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+        code: `// tools/release.ts
+import { readFileSync } from 'node:fs'; // hide
+import { relative } from 'node:path'; // hide
 import { writeManifest } from '@leyyo/build';
 ${RENTALS_DIR}
 
-const file = writeManifest(rentalsDir);
+const file = writeManifest(rentalsDir); // fails, writing nothing, while a @Field() is empty
 out('file', relative(rentalsDir, file));
 
 const manifest = JSON.parse(readFileSync(file, 'utf8'));
@@ -144,12 +147,13 @@ out('manifest.classes', manifest.classes);`,
     examples: [
       {
         id: 'manifest-listing',
-        title: 'leyyo list all',
+        title: 'See everything a package defines on your first day',
         intro:
-          'The table the CLI prints, from the manifest of the package; the lines are split for the page.',
+          'A developer who joined the rentals team asked what the package actually contains. `leyyo list all` prints it as a table, from the manifest, in a second. This is the same listing from code; the lines are split for the page.',
         kind: 'run',
         logs: false,
-        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+        code: `// the table of leyyo list all
+import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
 ${RENTALS_DIR}
 
 const manifest = readManifest(rentalsDir);
@@ -158,11 +162,13 @@ out('table', table.trimEnd().split('\\n'));`,
       },
       {
         id: 'manifest-listing-md',
-        title: 'leyyo list literals --md',
-        intro: 'The same listing as Markdown, for a document.',
+        title: 'Paste the bike kinds into the partner docs',
+        intro:
+          'The partner API docs list the bike kinds a partner may send, and they used to drift from the code. Now the docs pipeline runs `leyyo list literals --md` and pastes the Markdown in. The same listing from code:',
         kind: 'run',
         logs: false,
-        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+        code: `// docs/tools/literals.ts: leyyo list literals --md
+import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
 ${RENTALS_DIR}
 
 const manifest = readManifest(rentalsDir);
@@ -181,12 +187,13 @@ out('markdown', markdown.trimEnd().split('\\n'));`,
     examples: [
       {
         id: 'manifest-routes-config',
-        title: 'leyyo routes',
+        title: 'Tell the gateway team the payment routes before the deploy',
         intro:
-          '`paymentsDir` is the folder of `@velo/payments`: a contract `PaymentApi` on `/payments` (`GET /:paymentId`, `POST`) and a config section `PaymentsConfig` with the prefix `PAYMENTS` (`url`, `timeoutMs = 3000` and a secret `apiKey`), written by hidden lines.',
+          'The gateway team wanted the routes of the new payments service a week before it was deployed, to write their rules. `leyyo routes` read them from the package. `paymentsDir` is the folder of `@velo/payments`: a contract `PaymentApi` on `/payments` (`GET /:paymentId`, `POST`) and a config section `PaymentsConfig` with the prefix `PAYMENTS` (`url`, `timeoutMs = 3000` and a secret `apiKey`), written by hidden lines.',
         kind: 'run',
         logs: false,
-        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+        code: `// the table of leyyo routes
+import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
 ${PAYMENTS_DIR}
 
 const manifest = readManifest(paymentsDir);
@@ -195,11 +202,13 @@ out('routes', routes.trimEnd().split('\\n'));`,
       },
       {
         id: 'manifest-config',
-        title: 'leyyo config',
-        intro: 'The keys a deploy of the payments package must set.',
+        title: 'Hand ops the keys the payments service needs',
+        intro:
+          'The first deploy of a service used to fail on a missing key, one at a time. Now ops gets the list before the deploy: every key the payments package reads, with its type, its default and whether it is a secret that goes into the vault.',
         kind: 'run',
         logs: false,
-        code: `import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
+        code: `// the table of leyyo config
+import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
 ${PAYMENTS_DIR}
 
 const manifest = readManifest(paymentsDir);
@@ -219,11 +228,13 @@ out('keys', keys.trimEnd().split('\\n'));`,
     examples: [
       {
         id: 'manifest-checks',
-        title: 'Texts the package has not written',
-        intro: 'The rentals package has no `src/assets/i18n/en.json` yet.',
+        title: 'Catch an error with no English text before a rider sees its key',
+        intro:
+          'A rider once saw `velo.rentals.BikeLockedError` on the screen instead of a sentence. Now `leyyo doctor` runs in CI and lists every error and literal of the package without its English text. The rentals package has no `src/assets/i18n/en.json` yet.',
         kind: 'run',
         logs: false,
-        code: `import { manifestProblems, readManifest } from '@leyyo/cli-manifest';
+        code: `// what leyyo doctor checks in CI
+import { manifestProblems, readManifest } from '@leyyo/cli-manifest';
 ${RENTALS_DIR}
 
 const manifest = readManifest(rentalsDir);
@@ -232,12 +243,13 @@ out('problems', problems.map((problem) => problem.message));`,
       },
       {
         id: 'manifest-checks-cross',
-        title: 'An FQN taken twice',
+        title: 'Find the copy-pasted namespace before two `BikeKind`s collide',
         intro:
-          'A dependency, `@velo/fleet`, defines `velo.rentals.BikeKind` too; hidden lines write it and read its manifest as `fleet`.',
+          'The fleet team started their package by copying the rentals one, namespace and all, so both define `velo.rentals.BikeKind` with different values. No lint rule of one file can see that; the check across packages does. Hidden lines write `@velo/fleet` and read its manifest as `fleet`.',
         kind: 'run',
         logs: false,
-        code: `import { crossProblems, readManifest } from '@leyyo/cli-manifest';
+        code: `// what leyyo doctor checks across the dependencies
+import { crossProblems, readManifest } from '@leyyo/cli-manifest';
 ${RENTALS_DIR}
 // hide-start
 const fleet = readManifest(packageOf({
@@ -264,12 +276,13 @@ out('problem', problem);`,
     examples: [
       {
         id: 'manifest-fill',
-        title: 'Three empty fields',
+        title: 'Write the DTO first, let `leyyo fill` write the field types',
         intro:
-          'In `bikeDir` (written by hidden lines), `BikeDto` has `@Field() id!: string`, `@Field() kind!: BikeKind` and `@Field() tags?: string[]`.',
+          'While sketching a new bike DTO, nobody wants to stop at every field to spell its type a second time. The fields stay `@Field()` while writing; `leyyo fill` then writes each type from TypeScript, before the build would refuse them. In `bikeDir` (written by hidden lines), `BikeDto` has `@Field() id!: string`, `@Field() kind!: BikeKind` and `@Field() tags?: string[]`.',
         kind: 'run',
         logs: false,
-        code: `import { fillTypes, unfilledFields } from '@leyyo/cli-manifest';
+        code: `// what leyyo fill does
+import { fillTypes, unfilledFields } from '@leyyo/cli-manifest';
 // hide-start
 ${FS}
 ${PACKAGE}
@@ -285,7 +298,7 @@ const bikeDir = packageOf({
 const empty = unfilledFields(bikeDir);
 out('empty', empty.map((field) => \`\${field.file}:\${field.line} \${field.member}\`));
 
-const { changes } = fillTypes(bikeDir, [], { isWrite: true });
+const { changes } = fillTypes(bikeDir, [], { isWrite: true }); // rewrites bike.dto.ts in place
 out('written', changes.map((change) => \`\${change.member}: \${change.after}\`));`,
       },
     ],

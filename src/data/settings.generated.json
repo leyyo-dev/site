@@ -8,21 +8,21 @@
     ],
     "settings-in-a-service": [
       {
-        "label": "read where used",
+        "label": "settings.get(CartSettings).maxBikes",
         "code": "5"
       },
       {
-        "label": "the copy",
+        "label": "maxAtStart",
         "code": "3"
       }
     ],
     "settings-changes": [
       {
-        "label": "graceMinutes changed",
+        "label": "graceMinutes",
         "code": "{\n  \"previous\": 15,\n  \"next\": 30\n}"
       },
       {
-        "label": "outcome",
+        "label": "result.outcome",
         "code": "\"applied\""
       },
       {
@@ -32,27 +32,27 @@
     ],
     "settings-changes-refused": [
       {
-        "label": "outcome",
+        "label": "result.outcome",
         "code": "\"refused\""
       },
       {
-        "label": "error",
+        "label": "result.error.name",
         "code": "\"ConfigChangeRefusedError\""
       }
     ],
     "settings-changes-rolled-back": [
       {
-        "label": "outcome",
+        "label": "result.outcome",
         "code": "\"rolled-back\""
       },
       {
-        "label": "error",
+        "label": "result.error.name",
         "code": "\"ConfigChangeRolledBackError\""
       }
     ],
     "settings-audit": [
       {
-        "label": "fields",
+        "label": "deposit.fields",
         "code": "[\n  {\n    \"field\": \"graceMinutes\",\n    \"key\": \"graceMinutes\",\n    \"isSealed\": false,\n    \"isSecret\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"lateFeeEur\",\n    \"key\": \"lateFeeEur\",\n    \"isSealed\": false,\n    \"isSecret\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"currency\",\n    \"key\": \"currency\",\n    \"isSealed\": true,\n    \"isSecret\": false,\n    \"isOpen\": false\n  }\n]"
       }
     ],
@@ -62,27 +62,23 @@
         "code": "[\n  \"velo.shop.CartSettings\",\n  \"velo.shop.DepositSettings\",\n  \"velo.shop.DepositSettings\"\n]"
       },
       {
-        "label": "outcome",
+        "label": "last.outcome",
         "code": "\"rolled-back\""
       },
       {
-        "label": "changes",
+        "label": "last.changes",
         "code": "{\n  \"lateFeeEur\": {\n    \"previous\": 9,\n    \"next\": 80\n  }\n}"
       }
     ],
     "settings-remote": [
       {
-        "label": "before",
-        "code": "19"
-      },
-      {
-        "label": "after",
+        "label": "closingHour",
         "code": "21"
       }
     ],
     "settings-mistakes": [
       {
-        "label": "refused",
+        "label": "error.items",
         "code": "[\n  \"velo.shop.ReturnSettings.lateFeeEur: Expected leyyo.core.Integer at $.lateFeeEur, got string\",\n  \"velo.shop.ReturnSettings.graceMinutes: Must be at least 0\"\n]"
       }
     ],
@@ -94,11 +90,11 @@
     ],
     "settings-mistakes-default": [
       {
-        "label": "code",
+        "label": "error.code",
         "code": "\"leyyo.core.settings.no-default\""
       },
       {
-        "label": "fix",
+        "label": "error.params.fix",
         "code": "\"Give the field its default: openingHour = <default>; in velo.shop.PickUpSettings.\""
       }
     ]

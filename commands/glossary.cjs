@@ -27,7 +27,7 @@ const TAGS = path.join(SITE, '..', 'rule-mono', 'workspaces', 'types', 'src', 't
 /**
  * Single words so common in the guides that marking them would underline every paragraph; a
  * reader knows them, and the glossary still has them. Acronyms, words of several parts and the
- * words leyyo gives its own meaning (portion, pair, FQN, ASL, baggage, URN, ...) stay marked.
+ * words leyyo gives its own meaning (ref, lookup, FQN, ASL, baggage, URN, ...) stay marked.
  */
 const COMMON = new Set(
   (

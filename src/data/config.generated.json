@@ -26,13 +26,13 @@
         "code": "{\n  \"maxBikesPerRider\": 3,\n  \"city\": \"berlin\"\n}"
       },
       {
-        "label": "error",
+        "label": "(e as DeveloperError).code",
         "code": "\"leyyo.core.config.env-with-sources\""
       }
     ],
     "config-mistakes": [
       {
-        "label": "refused",
+        "label": "error.items",
         "code": "[\n  \"RENTALS_CURRENCY: Expected 'EUR' | 'TRY' at $.currency, got string\",\n  \"RENTALS_MAX_HOURS: Must be at most 168\",\n  \"PRICING_VAT_RATE: Expected leyyo.core.Integer at $.vatRate, got string\"\n]"
       },
       {
@@ -48,23 +48,23 @@
     ],
     "config-copies": [
       {
-        "label": "live",
+        "label": "config.get(StoreConfig).host",
         "code": "\"db.velo.internal\""
       },
       {
-        "label": "archive",
+        "label": "config.get(ArchiveStoreConfig).host",
         "code": "\"archive.velo.internal\""
       }
     ],
     "config-copies-off": [
       {
-        "label": "cache",
+        "label": "config.isEnabled(CacheConfig)",
         "code": "false"
       }
     ],
     "config-secrets": [
       {
-        "label": "refused",
+        "label": "error.items",
         "code": "[\n  \"PAYMENTS_API_KEY: Expected leyyo.core.PlainText at $.apiKey, got undefined\"\n]"
       }
     ],
@@ -78,22 +78,18 @@
         "code": "{\n  \"key\": \"PAYMENTS_API_KEY\",\n  \"section\": \"velo.shop.PaymentsConfig\",\n  \"status\": \"removed\",\n  \"source\": \"env\"\n}"
       },
       {
-        "label": "environment",
+        "label": "env",
         "code": "{\n  \"PAYMENTS_MERCHANT\": \"velo-izmir\"\n}"
       }
     ],
     "config-changes": [
       {
-        "label": "vatRate changed",
+        "label": "vatRate",
         "code": "{\n  \"previous\": 18,\n  \"next\": 21\n}"
       },
       {
-        "label": "outcome",
+        "label": "result.outcome",
         "code": "\"applied\""
-      },
-      {
-        "label": "vatRate",
-        "code": "21"
       },
       {
         "label": "depositEur",
@@ -102,25 +98,25 @@
     ],
     "config-changes-refused": [
       {
-        "label": "outcome",
+        "label": "result.outcome",
         "code": "\"refused\""
       },
       {
-        "label": "error",
+        "label": "result.error.name",
         "code": "\"ConfigChangeRefusedError\""
       }
     ],
     "config-changes-audit": [
       {
-        "label": "actor",
+        "label": "change.actor",
         "code": "\"ops\""
       },
       {
-        "label": "reason",
+        "label": "change.reason",
         "code": "\"new tax law\""
       },
       {
-        "label": "changes",
+        "label": "change.changes",
         "code": "{\n  \"vatRate\": {\n    \"previous\": 18,\n    \"next\": 21\n  }\n}"
       }
     ],

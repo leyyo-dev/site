@@ -43,9 +43,9 @@ bootstrap();`,
     examples: [
       {
         id: 'from-nestjs-bootstrap',
-        title: 'src/main.ts and src/app-setup.service.ts of `leyyo new`',
+        title: 'Where `main.ts` and `AppModule` went',
         intro:
-          'The whole start of an application; a test starts the same classes without a server.',
+          '`main.ts` was the first file the Velo team ported, and it got shorter: there is no `AppModule` to build. `main.ts` imports the controllers and starts the lifecycle, and the server is attached in a bootstrap hook. This is what `leyyo new` writes; a test starts the same classes without a server.',
         kind: 'code',
         source: 'cli-mono/workspaces/base/src/assets/templates/app/src/main.ts.tpl',
         result:
@@ -53,9 +53,9 @@ bootstrap();`,
         code: `// src/main.ts
 import { lifecycle } from '@leyyo/core';
 import './app-setup.service.ts';
-import './hello.controller.ts';
+import './hello.controller.ts'; // an imported controller is a route; no module lists it
 
-await lifecycle.start();
+await lifecycle.start(); // stops cleanly on SIGTERM, no enableShutdownHooks()
 
 // src/app-setup.service.ts
 import { config, Fqn, Injectable, OnBootstrap } from '@leyyo/core';
@@ -68,6 +68,7 @@ import { FQN } from './namespace.ts';
 export class AppSetup {
   @OnBootstrap()
   attach(): void {
+    // the port comes from PrjConfig: PRJ_PORT, else PORT (3000), checked at the start
     NodeHttpProvider.create()
       .http({ port: config.get(PrjConfig).port })
       .attach();
@@ -99,9 +100,9 @@ export class BikesController {
     examples: [
       {
         id: 'from-nestjs-routes',
-        title: '`@Param` and `NotFoundException`, as one input and an error class',
+        title: 'Port `findOne`, its `@Param` and its `NotFoundException`',
         intro:
-          'The first route everyone writes: a bike by its id, and a 404 when there is none. The id comes in one input whose field says it is read from the path; the 404 is a class with its params, not a status and a string.',
+          "`BikesController.findOne` was the first route the team ported: a bike by its id, and a 404 when there is none. The id that came in as `@Param('id')` is now a field of one input that says it is read from the path, and the `NotFoundException` with its string became a `NotFoundError` with its params. The requests under the code are sent to the service in the process (hidden).",
         kind: 'run',
         logs: false,
         code: `import { Field, Input, NotFoundError, Output } from '@leyyo/core';
@@ -110,15 +111,15 @@ import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
-// bikes.controller.ts
+// src/bikes/bikes.controller.ts
 class BikeId {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
+  @Path() @Field('leyyo.core.PlainText') id!: string; // was @Param('id')
 }
 class Bike {
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') model!: string;
 }
-const bikes = new Map([['b-17', Object.assign(new Bike(), { id: 'b-17', model: 'Trail Blazer' })]]); // the store
+const bikes = new Map([['b-17', Object.assign(new Bike(), { id: 'b-17', model: 'Trail Blazer' })]]); // BikesService, for now
 
 @Controller({ path: '/bikes' })
 @Public()
@@ -128,7 +129,7 @@ class BikesController {
   @Output(Bike)
   one(input: BikeId): Bike {
     const bike = bikes.get(input.id);
-    if (bike === undefined) throw new NotFoundError({ entity: 'bike', id: input.id });
+    if (bike === undefined) throw new NotFoundError({ entity: 'bike', id: input.id }); // a class with params, not a string
     return bike;
   }
 }
@@ -168,9 +169,9 @@ app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));`,
     examples: [
       {
         id: 'from-nestjs-validation',
-        title: 'A DTO that is checked without a `ValidationPipe`',
+        title: 'Port `CreateRentalDto` and delete the `ValidationPipe` line',
         intro:
-          'A rental of 100 hours, and no bike: the kind of request a mobile app sends after an update gone wrong. Every problem comes back at once, each at its path, and the handler never runs. A good request’s `"3"` arrives as the number 3.',
+          '`CreateRentalDto` came over almost as it was: `@IsInt() @Min(1) @Max(72)` became a type and two rules. What the team got to delete was the `ValidationPipe` line in `main.ts`, because the input is always checked. Then a broken app update sent a rental of 100 hours and no bike: every problem came back at once, each at its path, and the handler never ran. A good request’s `"3"` arrives as the number 3. The requests are sent in the process (hidden).',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
@@ -180,10 +181,10 @@ import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
-// rentals.controller.ts
-class CreateRental {
+// src/rentals/rentals.controller.ts
+class CreateRental { // was CreateRentalDto
   @Body() @Field('leyyo.core.PlainText') bikeId!: string;
-  @Body() @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number;
+  @Body() @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number; // the type casts "3" to 3
 }
 class Rental {
   @Field('leyyo.core.PlainText') bikeId!: string;
@@ -197,7 +198,7 @@ class RentalsController {
   @Input(CreateRental)
   @Output(Rental)
   create(input: CreateRental): Rental {
-    return Object.assign(new Rental(), input);
+    return Object.assign(new Rental(), input); // only a valid input gets here
   }
 }
 // hide-start
@@ -234,9 +235,9 @@ findOne(@Param('id') id: string) {
     examples: [
       {
         id: 'from-nestjs-output',
-        title: 'No `@Exclude()` to remember',
+        title: 'Keep `passwordHash` in without an `@Exclude()` to remember',
         intro:
-          'The store hands back the whole user record, password hash and an internal score included, and the handler returns it as it is. The answer holds what the output type declares, nothing more.',
+          'In the Nest app, every field added to the user entity needed someone to remember `@Exclude()`. The ported `UsersController` still returns the whole record as the store hands it back, password hash and an internal score included, and the answer holds only what the output type declares. The request is sent in the process (hidden).',
         kind: 'run',
         logs: false,
         code: `import { Field, Input, Output } from '@leyyo/core';
@@ -245,11 +246,11 @@ import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
-// users.controller.ts
+// src/users/users.controller.ts
 class UserId {
   @Path() @Field('leyyo.core.PlainText') id!: string;
 }
-class UserView {
+class UserView { // what may leave the service, and nothing else
   @Field('leyyo.core.PlainText') id!: string;
   @Field('leyyo.core.PlainText') name!: string;
 }
@@ -300,15 +301,15 @@ export class QuotesModule {}`,
     examples: [
       {
         id: 'from-nestjs-di',
-        title: 'A constructor injection, without a module',
+        title: 'Port `QuoteService` and leave `QuotesModule` behind',
         intro:
-          'The quote service needs the price list. There is no module to list both in, and no export to forget: the accessor names the dependency, and it is read when first used.',
+          '`QuoteService` needs the price list. In Nest that took a constructor parameter, `QuotesModule`, and an export in `PricingModule`. After the port there is no module to list both in and no export to forget: the accessor names the dependency, and it is read when first used. The service is started with both classes (hidden).',
         kind: 'run',
         logs: false,
         code: `import { Inject, Injectable } from '@leyyo/core';
 import { testKit } from '@leyyo/test'; // hide
 
-// price.service.ts
+// src/pricing/price.service.ts
 @Injectable()
 class PriceService {
   hourly(model: string): number {
@@ -316,10 +317,10 @@ class PriceService {
   }
 }
 
-// quote.service.ts
+// src/quotes/quote.service.ts
 @Injectable()
 class QuoteService {
-  @Inject(PriceService) accessor prices!: PriceService;
+  @Inject(PriceService) accessor prices!: PriceService; // was a constructor parameter
 
   quote(model: string, hours: number): number {
     return this.prices.hourly(model) * hours;
@@ -328,6 +329,8 @@ class QuoteService {
 
 const app = await testKit.app({ classes: [PriceService, QuoteService] }); // hide
 const quotes = app.get(QuoteService); // hide
+
+// src/quotes/quotes.controller.ts: a cargo bike for three hours
 const cargoForThree = quotes.quote('cargo', 3);
 out('cargoForThree', cargoForThree);
 await app.stop(); // hide`,
@@ -357,9 +360,9 @@ create(@Body() dto: CreateRentalDto) { ... }`,
     examples: [
       {
         id: 'from-nestjs-pipeline',
-        title: 'A guard with its own error, and an interceptor',
+        title: 'Port `ShopOpenGuard` as a check that says why',
         intro:
-          'The Berlin shop is closed for the winter. A check refuses its rentals with `ShopClosedError` instead of a bare 403; an interceptor logs every call the check lets through.',
+          'The Berlin shop is closed for the winter. The Nest guard answered its rentals with a bare 403, and support could not tell it from a login problem. The ported check refuses them with `ShopClosedError`, and an interceptor logs every call the check lets through. The requests are sent in the process (hidden).',
         kind: 'run',
         logs: false,
         code: `import { defineCheck, defineInterceptor, defineNamespace, ForbiddenError, logger, NoInput, Output } from '@leyyo/core';
@@ -370,7 +373,7 @@ import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
-// shop-open.check.ts
+// src/shops/shop-open.check.ts
 class ShopClosedError extends ForbiddenError {
   static override readonly defMessage: string = 'The shop is closed';
 }
@@ -378,7 +381,7 @@ const openDef = defineCheck({ fqn: FQN.of('ShopOpen'), contexts: ['http'], failu
 const ShopOpen = openDef.factory(() => openDef.decorate());
 openDef.setCallback((ctx) => ctx.get(HTTP_REQUEST).headers['shop'] !== 'berlin');
 
-// timed.interceptor.ts
+// src/shops/timed.interceptor.ts
 const log = logger.named('velo.shop.Timed');
 const timedDef = defineInterceptor({ fqn: FQN.of('Timed'), contexts: ['http'] });
 const Timed = timedDef.factory(() => timedDef.decorate());
@@ -388,10 +391,10 @@ timedDef.setCallback(async (ctx, _options, call) => {
   return result;
 });
 
-// rentals.controller.ts
+// src/rentals/rentals.controller.ts
 @Controller({ path: '/rentals' })
 @Public()
-@ShopOpen()
+@ShopOpen() // was @UseGuards(ShopOpenGuard)
 class RentalsController {
   @Post()
   @Timed()
@@ -429,9 +432,9 @@ await app.stop();
     examples: [
       {
         id: 'from-nestjs-errors',
-        title: 'An error class instead of an `errorCode` string',
+        title: "Replace `errorCode: 'BIKE_TAKEN'` with an error class",
         intro:
-          'Two riders want bike b-17 at the same time; the second gets an error the app can tell apart by its name. And a bug in the price code answers a plain 500, without the stack or the message of the bug.',
+          "The Nest app answered a taken bike with `errorCode: 'BIKE_TAKEN'`, and the mobile app compared that string by hand. After the port, two riders who want bike b-17 at the same moment: the second gets `BikeTakenError`, told apart by its name. And the bug that was still in the price code answers a plain 500, without its stack or its message. The requests are sent in the process (hidden).",
         kind: 'run',
         logs: false,
         code: `import { ConflictError, defineNamespace, ErrorDef, Field, Input, Output } from '@leyyo/core';
@@ -442,11 +445,11 @@ import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
-// bike-taken.error.ts
+// src/bookings/bike-taken.error.ts
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken until {{until}}' })
 class BikeTakenError extends ConflictError {}
 
-// bookings.controller.ts
+// src/bookings/bookings.controller.ts
 class Booking {
   @Body() @Field('leyyo.core.PlainText') bikeId!: string;
 }
@@ -494,9 +497,9 @@ export class RentalsService {
     examples: [
       {
         id: 'from-nestjs-config',
-        title: 'A typed config instead of `ConfigService.get<number>`',
+        title: 'Port `ConfigService.get<number>` to a typed config',
         intro:
-          'Ops set the rental limit to 72 hours and the currency to TRY. The value arrives as a number, checked; the box also shows another deploy with a typo-sized mistake, which stops the start with the names of the keys.',
+          "In the Nest app `maxHours()` gave back `'72'`, a string, whatever `get<number>` said. After the port, ops set the rental limit to 72 hours and the currency to TRY, and the value arrives as a number, checked. Under the code is another deploy with a typo-sized mistake: it stops the start, naming the keys. The environment is given in the process (hidden).",
         kind: 'run',
         logs: false,
         code: `import { Config, config, defineNamespace, Field } from '@leyyo/core';
@@ -505,8 +508,8 @@ import { Max } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.shop');
 
-// rentals.config.ts
-@Config(FQN, { prefix: 'RENTALS' })
+// src/rentals/rentals.config.ts
+@Config(FQN, { prefix: 'RENTALS' }) // RENTALS_MAX_HOURS, RENTALS_CURRENCY
 class RentalsConfig {
   @Field('leyyo.core.Integer') @Max(168) maxHours = 48;
   @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
@@ -514,8 +517,10 @@ class RentalsConfig {
 
 // the pod's environment: RENTALS_MAX_HOURS=72, RENTALS_CURRENCY=TRY
 config.load({ sources: [envSource({ env: { RENTALS_MAX_HOURS: '72', RENTALS_CURRENCY: 'TRY' } })] }); // hide
+
+// src/rentals/rentals.service.ts
 const rentals = config.get(RentalsConfig);
-out('maxHours', rentals.maxHours);
+out('maxHours', rentals.maxHours); // a number
 out('currency', rentals.currency);
 // hide-start
 try {
@@ -551,9 +556,9 @@ await request(app.getHttpServer()).get('/quotes/cargo').expect(200);`,
     examples: [
       {
         id: 'from-nestjs-testing',
-        title: '`Test.createTestingModule`, without the module',
+        title: 'Port the quotes test without `Test.createTestingModule`',
         intro:
-          'The test runs the controller through its whole pipeline, with the price list replaced, and no server or supertest.',
+          'The quotes test was the last file of the port. It starts the application’s own classes with the price list replaced, as `overrideProvider` did, and calls the controller through its whole pipeline, with no module to rebuild and no server or supertest.',
         kind: 'run',
         logs: false,
         code: `import { Field, Inject, Injectable, Input, Output } from '@leyyo/core';
@@ -562,12 +567,14 @@ import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test';
 
+// src/pricing/price-list.ts
 @Injectable()
 class PriceList {
   hourly(_model: string): number {
     return 8;
   }
 }
+// src/quotes/quotes.controller.ts
 class QuoteRequest {
   @Path() @Field('leyyo.core.PlainText') model!: string;
 }
@@ -585,13 +592,13 @@ class QuotesController {
   }
 }
 
-// quotes.test.ts
+// test/quotes.test.ts
 const app = await testKit.app({
   classes: [PriceList, QuotesController, HttpServerHost],
-  overrides: [{ key: PriceList, provider: { useValue: { hourly: () => 5 } } }],
+  overrides: [{ key: PriceList, provider: { useValue: { hourly: () => 5 } } }], // was overrideProvider
 });
-const result = await app.call(QuotesController, 'quote', { model: 'cargo' });
-if (result.ok) out('quote', result.body);
+const result = await app.call(QuotesController, 'quote', { model: 'cargo' }); // checks, security and output included
+if (result.ok) out('quote', result.body); // 5 an hour, three hours
 await app.stop(); // hide`,
       },
     ],

@@ -175,8 +175,18 @@ await columnars.get().execute('SELECT 1');
   unreachable server shows there, not at start. `COLUMNAR_EAGER=true` brings the start-time check
   back without a code change.
 - Migrations and seeds at start open only the connections they have steps for.
+- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
+  client per request on an edge runtime comes later without changing the API; the open on the
+  first call stays as it is.
 
 **columnar-u227** columnar-t223, columnar-t224, columnar-t225, columnar-t226
+
+**columnar-e230** columnar-t228 — `connectionScope: 'request'` on a driver that runs `process`
+only: refused at attach, or at start when the options come from a config, never ignored.
+
+**columnar-e231** columnar-t229 — A driver that lists `request` in its `connectionScopes` runs per
+request and still opens on its first call; `eager` with it is refused
+(`leyyo.columnar.eager-request`), the option at attach, or `COLUMNAR_EAGER=true` at start.
 
 ## Signatures
 

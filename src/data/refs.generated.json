@@ -1,18 +1,18 @@
 {
   "outputs": {
-    "portions-stored": [
+    "refs-stored": [
       {
         "label": "bike.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\"\n  }\n}"
       }
     ],
-    "portions-filter": [
+    "refs-filter": [
       {
         "label": "frame numbers",
         "code": "[\n  \"VX-1042\",\n  \"VX-1043\"\n]"
       }
     ],
-    "portions-pairs": [
+    "refs-lookups": [
       {
         "label": "view.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"Corvelli\"\n}"
@@ -26,7 +26,7 @@
         "code": "\"Corvelli Bici\""
       }
     ],
-    "portions-pairs-fields": [
+    "refs-lookups-fields": [
       {
         "label": "options",
         "code": "[\n  {\n    \"id\": \"corvelli\",\n    \"name\": \"Corvelli\"\n  },\n  {\n    \"id\": \"nordvind\",\n    \"name\": \"Nordvind\"\n  }\n]"
@@ -40,13 +40,31 @@
         "code": "{\n  \"id\": \"VX-1042\",\n  \"brand\": {\n    \"country\": {\n      \"id\": \"IT\"\n    }\n  }\n}"
       }
     ],
-    "portions-join-rentals": [
+    "refs-display": [
+      {
+        "label": "stored",
+        "code": "{\n  \"id\": \"in-repair\"\n}"
+      },
+      {
+        "label": "shown",
+        "code": "{\n  \"id\": \"in-repair\",\n  \"name\": \"in-repair\",\n  \"icon\": \"wrench\",\n  \"color\": \"#b71c1c\",\n  \"bgColor\": \"#ffebee\"\n}"
+      },
+      {
+        "label": "rented",
+        "code": "{\n  \"id\": \"rented\",\n  \"name\": \"rented\"\n}"
+      },
+      {
+        "label": "one value",
+        "code": "{\n  \"icon\": \"check\",\n  \"color\": \"#1b5e20\",\n  \"bgColor\": \"#e8f5e9\"\n}"
+      }
+    ],
+    "refs-join-rentals": [
       {
         "label": "screen",
         "code": "[\n  {\n    \"id\": \"R-1\",\n    \"rider\": {\n      \"id\": \"r-emma\",\n      \"name\": \"Emma Lind\"\n    },\n    \"bike\": {\n      \"id\": \"VX-1042\",\n      \"model\": {\n        \"id\": \"rondine\",\n        \"name\": \"Corvelli Rondine\"\n      },\n      \"station\": {\n        \"id\": \"kadikoy\",\n        \"name\": \"Kadıköy Pier\"\n      },\n      \"name\": \"VX-1042\"\n    },\n    \"extras\": [\n      {\n        \"id\": \"helmet\",\n        \"name\": \"Helmet\"\n      },\n      {\n        \"id\": \"lock\",\n        \"name\": \"D-lock\"\n      }\n    ]\n  },\n  {\n    \"id\": \"R-2\",\n    \"rider\": {\n      \"id\": \"r-deniz\",\n      \"name\": \"Deniz Kaya\"\n    },\n    \"bike\": {\n      \"id\": \"VX-1043\",\n      \"model\": {\n        \"id\": \"rondine\",\n        \"name\": \"Corvelli Rondine\"\n      },\n      \"station\": {\n        \"id\": \"kadikoy\",\n        \"name\": \"Kadıköy Pier\"\n      },\n      \"name\": \"VX-1043\"\n    },\n    \"extras\": [\n      {\n        \"id\": \"helmet\",\n        \"name\": \"Helmet\"\n      },\n      {\n        \"id\": \"child-seat\",\n        \"name\": \"Child seat\"\n      },\n      {\n        \"id\": \"lock\",\n        \"name\": \"D-lock\"\n      }\n    ]\n  },\n  {\n    \"id\": \"R-3\",\n    \"rider\": {\n      \"id\": \"r-ali\",\n      \"name\": \"Ali Demir\"\n    },\n    \"bike\": {\n      \"id\": \"NV-7\",\n      \"model\": {\n        \"id\": \"fjord\",\n        \"name\": \"Nordvind Fjord\"\n      },\n      \"station\": {\n        \"id\": \"kadikoy\",\n        \"name\": \"Kadıköy Pier\"\n      },\n      \"name\": \"NV-7\"\n    },\n    \"extras\": []\n  }\n]"
       }
     ],
-    "portions-current": [
+    "refs-current": [
       {
         "label": "bike.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"DK\"\n  }\n}"
@@ -56,7 +74,7 @@
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\"\n  }\n}"
       }
     ],
-    "portions-gone": [
+    "refs-gone": [
       {
         "label": "view.brand",
         "code": "{\n  \"id\": \"corvelli\",\n  \"country\": {\n    \"id\": \"IT\",\n    \"name\": \"Italy\",\n    \"icon\": \"it.svg\"\n  },\n  \"name\": \"?corvelli\"\n}"
@@ -66,7 +84,7 @@
         "code": "\"velo.fleet.Bike.brand refers to a missing record rondine\""
       }
     ],
-    "portions-writers": [
+    "refs-writers": [
       {
         "label": "createdBy",
         "code": "[\n  {\n    \"user\": {\n      \"id\": \"u-emma\",\n      \"name\": \"Emma Lind\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-deniz\",\n      \"name\": \"Deniz Kaya\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-left\",\n      \"name\": \"?u-left\"\n    }\n  }\n]"

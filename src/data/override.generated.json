@@ -7,12 +7,12 @@
       },
       {
         "label": "overrides",
-        "code": "[\n  \"MyPriceService overrides PriceService: hourly, currency\"\n]"
+        "code": "[\n  \"VatPriceService overrides PriceService: hourly, currency\"\n]"
       }
     ],
     "override-mistakes": [
       {
-        "label": "error",
+        "label": "(e as DeveloperError).message",
         "code": "\"NoDeposit.deposit overrides BookingRules.deposit, which is not @Overridable\""
       }
     ],
@@ -28,11 +28,11 @@
     ],
     "override-fork": [
       {
-        "label": "live",
+        "label": "live.ids",
         "code": "[\n  \"b-18\"\n]"
       },
       {
-        "label": "archive",
+        "label": "archive.ids",
         "code": "[\n  \"b-17\"\n]"
       }
     ]

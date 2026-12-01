@@ -95,7 +95,7 @@
         "config-server": [
           "common-d1197"
         ],
-        "copies": [
+        "sources": [
           "common-d1252"
         ],
         "define": [

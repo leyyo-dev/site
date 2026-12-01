@@ -32,7 +32,7 @@ export const FILE_DOWNLOADS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'The file hook: files live in your file service',
     summary:
-      'Leyyo keeps no file records of its own. Where a file’s bytes live, who may read it, its links (public, signed, revoked), listing and filtering files, and when a `newly` file nobody claimed expires: all of that is the company’s file service. `@leyyo/file` defines the port to it, `FileHook`, which the service’s SDK extends and the application attaches; Leyyo calls it. Required: `pairs(ids)` (many ids in one call; `pair(id)` over it), `save(content, input)` (a new `newly` file from a stream, with `name`, `mimeType`, `sizeBytes`, `ruleId`, `idempotencyKey` and `location`), `claim({ owner, files })`, `release({ owner, files? })` (without `files`: every file of the owner) and `delete(ids)`. An owner is `{ urn, id }`: the entity’s FQN with its isolation values (`velo.fleet.Bike:velo-istanbul`) and the record’s id. Optional, each behind a flag a caller checks first: `info(id)` and `exists(id)` (`hasInfo`), `content(id, range?)` for downloads through the service (`hasContent`), `replace(id, content, { version })` (`hasReplace`). A flag is true only when the hook overrides the method, so it can never lie; calling one the hook lacks is the developer error `leyyo.file.hook.unsupported`. Every call may come again: `claim`, `release` and `delete` are idempotent, and `save` with the same `idempotencyKey` answers the same file. The errors an SDK throws are `FileNotFoundError` (404) and `FileVersionConflictError` (409). `AcmeFileHook.create(name?)` returns a `FileHookSetup`; `.attach()` adds the hook to `fileHooks`, a pool by name with `main` as the default (`get`, `find`, `list`); a setup left without `.attach()` is attached at bootstrap by `FileHookHost`, which opens every hook and closes them at shutdown. Only the application attaches a hook. Why a port and not a file table of our own: every company that has a file service already decided where files live and who reads them; a second copy of that in each service would drift. The names (claim, release, `ruleId`, `idempotencyKey`) follow the SDK of such a service, so the SDK implements the hook as it is. `FileHookMemory` of `@leyyo/file/testing` is for tests only: it keeps the files and every call (`calls`), has every optional method, deletes a file once its last owner released it, and `expireNewly()` plays the service’s expiry.',
+      'Leyyo keeps no file records of its own. Where a file’s bytes live, who may read it, its links (public, signed, revoked), listing and filtering files, and when a `newly` file nobody claimed expires: all of that is the company’s file service. `@leyyo/file` defines the port to it, `FileHook`, which the service’s SDK extends and the application attaches; Leyyo calls it. Required: `lookups(ids)` (many ids in one call; `lookup(id)` over it), `save(content, input)` (a new `newly` file from a stream, with `name`, `mimeType`, `sizeBytes`, `ruleId`, `idempotencyKey` and `location`), `claim({ owner, files })`, `release({ owner, files? })` (without `files`: every file of the owner) and `delete(ids)`. An owner is `{ urn, id }`: the entity’s FQN with its isolation values (`velo.fleet.Bike:velo-istanbul`) and the record’s id. Optional, each behind a flag a caller checks first: `info(id)` and `exists(id)` (`hasInfo`), `content(id, range?)` for downloads through the service (`hasContent`), `replace(id, content, { version })` (`hasReplace`). A flag is true only when the hook overrides the method, so it can never lie; calling one the hook lacks is the developer error `leyyo.file.hook.unsupported`. Every call may come again: `claim`, `release` and `delete` are idempotent, and `save` with the same `idempotencyKey` answers the same file. The errors an SDK throws are `FileNotFoundError` (404) and `FileVersionConflictError` (409). `AcmeFileHook.create(name?)` returns a `FileHookSetup`; `.attach()` adds the hook to `fileHooks`, a pool by name with `main` as the default (`get`, `find`, `list`); a setup left without `.attach()` is attached at bootstrap by `FileHookHost`, which opens every hook and closes them at shutdown. Only the application attaches a hook. Why a port and not a file table of our own: every company that has a file service already decided where files live and who reads them; a second copy of that in each service would drift. The names (claim, release, `ruleId`, `idempotencyKey`) follow the SDK of such a service, so the SDK implements the hook as it is. `FileHookMemory` of `@leyyo/file/testing` is for tests only: it keeps the files and every call (`calls`), has every optional method, deletes a file once its last owner released it, and `expireNewly()` plays the service’s expiry.',
     examples: [
       {
         id: 'file-hook',
@@ -42,18 +42,18 @@ export const FILE_DOWNLOADS_SECTIONS: readonly PiiSink[] = [
         kind: 'code',
         source: 'file-mono/workspaces/base/README.md; file-mono/docs/design.md ("The file hook")',
         result:
-          'every chunked or direct upload saves through it, every entity with a @FileRelation field claims and releases through it, and @FileDownload reads pairs (and bytes, with hasContent) through it',
+          'every chunked or direct upload saves through it, every entity with a @FileRelation field claims and releases through it, and @FileDownload reads lookups (and bytes, with hasContent) through it',
         code: `// packages/velo-files-sdk/src/velo-file-hook.ts
-import { FileHook, FileHookSetup, type FileClaim, type FileContent, type FilePair, type FileRange, type FileRelease, type FileSaveInput } from '@leyyo/file';
+import { FileHook, FileHookSetup, type FileClaim, type FileContent, type FileLookup, type FileRange, type FileRelease, type FileSaveInput } from '@leyyo/file';
 
 export class VeloFileHook extends FileHook {
   static create(name?: string): FileHookSetup<VeloFileHook> {
     return new FileHookSetup(name, (n) => new VeloFileHook(n));
   }
-  pairs(ids: readonly string[]): Promise<FilePair[]> {
-    return this.api.post('/files/pairs', { ids }); // one call for a whole page of records
+  lookups(ids: readonly string[]): Promise<FileLookup[]> {
+    return this.api.post('/files/lookups', { ids }); // one call for a whole page of records
   }
-  save(content: FileContent, input: FileSaveInput): Promise<FilePair> {
+  save(content: FileContent, input: FileSaveInput): Promise<FileLookup> {
     return this.api.upload(content, input); // a newly file; the same idempotencyKey gives the same file
   }
   claim(input: FileClaim): Promise<void> {
@@ -82,7 +82,7 @@ VeloFileHook.create().attach(); // main`,
     level: 'build',
     label: 'The shapes a front end shares: `@leyyo/file-types`',
     summary:
-      "`@leyyo/file-types` holds types only, no runtime code, for Node.js and front ends alike (`x-js-component`), under the FQNs `leyyo.file.*`. `FilePortion` is a file as an entity keeps it: `{ id }` (a `Portion` of `@leyyo/entity-types`). `FilePair` is a file as a read or an upload gives it: `id`, `name`, `mimeType`, `sizeBytes`, `url` and `thumbUrl?` (a `Pair`). `FileWrap<E>` is a file with the values of its use in one record, `{ pair: FilePair, custom?: E }` (a `PairWrap`), and `FilePortionWrap<E>` its stored form, `{ pair: FilePortion, custom?: E }`. A field of the file itself extends the pair (`interface ImagePair extends FilePair { width: number }`); a field of its use in one record goes into `custom`. The `url` of a pair is the link the service made (public, signed or behind its own checks); Leyyo never makes or keeps one. `DirectUploadRequest` (`{ name, mediaType, sizeBytes }`) and `DirectUploadLink` (`{ uploadId, url, method: 'PUT', headers, expiresAt }`) are the two bodies of a direct upload (the direct uploads page). Why a package of its own: the front end shows the same `FilePair` the service sends, with no copy of the shape on either side.",
+      "`@leyyo/file-types` holds types only, no runtime code, for Node.js and front ends alike (`x-js-component`), under the FQNs `leyyo.file.*`. `FileRef` is a file as an entity keeps it: `{ id }` (a `BaseRef` of `@leyyo/entity-types`). `FileLookup` is a file as a read or an upload gives it: `id`, `name`, `mimeType`, `sizeBytes`, `url` and `thumbUrl?` (a `DisplayLookup`). `FileWrap<E>` is a file with the values of its use in one record, `{ lookup: FileLookup, custom?: E }` (a `LookupWrap`), and `FileRefWrap<E>` its stored form, `{ lookup: FileRef, custom?: E }`. A field of the file itself extends the lookup (`interface ImageLookup extends FileLookup { width: number }`); a field of its use in one record goes into `custom`. The `url` of a lookup is the link the service made (public, signed or behind its own checks); Leyyo never makes or keeps one. `DirectUploadRequest` (`{ name, mediaType, sizeBytes }`) and `DirectUploadLink` (`{ uploadId, url, method: 'PUT', headers, expiresAt }`) are the two bodies of a direct upload (the direct uploads page). Why a package of its own: the front end shows the same `FileLookup` the service sends, with no copy of the shape on either side.",
     examples: [
       {
         id: 'file-types',
@@ -92,21 +92,21 @@ VeloFileHook.create().attach(); // main`,
         kind: 'code',
         source: 'file-mono/workspaces/types/README.md',
         result:
-          'the app shows pair.name and pair.url, and sends back the pair (or only { id }) when it saves the bike',
+          'the app shows lookup.name and lookup.url, and sends back the lookup (or only { id }) when it saves the bike',
         code: `// fleet-app/src/app/bikes/bike-view.ts
-import type { FilePair, FilePortion, FileWrap } from '@leyyo/file-types';
+import type { FileLookup, FileRef, FileWrap } from '@leyyo/file-types';
 
-// a field of the file itself extends the pair
-interface PhotoPair extends FilePair {
+// a field of the file itself extends the lookup
+interface PhotoLookup extends FileLookup {
   width: number;
 }
 
 export interface BikeView {
-  cover?: PhotoPair; // a read gives the pair; a write may send it back as it is
+  cover?: PhotoLookup; // a read gives the lookup; a write may send it back as it is
   manual?: FileWrap<{ caption: string }>; // the caption belongs to this bike, not to the file
 }
 
-const keep: FilePortion = { id: 'f-7d21' }; // what the bike stores`,
+const keep: FileRef = { id: 'f-7d21' }; // what the bike stores`,
       },
     ],
     nest: 'A DTO of the file per service and per front end, copied by hand.',
@@ -117,7 +117,7 @@ const keep: FilePortion = { id: 'f-7d21' }; // what the bike stores`,
     level: 'build',
     label: 'The name a file arrives under',
     summary:
-      'A download is named by the first name that is given and survives cleaning: the decorator’s `fileName`, the name the handler returned, the `FilePair`’s `name`, else `{service}-{yyyyMMdd-HHmmss}.{ext}` in UTC, where the service is the application’s package name without its scope (`download` without one). Never the framework’s `download` or `unknown.xlsx`. Cleaning drops path parts, C0 and C1 control characters, the bidirectional marks (`U+202E` makes `fdp.exe` look like `exe.pdf`) and leading dots, and cuts at 200 characters (`FILE_NAME_MAX_LENGTH`) with the extension kept. The extension comes from the media type: it is added when the name has none or an unknown one, and put in place of one of another type, since a name that says PDF over PNG bytes misleads both the user and the OS; `application/octet-stream` keeps the name as it is. `fileNames` (`of`, `clean`, `made`, `withExtension`, `unique`) and `mediaTypes` (`extensionOf`, `extensionsOf`, `typeOf`, `baseOf`, `isInlineSafe`, `hasSignature`) are one table in `@leyyo/file`, so downloads, zips and direct uploads name files with the same code. `isInlineSafe` is true only for raster images and PDF: SVG, HTML and text are sent as attachments, so a user’s file is never a page of the service.',
+      'A download is named by the first name that is given and survives cleaning: the decorator’s `fileName`, the name the handler returned, the `FileLookup`’s `name`, else `{service}-{yyyyMMdd-HHmmss}.{ext}` in UTC, where the service is the application’s package name without its scope (`download` without one). Never the framework’s `download` or `unknown.xlsx`. Cleaning drops path parts, C0 and C1 control characters, the bidirectional marks (`U+202E` makes `fdp.exe` look like `exe.pdf`) and leading dots, and cuts at 200 characters (`FILE_NAME_MAX_LENGTH`) with the extension kept. The extension comes from the media type: it is added when the name has none or an unknown one, and put in place of one of another type, since a name that says PDF over PNG bytes misleads both the user and the OS; `application/octet-stream` keeps the name as it is. `fileNames` (`of`, `clean`, `made`, `withExtension`, `unique`) and `mediaTypes` (`extensionOf`, `extensionsOf`, `typeOf`, `baseOf`, `isInlineSafe`, `hasSignature`) are one table in `@leyyo/file`, so downloads, zips and direct uploads name files with the same code. `isInlineSafe` is true only for raster images and PDF: SVG, HTML and text are sent as attachments, so a user’s file is never a page of the service.',
     examples: [
       {
         id: 'file-names',
@@ -159,7 +159,7 @@ out('svgInline', svgInline);`,
     level: 'build',
     label: 'One file: ranges, 304 and `If-Range`',
     summary:
-      '`@FileDownload(options)` of `@leyyo/file-download` on a route method answers the file the handler names: a string or `{ key, name? }` is a key of a bucket (`bucket`, `main` by default; `@leyyo/bucket` is an optional peer), `{ id, name? }` a file of the file hook (`hook`, `main` by default), so a `FilePortion` or a `FilePair` is returned as it is. The route’s own decorators give the path and the security, which runs first. The file is found and every header set before a byte is sent (`pairs` in one call per hook, `stat` per key), so a missing file is 404 (`DownloadNotFoundError`) before the first byte; the bytes are opened only then (`content(id, range)` of the hook, `get` of the bucket) and streamed with back pressure, never held whole in memory. The answer carries `Content-Type`, `Content-Disposition` (non-ASCII names as `filename*`, RFC 6266), `X-Content-Type-Options: nosniff`, `Cache-Control` (`private, no-cache`, `DOWNLOAD_CACHE_CONTROL`), `ETag`, `Content-Length` and `Accept-Ranges: bytes`. `Range: bytes=a-b`, `a-` and `-n` answer 206 with `Content-Range`; a range past the end is 416 (`FileRangeError` of `@leyyo/server`, `Content-Range: bytes */size`); several ranges, another unit or a header that does not parse answer the whole file, which RFC 9110 allows, instead of `multipart/byteranges`, which download managers and players rarely ask for. `If-None-Match` is compared weakly and answers 304; `If-Range` is compared strongly, so a range with the tag of an older version answers the whole new file and a resumed download never mixes two versions (file-e113). The `ETag` of a bucket key is the storage’s; of a file of the hook a hash of its id, its version (when the hook has `info`) or else its size, and its media type, so a tag never outlives the content. `HEAD` sends the head only, and a client that goes away stops the read. Options: `fileName` (fixed, or from the result and the input), `mediaType`, `disposition` (`auto`, `inline`, `attachment`), `mode`, `hook`, `bucket`, `cacheControl`, `checkContent`. It needs a server of `@leyyo/server` 2.0.42 or later, which answers bytes as a stream (the HTTP server page). Why one decorator for a key and a file of the hook: the handler says which file, the decorator does what every download needs, and a test of the handler is a test of a plain method.',
+      '`@FileDownload(options)` of `@leyyo/file-download` on a route method answers the file the handler names: a string or `{ key, name? }` is a key of a bucket (`bucket`, `main` by default; `@leyyo/bucket` is an optional peer), `{ id, name? }` a file of the file hook (`hook`, `main` by default), so a `FileRef` or a `FileLookup` is returned as it is. The route’s own decorators give the path and the security, which runs first. The file is found and every header set before a byte is sent (`lookups` in one call per hook, `stat` per key), so a missing file is 404 (`DownloadNotFoundError`) before the first byte; the bytes are opened only then (`content(id, range)` of the hook, `get` of the bucket) and streamed with back pressure, never held whole in memory. The answer carries `Content-Type`, `Content-Disposition` (non-ASCII names as `filename*`, RFC 6266), `X-Content-Type-Options: nosniff`, `Cache-Control` (`private, no-cache`, `DOWNLOAD_CACHE_CONTROL`), `ETag`, `Content-Length` and `Accept-Ranges: bytes`. `Range: bytes=a-b`, `a-` and `-n` answer 206 with `Content-Range`; a range past the end is 416 (`FileRangeError` of `@leyyo/server`, `Content-Range: bytes */size`); several ranges, another unit or a header that does not parse answer the whole file, which RFC 9110 allows, instead of `multipart/byteranges`, which download managers and players rarely ask for. `If-None-Match` is compared weakly and answers 304; `If-Range` is compared strongly, so a range with the tag of an older version answers the whole new file and a resumed download never mixes two versions (file-e113). The `ETag` of a bucket key is the storage’s; of a file of the hook a hash of its id, its version (when the hook has `info`) or else its size, and its media type, so a tag never outlives the content. `HEAD` sends the head only, and a client that goes away stops the read. Options: `fileName` (fixed, or from the result and the input), `mediaType`, `disposition` (`auto`, `inline`, `attachment`), `mode`, `hook`, `bucket`, `cacheControl`, `checkContent`. It needs a server of `@leyyo/server` 2.0.42 or later, which answers bytes as a stream (the HTTP server page). Why one decorator for a key and a file of the hook: the handler says which file, the decorator does what every download needs, and a test of the handler is a test of a plain method.',
     examples: [
       {
         id: 'file-download',
@@ -176,7 +176,7 @@ import { Get, Path } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { FileDownload } from '@leyyo/file-download';
-import type { FilePortion } from '@leyyo/file-types';
+import type { FileRef } from '@leyyo/file-types';
 ${HARNESS}
 
 class RepairRef {
@@ -188,8 +188,8 @@ class RepairRef {
 class RepairVideoController {
   @Get('/:repairId/video')
   @Input(RepairRef)
-  @FileDownload({ mode: 'stream', fileName: (_r: FilePortion, i: RepairRef) => \`repair-\${i.repairId}\` })
-  async video(input: RepairRef): Promise<FilePortion> {
+  @FileDownload({ mode: 'stream', fileName: (_r: FileRef, i: RepairRef) => \`repair-\${i.repairId}\` })
+  async video(input: RepairRef): Promise<FileRef> {
     return (await this.repairs.get(input.repairId)).video; // { id } of the file service
   }
   // hide-start
@@ -230,13 +230,13 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'A redirect to the storage, or the bytes through the service; `checkContent`',
     summary:
-      "By default (`mode: 'redirect'`) a file whose pair carries a signed HTTP(S) `url` answers 302 to it, so the bytes go from the storage to the client and never through a pod. `mode: 'stream'` sends them through the service: for a link that must not leave the network, or a storage the client cannot reach; it needs a hook with `content` (`hasContent`, else the developer error `leyyo.file.download.no-content`). A `url` of another scheme is streamed. `checkContent: true` reads up to 512 KiB of the start (a second read, also for a range) with `@leyyo/file-probe` and compares what the bytes are with the stored type: a type the prober recognizes must be the stored one, and a stored type that has magic bytes must have them. A mismatch is 409 `DownloadContentMismatchError`, since the stored file is wrong, not the request (file-d116). It is off by default: the probe at the upload is the first line, and this second read costs a request to the storage per download. `@leyyo/file-probe` must be installed for it (`leyyo.file.download.probe-missing`).",
+      "By default (`mode: 'redirect'`) a file whose lookup carries a signed HTTP(S) `url` answers 302 to it, so the bytes go from the storage to the client and never through a pod. `mode: 'stream'` sends them through the service: for a link that must not leave the network, or a storage the client cannot reach; it needs a hook with `content` (`hasContent`, else the developer error `leyyo.file.download.no-content`). A `url` of another scheme is streamed. `checkContent: true` reads up to 512 KiB of the start (a second read, also for a range) with `@leyyo/file-probe` and compares what the bytes are with the stored type: a type the prober recognizes must be the stored one, and a stored type that has magic bytes must have them. A mismatch is 409 `DownloadContentMismatchError`, since the stored file is wrong, not the request (file-d116). It is off by default: the probe at the upload is the first line, and this second read costs a request to the storage per download. `@leyyo/file-probe` must be installed for it (`leyyo.file.download.probe-missing`).",
     examples: [
       {
         id: 'file-download-redirect',
         title: 'Invoices from the CDN, and a “PNG” that was a web page',
         intro:
-          'Invoices are PDFs in the file service, whose pairs carry signed CDN links: the browser should fetch them from the CDN, not through the billing pods. Damage photos are streamed and checked, because last month a “photo” turned out to be an HTML page with a script. `CdnFileHook` stands for a file service whose pairs carry signed links, `request` for the browser (both hidden).',
+          'Invoices are PDFs in the file service, whose lookups carry signed CDN links: the browser should fetch them from the CDN, not through the billing pods. Damage photos are streamed and checked, because last month a “photo” turned out to be an HTML page with a script. `CdnFileHook` stands for a file service whose lookups carry signed links, `request` for the browser (both hidden).',
         kind: 'run',
         logs: false,
         source: 'file-mono/docs/design.md (downloads); file-mono/docs/use-cases.md (file-d116)',
@@ -245,16 +245,16 @@ import { Get } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { FileDownload } from '@leyyo/file-download';
-import type { FilePortion } from '@leyyo/file-types';
+import type { FileRef } from '@leyyo/file-types';
 ${HARNESS}
 // hide-start
-import { FileHookSetup, type FilePair } from '@leyyo/file';
+import { FileHookSetup, type FileLookup } from '@leyyo/file';
 class CdnFileHook extends FileHookMemory {
   static createCdn(): FileHookSetup<CdnFileHook> {
     return new FileHookSetup('cdn', (n) => new CdnFileHook(n));
   }
-  override async pairs(ids: readonly string[]): Promise<FilePair[]> {
-    return (await super.pairs(ids)).map((p) => ({ ...p, url: 'https://cdn.velo.example/f/42?sig=…' }));
+  override async lookups(ids: readonly string[]): Promise<FileLookup[]> {
+    return (await super.lookups(ids)).map((p) => ({ ...p, url: 'https://cdn.velo.example/f/42?sig=…' }));
   }
 }
 const files = FileHookMemory.create().attach();
@@ -268,13 +268,13 @@ const photoFile = await files.save(Readable.from([Buffer.from('<html><script>ste
 class InvoiceController {
   @Get('/42/invoice')
   @FileDownload({ hook: 'cdn' }) // redirect by default: the CDN sends the bytes
-  invoice(): FilePortion {
+  invoice(): FileRef {
     return { id: invoiceFile.id }; // hide
   }
 
   @Get('/42/damage-photo')
   @FileDownload({ mode: 'stream', checkContent: true }) // through the service, the first bytes checked
-  photo(): FilePortion {
+  photo(): FileRef {
     return { id: photoFile.id }; // hide
   }
 }
@@ -313,7 +313,7 @@ import { Get } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { FileDownload } from '@leyyo/file-download';
-import type { FilePortion } from '@leyyo/file-types';
+import type { FileRef } from '@leyyo/file-types';
 ${HARNESS}
 // hide-start
 import { zipReader } from '@leyyo/file-download/testing';
@@ -330,7 +330,7 @@ const entriesOf = async (body: unknown) => (await zipReader.read(Buffer.from(bod
 class RepairPhotosController {
   @Get('/rv-77/photos')
   @FileDownload({ mode: 'stream', fileName: 'repair-rv-77-photos' })
-  photos(): FilePortion[] {
+  photos(): FileRef[] {
     return photos.map((p) => ({ id: p.id })); // what the repair record keeps
   }
 }

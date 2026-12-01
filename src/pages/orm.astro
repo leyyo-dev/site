@@ -2,7 +2,7 @@
 /**
  * The ORM adapters page, in four parts: what it is (the adapters, what each takes its schema from
  * and runs on, the setup, what `@Field` becomes), getting started (TypeORM from a DTO, columns from
- * `@Field`, Drizzle on a shared connection), in production (Sequelize, pairs and search, errors,
+ * `@Field`, Drizzle on a shared connection), in production (Sequelize, lookups and search, errors,
  * Prisma, MikroORM and Mongoose, lifecycle and metrics, moving to entity-mono) and extending (what
  * an adapter is made of). The examples are in `src/data/orm.curated.ts`; their outputs are in
  * `src/data/orm.generated.json`.
@@ -74,7 +74,7 @@ const SETUP = [
   { method: '.native(options)', takes: 'the ORM’s own options (`synchronize`, `logging`, ...)' },
   {
     method: '.search(engine?)',
-    takes: 'the engine of `@leyyo/search` for pairs and search; `main` by default',
+    takes: 'the engine of `@leyyo/search` for lookups and search; `main` by default',
   },
   { method: '.optional()', takes: 'the service starts without it' },
   { method: '.attach()', takes: 'adds it to the adapter’s pool; it opens at bootstrap' },
@@ -107,7 +107,7 @@ const KINDS = [
 <StarlightPage
   frontmatter={{
     title: 'ORM adapters',
-    description: `How a project keeps its ORM when it moves to ${line.label} (Prisma, TypeORM, MikroORM, Drizzle, Sequelize, Mongoose): entities from the DTO's @Field, connections of Leyyo's drivers shared, pairs and search, errors as the classes of SQL, the lifecycle, health and metrics, and the way to Leyyo's own data layer.`,
+    description: `How a project keeps its ORM when it moves to ${line.label} (Prisma, TypeORM, MikroORM, Drizzle, Sequelize, Mongoose): entities from the DTO's @Field, connections of Leyyo's drivers shared, lookups and search, errors as the classes of SQL, the lifecycle, health and metrics, and the way to Leyyo's own data layer.`,
   }}
   headings={partHeadings(ORM_SECTIONS)}
 >
@@ -122,8 +122,8 @@ const KINDS = [
       The adapters of leyyo/orm-mono let a project keep its ORM while it moves to Leyyo. Each is
       thin: the ORM’s API stays as it is, and the adapter gives it what the platform gives every
       data source: the settings and limits of Leyyo’s drivers, the lifecycle, injection, health
-      checks, metrics, errors as the classes of <code>@leyyo/sql</code>, and the pairs and search a
-      list page needs. Leyyo’s own data layer is <a href="/sql/">SQL</a>,{' '}
+      checks, metrics, errors as the classes of <code>@leyyo/sql</code>, and the lookups and search
+      a list page needs. Leyyo’s own data layer is <a href="/sql/">SQL</a>,{' '}
       <a href="/document/">document stores</a> and the entities of entity-mono.
     </p>
 
@@ -154,7 +154,7 @@ const KINDS = [
     </div>
     <p class="ly-small">
       <code>@leyyo/orm</code> is the base they share: the pools, the setup, the field models, the
-      decorators of pairs and search, the error mapper. The ORM comes with its adapter and is
+      decorators of lookups and search, the error mapper. The ORM comes with its adapter and is
       imported from it (
       <code>
         import {'{'} typeorm {'}'} from '@leyyo/orm-typeorm'

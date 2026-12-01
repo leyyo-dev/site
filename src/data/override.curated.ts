@@ -17,18 +17,18 @@ export const OVERRIDE_SECTIONS: readonly PiiSink[] = [
     principles: ['solid-o'],
     label: 'Replacing a class of a library',
     summary:
-      'A library marks what an application may write again: `@Overridable` on a method, a getter, a setter or an `accessor`, or on the class for every public member. The application writes a subclass with `@Overrider(Target)`, and the container, `inject` and the registry give it wherever the target is asked for, inside the library too: asked for `PriceService`, the container answers a `MyPriceService`. `overridesOf()` lists every override of the process, with its target, its overrider and the members it writes. Nothing else changes: no module, no provider list, no option of the library.',
+      'A library marks what an application may write again: `@Overridable` on a method, a getter, a setter or an `accessor`, or on the class for every public member. The application writes a subclass with `@Overrider(Target)`, and the container, `inject` and the registry give it wherever the target is asked for, inside the library too: asked for `PriceService`, the container answers a `VatPriceService`. `overridesOf()` lists every override of the process, with its target, its overrider and the members it writes. Nothing else changes: no module, no provider list, no option of the library.',
     examples: [
       {
         id: 'override-replace',
-        title: 'Prices with tax, in the shop package’s own checkout',
+        title: 'Show prices with VAT, also in the checkout you did not write',
         intro:
-          '`PriceService` and `Checkout` stand for a package; only `MyPriceService` is the application’s.',
+          'Velo rents its bikes through a shop package it did not write. When Velo opened in a country where prices must be shown with VAT, the package’s checkout kept quoting net prices, and forking the package for one line felt wrong. The package marked its pricing `@Overridable`, so Velo writes its own `PriceService` and the package’s own checkout picks it up. `PriceService` and `Checkout` below stand for the package; only `VatPriceService` is Velo’s.',
         kind: 'run',
         logs: false,
-        code: `import { Container, Inject, Injectable, Overridable, Overrider, overridesOf } from '@leyyo/core';
+        code: `// node_modules/@acme/shop/price.service.ts
+import { Container, Inject, Injectable, Overridable, Overrider, overridesOf } from '@leyyo/core';
 
-// the package
 @Injectable()
 class PriceService {
   @Overridable() hourly(model: string) {
@@ -40,6 +40,7 @@ class PriceService {
   }
 }
 
+// node_modules/@acme/shop/checkout.ts
 @Injectable()
 class Checkout {
   @Inject(PriceService) accessor prices!: PriceService;
@@ -48,26 +49,28 @@ class Checkout {
   }
 }
 
-// the application
+// src/pricing/vat-price.service.ts
+// Wherever the shop asks for a PriceService, it now gets this one
 @Overrider(PriceService)
-class MyPriceService extends PriceService {
+class VatPriceService extends PriceService {
   override hourly(model: string) {
-    return super.hourly(model) * 1.2;
+    return super.hourly(model) * 1.2; // the shop's net price, plus 20% VAT
   }
   override accessor currency = 'EUR incl. VAT';
 }
 
+// src/main.ts
 const container = new Container({ classes: [PriceService, Checkout] });
-const checkout = container.get(Checkout);
+const checkout = container.get(Checkout); // the shop's own checkout, untouched
 
-const quote = checkout.quote('Trail Blazer', 3);
-out('quote', quote);
+out('quote', checkout.quote('Trail Blazer', 3)); // 3 hours on a trail bike
 
+// What did we replace in libraries? One list for the whole process
 const overrides = overridesOf().map((o) => \`\${o.overrider.name} overrides \${o.target.name}: \${o.members.join(', ')}\`);
 out('overrides', overrides);`,
       },
     ],
-    nest: 'A provider is replaced in the module that declares it (`{ provide: PriceService, useClass: MyPriceService }`); a module of the package that declares its own `PriceService` keeps the original, unless the package offers a `forRoot` option for it. Nothing says which members a replacement may change.',
+    nest: 'A provider is replaced in the module that declares it (`{ provide: PriceService, useClass: VatPriceService }`); a module of the package that declares its own `PriceService` keeps the original, unless the package offers a `forRoot` option for it. Nothing says which members a replacement may change.',
   },
   {
     id: 'mistakes',
@@ -78,13 +81,14 @@ out('overrides', overrides);`,
     examples: [
       {
         id: 'override-mistakes',
-        title: 'A member the library keeps for itself',
-        intro: 'The deposit is not `@Overridable`; the overrider fails as its class is defined.',
+        title: 'Waive the deposit? The library said no, and said it early',
+        intro:
+          'For a weekend campaign someone wanted rentals without a deposit and reached for an overrider. The booking package lets apps change the maximum rental hours, but it keeps the deposit for itself: it is not `@Overridable`. The overrider fails the moment its class is defined, on the developer’s machine, not on a rider’s booking after the next update of the package.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, Overridable, Overrider } from '@leyyo/core';
+        code: `// node_modules/@acme/booking/booking-rules.ts
+import { DeveloperError, Overridable, Overrider } from '@leyyo/core';
 
-// the package
 class BookingRules {
   @Overridable() maxHours() {
     return 48;
@@ -94,16 +98,16 @@ class BookingRules {
   }
 }
 
-// the application
+// src/campaigns/no-deposit.rules.ts
 try {
   @Overrider(BookingRules)
   class NoDeposit extends BookingRules {
     override deposit() {
-      return 0;
+      return 0; // the weekend campaign
     }
   }
 } catch (e) {
-  out('error', (e as DeveloperError).message);
+  out('(e as DeveloperError).message', (e as DeveloperError).message); // thrown as the class is defined
 }`,
       },
     ],
@@ -117,11 +121,13 @@ try {
     examples: [
       {
         id: 'override-start',
-        title: 'A replacement that writes nothing',
-        intro: 'Of the lines the start logs, the two on overrides.',
+        title: 'An overrider left empty after a refactor',
+        intro:
+          'Velo once replaced `reserve` of the stock package to hold bikes a little longer. Later the package did that itself, so the method went from Velo’s `MyStockService`, and the empty class stayed behind. At the next start the log said so. Of the lines the start logs, the two on overrides are shown; the capture of the log is hidden.',
         kind: 'run',
         logs: false,
-        code: `import { Container, Injectable, Lifecycle, logger, Overridable, Overrider, Registry } from '@leyyo/core';
+        code: `// node_modules/@acme/stock/stock.service.ts
+import { Container, Injectable, Lifecycle, logger, Overridable, Overrider, Registry } from '@leyyo/core';
 
 @Injectable()
 class StockService {
@@ -130,9 +136,12 @@ class StockService {
   }
 }
 
+// src/stock/my-stock.service.ts
+// reserve() used to be here; the package does it now
 @Overrider(StockService)
 class MyStockService extends StockService {}
 
+// src/main.ts
 const lines = logger.$testCapture(); // hide
 const lifecycle = new Lifecycle({
   container: new Container({ classes: [StockService] }),
@@ -158,19 +167,23 @@ out('log (warn): developer warning', { code: warning?.code, message: warning?.me
     examples: [
       {
         id: 'override-fork',
-        title: 'The live bikes and the archived ones',
-        intro: 'Both are a `BikeStore`; each has its own state.',
+        title: 'Keep retired bikes in a store of their own',
+        intro:
+          'When a bike is retired, Velo keeps it for the insurance records but out of the live fleet. The archive needs exactly what the live store does, so instead of a second class it is a fork of `BikeStore`: also a `BikeStore`, with its own state, injected by its own key.',
         kind: 'run',
         logs: false,
-        code: `import { Container, fork, Inject, Injectable } from '@leyyo/core';
+        code: `// src/fleet/bike.store.ts
+import { Container, fork, Inject, Injectable } from '@leyyo/core';
 
 @Injectable()
 class BikeStore {
   readonly ids: string[] = [];
 }
 
+// src/fleet/archive.store.ts
 const ArchiveStore = fork(BikeStore, 'velo.shop.ArchiveStore');
 
+// src/fleet/retirement.service.ts
 @Injectable()
 class Retirement {
   @Inject(BikeStore) accessor live!: BikeStore;
@@ -181,14 +194,15 @@ class Retirement {
   }
 }
 
+// src/main.ts
 const container = new Container({ classes: [BikeStore, ArchiveStore, Retirement] });
 const live = container.get(BikeStore);
 const archive = container.get(ArchiveStore);
 live.ids.push('b-17', 'b-18');
 
-container.get(Retirement).retire('b-17');
-out('live', live.ids);
-out('archive', archive.ids);`,
+container.get(Retirement).retire('b-17'); // b-17's frame cracked
+out('live.ids', live.ids);
+out('archive.ids', archive.ids);`,
       },
     ],
     nest: 'A second provider with a token of its own and `useClass` or `useFactory`; the class is the same, so its injection needs `@Inject(TOKEN)` with a string or a symbol.',

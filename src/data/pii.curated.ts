@@ -125,21 +125,21 @@ export const PII_SINKS: readonly PiiSink[] = [
         id: 'log-dto',
         title: 'Log a sign-up without logging the rider',
         intro:
-          'Support wants a line for every sign-up, and the privacy officer wants no rider in the logs. The DTO says what is personal: an email is masked as `e***@mail.example`, a `partial` phone keeps its last four digits, a `remove` field is left out. A field whose validator masks it is masked also without `@Pii` (the work email); a plain text without one stays.',
+          'Support wants a line for every sign-up, and Velo’s privacy officer wants no rider in the logs. The DTO says what is personal, so the log line needs no care at the call: an email is masked as `e***@mail.example`, a `partial` phone keeps its last four digits, a `remove` field is left out. A field whose validator masks it is masked also without `@Pii` (the work email); a plain text without one, the city, stays.',
         kind: 'run',
-        code: `import { Field, Pii, Secret, logger, parseInput } from '@leyyo/core';
+        code: `// src/riders/person.dto.ts
+import { Field, Pii, Secret, logger, parseInput } from '@leyyo/core';
 
-// person.dto.ts
 class PersonDto {
   @Field('leyyo.core.Email') @Pii() email!: string;
-  @Field('leyyo.core.PlainText') @Pii({ mask: 'partial' }) phone!: string;
-  @Field('leyyo.core.PlainText') @Pii({ mask: 'remove' }) birthDate!: string;
+  @Field('leyyo.core.PlainText') @Pii({ mask: 'partial' }) phone!: string; // support asks for the last digits
+  @Field('leyyo.core.PlainText') @Pii({ mask: 'remove' }) birthDate!: string; // no line ever needs it
   @Field('leyyo.core.PlainText') @Secret() recoveryCode!: string;
-  @Field('leyyo.core.Email') workEmail!: string;
+  @Field('leyyo.core.Email') workEmail!: string; // its validator masks it anyway
   @Field('leyyo.core.PlainText') city!: string;
 }
 
-// sign-up.service.ts
+// src/riders/sign-up.service.ts
 const person = parseInput<PersonDto>(
   {
     email: 'Emma.Clark@mail.example',
@@ -151,56 +151,59 @@ const person = parseInput<PersonDto>(
   },
   PersonDto,
 );
-logger.info('Signed up', { person });`,
+logger.info('Signed up', { person }); // the whole rider, written without a second thought`,
       },
       {
         id: 'log-keys',
         title: 'Log the call to a supplier, not its key',
         intro:
-          'A call to the parts supplier failed and the whole request goes into the log for the on-call engineer. Values under the keys of `BUILTIN_PII_KEYS` (and `LOG_PII_KEYS`) never reach a line, wherever they sit; a text that is a credential itself (`Bearer`, `Basic`, a JWT) neither.',
+          'A call to Kestrel, the parts supplier, failed at night, and the on-call engineer wants the whole request in the log. Values under the keys of `BUILTIN_PII_KEYS` (and `LOG_PII_KEYS`) never reach a line, wherever they sit; a text that is a credential itself (`Bearer`, `Basic`, a JWT) neither.',
         kind: 'run',
-        code: `import { logger } from '@leyyo/core';
+        code: `// src/parts/parts-supplier.client.ts
+import { logger } from '@leyyo/core';
 
-// parts-supplier.client.ts
+// Everything the engineer may need, written as it is
 logger.info('Calling the supplier', {
   request: {
     url: 'https://kestrel-parts.example/orders',
     headers: { Authorization: 'Bearer kp_live_93f2', Accept: 'application/json' },
     body: { orderId: 'o-1042', password: 'hunter2' },
   },
-  note: 'Basic a2VzdHJlbDpodW50ZXIy',
+  note: 'Basic a2VzdHJlbDpodW50ZXIy', // a credential, under a key nobody thought of
 });`,
       },
       {
         id: 'log-known',
         title: 'A name that slips into a log line on its own',
         intro:
-          'Weeks later someone logs a returned parcel with the addressee’s name, bare, under a key the log knows nothing of. The name came in through a `@Pii` field once, so the log remembers it: a value of a call for the lines of that call and its forks, gone with the call; a value seen outside a call (here, at the start) for ten minutes in the whole process. The city, not marked, stays.',
+          'Weeks later someone at Velo logs a returned parcel with the addressee’s name, bare, under a key the log knows nothing of. The name came in through a `@Pii` field once, so the log remembers it: a value of a call for the lines of that call and its forks, gone with the call; a value seen outside a call (here, at the start) for ten minutes in the whole process. The city, not marked, stays.',
         kind: 'run',
-        code: `import { Field, Pii, logger, parseInput } from '@leyyo/core';
+        code: `// src/deliveries/delivery.dto.ts
+import { Field, Pii, logger, parseInput } from '@leyyo/core';
 
-// delivery.dto.ts
 class DeliveryDto {
   @Field('leyyo.core.PlainText') @Pii() recipientName!: string;
   @Field('leyyo.core.PlainText') city!: string;
 }
 
+// src/deliveries/deliveries.service.ts
 parseInput({ recipientName: 'Liam Brown', city: 'Leeds' }, DeliveryDto);
 
-// returns.service.ts, without the DTO:
+// src/returns/returns.service.ts
+// No DTO here: the name is just a string now
 logger.warn('Parcel returned', { addressee: 'Liam Brown', city: 'Leeds' });`,
       },
       {
         id: 'log-known-added',
         title: 'Owners of an imported spreadsheet',
         intro:
-          'The fleet import reads a spreadsheet whose `owner` column is a person’s name; no DTO marks it, so the importer tells `knownPii`. Every line that writes the name afterwards masks it.',
+          'Partners send their fleet as a spreadsheet, and its `owner` column is a person’s name. No DTO marks it, so the importer tells `knownPii` itself. Every line that writes the name afterwards masks it; the zip code and the status stay, as they are too common to remember.',
         kind: 'run',
-        code: `import { knownPii, logger } from '@leyyo/core';
+        code: `// src/fleet/fleet-import.job.ts
+import { knownPii, logger } from '@leyyo/core';
 
-// fleet-import.job.ts
 const row = { owner: 'Deniz Aydın', zip: '35220', status: 'error' };
-knownPii.add(row.owner);
+knownPii.add(row.owner); // the importer knows this column is a person
 
 logger.info('Row imported', row);`,
       },
@@ -208,19 +211,19 @@ logger.info('Row imported', row);`,
         id: 'log-masks',
         title: 'Enough of a number to recognize it',
         intro:
-          'The support screen shows a rider’s phone, card and IBAN so an agent can ask “the card ending in 1111?” without seeing the rest. These are the masks a validator of your own gives as its `mask`.',
+          'Velo’s support screen shows a rider’s phone, card and IBAN so an agent can ask “the card ending in 1111?” without seeing the rest. These are the masks a validator of your own gives as its `mask`.',
         kind: 'run',
         logs: false,
-        code: `import { piiMasker } from '@leyyo/core';
+        code: `// src/support/rider-summary.ts
+import { piiMasker } from '@leyyo/core';
 
-// support-view.ts
 const phone = piiMasker.last('+905550100321');
 out('phone', phone);
 
-const card = piiMasker.last(4111111111111111, 4);
+const card = piiMasker.last(4111111111111111, 4); // "the card ending in 1111?"
 out('card', card);
 
-const iban = piiMasker.ends('GB82WEST12345698765432', 2, 4);
+const iban = piiMasker.ends('GB82WEST12345698765432', 2, 4); // the country and the last four
 out('iban', iban);
 
 const email = piiMasker.email('Emma.Clark@mail.example');
@@ -241,16 +244,18 @@ out('email', email);`,
         intro:
           'A rider types their email with `(at)`. The 422 answer names the field and the rule, never the value, so the wrong address does not come back in the body, nor in the log.',
         kind: 'run',
-        code: `import { defineNamespace, Field, Fqn, Pii, ValidationError, parseInput } from '@leyyo/core';
+        code: `// src/namespace.ts
+import { defineNamespace, Field, Fqn, Pii, ValidationError, parseInput } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-// contact.dto.ts
-@Fqn(FQN) // the name of the class in errors and contracts: velo.shop.ContactDto
+// src/riders/contact.dto.ts
+@Fqn(FQN) // its name in errors and contracts: velo.shop.ContactDto
 class ContactDto {
   @Field('leyyo.core.Email') @Pii() email!: string;
 }
 
+// src/riders/contact.controller.ts
 try {
   parseInput({ email: 'emma.clark(at)mail.example' }, ContactDto);
 } catch (e) {
@@ -262,30 +267,31 @@ try {
         id: 'error-params',
         title: 'An error about an applicant, with a token the retry needs',
         intro:
-          'A refused sign-up carries the applicant, so the log line helps support, and a one-time token the retry code needs. The applicant is masked in the log line and in the answer the same way; `$sensitive` keeps the token for the code that catches the error, never for a log or an answer.',
+          'When Velo refuses a sign-up, the error carries the applicant, so the log line helps support, and a one-time token the retry code needs. The applicant is masked in the log line and in the answer the same way; `$sensitive` keeps the token for the code that catches the error, never for a log or an answer.',
         kind: 'run',
-        code: `import { ConflictError, defineNamespace, ErrorDef, Field, Pii, logger, parseInput } from '@leyyo/core';
+        code: `// src/namespace.ts
+import { ConflictError, defineNamespace, ErrorDef, Field, Pii, logger, parseInput } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-// applicant.dto.ts
+// src/riders/applicant.dto.ts
 class ApplicantDto {
   @Field('leyyo.core.Email') @Pii() email!: string;
 }
 
-// sign-up-refused.error.ts
+// src/riders/sign-up-refused.error.ts
 @ErrorDef(FQN, { message: 'The sign-up was refused' })
 class SignUpRefusedError extends ConflictError {}
 
-// sign-up.service.ts
+// src/riders/sign-up.service.ts
 const applicant = parseInput<ApplicantDto>({ email: 'noah@mail.example' }, ApplicantDto);
 const error = new SignUpRefusedError({
-  applicant,
-  $sensitive: { token: 'one-time-7d1c' },
+  applicant, // for support, masked wherever it goes
+  $sensitive: { token: 'one-time-7d1c' }, // for the retry, nowhere else
 });
 logger.error('Sign-up refused', error);
 
-const answer = error.toPublicJSON(); // what the caller gets
+const answer = error.toPublicJSON(); // what the rider's app gets
 out('answer', answer);
 out('token', error.sensitive['token']); // only the code that caught it reads this`,
       },
@@ -303,21 +309,22 @@ out('token', error.sensitive['token']); // only the code that caught it reads th
         id: 'response-dto',
         title: 'The supplier account page, without its API key',
         intro:
-          'The account page returns the whole account object, as handlers do. The answer is the copy of the `response` mode: `@Pii` fields stay (it is the caller’s own record), `@Secret` fields are left out.',
+          'The account page of a Velo supplier returns the whole account object, as handlers do. The answer is the copy of the `response` mode: `@Pii` fields stay (it is the caller’s own record), `@Secret` fields are left out.',
         kind: 'run',
-        code: `import { Field, Pii, Secret, parseInput, transform } from '@leyyo/core';
+        code: `// src/suppliers/supplier-account.dto.ts
+import { Field, Pii, Secret, parseInput, transform } from '@leyyo/core';
 
-// supplier-account.dto.ts
 class SupplierAccountDto {
   @Field('leyyo.core.Email') @Pii() email!: string;
   @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
 }
 
+// src/suppliers/supplier-account.controller.ts
 const account = parseInput<SupplierAccountDto>(
   { email: 'orders@kestrel-parts.example', apiKey: 'kp_test_7f3a91c2e4' },
   SupplierAccountDto,
 );
-const body = transform(account, 'response'); // what the route sends
+const body = transform(account, 'response'); // what the route sends: the whole object, minus the key
 out('body', body);`,
       },
     ],
@@ -333,17 +340,18 @@ out('body', body);`,
         id: 'openapi-fields',
         title: 'Tell the data catalog which fields are personal',
         intro:
-          'The privacy team’s catalog reads the OpenAPI document of every service. The JSON Schema `@leyyo/doc` writes for the class marks both fields `x-pii`, and the API key `writeOnly` with `format: password`.',
+          'Velo’s privacy team keeps a catalog that reads the OpenAPI document of every service. The JSON Schema `@leyyo/doc` writes for the class marks both fields `x-pii`, and the API key `writeOnly` with `format: password`; nobody fills in a spreadsheet by hand.',
         kind: 'run',
-        code: `import { Field, Pii, Secret } from '@leyyo/core';
+        code: `// src/suppliers/supplier-account.dto.ts
+import { Field, Pii, Secret } from '@leyyo/core';
 import { SchemaBuilder } from '@leyyo/doc';
 
-// supplier-account.dto.ts
 class SupplierAccountDto {
   @Field('leyyo.core.Email') @Pii() email!: string;
   @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
 }
 
+// What the document says of each field
 const builder = new SchemaBuilder({ refPrefix: '#/components/schemas/' });
 const [email, apiKey] = builder.fields(SupplierAccountDto);
 out('email', email?.schema);
@@ -362,40 +370,41 @@ out('apiKey', apiKey?.schema);`,
         id: 'context-log',
         title: 'The user id of the call, in a log line',
         intro:
-          'The auth middleware puts the user id into the call context, marked `pii`. From then on it is personal data: a line that writes it, under any name, masks it; the tenant, not marked, stays.',
+          'Velo’s auth middleware puts the user id into the call context, marked `pii`. From then on it is personal data: a line that writes it, under any name, masks it; the tenant, not marked, stays.',
         kind: 'run',
-        code: `import { asl, defineAslRules, defineNamespace, logger } from '@leyyo/core';
+        code: `// src/auth/user.context.ts
+import { asl, defineAslRules, defineNamespace, logger } from '@leyyo/core';
 
-const FQN = defineNamespace('velo.shop');
+const FQN = defineNamespace('velo.shop'); // src/namespace.ts in the app
 
-// user.context.ts
 const userCtx = defineAslRules<{ userId: string; tenant: string }>(FQN.of('UserCtx'), {
   userId: { type: 'leyyo.core.PlainText', pii: true },
   tenant: { type: 'leyyo.core.PlainText' },
 });
 
+// The server runs every call like this
 asl.run('http', () => {
   userCtx.setAll({ userId: 'u-emma-clark-1990', tenant: 'izmir' }); // the auth middleware
-  logger.info('Order placed', { by: userCtx.userId, tenant: userCtx.tenant }); // orders.service.ts
+  logger.info('Order placed', { by: userCtx.userId, tenant: userCtx.tenant }); // the orders service
 });`,
       },
       {
         id: 'context-rules',
         title: 'The email on every span, refused at start',
         intro:
-          'Someone wants the user’s email on every trace to find their requests faster. A `pii` field written as a span attribute would send it to the tracing vendor, so the rule is refused when it is defined, before the service serves a call.',
+          'Someone on the team wants the user’s email on every trace, to find a rider’s requests faster. A `pii` field written as a span attribute would send it to the tracing vendor, so the rule is refused when it is defined, before the service serves a call.',
         kind: 'run',
-        code: `import { DeveloperError, defineAslRules, defineNamespace } from '@leyyo/core';
+        code: `// src/auth/traced-user.context.ts
+import { DeveloperError, defineAslRules, defineNamespace } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-// user.context.ts
 try {
   defineAslRules<{ email: string }>(FQN.of('TracedUserCtx'), {
-    email: { type: 'leyyo.core.PlainText', pii: true, attribute: 'user.email' },
+    email: { type: 'leyyo.core.PlainText', pii: true, attribute: 'user.email' }, // would ship it to the vendor
   });
 } catch (e) {
-  out('error', (e as DeveloperError).code);
+  out('e.code', (e as DeveloperError).code);
 }`,
       },
     ],
@@ -409,8 +418,9 @@ try {
     examples: [
       {
         id: 'events-dlq',
-        title: 'Dead letters without credentials',
-        intro: 'A header whose name the logger masks is not stored with a dead letter.',
+        title: 'Dead letters that keep no credentials',
+        intro:
+          'Dead letters are kept for days and replayed onto the topic, so a token in their headers would outlive its call. The broker drops every header whose name the logger masks before it stores one.',
         kind: 'code',
         source: 'leyyo/broker-mono, workspaces/base/src/base.ts',
         code: `private _storedHeaders(headers: Readonly<Record<string, string>>): Record<string, string> {
@@ -437,8 +447,9 @@ try {
     examples: [
       {
         id: 'stores-cache',
-        title: 'Cache keys',
-        intro: 'A cache that varies by a `pii` context field puts its hash into the key.',
+        title: 'A cache keyed by the user, without the user in the key',
+        intro:
+          'A cache that varies by a `pii` context field puts the field’s hash into the key, so a list of the keys in Redis names nobody.',
         kind: 'code',
         source: 'leyyo/cache-mono, workspaces/aside/src/cacheable.ts',
         code: `// Personal data never shows in a key of the cache.
@@ -450,8 +461,9 @@ order-1042|#af84a9e35d809066bac7e1b9046aea2a`,
       },
       {
         id: 'stores-template',
-        title: 'Templates',
-        intro: 'A template that reads a `@Secret` config field fails as it is compiled.',
+        title: 'A mail template that cannot read the SMTP password',
+        intro:
+          'A template that reads a `@Secret` config field fails as it is compiled, long before a mail could carry it.',
         kind: 'code',
         source: 'leyyo/template-mono, workspaces/base/src/template-helpers.ts',
         code: `{{#config}}velo.shop.MailConfig:smtpPassword{{/config}}`,

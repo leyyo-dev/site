@@ -120,7 +120,7 @@ export const DATA_TERMS: readonly GlossaryTerm[] = [
     term: 'eventual consistency',
     meaning:
       'Copies of the data agree after a while, not at once; reads may see the old value meanwhile.',
-    href: '/portions-and-pairs/#current-historical',
+    href: '/refs-and-lookups/#current-historical',
   },
   {
     term: 'primary key',
@@ -130,7 +130,7 @@ export const DATA_TERMS: readonly GlossaryTerm[] = [
   {
     term: 'foreign key',
     meaning: 'A column that points to the primary key of another table.',
-    href: '/portions-and-pairs/#join-or-portions',
+    href: '/refs-and-lookups/#join-or-refs',
   },
   {
     term: 'index',
@@ -152,28 +152,29 @@ export const DATA_TERMS: readonly GlossaryTerm[] = [
   {
     term: 'join',
     meaning:
-      'Reading related rows of several tables in one query; a portion stores what a record needs, so a read needs none.',
-    href: '/portions-and-pairs/#no-join',
+      'Reading related rows of several tables in one query; a ref stores what a record needs, so a read needs none.',
+    href: '/refs-and-lookups/#no-join',
   },
   {
     term: 'denormalization',
     meaning: 'Storing a copy of related data next to the record, to read it without a join.',
-    href: '/portions-and-pairs/#no-join',
+    href: '/refs-and-lookups/#no-join',
   },
   {
-    term: 'portion',
+    term: 'ref',
     meaning:
-      'In leyyo, what a relation stores of its target: the ids, nested ids; names are filled in as pairs when read.',
-    href: '/portions-and-pairs/#portion',
+      'In leyyo, what a relation stores of its target: the ids, nested ids; names are filled in as lookups when read.',
+    href: '/refs-and-lookups/#ref',
   },
   {
-    term: 'pair',
-    meaning: 'In leyyo, `{ id, name }` of a record, sent out where a reference is shown.',
-    href: '/portions-and-pairs/#pair',
+    term: 'lookup',
+    meaning:
+      'In leyyo, `{ id, name }` of a record or an enum value, sent out where a reference is shown (`BaseLookup`; `DisplayLookup` adds `icon`, `color`, `bgColor`, `url`).',
+    href: '/refs-and-lookups/#lookup',
   },
   {
     term: 'relation',
-    meaning: 'A link from one entity to another (`@Relation`), stored as a portion.',
+    meaning: 'A link from one entity to another (`@Relation`), stored as a ref.',
     href: '/entity/#relations',
   },
   {

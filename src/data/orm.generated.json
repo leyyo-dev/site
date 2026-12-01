@@ -40,7 +40,7 @@
         "code": "[\n  \"Trail Blazer at Kadikoy\"\n]"
       }
     ],
-    "orm-pairs-search": [
+    "orm-lookups-search": [
       {
         "label": "page",
         "code": "{\n  \"items\": [\n    {\n      \"id\": \"1\",\n      \"name\": \"Trail Blazer\"\n    },\n    {\n      \"id\": \"2\",\n      \"name\": \"Volt Trail\"\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 10,\n    \"offset\": 0,\n    \"total\": 2\n  }\n}"

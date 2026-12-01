@@ -290,7 +290,7 @@ mail     cid=7f3a`,
 });
 const ids = [...new Set(lines.map((l) => l.modelId))];
 const { data } = await firstValueFrom(
-  this.http.post<ModelPairDto[]>(\`\${CATALOG_URL}/models/pairs\`, { ids }),
+  this.http.post<ModelLookupDto[]>(\`\${CATALOG_URL}/models/lookups\`, { ids }),
 );
 const byId = new Map(data.map((m) => [m.id, m]));
 return lines.map(({ modelId, ...l }) => ({ ...l, model: byId.get(modelId) }));`,
@@ -298,11 +298,11 @@ return lines.map(({ modelId, ...l }) => ({ ...l, model: byId.get(modelId) }));`,
         {
           file: 'catalog: models.controller.ts',
           lang: 'ts',
-          code: `@Post('pairs')
-pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
+          code: `@Post('lookups')
+lookups(@Body() { ids }: IdsDto): Promise<ModelLookupDto[]> {
   return this.models.find({ where: { id: In(ids) }, select: { id: true, name: true } });
 }
-// IdsDto and ModelPairDto: by hand, in both services`,
+// IdsDto and ModelLookupDto: by hand, in both services`,
         },
       ],
       result:
@@ -327,7 +327,7 @@ pairs(@Body() { ids }: IdsDto): Promise<ModelPairDto[]> {
       result:
         'A line stores only the ids of its model and branch. The list fills in their names with one read per kind of record (one call to the catalog for all 100 models), so no join, no call per line, and a renamed model shows its new name at once.',
     },
-    more: { href: '/portions-and-pairs/', label: 'How portions and pairs work' },
+    more: { href: '/refs-and-lookups/', label: 'How refs and lookups work' },
   },
   {
     id: 'serverless',
@@ -644,7 +644,7 @@ enum OrderStatus {
 
 type Query {
   order(id: String!): Order
-  # orders, ordersFilter, orderPairs, orderPairsOf, orderPair
+  # orders, ordersFilter, orderLookups, orderLookupsOf, orderLookup
 }
 
 type Mutation {
@@ -735,7 +735,7 @@ export class OrdersController {
         },
       ],
       result:
-        'List, filter, report, one, create, replace, patch, remove, clone and pairs, as { items, pagination }, on SQL, MongoDB, Couchbase and more.',
+        'List, filter, report, one, create, replace, patch, remove, clone and lookups, as { items, pagination }, on SQL, MongoDB, Couchbase and more.',
     },
   },
   {

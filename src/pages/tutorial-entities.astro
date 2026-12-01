@@ -2,7 +2,7 @@
 /**
  * The tutorial "Bikes as entities": the bikes of the rental service leave their SQLite table for
  * `@leyyo/entity` on PostgreSQL, with a new entity, Brand. Their data is copied by a task, their
- * routes come from one declaration, a bike stores its brand's portion, a delete goes to the trash,
+ * routes come from one declaration, a bike stores its brand's ref, a delete goes to the trash,
  * every write leaves its event, which the rentals side hears on Kafka, and the tests run on the
  * memory store. The rentals stay in SQL. Every output is real: the steps of
  * `src/data/tutorial-entities.ts` run with the published packages by `npm run cli:generate`
@@ -35,13 +35,13 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
 const command = (id: string, index: number): string => `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}`;
 
 /** What production runs and attaches beyond the steps (not run here). */
-const PRODUCTION = `// src/main.ts: a cache for the repositories, and the worker that keeps the portions current
+const PRODUCTION = `// src/main.ts: a cache for the repositories, and the worker that keeps the refs current
 import { brokers } from '@leyyo/broker';
 import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
 import { EntityWorker, entityLoops, OutboxRelay } from '@leyyo/entity';
 
 CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach(); // CACHE_REDIS_*
-entityLoops.add(new EntityWorker()); // portions of a changed brand, the purge of the trash
+entityLoops.add(new EntityWorker()); // refs of a changed brand, the purge of the trash
 entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
 
 // a deploy step, once per version, with a user that may change the schema:
@@ -52,14 +52,14 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   frontmatter={{
     title: 'Bikes as entities',
     description:
-      'The bikes of Velo leave their SQL table for @leyyo/entity on PostgreSQL: a new Brand entity, the data copied by a task, the standard routes from one declaration, portions and pairs, the trash, events through an outbox to Kafka, and tests on the memory store. The rentals stay in SQL.',
+      'The bikes of Velo leave their SQL table for @leyyo/entity on PostgreSQL: a new Brand entity, the data copied by a task, the standard routes from one declaration, refs and lookups, the trash, events through an outbox to Kafka, and tests on the memory store. The rentals stay in SQL.',
   }}
   headings={[
     { depth: 2, slug: 'start', text: 'Where we start' },
     { depth: 2, slug: 'store', text: 'The entities and their store' },
     { depth: 2, slug: 'import', text: 'Copy the bikes' },
     { depth: 2, slug: 'routes', text: 'The standard routes' },
-    { depth: 2, slug: 'portions', text: 'Portions and pairs' },
+    { depth: 2, slug: 'refs', text: 'Refs and lookups' },
     { depth: 2, slug: 'trash', text: 'The trash' },
     { depth: 2, slug: 'events', text: 'Every write leaves its event' },
     { depth: 2, slug: 'tests', text: 'Tests' },
@@ -101,9 +101,14 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
     An entity is a class with <code>@Entity</code>; <code>@Infer</code> takes the types of its
     fields from TypeScript, with their rules, as the DTOs of the tutorials before do. A brand has a
     name and a country. The country is an enum, stored as <code>{'{ id }'}</code> like a relation,
-    and <code>inPortion</code> puts it into the brand's <em>portion</em>: whatever stores a brand
-    stores its country's id with it. The ids are given: <code>corvelli</code> is easier to read in a
-    URL and in a log than a UUID.
+    and <code>inRef</code> puts it into the brand's <em>ref</em>: whatever stores a brand stores its
+    country's id with it. A ref that carries more than its own id has a type of its own, written
+    under the class (<code>BrandRef</code>); for every other entity and literal{' '}
+    <code>leyyo gen</code>
+    writes the two types, <code>BikeLookup</code> and the like, into
+    <code>src/leyyo.models.gen.ts</code> (
+    <a href="/refs-and-lookups/#named-types">Refs and lookups</a>
+    ). The ids are given: <code>corvelli</code> is easier to read in a URL and in a log than a UUID.
   </p>
   <Code code={file('tb-store', 'src/brand.entity.ts')} lang="ts" title="src/brand.entity.ts" />
   <p>
@@ -218,7 +223,7 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   />
   <p>
     The routes of an entity come from one declaration. <code>EntityApi(Bike)</code> is the contract:
-    lists with <code>limit</code> and <code>offset</code>, <code>POST /filter</code>, pairs, one
+    lists with <code>limit</code> and <code>offset</code>, <code>POST /filter</code>, lookups, one
     bike, create, replace and patch with the revision, delete. Its input is the entity's own fields,
     checked before the repository sees them. The fleet needs no clone, no raw record and no report,
     so <code>except</code> leaves them out:
@@ -270,35 +275,35 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   </p>
   <Code code={shell('tb-routes', 4)} lang="bash" />
 
-  <h2 id="portions">Portions and pairs</h2>
+  <h2 id="refs">Refs and lookups</h2>
   <p>The desk adds two brands, one from Italy, one from Denmark:</p>
-  <Code code={shell('tb-portions', 0)} lang="bash" />
-  <Code code={shell('tb-portions', 1)} lang="bash" />
+  <Code code={shell('tb-refs', 0)} lang="bash" />
+  <Code code={shell('tb-refs', 1)} lang="bash" />
   <p>
-    A bike gets its brand by its id. The answer shows the brand as a <em>pair</em>, the shape a
+    A bike gets its brand by its id. The answer shows the brand as a <em>lookup</em>, the shape a
     screen draws a relation with (<code>id</code>, <code>name</code>, and an icon or a colour when
-    the entity has them), filled when the bike is read. The country has no texts, so its pair is
+    the entity has them), filled when the bike is read. The country has no texts, so its lookup is
     named by its key.
   </p>
-  <Code code={shell('tb-portions', 2)} lang="bash" />
+  <Code code={shell('tb-refs', 2)} lang="bash" />
   <p>b-17 gets the Danish brand and b-21 the Italian one, with the same answer:</p>
-  <Code code={`${command('tb-portions', 3)}\n${command('tb-portions', 4)}`} lang="bash" />
+  <Code code={`${command('tb-refs', 3)}\n${command('tb-refs', 4)}`} lang="bash" />
   <p>
-    What is stored is the brand's portion: its id, and the id of the country, which the brand marks{' '}
-    <code>inPortion</code>. Ids only, never a name: a renamed brand is shown with its new name at
-    once, and no bike is written again.
+    What is stored is the brand's ref: its id, and the id of the country, which the brand marks{' '}
+    <code>inRef</code>. Ids only, never a name: a renamed brand is shown with its new name at once,
+    and no bike is written again.
   </p>
-  <Code code={shell('tb-portions', 5)} lang="bash" />
+  <Code code={shell('tb-refs', 5)} lang="bash" />
   <p>
     Since the country's id is in every bike, "the bikes of Italian brands" is one condition on one
     table, <code>brand.country.id</code>, with no join and no query of the brands first:
   </p>
-  <Code code={shell('tb-portions', 6)} lang="bash" />
+  <Code code={shell('tb-refs', 6)} lang="bash" />
   <p>
     The conditions come from the caller, so the repository checks each against the field's type
     before any query runs. <code>includes</code> is for lists, and <code>id</code> is a text:
   </p>
-  <Code code={shell('tb-portions', 7)} lang="bash" />
+  <Code code={shell('tb-refs', 7)} lang="bash" />
 
   <h2 id="trash">The trash</h2>
   <p>
@@ -410,10 +415,10 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
       the repositories here read the store directly.
     </li>
     <li>
-      <strong>The worker:</strong> a brand that moves to another country changes the portion every
-      bike of it stores. <code>EntityWorker</code> rewrites them from the brand's event, and empties
-      the trash after 30 days; it takes its events through the hub of the broker. Without it the
-      bikes keep the old country and the trash only grows.
+      <strong>The worker:</strong> a brand that moves to another country changes the ref every bike
+      of it stores. <code>EntityWorker</code> rewrites them from the brand's event, and empties the
+      trash after 30 days; it takes its events through the hub of the broker. Without it the bikes
+      keep the old country and the trash only grows.
     </li>
     <li>
       <strong>The relay:</strong> every pod may run one; each claims an event before it sends it, so
@@ -431,9 +436,9 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
       <a href="/entity/#events">the events</a> and <a href="/entity/#stores">the stores</a>.
     </li>
     <li>
-      <a href="/portions-and-pairs/#portion">Portions and pairs</a>: what is stored, what is shown,{' '}
-      <a href="/portions-and-pairs/#no-join">why no join is needed</a>, and portions that follow
-      their source.
+      <a href="/refs-and-lookups/#ref">Refs and lookups</a>: what is stored, what is shown,{' '}
+      <a href="/refs-and-lookups/#no-join">why no join is needed</a>, and refs that follow their
+      source.
     </li>
     <li>
       <a href="/outbox-sagas/#outbox">Outbox and sagas</a>: events written with their record, and
