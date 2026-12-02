@@ -5,6 +5,7 @@
  * run with the published packages by `npm run cli:generate` (`src/data/cli.generated.json`).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TutorialNav from '../components/TutorialNav.astro';
 import { Code } from '@astrojs/starlight/components';
 import generated from '../data/cli.generated.json';
 
@@ -173,6 +174,12 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   </p>
 
   <h2 id="next">Next</h2>
+  <p>
+    The tutorials go on from here, in this order. The first eight build one service, each from where
+    the one before it ended:
+  </p>
+  <TutorialNav all />
+  <p>Or go straight to a topic:</p>
   <ul>
     <li>
       <a href="/http-server/">HTTP server</a>: routes, inputs from the path, the query and the body,

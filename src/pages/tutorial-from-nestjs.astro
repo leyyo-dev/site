@@ -10,6 +10,7 @@
  * their own.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TutorialNav from '../components/TutorialNav.astro';
 import { Code } from '@astrojs/starlight/components';
 import SeeAlso from '../components/SeeAlso.astro';
 import generated from '../data/cli.generated.json';
@@ -470,5 +471,6 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
     </li>
   </ul>
 
+  <TutorialNav page="/tutorial-from-nestjs/" />
   <SeeAlso />
 </StarlightPage>

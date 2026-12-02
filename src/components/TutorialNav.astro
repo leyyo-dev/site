@@ -1,0 +1,87 @@
+---
+/**
+ * The way through the tutorials (`src/data/tutorials.ts`): at the end of a tutorial, the one
+ * before it and the one after it; with `all`, every tutorial in order (the getting-started page).
+ */
+import { TUTORIALS } from '../data/tutorials';
+
+interface Props {
+  /** The address of the tutorial this stands on (`/tutorial-live/`). */
+  readonly page?: string;
+  /** Lists every tutorial instead of the neighbours of one. */
+  readonly all?: boolean;
+}
+
+const { page, all = false } = Astro.props;
+const at = TUTORIALS.findIndex((t) => t.link === page);
+if (!all && at < 0) throw new TypeError(`${String(page)}: not a tutorial of src/data/tutorials.ts`);
+const before = at > 0 ? TUTORIALS[at - 1] : undefined;
+const after = at >= 0 ? TUTORIALS[at + 1] : undefined;
+---
+
+{all ? (
+  <ol class="ly-tutorials">
+    {TUTORIALS.map((t) => (
+      <li>
+        <a href={t.link}>{t.title}</a>
+        {`: ${t.about}${t.isChained ? '' : ' (a project of its own)'}.`}
+      </li>
+    ))}
+  </ol>
+) : (
+  <nav class="ly-tutorial-nav" aria-label="Tutorials">
+    {before !== undefined && (
+      <a class="ly-tutorial-step" href={before.link}>
+        <span class="ly-tutorial-way">Before this</span>
+        <span class="ly-tutorial-title">{before.title}</span>
+      </a>
+    )}
+    {after !== undefined && (
+      <a class="ly-tutorial-step ly-tutorial-next" href={after.link}>
+        <span class="ly-tutorial-way">
+          {after.isChained ? 'Next, in the same project' : 'Next, a project of its own'}
+        </span>
+        <span class="ly-tutorial-title">{after.title}</span>
+        <span class="ly-tutorial-about">{after.about}</span>
+      </a>
+    )}
+  </nav>
+)}
+
+<style>
+  .ly-tutorial-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 2rem;
+  }
+  .ly-tutorial-step {
+    flex: 1 1 14rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .ly-tutorial-step:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .ly-tutorial-next {
+    border-color: var(--sl-color-accent);
+  }
+  .ly-tutorial-way {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .ly-tutorial-title {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .ly-tutorial-about {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+</style>

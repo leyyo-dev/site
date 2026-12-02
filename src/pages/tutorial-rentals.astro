@@ -6,6 +6,7 @@
  * (`src/data/cli.generated.json`), in the project the getting-started steps made.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TutorialNav from '../components/TutorialNav.astro';
 import { Code } from '@astrojs/starlight/components';
 import generated from '../data/cli.generated.json';
 import { TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-rentals.ts';
@@ -362,4 +363,5 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
       tokens.
     </li>
   </ul>
+  <TutorialNav page="/tutorial-rentals/" />
 </StarlightPage>

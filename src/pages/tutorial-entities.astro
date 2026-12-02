@@ -9,6 +9,7 @@
  * (`src/data/cli.generated.json`), in the project the security tutorial left.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TutorialNav from '../components/TutorialNav.astro';
 import { Code } from '@astrojs/starlight/components';
 import Kind from '../components/Kind.astro';
 import generated from '../data/cli.generated.json';
@@ -466,4 +467,5 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
       <a href="/test-kit/#app">Testing</a>: the application in a test, overrides and fake servers.
     </li>
   </ul>
+  <TutorialNav page="/tutorial-entities/" />
 </StarlightPage>

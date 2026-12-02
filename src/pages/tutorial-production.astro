@@ -10,6 +10,7 @@
  * the entities tutorial left.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TutorialNav from '../components/TutorialNav.astro';
 import { Code } from '@astrojs/starlight/components';
 import Kind from '../components/Kind.astro';
 import generated from '../data/cli.generated.json';
@@ -551,4 +552,5 @@ PROTECT_MASTER_KEYS=<secret>`;
       data is kept from.
     </li>
   </ul>
+  <TutorialNav page="/tutorial-production/" />
 </StarlightPage>

@@ -7,6 +7,7 @@
  * rental tutorial left, against Kafka and PostgreSQL in the leyyo test containers (`ly-kafka`, `ly-postgres`).
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TutorialNav from '../components/TutorialNav.astro';
 import { Code } from '@astrojs/starlight/components';
 import Kind from '../components/Kind.astro';
 import generated from '../data/cli.generated.json';
@@ -562,4 +563,5 @@ CronerProvider.create()
       <a href="/test-kit/#app">Testing</a>: the application in a test, overrides and fake servers.
     </li>
   </ul>
+  <TutorialNav page="/tutorial-events/" />
 </StarlightPage>

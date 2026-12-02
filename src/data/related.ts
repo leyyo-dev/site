@@ -3705,12 +3705,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/tutorial-live/',
     b: '/literals/#define',
-    about: 'the countries of the brands become a literal with an FQN, so GraphQL can name them',
-  },
-  {
-    a: '/tutorial-live/',
-    b: '/lifecycle/#order',
-    about: 'the HTTP server attached before GraphqlHttpHost adds its routes, with before:',
+    about: 'the countries of the brands are a literal with an FQN, so GraphQL can name them',
   },
   {
     a: '/tutorial-live/',
