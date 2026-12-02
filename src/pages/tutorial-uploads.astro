@@ -289,8 +289,8 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
     <code>shouldCreateCollections</code> makes the three tables of the uploads (
     <code>leyyo_file_uploads</code>, <code>leyyo_file_upload_chunks</code>,{' '}
     <code>leyyo_file_upload_parts</code>) when the store opens, which suits a developer machine. In
-    production it stays off, and a deploy script makes them with the store's{' '}
-    <code>applySchema()</code> before the new version starts.
+    production it stays off: the deploy runs <code>leyyo run core.schema</code> before the new
+    version starts, which makes every records table, and the start only checks that they are there.
   </p>
   <p>
     The contract of <code>b-21</code> is 1,200,000 bytes: three chunks. The desk starts the upload
