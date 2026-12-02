@@ -36,7 +36,6 @@ import {
   LAZY_RESULTS,
   MEASURED_LAZY_COMMIT,
   MEASURED_LAZY_DAY,
-  MEASURED_LAZY_REPO,
   QUIET_LOAD,
   RSS_LINUX_60S,
   RSS_LINUX_GLIBC_1G,
@@ -45,8 +44,6 @@ import {
   RSS_LINUX_MUSL_512M,
   RSS_LINUX_REPORTS,
 } from '../data/measured-lazy';
-
-const TREE = `${MEASURED_LAZY_REPO}/tree/main/workspaces`;
 
 const LEYYO_LAZY = `@Controller({ path: '/reports' })
 @Fqn(FQN)
@@ -241,18 +238,10 @@ async export(): Promise<void> {
   <h2 id="how">How it was measured</h2>
   <ul>
     <li>
-      <strong>The code is public:</strong>{' '}
-      <a href={MEASURED_LAZY_REPO}>leyyo-dev/nest-vs-leyyo-mono</a>, the folders{' '}
-      <a href={`${TREE}/lazy`}>
-        <code>workspaces/lazy</code>
-      </a>{' '}
-      (five areas) and{' '}
-      <a href={`${TREE}/lazy-curve`}>
-        <code>workspaces/lazy-curve</code>
-      </a>{' '}
-      (twenty areas, four jobs, the workers). Each has the two applications, the command that
-      measures them, and every run as JSON in its <code>results/</code> folder. The tables below are
-      those of the two READMEs at commit <code>{MEASURED_LAZY_COMMIT}</code>.
+      <strong>The code:</strong> a sample with the two applications side by side: one part with five
+      areas, one with twenty areas, four jobs and the workers. Each has the two applications, the
+      command that measures them, and every run kept as JSON. The sample is not public yet; the
+      tables below are those of its two reports at commit <code>{MEASURED_LAZY_COMMIT}</code>.
     </li>
     <li>
       <strong>The setup:</strong> {MEASURED_LAZY_DAY}, Node.js 26.12.1, macOS arm64, Apple M3 Max;
