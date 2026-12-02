@@ -1,7 +1,7 @@
 /**
  * The tables of the page "Lazy loading, measured against NestJS" (`/measured-lazy-loading/`),
  * copied cell by cell from the READMEs of `workspaces/lazy` and `workspaces/lazy-curve` of
- * the NestJS-vs-leyyo sample (a private repository, never named on a page until it is public) at commit 7cd4e5a (the two runs of 2026-12-02:
+ * https://github.com/leyyo-dev/nest-vs-leyyo-mono at commit 7cd4e5a (the two runs of 2026-12-02:
  * one on a busy machine, and the timings again on a quieter one; and the RSS on Linux in Docker).
  * A cell is the README's text: `code` in backticks, `(quiet)` where the README took the cell from
  * the quiet run, `**strong**` where the README marks a gap beyond the spread in NestJS's favour.
@@ -17,6 +17,9 @@ export interface MeasuredTable {
   readonly head: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
+
+/** The repository of the measure, public since 2026-12-02. */
+export const MEASURED_LAZY_REPO = 'https://github.com/leyyo-dev/nest-vs-leyyo-mono';
 
 /** The commit the tables were copied from. */
 export const MEASURED_LAZY_COMMIT = '7cd4e5a';
