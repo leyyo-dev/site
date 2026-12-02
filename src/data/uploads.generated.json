@@ -18,6 +18,10 @@
       {
         "label": "invoice",
         "code": "{\n  \"mediaType\": \"application/octet-stream\",\n  \"sizeBytes\": 39\n}"
+      },
+      {
+        "label": "refused",
+        "code": "\"The content of the file is application/octet-stream, not image/png\""
       }
     ],
     "uploads-same-rules": [

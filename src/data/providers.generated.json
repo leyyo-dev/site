@@ -23,7 +23,7 @@
     "providers-connections": [
       {
         "label": "sessions",
-        "code": "{\n  \"isRequired\": false,\n  \"isUp\": false\n}"
+        "code": "{\n  \"isRequired\": false,\n  \"isUp\": true\n}"
       },
       {
         "label": "(e as CacheUnavailableError).name",
@@ -84,7 +84,11 @@
         "code": "\"ServiceUnavailableError\""
       },
       {
-        "label": "gateway.isUp",
+        "label": "gateway",
+        "code": "{\n  \"isUp\": true,\n  \"isRestoring\": false\n}"
+      },
+      {
+        "label": "receipts.isListening",
         "code": "true"
       }
     ],

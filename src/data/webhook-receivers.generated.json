@@ -63,7 +63,7 @@
     "webhook-receivers-stores": [
       {
         "label": "asked",
-        "code": "[\n  \"claim standard:/hooks/velo:msg_1 for 900000 ms: claimed\",\n  \"complete standard:/hooks/velo:msg_1, kept 604800000 ms\",\n  \"claim standard:/hooks/velo:msg_1 for 900000 ms: done\"\n]"
+        "code": "[\n  \"claim standard:msg_1 for 900000 ms: claimed\",\n  \"complete standard:msg_1, kept 604800000 ms\",\n  \"claim standard:msg_1 for 900000 ms: done\"\n]"
       }
     ],
     "webhook-receivers-schemes": [

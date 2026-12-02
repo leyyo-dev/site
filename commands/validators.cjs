@@ -85,8 +85,10 @@ function formatsByFqn() {
 /** How a validator is written in each box, from the code and its curated example. */
 function plan(v, curated, tag, format) {
   const ex = curated.example;
-  const value = evaluate(ex.args);
-  const typeArg = ex.args === undefined ? '' : typeLiteral(value);
+  // an argument that names what its setup defines is shown and run as it is, never evaluated here
+  const value = ex.setup === undefined ? evaluate(ex.args) : undefined;
+  const typeArg =
+    ex.args === undefined ? '' : ex.setup === undefined ? typeLiteral(value) : undefined;
   const call = `@${v.name}(${ex.args ?? ''})`;
   const dto = { fqn: ex.dto, name: dtoOf(ex.dto) };
   if (ex.type === 'class') {
@@ -142,8 +144,41 @@ function classOf(p, id, v) {
   return [`class ${p.dto.name} {`, ...lines, '}'].join('\n');
 }
 
+/**
+ * The setup of an example (`example.setup`): its one-line imports, and the code that defines what
+ * the decorator's argument names (`() => repairMachine`).
+ */
+function setupOf(curated) {
+  const lines = (curated.example.setup ?? '').split('\n');
+  const imports = lines.filter((l) => /^import\s/.test(l));
+  const body = lines.filter((l) => !/^import\s/.test(l)).join('\n').trim();
+  return { imports, body };
+}
+
+/** Imports and code above a box's class or shape: the box's own imports, then the setup's. */
+function withSetup(imports, rest, curated) {
+  const setup = setupOf(curated);
+  // one import per module: the names of the same module joined, in the order they came
+  const byModule = new Map();
+  const other = [];
+  for (const line of [...imports, ...setup.imports]) {
+    const m = /^import \{ ([^}]*) \} from (['"][^'"]+['"]);$/.exec(line);
+    if (m === null) other.push(line);
+    else {
+      const names = byModule.get(m[2]) ?? [];
+      for (const n of m[1].split(',').map((x) => x.trim())) if (!names.includes(n)) names.push(n);
+      byModule.set(m[2], names);
+    }
+  }
+  const all = [
+    ...[...byModule].map(([from, names]) => `import { ${names.join(', ')} } from ${from};`),
+    ...new Set(other),
+  ];
+  return [all.join('\n'), ...(setup.body === '' ? [] : [setup.body]), rest].join('\n\n');
+}
+
 /** The decorator box: the imports and the class. */
-function decoratorBox(p, v) {
+function decoratorBox(p, v, curated) {
   const imports = [`import { Field } from '@leyyo/core';`];
   imports.push(
     v.package === '@leyyo/core'
@@ -151,7 +186,7 @@ function decoratorBox(p, v) {
       : `import { ${v.name} } from '${v.package}';`,
   );
   const head = v.package === '@leyyo/core' ? imports.slice(1) : imports;
-  return `${head.join('\n')}\n\n${classOf(p, v.name, v)}`;
+  return withSetup(head, classOf(p, v.name, v), curated);
 }
 
 /** The interface box: a format type, a tag, or `defineShape` when a type can't say it. */
@@ -214,9 +249,7 @@ function interfaceBox(p, v, curated) {
   return {
     form: 'shape',
     note: 'No type or tag can say it: the `defineShape` form.',
-    code: [
-      shapeImport,
-      '',
+    code: withSetup(shapeImport.split('\n'), [
       `interface ${p.dto.name} {`,
       `  ${p.field}: ${p.fieldTs};`,
       '}',
@@ -224,7 +257,7 @@ function interfaceBox(p, v, curated) {
       `defineShape<${p.dto.name}>('${p.dto.fqn}', {`,
       `  ${p.field}: [${p.call.slice(1)}],`,
       '});',
-    ].join('\n'),
+    ].join('\n'), curated),
   };
 }
 
@@ -234,6 +267,7 @@ function interfaceBox(p, v, curated) {
 /** The module that defines every example class and records its JSON Schema and SDL. */
 function runModule(rows) {
   const imports = new Map();
+  const setupImports = new Set(rows.flatMap(({ c }) => setupOf(c).imports));
   const ids = new Map();
   for (const { v } of rows) {
     const id = `${v.name}_${ids.size}`;
@@ -247,6 +281,7 @@ function runModule(rows) {
     `import { GraphqlMutation, GraphqlQuery, GraphqlResolver, schemaBuilder } from '@leyyo/graphql';`,
     `import { printSchema } from 'graphql';`,
     ...[...imports].map(([pkg, names]) => `import { ${names.join(', ')} } from '${pkg}';`),
+    ...setupImports,
     '',
     'const results: Record<string, unknown> = {};',
     '(globalThis as Record<string, unknown>).__validatorResults = results;',
@@ -279,11 +314,13 @@ function runModule(rows) {
     '}',
     '',
   ];
-  rows.forEach(({ v, p }, index) => {
+  rows.forEach(({ v, p, c }, index) => {
     // A FQN per run (a class is defined once per FQN); its last segment names the GraphQL type.
     const parts = p.dto.fqn.split('.');
     const fqn = [...parts.slice(0, -1), `v${index}`, parts[parts.length - 1]].join('.');
     lines.push(`record('${v.fqn}', '${fqn}', () => {`);
+    const setup = setupOf(c).body;
+    if (setup !== '') lines.push(setup.split('\n').map((l) => `  ${l}`).join('\n'));
     lines.push(
       classOf(p, ids.get(v.fqn), v)
         .split('\n')
@@ -382,7 +419,7 @@ async function main(isCheck) {
       targets: v.targets,
       ...(p.kind === 'field' && p.format ? { format: { name: p.format.name, isBranded: p.format.isBranded } } : {}),
       ...(tags.has(v.fqn) ? { tag: `leyyo.${tags.get(v.fqn).name}` } : {}),
-      decorator: decoratorBox(p, v),
+      decorator: decoratorBox(p, v, c),
       interface: iface,
       jsonSchema,
       graphql: {

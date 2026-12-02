@@ -92,6 +92,16 @@
         "code": "{\n  \"invoiceId\": \"inv-1042\",\n  \"attempt\": 1,\n  \"idempotencyKey\": \"07acc44b-47bd-58ae-8da9-4e49a4a213d2\"\n}"
       }
     ],
+    "delayed-lost": [
+      {
+        "label": "round",
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 1,\n  \"cancelled\": 0\n}"
+      },
+      {
+        "label": "parked",
+        "code": "{\n  \"attempt\": 3,\n  \"lastError\": \"DelayedJobLostError\"\n}"
+      }
+    ],
     "delayed-final": [
       {
         "label": "round",
@@ -134,44 +144,40 @@
         "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
       }
     ],
-    "delayed-sql": [
+    "delayed-records-jobs": [
       {
         "label": "before",
-        "code": "[\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"job_key\": \"fee:inv-1042\",\n    \"data\": \"{\\\"invoiceId\\\":\\\"inv-1042\\\",\\\"feeEur\\\":5}\",\n    \"attempt\": 0,\n    \"claimed_by\": null,\n    \"parked_at\": null\n  },\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"job_key\": \"fee:inv-1043\",\n    \"data\": \"{\\\"invoiceId\\\":\\\"inv-1043\\\",\\\"feeEur\\\":5}\",\n    \"attempt\": 0,\n    \"claimed_by\": null,\n    \"parked_at\": null\n  }\n]"
+        "code": "[\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"key\": \"fee:inv-1042\",\n    \"data\": {\n      \"invoiceId\": \"inv-1042\",\n      \"feeEur\": 5\n    },\n    \"state\": \"waiting\",\n    \"attempt\": 0\n  },\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"key\": \"fee:inv-1043\",\n    \"data\": {\n      \"invoiceId\": \"inv-1043\",\n      \"feeEur\": 5\n    },\n    \"state\": \"waiting\",\n    \"attempt\": 0\n  }\n]"
       },
       {
         "label": "after",
-        "code": "[\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"job_key\": \"fee:inv-1043\",\n    \"data\": \"{\\\"invoiceId\\\":\\\"inv-1043\\\",\\\"feeEur\\\":5}\",\n    \"attempt\": 0,\n    \"claimed_by\": null,\n    \"parked_at\": null\n  }\n]"
+        "code": "[\n  {\n    \"job\": \"velo.billing.LateFeeJob\",\n    \"key\": \"fee:inv-1043\",\n    \"data\": {\n      \"invoiceId\": \"inv-1043\",\n      \"feeEur\": 5\n    },\n    \"state\": \"waiting\",\n    \"attempt\": 0\n  }\n]"
       }
     ],
-    "delayed-document": [
-      {
-        "label": "document",
-        "code": "{\n  \"job\": \"velo.billing.DunningMailJob\",\n  \"key\": \"dunning:inv-1042\",\n  \"data\": {\n    \"invoiceId\": \"inv-1042\"\n  },\n  \"attempt\": 0\n}"
-      },
-      {
-        "label": "round",
-        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
-      }
-    ],
-    "delayed-schema": [
-      {
-        "label": "tables",
-        "code": "[\n  \"delayed_job_refs\",\n  \"delayed_jobs\"\n]"
-      },
+    "delayed-records-not-found": [
       {
         "label": "error",
-        "code": "\"leyyo.delayed.sql.missing-table\""
+        "code": "\"leyyo.entity.store.not-found\""
       }
     ],
     "delayed-schema-step": [
       {
         "label": "plan",
-        "code": "[\n  \"CREATE TABLE IF NOT EXISTS delayed_jobs (id TEXT PRIMARY KEY, job TEXT NOT NULL, job_key TEXT, data TEXT, run_at TEXT NOT NULL, created_at TEXT NOT NULL, attempt INTEGER NOT NULL, claimed_by TEXT, claimed_until TEXT, parked_at TEXT, last_error TEXT)\",\n  \"CREATE INDEX IF NOT EXISTS ix_delayed_jobs_run_at ON delayed_jobs (run_at, id) WHERE parked_at IS NULL\",\n  \"CREATE TABLE IF NOT EXISTS delayed_job_refs (ref TEXT NOT NULL, job_id TEXT NOT NULL, PRIMARY KEY (ref, job_id))\"\n]"
+        "code": "[\n  \"collection leyyo_delayed_jobs, index ix_leyyo_delayed_jobs_parked (state, parkedMs, id), index ix_leyyo_delayed_jobs_due (dueAt)\",\n  \"collection leyyo_delayed_job_refs, index ix_leyyo_delayed_job_refs_ref (ref, jobId), index ix_leyyo_delayed_job_refs_job (jobId)\"\n]"
+      }
+    ],
+    "delayed-clock": [
+      {
+        "label": "minutesAheadOfThisPod",
+        "code": "40"
       },
       {
-        "label": "tables",
-        "code": "[\n  \"delayed_job_refs\",\n  \"delayed_jobs\"\n]"
+        "label": "released",
+        "code": "\"b-17\""
+      },
+      {
+        "label": "round",
+        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
       }
     ],
     "delayed-records": [
@@ -202,6 +208,20 @@
       {
         "label": "cancelled",
         "code": "1"
+      }
+    ],
+    "delayed-tenant": [
+      {
+        "label": "velo-de",
+        "code": "\"added\""
+      },
+      {
+        "label": "reminding",
+        "code": "{\n  \"rentalId\": \"r-1\",\n  \"isolation\": {\n    \"tenant\": \"velo-tr\"\n  }\n}"
+      },
+      {
+        "label": "reminding",
+        "code": "{\n  \"rentalId\": \"r-1\",\n  \"isolation\": {\n    \"tenant\": \"velo-de\"\n  }\n}"
       }
     ],
     "delayed-timed-move": [

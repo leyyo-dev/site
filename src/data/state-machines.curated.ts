@@ -10,7 +10,7 @@
  * of a Velo developer told in its intro and shows the code where it lives in the app, with its
  * file name; the test application and the memory stores are hidden (`// hide`). The examples run
  * in memory (the record examples on the memory entity store of `@leyyo/entity`, the delayed jobs
- * on SQLite in memory or the memory store of delayed jobs); each example's code is run as it is
+ * on the records store of that entity store or the memory store of delayed jobs); each example's code is run as it is
  * shown by `node commands/examples.cjs state-machines`, and its outputs go into
  * `state-machines.generated.json`.
  *
@@ -750,13 +750,11 @@ await app.stop(); // hide`,
         code: `// src/rentals/bike-state.ts
 import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
-import { sqlDelayedStore } from '@leyyo/delayed-sql';
+import { recordsDelayedStore } from '@leyyo/delayed-records';
 import { Entity, EntityStoreHost, entityStores, Repo } from '@leyyo/entity';
 import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { entityMachines } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
-import { SqlHost } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test'; // hide
 
 ${reservableOf('velo.booking', true)}
@@ -778,11 +776,11 @@ const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'sta
 const finished: Partial<DelayedJobFinished>[] = []; // what the jobs dashboard shows
 function attachStores(): void {
   MemoryEntityStore.create().attach(); // hide
-  SqlSqlite.create().configure({ file: ':memory:' }).attach(); // in production: SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach()
-  delayedJobs.use(sqlDelayedStore('main', { shouldCreateTables: true }));
+  // in production: PostgresEntityStore.create().database('main').attach(), and core.schema makes the collections
+  delayedJobs.use(recordsDelayedStore({ store: 'main', shouldCreateCollections: true })); // next to the bikes, on the same entity store
   delayedJobs.hook({ finished: ({ key, outcome, reason }) => void finished.push({ key, outcome, reason }) });
 }
-const app = await testKit.app({ classes: [EntityStoreHost, SqlHost], setup: attachStores }); // hide
+const app = await testKit.app({ classes: [EntityStoreHost], setup: attachStores }); // hide
 const repo = new RentalBikeRepo();
 // hide-start
 const hoursLater = (hours: number): Date => new Date(Date.now() + hours * 3_600_000);
@@ -857,7 +855,7 @@ let tenant: string | undefined;
 function attachStores(): void {
   MemoryEntityStore.create().attach(); // hide
   entityContext.use({ client: () => 'rental', user: () => 'mina', isolation: { tenant: () => tenant } });
-  delayedJobs.use(memoryDelayedStore()); // in production: delayedJobs.use(sqlDelayedStore('main'))
+  delayedJobs.use(memoryDelayedStore()); // in production: delayedJobs.use(recordsDelayedStore({ store: 'main' }))
   delayedJobs.hook({ finished: () => void finishedJobs++ }); // hide
 }
 const app = await testKit.app({ classes: [EntityStoreHost], setup: attachStores }); // hide

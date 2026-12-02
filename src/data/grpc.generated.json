@@ -66,6 +66,16 @@
         "code": "\"leyyo.grpc.client.not-found\""
       }
     ],
+    "grpc-metadata-value": [
+      {
+        "label": "status",
+        "code": "400"
+      },
+      {
+        "label": "key",
+        "code": "\"station-name\""
+      }
+    ],
     "grpc-streams": [
       {
         "label": "free",
@@ -196,6 +206,20 @@
       {
         "label": "the file of PingService",
         "code": "{\n  \"files\": 1\n}"
+      }
+    ],
+    "grpc-third-party": [
+      {
+        "label": "answer",
+        "code": "502"
+      },
+      {
+        "label": "vendor",
+        "code": "401"
+      },
+      {
+        "label": "metadata",
+        "code": "{\n  \"api-key\": \"a-key-that-ran-out\"\n}"
       }
     ],
     "grpc-tls": [

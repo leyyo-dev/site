@@ -10,6 +10,16 @@
         "code": "[\n  \"VatPriceService overrides PriceService: hourly, currency\"\n]"
       }
     ],
+    "override-job": [
+      {
+        "label": "scheduler.jobs",
+        "code": "[\n  \"CleanupScheduler\"\n]"
+      },
+      {
+        "label": "runs",
+        "code": "[\n  {\n    \"job\": \"CleanupScheduler\",\n    \"status\": \"success\",\n    \"result\": {\n      \"dropped\": 5,\n      \"by\": \"Velo\"\n    }\n  }\n]"
+      }
+    ],
     "override-mistakes": [
       {
         "label": "(e as DeveloperError).message",

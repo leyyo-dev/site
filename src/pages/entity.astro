@@ -51,6 +51,10 @@ const PACKAGES = [
     what: 'entity stores on `@leyyo/sql`, a `(key, value, cas)` table per collection',
   },
   {
+    pkg: '@leyyo/entity-records',
+    what: 'system records of a feature (leases, idempotency keys, jobs) on any entity store: writes by revision, TTL, claims and the store’s clock',
+  },
+  {
     pkg: '@leyyo/entity-clickhouse',
     what: 'a replica on ClickHouse for reports, fed from the outbox',
   },

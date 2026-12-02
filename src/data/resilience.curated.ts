@@ -77,7 +77,7 @@ try {
     principles: ['retry-backoff'],
     label: '@Retryable on a service method',
     summary:
-      '`@Retryable(options)` tries an async method of a class again with the options of `retryTool.run`, on `defineMethodInterceptor` of `@leyyo/core`, so it works on a service of `@Injectable` and on any other class. `retryOn` lists the error classes worth another try (a subclass counts too) and `isRetryable` decides beside it; both must say yes, and without them every error is tried again except a `DeveloperError`, which is never tried again: a mistake in the code fails at once, since it would fail the same way every time. Every failed try that is tried again is a `warn` line of the class’s logger (`tried again`, with the method, the try, the wait and the error’s name). When the tries run out (three 503s with `times: 2`), the last error is thrown as it is. Wrong options fail when the class is defined; a method that returns no promise fails at its first call.',
+      '`@Retryable(options)` tries an async method of a class again with the options of `retryTool.run`, on `defineMethodInterceptor` of `@leyyo/core`, so it works on a service of `@Injectable` and on any other class, on an instance method: on a static method it fails as the class is defined (`leyyo.core.method-interceptor.static`) instead of never trying again. `retryOn` lists the error classes worth another try (a subclass counts too) and `isRetryable` decides beside it; both must say yes, and without them every error is tried again except a `DeveloperError`, which is never tried again: a mistake in the code fails at once, since it would fail the same way every time. Every failed try that is tried again is a `warn` line of the class’s logger (`tried again`, with the method, the try, the wait and the error’s name). When the tries run out (three 503s with `times: 2`), the last error is thrown as it is. Wrong options fail when the class is defined; a method that returns no promise fails at its first call.',
     examples: [
       {
         id: 'resilience-retryable',
@@ -682,7 +682,7 @@ export const RETRY_AREAS = [
   {
     area: '`HttpClient`, `@Remote` (`@leyyo/http`)',
     retried:
-      'not reached (`HttpClientNetworkError`), no answer in time (`HttpClientTimeoutError`), 502, 503, 504; never `CircuitOpenError`, a body that cannot be read or is too large, a refused token; only `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` unless `methods` names more; 1 to 10 times',
+      'not reached (`HttpClientNetworkError`), no answer in time (`HttpClientTimeoutError`), 502, 503, 504; never `CircuitOpenError`, a body that cannot be read or is too large, a refused token, a path or a header refused before it is sent (400), a 401 or 403 not passed on (`HttpClientUpstreamError`); only `GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS` unless `methods` names more; 1 to 10 times',
     counted: 'the same failures as the retry; a 4xx never',
   },
   {

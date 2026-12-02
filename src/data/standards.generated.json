@@ -99,7 +99,7 @@
         }
       ],
       "group": "api",
-      "sees": 1
+      "sees": 2
     },
     {
       "rule": "AWS Signature Version 4",
@@ -267,8 +267,12 @@
     },
     {
       "rule": "Fetch Standard (CORS)",
-      "description": "Preflights and the `Access-Control-*` headers of the HTTP answers.",
+      "description": "Preflights and the `Access-Control-*` headers of the HTTP answers; the forbidden header names (`Sec-` headers no page can set) the CSRF guard trusts in `Sec-Fetch-Site`.",
       "packages": [
+        {
+          "name": "caller-csrf",
+          "repo": "caller-mono"
+        },
         {
           "name": "graphql-http",
           "repo": "graphql-mono"
@@ -283,7 +287,7 @@
         }
       ],
       "group": "http",
-      "sees": 0
+      "sees": 1
     },
     {
       "rule": "GDPR",
@@ -383,7 +387,7 @@
     },
     {
       "rule": "gRPC over HTTP/2",
-      "description": "The gRPC server and client, their status codes and metadata; a `content-language` response header when the call set a language; failures carry `google.rpc.LocalizedMessage`.",
+      "description": "The gRPC server and client, their status codes and metadata; a `content-language` response header when the call set a language; failures carry `google.rpc.LocalizedMessage`. `grpc-timeout`'s millisecond precision is taken over by `Request-Timeout` of `callDeadline` (decimal seconds with up to three decimals).",
       "packages": [
         {
           "name": "grpc",
@@ -396,10 +400,14 @@
         {
           "name": "grpc-grpcjs",
           "repo": "grpc-mono"
+        },
+        {
+          "name": "core",
+          "repo": "common-mono"
         }
       ],
       "group": "api",
-      "sees": 0
+      "sees": 1
     },
     {
       "rule": "gRPC Status Codes",
@@ -467,7 +475,7 @@
     },
     {
       "rule": "IANA Time Zone Database",
-      "description": "Time zone names (`Europe/Istanbul`) and their aliases: validators, the zone of an IP, cron patterns.",
+      "description": "Time zone names (`Europe/Istanbul`) and their aliases: validators, the zone of an IP, cron patterns; the `Timezone` header a caller states its zone in.",
       "packages": [
         {
           "name": "caller",
@@ -479,6 +487,10 @@
         },
         {
           "name": "caller-ip",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-language",
           "repo": "caller-mono"
         },
         {
@@ -495,7 +507,7 @@
         }
       ],
       "group": "locale",
-      "sees": 9
+      "sees": 12
     },
     {
       "rule": "IEEE 754",
@@ -711,7 +723,7 @@
         },
         {
           "name": "scheduler-document",
-          "repo": "scheduler-mono"
+          "repo": null
         },
         {
           "name": "scheduler-http",
@@ -931,7 +943,7 @@
         }
       ],
       "group": "api",
-      "sees": 3
+      "sees": 4
     },
     {
       "rule": "MQTT 3.1.1 / 5.0",
@@ -999,7 +1011,7 @@
         }
       ],
       "group": "api",
-      "sees": 5
+      "sees": 6
     },
     {
       "rule": "OpenID Connect Core",
@@ -1547,7 +1559,7 @@
     },
     {
       "rule": "RFC 3986",
-      "description": "URI syntax: request targets with empty or dot segments (also percent-encoded) are refused; path parameters are percent-encoded and decoded; the canonical path and query of a signed link; the percent-encoding of Alibaba Cloud's form bodies; the canonical query of Amazon Pay's signature.",
+      "description": "URI syntax: request targets with empty or dot segments (also percent-encoded) are refused; path parameters are percent-encoded and decoded; the canonical path and query of a signed link; the percent-encoding of Alibaba Cloud's form bodies; the canonical query of Amazon Pay's signature. A query-only relative reference (`?limit=20&offset=40`, 5.2) as the target of the `next`/`prev` links of a list.",
       "packages": [
         {
           "name": "email-alibaba",
@@ -1583,7 +1595,7 @@
         }
       ],
       "group": "http",
-      "sees": 9
+      "sees": 11
     },
     {
       "rule": "RFC 3987",
@@ -1607,7 +1619,7 @@
         }
       ],
       "group": "security",
-      "sees": 4
+      "sees": 5
     },
     {
       "rule": "RFC 4511",
@@ -1747,7 +1759,7 @@
         }
       ],
       "group": "http",
-      "sees": 3
+      "sees": 4
     },
     {
       "rule": "RFC 6266",
@@ -1766,6 +1778,10 @@
       "description": "The `Origin` of a call (and of a WebSocket upgrade) checked against the allowed hosts.",
       "packages": [
         {
+          "name": "caller-csrf",
+          "repo": "caller-mono"
+        },
+        {
           "name": "caller-origin",
           "repo": "caller-mono"
         },
@@ -1775,7 +1791,7 @@
         }
       ],
       "group": "http",
-      "sees": 3
+      "sees": 4
     },
     {
       "rule": "RFC 6455",
@@ -1815,7 +1831,7 @@
     },
     {
       "rule": "RFC 6648",
-      "description": "Custom headers carry no `X-` prefix: `Correlation-Id`, `Caller`, `Api-Key`, `Csrf-Token`, `App-Expected-Version`.",
+      "description": "Custom headers carry no `X-` prefix: `Correlation-Id`, `Caller`, `Api-Key`, `Csrf-Token`, `App-Expected-Version`. Their `X-` forms (`X-Correlation-Id`, `X-Idempotency-Key`, ...) and a provider's names (`headerAliases.rename`) are accepted on input and read as the plain names (`headerAliases`; a server renames them when a request comes in); answers and outgoing calls use the plain names only. `Caller` has no alias, since only the gateway writes it.",
       "packages": [
         {
           "name": "caller-app",
@@ -1844,10 +1860,18 @@
         {
           "name": "security-api-key",
           "repo": "security-mono"
+        },
+        {
+          "name": "common-http",
+          "repo": "common-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
         }
       ],
       "group": "http",
-      "sees": 0
+      "sees": 3
     },
     {
       "rule": "RFC 6749",
@@ -2163,7 +2187,7 @@
     },
     {
       "rule": "RFC 9110",
-      "description": "HTTP semantics: header-name tokens, methods, status codes (one error class each), `If-None-Match` weak comparison; `Accept-Language` with its qvalues (12.5.4, 12.4.2), `Content-Language` (8.5) with `Vary` (12.5.5), written only when an answer carries localized texts; HEAD answered by the GET route (9.3.2), OPTIONS with `Allow` (9.3.7), 405 with `Allow` for a path of another method (15.5.6); `WWW-Authenticate` (11.6.1) on an error answer whose error asks for it (`errorHeaders`), with the challenges of the schemes a 401 of `@Authenticate` tried.",
+      "description": "HTTP semantics: header-name tokens, methods, status codes (one error class each), `If-None-Match` weak comparison; entity tags of a record's revision (8.8.3, strong `\"rev-<n>\"`), `If-Match` by strong comparison with 412 on a write (13.1.1) and `If-None-Match` with 304 on `GET /:id` (13.1.2); `Accept-Language` with its qvalues (12.5.4, 12.4.2), `Content-Language` (8.5) with `Vary` (12.5.5), written only when an answer carries localized texts; HEAD answered by the GET route (9.3.2), OPTIONS with `Allow` (9.3.7), 405 with `Allow` for a path of another method (15.5.6); `WWW-Authenticate` (11.6.1) on an error answer whose error asks for it (`errorHeaders`), with the challenges of the schemes a 401 of `@Authenticate` tried. `Via` (7.6.3): a server keeps the hops of a call (`viaHeader.fromInbound`), the HTTP client sends them on with the service as the last hop; an answer writes none.",
       "packages": [
         {
           "name": "caller-gateway",
@@ -2176,6 +2200,10 @@
         {
           "name": "doc-openapi",
           "repo": "doc-mono"
+        },
+        {
+          "name": "entity-http",
+          "repo": "entity-mono"
         },
         {
           "name": "graphql-http",
@@ -2200,10 +2228,14 @@
         {
           "name": "websocket-types",
           "repo": "websocket-mono"
+        },
+        {
+          "name": "common-http",
+          "repo": "common-mono"
         }
       ],
       "group": "http",
-      "sees": 26
+      "sees": 41
     },
     {
       "rule": "RFC 9113",
@@ -2639,7 +2671,7 @@
     },
     {
       "rule": "RFC 9745",
-      "description": "The `Deprecation` header (a Structured Fields date, `@<epoch seconds>`) of a route deprecated with a `deprecatedAt` day of `@Deprecated` (`deprecations.toHeaders`).",
+      "description": "The `Deprecation` header (a Structured Fields date, `@<epoch seconds>`) of a route deprecated with a `deprecatedAt` day of `@Deprecated` (`deprecations.toHeaders`). The `deprecation` link relation (3): `Link: <details>; rel=\"deprecation\"; type=\"text/html\"` of `@Deprecated({ details })`.",
       "packages": [
         {
           "name": "core",
@@ -2655,7 +2687,7 @@
         }
       ],
       "group": "http",
-      "sees": 4
+      "sees": 6
     },
     {
       "rule": "RFC 8594",
@@ -2715,7 +2747,7 @@
     },
     {
       "rule": "RFC 8288",
-      "description": "Web Linking: the `Link` header, used by the `successor-version` link of a deprecated route and the `api-catalog` link of the API catalog.",
+      "description": "Web Linking: the `Link` header, used by the `successor-version` link of a deprecated route and the `api-catalog` link of the API catalog. `rel=\"next\"`/`prev` on a page of a list (`listLinks`, query-only references), `rel=\"deprecation\"` of `@Deprecated`'s `details`, `rel=\"service-desc\"` to a served OpenAPI document on every answer (`answerLinks`).",
       "packages": [
         {
           "name": "core",
@@ -2735,7 +2767,119 @@
         }
       ],
       "group": "http",
+      "sees": 7
+    },
+    {
+      "rule": "RFC 7240",
+      "description": "`Prefer` and `Preference-Applied`: a server reads the preferences of a call (`httpPrefer`), applies `return=minimal` (a change answers without its JSON body, 200 as 204) and `return=representation` itself, a handler applies `respond-async` (202); the answer names what was applied, with `Vary: Prefer`.",
+      "packages": [
+        {
+          "name": "server",
+          "repo": "server-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 4
+    },
+    {
+      "rule": "RFC 8631",
+      "description": "The `service-desc` link relation: every answer of the API links the OpenAPI document leyyo/doc-mono serves (`answerLinks`).",
+      "packages": [
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "doc-openapi",
+          "repo": "doc-mono"
+        }
+      ],
+      "group": "api",
       "sees": 2
+    },
+    {
+      "rule": "draft-thomson-hybi-http-timeout",
+      "description": "`Request-Timeout`, the time a caller still waits, in seconds (with up to three decimals): read into the call's deadline and its `AbortSignal` (`callDeadline`), a call that came too late is 504 (`CallDeadlineError`), outgoing calls send the time left. An expired draft, the only HTTP one for it.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "server",
+          "repo": "server-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 2
+    },
+    {
+      "rule": "draft-ietf-httpapi-ratelimit-headers-12",
+      "description": "`RateLimit-Policy` (`\"app\";q=100;w=60`) and `RateLimit` (`\"app\";a=99;w=42`) on every answer the rate limit counted, Structured Field lists, one item per limit of the call, no partition key; with `Retry-After` on a 429. The latest draft (2026-11-20) of \"RateLimit header fields for HTTP\".",
+      "packages": [
+        {
+          "name": "caller-limit",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 4
+    },
+    {
+      "rule": "RFC 9651",
+      "description": "Structured Field Values for HTTP: the lists of `RateLimit-Policy` and `RateLimit`, and the Strings and Booleans of the User-Agent Client Hints read (`Sec-CH-UA`, `Sec-CH-UA-Platform`, `Sec-CH-UA-Mobile`).",
+      "packages": [
+        {
+          "name": "caller-agent",
+          "repo": "caller-mono"
+        },
+        {
+          "name": "caller-limit",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 4
+    },
+    {
+      "rule": "W3C Fetch Metadata Request Headers",
+      "description": "`Sec-Fetch-Site`, `Sec-Fetch-Mode`, `Sec-Fetch-Dest`: a resource isolation policy refuses a cross-site call that changes something (`CrossSiteRequestError`) and lets a same-origin one pass without the CSRF token; the rest falls back to the token.",
+      "packages": [
+        {
+          "name": "caller-csrf",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 4
+    },
+    {
+      "rule": "W3C User-Agent Client Hints",
+      "description": "`Sec-CH-UA`, `Sec-CH-UA-Platform`, `Sec-CH-UA-Mobile` read next to `User-Agent`: the significant brand, the platform and the mobile flag win over a reduced agent; no `Accept-CH`, no high-entropy hints.",
+      "packages": [
+        {
+          "name": "caller-agent",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 4
+    },
+    {
+      "rule": "ECMA-402",
+      "description": "`Intl.DateTimeFormat`'s time zone check: a `Timezone` header names a zone the runtime's data knows, written as the runtime names it.",
+      "packages": [
+        {
+          "name": "caller-language",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 1
     }
   ]
 }

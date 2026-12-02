@@ -1,0 +1,359 @@
+---
+/**
+ * The tutorial "A live screen": the shop's desk screen of the rental service gets GraphQL to read
+ * the rentals and the bikes in one request, with the security of the security tutorial, and a
+ * WebSocket with a typed contract whose pushes come from the events of the events and entities
+ * tutorials, so the screen updates without reloading. A small client watches while a rider rents a
+ * bike and the desk takes another out of the workshop; a test runs both on a real port, and
+ * `npm run check` passes. A checklist ends it. Every output is real: the steps of
+ * `src/data/tutorial-live.ts` run with the published packages by `npm run cli:generate`
+ * (`src/data/cli.generated.json`), in the project the tests tutorial left.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import SeeAlso from '../components/SeeAlso.astro';
+import generated from '../data/cli.generated.json';
+import { TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-live.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string => {
+  const output = run(id, index);
+  return `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}${output === '(no output)' ? '' : `\n${output}`}`;
+};
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+
+const MAIN_GRAPHQL = `// src/main.ts: the endpoint, beside the other packages that serve on their own
+import '@leyyo/graphql-http';
+// and after the other classes of the application
+import './bike.resolver.ts';
+import './rental.resolver.ts';`;
+
+const MAIN_SOCKET = `// src/main.ts, after the resolvers
+import './desk-screen.socket.ts';
+import './desk-screen.listener.ts';`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'A live screen',
+    description:
+      'The desk screen of Velo gets GraphQL to read the rentals and the bikes in one request, with the security of the tutorials before, and a WebSocket with a typed contract that pushes a rental that started and a bike back from the workshop, heard from the events on Kafka, so the screen updates without reloading. Tested on a real port, and npm run check green.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'graphql', text: 'One request for the whole screen' },
+    { depth: 2, slug: 'security', text: 'Who may ask for what' },
+    { depth: 2, slug: 'socket', text: 'Telling the screen what changed' },
+    { depth: 2, slug: 'push', text: 'Does the screen see it?' },
+    { depth: 2, slug: 'tests', text: 'Tests for both' },
+    { depth: 2, slug: 'check', text: 'Green before a commit' },
+    { depth: 2, slug: 'checklist', text: 'The checklist' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial goes on where <a href="/tutorial-testing/">Tests</a> ends: Velo's rental API in{' '}
+    <code>my-api</code>, tested and green. Behind the shop's desk hangs a screen with the rentals of
+    the day and the state of the fleet. Today it is a page someone reloads: a rider walks in to rent
+    the bike the mechanic just finished, and the screen still says it is in the workshop.
+  </p>
+  <p>
+    Two things would fix that. The screen opens with one request for everything it shows, the
+    rentals from SQLite and the bikes from the entity store on PostgreSQL, instead of a call per
+    list: that is GraphQL. Then it stays open and is told when something changes, instead of asking
+    every few seconds: that is a WebSocket. Both run on the port the API has, with the tokens and
+    permissions of the security tutorial. Every command was run as it is shown, with the published
+    packages (<code>@leyyo/cli</code> {generated.cli}).
+  </p>
+
+  <h2 id="graphql">One request for the whole screen</h2>
+  <p>
+    The screen needs the latest rentals and a page of the fleet, each with only the fields it shows.
+    GraphQL lets it ask for exactly that, and the resolvers run the same pipeline as the routes:
+    validation, middleware, security. Three packages: the engine, its HTTP endpoint, and the
+    standard fields of an entity.
+  </p>
+  <Code code={install('tl-graphql')} lang="bash" />
+  <p>
+    The bikes are an entity since the entities tutorial, so their resolver is one class:{' '}
+    <code>EntityResolver(Bike)</code> gives <code>bike(id)</code>, <code>bikes</code>,{' '}
+    <code>bikesFilter</code>, the lookups and the mutations, with the brand typed as its lookup. The
+    routes of the bikes let everyone read and only the desk write, and the resolver says it the same
+    way as their controller: the desk's permission on the class, and <code>@Public()</code> on the
+    three reads, <code>bike(id)</code>, <code>bikes</code> and <code>bikesFilter</code>. The brand
+    of a bike is a field the resolver adds, and it follows the access of the bike it hangs on:
+    whoever may read the bike gets its brand's lookup.
+  </p>
+  <Code code={file('tl-graphql', 'src/bike.resolver.ts')} lang="ts" title="src/bike.resolver.ts" />
+  <p>
+    The rentals stay in SQL, so their resolver is written by hand, on the service the routes use. It
+    is a root resolver (<code>@GraphqlResolver()</code> with no type) with one query, and only the
+    desk may run it, as only the desk sees every rental over HTTP. Its argument and its result are
+    typed by the signature, as <code>leyyo gen</code> recorded it: <code>PageQuery</code> in,{' '}
+    <code>HttpList&lt;Rental&gt;</code> out.
+  </p>
+  <Code
+    code={file('tl-graphql', 'src/rental.resolver.ts')}
+    lang="ts"
+    title="src/rental.resolver.ts"
+  />
+  <p>
+    GraphQL is stricter about names than JSON: every value of a list becomes an enum value or a
+    lookup type named after its list, so the list needs an FQN. The bike kinds and the brands'
+    countries have theirs since the entities tutorial; the bike resolver imports{' '}
+    <code>literals.ts</code> so the names are there before <code>EntityResolver</code> builds the
+    types. The endpoint comes with <code>GraphqlHttpHost</code> of <code>@leyyo/graphql-http</code>:
+    when the application is ready it serves every resolver the application imported at{' '}
+    <code>/graphql</code>, on the HTTP server <code>AppSetup</code> attached. Importing the package
+    is all it takes, as for <code>@leyyo/sql-migrate</code>; then the resolvers:
+  </p>
+  <Code code={MAIN_GRAPHQL} lang="ts" />
+  <p>
+    The front end keeps its query in a file of its own. Here it sits next to the service, and{' '}
+    <code>jq</code> turns it into the JSON body:
+  </p>
+  <Code
+    code={file('tl-graphql', 'desk-screen.graphql')}
+    lang="graphql"
+    title="desk-screen.graphql"
+  />
+  <p>
+    With <code>npm run dev</code> running, the desk asks, with its token:
+  </p>
+  <Code code={shell('tl-graphql', 0)} lang="bash" />
+  <Code code={shell('tl-graphql', 1)} lang="bash" />
+  <p>
+    One round trip, two databases. The kebab-case kinds became GraphQL enum values (
+    <code>e-bike</code> is <code>E_BIKE</code>), and the brand came as its lookup, read once for the
+    whole page; a bike without a brand has <code>null</code>.
+  </p>
+
+  <h2 id="security">Who may ask for what</h2>
+  <p>
+    The same query without a token. GraphQL answers per field: the rentals are refused, the bikes
+    are not, and the error says why with the name of its class, as an HTTP answer would.
+  </p>
+  <Code code={shell('tl-graphql', 2)} lang="bash" />
+  <p>
+    A rider with a valid token who tries a mutation of the desk is stopped by its permission, before
+    the record is read:
+  </p>
+  <Code code={shell('tl-graphql', 3)} lang="bash" />
+  <p>
+    The status is 200 because the operation ran; the refusal is in <code>errors</code>, with its 403
+    in <code>extensions.status</code>. A resolver with neither a security decorator nor{' '}
+    <code>@Public()</code> would be logged at the start, and closed in production.
+  </p>
+
+  <h2 id="socket">Telling the screen what changed</h2>
+  <p>
+    The screen now opens fast, but it is still a snapshot. The events it needs exist already: a
+    rental publishes <code>rentals.bike-rented</code> (the events tutorial), and every write of a
+    bike leaves <code>velo.rentals.bike.record-updated</code> in the outbox (the entities tutorial).
+    The API has no route to return a bike yet, so the two moments the desk cares about today are a
+    bike going out and a bike coming back from the workshop. What is missing is a way to hand them
+    to the screen. Three packages: the socket server, its provider on the ws library, and the types
+    a front end shares with it.
+  </p>
+  <Code code={install('tl-socket')} lang="bash" />
+  <p>
+    First what travels. A push is thin: which rental, which bike and its revision. The screen asks
+    GraphQL for the rest when it needs it, so a push never carries a field the screen may not see.
+  </p>
+  <Code
+    code={file('tl-socket', 'src/desk-screen.dto.ts')}
+    lang="ts"
+    title="src/desk-screen.dto.ts"
+  />
+  <p>
+    Then the contract, so the server and the front end agree on it. The message types the screen
+    sends are a literal; <code>DeskScreenContract</code> is types only, for the front end, with what
+    each message takes and answers and what the server sends unasked; <code>DeskScreenApi</code> is
+    the server's side of it. The type parameter of <code>@WsApi</code> checks <code>types</code> and{' '}
+    <code>sends</code> against the contract when the code compiles, and the start refuses a
+    controller that does not serve it as declared.
+  </p>
+  <Code
+    code={file('tl-socket', 'src/desk-screen-type.ts')}
+    lang="ts"
+    title="src/desk-screen-type.ts"
+  />
+  <Code
+    code={file('tl-socket', 'src/desk-screen.api.ts')}
+    lang="ts"
+    title="src/desk-screen.api.ts"
+  />
+  <p>
+    The controller serves it. A browser cannot set an <code>Authorization</code> header on a
+    WebSocket, and a token in the URL would end up in access logs, so the screen signs in with its
+    first message, <code>auth</code>; the <code>@OnAuthenticate</code> handler is where the security
+    of the class checks it, once for the connection. <code>desk.watch</code> needs the desk's
+    permission, as the list of every rental does, puts the connection in the room <code>desk</code>{' '}
+    and answers how many rentals there are so far.
+  </p>
+  <Code
+    code={file('tl-socket', 'src/desk-screen.socket.ts')}
+    lang="ts"
+    title="src/desk-screen.socket.ts"
+  />
+  <p>
+    The listener turns the events into pushes. Why not push from the rentals controller after the
+    insert: the shop runs more than one pod, and a screen is connected to one of them. The rentals'
+    own listeners read in a shared group, so each event reaches one pod;{' '}
+    <code>isBroadcast: true</code> gives every pod a group of its own, so every pod hears every
+    event and tells the screens connected to it.
+  </p>
+  <Code
+    code={file('tl-socket', 'src/desk-screen.listener.ts')}
+    lang="ts"
+    title="src/desk-screen.listener.ts"
+  />
+  <p>
+    The socket runs on the port of the HTTP server, through the upgrade, at <code>/ws</code>. It is
+    attached right after the server:
+  </p>
+  <Code
+    code={file('tl-socket', 'src/app-setup.service.ts')}
+    lang="ts"
+    title="src/app-setup.service.ts"
+  />
+  <Code code={MAIN_SOCKET} lang="ts" />
+  <p>The dev server restarts, and its log says the socket is there, with its one message type:</p>
+  <Code code={shell('tl-socket')} lang="bash" />
+
+  <h2 id="push">Does the screen see it?</h2>
+  <p>
+    The real screen is the front end's business. To see the pushes now, a small client stands in for
+    it, written with the types of the contract on Node's own <code>WebSocket</code>, the one a
+    browser has. It lives in <code>test/</code> beside <code>tokens.ts</code>, so the tests can use
+    it too.
+  </p>
+  <Code code={file('tl-socket', 'test/screen.ts')} lang="ts" title="test/screen.ts" />
+  <p>The desk's screen signs in and starts watching, in the background:</p>
+  <Code code={shell('tl-push', 0)} lang="bash" />
+  <p>
+    Ada has a valid token too, so her <code>auth</code> passes; watching the shop does not:
+  </p>
+  <Code code={shell('tl-push', 1)} lang="bash" />
+  <p>
+    Now the shop's morning. The desk adds a bike, Ada rents it, and the mechanic's fix of{' '}
+    <code>b-21</code> is recorded: it leaves the workshop.
+  </p>
+  <Code code={shell('tl-push', 2)} lang="bash" />
+  <Code code={shell('tl-push', 3)} lang="bash" />
+  <Code code={shell('tl-push', 4)} lang="bash" />
+  <p>And the screen, which nobody reloaded:</p>
+  <Code code={shell('tl-push', 5)} lang="bash" />
+  <p>
+    Both events went through Kafka and came back to the screen over its socket, each with only what
+    names the change. On <code>bikes.changed</code> the screen reads the bike again, with the fields
+    it shows:
+  </p>
+  <Code code={shell('tl-push', 6)} lang="bash" />
+
+  <h2 id="tests">Tests for both</h2>
+  <p>
+    The test kit's in-memory HTTP server takes no protocol upgrade, so this test runs the
+    application on a real server, on a port the system picks (<code>port: 0</code>), with{' '}
+    <code>http: false</code> so the kit attaches none of its own. Everything else is in memory, as
+    in the tests tutorial: SQLite, the entity store, and the broker, where the broadcast listener
+    hears the rental. The screen is the client of <code>test/screen.ts</code>, and GraphQL is asked
+    with <code>fetch</code>, as a front end would.
+  </p>
+  <Code code={file('tl-test', 'test/live.test.ts')} lang="ts" title="test/live.test.ts" />
+  <p>
+    <code>bus().drain()</code> waits until every group handled the rental's event, so the push is on
+    its way; <code>until(1)</code> waits for it to arrive, at most two seconds, never a fixed sleep.
+  </p>
+  <Code code={shell('tl-test')} lang="bash" />
+
+  <h2 id="check">Green before a commit</h2>
+  <p>
+    <code>npm run fix</code> formats and lints what it can; the page keeps only the files it
+    changed, and this time there were none, since every file was written formatted. Then the whole
+    check, the generator's, the types, the lint, the format and every test:
+  </p>
+  <Code code={shell('tl-green', 0)} lang="bash" />
+  <Code code={shell('tl-green', 1)} lang="bash" />
+
+  <h2 id="checklist">The checklist</h2>
+  <p>What a live screen like this one needs, and where it was done here:</p>
+  <ul>
+    <li>
+      <strong>One request for what a screen opens with</strong>, across data sources, with only the
+      fields it shows (<a href="#graphql">the query</a>).
+    </li>
+    <li>
+      <strong>The entity's standard fields</strong> from one class, with relations as lookups.
+    </li>
+    <li>
+      <strong>Names GraphQL can use</strong>: every list of values with an FQN, registered before
+      the resolvers build their types.
+    </li>
+    <li>
+      <strong>The same rules as the routes</strong>: reads open where the routes are open, writes
+      and private lists behind a permission, refusals told apart by the name of their class (
+      <a href="#security">who may ask</a>).
+    </li>
+    <li>
+      <strong>A message contract</strong> the front end shares as types, checked by the compiler and
+      at the start (<a href="#socket">the socket</a>).
+    </li>
+    <li>
+      <strong>Credentials in the first message</strong>, never in the URL, and a permission on what
+      a connection may watch.
+    </li>
+    <li>
+      <strong>Thin pushes</strong> that name the change; the screen reads the record through the
+      rules of its reader.
+    </li>
+    <li>
+      <strong>A broadcast listener</strong>, so every pod tells its own screens (
+      <a href="#push">the screen</a>).
+    </li>
+    <li>
+      <strong>A test on a real port</strong>, waiting for the push, never sleeping for it (
+      <a href="#tests">the tests</a>).
+    </li>
+  </ul>
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/graphql/#http">GraphQL</a>: the endpoint over HTTP,{' '}
+      <a href="/graphql/#errors">errors per field</a> and <a href="/graphql/#enums">enum names</a>.
+    </li>
+    <li>
+      <a href="/entity/#relations">Entities</a>: relations and their lookups.
+    </li>
+    <li>
+      <a href="/literals/#define">Literals</a>: lists with an FQN.
+    </li>
+    <li>
+      <a href="/websocket/#contract">WebSocket</a>: the message contract,{' '}
+      <a href="/websocket/#authentication">authentication</a>,{' '}
+      <a href="/websocket/#relay">a relay between pods</a> and{' '}
+      <a href="/websocket/#testing">testing sockets</a>.
+    </li>
+    <li>
+      <a href="/brokers/#groups">Message brokers</a>: groups, and the broadcast ones.
+    </li>
+    <li>
+      <a href="/test-kit/#app">Testing</a>: the application of a test.
+    </li>
+  </ul>
+
+  <SeeAlso />
+</StarlightPage>

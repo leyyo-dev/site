@@ -91,10 +91,12 @@ QUEUE_PGBOSS_PASSWORD=Foobar123!!`;
 /** What `src/main.ts` attaches in production (not run here). */
 const PRODUCTION = `import { AUTH_SCHEME } from '@leyyo/core';
 import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
+import { PostgresEntityStore } from '@leyyo/entity-postgres';
 import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
 import { CronerProvider } from '@leyyo/scheduler-croner';
 import { httpSchedulerApi } from '@leyyo/scheduler-http';
-import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
+import { recordsSchedulerStore } from '@leyyo/scheduler-records';
+import { SQL_POSTGRES_CONFIG, SqlPostgres } from '@leyyo/sql-postgres';
 
 BrokerKafka.create()
   .configure(BROKER_KAFKA_CONFIG) // BROKER_KAFKA_BROKERS, BROKER_KAFKA_SSL=true, ...
@@ -104,9 +106,12 @@ QueuePgboss.create()
   .configure(QUEUE_PGBOSS_CONFIG) // QUEUE_PGBOSS_*, else SQL_POSTGRES_*
   .policies({ 'mails.send-receipt': 'exclusive' })
   .attach();
+SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_*
+PostgresEntityStore.create().database('main').attach(); // the entity store 'main', on it
 CronerProvider.create()
   .scheduler({
-    store: sqlSchedulerStore('main'), // one run per time across the pods, and a lasting history
+    // One run per time across the pods, and a lasting history: leyyo_scheduler_runs and _controls.
+    store: recordsSchedulerStore({ store: 'main' }),
     extensions: [httpSchedulerApi({ authorize: (call, ctx) => ctx.find(AUTH_SCHEME) === 'jwt' })],
   })
   .attach();`;
@@ -512,9 +517,12 @@ CronerProvider.create()
       Redis of a cache, and SQS has a driver too.
     </li>
     <li>
-      <strong>The scheduler:</strong> croner stays; a store of <code>@leyyo/scheduler-sql</code>{' '}
-      makes one run per time across the pods and keeps the history, and the routes check the
-      caller's token instead of letting everyone in.
+      <strong>The scheduler:</strong> croner stays; the store of{' '}
+      <code>@leyyo/scheduler-records</code> makes one run per time across the pods and keeps the
+      history, in two tables of an entity store (<code>leyyo_scheduler_runs</code> and{' '}
+      <code>leyyo_scheduler_controls</code>), here on the PostgreSQL the service has; the next
+      tutorial puts the bikes on such a store too. The routes check the caller's token instead of
+      letting everyone in.
     </li>
   </ul>
   <Code code={PRODUCTION} lang="ts" title="src/main.ts (production, not run here)" />

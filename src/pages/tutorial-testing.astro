@@ -1,0 +1,290 @@
+---
+/**
+ * The tutorial "Tests": the rental service of the tutorials before gets the tests its team would
+ * write. What `test/` holds already, a service with its table in memory, a controller with a
+ * mocked service and the settings of a test, the mail worker grown from the stub `leyyo generate`
+ * wrote, the bikes made by a factory on the memory store, and `npm run check` until it passes. A
+ * checklist ends it. Every output is real: the steps of `src/data/tutorial-testing.ts` run with the
+ * published packages by `npm run cli:generate` (`src/data/cli.generated.json`), in the project the
+ * production tutorial left.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import SeeAlso from '../components/SeeAlso.astro';
+import generated from '../data/cli.generated.json';
+import { TUTORIAL_SHOWN } from '../data/tutorial-testing.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string => {
+  const output = run(id, index);
+  return `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}${output === '(no output)' ? '' : `\n${output}`}`;
+};
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Tests',
+    description:
+      'The rental service of Velo gets the tests its team would write: a service with its table in memory, a controller with a mocked service and the settings of a test, a job and its retry on the memory queue, bikes made by a factory on the memory entity store, secured routes called as a person, and npm run check until it passes.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'service', text: 'Is the phone really protected?' },
+    { depth: 2, slug: 'controller', text: 'Does the weekend price hold?' },
+    { depth: 2, slug: 'worker', text: 'Does a greylisted mail still go out?' },
+    { depth: 2, slug: 'bikes', text: 'Does a page of the fleet add up?' },
+    { depth: 2, slug: 'check', text: 'Green before a commit' },
+    { depth: 2, slug: 'checklist', text: 'The checklist' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial goes on where <a href="/tutorial-production/">Ready for production</a> ends:
+    Velo's rental API in <code>my-api</code>, ready for a server. The tutorials before it wrote
+    tests for what they built, the production one aside, and <code>leyyo generate</code> wrote a
+    small test for every class it made. Before the shop opens a second city, the team wants to know
+    what those tests really cover, and to fill the holes it finds.
+  </p>
+  <p>
+    Nothing here needs a container or a running server. Every test starts the application in the
+    process, with the memory drivers of the test kit in place of SQLite on disk, PostgreSQL, Kafka
+    and pg-boss, so a whole file runs in well under a second. Every command was run as it is shown,
+    with the published packages (<code>@leyyo/cli</code> {generated.cli}).
+  </p>
+  <p>First, what is there:</p>
+  <Code code={shell('tt-start', 0)} lang="bash" />
+  <p>
+    Two kinds of files. <code>rentals</code>, <code>rentals-client</code>, <code>security</code>,{' '}
+    <code>events</code> and <code>fleet</code> are the tests the tutorials wrote: they rent bikes,
+    send events and refuse callers, through the whole pipeline. The others came with{' '}
+    <code>leyyo generate</code>, one per class, and only say what the class is. The one of the mail
+    worker:
+  </p>
+  <Code
+    code={file('tt-start', 'test/receipt-mail.worker.test.ts')}
+    lang="ts"
+    title="test/receipt-mail.worker.test.ts"
+  />
+  <p>
+    That is a start, not a test of what the worker does. Everything passes, which says little until
+    we know what is missing:
+  </p>
+  <Code code={shell('tt-start', 1)} lang="bash" />
+  <p>
+    Reading the files against the code, four things have no test: that the rider's phone is stored
+    protected, the weekend discount of the production tutorial, what the mail worker does when the
+    mail server says no, and a page of the fleet. The next steps write one file each. While you
+    write them, <code>npm run test:watch</code> keeps Vitest running and reruns a file when it
+    changes.
+  </p>
+
+  <h2 id="service">Is the phone really protected?</h2>
+  <p>
+    The security tutorial promised that a rider's phone is stored protected, so a backup or a
+    curious query never shows the number. The tests so far only read the phone back through the API,
+    which would pass just as well if it were stored in plain text. This is a promise of{' '}
+    <code>RentalService</code>, so its test asks the service itself, with no controller and no
+    token: the database is SQLite in memory, migrated at the start, and the keys of data protection
+    are in memory too.
+  </p>
+  <Code
+    code={file('tt-service', 'test/rental.service.test.ts')}
+    lang="ts"
+    title="test/rental.service.test.ts"
+  />
+  <p>
+    <code>app().get(RentalService)</code> gives the instance of the application's container, with
+    its connection injected, so the test can look at the table the way an operator would. The
+    application sees every class the test file loaded, the hosts that open the database and load the
+    keys included. Giving it <code>classes</code> would make it see only those, and the service
+    would find its connection closed.
+  </p>
+  <Code code={shell('tt-service')} lang="bash" />
+
+  <h2 id="controller">Does the weekend price hold?</h2>
+  <p>
+    The production tutorial gave the shop a discount it sets in the settings file while the service
+    runs. Nobody wants to learn on a Saturday that 25 percent off two hours at 10 EUR came out as
+    something other than 15. The price is worked out in <code>RentalsController</code>, so the test
+    calls it through the whole pipeline, as an HTTP call would arrive, but without what the price
+    does not depend on:
+  </p>
+  <ul>
+    <li>
+      The rentals table is a mock. <code>vitestKit.mockOf(RentalService, ...)</code> makes every
+      method a <code>vi.fn()</code>; the two the controller calls get an answer, and the test reads
+      what <code>insert</code> was given. <code>overrides</code> puts it in the container before the
+      start, so no SQLite is attached at all.
+    </li>
+    <li>
+      The settings of the test are loaded as the settings file would be, and checked by the same
+      rules.
+    </li>
+    <li>
+      The bike comes from the desk through the bikes' own route, on the memory entity store; the
+      event of the rental goes to the memory broker.
+    </li>
+    <li>
+      <code>as('ada')</code> of <code>test/security.ts</code> (from the security tutorial) calls as
+      Ada, with a token signed by the keys of the tests.
+    </li>
+  </ul>
+  <Code
+    code={file('tt-controller', 'test/discount.test.ts')}
+    lang="ts"
+    title="test/discount.test.ts"
+  />
+  <p>
+    The test kit keeps every log line of the application in <code>app().logs</code>, masked as the
+    log store would get it. So the second test pins down what the production tutorial showed by
+    hand: the phone down to its last digits, the rider's address to its domain, and the id of the
+    caller never written. If someone adds a field to that line, the test says so before a log store
+    does.
+  </p>
+  <p>
+    The third test goes over HTTP, through the in-memory server: the reply is a 404, and{' '}
+    <code>testKit.assertFailure</code> revives the error from the body by its name, so it is checked
+    by its class and its params, the way the rider app tells errors apart. The last one starts an
+    application with a discount of <code>'half'</code>: the start stops with a{' '}
+    <code>ConfigLoadError</code>, as a deploy would, and the kit stops what that start began, so the
+    next test starts clean.
+  </p>
+  <Code code={shell('tt-controller')} lang="bash" />
+
+  <h2 id="worker">Does a greylisted mail still go out?</h2>
+  <p>
+    In the events tutorial the mail server refused the first delivery to an address it had not seen,
+    and the queue tried again. That is the moment a receipt gets lost if a retry setting is wrong.
+    The events test only counts the attempts of the job; this one grows the stub of the worker into
+    a test of what it sends. The mail service is a mock that says no once, then yes; the queue is
+    the memory queue, with one retry and no wait. The stub's own test stays, and the new ones take
+    the next numbers:
+  </p>
+  <Code
+    code={file('tt-worker', 'test/receipt-mail.worker.test.ts')}
+    lang="ts"
+    title="test/receipt-mail.worker.test.ts"
+  />
+  <p>
+    The dispatcher answers the id of the job, so the test finds it in the memory queue.{' '}
+    <code>drain()</code> waits until every job ran and no retry is waiting, so there is no sleep in
+    the test. The subjects show the worker read the attempt of the job, and the second test shows
+    what happens when the server never takes it: the job ends <code>failed</code> after its retry,
+    not stuck.
+  </p>
+  <Code code={shell('tt-worker')} lang="bash" />
+
+  <h2 id="bikes">Does a page of the fleet add up?</h2>
+  <p>
+    The shop's front end shows the fleet a page at a time, as <code>11–12 / 12</code>, and it counts
+    on the page's <code>pagination</code> for that. Testing it needs more bikes than anyone wants to
+    type, so a factory makes them: <code>build</code> gives one valid bike from its place in the
+    call (<code>index</code>) and a counter (<code>sequence</code>), and <code>create()</code> hands
+    them to <code>persist</code>, which adds them as the desk, through the route. The same file
+    checks who may write: anyone may read the fleet, a rider may not add to it.
+  </p>
+  <Code code={file('tt-bikes', 'test/bikes.test.ts')} lang="ts" title="test/bikes.test.ts" />
+  <p>
+    The import of <code>src/bike.repo.ts</code> matters: the repository registers itself when its
+    module loads, and <code>src/main.ts</code> imports it. Without it the start stops with{' '}
+    <code>velo.rentals.Bike has no repository</code> (<code>leyyo.entity.no-repository</code>), as
+    the application would. A limit of 1000 is answered with the maximum, 100, and the page says so;
+    a client that asked for too much is never refused for it.
+  </p>
+  <Code code={shell('tt-bikes')} lang="bash" />
+
+  <h2 id="check">Green before a commit</h2>
+  <p>
+    The tests pass, but a commit needs more: <code>npm run check</code> also runs the generator's
+    check, the type checker, the lint and the formatter, before the tests, and stops at the first
+    that fails. <code>npm run fix</code> first formats and lints what it can (here a test file the
+    tutorials edited by hand; the page keeps only the files it changed), then the check passes:
+  </p>
+  <Code code={shell('tt-green', 0)} lang="bash" />
+  <Code code={shell('tt-green', 1)} lang="bash" />
+
+  <h2 id="checklist">The checklist</h2>
+  <p>What the tests of a service like this one cover, and where it was done here:</p>
+  <ul>
+    <li>
+      <strong>What a class promises</strong>, asked of the class itself: the service from the
+      container, its table read directly (<a href="#service">the phone</a>).
+    </li>
+    <li>
+      <strong>A rule of the business</strong> through the whole pipeline, with mocks for what it
+      does not depend on and the settings of the test (<a href="#controller">the discount</a>).
+    </li>
+    <li>
+      <strong>Errors by their class</strong>, from a call and from an HTTP reply alike, never by a
+      message or a status alone.
+    </li>
+    <li>
+      <strong>The log lines</strong> a call leaves, with what must never be written in them.
+    </li>
+    <li>
+      <strong>A start that must fail</strong>, such as a setting that does not fit, as a deploy
+      would see it.
+    </li>
+    <li>
+      <strong>Jobs and events</strong> on the memory drivers, waited for with <code>drain()</code>,
+      never with a sleep, including the retry and the failure for good:{' '}
+      <a href="#worker">the mail</a>.
+    </li>
+    <li>
+      <strong>Who may call</strong>: a person's token with <code>as(...)</code>, a call without one,
+      and a person without the permission.
+    </li>
+    <li>
+      <strong>Data a test needs in bulk</strong> from a factory, written through the routes:{' '}
+      <a href="#bikes">the fleet</a>.
+    </li>
+    <li>
+      <strong>
+        The stubs of <code>leyyo generate</code>
+      </strong>{' '}
+      grown into tests of what the class does, keeping their numbers.
+    </li>
+    <li>
+      <strong>
+        <code>npm run check</code>
+      </strong>{' '}
+      before every commit, not only <code>npm test</code>.
+    </li>
+  </ul>
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/test-kit/#app">Testing</a>: the application of a test,{' '}
+      <a href="/test-kit/#vitest">the Vitest helpers</a>,{' '}
+      <a href="/test-kit/#calls">settings and log lines of a call</a> and{' '}
+      <a href="/test-kit/#factories">factories</a>.
+    </li>
+    <li>
+      <a href="/settings/#mistakes">Settings</a>: what a load refuses.
+    </li>
+    <li>
+      <a href="/personal-data/#log">Personal data</a>: what a log line masks.
+    </li>
+    <li>
+      <a href="/queues/#retries">Job queues</a>: retries, and jobs that failed for good.
+    </li>
+    <li>
+      <a href="/entity/#stores">Entities</a>: where the records live, the memory store included.
+    </li>
+  </ul>
+
+  <SeeAlso />
+</StarlightPage>

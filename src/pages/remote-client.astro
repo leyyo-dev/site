@@ -46,7 +46,7 @@ const CARRIES = [
   {
     what: 'The correlation id of the call',
     header: '`Correlation-Id`',
-    off: '`shouldSendCorrelationId: false`',
+    off: 'an `external` client, or `shouldSendCorrelationId: false`',
   },
   {
     what: 'The token of the service',
@@ -59,6 +59,11 @@ const CARRIES = [
     off: '`shouldPropagate: false`, or with the correlation id',
   },
   {
+    what: 'The time the call has left, and the services it passed',
+    header: '`Request-Timeout`, `Via`',
+    off: 'with the `baggage`',
+  },
+  {
     what: 'The version of a route',
     header: '`Accept`, `Content-Type`',
     off: 'version 1 names none',
@@ -68,8 +73,20 @@ const CARRIES = [
 /** The errors a call ends with. */
 const ERRORS = [
   {
-    when: 'an error status; the service answered a known error',
+    when: 'an error status; a service of the same system answered a known error',
     error: 'that error, revived (`BikeTakenError`)',
+  },
+  {
+    when: 'a 401 or 403 of a third party (or `shouldPassAuthErrors: false`)',
+    error: '`HttpClientUpstreamError` (502, never tried again)',
+  },
+  {
+    when: 'a path that leaves `baseUrl`, a header that cannot be sent',
+    error: '`BadRequestError` (400, nothing sent, never tried again)',
+  },
+  {
+    when: 'the library refused to build the request',
+    error: '`HttpClientRequestInvalidError` (500, never tried again)',
   },
   { when: 'an error status otherwise', error: 'the class of the status (`NotFoundError`)' },
   {
@@ -219,7 +236,7 @@ const BULK_ENVS: readonly { env: string; initial: string; text: string }[] = [
   {
     env: 'BULK_MAX_RESPONSE_BYTES',
     initial: '5 MiB',
-    text: 'The most bytes of the bodies of the results, as JSON: the result past it is `BulkResultTooLargeError` (507) without its body, and the entries not started are not run.',
+    text: 'The most bytes of the bodies of the results, as JSON: the result past it is `BulkResultTooLargeError` (507) without its body, and the entries not started are not run. Each entry gets only the bytes left, a streamed answer too, stopped while it is read.',
   },
 ];
 const bulkUnnoted = catalogs.configs
@@ -257,6 +274,10 @@ if (unnoted.length > 0)
       application attached: one library for the whole service, chosen in <code>main.ts</code>, and
       every client behaves the same whichever it is. What a call needs (its correlation id, the
       token, the time limit, the errors by class) is the client's work, never a line of each call.
+      The context and the errors by class are for a service of the same system: a client with a
+      <code>tokenProvider</code> or a <code>service</code>, a <code>@Remote</code>, or
+      <code>audience: 'internal'</code>. Any other client is taken for a third party's, which gets
+      none of the context and whose errors are never revived.
     </p>
 
     <h3 id="client-or-remote">A client, or a remote</h3>

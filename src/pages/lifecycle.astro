@@ -66,7 +66,7 @@ const STAGES = [
   },
   {
     id: 'draining',
-    what: 'The hub stops, then `@OnDrain` hooks stop taking new work and let the running one end, in reverse dependency order; then the isolated workers end and the stop waits for the deferred work still pending (at most a hook’s time). The whole stop, this stage and the next, has `LIFECYCLE_STOP_TIMEOUT_MS` (30 s).',
+    what: 'The hub stops, then `@OnDrain` hooks stop taking new work and let the running one end, in reverse dependency order; then the isolated workers end and the stop waits for the deferred work still pending. The whole stop, this stage and the next, has `LIFECYCLE_STOP_TIMEOUT_MS` (30 s), or the shorter `deadlineMs` of `lifecycle.stop` (`@leyyo/app-infra` passes its force exit); its steps share it: one without a time of its own takes at most a hook’s time and half of what is left.',
     hooks: '@OnDrain',
     fails: 'Nothing: a hook that fails or hangs is logged, and the others still run.',
   },
@@ -81,7 +81,7 @@ const STAGES = [
 /** The variables of the start and the stop, with what each does. */
 const ENV_NOTES: Readonly<Record<string, string>> = {
   LIFECYCLE_STOP_TIMEOUT_MS:
-    'The whole stop: the hub, the drain and the shutdown hooks. Raise it with a long drain.',
+    'The whole stop: the hub, the drain and the shutdown hooks; the shorter of it and `deadlineMs` of `lifecycle.stop` holds. Raise it with a long drain.',
   LIFECYCLE_SHOULD_WARM_UP_TYPES:
     'Read the type records at the start instead of at the first lookup; a broken file then fails the start.',
   INFRA_DRAIN_DELAY_MS: 'Between failing readiness and stopping, for the load balancer to notice.',

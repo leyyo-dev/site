@@ -32,10 +32,22 @@
         "code": "{\n  \"isPaused\": true,\n  \"reason\": \"stations under maintenance\"\n}"
       }
     ],
-    "scheduler-sql": [
+    "scheduler-records": [
       {
-        "label": "scheduler_runs",
-        "code": "[\n  {\n    \"scheduled_at\": \"2026-11-25T08:00:00.000Z\",\n    \"trigger_kind\": \"schedule\",\n    \"status\": \"success\",\n    \"skip_reason\": null,\n    \"result\": \"{\\\"moved\\\":4}\"\n  },\n  {\n    \"scheduled_at\": \"2026-11-25T08:02:00.000Z\",\n    \"trigger_kind\": \"schedule\",\n    \"status\": \"skipped\",\n    \"skip_reason\": \"overlap\",\n    \"result\": null\n  }\n]"
+        "label": "leyyo_scheduler_runs",
+        "code": "[\n  {\n    \"scheduledAt\": \"2026-11-25T08:00:00.000Z\",\n    \"trigger\": \"schedule\",\n    \"status\": \"success\",\n    \"result\": {\n      \"moved\": 4\n    }\n  },\n  {\n    \"scheduledAt\": \"2026-11-25T08:02:00.000Z\",\n    \"trigger\": \"schedule\",\n    \"status\": \"skipped\",\n    \"skipReason\": \"overlap\"\n  }\n]"
+      }
+    ],
+    "scheduler-records-not-found": [
+      {
+        "label": "error",
+        "code": "\"leyyo.entity.store.not-found\""
+      }
+    ],
+    "scheduler-records-plan": [
+      {
+        "label": "plan",
+        "code": "[\n  \"collection leyyo_scheduler_runs, index ix_leyyo_scheduler_runs_job (job, startedMs), index ix_leyyo_scheduler_runs_planned (job, trigger, scheduledMs), index ix_leyyo_scheduler_runs_started (startedMs)\",\n  \"collection leyyo_scheduler_controls, index ix_leyyo_scheduler_controls_kept (keptMs)\"\n]"
       }
     ],
     "scheduler-limits": [

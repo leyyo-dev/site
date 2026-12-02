@@ -17,7 +17,7 @@ export const OVERRIDE_SECTIONS: readonly PiiSink[] = [
     principles: ['solid-o'],
     label: 'Replacing a class of a library',
     summary:
-      'A library marks what an application may write again: `@Overridable` on a method, a getter, a setter or an `accessor`, or on the class for every public member. The application writes a subclass with `@Overrider(Target)`, and the container, `inject` and the registry give it wherever the target is asked for, inside the library too: asked for `PriceService`, the container answers a `VatPriceService`. `overridesOf()` lists every override of the process, with its target, its overrider and the members it writes. Nothing else changes: no module, no provider list, no option of the library.',
+      'A library marks what an application may write again: `@Overridable` on a method, a getter, a setter or an `accessor`, or on the class for every public member. The application writes a subclass with `@Overrider(Target)`, and the container, `inject` and the registry give it wherever the target is asked for, inside the library too: asked for `PriceService`, the container answers a `VatPriceService`. `overridesOf()` lists every override of the process, with its target, its overrider and the members it writes. Nothing else changes: no module, no provider list, no option of the library. A replaced class is still one class: a host that lists the classes of its decorator (`container.classesBy(def)`, the scheduler’s jobs, the listeners of a broker) sees it once, as the overrider, so a job of a library runs once per trigger, not once per class; the overrider answers the FQN of its target (`getFqn`, `nameOf`), so what is kept under that name (a job’s runs, pauses and triggers) is still found; and the lifecycle hooks of the library class (`@OnShutdown`) run once, on the instance the container builds for the target.',
     examples: [
       {
         id: 'override-replace',
@@ -68,6 +68,52 @@ out('quote', checkout.quote('Trail Blazer', 3)); // 3 hours on a trail bike
 // What did we replace in libraries? One list for the whole process
 const overrides = overridesOf().map((o) => \`\${o.overrider.name} overrides \${o.target.name}: \${o.members.join(', ')}\`);
 out('overrides', overrides);`,
+      },
+      {
+        id: 'override-job',
+        title: 'A nightly job of a library, replaced, still runs once a night',
+        intro:
+          'The station package cleans the abandoned reservations every night at 04:00, and Velo keeps a reservation a little longer for riders with a child seat. Velo replaces the job’s `run`; the scheduler still sees one job, run as Velo’s class, and its history stays under the package’s name, so the runs of last month are still there. The manual provider of the tests stands for croner.',
+        kind: 'run',
+        logs: false,
+        code: `// node_modules/@acme/stations/cleanup.scheduler.ts
+import { Overridable, Overrider } from '@leyyo/core';
+import { BaseScheduler, Scheduler, scheduler, SchedulerHost } from '@leyyo/scheduler';
+import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+@Scheduler({ pattern: '0 4 * * *', description: 'Drops the abandoned reservations' })
+class CleanupScheduler extends BaseScheduler<{ dropped: number; by: string }> {
+  @Overridable() override run(): Promise<{ dropped: number; by: string }> {
+    return Promise.resolve({ dropped: 7, by: 'the package' });
+  }
+}
+
+// src/stations/my-cleanup.scheduler.ts
+@Overrider(CleanupScheduler)
+class MyCleanupScheduler extends CleanupScheduler {
+  override run(): Promise<{ dropped: number; by: string }> {
+    return Promise.resolve({ dropped: 5, by: 'Velo' }); // child-seat reservations wait a day longer
+  }
+}
+
+// src/main.ts lists both, the package's job and Velo's
+// hide-start
+let timing!: ManualSchedulerProvider;
+const app = await testKit.app({
+  classes: [SchedulerHost, CleanupScheduler, MyCleanupScheduler],
+  setup: () => {
+    timing = ManualSchedulerProvider.create().attach();
+  },
+});
+timing.tick('CleanupScheduler', new Date('2026-12-02T04:00:00.000Z'));
+await new Promise((resolve) => setTimeout(resolve, 50));
+// hide-end
+out('scheduler.jobs', scheduler.jobs);
+// 04:00 came once
+const { items: runs } = await scheduler.history(CleanupScheduler);
+out('runs', runs.map((run) => ({ job: run.job, status: run.status, result: run.result })));
+await app.stop(); // hide`,
       },
     ],
     nest: 'A provider is replaced in the module that declares it (`{ provide: PriceService, useClass: VatPriceService }`); a module of the package that declares its own `PriceService` keeps the original, unless the package offers a `forRoot` option for it. Nothing says which members a replacement may change.',

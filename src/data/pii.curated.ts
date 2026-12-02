@@ -236,7 +236,7 @@ out('email', email);`,
     id: 'errors',
     label: 'Errors',
     summary:
-      'An error never echoes the value that broke a rule; its params are masked like the fields of a log line, in the log and in the answer alike, and values given as `$sensitive` are neither logged nor sent: they stay in `error.sensitive` for the code that catches the error. No `$` param (`$status`, `$sensitive`) travels in `toPublicJSON`; a validation error answers the rule and the path of each field (`$.email`, `leyyo.core.Email`), never its value.',
+      "An error never echoes the value that broke a rule; its params are masked like the fields of a log line, in the log and in the answer alike, and values given as `$sensitive` are neither logged nor sent: they stay in `error.sensitive` for the code that catches the error. A message filled from such a param is masked wherever the error is written: the items of a `MultipleError` in the “Suppressed” sections of its stack, and an error put into a field of a line (`log.warn('retrying', { last: error })`), too. No `$` param (`$status`, `$sensitive`) travels in `toPublicJSON`; a validation error answers the rule and the path of each field (`$.email`, `leyyo.core.Email`), never its value.",
     examples: [
       {
         id: 'error-validation',
@@ -443,7 +443,7 @@ try {
     principles: ['privacy-by-design'],
     label: 'Caches and templates',
     summary:
-      'Personal data of the context never shows in a cache key, and a template never reads a secret, so neither a key list nor a mail holds one.',
+      'Personal data of the context never shows in a cache key, and a template never reads a secret or a config field of personal data, so neither a key list nor a mail holds one. A config object a template writes leaves as the log copies it, its `@Pii` and `@Secret` values masked.',
     examples: [
       {
         id: 'stores-cache',

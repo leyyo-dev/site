@@ -137,7 +137,9 @@ const usageSplit = (file: {
   lines: string[];
 }): { title?: string | undefined; lines: string[] }[] => {
   if (file.title === undefined || SETUP_FILE.test(file.title)) return [file];
+  // a `const x = await ...` uses what is there, it declares nothing of the file's own
   const declares = (l: string): boolean =>
+    !USE_LINE.test(l) &&
     /^(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|enum|function|async function)\s|^@|^(?:export\s+)?(?:const|let)\s/.test(
       l,
     );

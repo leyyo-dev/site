@@ -58,10 +58,9 @@ const DEVELOPER_ERRORS: readonly string[] = [
   <PartedSections sections={WEBHOOKS_SECTIONS} outputs={outputs} page="webhooks" natural>
     <p>
       <Kind kind="package" name="@leyyo/webhook" /> is the sending side of leyyo/webhook-mono:
-      endpoints, <code>emit</code>, the sender and the store contract. Its stores are
-      <Kind kind="package" name="@leyyo/webhook-sql" /> and
-      <Kind kind="package" name="@leyyo/webhook-document" /> (
-      <a href="/webhook-stores/">Webhook stores</a>), its routes for the owners are{' '}
+      endpoints, <code>emit</code>, the sender and the store contract. Its store is
+      <Kind kind="package" name="@leyyo/webhook-records" />, on the entity store the application
+      attached (<a href="/webhook-stores/">Webhook stores</a>), its routes for the owners are{' '}
       <Kind kind="package" name="@leyyo/webhook-http" /> with the shapes of{' '}
       <Kind kind="package" name="@leyyo/webhook-types" /> (
       <a href="/webhook-routes/">Webhook management routes</a>), and the signature is{' '}

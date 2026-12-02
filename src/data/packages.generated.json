@@ -581,6 +581,30 @@
           ]
         },
         {
+          "name": "@leyyo/caller-idempotency",
+          "description": "Caller middleware of the Leyyo platform: the Idempotency-Key header, a repeated call answered with the stored answer of the first, refused while it runs or with another body",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "caller",
+            "middleware",
+            "idempotency",
+            "idempotency-key"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-idempotency-records",
+          "description": "The durable store of the Leyyo idempotency keys on the system records of @leyyo/entity-records: one collection on any entity store, writes by revision, the store's clock and a scheduled expiry",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "caller",
+            "idempotency",
+            "records",
+            "store"
+          ]
+        },
+        {
           "name": "@leyyo/caller-ip",
           "description": "Caller middleware of the Leyyo platform: the real client IP behind trusted proxies, its country and time zone",
           "type": "x-be-component",
@@ -634,13 +658,24 @@
         },
         {
           "name": "@leyyo/caller-session",
-          "description": "Caller middleware of the Leyyo platform: sessions of HTTP calls, their id in a signed cookie, kept in a store (memory, or a document collection of the database)",
+          "description": "Caller middleware of the Leyyo platform: sessions of HTTP calls, their id in a signed cookie, kept in a store (memory, or the system records of an entity store with @leyyo/caller-session-records)",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
             "caller",
             "middleware",
             "session"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-testing",
+          "description": "Test helpers of the Leyyo caller middleware: the memory idempotency store and the shared idempotency and session store tests on Vitest",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "caller",
+            "testing",
+            "memory-store"
           ]
         }
       ]
@@ -983,7 +1018,7 @@
     },
     {
       "repo": "delayed-mono",
-      "description": "Delayed jobs of the Leyyo platform: one-off jobs that run at a time, wait in a store the application attaches, and can be tied to records",
+      "description": "Delayed jobs of the Leyyo platform: one-off jobs that run at a time, wait in a store the application attaches (the system records of any entity store), and can be tied to records",
       "packages": [
         {
           "name": "@leyyo/delayed",
@@ -991,17 +1026,6 @@
           "type": "x-be-component",
           "stability": "stable",
           "tags": []
-        },
-        {
-          "name": "@leyyo/delayed-document",
-          "description": "The document store of Leyyo delayed jobs: jobs wait in a collection of a store of @leyyo/document",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "delayed",
-            "document",
-            "database"
-          ]
         },
         {
           "name": "@leyyo/delayed-entity",
@@ -1014,14 +1038,14 @@
           ]
         },
         {
-          "name": "@leyyo/delayed-sql",
-          "description": "The SQL store of Leyyo delayed jobs: jobs wait in a table of a connection of @leyyo/sql",
+          "name": "@leyyo/delayed-records",
+          "description": "The store of Leyyo delayed jobs on the system records of @leyyo/entity-records: jobs wait in a collection of any entity store, claimed by one pod at a time",
           "type": "x-be-component",
-          "stability": "stable",
+          "stability": "experimental",
           "tags": [
             "delayed",
-            "sql",
-            "database"
+            "records",
+            "store"
           ]
         },
         {
@@ -1581,6 +1605,16 @@
           ]
         },
         {
+          "name": "@leyyo/entity-records",
+          "description": "System records of the Leyyo platform on any entity store: typed collections with indexes and a TTL, writes by revision, atomic claims of due records, expiry and the store's clock",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "entity",
+            "records"
+          ]
+        },
+        {
           "name": "@leyyo/entity-sql",
           "description": "Entity stores on the SQL databases of @leyyo/sql: a (key, value, cas) table per collection, the shared part of the PostgreSQL, MySQL, MSSQL and Oracle adapters",
           "type": "x-be-component",
@@ -1653,27 +1687,15 @@
           ]
         },
         {
-          "name": "@leyyo/file-chunked-document",
-          "description": "The store of chunked uploads on a document store of @leyyo/document: sessions and chunks as documents of two collections (Couchbase, MongoDB, Firestore, Cosmos DB, DynamoDB, the memory store)",
+          "name": "@leyyo/file-chunked-records",
+          "description": "The store of chunked uploads on the system records of @leyyo/entity-records: uploads, their chunks and their kept parts in three collections of any entity store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB)",
           "type": "x-be-component",
-          "stability": "stable",
+          "stability": "experimental",
           "tags": [
             "file",
             "upload",
             "chunked",
-            "document"
-          ]
-        },
-        {
-          "name": "@leyyo/file-chunked-sql",
-          "description": "The store of chunked uploads on a SQL connection of @leyyo/sql: sessions and chunks in two tables (PostgreSQL, CockroachDB, YugabyteDB, SQLite, MySQL, MariaDB, TiDB, SQL Server, Oracle)",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "file",
-            "upload",
-            "chunked",
-            "sql"
+            "records"
           ]
         },
         {
@@ -2554,6 +2576,55 @@
       ]
     },
     {
+      "repo": "lock-mono",
+      "description": "Locks of the Leyyo platform: a lease on a key with a fence token, renewed while long work runs, held in a store the application attaches",
+      "packages": [
+        {
+          "name": "@leyyo/lock",
+          "description": "Locks of the Leyyo platform: a lease on a key with a fence token, renewed while long work runs, held in a store the application attaches",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "lock",
+            "lease",
+            "fence"
+          ]
+        },
+        {
+          "name": "@leyyo/lock-cache",
+          "description": "The Redis store of Leyyo locks: SET NX PX on a Redis connection of @leyyo/cache, renewed and released by fence with a script",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "lock",
+            "cache",
+            "redis"
+          ]
+        },
+        {
+          "name": "@leyyo/lock-records",
+          "description": "The store of Leyyo locks on the system records of @leyyo/entity-records: a lease per key in one collection of any entity store, taken by revision, measured by the store's clock",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "lock",
+            "records",
+            "store"
+          ]
+        },
+        {
+          "name": "@leyyo/lock-testing",
+          "description": "The shared tests of the lock packages of the Leyyo platform, on Vitest (lockStoreSuite), a memory store and a fake clock: a dev dependency of tests, never of production code",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "lock",
+            "testing"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "log-mono",
       "description": "Log providers of the Leyyo platform for Node.js: writers and schemas",
       "packages": [
@@ -3019,16 +3090,6 @@
           ]
         },
         {
-          "name": "@leyyo/payment-testing",
-          "description": "The shared tests of the payment packages of the Leyyo platform, on Vitest (paymentSuite): a dev dependency of their tests, never of production code",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "payment",
-            "testing"
-          ]
-        },
-        {
           "name": "@leyyo/payment-wechatpay",
           "description": "The WeChat Pay driver of the Leyyo payment providers: Native and H5 orders, queries, closes, refunds and verified notifications of API v3 through HttpClient of @leyyo/http with its SHA256-RSA request signer, without the SDK",
           "type": "x-be-component",
@@ -3357,7 +3418,7 @@
     },
     {
       "repo": "scheduler-mono",
-      "description": "Scheduled jobs of the Leyyo platform for Node.js: the scheduler base, its timing providers and its plugs (SQL store, broker, HTTP)",
+      "description": "Scheduled jobs of the Leyyo platform for Node.js: the scheduler base, its timing providers and its plugs (records store, broker, HTTP)",
       "packages": [
         {
           "name": "@leyyo/scheduler",
@@ -3389,17 +3450,6 @@
             "scheduler",
             "cron",
             "croner"
-          ]
-        },
-        {
-          "name": "@leyyo/scheduler-document",
-          "description": "The document store of the Leyyo scheduler: one run per scheduled time, the run history and the control, on a store of @leyyo/document",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "scheduler",
-            "document",
-            "database"
           ]
         },
         {
@@ -3436,14 +3486,14 @@
           ]
         },
         {
-          "name": "@leyyo/scheduler-sql",
-          "description": "The SQL store of the Leyyo scheduler: one run per scheduled time, the run history and the control, on a connection of @leyyo/sql",
+          "name": "@leyyo/scheduler-records",
+          "description": "The store of the Leyyo scheduler on the system records of @leyyo/entity-records: one run per scheduled time, the run history and the controls in two collections of any entity store",
           "type": "x-be-component",
-          "stability": "stable",
+          "stability": "experimental",
           "tags": [
             "scheduler",
-            "sql",
-            "database"
+            "records",
+            "store"
           ]
         },
         {
@@ -4769,17 +4819,6 @@
           ]
         },
         {
-          "name": "@leyyo/webhook-document",
-          "description": "The store of @leyyo/webhook on a document store of @leyyo/document: endpoints, messages, deliveries and attempts in four collections",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "webhook",
-            "document",
-            "database"
-          ]
-        },
-        {
           "name": "@leyyo/webhook-http",
           "description": "The management routes of Leyyo webhooks as a contract of @leyyo/common-http: endpoints, their secrets, pauses and tests, messages, deliveries, attempts and replays, for the owner of the call",
           "type": "x-be-component",
@@ -4803,6 +4842,17 @@
           ]
         },
         {
+          "name": "@leyyo/webhook-records",
+          "description": "The store of @leyyo/webhook on the system records of @leyyo/entity-records: endpoints, messages, deliveries and attempts in four collections of any entity store, claimed with a lease",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "webhook",
+            "records",
+            "store"
+          ]
+        },
+        {
           "name": "@leyyo/webhook-signature",
           "description": "Signing and verifying webhooks by the Standard Webhooks spec, and the HMAC helpers of provider schemes",
           "type": "x-be-component",
@@ -4812,17 +4862,6 @@
             "signature",
             "hmac",
             "standard-webhooks"
-          ]
-        },
-        {
-          "name": "@leyyo/webhook-sql",
-          "description": "The store of @leyyo/webhook on a SQL connection of @leyyo/sql: endpoints, messages, deliveries and attempts in four tables",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "webhook",
-            "sql",
-            "database"
           ]
         },
         {

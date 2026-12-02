@@ -56,12 +56,8 @@ const PACKAGES = [
     what: '`K8sCronJobProvider`: Kubernetes times the jobs; the one job mode `runJobTask` (`scheduler.run-job`), `RunFailedError`',
   },
   {
-    pkg: '@leyyo/scheduler-sql',
-    what: '`sqlSchedulerStore(ref, options)`: the store on a connection of `@leyyo/sql`, PostgreSQL and SQLite',
-  },
-  {
-    pkg: '@leyyo/scheduler-document',
-    what: '`documentSchedulerStore(ref, options)`: the store on a store of `@leyyo/document` (Couchbase, MongoDB, ...)',
+    pkg: '@leyyo/scheduler-records',
+    what: '`recordsSchedulerStore({ store })`: the store on the system records of `@leyyo/entity-records`, on any entity store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB); experimental',
   },
   {
     pkg: '@leyyo/scheduler-broker',
@@ -127,14 +123,6 @@ const DEV_ERRORS = [
   },
   { key: 'plug-not-found', when: 'a plug named by a name with nothing behind it' },
   { key: 'plug-wrong-kind', when: 'a plug given as a token or an object of another kind' },
-  {
-    key: 'sql.unsupported-database',
-    when: 'the SQL store on a database other than PostgreSQL or SQLite',
-  },
-  {
-    key: 'sql.missing-tables',
-    when: 'the SQL store without its tables or columns and without `shouldCreateTables`',
-  },
   { key: 'http.no-authorize', when: '`httpSchedulerApi()` without `authorize`' },
   {
     key: 'k8s.invalid-argument',
@@ -226,7 +214,7 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
 <StarlightPage
   frontmatter={{
     title: 'Scheduled jobs',
-    description: `Scheduled jobs of a ${line.label} service: a job as a class, timed by croner, node-cron or Kubernetes CronJobs, one run per time across pods with a SQL or document store, a record of every run with its progress and errors, timeouts and cancels, at least once, resuming and missed times, a remote control over a broker or HTTP, hooks for a central panel, metrics, and a provider or store of your own.`,
+    description: `Scheduled jobs of a ${line.label} service: a job as a class, timed by croner, node-cron or Kubernetes CronJobs, one run per time across pods with the records store on any entity store, a record of every run with its progress and errors, timeouts and cancels, at least once, resuming and missed times, a remote control over a broker or HTTP, hooks for a central panel, metrics, and a provider or store of your own.`,
   }}
   headings={partHeadings(SCHEDULER_SECTIONS)}
 >
@@ -234,9 +222,9 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
     reason someone wrote it. They run as they are shown, in memory: where the clock matters,
     <code>ManualSchedulerProvider</code> of <code>@leyyo/scheduler/testing</code> stands for croner
-    and makes a time come on purpose, and SQLite in memory stands for the database the pods share;
-    those lines are left out. A <code>// →</code> comment shows what a line printed; a longer value
-    is shown under the code, without ids, times of the run and durations.
+    and makes a time come on purpose, and the memory entity store stands for the database the pods
+    share; those lines are left out. A <code>// →</code> comment shows what a line printed; a longer
+    value is shown under the code, without ids, times of the run and durations.
   </p>
 
   <PartedSections sections={SCHEDULER_SECTIONS} outputs={outputs} page="scheduler" natural>
@@ -290,11 +278,11 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
     </div>
     <p class="ly-small">
       <code>@leyyo/core</code> is a peer of every package, <code>@leyyo/scheduler</code> a peer of
-      the others, and the base package of each plug (<code>@leyyo/sql</code>,
-      <code>@leyyo/document</code>, <code>@leyyo/broker</code>, <code>@leyyo/http</code>) a peer of
-      its package; the stores and the broker plug never depend on a driver. A store goes on a
-      connection of <a href="/sql/">SQL</a> or of the <a href="/document/">document stores</a>, the
-      broker plug on a <a href="/brokers/">message broker</a>.
+      the others, and the base package of each plug (<code>@leyyo/entity</code> and
+      <code>@leyyo/entity-records</code>, <code>@leyyo/broker</code>, <code>@leyyo/http</code>) a
+      peer of its package; the store and the broker plug never depend on a driver. The store goes on
+      an <a href="/entity/">entity store</a>, the broker plug on a
+      <a href="/brokers/">message broker</a>.
     </p>
 
     <h3 id="the-keys">The environment variables</h3>
@@ -488,8 +476,8 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
         <code>CronerSetup</code> (<code>CronerSetupOptions</code>), <code>NodeCronSetup</code> (
         <code>NodeCronSetupOptions</code>, node-cron’s <code>TaskOptions</code>,{' '}
         <code>ScheduledTask</code>, <code>NodeCron</code>), <code>K8sCronJobSetup</code>; the
-        stores’ <code>SqlSchedulerStoreOptions</code> and <code>DocumentSchedulerStoreOptions</code>
-        ; the plugs’ <code>PlugRef</code>, <code>PlugFactory</code>, <code>PlugKind</code>.
+        store’s <code>RecordsSchedulerStoreOptions</code> and <code>RecordsSchedulerStore</code>;
+        the plugs’ <code>PlugRef</code>, <code>PlugFactory</code>, <code>PlugKind</code>.
       </li>
       <li>
         Extending: <code>SchedulerEngine</code> (the type of <code>scheduler</code>),{' '}
@@ -589,7 +577,7 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, croner, node-cron, Kubernetes, PostgreSQL, SQLite and Couchbase are projects of their
+    NestJS, croner, node-cron, Kubernetes, PostgreSQL, MongoDB and Couchbase are projects of their
     own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />

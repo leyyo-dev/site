@@ -670,7 +670,7 @@ export const CURATED_PIPES: readonly CuratedPipe[] = [
     nest: 'DefaultValuePipe of @nestjs/common on a parameter, a field initializer in a DTO',
     zod: '.default()',
     nestNote: 'a field initializer leaves an explicit null as it is',
-    note: 'The OpenAPI document shows it as the field’s `default`.',
+    note: 'The OpenAPI document shows it as the field’s `default`. `PartialType` drops it, as it drops a field initializer, so a PATCH that leaves the field out never writes the default over the stored value.',
   },
   {
     fqn: 'leyyo.rule.FromJsonString',

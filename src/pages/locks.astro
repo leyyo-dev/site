@@ -1,0 +1,119 @@
+---
+/**
+ * The distributed locks page, in four parts: what it is (the packages, what `locks` offers, the
+ * errors and the settings), getting started (one pod at a time, taking and releasing a lock, work
+ * longer than a lease, testing), in production (a lost lock and the fence token, the store's
+ * clock, choosing a store, a holder that died) and extending (a store of your own). The examples are in `src/data/locks.curated.ts`; their outputs are in
+ * `src/data/locks.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/locks.generated.json';
+import { LOCKS_MEMBERS, LOCKS_PACKAGES, LOCKS_SECTIONS } from '../data/locks.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Distributed locks',
+    description: `How a ${line.label} service lets one pod at a time do a piece of work: a lease on a key held in any entity store (a SQL or a document database) or in Redis, measured by the clock of the store, a fence token that keeps a holder whose lease ended from writing, a renewal loop for long work, the tests on a memory store and a fake clock, and a store of your own.`,
+  }}
+  headings={partHeadings(LOCKS_SECTIONS)}
+>
+  <p>
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the packages: the memory store of
+    <code>@leyyo/lock-testing</code> or the memory entity store stands for the database or Redis
+    (every store takes the same calls), and the lines that start the application are left out, since
+    <code>main.ts</code> does that. A <code>// →</code> comment shows what a line printed; a longer
+    value or a log line is shown under the code.
+  </p>
+
+  <PartedSections sections={LOCKS_SECTIONS} outputs={outputs} page="locks" natural>
+    <p>
+      <code>@leyyo/lock</code> gives a service a lock that many pods share: a lease on a key, one
+      holder at a time, that ends by itself when its holder dies, with a fence token that rises with
+      every holder and a renewal loop for long work, held in a store the application attaches on a
+      connection it already has. Every package is experimental (0.1.0): it works and is tested on
+      its databases, with no stability promise yet. Job queues, the scheduler and delayed jobs keep
+      claims of their own for their jobs; a lock is for the other work that one pod at a time must
+      do. <code>@Idempotent</code> routes of <code>@leyyo/caller-idempotency</code> hold a call that
+      still runs with a lease of <code>locks</code>, and keep its answer in
+      <code>recordsIdempotencyStore()</code> of <code>@leyyo/caller-idempotency-records</code>, on
+      the system records of the same entity store as the locks.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <ul class="ly-small">
+      {LOCKS_PACKAGES.map((p) => (
+        <li>
+          <code>{p.pkg}</code>:{' '}
+          {inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+
+    <h3 id="the-members">What locks offers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LOCKS_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The errors: <code>LockHeldError</code> (423) when another holder kept the key for the whole
+      wait, <code>LockLostError</code> (409) when the lease ended or another holder took the key.
+      The settings, changeable while the application runs: <code>leaseMs</code> (30000) and
+      <code>retryMs</code> (100) of <code>leyyo.lock.LockSettings</code>.
+      <code>LOCK_SCHEMA_ON_START</code> (by default <code>SCHEMA_ON_START</code> of the core) makes
+      the collection at the start.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, Redlock, PostgreSQL, MySQL, SQL Server, Oracle, SQLite, MongoDB, Couchbase, Cosmos DB,
+    Firestore, DynamoDB, ClickHouse, Redis and etcd are projects of their own authors; leyyo is not
+    affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

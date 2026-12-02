@@ -128,7 +128,7 @@ out('booking', booking);`,
     level: 'scale',
     label: 'One DTO, a view per caller',
     summary:
-      'A view set names the ways a DTO is shown (`public`, `staff`); `@Expose` lists the views a field leaves in, and a field without it leaves in every view. `@Output` gives the view of a route; a middleware picks another for a call (`ctx.set(VIEW, ...)`), for example from the caller’s role, so one DTO and one handler serve everyone. A view name outside its set fails as the class is defined, so a typo never quietly shows nothing; `@Exclude` never leaves. `@Output` is a whitelist: a handler whose result has no known type (no `@Output`, no return type recorded by `leyyo gen`) is refused at the start, and one that relays an answer as it came on purpose (a proxy) says so with `@RawOutput()`, so nothing is dropped from it.',
+      'A view set names the ways a DTO is shown (`public`, `staff`); `@Expose` lists the views a field leaves in, and a field without it leaves in every view. `@Output` gives the view of a route; a middleware picks another for a call (`ctx.set(VIEW, ...)`), for example from the caller’s role, so one DTO and one handler serve everyone. A view name outside its set fails as the class is defined, so a typo never quietly shows nothing; `@Exclude` never leaves. `@Output` is a whitelist: a handler whose result has no known type (no `@Output`, no return type recorded by `leyyo gen`) is refused at the start, and one that relays an answer as it came on purpose (a proxy) says so with `@RawOutput()`, so nothing is dropped from it. An answer is cast to its type only: the formats in it neither reshape it nor check it, and the rules of a whole object check what a caller sends, never an answer, so one stored row that breaks a rule of today does not turn the whole list into a 500.',
     examples: [
       {
         id: 'dtos-views',
@@ -190,23 +190,25 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'DTOs made from others',
     summary:
-      '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, defaults and markers (`@Pii` included), so a rule is written once: the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A partial keeps no defaults, so a `RequiredType` of it asks for a field that had one. A field name that is not in the base fails as the class is defined (`leyyo.core.dto.unknown-field`). Used directly (`@Input(PartialType(OrderDto))`), such a class is named in the OpenAPI document and the GraphQL schema after its base, `velo.orders.PartialOrderDto`, the same on every run; two `PartialType(OrderDto)` are one type, while two `PickType`s of other fields would clash under one name (`leyyo.core.contract.name-clash`): name them with subclasses of your own (`class OrderSummaryDto extends PickType(...)`).',
+      '`PartialType`, `PickType`, `OmitType`, `IntersectionType` and `RequiredType` make a DTO from others, with their fields’ types, rules, pipes and markers (`@Pii` included), so a rule is written once: the update DTO is the create DTO with every field optional, the public one leaves out what it must not take, and `RequiredType` takes `undefined` out of every field, for a replace (`PUT`) that must send the whole record. A partial keeps no defaults, neither field initializers nor default pipes (`@Default` of `@leyyo/rule-pipe`, the `default` of a format such as `Integer<{ default: 2 }>` in an interface): a PATCH that leaves a field out never writes its default over the stored value, and a `RequiredType` of it asks for a field that had one. A field name that is not in the base fails as the class is defined (`leyyo.core.dto.unknown-field`). Used directly (`@Input(PartialType(OrderDto))`), such a class is named in the OpenAPI document and the GraphQL schema after its base, `velo.orders.PartialOrderDto`, the same on every run; two `PartialType(OrderDto)` are one type, while two `PickType`s of other fields would clash under one name (`leyyo.core.contract.name-clash`): name them with subclasses of your own (`class OrderSummaryDto extends PickType(...)`).',
     examples: [
       {
         id: 'dtos-mapped',
         title: 'Sign up, then change one field of the profile',
         intro:
-          'A curious rider once sent `"role": "staff"` with the sign-up form; with one DTO for everything, it worked. The sign-up now leaves `role` out, and the profile edit takes any one field, with the rules and the masking of the create DTO. The e-mail keeps its type (the domain is written in lower case), and `@Pii` still masks it in the log line.',
+          'A curious rider once sent `"role": "staff"` with the sign-up form; with one DTO for everything, it worked. The sign-up now leaves `role` out, and the profile edit takes any one field, with the rules and the masking of the create DTO. The e-mail keeps its type (the domain is written in lower case), and `@Pii` still masks it in the log line. An edit once set every rider’s bike limit back to two, its `@Default`; a partial fills no default, so the limit the edit did not send stays as it is.',
         kind: 'run',
         logs: false,
         code: `// src/riders/rider.dto.ts
 import { Field, OmitType, parseInput, PartialType, Pii, redact } from '@leyyo/core';
+import { Default } from '@leyyo/rule-pipe';
 import { MinLength } from '@leyyo/rule-validator';
 
 class CreateRiderDto {
   @Field('leyyo.core.PlainText') @MinLength(2) name!: string;
   @Field('leyyo.core.Email') @Pii() email!: string;
   @Field("'rider' | 'staff'") role: 'rider' | 'staff' = 'rider';
+  @Field('leyyo.core.Integer') @Default(2) maxBikes!: number; // raised by support for a family
 }
 
 class SignUpDto extends OmitType(CreateRiderDto, ['role']) {} // nobody signs up as staff

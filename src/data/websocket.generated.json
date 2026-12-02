@@ -58,8 +58,8 @@
         "code": "\"leyyo.websocket.UnauthenticatedConnectionError\""
       },
       {
-        "label": "a wrong token",
-        "code": "\"leyyo.core.UnauthorizedError\""
+        "label": "a cookie",
+        "code": "\"leyyo.websocket.InvalidCredentialsMessageError\""
       },
       {
         "label": "auth",
@@ -70,8 +70,12 @@
         "code": "[\n  \"r-1\",\n  \"r-4\"\n]"
       },
       {
-        "label": "a cookie",
-        "code": "\"leyyo.websocket.InvalidCredentialsMessageError\""
+        "label": "a wrong token",
+        "code": "\"leyyo.core.UnauthorizedError\""
+      },
+      {
+        "label": "closed",
+        "code": "\"1008 authentication rejected\""
       },
       {
         "label": "closed",

@@ -395,12 +395,14 @@ const CONFIG_REPORT_TASK = `import { config, tasks } from '@leyyo/core';
 tasks.define({
   name: 'ops.config-report',
   description: 'Prints the keys of the config and where each came from',
-  run: async () => {
+  // it awaits nothing, so it returns its promise itself (\`tasks.define\` wants one back)
+  run: () => {
     for (const line of config.report()) {
       if (line.status !== 'default' && line.status !== 'empty') {
         console.log(\`\${line.status.padEnd(8)} \${line.key.padEnd(34)} \${line.source ?? ''}\`);
       }
     }
+    return Promise.resolve();
   },
 });
 `;

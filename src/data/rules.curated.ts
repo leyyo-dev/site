@@ -90,7 +90,7 @@ out('problems', problems);`,
     id: 'pipe',
     label: 'A pipe of your own',
     summary:
-      "A pipe changes a value and says when it runs: on the raw input (`beforeCast`), before or after the validators, on the way out (`response`) or on the copy written to logs (`log`). It never throws and gives the same value when it runs twice; the handler gets the input as the input pipes left it, the caller the answer as the response pipes left it. A pipe that returns `REMOVE` drops the field from what it writes: a `log` pipe that returns it keeps a free-text note out of every log line and error. `transform(value, 'response')` is what a transport runs on an answer.",
+      "A pipe changes a value and says when it runs: on the raw input (`beforeCast`), before or after the validators, on the way out (`response`) or on the copy written to logs (`log`). It never throws and gives the same value when it runs twice; the handler gets the input as the input pipes left it, the caller the answer as the response pipes left it. A pipe that returns `REMOVE` drops the field from what it writes: a `log` pipe that returns it keeps a free-text note out of every log line and error. `transform(value, 'response')` is what a transport runs on an answer. A pipe that fills a missing value says so with `isDefault: true` (the `default` of a format and `@Default` of `@leyyo/rule-pipe` do): `PartialType` drops it, as it drops field initializers, so a PATCH that leaves the field out never writes the default over the stored value.",
     examples: [
       {
         id: 'rules-pipe',
@@ -186,7 +186,7 @@ try {
     id: 'when',
     label: 'Rules that run only sometimes',
     summary:
-      "A group set names the steps a DTO is checked in; `@Groups` runs a field’s validators only in some of them, and a handler names the group it checks (`@Input(Dto, { groups })`), against the set, so a typo fails the start. `@ValidateIf` runs them only when the whole input says so. The cast always runs. `defineGroup` (and `defineView` for the views of an answer) returns a `RuleSet`: its `keys` (`['create', 'update']`), `has(key)`, and an FQN for each key (`keyFqn('create')` is `velo.shop.Step.create`) for documents and texts. `ruleSets` holds every set of the process; `ruleSets.unboundUses` lists the places that use keys bound to no set (`false`), which nothing checks.",
+      "A group set names the steps a DTO is checked in; `@Groups` runs a field’s validators only in some of them, and a handler names the group it checks (`@Input(Dto, { groups })`), against the set, so a typo fails the start. `@ValidateIf` runs them only when the whole object says so: the object as the handler gets it, cast and piped, never the raw input, so a caller cannot send `' company '` or `\"true\"` to skip a check, and undeclared or server-set fields never steer it. It is asked once every field cast; an object with a wrong field reports that field and skips the conditional ones. The cast always runs. `defineGroup` (and `defineView` for the views of an answer) returns a `RuleSet`: its `keys` (`['create', 'update']`), `has(key)`, and an FQN for each key (`keyFqn('create')` is `velo.shop.Step.create`) for documents and texts. `ruleSets` holds every set of the process; `ruleSets.unboundUses` lists the places that use keys bound to no set (`false`), which nothing checks.",
     examples: [
       {
         id: 'rules-when',
@@ -220,7 +220,7 @@ try {
         id: 'rules-when-company',
         title: 'A tax number only for companies',
         intro:
-          'Companies rent fleets of bikes for their staff and need an invoice with their tax number; a person needs none. `@ValidateIf` reads the whole input, so the rule of the tax number runs only for a company.',
+          "Companies rent fleets of bikes for their staff and need an invoice with their tax number; a person needs none. `@ValidateIf` reads the whole object, cast as the handler gets it, so the rule of the tax number runs only for a company, and a `kind` sent as `' company '` cannot slip past it.",
         kind: 'run',
         logs: false,
         code: `// src/accounts/sign-up.dto.ts

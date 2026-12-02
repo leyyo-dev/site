@@ -1,6 +1,65 @@
 {
   "objects": [
     {
+      "key": "leyyo.bucket.ImageDimensions",
+      "package": "@leyyo/file-upload",
+      "removedIn": "0.1.3",
+      "movedTo": "leyyo.file.upload.ImageDimensions",
+      "last": {
+        "fqn": "leyyo.bucket.ImageDimensions",
+        "kind": "validator",
+        "name": "ImageDimensions",
+        "package": "@leyyo/file-upload",
+        "repo": "file-mono",
+        "source": "workspaces/upload/src/rules.ts",
+        "line": 163,
+        "message": "Must be an image size",
+        "params": [],
+        "targets": [
+          "field",
+          "class"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.bucket.IsFileName",
+      "package": "@leyyo/file-upload",
+      "removedIn": "0.1.3",
+      "movedTo": "leyyo.file.upload.IsFileName",
+      "last": {
+        "fqn": "leyyo.bucket.IsFileName",
+        "kind": "validator",
+        "name": "IsFileName",
+        "package": "@leyyo/file-upload",
+        "repo": "file-mono",
+        "source": "workspaces/upload/src/rules.ts",
+        "line": 64,
+        "message": "Must be a file name of 1 to {{max}} characters, without / or \\",
+        "params": [
+          "max"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.bucket.MediaTypeIn",
+      "package": "@leyyo/file-upload",
+      "removedIn": "0.1.3",
+      "movedTo": "leyyo.file.upload.MediaTypeIn",
+      "last": {
+        "fqn": "leyyo.bucket.MediaTypeIn",
+        "kind": "validator",
+        "name": "MediaTypeIn",
+        "package": "@leyyo/file-upload",
+        "repo": "file-mono",
+        "source": "workspaces/upload/src/rules.ts",
+        "line": 113,
+        "message": "Must be one of the media types {{allowed}}",
+        "params": [
+          "allowed"
+        ]
+      }
+    },
+    {
       "key": "leyyo.entity.InvalidPortionError",
       "package": "@leyyo/entity",
       "removedIn": "2.0.59",
@@ -461,6 +520,267 @@
   "envKeys": [],
   "errorKeys": [
     {
+      "key": "leyyo.bucket.ffprobe-missing",
+      "package": "@leyyo/file-probe",
+      "removedIn": "0.1.4",
+      "last": {
+        "key": "leyyo.bucket.ffprobe-missing",
+        "kind": "error",
+        "message": "ffprobe was not found",
+        "hint": null,
+        "fix": null,
+        "packages": [
+          "@leyyo/file-probe"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/probe/src/file-prober.ts",
+            "line": 156,
+            "message": "ffprobe was not found"
+          }
+        ],
+        "tests": [
+          {
+            "id": "bucket-t252",
+            "name": "a missing ffprobe is a developer error; output it cannot read is empty",
+            "package": "@leyyo/file-probe",
+            "repo": "file-mono",
+            "file": "workspaces/probe/test/file-prober.test.ts",
+            "line": 130
+          },
+          {
+            "id": "bucket-t257",
+            "name": "a duration is read only when the class has durationSeconds, and needs a location",
+            "package": "@leyyo/file-probe",
+            "repo": "file-mono",
+            "file": "workspaces/probe/test/file-prober.test.ts",
+            "line": 274
+          }
+        ],
+        "example": "  test('[bucket-t252] a missing ffprobe is a developer error; output it cannot read is empty', async () => {\n    await assert.rejects(\n      fileProber.video('/tmp/a.mp4', { ffprobePath: '/nonexistent/ffprobe' }),\n      (e: unknown) => e instanceof DeveloperError && e.code === 'leyyo.bucket.ffprobe-missing',\n    );\n    // node answers `-v` with its version, which is no ffprobe output\n    assert.deepEqual(await fileProber.video('/tmp/a.mp4', { ffprobePath: process.execPath }), {});\n  });\n});\n\n/** The message of `@IsVirusFree` for an infected file. */\nconst INFECTED_MESSAGE = 'Contains a virus';\n\n/** The memory scanner of `@leyyo/scanner`, attached and open as `main`. */\nasync function openScanner(): Promise<ScannerMemory> {\n  const scanner = ScannerMemory.create().configure({}).attach();\n  await scanner.connect();\n  return scanner;\n}\n\nclass Avatar {\n  @Field('string') @MediaTypeIn({ allow: ['image/png'] }) mediaType!: string;\n  @Field('number') sizeBytes!: number;\n  @Field('number') width!: number;\n  @Field('number') height!: number;\n}\n\nclass SafeAvatar extends Avatar {\n  @Field('unknown') @IsVirusFree() scan: unknown;\n}\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.bucket.probe-content-missing",
+      "package": "@leyyo/file-probe",
+      "removedIn": "0.1.4",
+      "last": {
+        "key": "leyyo.bucket.probe-content-missing",
+        "kind": "error",
+        "message": "The class asks for a virus scan: give the content of the file, or the stored object",
+        "hint": null,
+        "fix": null,
+        "packages": [
+          "@leyyo/file-probe"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/probe/src/file-prober.ts",
+            "line": 253,
+            "message": "The class asks for a virus scan: give the content of the file, or the stored object"
+          }
+        ],
+        "tests": [
+          {
+            "id": "bucket-t256",
+            "name": "a scan without content, or with no scanner attached, is a developer error",
+            "package": "@leyyo/file-probe",
+            "repo": "file-mono",
+            "file": "workspaces/probe/test/file-prober.test.ts",
+            "line": 262
+          }
+        ],
+        "example": "test('[bucket-t256] a scan without content, or with no scanner attached, is a developer error', async () => {\n  await assert.rejects(\n    fileProber.check(SafeAvatar, { head: PNG, sizeBytes: PNG.length }),\n    (e: unknown) =>\n      e instanceof DeveloperError && e.code === 'leyyo.bucket.probe-content-missing',\n  );\n  await assert.rejects(\n    fileProber.check(SafeAvatar, { head: PNG, sizeBytes: PNG.length, content: PNG }),\n    (e: unknown) => e instanceof DeveloperError && e.code === 'leyyo.scanner.none-attached',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.bucket.probe-location-missing",
+      "package": "@leyyo/file-probe",
+      "removedIn": "0.1.4",
+      "last": {
+        "key": "leyyo.bucket.probe-location-missing",
+        "kind": "error",
+        "message": "The class asks for durationSeconds: give the location of the file",
+        "hint": null,
+        "fix": null,
+        "packages": [
+          "@leyyo/file-probe"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/probe/src/file-prober.ts",
+            "line": 181,
+            "message": "The class asks for durationSeconds: give the location of the file"
+          }
+        ],
+        "tests": [
+          {
+            "id": "bucket-t257",
+            "name": "a duration is read only when the class has durationSeconds, and needs a location",
+            "package": "@leyyo/file-probe",
+            "repo": "file-mono",
+            "file": "workspaces/probe/test/file-prober.test.ts",
+            "line": 274
+          }
+        ],
+        "example": "  test('[bucket-t257] a duration is read only when the class has durationSeconds, and needs a location', async () => {\n    class Clip {\n      @Field('string') mediaType!: string;\n      @Field('number') sizeBytes!: number;\n      @Field('number') durationSeconds!: number;\n    }\n    // an MP4 header: ftyp box\n    const mp4 = Buffer.from('000000186674797069736f6d0000020069736f6d69736f32', 'hex');\n    await assert.rejects(\n      fileProber.check(Clip, { head: mp4, sizeBytes: mp4.length }),\n      (e: unknown) =>\n        e instanceof DeveloperError && e.code === 'leyyo.bucket.probe-location-missing',\n    );\n    await assert.rejects(\n      fileProber.check(\n        Clip,\n        { head: mp4, sizeBytes: mp4.length, location: '/tmp/a.mp4' },\n        {\n          ffprobePath: '/nonexistent/ffprobe',\n        },\n      ),\n      (e: unknown) => e instanceof DeveloperError && e.code === 'leyyo.bucket.ffprobe-missing',\n    );\n  });\n});\n\n/** Whether ffprobe is on the PATH; the tests on real media need it. */\nconst hasFfprobe = ((): boolean => {\n  try {\n    execFileSync('ffprobe', ['-version'], { stdio: 'ignore' });\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.bucket.scanner-missing",
+      "package": "@leyyo/file-probe",
+      "removedIn": "0.1.4",
+      "last": {
+        "key": "leyyo.bucket.scanner-missing",
+        "kind": "error",
+        "message": "The class asks for a virus scan: install @leyyo/scanner and attach a scanner, or give one",
+        "hint": null,
+        "fix": null,
+        "packages": [
+          "@leyyo/file-probe"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/probe/src/file-prober.ts",
+            "line": 278,
+            "message": "The class asks for a virus scan: install @leyyo/scanner and attach a scanner, or give one"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.bucket.scanner-objects-unsupported",
+      "package": "@leyyo/file-probe",
+      "removedIn": "0.1.4",
+      "last": {
+        "key": "leyyo.bucket.scanner-objects-unsupported",
+        "kind": "error",
+        "message": "The scanner given has no scanObject: give the content of the file instead",
+        "hint": null,
+        "fix": null,
+        "packages": [
+          "@leyyo/file-probe"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/probe/src/file-prober.ts",
+            "line": 260,
+            "message": "The scanner given has no scanObject: give the content of the file instead"
+          }
+        ],
+        "tests": [
+          {
+            "id": "bucket-t269",
+            "name": "an object needs a scanner with scanObject",
+            "package": "@leyyo/file-probe",
+            "repo": "file-mono",
+            "file": "workspaces/probe/test/file-prober.test.ts",
+            "line": 249
+          }
+        ],
+        "example": "test('[bucket-t269] an object needs a scanner with scanObject', async () => {\n  const contentOnly = { scan: () => Promise.resolve({}) };\n  await assert.rejects(\n    fileProber.check(\n      SafeAvatar,\n      { head: PNG, sizeBytes: PNG.length, object: { bucket: 'b', key: 'k' } },\n      { scanner: contentOnly },\n    ),\n    (e: unknown) =>\n      e instanceof DeveloperError && e.code === 'leyyo.bucket.scanner-objects-unsupported',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.document.not-found",
+      "package": "@leyyo/delayed-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.document.not-found",
+        "kind": "error",
+        "message": "No document store is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of document stores (documents) when the store opens.",
+        "fix": "Create the store with the name \"{ref}\" (e.g. DocumentMongodb.named('{ref}').configure(...)), or pass the store itself.",
+        "packages": [
+          "@leyyo/delayed-document"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 382,
+            "message": "No document store is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "delayed-t45",
+            "name": "an unknown store name is a developer error",
+            "package": "@leyyo/delayed-document",
+            "repo": "delayed-mono",
+            "file": "workspaces/document/test/document-store.test.ts",
+            "line": 47
+          }
+        ],
+        "example": "  test('[delayed-t45] an unknown store name is a developer error', async () => {\n    await assert.rejects(\n      documentDelayedStore('nope').open(),\n      testMatch.error({ code: 'leyyo.delayed.document.not-found' }),\n    );\n  });\n});\n\n/** Removes every job of the collection, so a test starts empty. */\nconst empty = async (store: DocumentBase, name: string): Promise<void> => {\n  const collection = store.collection(name);\n  for (const found of await collection.find({ isConsistent: true })) {\n    await collection.remove(found.key);\n  }\n};\n\n// MongoDB runs when DOCUMENT_MONGODB_URL is set (ly-mongo of the leyyo catalog); every test\n// gets a collection of its own.\nconst mongo = testTool.envOf('DOCUMENT_MONGODB');\nconst mongoUrl = mongo['url'];\ndescribe.skipIf(mongoUrl === undefined)('mongodb', () => {\n  let store: DocumentMongodb | undefined;\n  const suffix = Date.now().toString(36);\n  const made: string[] = [];\n\n  beforeAll(async () => {\n    store = DocumentMongodb.create('delayed-mongodb')\n      .configure({ url: mongoUrl ?? '', database: mongo['database'] ?? 'leyyo_test' })\n      .attach();\n    await store.connect();\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.document.not-open",
+      "package": "@leyyo/delayed-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.document.not-open",
+        "kind": "error",
+        "message": "The document store is used before open()",
+        "hint": "delayedJobs opens its store before the first use; a store used directly must be opened first.",
+        "fix": "await store.open() before using it, or give it to delayedJobs.use(store).",
+        "packages": [
+          "@leyyo/delayed-document"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 363,
+            "message": "The document store is used before open()"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.document.wrong-kind",
+      "package": "@leyyo/delayed-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.document.wrong-kind",
+        "kind": "error",
+        "message": "The store takes a document store",
+        "hint": "documentDelayedStore takes a store of @leyyo/document: its name in documents, its token or the object.",
+        "fix": "documentDelayedStore('main'), or the store .attach() returned.",
+        "packages": [
+          "@leyyo/delayed-document"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 396,
+            "message": "The store takes a document store"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.delayed.entity.no-repository",
       "package": "@leyyo/delayed-entity",
       "removedIn": "0.1.1",
@@ -480,6 +800,162 @@
             "file": "workspaces/entity/src/record-ties.ts",
             "line": 157,
             "message": "There is no repository of {entity} in this service"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.sql.missing-table",
+      "package": "@leyyo/delayed-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.sql.missing-table",
+        "kind": "error",
+        "message": "The tables delayed_jobs and delayed_job_refs are missing or lack columns; make them with the schema step delayed (README) or set shouldCreateTables",
+        "hint": "The store reads and writes delayed_jobs with the columns of its README; it does not create the table unless asked.",
+        "fix": "Create the table with the SQL of the README of @leyyo/delayed-sql, or let the store create it: sqlDelayedStore('main', { shouldCreateTables: true }).",
+        "packages": [
+          "@leyyo/delayed-sql"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 412,
+            "message": "The tables delayed_jobs and delayed_job_refs are missing or lack columns; make them with the schema step delayed (README) or set shouldCreateTables"
+          }
+        ],
+        "tests": [
+          {
+            "id": "delayed-t39",
+            "name": "a missing table stops the start unless it may be created",
+            "package": "@leyyo/delayed-sql",
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 203
+          },
+          {
+            "id": "delayed-t66",
+            "name": "the schema step makes the table, so a store without shouldCreateTables opens",
+            "package": "@leyyo/delayed-sql",
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 218
+          }
+        ],
+        "example": "test('[delayed-t39] a missing table stops the start unless it may be created', async () => {\n  const store = sqlDelayedStore(await sqlite());\n  await assert.rejects(\n    store.open(),\n    testMatch.error({ code: 'leyyo.delayed.sql.missing-table' }),\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.sql.not-found",
+      "package": "@leyyo/delayed-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.sql.not-found",
+        "kind": "error",
+        "message": "No SQL connection is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of SQL connections (sqls) when the store opens.",
+        "fix": "Create the connection with the name \"{ref}\" (e.g. SqlPostgres.named('{ref}').configure(...)), or pass the connection itself.",
+        "packages": [
+          "@leyyo/delayed-sql"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 382,
+            "message": "No SQL connection is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "delayed-t40",
+            "name": "an unknown connection name is a developer error",
+            "package": "@leyyo/delayed-sql",
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 211
+          }
+        ],
+        "example": "test('[delayed-t40] an unknown connection name is a developer error', async () => {\n  await assert.rejects(\n    sqlDelayedStore('nope').open(),\n    testMatch.error({ code: 'leyyo.delayed.sql.not-found' }),\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.sql.not-open",
+      "package": "@leyyo/delayed-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.sql.not-open",
+        "kind": "error",
+        "message": "The SQL store is used before open()",
+        "hint": "delayedJobs opens its store before the first use; a store used directly must be opened first.",
+        "fix": "await store.open() before using it, or give it to delayedJobs.use(store).",
+        "packages": [
+          "@leyyo/delayed-sql"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 363,
+            "message": "The SQL store is used before open()"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.sql.unsupported-database",
+      "package": "@leyyo/delayed-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.sql.unsupported-database",
+        "kind": "error",
+        "message": "The SQL store of delayed jobs supports {supported}, not {db.tech}",
+        "hint": "The store writes SQL of its own per database; it has it for {supported} only.",
+        "fix": "Give a connection of a supported database, or use @leyyo/delayed-document.",
+        "packages": [
+          "@leyyo/delayed-sql"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 116,
+            "message": "The SQL store of delayed jobs supports {supported}, not {db.tech}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.sql.wrong-kind",
+      "package": "@leyyo/delayed-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.delayed.sql.wrong-kind",
+        "kind": "error",
+        "message": "The store takes a SQL connection",
+        "hint": "sqlDelayedStore takes a connection of @leyyo/sql: its name in sqls, its token or the object.",
+        "fix": "sqlDelayedStore('main'), or the connection .attach() returned.",
+        "packages": [
+          "@leyyo/delayed-sql"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 396,
+            "message": "The store takes a SQL connection"
           }
         ],
         "tests": [],
@@ -680,6 +1156,250 @@
       }
     },
     {
+      "key": "leyyo.file.chunked.document.invalid-chunk-size",
+      "package": "@leyyo/file-chunked-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.file.chunked.document.invalid-chunk-size",
+        "kind": "error",
+        "message": "maxChunkBytes of the document store of chunked uploads must be a whole number from 1",
+        "hint": "A chunk is kept in one document, as base64; its size is in bytes.",
+        "fix": "Give a whole number of bytes, or leave maxChunkBytes out for the size that fits the store.",
+        "packages": [
+          "@leyyo/file-chunked-document"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked-document/src/document-chunk-store.ts",
+            "line": 90,
+            "message": "maxChunkBytes of the document store of chunked uploads must be a whole number from 1"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t136",
+            "name": "the chunk size fits the store's largest document as base64; a wrong store or size is a developer error",
+            "package": "@leyyo/file-chunked-document",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-document/test/document-store.test.ts",
+            "line": 138
+          }
+        ],
+        "example": "  test(\"[file-t136] the chunk size fits the store's largest document as base64; a wrong store or size is a developer error\", async () => {\n    const db = await memory();\n    assert.equal(documentChunkStore(db).maxChunkBytes, 12_579_840);\n    assert.equal(documentChunkStore(db, { maxChunkBytes: 65_536 }).maxChunkBytes, 65_536);\n    assert.equal(documentChunkStore(db).name, `document:${db.name}`);\n    assert.equal(\n      testTool.codeOf(() => documentChunkStore(db, { maxChunkBytes: 0 })),\n      'leyyo.file.chunked.document.invalid-chunk-size',\n    );\n    testMatch.like(await testTool.rejectionOf(documentChunkStore('nowhere').open()), {\n      code: 'leyyo.file.chunked.document.not-found',\n    });\n    testMatch.like(\n      await testTool.rejectionOf(documentChunkStore({} as unknown as DocumentBase).open()),\n      { code: 'leyyo.file.chunked.document.wrong-kind' },\n    );\n  });\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.file.chunked.document.not-found",
+      "package": "@leyyo/file-chunked-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.file.chunked.document.not-found",
+        "kind": "error",
+        "message": "No document store is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of document stores (documents) when the store opens.",
+        "fix": "Create the store with the name \"{ref}\" (e.g. DocumentMongodb.named('{ref}').configure(...)), or pass the store itself.",
+        "packages": [
+          "@leyyo/file-chunked-document"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked-document/src/document-chunk-store.ts",
+            "line": 478,
+            "message": "No document store is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t136",
+            "name": "the chunk size fits the store's largest document as base64; a wrong store or size is a developer error",
+            "package": "@leyyo/file-chunked-document",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-document/test/document-store.test.ts",
+            "line": 138
+          }
+        ],
+        "example": "  test(\"[file-t136] the chunk size fits the store's largest document as base64; a wrong store or size is a developer error\", async () => {\n    const db = await memory();\n    assert.equal(documentChunkStore(db).maxChunkBytes, 12_579_840);\n    assert.equal(documentChunkStore(db, { maxChunkBytes: 65_536 }).maxChunkBytes, 65_536);\n    assert.equal(documentChunkStore(db).name, `document:${db.name}`);\n    assert.equal(\n      testTool.codeOf(() => documentChunkStore(db, { maxChunkBytes: 0 })),\n      'leyyo.file.chunked.document.invalid-chunk-size',\n    );\n    testMatch.like(await testTool.rejectionOf(documentChunkStore('nowhere').open()), {\n      code: 'leyyo.file.chunked.document.not-found',\n    });\n    testMatch.like(\n      await testTool.rejectionOf(documentChunkStore({} as unknown as DocumentBase).open()),\n      { code: 'leyyo.file.chunked.document.wrong-kind' },\n    );\n  });\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.file.chunked.document.wrong-kind",
+      "package": "@leyyo/file-chunked-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.file.chunked.document.wrong-kind",
+        "kind": "error",
+        "message": "The store of chunked uploads takes a document store",
+        "hint": "documentChunkStore takes a store of @leyyo/document: its name in documents, its token or the object.",
+        "fix": "documentChunkStore('main'), or the store .attach() returned.",
+        "packages": [
+          "@leyyo/file-chunked-document"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked-document/src/document-chunk-store.ts",
+            "line": 493,
+            "message": "The store of chunked uploads takes a document store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t136",
+            "name": "the chunk size fits the store's largest document as base64; a wrong store or size is a developer error",
+            "package": "@leyyo/file-chunked-document",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-document/test/document-store.test.ts",
+            "line": 138
+          }
+        ],
+        "example": "  test(\"[file-t136] the chunk size fits the store's largest document as base64; a wrong store or size is a developer error\", async () => {\n    const db = await memory();\n    assert.equal(documentChunkStore(db).maxChunkBytes, 12_579_840);\n    assert.equal(documentChunkStore(db, { maxChunkBytes: 65_536 }).maxChunkBytes, 65_536);\n    assert.equal(documentChunkStore(db).name, `document:${db.name}`);\n    assert.equal(\n      testTool.codeOf(() => documentChunkStore(db, { maxChunkBytes: 0 })),\n      'leyyo.file.chunked.document.invalid-chunk-size',\n    );\n    testMatch.like(await testTool.rejectionOf(documentChunkStore('nowhere').open()), {\n      code: 'leyyo.file.chunked.document.not-found',\n    });\n    testMatch.like(\n      await testTool.rejectionOf(documentChunkStore({} as unknown as DocumentBase).open()),\n      { code: 'leyyo.file.chunked.document.wrong-kind' },\n    );\n  });\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.file.chunked.sql.missing-table",
+      "package": "@leyyo/file-chunked-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.file.chunked.sql.missing-table",
+        "kind": "error",
+        "message": "The tables of chunked uploads are missing or lack columns",
+        "hint": "The store reads and writes chunked_uploads, chunked_upload_parts and chunked_upload_bucket_parts; it does not create them unless asked.",
+        "fix": "Create them with the statements of the README, or sqlChunkStore('main', { shouldCreateTables: true }).",
+        "packages": [
+          "@leyyo/file-chunked-sql"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/src/sql-chunk-store.ts",
+            "line": 149,
+            "message": "The tables of chunked uploads are missing or lack columns"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t31",
+            "name": "a database without the tables stops the open, unless the store makes them",
+            "package": "@leyyo/file-chunked-sql",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/test/sql-store.test.ts",
+            "line": 335
+          },
+          {
+            "id": "file-t125",
+            "name": "a table made before the answer column gains it when the store makes its tables, and a finished upload keeps its answer",
+            "package": "@leyyo/file-chunked-sql",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/test/sql-store.test.ts",
+            "line": 395
+          }
+        ],
+        "example": "test('[file-t31] a database without the tables stops the open, unless the store makes them', async () => {\n  const db = await sqlite();\n  const error = await testTool.rejectionOf(sqlChunkStore(db).open());\n  assert.ok(error instanceof DeveloperError);\n  assert.equal(error.code, 'leyyo.file.chunked.sql.missing-table');\n  await sqlChunkStore(db, { shouldCreateTables: true }).open();\n  await sqlChunkStore(db).open();\n  await db.close();\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.file.chunked.sql.not-found",
+      "package": "@leyyo/file-chunked-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.file.chunked.sql.not-found",
+        "kind": "error",
+        "message": "No SQL connection is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of SQL connections (sqls) when the store opens.",
+        "fix": "Create the connection with the name \"{ref}\" (e.g. SqlPostgres.named('{ref}').configure(...)), or pass the connection itself.",
+        "packages": [
+          "@leyyo/file-chunked-sql"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/src/sql-chunk-store.ts",
+            "line": 581,
+            "message": "No SQL connection is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t32",
+            "name": "a name no connection has, or a value that is no connection, is a developer error",
+            "package": "@leyyo/file-chunked-sql",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/test/sql-store.test.ts",
+            "line": 345
+          }
+        ],
+        "example": "test('[file-t32] a name no connection has, or a value that is no connection, is a developer error', async () => {\n  const missing = await testTool.rejectionOf(sqlChunkStore('nowhere').open());\n  assert.equal((missing as DeveloperError).code, 'leyyo.file.chunked.sql.not-found');\n  const wrong = await testTool.rejectionOf(sqlChunkStore({} as unknown as SqlBase).open());\n  assert.equal((wrong as DeveloperError).code, 'leyyo.file.chunked.sql.wrong-kind');\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.file.chunked.sql.unsupported-database",
+      "package": "@leyyo/file-chunked-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.file.chunked.sql.unsupported-database",
+        "kind": "error",
+        "message": "The SQL store of chunked uploads supports {supported}, not {db.tech}",
+        "hint": "The store writes SQL of its own per database; it has it for {supported} only.",
+        "fix": "Give a connection of a supported database.",
+        "packages": [
+          "@leyyo/file-chunked-sql"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/src/sql-chunk-store.ts",
+            "line": 559,
+            "message": "The SQL store of chunked uploads supports {supported}, not {db.tech}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.file.chunked.sql.wrong-kind",
+      "package": "@leyyo/file-chunked-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.file.chunked.sql.wrong-kind",
+        "kind": "error",
+        "message": "The store of chunked uploads takes a SQL connection",
+        "hint": "sqlChunkStore takes a connection of @leyyo/sql: its name in sqls, its token or the object.",
+        "fix": "sqlChunkStore('main'), or the connection .attach() returned.",
+        "packages": [
+          "@leyyo/file-chunked-sql"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/src/sql-chunk-store.ts",
+            "line": 595,
+            "message": "The store of chunked uploads takes a SQL connection"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t32",
+            "name": "a name no connection has, or a value that is no connection, is a developer error",
+            "package": "@leyyo/file-chunked-sql",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-sql/test/sql-store.test.ts",
+            "line": 345
+          }
+        ],
+        "example": "test('[file-t32] a name no connection has, or a value that is no connection, is a developer error', async () => {\n  const missing = await testTool.rejectionOf(sqlChunkStore('nowhere').open());\n  assert.equal((missing as DeveloperError).code, 'leyyo.file.chunked.sql.not-found');\n  const wrong = await testTool.rejectionOf(sqlChunkStore({} as unknown as SqlBase).open());\n  assert.equal((wrong as DeveloperError).code, 'leyyo.file.chunked.sql.wrong-kind');\n});",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.i18n.webhook.empty-key",
       "package": "@leyyo/i18n-webhook",
       "removedIn": "2.0.10",
@@ -724,6 +1444,267 @@
             "file": "workspaces/webhook/src/receiver.ts",
             "line": 128,
             "message": "The text webhook has no auth"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.document.no-cas",
+      "package": "@leyyo/lock-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.document.no-cas",
+        "kind": "error",
+        "message": "The document store gives no CAS, which a lock needs",
+        "hint": "A lock is taken by a write guarded by the CAS of what was read; without it two pods could both take it.",
+        "fix": "Use a document store whose driver gives a CAS (every driver of @leyyo/document does), or @leyyo/lock-sql.",
+        "packages": [
+          "@leyyo/lock-document"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 267,
+            "message": "The document store gives no CAS, which a lock needs"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.document.not-found",
+      "package": "@leyyo/lock-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.document.not-found",
+        "kind": "error",
+        "message": "No document store is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of document stores (documents) when the store opens.",
+        "fix": "Create the store with the name \"{ref}\" (e.g. DocumentMongodb.named('{ref}').configure(...)), or pass the store itself.",
+        "packages": [
+          "@leyyo/lock-document"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 304,
+            "message": "No document store is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "lock-t34",
+            "name": "finds the document store by its name, and an unknown name is a developer error",
+            "package": "@leyyo/lock-document",
+            "repo": "lock-mono",
+            "file": "workspaces/document/test/document-store.test.ts",
+            "line": 79
+          }
+        ],
+        "example": "  test('[lock-t34] finds the document store by its name, and an unknown name is a developer error', async () => {\n    await memory('billing');\n    const store = documentLockStore('billing');\n    await store.open();\n    assert.equal(store.name, 'document:billing');\n    await assert.rejects(\n      documentLockStore('nope').open(),\n      testMatch.error({ code: 'leyyo.lock.document.not-found' }),\n    );\n  });\n});\n\n// MongoDB runs when DOCUMENT_MONGODB_URL is set (ly-mongo of the leyyo catalog); every test\n// gets a collection of its own.\nconst mongo = testTool.envOf('DOCUMENT_MONGODB');\nconst mongoUrl = mongo['url'];\ndescribe.skipIf(mongoUrl === undefined)('mongodb', () => {\n  let store: DocumentMongodb | undefined;\n  const suffix = Date.now().toString(36);\n  const made: string[] = [];\n\n  beforeAll(async () => {\n    store = DocumentMongodb.create('lock-mongodb')\n      .configure({ url: mongoUrl ?? '', database: mongo['database'] ?? 'leyyo_test' })\n      .attach();\n    await store.connect();\n  });\n\n  afterAll(async () => {\n    for (const name of made) {\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.document.not-open",
+      "package": "@leyyo/lock-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.document.not-open",
+        "kind": "error",
+        "message": "The document store is used before open()",
+        "hint": "locks opens its store before the first use; a store used directly must be opened first.",
+        "fix": "await store.open() before using it, or give it to locks.use(store).",
+        "packages": [
+          "@leyyo/lock-document"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 282,
+            "message": "The document store is used before open()"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.document.wrong-kind",
+      "package": "@leyyo/lock-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.document.wrong-kind",
+        "kind": "error",
+        "message": "The store takes a document store",
+        "hint": "documentLockStore takes a store of @leyyo/document: its name in documents, its token or the object.",
+        "fix": "documentLockStore('main'), or the store .attach() returned.",
+        "packages": [
+          "@leyyo/lock-document"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 318,
+            "message": "The store takes a document store"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.sql.missing-table",
+      "package": "@leyyo/lock-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.sql.missing-table",
+        "kind": "error",
+        "message": "The table lock_leases is missing or lacks columns; make it with the schema step lock (README) or set shouldCreateTables",
+        "hint": "The store reads and writes lock_leases with the columns of its README; it does not create the table unless asked.",
+        "fix": "Create the table with the SQL of the README of @leyyo/lock-sql, or let the store create it: sqlLockStore('main', { shouldCreateTables: true }).",
+        "packages": [
+          "@leyyo/lock-sql"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 241,
+            "message": "The table lock_leases is missing or lacks columns; make it with the schema step lock (README) or set shouldCreateTables"
+          }
+        ],
+        "tests": [
+          {
+            "id": "lock-t29",
+            "name": "a missing table stops the start unless it may be created",
+            "package": "@leyyo/lock-sql",
+            "repo": "lock-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 95
+          }
+        ],
+        "example": "test('[lock-t29] a missing table stops the start unless it may be created', async () => {\n  const store = sqlLockStore(await sqlite());\n  await assert.rejects(store.open(), testMatch.error({ code: 'leyyo.lock.sql.missing-table' }));\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.sql.not-found",
+      "package": "@leyyo/lock-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.sql.not-found",
+        "kind": "error",
+        "message": "No SQL connection is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of SQL connections (sqls) when the store opens.",
+        "fix": "Create the connection with the name \"{ref}\" (e.g. SqlPostgres.named('{ref}').configure(...)), or pass the connection itself.",
+        "packages": [
+          "@leyyo/lock-sql"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 212,
+            "message": "No SQL connection is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "lock-t30",
+            "name": "an unknown connection name is a developer error",
+            "package": "@leyyo/lock-sql",
+            "repo": "lock-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 100
+          }
+        ],
+        "example": "test('[lock-t30] an unknown connection name is a developer error', async () => {\n  await assert.rejects(\n    sqlLockStore('nope').open(),\n    testMatch.error({ code: 'leyyo.lock.sql.not-found' }),\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.sql.not-open",
+      "package": "@leyyo/lock-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.sql.not-open",
+        "kind": "error",
+        "message": "The SQL store is used before open()",
+        "hint": "locks opens its store before the first use; a store used directly must be opened first.",
+        "fix": "await store.open() before using it, or give it to locks.use(store).",
+        "packages": [
+          "@leyyo/lock-sql"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 194,
+            "message": "The SQL store is used before open()"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.sql.unsupported-database",
+      "package": "@leyyo/lock-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.sql.unsupported-database",
+        "kind": "error",
+        "message": "The SQL store of locks supports {supported}, not {db.tech}",
+        "hint": "The store writes SQL of its own per database, with the clock of the database; it has it for {supported} only.",
+        "fix": "Give a connection of a supported database, or use @leyyo/lock-document or @leyyo/lock-cache.",
+        "packages": [
+          "@leyyo/lock-sql"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 164,
+            "message": "The SQL store of locks supports {supported}, not {db.tech}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.sql.wrong-kind",
+      "package": "@leyyo/lock-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.lock.sql.wrong-kind",
+        "kind": "error",
+        "message": "The store takes a SQL connection",
+        "hint": "sqlLockStore takes a connection of @leyyo/sql: its name in sqls, its token or the object.",
+        "fix": "sqlLockStore('main'), or the connection .attach() returned.",
+        "packages": [
+          "@leyyo/lock-sql"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 226,
+            "message": "The store takes a SQL connection"
           }
         ],
         "tests": [],
@@ -1032,6 +2013,381 @@
         ],
         "tests": [],
         "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.scheduler.sql.missing-tables",
+      "package": "@leyyo/scheduler-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.scheduler.sql.missing-tables",
+        "kind": "error",
+        "message": "The tables of the scheduler are missing or lack columns; create them (README) or set shouldCreateTables",
+        "hint": "The store reads and writes scheduler_runs and scheduler_controls with the columns of its README; it does not create them unless asked.",
+        "fix": "Create the tables with the SQL of the README of @leyyo/scheduler-sql, or let the store create them: sqlSchedulerStore('billing', { shouldCreateTables: true }).",
+        "packages": [
+          "@leyyo/scheduler-sql"
+        ],
+        "sites": [
+          {
+            "repo": "scheduler-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 293,
+            "message": "The tables of the scheduler are missing or lack columns; create them (README) or set shouldCreateTables"
+          }
+        ],
+        "tests": [
+          {
+            "id": "scheduler-t205",
+            "name": "missing tables stop the start unless they may be created",
+            "package": "@leyyo/scheduler-sql",
+            "repo": "scheduler-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 78
+          },
+          {
+            "id": "scheduler-t209",
+            "name": "without shouldCreateTables, a table that lacks a column stops the start",
+            "package": "@leyyo/scheduler-sql",
+            "repo": "scheduler-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 135
+          }
+        ],
+        "example": "test('[scheduler-t205] missing tables stop the start unless they may be created', async () => {\n  const store = sqlSchedulerStore(await sqlite());\n  await assert.rejects(\n    store.open(),\n    testMatch.error({ code: 'leyyo.scheduler.sql.missing-tables' }),\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.scheduler.sql.not-open",
+      "package": "@leyyo/scheduler-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.scheduler.sql.not-open",
+        "kind": "error",
+        "message": "The SQL store is used before the scheduler opened it",
+        "hint": "The scheduler opens its store at start, before any run; this is an internal assertion an application cannot trigger.",
+        "fix": "This is a bug of leyyo; report it with the stack.",
+        "packages": [
+          "@leyyo/scheduler-sql"
+        ],
+        "sites": [
+          {
+            "repo": "scheduler-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 575,
+            "message": "The SQL store is used before the scheduler opened it"
+          }
+        ],
+        "tests": [
+          {
+            "id": "scheduler-t207",
+            "name": "a store used before open is a developer error",
+            "package": "@leyyo/scheduler-sql",
+            "repo": "scheduler-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 93
+          }
+        ],
+        "example": "  test('[scheduler-t207] a store used before open is a developer error', async () => {\n    await assert.rejects(\n      sqlSchedulerStore('nope').findRun('x'),\n      testMatch.error({ code: 'leyyo.scheduler.sql.not-open' }),\n    );\n  });\n});\n\n/** The tables as the first version made them, without the columns of the remote control. */\nconst oldTables = async (db: SqlBase): Promise<void> => {\n  await db.execute(\n    'CREATE TABLE scheduler_runs (run_id TEXT PRIMARY KEY, job TEXT NOT NULL, ' +\n      'trigger_kind TEXT NOT NULL, scheduled_at TEXT NOT NULL, started_at TEXT NOT NULL, ' +\n      'finished_at TEXT, duration_ms BIGINT, pod TEXT NOT NULL, status TEXT NOT NULL, ' +\n      'skip_reason TEXT, result TEXT, progress TEXT, error_count INTEGER NOT NULL, error TEXT, ' +\n      'heartbeat_at TEXT, correlation_id TEXT NOT NULL, is_dry_run INTEGER NOT NULL, ' +\n      'payload TEXT, pattern TEXT, timezone TEXT NOT NULL)',\n  );\n  await db.execute(\n    'CREATE TABLE scheduler_controls (job TEXT PRIMARY KEY, pause TEXT, updated_at TEXT NOT NULL)',\n  );\n};\n\ndescribe('tables of an earlier version', () => {",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.scheduler.sql.unsupported-database",
+      "package": "@leyyo/scheduler-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.scheduler.sql.unsupported-database",
+        "kind": "error",
+        "message": "The scheduler's SQL store supports {Object.keys(DIALECTS).join(', ')}, not {db.tech}",
+        "hint": "The store writes SQL of its own per database; it has it for {Object.keys(DIALECTS).join(', ')} only.",
+        "fix": "Plug in a connection of a supported database: sqlSchedulerStore('<name of a {Object.keys(DIALECTS).join(' or ')} connection>'), or leave the store out to keep runs in memory.",
+        "packages": [
+          "@leyyo/scheduler-sql"
+        ],
+        "sites": [
+          {
+            "repo": "scheduler-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 261,
+            "message": "The scheduler's SQL store supports {Object.keys(DIALECTS).join(', ')}, not {db.tech}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.document.not-found",
+      "package": "@leyyo/webhook-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.document.not-found",
+        "kind": "error",
+        "message": "No document store is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of document stores (documents) when the store opens.",
+        "fix": "Create the store with the name \"{ref}\" (e.g. DocumentMongodb.named('{ref}').configure(...)), or pass the store itself.",
+        "packages": [
+          "@leyyo/webhook-document"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 602,
+            "message": "No document store is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t74",
+            "name": "an unknown store, another kind of object, or a use before open is a developer error",
+            "package": "@leyyo/webhook-document",
+            "repo": "webhook-mono",
+            "file": "workspaces/document/test/document-store.test.ts",
+            "line": 109
+          }
+        ],
+        "example": "test('[webhook-t74] an unknown store, another kind of object, or a use before open is a developer error', async () => {\n  await assert.rejects(\n    documentWebhookStore('nope').open(),\n    testMatch.error({ code: 'leyyo.webhook.document.not-found' }),\n  );\n  await assert.rejects(\n    documentWebhookStore({} as never).open(),\n    testMatch.error({ code: 'leyyo.webhook.document.wrong-kind' }),\n  );\n  await memory('unopened');\n  assert.equal(\n    await testTool.rejectionCodeOf(() => documentWebhookStore('unopened').findMessage('m')),\n    'leyyo.webhook.document.not-open',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.document.not-open",
+      "package": "@leyyo/webhook-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.document.not-open",
+        "kind": "error",
+        "message": "The document store is used before open()",
+        "hint": "webhooks opens its store before the first use; a store used directly must be opened first.",
+        "fix": "await store.open() before using it, or give it to webhooks.use(store).",
+        "packages": [
+          "@leyyo/webhook-document"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 583,
+            "message": "The document store is used before open()"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t74",
+            "name": "an unknown store, another kind of object, or a use before open is a developer error",
+            "package": "@leyyo/webhook-document",
+            "repo": "webhook-mono",
+            "file": "workspaces/document/test/document-store.test.ts",
+            "line": 109
+          }
+        ],
+        "example": "test('[webhook-t74] an unknown store, another kind of object, or a use before open is a developer error', async () => {\n  await assert.rejects(\n    documentWebhookStore('nope').open(),\n    testMatch.error({ code: 'leyyo.webhook.document.not-found' }),\n  );\n  await assert.rejects(\n    documentWebhookStore({} as never).open(),\n    testMatch.error({ code: 'leyyo.webhook.document.wrong-kind' }),\n  );\n  await memory('unopened');\n  assert.equal(\n    await testTool.rejectionCodeOf(() => documentWebhookStore('unopened').findMessage('m')),\n    'leyyo.webhook.document.not-open',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.document.wrong-kind",
+      "package": "@leyyo/webhook-document",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.document.wrong-kind",
+        "kind": "error",
+        "message": "The store takes a document store",
+        "hint": "documentWebhookStore takes a store of @leyyo/document: its name in documents, its token or the object.",
+        "fix": "documentWebhookStore('main'), or the store .attach() returned.",
+        "packages": [
+          "@leyyo/webhook-document"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/document/src/document-store.ts",
+            "line": 616,
+            "message": "The store takes a document store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t74",
+            "name": "an unknown store, another kind of object, or a use before open is a developer error",
+            "package": "@leyyo/webhook-document",
+            "repo": "webhook-mono",
+            "file": "workspaces/document/test/document-store.test.ts",
+            "line": 109
+          }
+        ],
+        "example": "test('[webhook-t74] an unknown store, another kind of object, or a use before open is a developer error', async () => {\n  await assert.rejects(\n    documentWebhookStore('nope').open(),\n    testMatch.error({ code: 'leyyo.webhook.document.not-found' }),\n  );\n  await assert.rejects(\n    documentWebhookStore({} as never).open(),\n    testMatch.error({ code: 'leyyo.webhook.document.wrong-kind' }),\n  );\n  await memory('unopened');\n  assert.equal(\n    await testTool.rejectionCodeOf(() => documentWebhookStore('unopened').findMessage('m')),\n    'leyyo.webhook.document.not-open',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.sql.missing-table",
+      "package": "@leyyo/webhook-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.sql.missing-table",
+        "kind": "error",
+        "message": "The tables of webhooks are missing or lack columns; make them with the schema step webhook (README) or set shouldCreateTables",
+        "hint": "The store reads and writes webhook_endpoints, webhook_messages, webhook_deliveries and webhook_attempts; it does not create them unless asked.",
+        "fix": "Run the schema step webhook (leyyo run core.schema), or let the store create them: sqlWebhookStore('main', { shouldCreateTables: true }).",
+        "packages": [
+          "@leyyo/webhook-sql"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 680,
+            "message": "The tables of webhooks are missing or lack columns; make them with the schema step webhook (README) or set shouldCreateTables"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t66",
+            "name": "a missing table stops the start unless it may be created; the schema step makes it",
+            "package": "@leyyo/webhook-sql",
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 217
+          }
+        ],
+        "example": "test('[webhook-t66] a missing table stops the start unless it may be created; the schema step makes it', async () => {\n  const db = await sqlite();\n  const store = sqlWebhookStore(db);\n  assert.ok(\n    (await store.planSchema?.())?.[0]?.startsWith('CREATE TABLE IF NOT EXISTS webhook_endpoints'),\n  );\n  await assert.rejects(\n    store.open(),\n    testMatch.error({ code: 'leyyo.webhook.sql.missing-table' }),\n  );\n  await store.applySchema?.();\n  await store.applySchema?.();\n  await store.open();\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.sql.not-found",
+      "package": "@leyyo/webhook-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.sql.not-found",
+        "kind": "error",
+        "message": "No SQL connection is named \"{ref}\"; attach it before the application starts",
+        "hint": "A name is looked up in the pool of SQL connections (sqls) when the store opens.",
+        "fix": "Create the connection with the name \"{ref}\" (e.g. SqlPostgres.named('{ref}').configure(...)), or pass the connection itself.",
+        "packages": [
+          "@leyyo/webhook-sql"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 644,
+            "message": "No SQL connection is named \"{ref}\"; attach it before the application starts"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t67",
+            "name": "an unknown connection, another kind of object, or a use before open is a developer error",
+            "package": "@leyyo/webhook-sql",
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 232
+          }
+        ],
+        "example": "  test('[webhook-t67] an unknown connection, another kind of object, or a use before open is a developer error', async () => {\n    await assert.rejects(\n      sqlWebhookStore('nope').open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.not-found' }),\n    );\n    await assert.rejects(\n      sqlWebhookStore({} as never).open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.wrong-kind' }),\n    );\n    assert.equal(\n      await testTool.rejectionCodeOf(() =>\n        sqlWebhookStore(`webhook-${String(count)}`).findEndpoint('ep'),\n      ),\n      'leyyo.webhook.sql.not-open',\n    );\n  });\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.sql.not-open",
+      "package": "@leyyo/webhook-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.sql.not-open",
+        "kind": "error",
+        "message": "The SQL store is used before open()",
+        "hint": "webhooks opens its store before the first use; a store used directly must be opened first.",
+        "fix": "await store.open() before using it, or give it to webhooks.use(store).",
+        "packages": [
+          "@leyyo/webhook-sql"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 625,
+            "message": "The SQL store is used before open()"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t67",
+            "name": "an unknown connection, another kind of object, or a use before open is a developer error",
+            "package": "@leyyo/webhook-sql",
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 232
+          }
+        ],
+        "example": "  test('[webhook-t67] an unknown connection, another kind of object, or a use before open is a developer error', async () => {\n    await assert.rejects(\n      sqlWebhookStore('nope').open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.not-found' }),\n    );\n    await assert.rejects(\n      sqlWebhookStore({} as never).open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.wrong-kind' }),\n    );\n    assert.equal(\n      await testTool.rejectionCodeOf(() =>\n        sqlWebhookStore(`webhook-${String(count)}`).findEndpoint('ep'),\n      ),\n      'leyyo.webhook.sql.not-open',\n    );\n  });\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.sql.unsupported-database",
+      "package": "@leyyo/webhook-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.sql.unsupported-database",
+        "kind": "error",
+        "message": "The SQL store of webhooks supports {supported}, not {db.tech}",
+        "hint": "The store writes SQL of its own per database; it has it for {supported} only.",
+        "fix": "Give a connection of a supported database, or use @leyyo/webhook-document.",
+        "packages": [
+          "@leyyo/webhook-sql"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 607,
+            "message": "The SQL store of webhooks supports {supported}, not {db.tech}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.sql.wrong-kind",
+      "package": "@leyyo/webhook-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.webhook.sql.wrong-kind",
+        "kind": "error",
+        "message": "The store takes a SQL connection",
+        "hint": "sqlWebhookStore takes a connection of @leyyo/sql: its name in sqls, its token or the object.",
+        "fix": "sqlWebhookStore('main'), or the connection .attach() returned.",
+        "packages": [
+          "@leyyo/webhook-sql"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 658,
+            "message": "The store takes a SQL connection"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t67",
+            "name": "an unknown connection, another kind of object, or a use before open is a developer error",
+            "package": "@leyyo/webhook-sql",
+            "repo": "webhook-mono",
+            "file": "workspaces/sql/test/sql-store.test.ts",
+            "line": 232
+          }
+        ],
+        "example": "  test('[webhook-t67] an unknown connection, another kind of object, or a use before open is a developer error', async () => {\n    await assert.rejects(\n      sqlWebhookStore('nope').open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.not-found' }),\n    );\n    await assert.rejects(\n      sqlWebhookStore({} as never).open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.wrong-kind' }),\n    );\n    assert.equal(\n      await testTool.rejectionCodeOf(() =>\n        sqlWebhookStore(`webhook-${String(count)}`).findEndpoint('ep'),\n      ),\n      'leyyo.webhook.sql.not-open',\n    );\n  });\n});",
         "mistakes": []
       }
     }

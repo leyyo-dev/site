@@ -68,16 +68,16 @@ try {
     level: 'build',
     label: 'What the bytes say: the probe',
     summary:
-      'What a client declares can be a lie: a `.png` that is an HTML page, a PDF named `photo.jpg`. `@leyyo/file-probe` reads what a file is from its content and never from its name or its declaration. `fileProber.mediaType(head)` takes the type from the magic bytes (`file-type`) and gives `application/octet-stream` for what it does not know, so a `.png` that is an HTML page is refused by any allow list of images; an SVG has no magic bytes (it is XML text), so it is found from its start, also after an XML declaration, comments and a doctype, and stays `image/svg+xml`. `fileProber.imageSize(head)` reads the width and height from the header (`image-size`, no native library), `{}` for what is no image it reads. `fileProber.probe(head, sizeBytes)` gives both as a `FileProbe`, the shape the rules check. `head` is the first `fileProber.headBytes` (512 KiB: a JPEG may put its size after its EXIF data), read with a range from the bucket, never the whole file.',
+      'What a client declares can be a lie: a `.png` that is an HTML page, a PDF named `photo.jpg`. `@leyyo/file-probe` reads what a file is from its content and never from its name or its declaration. `fileProber.mediaType(head)` takes the type from the magic bytes (`file-type`) and gives `application/octet-stream` for what it does not know, so a `.png` that is an HTML page is refused by any allow list of images; an SVG has no magic bytes (it is XML text), so it is found from its start, also after an XML declaration, comments and a doctype, and stays `image/svg+xml`; the start is found by a scan that never steps back, over at most the first 4096 bytes (since 0.1.3; the regular expression before it backtracked exponentially on about 300 bytes of empty comments, a cheap way to hold a pod). `fileProber.storedType(declared, detected)` (since 0.1.3) gives the type a file is stored with: the type its magic bytes show, which the declared type must name (`image/jpg` counts as `image/jpeg`; no declaration and `application/octet-stream` accept anything); for content without magic bytes, the declared type, unless that type has magic bytes the content lacks (a “PNG” that is text) or is one a browser runs (HTML, XHTML, SVG, XML, XSL, JavaScript) and nothing confirms it. Anything else throws `FileTypeMismatchError` (422, `{ declared, detected }`): a mismatch is never stored, neither under the declared type nor quietly under the detected one, so what the client named is always what the bucket holds and what a download later serves. The flows of `@leyyo/file-chunked` and `@leyyo/file-direct` call it on every upload. `fileProber.imageSize(head)` reads the width and height from the header (`image-size`, no native library), `{}` for what is no image it reads. `fileProber.probe(head, sizeBytes)` gives both as a `FileProbe`, the shape the rules check. `head` is the first `fileProber.headBytes` (512 KiB: a JPEG may put its size after its EXIF data), read with a range from the bucket, never the whole file.',
     examples: [
       {
         id: 'uploads-probe',
         title: 'What a damage photo really is, and an invoice.png that is a web page',
         intro:
-          'A support agent opened an “invoice.png” a customer had uploaded, and it was an HTML page with a script. The name and the declared type are what the client says; the first bytes are what the file is. The end of an upload reads them from the bucket with a range; here `pngHead` builds the 33 bytes of a PNG header the bucket would give.',
+          'A support agent opened an “invoice.png” a customer had uploaded, and it was an HTML page with a script, served as a web page. The name and the declared type are what the client says; the first bytes are what the file is, and a declaration they contradict is refused rather than stored. The end of an upload reads them from the bucket with a range; here `pngHead` builds the 33 bytes of a PNG header the bucket would give.',
         kind: 'run',
         logs: false,
-        code: `import { fileProber } from '@leyyo/file-probe';
+        code: `import { fileProber, FileTypeMismatchError } from '@leyyo/file-probe';
 
 // hide-start
 const pngHead = (width: number, height: number): Uint8Array => {
@@ -97,7 +97,13 @@ const photo = await fileProber.probe(pngHead(1280, 960), 480_000); // the head: 
 out('photo', photo);
 
 const html = new TextEncoder().encode('<!doctype html><script>steal()</script>'); // uploaded as invoice.png, image/png
-out('invoice', await fileProber.probe(html, html.length));`,
+const invoice = await fileProber.probe(html, html.length);
+out('invoice', invoice);
+try {
+  fileProber.storedType('image/png', invoice.mediaType); // what the client declared, against what the bytes are
+} catch (e) {
+  if (e instanceof FileTypeMismatchError) out('refused', e.message); // a 422, and the object is deleted
+}`,
       },
     ],
     nest: '`FileTypeValidator` reads the magic bytes of a file Multer holds (in newer versions, through `file-type`); the size of an image is read with `sharp` or `image-size` by hand.',
@@ -243,7 +249,7 @@ out('normalized', mediaTypeMatcher.normalize(' Image/PNG; charset=utf-8 '));`,
     level: 'scale',
     label: 'fileProber.check: only what the rules ask for',
     summary:
-      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since 2.0.2 of `@leyyo/bucket-probe`, the package’s former name), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. When the source has no `content` but names the stored object, `source.object` (`ProbeObject`: `bucket`, `key`, `version?`, the storage’s own names), the scan is the verdict a scanning service has for that object (`scanObject` of the scanner, for a bucket GuardDuty or Defender watches; since 2.0.3 of `@leyyo/bucket-probe`, the package’s former name): `options.scanWait` (`{ waitMs, pollMs }`) is how long it waits for a verdict and how often it looks, one look by default, and a verdict still `pending` fails `@IsVirusFree` with "Is still being scanned for viruses" (see the flow). `content` wins when both are given. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.bucket.probe-content-missing` (a scan with neither `content` nor `object`), `leyyo.bucket.probe-location-missing` (a duration without `location`), `leyyo.bucket.scanner-objects-unsupported` (an `object` with an `options.scanner` that has no `scanObject`), `leyyo.bucket.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`; content with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`, and an object with only scanners of content (ClamAV) with `leyyo.scanner.none-for-objects`. Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
+      '`fileProber.check(Class, source, options?)` looks at the fields and rules of the class and reads only what they need. The media type and an image’s size are always read from `source.head` (cheap). A video’s or an audio file’s duration is read with ffprobe only when the class has a `durationSeconds` field, from `source.location`. A virus scan runs only when a field has `@IsVirusFree()` of `@leyyo/scanner`: the whole `source.content` goes to `options.scanner`: the bytes, a function giving them (`() => bucket.read(key)`; a function may return a promise since 2.0.2 of `@leyyo/bucket-probe`, the package’s former name), or a function opening a new stream of them (`() => createReadStream(path)`, read once, by one scanner). `options.scanner` is `scanners` of `@leyyo/scanner` by default (every attached scanner that scans content, merged), and the `ScanResult` is put into that field, where the validator checks it. `@leyyo/scanner` is an optional peer, loaded only when a class asks for a scan. When the source has no `content` but names the stored object, `source.object` (`ProbeObject`: `bucket`, `key`, `version?`, the storage’s own names), the scan is the verdict a scanning service has for that object (`scanObject` of the scanner, for a bucket GuardDuty or Defender watches; since 2.0.3 of `@leyyo/bucket-probe`, the package’s former name): `options.scanWait` (`{ waitMs, pollMs }`) is how long it waits for a verdict and how often it looks, one look by default, and a verdict still `pending` fails `@IsVirusFree` with "Is still being scanned for viruses" (see the flow). `content` wins when both are given. A class that asks for something the source cannot give is a developer error, never a file that passes unchecked: `leyyo.file.probe.probe-content-missing` (a scan with neither `content` nor `object`), `leyyo.file.probe.probe-location-missing` (a duration without `location`), `leyyo.file.probe.scanner-objects-unsupported` (an `object` with an `options.scanner` that has no `scanObject`), `leyyo.file.probe.scanner-missing` (a scan with no scanner given and `@leyyo/scanner` not installed). With the package installed and no scanner attached, the pool stops it with `leyyo.scanner.none-attached`; content with only scanners of stored objects attached (GuardDuty, Defender) with `leyyo.scanner.none-for-content`, and an object with only scanners of content (ClamAV) with `leyyo.scanner.none-for-objects`. Skipping `check` never lets a file pass `@IsVirusFree` either: the validator runs on an empty field and fails it (`Must be scanned for viruses`). `source.name` goes in too, for a class with a `name` field.',
     examples: [
       {
         id: 'uploads-check',
@@ -298,7 +304,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Video and audio durations',
     summary:
-      '`fileProber.video(source, { ffprobePath, timeoutMs })` runs ffprobe on a path or an address (a short-lived link of the bucket, so ffprobe reads only what it needs) and gives `{ durationSeconds, width, height }`, `{}` when ffprobe cannot read the file. ffprobe is not installed by the package: the image of the application brings it (`ffprobe` from `PATH` by default, 30 seconds at most). A missing command is the developer error `leyyo.bucket.ffprobe-missing`, never an empty answer; the source, which may be a signed address, never goes into an error or a log. In `fileProber.check`, the duration is read only for a class with `durationSeconds` and a file whose type is `video/*` or `audio/*`, and `@Min` / `@Max` on that field bound it.',
+      '`fileProber.video(source, { ffprobePath, timeoutMs })` runs ffprobe on a path or an address (a short-lived link of the bucket, so ffprobe reads only what it needs) and gives `{ durationSeconds, width, height }`, `{}` when ffprobe cannot read the file. ffprobe is not installed by the package: the image of the application brings it (`ffprobe` from `PATH` by default, 30 seconds at most). A missing command is the developer error `leyyo.file.probe.ffprobe-missing`, never an empty answer; the source, which may be a signed address, never goes into an error or a log. In `fileProber.check`, the duration is read only for a class with `durationSeconds` and a file whose type is `video/*` or `audio/*`, and `@Min` / `@Max` on that field bound it.',
     examples: [
       {
         id: 'uploads-video',
@@ -384,7 +390,7 @@ NodeHttpProvider.create().http({ uploadLimitBytes: 52_428_800 }).attach();`,
     level: 'scale',
     label: 'The flow of an upload, large files and cloud scans',
     summary:
-      'The packages of this page hold rules and the probe, not an upload flow. Two flows are built on them: chunked, resumable uploads (`@ChunkedUpload`, on the chunked uploads page) and uploads straight to the bucket (`@DirectUpload`, on the direct uploads page); a flow of your own looks like this one. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload gives `fileProber.check` the object instead of the content, `{ head, sizeBytes, object: { bucket, key } }` with `{ scanWait: { waitMs: 5000 } }`, with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure` attached. `check` asks for the service’s verdict (`scanners.scanObject`) and puts it into the `@IsVirusFree` field, which checks it: `pending` fails with "Is still being scanned for viruses", never passes as clean, and a threat with "Contains a virus". Giving such a pool the content instead stops with `leyyo.scanner.none-for-content`. A verdict that takes longer than a request can wait is no reason to delete the file: the record stays pending and the file is shown to nobody; a job of the application asks again later (`scanners.scanObject`), or the services’ events bring the verdict when it is final (`scanners.receive`, on the virus scanners page), and the file is shown once its verdict is `clean`.',
+      'The packages of this page hold rules and the probe, not an upload flow. Two flows are built on them: chunked, resumable uploads (`@ChunkedUpload`, on the chunked uploads page) and uploads straight to the bucket (`@DirectUpload`, on the direct uploads page); a flow of your own looks like this one. A common flow: the start checks the declaration and answers a signed `put` link of the bucket bound to the declared media type, so the browser sends the bytes to the storage directly; the end reads the first `fileProber.headBytes` with a range, runs `fileProber.check` and moves the object to its place or deletes it. Two things such an end needs, which `@DirectUpload` does since 0.1.7: the signed link stays valid while the end runs, so it first copies the sent object to a key of its own that no link can write, checks that copy and moves exactly it (else the bytes checked and the bytes moved may differ); and it compares the type the content shows with the type the link bound, with `fileProber.storedType`, so HTML sent under a link bound to `image/png` is refused (422 `FileTypeMismatchError`). A scan in `check` waits for the scanner inside the call: fine for a document or a photo. A large file (a video, an archive of hundreds of megabytes) is scanned after the upload, in a job of the application (a queue or a delayed job) that streams the object to `scanners.get(\'main\').scan(stream)` and marks the record; until then the file is not shown to anyone. A virus scan is never a validator (validators are synchronous) and never a leyyo hook (a hook is told what happened, it cannot stop it). When the bucket is one that GuardDuty Malware Protection for S3 or Microsoft Defender for Storage watches, no content goes to a scanner: the service scans the object in the storage once it lands, and the end of the upload gives `fileProber.check` the object instead of the content, `{ head, sizeBytes, object: { bucket, key } }` with `{ scanWait: { waitMs: 5000 } }`, with a connection of `@leyyo/scanner-aws` or `@leyyo/scanner-azure` attached. `check` asks for the service’s verdict (`scanners.scanObject`) and puts it into the `@IsVirusFree` field, which checks it: `pending` fails with "Is still being scanned for viruses", never passes as clean, and a threat with "Contains a virus". Giving such a pool the content instead stops with `leyyo.scanner.none-for-content`. A verdict that takes longer than a request can wait is no reason to delete the file: the record stays pending and the file is shown to nobody; a job of the application asks again later (`scanners.scanObject`), or the services’ events bring the verdict when it is final (`scanners.receive`, on the virus scanners page), and the file is shown once its verdict is `clean`.',
     examples: [
       {
         id: 'uploads-flow',
@@ -410,13 +416,18 @@ class DamagePhotoController {
   @Input(EndUpload)
   @Output(DamagePhotoContent)
   async end(body: EndUpload): Promise<DamagePhotoContent> {
-    const { info, body: stream } = await this.photos.get(body.key, { range: { start: 0, end: fileProber.headBytes - 1 } });
-    const head = await buffer(stream); // node:stream/consumers reads the web stream of the body
+    const held = body.key + '.' + randomUUID() + '.hold'; // a key no signed link writes
+    await this.photos.copy(body.key, held); // the link stays valid: check and move this copy, never body.key
+    await this.photos.delete(body.key);
     try {
-      return await fileProber.check<DamagePhotoContent>(DamagePhotoContent, { head, sizeBytes: info.size });
-    } catch (e) {
-      await this.photos.delete(body.key); // a lying upload is not kept
-      throw e;
+      const { info, body: stream } = await this.photos.get(held, { range: { start: 0, end: fileProber.headBytes - 1 } });
+      const head = await buffer(stream); // node:stream/consumers reads the web stream of the body
+      fileProber.storedType(info.contentType, await fileProber.mediaType(head)); // 422 when the bytes are not what the link bound
+      const checked = await fileProber.check<DamagePhotoContent>(DamagePhotoContent, { head, sizeBytes: info.size });
+      await this.photos.copy(held, body.key.replace('damage/', 'damage-checked/'), { canOverwrite: false }); // exactly the bytes checked
+      return checked;
+    } finally {
+      await this.photos.delete(held); // a lying upload is not kept, and no held copy stays
     }
   }
 }
@@ -432,7 +443,7 @@ class VideoScanJob {
   }
 }`,
         result:
-          'A wrong declaration is refused with 400 before any byte is sent; a lying upload is refused with 400 when it ends and deleted; a large file is shown once its job found it clean.',
+          'A wrong declaration is refused with 400 before any byte is sent; a lying upload is refused when it ends (400 for a rule, 422 for content that is not the bound type) and deleted; a large file is shown once its job found it clean.',
       },
       {
         id: 'uploads-object-scan',
@@ -557,11 +568,11 @@ export const UPLOADS_DEV_ERRORS: readonly { pkg: string; keys: readonly string[]
   {
     pkg: '@leyyo/file-probe',
     keys: [
-      'leyyo.bucket.ffprobe-missing',
-      'leyyo.bucket.probe-content-missing',
-      'leyyo.bucket.probe-location-missing',
-      'leyyo.bucket.scanner-objects-unsupported',
-      'leyyo.bucket.scanner-missing',
+      'leyyo.file.probe.ffprobe-missing',
+      'leyyo.file.probe.probe-content-missing',
+      'leyyo.file.probe.probe-location-missing',
+      'leyyo.file.probe.scanner-objects-unsupported',
+      'leyyo.file.probe.scanner-missing',
     ],
   },
 ];

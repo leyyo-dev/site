@@ -550,13 +550,13 @@ socket.on('rentals.changed', (data) => refresh(data.id)); // data: RentalChanged
     principles: ['secure-by-default', 'least-privilege'],
     label: 'Authentication after the upgrade',
     summary:
-      "A browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs, so a client authenticates with its first message after the upgrade, the reserved `auth` message: `{ type: 'auth', id, data: { authorization: 'Bearer ...' } }`. The `@OnAuthenticate()` handlers of the controllers verify it: the application puts its security middleware on one (`@Authenticate()` of `@leyyo/security`), which reads the message’s credentials as `CALL_REQUEST` of `@leyyo/core`. Only the headers of `credentialHeaders` (`['authorization']`) are taken, as texts (`InvalidCredentialsMessageError` otherwise). When every handler passes, the credentials replace those of the connection, `isAuthenticated` turns `true` and the answer is `true`; otherwise the first error is the answer and the connection keeps what it had. The handlers run in the connection’s context (values they set reach every later message) and again for every `auth`, so a new token before the old one expires refreshes the connection; `isAuthenticated` tells a refresh from a first sign-in. Without an `@OnAuthenticate` handler the server takes no `auth` message. `isAuthRequired` (`WS_IS_AUTH_REQUIRED`) answers every other message of a connection that has not authenticated with `UnauthenticatedConnectionError` (401), with or without a handler, so it learns nothing of the types, and sends it nothing (`send` answers `false`, no broadcast or room message); `authTimeoutMs` (`WS_AUTH_TIMEOUT_MS`) closes a connection that has not authenticated in time (`authentication timeout`) with the close code of credentials, `WS_AUTH_CLOSE_CODE` (`authCloseCode` of `.ws(...)`, which wins; since 2.0.20): 1008 (policy violation) by default, so no client of today sees another code, or a code of 3000-4999 the service picks (4401 by custom) so its clients tell a token problem from any other close; any other value fails the setup (`leyyo.websocket.invalid-auth-close-code`). The rider above stays connected meanwhile. Both are off by default; `.ws(...)` wins over the environment, so `0` and `false` there turn off what the environment turned on, and either one without an `@OnAuthenticate` handler fails the mount (`leyyo.websocket.no-authenticate`). When the verified claims (`AUTH_CLAIMS`) carry `exp`, the connection is closed then (`WS_AUTH_CLOSE_CODE`, `credentials expired`), unless a later `auth` moved it; this is always on. A message’s own `@Authenticate` still verifies the current credentials, so a token revoked while the connection is open is refused from that message on. `@OnConnect` runs at the upgrade, before any `auth`, with the upgrade request only: leave `@Authenticate` off it, and off `@OnDisconnect`, which runs when the token may have expired.",
+      "A browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs, so a client authenticates with its first message after the upgrade, the reserved `auth` message: `{ type: 'auth', id, data: { authorization: 'Bearer ...' } }`. The `@OnAuthenticate()` handlers of the controllers verify it: the application puts its security middleware on one (`@Authenticate()` of `@leyyo/security`), which reads the message’s credentials as `CALL_REQUEST` of `@leyyo/core`. Only the headers of `credentialHeaders` (`['authorization']`) are taken, as texts (`InvalidCredentialsMessageError` otherwise). When every handler passes, the credentials replace those of the connection, `isAuthenticated` turns `true` and the answer is `true`. A message of another shape (a cookie instead of the authorization) is answered with its error, and the connection keeps what it had. A handler that refuses (401 for a bad token) is answered with its error, then the connection is closed (`WS_AUTH_CLOSE_CODE`, `authentication rejected`; since 2.0.36, when it kept what it had before), and the client connects again with a good token. Why close: the refused handler ran in the connection’s context and may have left a part of the new identity there, and a context has no way to undo its writes. The handlers run in the connection’s context (values they set reach every later message) and again for every `auth`, so a new token before the old one expires refreshes the connection; `isAuthenticated` tells a refresh from a first sign-in. Without an `@OnAuthenticate` handler the server takes no `auth` message. `isAuthRequired` (`WS_IS_AUTH_REQUIRED`) answers every other message of a connection that has not authenticated with `UnauthenticatedConnectionError` (401), with or without a handler, so it learns nothing of the types, and sends it nothing (`send` answers `false`, no broadcast or room message); `authTimeoutMs` (`WS_AUTH_TIMEOUT_MS`) closes a connection that has not authenticated in time (`authentication timeout`) with the close code of credentials, `WS_AUTH_CLOSE_CODE` (`authCloseCode` of `.ws(...)`, which wins; since 2.0.20): 1008 (policy violation) by default, so no client of today sees another code, or a code of 3000-4999 the service picks (4401 by custom) so its clients tell a token problem from any other close; any other value fails the setup (`leyyo.websocket.invalid-auth-close-code`). The rider above stays connected meanwhile. Both are off by default; `.ws(...)` wins over the environment, so `0` and `false` there turn off what the environment turned on, and either one without an `@OnAuthenticate` handler fails the mount (`leyyo.websocket.no-authenticate`). When the verified claims (`AUTH_CLAIMS`) carry `exp`, the connection is closed then (`WS_AUTH_CLOSE_CODE`, `credentials expired`), unless a later `auth` moved it; this is always on. A message’s own `@Authenticate` still verifies the current credentials, so a token revoked while the connection is open is refused from that message on. `@OnConnect` runs at the upgrade, before any `auth`, with the upgrade request only: leave `@Authenticate` off it, and off `@OnDisconnect`, which runs when the token may have expired. When a security middleware on an `@OnConnect` handler verified the upgrade’s credentials anyway (a service client that can send a header), claims with `exp` close the connection at that time, as after an `auth` (since 2.0.36; before, such a connection outlived its token); it is not marked authenticated by it.",
     examples: [
       {
         id: 'websocket-authentication',
         title: 'A rider signs in on the socket',
         intro:
-          'A browser can’t set an `Authorization` header on a WebSocket upgrade, so the app signs in with its first message instead. With `isAuthRequired` every other message waits for it, a wrong token is refused without closing, and a connection that never signs in is closed after `authTimeoutMs`. `Token` stands for `@Authenticate()` of `@leyyo/security`: the same check runs on the routes. `connect` is a small client of the ws library (hidden): `ask` sends a message and waits for its answer, `pushed` keeps what the server sends unasked.',
+          'A browser can’t set an `Authorization` header on a WebSocket upgrade, so the app signs in with its first message instead. With `isAuthRequired` every other message waits for it, a message of the wrong shape is refused without closing, a wrong token is refused and closes the connection, and a connection that never signs in is closed after `authTimeoutMs`. `Token` stands for `@Authenticate()` of `@leyyo/security`: the same check runs on the routes. `connect` is a small client of the ws library (hidden): `ask` sends a message and waits for its answer, `pushed` keeps what the server sends unasked.',
         kind: 'run',
         logs: false,
         code: `// src/rentals/rental.socket.ts
@@ -647,8 +647,8 @@ const rider = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
 const early = await rider.ask('rentals.mine');
 out('before auth', early.data.name);
 
-const stolen = await rider.ask('auth', { authorization: 'Bearer stolen' });
-out('a wrong token', stolen.data.name);
+const cookie = await rider.ask('auth', { cookie: 'session=1' }); // not the authorization: the connection stays
+out('a cookie', cookie.data.name);
 
 const signedIn = await rider.ask('auth', { authorization: 'Bearer rider-u-42' });
 out('auth', signedIn.data);
@@ -656,8 +656,10 @@ out('auth', signedIn.data);
 const rentals = await rider.ask('rentals.mine');
 out('rentals', rentals.data);
 
-const cookie = await rider.ask('auth', { cookie: 'session=1' });
-out('a cookie', cookie.data.name);
+const thief = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
+const stolen = await thief.ask('auth', { authorization: 'Bearer stolen' });
+out('a wrong token', stolen.data.name);
+out('closed', await thief.closed); // connect again with a good token
 
 const silent = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
 out('closed', await silent.closed);
@@ -1718,7 +1720,7 @@ export const WS_OPTIONS = [
   {
     name: 'authCloseCode',
     value: '`WS_AUTH_CLOSE_CODE`, 1008',
-    what: 'the close code of a connection closed for its credentials (the auth deadline, the expiry, a Live call before `auth`); 1008 or 3000-4999',
+    what: 'the close code of a connection closed for its credentials (the auth deadline, the expiry, a refused `auth`, a Live call before `auth`); 1008 or 3000-4999',
   },
   {
     name: 'plugs',

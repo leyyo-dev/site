@@ -1,11 +1,12 @@
 /**
  * The scheduler page (`/scheduler/`): `@leyyo/scheduler` and the workspaces of leyyo/scheduler-mono
- * (croner, node-cron, k8s, sql, document, broker, http). A job and its run, the timing providers,
+ * (croner, node-cron, k8s, records, broker, http). A job and its run, the timing providers,
  * errors and progress, the remote control; one run per time across pods, limits, at least once,
  * resuming and missed times, commands from outside, hooks, Kubernetes CronJobs, settings and
- * metrics; a timing provider, a store and an extension of your own. The examples run in memory:
+ * metrics; the records store; a timing provider, a store and an extension of your own. The examples run in memory:
  * `ManualSchedulerProvider` of `@leyyo/scheduler/testing` (a timing provider that a test drives
- * with `tick`), the memory store, and SQLite in memory for the SQL store. Each runs in a process
+ * with `tick`), the memory store, and the records store on `MemoryEntityStore` of
+ * `@leyyo/entity/testing`, which stands for the PostgreSQL or MongoDB a service runs. Each runs in a process
  * of its own (`node commands/examples.cjs scheduler`, `isolate`); their outputs go into
  * `scheduler.generated.json`, without ids, times and durations.
  *
@@ -26,7 +27,7 @@ export const SCHEDULER_SECTIONS: readonly PiiSink[] = [
     principles: ['convention-over-configuration'],
     label: 'A job and its run',
     summary:
-      'A job is a class with `@Scheduler({ ... })` that extends `BaseScheduler<R, P>` and writes `run(ctx)`: `R` is what a run returns (a `SchedulerResult`, a plain object kept in the record), `P` the payload of a manual trigger. The class is injectable without `@Injectable` and is known by its FQN (its `@Fqn`, else the class name); two jobs with one identity are refused, at the latest at start (`leyyo.scheduler.duplicate-job`). That identity is the job’s name in the store, in the commands of the panel and in a CronJob’s arguments (`velo.fleet.BatteryCheckScheduler`), so renaming the class or its namespace renames the job, and its earlier runs and controls stay under the old name. `run` gets a `SchedulerContext`: `job`, `runId`, `trigger` (`schedule`, `start`, `manual`, `takeover`, `misfire`), `scheduledAt` (the time of the pattern, UTC) and `startedAt`, `payload`, `isDryRun`, `signal` (aborted at the timeout, at shutdown and by a cancel; a long loop checks it), `setProgress`, `addError`, `errors` and `previous`. Each run is a call of its own in a `cron` context, with the run id as its correlation id, except a run asked for by a call: the `trigger-job` command (`scheduler.commands.trigger`, also over the HTTP routes) keeps the correlation id of that call, so the call and the run’s log lines share it, and `trigger(Job, { correlationId })` takes the one given. A run ends in a `RunRecord`: its status, result, last progress, `errorCount` and first error, the pod, the times. `scheduler.trigger(Job, { payload, isDryRun, by, correlationId })` runs a job now and gives `{ runId, finished }`; `schedulerTesting.run(Job)` of `@leyyo/scheduler/testing` is the same for a test, and waits for the record. A job without a pattern runs only when triggered or, with `shouldRunOnStart`, once when the application is ready. Why a run has an id, a record and a result, when a cron function would be shorter: the question after a night job is always “did it run, on which pod, how far did it get, what did it find?”, and a function that returns nothing leaves only log lines to answer it.',
+      'A job is a class with `@Scheduler({ ... })` that extends `BaseScheduler<R, P>` and writes `run(ctx)`: `R` is what a run returns (a `SchedulerResult`, a plain object kept in the record), `P` the payload of a manual trigger. The class is injectable without `@Injectable` and is known by its FQN (its `@Fqn`, else the class name); two jobs with one identity are refused, at the latest at start (`leyyo.scheduler.duplicate-job`). That identity is the job’s name in the store, in the commands of the panel and in a CronJob’s arguments (`velo.fleet.BatteryCheckScheduler`), so renaming the class or its namespace renames the job, and its earlier runs and controls stay under the old name. A job class an application overrides (`@Overrider` of `@leyyo/core`, on the overrider page) is one job: it is mounted and run once, as the overrider, also when a list given by hand (`scheduler.mount({ jobs })`) names both classes or the job is triggered by either class, and it keeps the name of the class it overrides, so its runs, pauses and triggers are still found (since 2.0.42; before, a hand-written list naming both mounted the job twice, and it ran twice at each time). `run` gets a `SchedulerContext`: `job`, `runId`, `trigger` (`schedule`, `start`, `manual`, `takeover`, `misfire`), `scheduledAt` (the time of the pattern, UTC) and `startedAt`, `payload`, `isDryRun`, `signal` (aborted at the timeout, at shutdown and by a cancel; a long loop checks it), `setProgress`, `addError`, `errors` and `previous`. Each run is a call of its own in a `cron` context, with the run id as its correlation id, except a run asked for by a call: the `trigger-job` command (`scheduler.commands.trigger`, also over the HTTP routes) keeps the correlation id of that call, so the call and the run’s log lines share it, and `trigger(Job, { correlationId })` takes the one given. A run ends in a `RunRecord`: its status, result, last progress, `errorCount` and first error, the pod, the times. `scheduler.trigger(Job, { payload, isDryRun, by, correlationId })` runs a job now and gives `{ runId, finished }`; `schedulerTesting.run(Job)` of `@leyyo/scheduler/testing` is the same for a test, and waits for the record. A job without a pattern runs only when triggered or, with `shouldRunOnStart`, once when the application is ready. Why a run has an id, a record and a result, when a cron function would be shorter: the question after a night job is always “did it run, on which pod, how far did it get, what did it find?”, and a function that returns nothing leaves only log lines to answer it.',
     examples: [
       {
         id: 'scheduler-job',
@@ -251,22 +252,23 @@ await scheduler.drain(); // hide`,
     id: 'stores',
     level: 'scale',
     principles: ['single-source'],
-    label: 'One run per time across pods: the stores',
+    label: 'One run per time across pods: memory or records',
     summary:
-      'Without a store every pod runs every job and keeps its history in memory. A store makes a scheduled time run once across the pods: the run id of a scheduled run is a UUID v5 of the job and its time, the same on every pod, and the pod whose insert of that id comes first runs it; the others find it taken and do nothing (at most once). A start run (`shouldRunOnStart`) is claimed once per deploy, with the application’s version in place of the time; a manual run gets a UUID v7. With `canOverlap: false` (the default) the claim also looks for a `running` run of the job whose heartbeat is fresh, on any pod, and records the new one `skipped` (`overlap`). When the store cannot be reached at the claim, the run is `skipped` (`store-down`) and the error logged, so "once" is never broken. Why a row in the database and not a Redis lock with a time to live: Redis is a cache here, and a restart of it would forget the claim and let a second pod run the same time; the insert of an id every pod computes alike needs no lock, no clock agreement and no cleanup. The price: “at most once” means a pod that dies in the middle of a run loses that run, its record left `running` with a heartbeat that stopped, until someone clears it to `abandoned` or the job asks for `delivery: \'at-least-once\'` (below). `sqlSchedulerStore(ref, { shouldCreateTables })` of `@leyyo/scheduler-sql` keeps `scheduler_runs` and `scheduler_controls` on a connection of `@leyyo/sql` (PostgreSQL and SQLite; another database stops the start with `leyyo.scheduler.sql.unsupported-database`); the claim is one `INSERT ... ON CONFLICT DO NOTHING` and a job that cannot overlap holds a lock row by the database’s clock, so of two pods with different run ids exactly one runs. Without `shouldCreateTables` a missing table or column stops the start (`leyyo.scheduler.sql.missing-tables`); the DDL is in the package’s README. `documentSchedulerStore(ref, { runs, controls, shouldCreateCollections })` of `@leyyo/scheduler-document` does the same on a store of `@leyyo/document` (Couchbase, MongoDB, ...): the claim is an `insert` of the run id, times are ISO strings, and its overlap check and insert are two steps, so two different times of one job claimed at the same moment may both run. A plug is given by name, DI token or the object itself, resolved at start, or by a function (`PlugFactory`) called at every use, for a connection made while the application runs (one per tenant). Without a hook that keeps the history, the store removes runs older than 30 days itself, at most once a day per process.',
+      "Without a store every pod runs every job and keeps its history in memory (`memorySchedulerStore({ maxRunsPerJob })`, the default store): at most 100 runs per job besides the age of `purge`, the oldest ended runs dropped first when a run is claimed or ends, a `running` run never, so a job that runs every minute does not grow the pod’s memory without end, also while a hook keeps the history elsewhere. It is for one pod and for tests: it is not shared (`isShared: false`), so `delivery: 'at-least-once'` and `misfirePolicy: 'run-once'` refuse it at start. A store the pods share makes a scheduled time run once across them: the run id of a scheduled run is a UUID v5 of the job and its time, the same on every pod, and the pod whose insert of that id comes first runs it; the others find it taken and do nothing (at most once). A start run (`shouldRunOnStart`) is claimed once per deploy, with the application’s version in place of the time; a manual run gets a UUID v7. With `canOverlap: false` (the default) a job also holds one record per job while it runs, on any pod, and a new run that finds it held by a fresh heartbeat is recorded `skipped` (`overlap`), so of two pods with different run ids exactly one runs. When the store cannot be reached at the claim, the run is `skipped` (`store-down`) and the error logged, so \"once\" is never broken. Why a record in the database and not a Redis lock with a time to live: Redis is a cache here, and a restart of it would forget the claim and let a second pod run the same time; the insert of an id every pod computes alike needs no lock and no cleanup. The price: “at most once” means a pod that dies in the middle of a run loses that run, its record left `running` with a heartbeat that stopped, until someone clears it to `abandoned` or the job asks for `delivery: 'at-least-once'` (below). The shared store is `recordsSchedulerStore({ store: 'main' })` of `@leyyo/scheduler-records`: it keeps the runs and the controls as system records of `@leyyo/entity-records` on the entity store the repositories already use, so the scheduler runs on every database the entity stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of its own. It replaced `@leyyo/scheduler-sql` and `@leyyo/scheduler-document` on 2026-12-02, which are gone. Without a hook that keeps the history, the store removes runs older than 30 days itself, at most once a day per process.",
     examples: [
       {
-        id: 'scheduler-sql',
+        id: 'scheduler-records',
         title: 'Three pods, one rebalancing at 08:00, none beside a run that is still moving bikes',
         intro:
-          'With three pods each running croner, the vans got three orders at 08:00 to move the same bikes. Now the runs go into a table the pods share: the first insert of 08:00 wins and the second finds it taken; at 08:02 the 08:00 run is still moving bikes, so that time is skipped as an overlap. SQLite in memory here; in production the same line takes the PostgreSQL connection of the service, and the second tick stands for another pod.',
+          'With three pods each running croner, the vans got three orders at 08:00 to move the same bikes. Now the runs go into a table the pods share: the first insert of 08:00 wins and the second finds it taken; at 08:02 the 08:00 run is still moving bikes, so that time is skipped as an overlap. The memory entity store stands for the PostgreSQL of the service, and the second tick stands for another pod.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
-import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { recordsSchedulerStore } from '@leyyo/scheduler-records';
 
 const FQN = defineNamespace('velo.fleet');
 
@@ -282,11 +284,13 @@ class RebalanceScheduler extends BaseScheduler<{ moved: number }> {
   }
 }
 
-// src/main.ts: SqlPostgres in production
-const db = SqlSqlite.create('fleet').configure({ file: ':memory:' }).attach();
-await db.connect(); // hide
+// src/main.ts
+config.load({ sources: [envSource({ env: {} })] }); // hide
+await MemoryEntityStore.create('main').attach().connect(); // hide
+// PostgresEntityStore.create().database('main').attach(); the entity store of the repositories
+const store = recordsSchedulerStore({ store: 'main', shouldCreateCollections: true }); // the pods share its tables
 const timing = ManualSchedulerProvider.create() // CronerProvider.create() in production
-  .scheduler({ store: sqlSchedulerStore('fleet', { shouldCreateTables: true }) }) // the pods share this table
+  .scheduler({ store })
   .attach();
 scheduler.mount({ jobs: [RebalanceScheduler] }); // hide
 await scheduler.start(); // hide
@@ -301,35 +305,129 @@ await new Promise((resolve) => setTimeout(resolve, 50));
 finishMoving();
 await new Promise((resolve) => setTimeout(resolve, 50));
 // hide-end
-const { rows } = await db.execute('SELECT scheduled_at, trigger_kind, status, skip_reason, result FROM scheduler_runs ORDER BY scheduled_at');
-out('scheduler_runs', rows);
+const rows = await store.runs.collection.find({ isConsistent: true });
+out('leyyo_scheduler_runs', rows
+  .map((r) => r.value)
+  .sort((a, b) => Number(a['scheduledMs']) - Number(b['scheduledMs']))
+  .map((run) => ({ scheduledAt: run['scheduledAt'], trigger: run['trigger'], status: run['status'], skipReason: run['skipReason'], result: run['result'] })));
 await scheduler.drain(); // hide`,
-      },
-      {
-        id: 'scheduler-document',
-        title: 'The same on Couchbase, and a store per tenant',
-        intro:
-          'The billing service keeps its records in Couchbase, so its runs go there too; the white-label shops each have a database of their own. A store takes a name, a token, the object, or a function called at every use.',
-        kind: 'code',
-        code: `// src/main.ts
-import { DOCUMENT_COUCHBASE_CONFIG, DocumentCouchbase } from '@leyyo/document-couchbase';
-import { CronerProvider } from '@leyyo/scheduler-croner';
-import { documentSchedulerStore } from '@leyyo/scheduler-document';
-import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
-
-DocumentCouchbase.configure(DOCUMENT_COUCHBASE_CONFIG); // main, DOCUMENT_COUCHBASE_*
-
-CronerProvider.create()
-  .scheduler({ store: documentSchedulerStore('main', { shouldCreateCollections: true }) })
-  .attach();
-
-// a SQL connection per tenant, attached on demand: resolved at every use, prepared once each
-sqlSchedulerStore(() => tenantDbName(), { shouldCreateTables: true });`,
-        result:
-          'The runs go to `scheduler_runs` and the controls to `scheduler_controls`, with the indexes `ix_scheduler_runs_job_started`, `ix_scheduler_runs_started` and `ix_scheduler_controls_kind_at`; a name with no connection behind it stops the start with `leyyo.scheduler.plug-not-found`.',
       },
     ],
     nest: '`@nestjs/schedule` runs every `@Cron` on every pod; one run per time needs a lock of your own (a Redis lock with a TTL, a library such as a distributed lock), and the history is a table you write.',
+  },
+  {
+    id: 'records',
+    level: 'scale',
+    principles: ['solid-d', 'fail-fast'],
+    label: 'The records store: what to attach',
+    summary:
+      "`recordsSchedulerStore({ store, clockRefreshMs, shouldCreateCollections })` (`RecordsSchedulerStoreOptions`) takes the entity store by its name, `main` when left out, never a driver: the application attaches the entity store as it does for its repositories (`PostgresEntityStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the scheduler follows. The store’s `name`, in the logs, is `records:{store}`, and it is shared (`isShared: true`), which at least once and run once need. `open()`, which the scheduler calls before its first use of the store, finds the entity store and checks that it has a clock (the heartbeats of running runs) and expiry (the purge): an entity store that is not attached stops it with `leyyo.entity.store.not-found`, one without a clock or expiry with `leyyo.entity.store.no-capability`. These are the developer errors of `@leyyo/entity`; the store has none of its own. The entity store is given by name only, never by a token, an object or a function per tenant as the broker and HTTP plugs may be, since the record layer defines its collections once, for one entity store. Why on the record layer rather than SQL and document code of its own: one claim, one clock and one write order on every database, the same ones the locks and the webhooks use, and one package to keep instead of two. The package is experimental: no stability promise yet.",
+    examples: [
+      {
+        id: 'scheduler-records-not-found',
+        title: 'A store named after the wrong database stops the start',
+        intro:
+          'The billing service attaches its entity store as `main`, and a developer wrote the scheduler’s store for `billing`, the name of the database. The opening stops at once with a key that says what is missing, instead of jobs that seem to run and keep no record.',
+        kind: 'run',
+        logs: false,
+        code: `// src/main.ts
+import type { DeveloperError } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { recordsSchedulerStore } from '@leyyo/scheduler-records';
+
+config.load({ sources: [envSource({ env: {} })] }); // hide
+await MemoryEntityStore.create('main').attach().connect(); // hide
+try {
+  await recordsSchedulerStore({ store: 'billing' }).open(); // what the scheduler does before its first run
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}`,
+      },
+    ],
+    nest: 'A lock and a history table per database the service may run on, each written by hand.',
+  },
+  {
+    id: 'store-tables',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'Collections and the schema',
+    summary:
+      'Two collections in the namespace `scheduler` of the record layer, named with the prefix `LEYYO_TABLE_PREFIX` of `@leyyo/entity-records` (`leyyo_` by default): tables on a SQL database, collections on a document one. `leyyo_scheduler_runs` keeps a run under its id: the `RunRecord` in JSON with its times as ISO strings, plus `startedMs` and `scheduledMs` for the queries; its indexes are `job` (job, startedMs) for the history, `planned` (job, trigger, scheduledMs) for `lastScheduled` and `started` (startedMs) for the purge. `leyyo_scheduler_controls` keeps three kinds of record: a job’s control under its FQN (`pause`, `disabled`, `stopped`, `changes`), the claim of a timed change under `change:<claim id>`, and the running run of a job that cannot overlap under `running:<job>`, with its last heartbeat in `keptMs`; its index `kept` (keptMs) serves the purge. A job’s FQN has no colon, so these keys never meet a control. Every write is an insert of an absent key or a write at the revision read, so of many pods one wins and no write needs a transaction; a control two pods change at once is read again, up to five times, then `JobControlConflictError`. The purge is `expire` of the record layer: one `DELETE` where the database has it, else a sweep by revision. The history reads the entity store’s collection on the index `job`, since the record layer’s `find` takes no offset and gives no count. `store.planSchema()` lists what the store makes and `store.applySchema()` makes it; `shouldCreateCollections: true` runs it at `open`, and without it the collections must exist. Pods that start together may all make them: on PostgreSQL the second `CREATE TABLE IF NOT EXISTS` may fail on the catalog while the first runs, so a failed creation runs again, three times in all, and finds what the other pod made. The tables of the old SQL store (`scheduler_runs`, `scheduler_controls`) and the collections of the document store are not read: a service that moves starts a new history, and the old one stays in those tables until the service drops them.',
+    examples: [
+      {
+        id: 'scheduler-records-plan',
+        title: 'What the DBA reads before the first deploy',
+        intro:
+          'Velo’s DBA wanted to see what the scheduler would create in the billing database before the first deploy, not find it there afterwards. The plan names every collection and index; the same plan makes tables on PostgreSQL and collections on MongoDB.',
+        kind: 'run',
+        logs: false,
+        code: `// scripts/scheduler-schema.ts
+import { config, envSource } from '@leyyo/core'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { recordsSchedulerStore } from '@leyyo/scheduler-records';
+
+config.load({ sources: [envSource({ env: {} })] }); // hide
+await MemoryEntityStore.create('main').attach().connect(); // hide
+const store = recordsSchedulerStore({ store: 'main' });
+// the dry run
+out('plan', await store.planSchema());
+// what a deploy step runs; shouldCreateCollections: true does it at open
+await store.applySchema();`,
+      },
+    ],
+    nest: 'A migration written by hand for each database the service may run on.',
+  },
+  {
+    id: 'store-clock',
+    level: 'scale',
+    principles: ['timeouts'],
+    label: 'The store’s clock',
+    summary:
+      "Pods’ clocks differ, so the records store judges a stuck run by one clock. The running run of a job that cannot overlap (`running:<job>`) keeps its last heartbeat as the store’s time, `now()` of the record layer: the database’s own time on PostgreSQL, MySQL, SQL Server and Oracle, `localTime` of MongoDB, `NOW_MILLIS()` of Couchbase, `GetCurrentTimestamp()` of Cosmos DB, the same clock the locks and the webhooks use. A new run takes that record over only when its heartbeat is older than the claim’s `staleMs` by the same clock; a pod whose clock runs ahead does not find a live run stale. The store reads that clock at most every `clockRefreshMs` (10 s; `0` reads it every time) and uses the offset between; `store.now()` gives the store’s time. The run record keeps its own `heartbeatAt` from the pod, which the takeover of `delivery: 'at-least-once'` reads, and the purge’s time is the scheduler’s (now less 30 days), handed to the store.",
+    examples: [],
+    nest: 'Each worker compares heartbeats with its own clock.',
+  },
+  {
+    id: 'store-testing',
+    level: 'build',
+    principles: ['fail-fast'],
+    label: 'Testing with the records store',
+    summary:
+      'A test of a job needs no store: the memory store is the default, and `schedulerTesting.run(Job)` runs it at once. Where a test should run the claim, the overlap lock and the controls of production, give it the records store on `MemoryEntityStore` of `@leyyo/entity/testing`, with `shouldCreateCollections: true`; `.clock(fn)` of the memory entity store moves the store’s clock by hand. Between tests, `entityStores.$testReset()` forgets the entity stores and `schedulerTesting.reset()` the jobs, the runs and the timing provider, so each test attaches its own. The records store passes the shared suite of the stores (`schedulerStoreSuite`) on the memory entity store, and on PostgreSQL, MySQL, MongoDB and Couchbase in its own tests.',
+    examples: [
+      {
+        id: 'scheduler-records-test',
+        title: 'The records store in a test, on the memory entity store',
+        intro:
+          'Velo’s fleet tests check that the 08:00 rebalancing runs once when two pods tick it, and the team wanted the claim of production in that test, not a map in memory.',
+        kind: 'code',
+        code: `// test/rebalance.test.ts
+import { beforeAll, beforeEach } from 'vitest';
+import { config } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
+import { entityStores } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { ManualSchedulerProvider, schedulerTesting } from '@leyyo/scheduler/testing';
+import { recordsSchedulerStore } from '@leyyo/scheduler-records';
+
+beforeAll(() => {
+  // the table prefix is read from the config; a test without an application loads it
+  if (!config.isLoaded) config.load({ sources: [testTool.source({})] });
+});
+beforeEach(async () => {
+  entityStores.$testReset();
+  schedulerTesting.reset();
+  await MemoryEntityStore.create('main').attach().connect();
+  ManualSchedulerProvider.create()
+    .scheduler({ store: recordsSchedulerStore({ store: 'main', shouldCreateCollections: true }) })
+    .attach();
+});`,
+        result:
+          'Every test runs on an empty entity store `main`, with the claims, the overlap lock and the store’s clock the service has in production.',
+      },
+    ],
+    nest: 'A mocked lock, or a test database the whole suite shares.',
   },
   {
     id: 'lazy-jobs',
@@ -337,7 +435,7 @@ sqlSchedulerStore(() => tenantDbName(), { shouldCreateTables: true });`,
     principles: ['single-source'],
     label: 'A daily job loaded only by the pod that runs it',
     summary:
-      "A job of `@Scheduler` is imported at start, since its decorator must run for the job to be known. A report that runs once a day need not be loaded for the other 23 hours, nor on the nine pods of ten that never claim its run. A lazy job is declared by the FQN of its class with `scheduler.lazy(fqn, options)` and found through a unit of `@leyyo/core` (`defineUnit`); at start its pattern and time zone are checked and the next time is computed, but nothing is imported. When a time is due, every pod claims the run in the store as for every job, and only the pod that wins imports the file and runs it: a daily job on ten pods loads on one. Why the options sit on `scheduler.lazy` and nowhere else: the scheduler must know when to run a job it has not loaded, so the declaration is the only source, and a class that declares options too is refused (`leyyo.scheduler.lazy-declared-twice`); an FQN that no unit lists stops the start (`leyyo.scheduler.lazy-without-unit`). `preloadMs` imports the job that long before its next time so the first run does not wait for the import; it is off by default, because a preload runs on every pod that times the job, which is what the claim saves. `state`, `history`, pause and resume, enable and disable work by FQN on a job never loaded (`state` says `isLazy` and `isLoaded`); a trigger loads it on the pod that runs it. A failed load fails that run only, with `leyyo.scheduler.lazy-load-failed` or `lazy-not-a-job`, and the next run tries again. Measured over a simulated week, a lazy job starts the service with 403 modules against 1,349 for a job that imports its package, and its first weekly run pays the import (about 103 ms against 13 ms); after that run both hold the same. What it does not do: loaded code stays until the process ends (JavaScript can not unload a module), unless the job is isolated (below), and a unit loads whole, so a job meant to load alone has a unit of its own. A job can instead keep its options on its class and be marked `@Lazy()` of `@leyyo/core`: `leyyo gen` writes the options of its `@Scheduler` into `src/leyyo.lazy.gen.ts` (a record of kind `scheduler`), which `main.ts` imports first, and no unit and no `scheduler.lazy` call is written. At start the job is mounted from its record (`lazyRecords.of('scheduler')`), importing nothing: its options are checked as a class’s would be (a broken pattern or time zone stops the start), it is timed, and `state` says `isLazy: true`; a process with records and no other job still counts as configured. On its first run it behaves as a job of `scheduler.lazy`, and `preloadMs` is an option of `@Scheduler` too, used only for a lazy job. When the class loads, its options are compared with the record: a difference (`leyyo gen` was not run after they changed) is the developer warning `leyyo.core.lazy.stale.record`, and the job keeps the recorded options, its recorded pattern too, until the next start. Loaded at start (`LEYYO_LAZY=off` in tests, or another module imported the file), the job is mounted from its class as an eager one (`isLazy: false`), and core warns `leyyo.core.lazy.loaded.at.start` unless `LEYYO_LAZY=off`. A job marked `@Lazy()` and declared with `scheduler.lazy` too fails the start with `leyyo.scheduler.duplicate-job`; the options must be literal values, which `leyyo gen` checks. A job marked `@Isolated()` of `@leyyo/core` as well (`@Lazy() @Isolated() @Scheduler`) frees what it imported after every run: `leyyo gen` writes `url` and `isolated: true` on its record, it is timed from the record like every `@Lazy()` job, and `state` says `isLazy: true`, `isLoaded: false` and `isIsolated: true`, `isLoaded` staying `false` after its runs. The pod that claims a run imports nothing: it opens the run’s `cron` context and calls a worker of its own through `isolated.entry(record.fqn, record.url)`, which imports the class, runs that one run and is terminated. In the worker `run(ctx)` sees the same context and a `SchedulerContext` with the run’s `job`, `runId`, `trigger`, `scheduledAt`, `startedAt`, `payload`, `isDryRun`, `previous` and `signal`; `ctx.setProgress` and `ctx.addError` reach the run on the main thread as notices (`isolated.notify`), an added error revived as its class; `onError`, triggers, dry runs and payloads work as for any job, and the worker’s log lines are written by the main thread in the run’s context. `timeoutMs` is the deadline of the worker too (the run ends `timeout` with `RunTimeoutError`); a cancel, the timeout and the drain abort the worker’s `isolated.signal`, a worker that ignores it is terminated one heartbeat later, and the application’s stop terminates any worker still alive after the drain hooks. An error the job throws fails the run and is logged once, in the worker; a failure before `run` began (the worker did not start, a module that does not export the class: `leyyo.core.isolated.wrong-module`) or of the worker itself fails the run and is logged on the main thread as `isolated run failed in its worker`, and the next run starts a new worker. Since the main thread never loads the class, the worker compares its `@Scheduler` options with the record’s hash: a difference is the developer warning `leyyo.scheduler.isolated.stale.record`, the run goes on, and the job keeps its recorded options until the next start. `preloadMs` is ignored, since each run imports the class in its own worker anyway. Under `LEYYO_LAZY=off`, or when another module imported the file, the job runs on the main thread like every `@Lazy()` job loaded at start. Each run costs a worker start and the imports again, about 70 ms on a built application (the isolated workers page): for a job that runs a few times a day, not every few seconds. The other areas that run handlers have the same form: `listeners.lazy` of `@leyyo/broker`, `workers.lazy` of `@leyyo/queue`, `subscribers.lazy` of `@leyyo/pubsub`, `mqttSubscribers.lazy` of `@leyyo/mqtt` and `wsServer.lazy` of `@leyyo/websocket` declare a class by its FQN with its topics, queues, channels, filters or message types, subscribe or route at start and load the class on its first message or job. All rest on `lazyHost` of `@leyyo/core`, so the check at start, the shared load and the failed load tried again on the next use are the same; what a failed load costs is each area’s own (the lazy loading page lists them).",
+      "A job of `@Scheduler` is imported at start, since its decorator must run for the job to be known. A report that runs once a day need not be loaded for the other 23 hours, nor on the nine pods of ten that never claim its run. A lazy job is declared by the FQN of its class with `scheduler.lazy(fqn, options)` and found through a unit of `@leyyo/core` (`defineUnit`); at start its pattern and time zone are checked and the next time is computed, but nothing is imported. When a time is due, every pod claims the run in the store as for every job, and only the pod that wins imports the file and runs it: a daily job on ten pods loads on one. Why the options sit on `scheduler.lazy` and nowhere else: the scheduler must know when to run a job it has not loaded, so the declaration is the only source, and a class that declares options too is refused (`leyyo.scheduler.lazy-declared-twice`); an FQN that no unit lists stops the start (`leyyo.scheduler.lazy-without-unit`). `preloadMs` imports the job that long before its next time so the first run does not wait for the import; it is off by default, because a preload runs on every pod that times the job, which is what the claim saves. `state`, `history`, pause and resume, enable and disable work by FQN on a job never loaded (`state` says `isLazy` and `isLoaded`); a trigger loads it on the pod that runs it. A failed load fails that run only, with `leyyo.scheduler.lazy-load-failed` or `lazy-not-a-job`, and the next run tries again. Measured over a simulated week, a lazy job starts the service with 403 modules against 1,349 for a job that imports its package, and its first weekly run pays the import (about 103 ms against 13 ms); after that run both hold the same. What it does not do: loaded code stays until the process ends (JavaScript can not unload a module), unless the job is isolated (below), and a unit loads whole, so a job meant to load alone has a unit of its own. A job can instead keep its options on its class and be marked `@Lazy()` of `@leyyo/core`: `leyyo gen` writes the options of its `@Scheduler` into `src/leyyo.lazy.gen.ts` (a record of kind `scheduler`), which `main.ts` imports first, and no unit and no `scheduler.lazy` call is written. At start the job is mounted from its record (`lazyRecords.of('scheduler')`), importing nothing: its options are checked as a class’s would be (a broken pattern or time zone stops the start), it is timed, and `state` says `isLazy: true`; a process with records and no other job still counts as configured. On its first run it behaves as a job of `scheduler.lazy`, and `preloadMs` is an option of `@Scheduler` too, used only for a lazy job. When the class loads, its options are compared with the record: a difference (`leyyo gen` was not run after they changed) is the developer warning `leyyo.core.lazy.stale.record`, and the job keeps the recorded options, its recorded pattern too, until the next start. Loaded at start (`LEYYO_LAZY=off` in tests, or another module imported the file), the job is mounted from its class as an eager one (`isLazy: false`), and core warns `leyyo.core.lazy.loaded.at.start` unless `LEYYO_LAZY=off`. A job marked `@Lazy()` and declared with `scheduler.lazy` too fails the start with `leyyo.scheduler.duplicate-job`; the options must be literal values, which `leyyo gen` checks. A job marked `@Isolated()` of `@leyyo/core` as well (`@Lazy() @Isolated() @Scheduler`) keeps what it imports off the main thread, every run in a worker of its own: `leyyo gen` writes `url` and `isolated: true` on its record, it is timed from the record like every `@Lazy()` job, and `state` says `isLazy: true`, `isLoaded: false` and `isIsolated: true`, `isLoaded` staying `false` after its runs. The pod that claims a run imports nothing: it opens the run’s `cron` context and calls a worker of its own through `isolated.entry(record.fqn, record.url)`, which imports the class, runs that one run and is terminated. In the worker `run(ctx)` sees the same context and a `SchedulerContext` with the run’s `job`, `runId`, `trigger`, `scheduledAt`, `startedAt`, `payload`, `isDryRun`, `previous` and `signal`; `ctx.setProgress` and `ctx.addError` reach the run on the main thread as notices (`isolated.notify`), an added error revived as its class; `onError`, triggers, dry runs and payloads work as for any job, and the worker’s log lines are written by the main thread in the run’s context. `timeoutMs` is the deadline of the worker too (the run ends `timeout` with `RunTimeoutError`); a cancel, the timeout and the drain abort the worker’s `isolated.signal`, a worker that ignores it is terminated one heartbeat later, and the application’s stop terminates any worker still alive after the drain hooks. An error the job throws fails the run and is logged once, in the worker; a failure before `run` began (the worker did not start, a module that does not export the class: `leyyo.core.isolated.wrong-module`) or of the worker itself fails the run and is logged on the main thread as `isolated run failed in its worker`, and the next run starts a new worker. Since the main thread never loads the class, the worker compares its `@Scheduler` options with the record’s hash: a difference is the developer warning `leyyo.scheduler.isolated.stale.record`, the run goes on, and the job keeps its recorded options until the next start. `preloadMs` is ignored, since each run imports the class in its own worker anyway. Under `LEYYO_LAZY=off`, or when another module imported the file, the job runs on the main thread like every `@Lazy()` job loaded at start. Each run costs a worker start and the imports again, about 70 ms on a built application (the isolated workers page): for a job that runs a few times a day, not every few seconds. The other areas that run handlers have the same form: `listeners.lazy` of `@leyyo/broker`, `workers.lazy` of `@leyyo/queue`, `subscribers.lazy` of `@leyyo/pubsub`, `mqttSubscribers.lazy` of `@leyyo/mqtt` and `wsServer.lazy` of `@leyyo/websocket` declare a class by its FQN with its topics, queues, channels, filters or message types, subscribe or route at start and load the class on its first message or job. All rest on `lazyHost` of `@leyyo/core`, so the check at start, the shared load and the failed load tried again on the next use are the same; what a failed load costs is each area’s own (the lazy loading page lists them).",
     examples: [
       {
         id: 'scheduler-lazy-job',
@@ -579,9 +677,10 @@ out('nextNight', { status: nextNight.status, result: nextNight.result });`,
         logs: false,
         code: `import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, type SchedulerContext } from '@leyyo/scheduler';
+import { config, envSource } from '@leyyo/core'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
-import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { recordsSchedulerStore } from '@leyyo/scheduler-records';
 
 const FQN = defineNamespace('velo.billing');
 
@@ -595,9 +694,9 @@ class SettlementScheduler extends BaseScheduler<{ day: string }> {
 }
 
 // src/main.ts
-const db = SqlSqlite.create('billing').configure({ file: ':memory:' }).attach();
-await db.connect(); // hide
-const store = sqlSchedulerStore('billing', { shouldCreateTables: true });
+config.load({ sources: [envSource({ env: {} })] }); // hide
+await MemoryEntityStore.create('main').attach().connect(); // hide
+const store = recordsSchedulerStore({ store: 'main', shouldCreateCollections: true });
 // hide-start
 await store.open();
 const night = new Date('2026-11-23T03:00:00Z');
@@ -628,22 +727,23 @@ await scheduler.drain(); // hide`,
     principles: ['least-privilege', 'secure-by-default'],
     label: 'The remote control: commands, the broker, HTTP',
     summary:
-      'Every way in goes through one interface, `scheduler.commands` (`SchedulerCommands`): `trigger`, `pause`, `resume`, `enable`, `disable`, `schedule`, `unschedule`, `cancel`, `clear`, `stopAll`, `startAll`, `state`, `jobs`, with jobs named by their FQN and times as ISO strings (`InvalidTimeError`, `InvalidChangeError` for bad ones). A hook transport attached with `scheduler.hook(transport)` brings its command channels (`SCHEDULER_COMMAND_CHANNELS`: `scheduler.trigger-job`, `pause-job`, `resume-job`, `enable-job`, `disable-job`, `schedule-change`, `unschedule-change`, `cancel-run`, `clear-run`, `stop-all`, `start-all`), consumed from the start until the drain: a trigger and a clear `shared` (one pod of the service), every other command `broadcast` (every pod, so a control holds also with the store in memory and only the pod of a run cancels it). Why broadcast for a pause: each pod reads the control before each run, and a pod with no shared store would never hear a pause that reached only one of its siblings; a broadcast group is one group per pod, named after its `HOSTNAME`. `brokerSchedulerCommands(ref)` of `@leyyo/scheduler-broker` takes the same channels as topics (`SCHEDULER_TOPICS`) of a broker of `@leyyo/broker`, as an extension. Both hand the data to `scheduler.runCommand(channel, data)`: a command may name its `service` and runs only where it is missing or equals the service’s own name; `stop-all`, `start-all` and `trigger-job` without it (`SCHEDULER_TARGETED_CHANNELS`) are dropped with a warning; a malformed one is dropped, and a job or a run this process does not have is skipped. With `HUB_VERIFY_KEY` (or `HUB_SIGNING_KEY`) of `@leyyo/core` set, only a command the central application signed runs; without a key whoever can write on the channels is trusted, and a trigger’s payload reaches the job unchecked (`P` is only a TypeScript type), so a job that takes one checks it. `httpSchedulerApi({ authorize })` of `@leyyo/scheduler-http` opens the endpoints of `SchedulerApi` under `/leyyo/scheduler/...` only when the setup asks for them; `POST .../stop-all` and `.../start-all` take an optional `reason`, as their channels take `{ reason?, by? }`. `authorize(call, ctx)` is required and runs before every route, the reading ones and the event stream too (`false` is 403); a trigger answers 202 with its run id, `start-all` 204. Who did a command over HTTP is the `sub` of the caller’s claims, never the body. Another service calls the endpoints with a `@Remote` class extending `SchedulerApi`.',
+      'Every way in goes through one interface, `scheduler.commands` (`SchedulerCommands`): `trigger`, `pause`, `resume`, `enable`, `disable`, `schedule`, `unschedule`, `cancel`, `clear`, `stopAll`, `startAll`, `state`, `jobs`, with jobs named by their FQN and times as ISO strings (`InvalidTimeError`, `InvalidChangeError` for bad ones). A hook transport attached with `scheduler.hook(transport)` brings its command channels (`SCHEDULER_COMMAND_CHANNELS`: `scheduler.trigger-job`, `pause-job`, `resume-job`, `enable-job`, `disable-job`, `schedule-change`, `unschedule-change`, `cancel-run`, `clear-run`, `stop-all`, `start-all`), consumed from the start until the drain: a trigger and a clear `shared` (one pod of the service), every other command `broadcast` (every pod, so a control holds also with the store in memory and only the pod of a run cancels it). Why broadcast for a pause: each pod reads the control before each run, and a pod with no shared store would never hear a pause that reached only one of its siblings; a broadcast group is one group per pod, named after its `HOSTNAME`. `brokerSchedulerCommands(ref)` of `@leyyo/scheduler-broker` takes the same channels as topics (`SCHEDULER_TOPICS`) of a broker of `@leyyo/broker`, as an extension. Both hand the data to `scheduler.runCommand(channel, data)`: a command may name its `service` and runs only where it is missing or equals the service’s own name; `stop-all`, `start-all` and `trigger-job` without it (`SCHEDULER_TARGETED_CHANNELS`) are dropped with a warning; a malformed one is dropped, and a job or a run this process does not have is skipped. With `HUB_VERIFY_KEY` (or `HUB_SIGNING_KEY`) of `@leyyo/core` set, only a command the central application signed runs; without a key, outside production, whoever can write on the channels is trusted. In production (`deployment.environment` of `@leyyo/core`, which is `production` until `DEPLOY_ENV` or `NODE_ENV` states the environment, and not `IS_LOCAL=true`) a command without a key is refused as `unsigned`, and a scheduler that takes commands (a transport of `scheduler.hook`, the broker plug) says so once at start with an error line; the jobs still run as timed. A trigger’s payload reaches the job unchecked (`P` is only a TypeScript type), so a job that takes one checks it. `httpSchedulerApi({ authorize })` of `@leyyo/scheduler-http` opens the endpoints of `SchedulerApi` under `/leyyo/scheduler/...` only when the setup asks for them; `POST .../stop-all` and `.../start-all` take an optional `reason`, as their channels take `{ reason?, by? }`. `authorize(call, ctx)` is required and runs before every route, the reading ones and the event stream too (`false` is 403); a trigger answers 202 with its run id, `start-all` 204. Who did a command over HTTP is the `sub` of the caller’s claims, never the body. Another service calls the endpoints with a `@Remote` class extending `SchedulerApi`.',
     examples: [
       {
         id: 'scheduler-remote',
         title: 'The central panel pauses the rebalancing, then runs it for one station',
         intro:
-          'The Galata bridge closed for a marathon, and the vans could not cross. From the central panel, operations paused the rebalancing on every pod, then ran it once for Kadıköy alone. `panel` stands for the HTTP or broker transport the panel writes on (hidden: it keeps the handler of each channel and delivers what the panel sends); the service is `rentals`.',
+          'The Galata bridge closed for a marathon, and the vans could not cross. From the central panel, operations paused the rebalancing on every pod, then ran it once for Kadıköy alone. `panel` stands for the HTTP or broker transport the panel writes on (hidden: it keeps the handler of each channel and delivers what the panel sends); the service is `rentals`. The panel signs what it sends with the hub’s key (`hubSigning.sign`, which the central application does), and the deploy gives the service the key to check it (hidden): in production an unsigned command is dropped.',
         kind: 'run',
         logs: false,
-        code: `import { BadRequestError, defineNamespace, Fqn, type HookConsumeOptions, type HookTransport } from '@leyyo/core';
+        code: `import { BadRequestError, config, defineNamespace, envSource, Fqn, hubSigning, type HookConsumeOptions, type HookTransport } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SCHEDULER_COMMAND_CHANNELS, type SchedulerContext } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.fleet');
 
 // hide-start
+config.load({ sources: [envSource({ env: { HUB_SIGNING_KEY: 'velo-hub-signing-key-of-32-bytes-at-least' } })] });
 class PanelTransport implements HookTransport {
   readonly channels = new Map<string, (data: unknown) => Promise<void>>();
   send(): Promise<void> {
@@ -679,11 +779,11 @@ await scheduler.start(); // hide
 
 // what the panel sends, on scheduler.pause-job (every pod) and scheduler.trigger-job (one pod)
 const job = 'velo.fleet.RebalanceScheduler';
-await panel.deliver(SCHEDULER_COMMAND_CHANNELS.pauseJob, { job, reason: 'bridge closed', by: 'panel' });
+await panel.deliver(SCHEDULER_COMMAND_CHANNELS.pauseJob, await hubSigning.sign(SCHEDULER_COMMAND_CHANNELS.pauseJob, { job, reason: 'bridge closed', by: 'panel' }));
 const state = await scheduler.state(RebalanceScheduler);
 out('state', { isPaused: state.isPaused, pausedBy: state.pause?.by });
 
-await panel.deliver(SCHEDULER_COMMAND_CHANNELS.triggerJob, { service: 'rentals', job, payload: { station: 'kadikoy' }, by: 'panel' });
+await panel.deliver(SCHEDULER_COMMAND_CHANNELS.triggerJob, await hubSigning.sign(SCHEDULER_COMMAND_CHANNELS.triggerJob, { service: 'rentals', job, payload: { station: 'kadikoy' }, by: 'panel' }));
 await new Promise((resolve) => setTimeout(resolve, 30)); // hide
 const { items: [run] } = await scheduler.history(RebalanceScheduler);
 out('run', { trigger: run?.trigger, triggeredBy: run?.triggeredBy, result: run?.result });
@@ -754,11 +854,11 @@ import { Remote } from '@leyyo/http';
 import { CronerProvider } from '@leyyo/scheduler-croner';
 import { brokerSchedulerCommands } from '@leyyo/scheduler-broker';
 import { httpSchedulerApi, SchedulerApi } from '@leyyo/scheduler-http';
-import { sqlSchedulerStore } from '@leyyo/scheduler-sql';
+import { recordsSchedulerStore } from '@leyyo/scheduler-records';
 
 CronerProvider.create()
   .scheduler({
-    store: sqlSchedulerStore('main'),
+    store: recordsSchedulerStore({ store: 'main' }),
     extensions: [
       brokerSchedulerCommands('events'), // a broker of @leyyo/broker: name, token or object
       httpSchedulerApi({
@@ -875,7 +975,7 @@ class SettlementScheduler extends BaseScheduler<{ settled: number }> {
   }
 }
 
-K8sCronJobProvider.create().attach(); // main.ts, with .scheduler({ store: sqlSchedulerStore('main') })
+K8sCronJobProvider.create().attach(); // main.ts, with .scheduler({ store: recordsSchedulerStore({ store: 'main' }) })
 
 // LEYYO_TASK_ARGS='["velo.billing.SettlementScheduler","2026-11-25T00:00:00Z"]'
 const run = await runJobTask.run(['velo.billing.SettlementScheduler', '2026-11-25T00:00:00Z']);
@@ -1085,7 +1185,7 @@ schedulerSuite(1, (options) => PlatformTimerProvider.create().scheduler(options)
     principles: ['solid-d'],
     label: 'A store and a plug of your own',
     summary:
-      "Another database becomes a store by implementing `SchedulerStore`: `name`, `isShared` (whether the pods share it; `at-least-once` needs it, and a store that leaves it out is taken as shared), `open()`, `claim(record, options)` answering a `ClaimOutcome` (`claimed`, `taken`, or `overlap` with the record written `skipped`), atomic also across run ids for a job that cannot overlap, `update(record)` (an ended record never goes back to `running`), `findRun`, `listRuns(job, page)` (newest first, a `RunPage`), `findControl`, `setControl`, `purge(before)`, and optionally `claimChange(claim)` (a due timed change applied once) and `lastScheduled(job)` (for `misfirePolicy: 'run-once'`). `memorySchedulerStore()` is the default, one process, lost on restart. `storedControlCodec.fromStored(parts)` turns the JSON parts of a control (times as ISO strings, `StoredControlParts`) back into a `JobControl` with dates, for a store that keeps the control as JSON. `schedulerStoreSuite(file, create)` of `@leyyo/scheduler-testing` is the behaviour every store passes. A plug package resolves what it is given with `plugs.resolve(ref, kind)`, where a `PlugKind` says how its pool finds an object by name (`find`) and how to recognise one (`is`); `plugs.isFactory(ref, kind)` tells a function to be called at every use (a connection per tenant) from an object. A name with nothing behind it is `leyyo.scheduler.plug-not-found`, an object or token of another kind `leyyo.scheduler.plug-wrong-kind`.",
+      "A store on a database the entity stores already reach needs none of this: the records store is such a store, a few calls on the system records of `@leyyo/entity-records`. For anything else a store implements `SchedulerStore`: `name`, `isShared` (whether the pods share it; `at-least-once` needs it, and a store that leaves it out is taken as shared), `open()`, `claim(record, options)` answering a `ClaimOutcome` (`claimed`, `taken`, or `overlap` with the record written `skipped`), atomic also across run ids for a job that cannot overlap, `update(record)` (an ended record never goes back to `running`), `findRun`, `listRuns(job, page)` (newest first, a `RunPage`), `findControl`, `setControl`, `purge(before)`, and optionally `claimChange(claim)` (a due timed change applied once) and `lastScheduled(job)` (for `misfirePolicy: 'run-once'`). `memorySchedulerStore()` is the default, one process, lost on restart, at most `maxRunsPerJob` (100, `DEFAULT_MAX_RUNS_PER_JOB`) runs per job. `storedControlCodec.fromStored(parts)` turns the JSON parts of a control (times as ISO strings, `StoredControlParts`) back into a `JobControl` with dates, for a store that keeps the control as JSON. `schedulerStoreSuite(file, create)` of `@leyyo/scheduler-testing` is the behaviour every store passes. A plug package resolves what it is given with `plugs.resolve(ref, kind)`, where a `PlugKind` says how its pool finds an object by name (`find`) and how to recognise one (`is`); `plugs.isFactory(ref, kind)` tells a function to be called at every use (a connection per tenant) from an object. A name with nothing behind it is `leyyo.scheduler.plug-not-found`, an object or token of another kind `leyyo.scheduler.plug-wrong-kind`.",
     examples: [
       {
         id: 'scheduler-own-store',
@@ -1286,7 +1386,7 @@ export const SCHEDULER_JOB_OPTIONS: readonly { option: string; does: string }[] 
 export const SCHEDULER_SETUP_OPTIONS: readonly { option: string; does: string }[] = [
   {
     option: 'store',
-    does: 'a `SchedulerStore`: `sqlSchedulerStore(ref)`, `documentSchedulerStore(ref)`; in memory by default',
+    does: 'a `SchedulerStore`: `recordsSchedulerStore({ store })` of `@leyyo/scheduler-records`; in memory by default',
   },
   {
     option: 'extensions',

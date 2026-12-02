@@ -50,8 +50,13 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/cloud/': 'Cloud credentials',
   '/test-kit/': 'Testing',
   '/test-containers/': 'Test containers',
+  '/tutorial-testing/': 'Tutorial: tests',
+  '/tutorial-live/': 'Tutorial: a live screen',
+  '/tutorial-uploads/': 'Tutorial: photos and documents',
+  '/tutorial-from-nestjs/': 'Tutorial: from NestJS',
   '/common-mistakes/': 'Common mistakes',
   '/measured-vs-nestjs/': 'Measured against NestJS',
+  '/measured-lazy-loading/': 'Lazy loading, measured against NestJS',
   '/footprint/': 'Install footprint',
   '/cold-start/': 'Cold start',
   '/trade-offs/': 'Deliberate trade-offs',
@@ -112,6 +117,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/brokers/': 'Message brokers',
   '/pubsub/': 'Pub/sub',
   '/queues/': 'Job queues',
+  '/locks/': 'Distributed locks',
   '/mqtt/': 'MQTT',
   '/local-events/': 'Local events',
   '/outbox-sagas/': 'Outbox and sagas',
@@ -192,6 +198,31 @@ export const RELATIONS: readonly Relation[] = [
     about: 'MQTT publishers in an isolated worker send through the main thread',
   },
   {
+    a: '/brokers/#errors',
+    b: '/providers/#own-connection',
+    about: 'the listeners of an optional broker come back through the restore of its connection',
+  },
+  {
+    a: '/queues/#errors',
+    b: '/providers/#own-connection',
+    about: 'the workers of an optional queue come back through the restore of its connection',
+  },
+  {
+    a: '/pubsub/#errors',
+    b: '/providers/#own-connection',
+    about: 'the subscribers of an optional connection come back through its restore',
+  },
+  {
+    a: '/mqtt/#errors',
+    b: '/providers/#own-connection',
+    about: 'MQTT subscribers of an optional connection come back through its restore',
+  },
+  {
+    a: '/entity/#relations',
+    b: '/manifest/#what',
+    about: 'the kind, role and inverse sides of a relation in the manifest',
+  },
+  {
     a: '/test-containers/',
     b: '/test-kit/#shared-suites',
     about: 'the servers a shared suite runs against, and the Env block its tests take',
@@ -200,7 +231,7 @@ export const RELATIONS: readonly Relation[] = [
     a: '/isolated-workers/#why',
     b: '/lazy-loading/#unit',
     about:
-      'a lazy unit stays loaded once imported; an isolated call frees what it imported when it ends',
+      'a lazy unit stays loaded once imported; an isolated call keeps what it imports off the main thread',
   },
   {
     a: '/isolated-workers/#when',
@@ -316,7 +347,44 @@ export const RELATIONS: readonly Relation[] = [
     a: '/measured-vs-nestjs/',
     b: '/lazy-loading/#unit',
     about:
-      'lazy loading measured against `LazyModuleLoader` and eager modules: a tie on the areas, the lead from the framework',
+      'lazy loading measured against `LazyModuleLoader` and eager modules: equal times, fewer modules from the framework',
+  },
+  {
+    a: '/measured-lazy-loading/',
+    b: '/measured-vs-nestjs/',
+    about: 'the other topics of the same repository, request by request',
+  },
+  {
+    a: '/measured-lazy-loading/',
+    b: '/lazy-loading/#records',
+    about: '`@Lazy()` on a controller or a job, the form the lazy rows were measured with',
+  },
+  {
+    a: '/measured-lazy-loading/',
+    b: '/lazy-loading/#unit',
+    about:
+      'units and `lazyEntry` next to `LazyModuleLoader`: every row, with the spread of the runs',
+  },
+  {
+    a: '/measured-lazy-loading/',
+    b: '/isolated-workers/#cost',
+    about:
+      'a worker per heavy call next to `worker_threads` and Piscina: the main thread comes back, the RSS does not',
+  },
+  {
+    a: '/measured-lazy-loading/',
+    b: '/scheduler/#lazy-jobs',
+    about: 'lazy jobs over a simulated week, next to `@Cron` with `LazyModuleLoader`',
+  },
+  {
+    a: '/measured-lazy-loading/',
+    b: '/footprint/',
+    about: 'the size of the framework under the areas: the packages a new application installs',
+  },
+  {
+    a: '/measured-lazy-loading/',
+    b: '/cold-start/',
+    about: 'where the time to the first answer of a leyyo process goes',
   },
   {
     a: '/lifecycle/#shutdown',
@@ -614,19 +682,34 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the same schema-at-start rule: the webhook and delayed steps of core.schema',
   },
   {
-    a: '/webhook-stores/#sql',
-    b: '/sql/#connect',
-    about: 'the webhook store on a connection the application attached',
+    a: '/webhook-stores/#records',
+    b: '/entity/#system-records',
+    about: 'endpoints, messages, deliveries and attempts as system records on the entity store',
   },
   {
-    a: '/webhook-stores/#sql',
-    b: '/newsql/#spanner',
-    about: 'Spanner: INSERT OR IGNORE and nullable integers kept as text',
+    a: '/webhook-stores/#records',
+    b: '/locks/#stores',
+    about: 'the same record layer under the webhooks and the locks, by name of the entity store',
   },
   {
-    a: '/webhook-stores/#document',
-    b: '/document/#cas',
-    about: 'deliveries claimed and changed under their CAS',
+    a: '/webhook-stores/#clock',
+    b: '/locks/#clocks',
+    about: 'the clock of the entity store, for due times and leases alike',
+  },
+  {
+    a: '/webhook-stores/#claims',
+    b: '/entity/#system-records',
+    about: 'claimDue of the record layer: SKIP LOCKED where native, else by revision',
+  },
+  {
+    a: '/webhooks/#emit',
+    b: '/webhook-stores/#order',
+    about: 'the message written first, hidden until its deliveries exist, on every database',
+  },
+  {
+    a: '/webhook-stores/#testing',
+    b: '/webhooks/#testing',
+    about: 'the memory store and receiver, or the records store on the memory entity store',
   },
   {
     a: '/webhook-routes/#controllers',
@@ -1274,13 +1357,23 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/scheduler/#jobs',
-    b: '/sql/#connect',
-    about: 'one run per scheduled time across pods, kept in SQL',
+    b: '/overrider/#replace',
+    about: 'an overridden job is one job, run once as the overrider under its target’s name',
   },
   {
-    a: '/scheduler/#jobs',
-    b: '/document/#connect',
-    about: 'one run per scheduled time across pods, kept in a document store',
+    a: '/scheduler/#records',
+    b: '/entity/#system-records',
+    about: 'runs and controls of the scheduler as system records on the entity store',
+  },
+  {
+    a: '/scheduler/#records',
+    b: '/locks/#stores',
+    about: 'the same record layer under the scheduler and the locks, by name of the entity store',
+  },
+  {
+    a: '/scheduler/#store-clock',
+    b: '/webhook-stores/#clock',
+    about: 'the clock of the entity store, for heartbeats, due times and leases alike',
   },
   {
     a: '/scheduler/#jobs',
@@ -1463,6 +1556,22 @@ export const RELATIONS: readonly Relation[] = [
     a: '/cookies-sessions-limits/#limit',
     b: '/environment-keys/',
     about: 'the keys of the caller middleware',
+  },
+  {
+    a: '/cookies-sessions-limits/#idempotency-running',
+    b: '/locks/#long-work',
+    about: 'the lease that holds an idempotent call while it runs',
+  },
+  {
+    a: '/cookies-sessions-limits/#idempotency',
+    b: '/payments/#idempotency',
+    about:
+      'two different keys: one keeps your route from running twice, the other keeps the payment provider from charging twice',
+  },
+  {
+    a: '/cookies-sessions-limits/#idempotency-store',
+    b: '/entity/#system-records',
+    about: 'the kept answers of idempotent routes as system records on the entity store',
   },
   {
     a: '/iam/#jwt',
@@ -2054,7 +2163,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/error-classes/#hidden',
     b: '/developer-errors/#answered',
-    about: 'a developer error answers InternalError too',
+    about: 'a developer error answers `leyyo.core.InternalError` too',
   },
   {
     a: '/texts/#errors',
@@ -2100,6 +2209,16 @@ export const RELATIONS: readonly Relation[] = [
     a: '/api-docs/#validators',
     b: '/validators/',
     about: 'a rule written once, read by the server and the document',
+  },
+  {
+    a: '/standards/',
+    b: '/cookies-sessions-limits/#limit',
+    about: 'the RateLimit headers of the IETF draft, and the Fetch Metadata guard of CSRF',
+  },
+  {
+    a: '/standards/',
+    b: '/reading-headers/#agent',
+    about: 'the browser and device from User-Agent Client Hints',
   },
   {
     a: '/standards/',
@@ -2627,6 +2746,11 @@ export const RELATIONS: readonly Relation[] = [
     about: 'one set of operators on every data source',
   },
   {
+    a: '/document/#queries',
+    b: '/entity/#lists',
+    about: 'a regular expression from a caller stays in the same linear subset',
+  },
+  {
     a: '/search/#records',
     b: '/cache/#revisions',
     about: 'writes that only one writer wins',
@@ -2901,6 +3025,11 @@ export const RELATIONS: readonly Relation[] = [
     a: '/grpc/#errors',
     b: '/remote-client/#errors',
     about: 'errors revived by their class on the calling side',
+  },
+  {
+    a: '/grpc/#third-party',
+    b: '/remote-client/#third-party',
+    about: 'the audience of a client: what a third party gets and what its answers may do',
   },
   {
     a: '/grpc/#code-first',
@@ -3251,6 +3380,42 @@ export const RELATIONS: readonly Relation[] = [
     about: 'fencing a message or a job whose lease was lost',
   },
   {
+    a: '/locks/#fence',
+    b: '/queues/#lease',
+    about: 'a lost lease, fenced so the late write does not land',
+  },
+  {
+    a: '/locks/#fence',
+    b: '/scheduler/#limits',
+    about: 'a holder whose lease ended, kept from writing',
+  },
+  {
+    a: '/locks/#stores',
+    b: '/delayed-jobs/#stores',
+    about:
+      'why locks have a Redis store and delayed jobs have none, and why a job’s claim is not a lock',
+  },
+  {
+    a: '/delayed-jobs/#store-records',
+    b: '/entity/#system-records',
+    about: 'delayed jobs and their record references as system records on the entity store',
+  },
+  {
+    a: '/delayed-jobs/#store-clock',
+    b: '/locks/#clocks',
+    about: 'the clock of the entity store, for due times, claims and leases alike',
+  },
+  {
+    a: '/locks/#stores',
+    b: '/cache/#topology',
+    about: 'a Redis without disk: a lost lock only frees its key early',
+  },
+  {
+    a: '/locks/#stores',
+    b: '/entity/#system-records',
+    about: 'the leases of a lock as system records on the entity store',
+  },
+  {
     a: '/pubsub/#drivers',
     b: '/cache/#topology',
     about: 'Redis on one server, for pub/sub and for the cache',
@@ -3385,6 +3550,220 @@ export const RELATIONS: readonly Relation[] = [
     a: '/support-policy/',
     b: '/edge-runtimes/#node-only',
     about: 'the runtime floor, Node.js 24 and later, and what runs on an edge runtime already',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/test-kit/#app',
+    about:
+      'the tests of the rental service: a service, a controller with a stand-in, an HTTP reply',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/test-kit/#vitest',
+    about: 'useTestApp and mockOf in the test files of a service',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/test-kit/#factories',
+    about: 'twelve bikes made by a factory for a test of a page of the fleet',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/test-kit/#calls',
+    about: 'the settings of a test, and the log line a call left',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/settings/#mistakes',
+    about: 'a discount the settings refuse stops the start of a test, as it would a deploy',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/personal-data/#log',
+    about: 'a test reads the log line of a rental with the rider and the phone masked',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/queues/#retries',
+    about: 'a mail job retried on the memory queue, and one that fails for good',
+  },
+  {
+    a: '/tutorial-testing/',
+    b: '/entity/#stores',
+    about: 'the memory entity store in the tests of the bikes',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/tutorial-testing/',
+    about: 'the tutorial before: the rental service tested and green, where the live screen starts',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/graphql/#http',
+    about: 'the desk screen asks /graphql for the rentals and the bikes in one request',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/graphql/#errors',
+    about: 'a refused field is null, with the name of its error in extensions',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/graphql/#enums',
+    about: 'the kinds of the bikes as GraphQL enum values, E_BIKE for e-bike',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/entity/#relations',
+    about: 'the brand of a bike over GraphQL, as its lookup',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/literals/#define',
+    about: 'the countries of the brands become a literal with an FQN, so GraphQL can name them',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/lifecycle/#order',
+    about: 'the HTTP server attached before GraphqlHttpHost adds its routes, with before:',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/websocket/#contract',
+    about: 'the message contract of the desk screen, shared with its front end as types',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/websocket/#authentication',
+    about: 'the desk screen signs in with its first message, auth',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/websocket/#relay',
+    about: 'a broadcast listener tells the screens of each pod; a relay is the other way',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/websocket/#testing',
+    about: 'a test of the desk screen on a real port, with a client of its own',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/brokers/#groups',
+    about: 'a broadcast listener, so every pod hears every event for its own screens',
+  },
+  {
+    a: '/tutorial-live/',
+    b: '/test-kit/#app',
+    about: 'a test application on a real server, http: false, for a socket',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/tutorial-live/',
+    about: 'the tutorial before: the desk screen live, where the photos and contracts start',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/uploads/#form-storage',
+    about: 'a damage photo in a multipart form, with @Upload limits on size and media types',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/uploads/#probe',
+    about: 'a web page named invoice.png refused by what its bytes are',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/uploads/#same-rules',
+    about: 'the media types of a photo as a rule of its content, checked by fileProber.check',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/bucket/#fs',
+    about: 'a folder of the project as the bucket of the photos and contracts',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/bucket/#links',
+    about: 'a signed link of the file system bucket, checked by a route of the application',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/file-downloads/#hook',
+    about: 'a small file hook over the bucket, until the company has a file service',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/file-downloads/#download',
+    about: 'the route of the signed links streams the file with @FileDownload',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/entity/#files',
+    about: 'a damage report keeps its photo as a file relation, shown as a FileLookup',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/chunked-uploads/#route',
+    about: 'the rental contracts filed in chunks with tus by the desk',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/chunked-uploads/#what-happens',
+    about: 'a chunk sent again after a cut is refused with 409; HEAD says where to go on',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/chunked-uploads/#sql-store',
+    about: 'the chunks of the contracts wait in SQLite until the last one came',
+  },
+  {
+    a: '/tutorial-uploads/',
+    b: '/direct-uploads/#steps',
+    about: 'when the browser should send the bytes to the storage itself instead of the API',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/trade-offs/',
+    about: 'what a NestJS service gives up when it moves: modules, string tokens, CommonJS',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/measured-vs-nestjs/',
+    about: 'the two compared on the same tasks, after a service moved with leyyo convert nest',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/handlers/#middleware',
+    about: 'a NestJS APP_GUARD with @Public() as an app-wide check and an opens-security decorator',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/config/#secrets',
+    about: 'the API key of a converted service made required and @Secret',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/dtos/#extra',
+    about:
+      'a field the DTO does not declare, dropped with a warning where whitelist dropped it silently',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/logging/#lines',
+    about:
+      'a NestJS log line with the id in its text, as a fixed sentence with the id in its fields',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/error-classes/#classes',
+    about:
+      'NotFoundException as NotFoundError, and the error bodies the clients see after the move',
+  },
+  {
+    a: '/tutorial-from-nestjs/',
+    b: '/test-kit/#app',
+    about: 'a test of the converted service without a server, the guard on every route',
   },
 ];
 

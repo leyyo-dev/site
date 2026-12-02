@@ -74,6 +74,12 @@
         "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.rentals\",\n  \"message\": \"unlock not sent: the broker is unreachable\",\n  \"fields\": {\n    \"bikeId\": \"b-17\"\n  }\n}"
       }
     ],
+    "mqtt-persistent-held-back": [
+      {
+        "label": "leyyo.mqtt.persistent-held-back",
+        "code": "\"The subscriber TelemetrySubscriber is held back on MQTT devices, which keeps a persistent session\""
+      }
+    ],
     "mqtt-connection-scope": [
       {
         "label": "scopes",

@@ -98,12 +98,20 @@
     ],
     "history-isolation": [
       {
-        "label": "total",
-        "code": "2"
+        "label": "kadikoy",
+        "code": "[\n  {\n    \"event\": \"record-created\",\n    \"isolation\": {\n      \"branch\": \"kadikoy\"\n    }\n  }\n]"
       },
       {
-        "label": "branches",
-        "code": "[\n  \"besiktas\",\n  \"kadikoy\"\n]"
+        "label": "besiktas",
+        "code": "{\n  \"limit\": 20,\n  \"offset\": 0,\n  \"total\": 1\n}"
+      },
+      {
+        "label": "unnamed.status",
+        "code": "400"
+      },
+      {
+        "label": "unnamed.params",
+        "code": "{\n  \"field\": \"isolation\"\n}"
       }
     ],
     "history-protected": [

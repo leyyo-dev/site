@@ -3403,6 +3403,8 @@ export class PricesController {
     // The takeover of a dead pod's run is scheduler-t129 of scheduler-mono (`delivery:
     // 'at-least-once'`), not part of that measurement. The measurement also found a leyyo defect:
     // two replicas creating the store's tables at the same moment raced; @leyyo/scheduler-sql 2.0.8 fixed it.
+    // On 2026-12-02 @leyyo/scheduler-records replaced @leyyo/scheduler-sql (the same claim: the first
+    // insert of the run id wins); main.ts shows it, and the sample is not measured on it yet.
     id: 'cron-once',
     title: 'A cron job once, not once per pod',
     situation:
@@ -3448,7 +3450,7 @@ export class StockCountScheduler extends BaseScheduler {
           file: 'main.ts',
           lang: 'ts',
           code: `CronerProvider.create()
-  .scheduler({ store: sqlSchedulerStore('main', { shouldCreateTables: true }) })
+  .scheduler({ store: recordsSchedulerStore({ store: 'main', shouldCreateCollections: true }) })
   .attach();`,
         },
         {
@@ -3522,7 +3524,7 @@ export class WebhookProcessor extends WorkerHost {
           lang: 'ts',
           code: `UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // guards addresses
 dataProtection.configure({ store: new EntityKeyStore() }); // the secrets, encrypted
-webhooks.use(sqlWebhookStore('main'));`,
+webhooks.use(recordsWebhookStore({ store: 'main' }));`,
         },
         {
           file: 'emitted twice',
@@ -4005,7 +4007,7 @@ inv-4 record-removed, inv-5 record-changed`,
         },
       ],
       result:
-        'Read past the cache right after the claim, each skip kept with its reason; the jobs live in the SQL or document database the app has.',
+        'Read past the cache right after the claim, each skip kept with its reason; the jobs live in the database the app’s entities already use.',
     },
     more: { href: '/delayed-jobs/#records', label: 'Jobs tied to records' },
   },

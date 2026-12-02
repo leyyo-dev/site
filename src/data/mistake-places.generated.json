@@ -67,6 +67,10 @@
       "sections": {
         "limit-callers": [
           "caller-d232"
+        ],
+        "idempotency-running": [
+          "caller-d276",
+          "caller-d277"
         ]
       },
       "rest": [
@@ -180,13 +184,13 @@
     },
     "lazy": {
       "sections": {
-        "records": [
-          "common-d1451",
-          "common-d1424"
-        ],
         "unit": [
+          "common-d1451",
           "common-d1243",
           "common-d1488"
+        ],
+        "records": [
+          "common-d1424"
         ]
       },
       "rest": []
@@ -258,10 +262,10 @@
     "providers": {
       "sections": {
         "connections": [
-          "common-d1256"
+          "common-d1256",
+          "common-d1261"
         ],
         "own-connection": [
-          "common-d1261",
           "common-d1491"
         ]
       },
@@ -444,7 +448,8 @@
           "email-d232"
         ],
         "send": [
-          "email-d233"
+          "email-d233",
+          "email-d260"
         ],
         "templates": [
           "email-d236"
@@ -452,7 +457,8 @@
         "drivers": [
           "email-d239",
           "email-d244",
-          "email-d245"
+          "email-d245",
+          "email-d258"
         ]
       },
       "rest": []
@@ -467,8 +473,10 @@
         "define": [
           "entity-d525"
         ],
+        "relations": [
+          "entity-d527"
+        ],
         "search": [
-          "entity-d527",
           "entity-d529"
         ]
       },
@@ -521,6 +529,22 @@
       },
       "rest": []
     },
+    "llm": {
+      "sections": {
+        "own-driver": [
+          "llm-d290"
+        ]
+      },
+      "rest": []
+    },
+    "locks": {
+      "sections": {
+        "fence": [
+          "lock-d39"
+        ]
+      },
+      "rest": []
+    },
     "mqtt": {
       "sections": {
         "lazy-subscribers": [
@@ -568,6 +592,9 @@
         ],
         "life": [
           "payment-d282"
+        ],
+        "checkout": [
+          "payment-d315"
         ]
       },
       "rest": [
@@ -672,7 +699,8 @@
         ],
         "send": [
           "sms-d262",
-          "sms-d264"
+          "sms-d264",
+          "sms-d299"
         ],
         "reports": [
           "sms-d269"
@@ -687,6 +715,15 @@
         "connection-scope": [
           "sql-d302",
           "sql-d316"
+        ]
+      },
+      "rest": []
+    },
+    "timeseries": {
+      "sections": {
+        "connect": [
+          "timeseries-d167",
+          "timeseries-d169"
         ]
       },
       "rest": []
@@ -715,6 +752,15 @@
         ]
       },
       "rest": []
+    },
+    "widecolumn": {
+      "sections": {
+        "connect": [
+          "widecolumn-d141",
+          "widecolumn-d142"
+        ]
+      },
+      "rest": []
     }
   },
   "titles": {
@@ -740,6 +786,8 @@
     "caller-d224": "The caller fields from the gateway in one header (2026-11-15)",
     "caller-d232": "Rate limits a client cannot multiply (2026-11-27)",
     "caller-d233": "Rate limits a client cannot multiply (2026-11-27)",
+    "caller-d276": "A repeated request runs once (`Idempotency-Key`, 2026-12-02)",
+    "caller-d277": "A repeated request runs once (`Idempotency-Key`, 2026-12-02)",
     "cli-d373": "Many monorepos as one cluster: `cluster.yaml` and `leyyo-all` (2026-11-01)",
     "cli-d375": "The cascade publish (2026-11-01)",
     "cli-d377": "Versions per package, with a guard in the hook (2026-11-14)",
@@ -810,6 +858,8 @@
     "email-d239": "A wrong key found at the start, not at the first receipt (2026-11-21)",
     "email-d244": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
     "email-d245": "Amazon SES and Yandex Postbox with the AWS credential chain (2026-11-21)",
+    "email-d258": "A mail library loaded only when the service sends (2026-11-27)",
+    "email-d260": "A mail library loaded only when the service sends (2026-11-27)",
     "entity-d521": "A transactional outbox (2026-11-02, claims 2026-11-15)",
     "entity-d523": "Events of the caller in the record's transaction (2026-11-18)",
     "entity-d525": "Workers that are safe to run twice (2026-11-02)",
@@ -838,6 +888,8 @@
     "http-d280": "Slow calls marked and measured",
     "http-d256": "Tests without the network",
     "http-d258": "At parity with NestJS",
+    "llm-d290": "A model library loaded only when the service calls a model (2026-11-27)",
+    "lock-d39": "One holder at a time, and a stale holder cannot write (2026-12-02)",
     "mqtt-d174": "Acknowledged once the handler ran",
     "mqtt-d177": "A broker inside the process",
     "mqtt-d179": "AWS IoT Core with X.509, SigV4 and custom authorizers (acc, todo [1])",
@@ -856,6 +908,7 @@
     "payment-d284": "Partial refunds (2026-11-21)",
     "payment-d289": "A wrong key found at the start (2026-11-21)",
     "payment-d291": "Turkish payment providers (2026-11-21)",
+    "payment-d315": "Payment connections that open when first used (2026-11-27)",
     "protect-d56": "Keeping a session cookie and a customer's IBAN unreadable, with keys that rotate (2026-11-18)",
     "pubsub-d139": "Signals every pod must see, on Redis, NATS or PostgreSQL",
     "pubsub-d141": "Sharing the connection of the cache or the database",
@@ -911,14 +964,19 @@
     "sms-d269": "A wrong account found at the start (2026-11-21)",
     "sms-d271": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
     "sms-d272": "Amazon SMS with the AWS credential chain (2026-11-21)",
+    "sms-d299": "SMS connections that open when first used (2026-11-27)",
     "sql-d302": "Named connections with one setup for every database (2026-11-01, `dsr` 2026-11-08)",
     "sql-d316": "Named connections with one setup for every database (2026-11-01, `dsr` 2026-11-08)",
+    "timeseries-d167": "A time series connection that opens on its first call (2026-11-27)",
+    "timeseries-d169": "A time series connection that opens on its first call (2026-11-27)",
     "vector-d230": "Vector stores that open on their first call (2026-11-27)",
     "vector-d232": "Vector stores that open on their first call (2026-11-27)",
     "websocket-d162": "Calling the routes through the socket (2026-11-26)",
     "websocket-d163": "Calling the routes through the socket (2026-11-26)",
     "websocket-d164": "Records that changed, told to the screens that show them (2026-11-26)",
     "websocket-d165": "Catching up after a reconnect (2026-11-26)",
-    "websocket-d166": "A message contract shared with the front ends (2026-11-26)"
+    "websocket-d166": "A message contract shared with the front ends (2026-11-26)",
+    "widecolumn-d141": "A wide-column connection that opens on its first call (2026-11-27)",
+    "widecolumn-d142": "A wide-column connection that opens on its first call (2026-11-27)"
   }
 }

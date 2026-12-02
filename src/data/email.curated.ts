@@ -461,7 +461,7 @@ delayedJobs.use(memoryDelayedStore()); // hide
 const app = await testKit.app({ classes: [EmailHost] }); // hide
 
 // src/billing/invoice-mail.service.ts
-const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called delayedJobs.use(sqlDelayedStore('main'))
+const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called delayedJobs.use(recordsDelayedStore({ store: 'main' }))
 
 function scheduleInvoiceMail(invoiceId: string, rider: string, pdf: Uint8Array) {
   return emailSchedule.send(

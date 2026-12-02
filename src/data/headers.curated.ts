@@ -107,7 +107,7 @@ await app.stop(); // hide`,
     id: 'language',
     label: '@CallerLanguage: the language of the answer',
     summary:
-      '`@CallerLanguage` only knows where the caller sends its language (`Accept-Language`, or `CALLER_LANGUAGE_HEADER`); which tags a service serves and how one is picked is the language policy of the core: ISO 639-1 languages by default, so `de-CH` is served as `de`, and locales such as `de-CH` with `@leyyo/i18n-locale`. A caller who asks for nothing the policy serves, or sends no header, gets the default language; `tr-TR,en;q=0.8` is `tr`. The tag becomes the language of the call (`callLanguage`), which the rest of i18n reads: error texts, `Content-Language` of the answer and the `Accept-Language` of the calls this call makes to other services. `CALLER_LANGUAGE=off` turns it off.',
+      '`@CallerLanguage` only knows where the caller sends its language (`Accept-Language`, or `CALLER_LANGUAGE_HEADER`); which tags a service serves and how one is picked is the language policy of the core: ISO 639-1 languages by default, so `de-CH` is served as `de`, and locales such as `de-CH` with `@leyyo/i18n-locale`. A caller who asks for nothing the policy serves, or sends no header, gets the default language; `tr-TR,en;q=0.8` is `tr`. The tag becomes the language of the call (`callLanguage`), which the rest of i18n reads: error texts, `Content-Language` of the answer and the `Accept-Language` of the calls this call makes to other services. `CALLER_LANGUAGE=off` turns it off. It also reads the caller’s own time zone from the `Timezone` header, an IANA name (`Europe/Berlin`): checked against the zones the runtime knows (`Intl`) and written, as the runtime spells it, into `caller.timeZone` with `caller.isTimeZoneStated: true`. The zone `@CallerIp` guesses from the address never replaces it, whatever order the two run in; an offset (`+03:00`) or an unknown name is ignored. `CALLER_LANGUAGE_TIME_ZONE_HEADER` renames the header, `CALLER_LANGUAGE_HAS_TIME_ZONE=false` reads none, and `languageReader.timeZoneOf(value)` gives the name outside a call. Why the header wins: an address says where the network is, a roaming SIM or a VPN included; the phone knows the zone its rider lives in.',
     examples: [
       {
         id: 'headers-language',
@@ -149,6 +149,52 @@ const klingon = await request('/receipts/r-1042', { headers: { 'accept-language'
 out('klingon.body', klingon.body);
 await app.stop(); // hide`,
       },
+      {
+        id: 'headers-time-zone',
+        title: 'Ride times on the rider’s own clock',
+        intro:
+          'A rider from Berlin on holiday saw her ride end at 11:30 when she had parked at half past six: her roaming SIM goes out through an address the geo lookup puts in Chicago. The Velo app now sends the phone’s zone in `Timezone`, and the ride history shows times on her clock. The web shop sends no such header, so the zone of the address is all it has.',
+        kind: 'run',
+        logs: false,
+        code: `// src/rides/ride.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { caller } from '@leyyo/caller';
+import { CallerIp } from '@leyyo/caller-ip';
+import { CallerLanguage } from '@leyyo/caller-language';
+import { testKit } from '@leyyo/test'; // hide
+import { Public } from '@leyyo/security';
+
+class RideDto {
+  @Field('leyyo.core.PlainText') rideId!: string;
+  @Field('leyyo.core.PlainText') endedAt!: string;
+}
+
+@Controller({ path: '/rides' })
+@Public()
+@CallerLanguage() // Accept-Language, and the zone the caller states in Timezone
+@CallerIp() // the zone of the address, when the caller stated none
+class RideController {
+  @Get('/r-1042')
+  @Output(RideDto)
+  ride(): RideDto {
+    const ended = new Date('2026-12-02T17:30:00Z'); // stored in UTC
+    const endedAt = ended.toLocaleString('en-GB', { timeZone: caller.timeZone ?? 'UTC', timeZoneName: 'short' });
+    return { rideId: 'r-1042', endedAt };
+  }
+}
+${APP('RideController')}
+
+// The Velo app on her phone, through the roaming SIM's address
+const phone = await request('/rides/r-1042', { ip: '8.8.8.8', headers: { timezone: 'Europe/Berlin' } });
+out('phone.body', phone.body);
+
+// The web shop, from the same address, with no Timezone header
+const webShop = await request('/rides/r-1042', { ip: '8.8.8.8' });
+out('webShop.body', webShop.body);
+await app.stop(); // hide`,
+      },
     ],
     nest: 'Nothing built in: `@Headers("accept-language")` gives the raw text; nestjs-i18n has resolvers of its own, for its own texts only.',
   },
@@ -156,7 +202,7 @@ await app.stop(); // hide`,
     id: 'agent',
     label: '@CallerAgent: the browser and the device',
     summary:
-      '`@CallerAgent` reads `User-Agent` with ua-parser-js and writes what it finds: the browser and its version, the operating system, the device (type, vendor, model), the engine and the CPU. A part the header does not say stays empty: a desktop has no device type (Chrome 131 on Windows gives `Windows` `10`, the engine `Blink` and the CPU `amd64`), a command line tool has no OS; an Android tablet gives `tablet`, `Samsung`, `SM-X710`. Results are kept, so the same header is parsed once.',
+      '`@CallerAgent` reads `User-Agent` with ua-parser-js and writes what it finds: the browser and its version, the operating system, the device (type, vendor, model), the engine and the CPU. A part the header does not say stays empty: a desktop has no device type (Chrome 131 on Windows gives `Windows` `10`, the engine `Blink` and the CPU `amd64`), a command line tool has no OS; an Android tablet gives `tablet`, `Samsung`, `SM-X710`. Results are kept, so the same header is parsed once. Chromium-based browsers send a reduced `User-Agent` (a frozen version and OS, `K` as the model on Android) and, on every HTTPS request, three User-Agent Client Hints (W3C) that say what it hides: `Sec-CH-UA` (the brands), `Sec-CH-UA-Platform` and `Sec-CH-UA-Mobile`. They win over the agent: the browser is the significant brand (`Google Chrome` as `Chrome`, `Microsoft Edge` as `Edge`, never the made-up GREASE brand), the OS is the platform (`macOS` as `Mac OS`), and `?1` makes the device `mobile`; a hint that is not well-formed is ignored. The package sends no `Accept-CH`: the three come without it, and the hints it would ask for (full version, platform version, model) would only add fingerprinting surface. `CALLER_AGENT_HAS_CLIENT_HINTS=false` reads the agent alone; `agentParser.parse(userAgent, { brands, platform, mobile })` works outside a call.',
     examples: [
       {
         id: 'headers-agent',
@@ -204,6 +250,55 @@ out('fromPhone.body', fromPhone.body);
 
 const fromScript = await request('/rentals', { method: 'POST', headers: { 'user-agent': 'curl/8.7.1' } });
 out('fromScript.body', fromScript.body);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'headers-client-hints',
+        title: 'Bug reports from Brave, filed as Chrome',
+        intro:
+          'A map bug only happened in Brave, but every report said Chrome: Brave sends the same `User-Agent` as Chrome on purpose. Its Client Hints name it, and the report takes the browser from `caller` as before.',
+        kind: 'run',
+        logs: false,
+        code: `// src/support/bug-report.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { caller } from '@leyyo/caller';
+import { CallerAgent } from '@leyyo/caller-agent';
+import { testKit } from '@leyyo/test'; // hide
+import { Public } from '@leyyo/security';
+
+class BugReportDto {
+  @Field('leyyo.core.PlainText | undefined') browser?: string;
+  @Field('leyyo.core.PlainText | undefined') browserVersion?: string;
+  @Field('leyyo.core.PlainText | undefined') os?: string;
+  @Field('leyyo.core.PlainText | undefined') deviceType?: string;
+}
+
+@Controller({ path: '/bug-reports' })
+@Public()
+@CallerAgent() // User-Agent, corrected by the Client Hints
+class BugReportController {
+  @Post()
+  @Output(BugReportDto)
+  file(): BugReportDto {
+    const { browser, browserVersion, os, deviceType } = caller;
+    return { browser, browserVersion, os, deviceType };
+  }
+}
+${APP('BugReportController')}
+
+// What Brave on an Android phone sends
+const report = await request('/bug-reports', {
+  method: 'POST',
+  headers: {
+    'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+    'sec-ch-ua': '"Brave";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+    'sec-ch-ua-platform': '"Android"',
+    'sec-ch-ua-mobile': '?1',
+  },
+});
+out('report.body', report.body);
 await app.stop(); // hide`,
       },
     ],
@@ -420,7 +515,7 @@ await app.stop(); // hide`,
     id: 'ip',
     label: '@CallerIp: the address behind the proxies you trust',
     summary:
-      '`@CallerIp` takes the client address from `X-Forwarded-For` (or `Forwarded`, RFC 7239) only when the connection comes from a proxy of `CALLER_IP_TRUSTED_PROXIES`; anyone else can write that header, so from anyone else the connection’s own address counts. It walks the header from the right and stops at the first hop that is not a trusted proxy, so `1.2.3.4, 8.8.8.8` through the load balancer is still `8.8.8.8`. Through it, `192.0.2.10` is a known address (`isKnownIp`) and `198.51.100.7` a VPN (`isVpn`); a documentation address such as `203.0.113.9` has no country. The address gives `caller.country` and `caller.timeZone` (geoip-lite, about 100 MB, loaded on the first lookup), and `caller.isKnownIp` / `caller.isVpn` from `CALLER_IP_KNOWN` / `CALLER_IP_VPN`. The address is personal data: masked in logs, never propagated, never read from the query.',
+      '`@CallerIp` takes the client address from `X-Forwarded-For` (or `Forwarded`, RFC 7239) only when the connection comes from a proxy of `CALLER_IP_TRUSTED_PROXIES`; anyone else can write that header, so from anyone else the connection’s own address counts. It walks the header from the right and stops at the first hop that is not a trusted proxy, so `1.2.3.4, 8.8.8.8` through the load balancer is still `8.8.8.8`. Through it, `192.0.2.10` is a known address (`isKnownIp`) and `198.51.100.7` a VPN (`isVpn`); a documentation address such as `203.0.113.9` has no country. The address gives `caller.country` and `caller.timeZone` (never over a zone the caller stated in its `Timezone` header, see `@CallerLanguage` above; geoip-lite, about 100 MB, loaded on the first lookup), and `caller.isKnownIp` / `caller.isVpn` from `CALLER_IP_KNOWN` / `CALLER_IP_VPN`. The address is personal data: masked in logs, never propagated, never read from the query.',
     examples: [
       {
         id: 'headers-ip',

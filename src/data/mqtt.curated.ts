@@ -466,7 +466,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The errors of a connection, and one it can run without',
     summary:
-      'Every driver maps its library’s answers to the same classes: a server that cannot be reached, or a failed ping, is `MqttUnavailableError` (503) and marks the connection down; a message over the server’s packet limit `MqttMessageTooLargeError` (413); a message or a filter the server refused `MqttPublishRefusedError` or `MqttSubscriptionRefusedError` (403); a quota `MqttQuotaError` (429); an acknowledgement that did not come in time `MqttTimeoutError` (504); refused credentials `MqttAuthenticationError` (the CONNACK codes 4, 5, 0x86, 0x87, 0x8C). `.optional()` lets the service start without the connection. A persistent session (`clean: false`) keeps its subscriptions on the server with the messages queued for them while the service is away. MQTT 5 ends a session without an expiry when its connection closes, so the MQTT.js driver sends one with the CONNECT of a persistent session: `sessionExpirySeconds` (`MQTT_JS_SESSION_EXPIRY_SECONDS`, read at every connect), else `properties.sessionExpiryInterval` of `.native(...)`, else one day (86 400); past it the server drops the session and its queued messages, so a service away longer starts afresh. MQTT 3.1.1 has no expiry (the server keeps the session as long as it wants), and a clean session sends none.',
+      "Every driver maps its library’s answers to the same classes: a server that cannot be reached, or a failed ping, is `MqttUnavailableError` (503) and marks the connection down; a message over the server’s packet limit `MqttMessageTooLargeError` (413); a message or a filter the server refused `MqttPublishRefusedError` or `MqttSubscriptionRefusedError` (403); a quota `MqttQuotaError` (429); an acknowledgement that did not come in time `MqttTimeoutError` (504); refused credentials `MqttAuthenticationError` (the CONNACK codes 4, 5, 0x86, 0x87, 0x8C). `.optional()` lets the service start without the connection: its subscribers subscribe once it is back, through the restore of the connection (`ConnectionSpec.restore` of the core, on the providers page), run each time it is back and again with backoff (1 s doubling up to 30 s) while one fails to subscribe, whatever the error; a refused subscription (403) is tried again without a cap, at most every 30 s. Until all are subscribed the health check is `DOWN`, with the waiting classes in `waiting` and `connection: 'restoring'`, which is what tells an operator; only a developer error (`leyyo.mqtt.duplicate-filter`) drops a subscriber, logged as `error`. A persistent session (`clean: false`) keeps its subscriptions on the server with the messages queued for them while the service is away. MQTT 5 ends a session without an expiry when its connection closes, so the MQTT.js driver sends one with the CONNECT of a persistent session: `sessionExpirySeconds` (`MQTT_JS_SESSION_EXPIRY_SECONDS`, read at every connect), else `properties.sessionExpiryInterval` of `.native(...)`, else one day (86 400); past it the server drops the session and its queued messages, so a service away longer starts afresh. MQTT 3.1.1 has no expiry (the server keeps the session as long as it wants), and a clean session sends none. The server sends the queue of a persistent session as soon as the connection opens, for every filter at once, so the subscribers are registered on their connection before it opens, and stay registered while it is down or waits to subscribe again: each queued message finds its handler and is acknowledged only once it was handled. On MQTT 5 the subscription identifier of a subscriber comes from its filters (a hash of them with the prefix and the shared group, the same in every process), so a deploy that adds, removes or reorders subscribers leaves the others’ identifiers as they were, and the messages queued before it still name their subscribers; a message whose identifier names no subscriber that matches it goes to every subscriber whose filter matches, never acknowledged without a handler (at worst twice to one, as at-least-once allows). Subscribers held back at start (`listeners: false`, `MQTT_LISTENERS=off`) are not there when the queue comes, so a connection with held-back subscribers and a persistent session stops the start with `leyyo.mqtt.persistent-held-back`: use a clean session, or let the listeners start at bootstrap.",
     examples: [
       {
         id: 'mqtt-errors',
@@ -513,7 +513,41 @@ import { MQTT_JS_CONFIG, MqttJs } from '@leyyo/mqtt-js';
 
 MqttJs.named('devices').configure(MQTT_JS_CONFIG).optional().attach();
 // MQTT_JS_DEVICES_CLEAN=false: a persistent session keeps the subscriptions and the queued messages on the server
-// MQTT_JS_DEVICES_SESSION_EXPIRY_SECONDS=604800: for a week after the connection closed (MQTT 5; one day by default)`,
+// MQTT_JS_DEVICES_SESSION_EXPIRY_SECONDS=604800: for a week after the connection closed (MQTT 5; one day by default)
+// the subscribers are registered before the connection opens, so each queued reading finds its handler`,
+      },
+      {
+        id: 'mqtt-persistent-held-back',
+        title: 'A canary that holds its listeners back on a persistent session',
+        intro:
+          'The canary pod of the fleet service was to warm up before taking telemetry, so its listeners were held back until `mqttSubscribers.start(...)`. But the devices connection keeps a persistent session: the server would send the readings queued for it the moment the connection opened, with no handler there yet, and they would be acknowledged and lost. The start stops instead and says what to change. Nothing listens on port 1 here; the start stops before any connection opens.',
+        kind: 'run',
+        logs: false,
+        code: `import { DeveloperError, Input, Output } from '@leyyo/core';
+import { MqttHost, MqttSubscriber, OnTopic } from '@leyyo/mqtt';
+import { MqttJs } from '@leyyo/mqtt-js';
+import { testKit } from '@leyyo/test'; // hide
+
+// src/devices/telemetry.subscriber.ts
+@MqttSubscriber({ mqtt: 'devices' })
+class TelemetrySubscriber {
+  @OnTopic('devices/+/telemetry', { qos: 1 })
+  @Input('string')
+  @Output('undefined')
+  async received(reading: string): Promise<void> {
+    void reading; // stored by the telemetry writer
+  }
+}
+
+// src/main.ts of the canary: MQTT_JS_DEVICES_CLEAN=false, MQTT_JS_DEVICES_LISTENERS=off
+MqttJs.named('devices').configure({ url: 'mqtt://127.0.0.1:1', clean: false, listeners: false }).attach();
+
+try {
+  // the start: MqttHost compiles the subscribers before any connection opens
+  await testKit.app({ classes: [MqttHost, TelemetrySubscriber] }); // hide
+} catch (e) {
+  if (e instanceof DeveloperError) out(e.code, e.message);
+}`,
       },
     ],
     nest: 'The CONNACK codes and errors of the client, mapped by hand.',
@@ -584,7 +618,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Health, metrics and hooks',
     summary:
-      "`MqttHost` gives every connection a non-critical health check, `mqtt-<name>` (`UP` with `connection: 'idle'` before it opens, held subscribers as `held`; `MQTT_LISTENERS=off` holds them back until `mqttSubscribers.start(...)`), and `mqttMetrics` counts the messages received by filter and their durations, never by topic, which may name a device. A hook (`mqtts.hook(...)`) is told when a connection opens and closes, and which endpoints it declares and observes: a subscriber’s filter with its QoS and group, a publisher by the template of its topic, never a concrete topic. With a tracer plugged into the core (`@leyyo/app-otel`), every message a subscriber handles runs in a span `process <filter>` (a `CONSUMER` span), named after the filter of the subscription that matched (`meters/+/reading`), not the topic, so the span names stay few; the subscriber method’s span (`INTERNAL`) is its child, and the lines written after the handler carry the trace ids. The span ends with `messaging.system` (`mqtt`), `messaging.destination.name` (the filter), `messaging.consumer.group.name` for a shared group, `ctx.kind` and `ctx.correlationId`; the topic, which may name a device, is no attribute. Without a tracer nothing is started.",
+      "`MqttHost` gives every connection a non-critical health check, `mqtt-<name>` (`UP` with `connection: 'idle'` before it opens, held subscribers as `held`; `MQTT_LISTENERS=off` holds them back until `mqttSubscribers.start(...)`, refused on a connection with a persistent session), and `mqttMetrics` counts the messages received by filter and their durations, never by topic, which may name a device. A hook (`mqtts.hook(...)`) is told when a connection opens and closes, and which endpoints it declares and observes: a subscriber’s filter with its QoS and group, a publisher by the template of its topic, never a concrete topic. With a tracer plugged into the core (`@leyyo/app-otel`), every message a subscriber handles runs in a span `process <filter>` (a `CONSUMER` span), named after the filter of the subscription that matched (`meters/+/reading`), not the topic, so the span names stay few; the subscriber method’s span (`INTERNAL`) is its child, and the lines written after the handler carry the trace ids. The span ends with `messaging.system` (`mqtt`), `messaging.destination.name` (the filter), `messaging.consumer.group.name` for a shared group, `ctx.kind` and `ctx.correlationId`; the topic, which may name a device, is no attribute. Without a tracer nothing is started.",
     examples: [
       {
         id: 'mqtt-operations',
@@ -658,7 +692,11 @@ export const MQTT_SETUP: readonly { method: string; takes: string }[] = [
       'required, once: the options, or the config (FQN, class or arrow), read when the connection opens',
   },
   { method: '.native(options)', takes: 'once: the library’s own options; Leyyo’s win over them' },
-  { method: '.optional()', takes: 'once: the service starts without it' },
+  {
+    method: '.optional()',
+    takes:
+      'once: the service starts without it; its subscribers subscribe once it is back, tried again until all are',
+  },
   {
     method: '.hook(hook)',
     takes: 'any number: a hook of this connection only, told when it opens and closes',

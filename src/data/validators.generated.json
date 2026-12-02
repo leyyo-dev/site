@@ -1641,6 +1641,28 @@
       }
     },
     {
+      "fqn": "leyyo.flow.fsm.IsState",
+      "name": "IsState",
+      "package": "@leyyo/flow-fsm",
+      "targets": [
+        "field"
+      ],
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsState, stateMachines } from '@leyyo/flow-fsm';\n\nconst repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', object>()({\n  name: 'velo.workshop.RepairStatus',\n  states: ['open', 'in-progress', 'done'],\n  initial: 'open',\n  transitions: { open: { 'in-progress': true }, 'in-progress': { done: true } },\n});\n\nclass RepairTicketDto {\n  @Field('string') @IsState(() => repairMachine) status!: string;\n}",
+      "interface": {
+        "form": "shape",
+        "note": "No type or tag can say it: the `defineShape` form.",
+        "code": "import { defineShape } from '@leyyo/core';\nimport { IsState, stateMachines } from '@leyyo/flow-fsm';\n\nconst repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', object>()({\n  name: 'velo.workshop.RepairStatus',\n  states: ['open', 'in-progress', 'done'],\n  initial: 'open',\n  transitions: { open: { 'in-progress': true }, 'in-progress': { done: true } },\n});\n\ninterface RepairTicketDto {\n  status: string;\n}\n\ndefineShape<RepairTicketDto>('velo.workshop.RepairTicket', {\n  status: [IsState(() => repairMachine)],\n});"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"status\": {\n    \"type\": \"string\",\n    \"enum\": [\n      \"open\",\n      \"in-progress\",\n      \"done\"\n    ],\n    \"x-leyyo-state-machine\": \"velo.workshop.RepairStatus\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input RepairTicketInput {\n  status: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.core.Email",
       "name": "Email",
       "package": "@leyyo/core",
@@ -2665,6 +2687,94 @@
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
         "code": "input OrderInput {\n  cardNumber: String\n  iban: String\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.file.upload.IsFileName",
+      "name": "IsFileName",
+      "package": "@leyyo/file-upload",
+      "targets": [
+        "field"
+      ],
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsFileName } from '@leyyo/file-upload';\n\nclass BikeModelDto {\n  @Field('string') @IsFileName({ maxLength: 120 }) photoName!: string;\n}",
+      "interface": {
+        "form": "shape",
+        "note": "No type or tag can say it: the `defineShape` form.",
+        "code": "import { defineShape } from '@leyyo/core';\nimport { IsFileName } from '@leyyo/file-upload';\n\ninterface BikeModelDto {\n  photoName: string;\n}\n\ndefineShape<BikeModelDto>('velo.catalog.BikeModel', {\n  photoName: [IsFileName({ maxLength: 120 })],\n});"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"photoName\": {\n    \"type\": \"string\",\n    \"minLength\": 1,\n    \"maxLength\": 120,\n    \"pattern\": \"^(?!\\\\.{1,2}$)[^/\\\\\\\\\\\\u0000-\\\\u001F\\\\u007F]+$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input BikeModelInput {\n  \"\"\"Length 1 to 120; Pattern /^(?!\\.{1,2}$)[^/\\\\\\u0000-\\u001F\\u007F]+$/\"\"\"\n  photoName: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.file.upload.MediaTypeIn",
+      "name": "MediaTypeIn",
+      "package": "@leyyo/file-upload",
+      "targets": [
+        "field"
+      ],
+      "decorator": "import { Field } from '@leyyo/core';\nimport { MediaTypeIn } from '@leyyo/file-upload';\n\nclass BikeModelDto {\n  @Field('string') @MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] }) photoType!: string;\n}",
+      "interface": {
+        "form": "shape",
+        "note": "No type or tag can say it: the `defineShape` form.",
+        "code": "import { defineShape } from '@leyyo/core';\nimport { MediaTypeIn } from '@leyyo/file-upload';\n\ninterface BikeModelDto {\n  photoType: string;\n}\n\ndefineShape<BikeModelDto>('velo.catalog.BikeModel', {\n  photoType: [MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] })],\n});"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"photoType\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.file.upload.MediaTypeIn\",\n        \"options\": {\n          \"allow\": [\n            \"image/*\"\n          ],\n          \"ban\": [\n            \"image/svg+xml\"\n          ]\n        }\n      }\n    ]\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input BikeModelInput {\n  photoType: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.file.upload.ImageDimensions",
+      "name": "ImageDimensions",
+      "package": "@leyyo/file-upload",
+      "targets": [
+        "field",
+        "class"
+      ],
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ImageDimensions } from '@leyyo/file-upload';\n\nclass BikeModelDto {\n  @Field('unknown') @ImageDimensions({ minWidth: 800, maxWidth: 4096, ratio: 1.5 }) photoSize!: unknown;\n}",
+      "interface": {
+        "form": "shape",
+        "note": "No type or tag can say it: the `defineShape` form.",
+        "code": "import { defineShape } from '@leyyo/core';\nimport { ImageDimensions } from '@leyyo/file-upload';\n\ninterface BikeModelDto {\n  photoSize: unknown;\n}\n\ndefineShape<BikeModelDto>('velo.catalog.BikeModel', {\n  photoSize: [ImageDimensions({ minWidth: 800, maxWidth: 4096, ratio: 1.5 })],\n});"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"photoSize\": {\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.file.upload.ImageDimensions\",\n        \"options\": {\n          \"minWidth\": 800,\n          \"maxWidth\": 4096,\n          \"ratio\": 1.5\n        }\n      }\n    ]\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input BikeModelInput {\n  photoSize: JSON!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.scanner.IsVirusFree",
+      "name": "IsVirusFree",
+      "package": "@leyyo/scanner",
+      "targets": [
+        "field"
+      ],
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsVirusFree } from '@leyyo/scanner';\n\nclass RepairTicketDto {\n  @Field('unknown') @IsVirusFree() photoScan!: unknown;\n}",
+      "interface": {
+        "form": "shape",
+        "note": "No type or tag can say it: the `defineShape` form.",
+        "code": "import { defineShape } from '@leyyo/core';\nimport { IsVirusFree } from '@leyyo/scanner';\n\ninterface RepairTicketDto {\n  photoScan: unknown;\n}\n\ndefineShape<RepairTicketDto>('velo.workshop.RepairTicket', {\n  photoScan: [IsVirusFree()],\n});"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"photoScan\": {\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.scanner.IsVirusFree\"\n      }\n    ]\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input RepairTicketInput {\n  photoScan: JSON!\n}"
       }
     }
   ]

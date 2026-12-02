@@ -137,7 +137,7 @@ try {
     level: 'build',
     label: 'Relations: refs stored, lookups shown',
     summary:
-      "A relation goes in as `{ id }`, and the repository stores the related record’s ref with it: its id and the ids of what it marks `inRef`, read from the source at the write, so a list filters and groups by them without a join. Reading without joins is the first goal of the entity layer: it is what lets the same repository run on a document store, where a join does not exist, and on SQL; a ref that starts as `{ id }` can grow to `{ id, country: { id } }` later without breaking its readers. The trade-offs are on the refs page. Going out, `viewOf` and `views` fill every ref with the lookup of its source (`{ id, name, icon?, color?, url? }`, the same keys for every entity, texts in the caller’s language), one read per target for a whole list. A source that is gone shows as `{ id, name: '?id' }`: a view never fails because of a relation, and never tells a deleted record from one that never existed. `mode: 'current'` keeps a stored ref current when its source changes; `historical` keeps it as it was, an order line keeps the product as it was sold. A relation whose target has neither a repository in the service nor a remote (`lookupSources.remote(...)`) fails the start with `leyyo.entity.no-lookup-source`: `EntitySourceHost` checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook and the loads they deferred, so the remotes and repositories registered by the bootstrap and ready hooks of every class are there whatever the order of the classes, and a missing repository shows at the start, never on a user’s first call; the error names the entity, the field and the target, and the usual fix is to import the repository module in `src/main.ts`.",
+      "A relation goes in as `{ id }`, and the repository stores the related record’s ref with it: its id and the ids of what it marks `inRef`, read from the source at the write, so a list filters and groups by them without a join. Reading without joins is the first goal of the entity layer: it is what lets the same repository run on a document store, where a join does not exist, and on SQL; a ref that starts as `{ id }` can grow to `{ id, country: { id } }` later without breaking its readers. The trade-offs are on the refs page. Going out, `viewOf` and `views` fill every ref with the lookup of its source (`{ id, name, icon?, color?, url? }`, the same keys for every entity, texts in the caller’s language), one read per target for a whole list. A source that is gone shows as `{ id, name: '?id' }`: a view never fails because of a relation, and never tells a deleted record from one that never existed. `mode: 'current'` keeps a stored ref current when its source changes; `historical` keeps it as it was, an order line keeps the product as it was sold. A relation whose target has neither a repository in the service nor a remote (`lookupSources.remote(...)`) fails the start with `leyyo.entity.no-lookup-source`: `EntitySourceHost` checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook and the loads they deferred, so the remotes and repositories registered by the bootstrap and ready hooks of every class are there whatever the order of the classes, and a missing repository shows at the start, never on a user’s first call; the error names the entity, the field and the target, and the usual fix is to import the repository module in `src/main.ts`. The kind of a relation follows from what is stored and is never an option, so two sources can never disagree: `@Relation` alone is `many-to-one`, with `@Unique()` on the field (without `with`) `one-to-one`, with `isMany: true` `many-to-many`. The one-to-many side is not stored, the many side holds the ref; `@Inverse(() => Order, 'company') orders` on `Company` names it for documents and diagrams, with no `@Field` (nothing writes, reads or filters it), and the start refuses one whose target field is no relation back (`leyyo.entity.invalid-inverse`). `role: 'parent' | 'peer'` (`peer` by default) says, seen from the record that holds the relation, whether its target owns it: a `parent` defaults `onDelete` to `cascade` and `mode` to `current` (the options given win) and is single (`isMany` with it is `leyyo.entity.invalid-role`, since a record of many owners would go to the trash with any one of them); a parent relation to the same entity is a tree. The kind and the role are in the definition (`relation.kind`, `relation.role`), the graph’s edges, the models announced to the entity hooks, the manifest of `leyyo gen` (with the inverse sides) and the JSON Schema of the field, `x-leyyo-relation: { target, kind, role }`, so OpenAPI and AsyncAPI show them with no extra work, also in a DTO mapped from the entity.",
     examples: [
       {
         id: 'entity-relations',
@@ -197,6 +197,36 @@ out('view.brand', view['brand']);
 await brands.remove('corvelli');
 const after = await bikes.viewOf(bike);
 out('after.brand', after['brand']);`,
+      },
+      {
+        id: 'entity-relation-roles',
+        title: 'An order owns its lines; a line only names its product',
+        intro:
+          "For a review of the sales model the reviewer asked which side of each relation is “many”, and where an order’s lines are. The answer was in the developers’ heads, and every line-like relation spelled `onDelete: 'cascade', mode: 'current'` by hand. Now the line says its order is its parent, the order names its lines, and the kinds follow from what is stored.",
+        kind: 'code',
+        result:
+          "`OrderLine.order` is `many-to-one` with the role `parent`, so it cascades to the trash and follows its order’s ref without saying so; `OrderLine.product` is `many-to-one`, a `peer`; `Order.lines` is the `one-to-many` side, stored nowhere. The JSON Schema of `order` in the OpenAPI document carries `x-leyyo-relation: { target: 'velo.sales.Order', kind: 'many-to-one', role: 'parent' }`.",
+        code: `// src/sales/order.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Inverse, Relation } from '@leyyo/entity';
+import { Product } from '../catalog/product.entity.ts';
+
+const SALES = defineNamespace('velo.sales');
+
+@Entity(SALES)
+export class Order {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Inverse(() => OrderLine, 'order') lines?: unknown; // the other side: no @Field, never stored
+}
+
+// src/sales/order-line.entity.ts
+@Entity(SALES)
+export class OrderLine {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('object') @Relation(() => Order, { role: 'parent' }) order!: { id: string }; // cascade, current
+  @Field('object') @Relation(() => Product) product!: { id: string }; // a peer: kept when the product goes
+  @Field('number') quantity!: number;
+}`,
       },
     ],
     nest: 'Relations of the ORM joined at every read, or ids stored and the names read one by one; a deleted target breaks the read or needs a check per relation.',
@@ -276,7 +306,7 @@ out('side.exists', await files.exists(side.id));`,
     level: 'build',
     label: 'Lists with the filters of a caller',
     summary:
-      "`repo.list(request, window)` takes the `FilterRequest` of a caller as it is (`{ query, where, orderBy }`) and checks it first: a condition names a `@Filterable` field, a sort a `@Sortable` one, and each takes only the operators and values of its field’s `@Field` type (text, number, boolean, array, object). A literal or an enum type (`defineLiteral`, `defineEnum`) has the type of its values, so a literal of texts takes the operators of a text. A relation or an enum field is filtered as it is stored, its ref: the field is an `object` (an `array` for a list: `makers empty-array`), its `id` has the type of the target’s `id` (`maker.id eq 'm1'`; an enum’s is text), and the nested relations and enums of the ref follow (`maker.country.id`, `makers[].country.id`); a list needs `[]` in its path. Any mistake is `InvalidFilterError` (422) naming the problem; a field that is not filterable is `FilterFieldError`. The window is corrected, never refused (`limit` 1–100, 20 when missing), and the answer is `{ items, pagination }` with the total. The operators are the ones of `httpListFilter`, so every list of a service takes the same. The filter is checked before it reaches a query because it comes from a browser: the old data layer put the field names of a filter straight into the statement.",
+      "`repo.list(request, window)` takes the `FilterRequest` of a caller as it is (`{ query, where, orderBy }`) and checks it first: a condition names a `@Filterable` field, a sort a `@Sortable` one, and each takes only the operators and values of its field’s `@Field` type (text, number, boolean, array, object). A literal or an enum type (`defineLiteral`, `defineEnum`) has the type of its values, so a literal of texts takes the operators of a text. A relation or an enum field is filtered as it is stored, its ref: the field is an `object` (an `array` for a list: `makers empty-array`), its `id` has the type of the target’s `id` (`maker.id eq 'm1'`; an enum’s is text), and the nested relations and enums of the ref follow (`maker.country.id`, `makers[].country.id`); a list needs `[]` in its path. Any mistake is `InvalidFilterError` (422) naming the problem; a field that is not filterable is `FilterFieldError`. The name of a sort key is checked like a filter’s (dotted letters, digits and `_`, at most 200 characters), so `title.x-y` is the same 422, never a 500 with the caller’s text in the log. `matches` takes a pattern with `*` and `?` of at most 100 characters, which every store runs without a regular expression. A regular expression (`/.../`) is taken only on a field of `@Filterable({ isRegex: true })`, and only from a subset that every engine matches in a time linear in the text: literal characters, `.`, `\\d` `\\w` `\\s` and their opposites, punctuation after a backslash, classes (`[a-z0-9_]`, `[^,;]`), one repeat after a character (`?`, `*`, `+`, `{n}`, `{n,}`, `{n,m}`, numbers up to 100), `^` first and `$` last. It has no groups, alternatives, backreferences, lookarounds, lazy or possessive repeats; at most one of `*`, `+` and `{n,}`, and only after a leading `^`; `?` and `{n,m}` vary in at most 16 ways together; a match takes at most 100 characters besides the `*`. So `/^AB-\\d{1,4}$/`, `/^al.*$/` and `/err/` pass, while `/(a+)+b/`, `/a*a*a*b/`, `/^(al|ga)/` (an `in` lists values) and `/a+b/` (the pattern `*a*b*`) are `InvalidFilterError` with the reason. The list says what is allowed, not what is dangerous: the check before it refused only a repeated group and let `/a*a*a*a*a*a*a*b/` through, minutes of a blocked event loop on a long text. In the process an accepted expression runs as a state machine, never on the engine of JavaScript. The window is corrected, never refused (`limit` 1–100, 20 when missing), and the answer is `{ items, pagination }` with the total. The operators are the ones of `httpListFilter`, so every list of a service takes the same. The filter is checked before it reaches a query because it comes from a browser: the old data layer put the field names of a filter straight into the statement.",
     examples: [
       {
         id: 'entity-lists',
@@ -329,6 +359,54 @@ try {
   await bikes.list({ where: [{ name: 'batteryPercent', op: 'starts', values: ['1'] }] });
 } catch (e) {
   if (e instanceof InvalidFilterError) out('error', e.message); // a 422 that says what is wrong
+}`,
+      },
+      {
+        id: 'entity-lists-regex',
+        title: 'The frame number box, and the pattern that would have hung the service',
+        intro:
+          'The workshop finds bikes by a part of the frame number, and some mechanics know regular expressions, so the field takes one (`isRegex`). A regular expression from a browser is also the oldest way to hang a server: `/a*a*a*a*b/` looks harmless and takes minutes on a long text. The repository takes only expressions every engine matches in a time linear in the text, and refuses the rest with the reason, before the store sees them.',
+        kind: 'run',
+        logs: false,
+        code: `// src/fleet/bike.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Filterable, InvalidFilterError, Repo } from '@leyyo/entity';
+${HARNESS}
+
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Bike {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Filterable({ isRegex: true }) frameNo!: string; // callers may send /.../ here
+}
+
+class BikeRepo extends Repo<Bike> {
+  constructor() {
+    super(Bike, { collection: 'bikes' });
+  }
+}
+
+${SETUP}
+const bikes = new BikeRepo();
+// hide-start
+await bikes.insert({ frameNo: 'VX-1042' });
+await bikes.insert({ frameNo: 'VX-2210' });
+await bikes.insert({ frameNo: 'TR-1043' });
+// hide-end
+
+// POST /bikes/filter, as the workshop screen sends it
+const frames = async (pattern: string) => {
+  const page = await bikes.list({ where: [{ name: 'frameNo', op: 'matches', values: [pattern] }] });
+  return page.items.map((bike) => bike.frameNo).sort();
+};
+out('VX-10 and two digits', await frames('/^VX-10\\\\d{2}$/'));
+out('a * ? pattern', await frames('*-10*'));
+
+try {
+  await frames('/a*a*a*a*b/');
+} catch (e) {
+  if (e instanceof InvalidFilterError) out('error', e.message); // a 422, and the store never saw the pattern
 }`,
       },
     ],
@@ -1043,7 +1121,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Where the records live',
     summary:
-      'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. Why documents even on SQL: one shape of record on every store keeps the repositories the same everywhere, and nothing needs typed columns per field, since the entity’s records are not read by BI tools (a reporting replica, ClickHouse, is fed from the outbox); the cost is that ad-hoc SQL over the tables reads JSON. A new field needs no `ALTER TABLE`: older records simply lack it, fields the model does not know are kept as they are on read (`preserve`, the default), and a change of shape is a schema version, upgraded on read and then in the background (below). Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, `SCHEMA_ON_START` of the core decides for every package’s schema step; with both unset it is on when `DEPLOY_ENV` is `development` or `test` (`DEPLOY_ENV` falls back to `NODE_ENV`, then to `development` on a developer machine; a Kubernetes pod with neither fails its start, `leyyo.core.environment.unset`, so a pod never makes the schema as `development` by mistake), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run core.schema` (a Kubernetes Job or an init container), the one step that makes the schema of every package (`entity` is its step, `delayed` another; `--step entity` runs only this one, `leyyo run entity.schema` still does the same), before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it. `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`. How long the client under a store lives is `store.connectionScope` (`EntityConnectionScope`, the literal `leyyo.entity.EntityConnectionScope` whose values `EntityConnectionScopeItems` lists): `process`, one client shared by every call until shutdown, or `request`, one client per request, for a runtime that forbids reusing a socket across requests (Cloudflare Workers). The memory store is always `process`; a store over a connection of another package (`PooledEntityStore`: the document, SQL and ClickHouse adapters) takes the `connectionScope` of that connection, `process` when it does not say. Every adapter runs `process` only today (the protected getter `connectionScopes`): a store whose connection asks for `request` stops the start at `connect` with the developer error `leyyo.entity.store.unsupported-scope` (params `store`, `tech`, `adapter`, `scope`, `scopes`), so a client per request is never kept for the process; leave `connectionScope` out of the options of that connection. With `request`, `native` of the connection may belong to the current request only: read it where it is used, never keep it in a field.',
+      'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. Why documents even on SQL: one shape of record on every store keeps the repositories the same everywhere, and nothing needs typed columns per field, since the entity’s records are not read by BI tools (a reporting replica, ClickHouse, is fed from the outbox); the cost is that ad-hoc SQL over the tables reads JSON. A new field needs no `ALTER TABLE`: older records simply lack it, fields the model does not know are kept as they are on read (`preserve`, the default), and a change of shape is a schema version, upgraded on read and then in the background (below). Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, `SCHEMA_ON_START` of the core decides for every package’s schema step; with both unset it is on when the environment is a stated `development` or `test` (`deployment.environment` of the core: `DEPLOY_ENV`, else `NODE_ENV`; a process that states neither counts as production and makes no schema at start, `npm run dev` of `leyyo new` states `DEPLOY_ENV=development`, and a Kubernetes pod with neither fails its start, `leyyo.core.environment.unset`), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run core.schema` (a Kubernetes Job or an init container), the one step that makes the schema of every package (`entity` is its step, `delayed` another; `--step entity` runs only this one, `leyyo run entity.schema` still does the same), before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it. `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`. How long the client under a store lives is `store.connectionScope` (`EntityConnectionScope`, the literal `leyyo.entity.EntityConnectionScope` whose values `EntityConnectionScopeItems` lists): `process`, one client shared by every call until shutdown, or `request`, one client per request, for a runtime that forbids reusing a socket across requests (Cloudflare Workers). The memory store is always `process`; a store over a connection of another package (`PooledEntityStore`: the document, SQL and ClickHouse adapters) takes the `connectionScope` of that connection, `process` when it does not say. Every adapter runs `process` only today (the protected getter `connectionScopes`): a store whose connection asks for `request` stops the start at `connect` with the developer error `leyyo.entity.store.unsupported-scope` (params `store`, `tech`, `adapter`, `scope`, `scopes`), so a client per request is never kept for the process; leave `connectionScope` out of the options of that connection. With `request`, `native` of the connection may belong to the current request only: read it where it is used, never keep it in a field.',
     examples: [
       {
         id: 'entity-stores',
@@ -1075,7 +1153,7 @@ CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach();        // the cache 
         kind: 'code',
         result:
           '`development`, `test`: made at start; `staging`, `production`: not (the deploy step runs the task); `production` with `ENTITY_SCHEMA_ON_START=true`: made at start; `development` with `ENTITY_SCHEMA_ON_START=false`: not',
-        code: `# .env of a developer machine: nothing to set, the schema is made at start
+        code: `# .env of a developer machine (npm run dev of leyyo new sets it): the schema is made at start
 DEPLOY_ENV=development
 
 # a Helm value of production: the pods never touch the schema
@@ -1166,7 +1244,7 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));
     level: 'scale',
     label: 'What a caller may read and write',
     summary:
-      'One query filter, set at startup by a security package (`queryFilters.use(...)`), restricts every call: lists add its conditions to their query (so `total` stays right), reads leave out a record that does not match, writes treat it as missing and refuse to place a record outside the caller’s reach (`RecordOutOfReachError`). The record markers of `@leyyo/security` (`@Owner`, `@Parent`, `@Classification`, `@Boundary`) are guarded on writes: another value needs the permission `set-marker`. `@Encrypted()` stores a field encrypted by `@leyyo/protect`, bound to its field and tenant. `repo.across()` reads across isolations only with the permission `<entity FQN>:across`, every call logged. `@leyyo/security-entity` brings the record rules of `@leyyo/security` as such a filter.',
+      'One query filter, set at startup by a security package (`queryFilters.use(...)`), restricts every call: lists add its conditions to their query (so `total` stays right), reads leave out a record that does not match, writes treat it as missing and refuse to place a record outside the caller’s reach (`RecordOutOfReachError`). The records a write relates are read through the filter too: a caller’s write reads every target it newly relates with the target’s filter, so a hidden one is `RelationNotFoundError` like a missing one, and a write never tells whether a record the caller cannot see exists (its id, its code, its name). A target the record already held is not read again, so a `replace` that sends the record back still passes; jobs and events without a token relate as the system, and a `@Remote` target is checked by its owner, which answers with its own rules. The record markers of `@leyyo/security` (`@Owner`, `@Parent`, `@Classification`, `@Boundary`) are guarded on writes: another value needs the permission `set-marker`. `@Encrypted()` stores a field encrypted by `@leyyo/protect`, bound to its entity, its field and its tenant. The field rules of a security package hold for what a caller asks by, not only for what it gets: a condition, a sort, a report group, value or column on a field the caller may not see is `FilterFieldError`, the same error as a field that is not filterable, so a hidden field is not told from one that is not listed; and a search text (`query`) finds a record only by the fields the caller may see (the search section below). Otherwise a caller finds a hidden value by narrowing a filter, or by typing it into the search box. Jobs and events without a token read as the system. `repo.across()` reads across isolations only with the permission `<entity FQN>:across`, every call logged. `@leyyo/security-entity` brings the record rules of `@leyyo/security` as such a filter.',
     examples: [
       {
         id: 'entity-security',
@@ -1431,7 +1509,7 @@ out('record._revision', record['_revision']);`,
     level: 'extend',
     label: 'Search, reports and a replica',
     summary:
-      "Fields marked `@Search('high' | 'middle')` go into a search document per record, kept by a hook over an engine of `@leyyo/search` (`searchIndexHook`) and fed through the outbox by `EntitySearchFeeder`; `list({ query })` and the lookup search then answer from the engine, `repo.reindex()` sends every document again. A search document is a copy outside the record, so it never holds a private field: an `@Encrypted` field is left out, and so is a `@Pii` field unless it is a `@Search` field, which says the entity wants it found on purpose; `repo.searchDocument(record)` shows the document a record gives. For the same reason an `@Encrypted` field can not be the lookup source, also when it is the lookup source by its name (`name`): the start fails with `leyyo.entity.encrypted-field`, the clash `@InLookup`. `repo.report(...)` groups and sums with the same checked filters, by `@DateParts` too. `@leyyo/entity-clickhouse` keeps a replica on ClickHouse, fed from the outbox, for reports that would load the store of the service.",
+      "Fields marked `@Search('high' | 'middle')` go into a search document per record, kept by a hook over an engine of `@leyyo/search` (`searchIndexHook`) and fed through the outbox by `EntitySearchFeeder`; `list({ query })` and the lookup search then answer from the engine, `repo.reindex()` sends every document again. A search document is a copy outside the record, so it never holds a private field: an `@Encrypted` or `@Secret` field is left out, also with `@Search`, and so is a `@Pii` field unless it is a `@Search` field, which says the entity wants it found on purpose. Inside a field it goes deeper: the `@Pii` and `@Secret` fields of a DTO in a field are left out at any depth (a list, a map), found by the declared types, the embedded ref of a remote relation keeps none of its class’s, and a related record whose lookup name is such a field is named by its id; `repo.searchDocument(record)` shows the document a record gives. For the same reason an `@Encrypted` field can not be the lookup source, also when it is the lookup source by its name (`name`): the start fails with `leyyo.entity.encrypted-field`, the clash `@InLookup`. A computed lookup key (`@Entity(fqn, { lookup: { name: (d) => ... } })`) gets the record without its `@Encrypted` and `@Secret` fields, and the name of a search lookup also without the `@Pii` fields the entity does not search, since lookups go into other records, caches and search documents in clear. A search text is no way around the field rules either. For a caller who may not see every field, `list({ query })` and the lookup search look only in the fields that caller may see, and in the lookup names of relations whose source field it may see; `searchIndexHook` keeps the texts by field for it in a third index, `{index}_fields`, written while a security package is installed. Two things differ for such a caller: every word of the text must stand in one field, and a record indexed before the security package was installed, or before 2.0.63 of `@leyyo/entity`, is not found until `repo.reindex()` has written its fields (narrower until then, never wider). A search hook of the application gets the hidden paths in its `searchIds` (`hidden`) and narrows the same way, or answers no ids. `repo.report(...)` groups and sums with the same checked filters, by `@DateParts` too. `@leyyo/entity-clickhouse` keeps a replica on ClickHouse, fed from the outbox, for reports that would load the store of the service.",
     examples: [
       {
         id: 'entity-search',
@@ -1458,15 +1536,22 @@ entityLoops.add(new EntitySearchFeeder());`,
         id: 'entity-search-private',
         title: 'A search index that holds no e-mail addresses',
         intro:
-          'The privacy review asked what the search engine holds about members, since it is a copy outside the record. The e-mail is personal data and not searched, so it stays out; the nickname is personal data searched on purpose, so it goes in.',
+          'The privacy review asked what the search engine holds about members, since it is a copy outside the record. The e-mail is personal data and not searched, so it stays out, and so do the PIN of the member’s lock (a secret) and the phone inside the emergency contact; the nickname is personal data searched on purpose, so it goes in.',
         kind: 'run',
         logs: false,
         code: `// src/members/member.entity.ts
-import { defineNamespace, Field, Pii } from '@leyyo/core';
+import { defineNamespace, Field, Fqn, Pii, Secret } from '@leyyo/core';
 import { Entity, Repo, Search } from '@leyyo/entity';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.members');
+
+// src/members/emergency-contact.dto.ts
+@Fqn(FQN)
+class EmergencyContact {
+  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.PlainText') @Pii() phone!: string;
+}
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Member {
@@ -1474,6 +1559,8 @@ class Member {
   @Field('leyyo.core.PlainText') @Search('high') name!: string;
   @Field('leyyo.core.PlainText') @Pii() email!: string;
   @Field('leyyo.core.PlainText') @Pii() @Search('middle') nickname!: string;
+  @Field('leyyo.core.PlainText') @Secret() lockPin!: string;
+  @Field('velo.members.EmergencyContact') emergency!: EmergencyContact;
 }
 
 class MemberRepo extends Repo<Member> {
@@ -1484,14 +1571,134 @@ class MemberRepo extends Repo<Member> {
 
 ${SETUP}
 const members = new MemberRepo();
-const member = await members.insert({ name: 'Ada Yilmaz', email: 'ada@example.com', nickname: 'ace' });
+const member = await members.insert({
+  name: 'Ada Yilmaz',
+  email: 'ada@example.com',
+  nickname: 'ace',
+  lockPin: '4719',
+  emergency: { name: 'Deniz Yilmaz', phone: '+90 532 765 43 21' },
+});
 
 const document = await members.searchDocument(member); // what the feeder sends to the engine
-out('name', document.data['name']);
-out('nickname', document.data['nickname']);
-out('email', document.data['email']);`,
+const { name, nickname, email, lockPin, emergency } = document.data;
+out('document', { name, nickname, email, lockPin, emergency }); // the fields of the member, without the system fields`,
+      },
+      {
+        id: 'entity-search-hidden',
+        title: 'A staff search that told who is in which pay band',
+        intro:
+          'The staff search of the workshop looks in the name and the pay band of a mechanic, as HR asked. The band is hidden from everyone but HR, and the answers never showed it. Then a dispatcher typed “gold” and got the mechanics of that band: the search told what the answer hid. Now the text is looked for only in the fields the caller may see. The roles are set by hand here, where a security middleware would put them.',
+        kind: 'run',
+        logs: false,
+        code: `// src/workshop/mechanic.entity.ts
+import { callRunner, callScope, defineNamespace, Field, fieldGuard, ROLES } from '@leyyo/core';
+import { Entity, entities, EntitySearchFeeder, OutboxRelay, Repo, Search, searchIndexHook } from '@leyyo/entity';
+import { drainOutbox } from '@leyyo/entity/testing'; // hide
+import { SearchMemory } from '@leyyo/search';
+import { CanView, fieldAccess } from '@leyyo/security';
+${HARNESS}
+
+const FQN = defineNamespace('velo.workshop');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Mechanic {
+  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText') @Search('high') name!: string;
+  @Field('leyyo.core.PlainText') @Search('middle') @CanView({ role: ['hr'] }) payBand!: string;
+}
+
+class MechanicRepo extends Repo<Mechanic> {
+  constructor() {
+    super(Mechanic, { collection: 'mechanics' });
+  }
+}
+
+// src/main.ts
+fieldGuard.use(fieldAccess); // the field rules of @leyyo/security
+const engine = SearchMemory.create().configure({}).attach();
+await engine.connect(); // hide
+entities.hook(searchIndexHook(engine));
+const relay = new OutboxRelay({ handlers: [new EntitySearchFeeder()] });
+
+${SETUP}
+const mechanics = new MechanicRepo();
+// hide-start
+await mechanics.insert({ name: 'Selin Demir', payBand: 'gold' });
+await mechanics.insert({ name: 'Murat Gold', payBand: 'silver' });
+await drainOutbox(relay);
+// hide-end
+
+// GET /mechanics?query=gold
+const search = (roles: string[]) =>
+  callRunner.run('http', async () => {
+    callScope()?.set(ROLES, roles);
+    const page = await mechanics.list({ query: 'gold' });
+    return page.items.map((mechanic) => mechanic.name).sort();
+  });
+out('hr', await search(['hr']));
+// Murat is found by his name; who is in the gold band stays unknown
+out('a dispatcher', await search(['dispatcher']));`,
       },
     ],
     nest: 'An engine client of your own, documents written next to every save, and a reindex script.',
+  },
+  {
+    id: 'system-records',
+    level: 'extend',
+    label: 'System records: `@leyyo/entity-records`',
+    summary:
+      'Some records are not entities: the leases of a lock, the answers kept for an idempotency key, the parts of an upload. A feature keeps them for itself and needs none of what a repository adds (cache, events, outbox, history, trash, isolation, schema versions), but it still wants to run on whatever database the service has. `RecordCollection.define({ namespace, name, store, indexes, ttl, claims })` of `@leyyo/entity-records` gives it a collection on an entity store (`main` when left out), named `{prefix}{namespace}_{name}` (`LEYYO_TABLE_PREFIX`, `leyyo_` by default; a name over 63 characters or not in snake_case is `leyyo.entity.records.invalid-name`). Its calls: `get`, `insertIfAbsent`, `update` and `remove` at the revision read (`RecordConflictError`, 409, when someone else wrote or removed it since), `find` on indexed fields only, `claimDue` for work that waits (claimers at once never get the same record), `expire` and `now()`, the store’s clock, so every pod compares times with one clock. A record past its TTL reads as missing at once; `expire`, from a scheduled job, only frees the space. `start()` at bootstrap checks what the collection needs of the store (a clock, `expire`, `claimDue`), and a store that has none of it, ClickHouse, stops the start (`leyyo.entity.store.no-capability`); `ensure()` is the schema step. The locks (`@leyyo/lock-records`), the webhooks (`@leyyo/webhook-records`), the runs and controls of the scheduler (`@leyyo/scheduler-records`), the delayed jobs (`@leyyo/delayed-records`) and the idempotency keys of routes (`@leyyo/caller-idempotency-records`) are built this way; `recordStoreSuite` of `@leyyo/entity-records/testing` checks the layer on a store adapter.',
+    examples: [
+      {
+        id: 'entity-system-records',
+        title: 'An unlock code used twice at the dock',
+        intro:
+          'A rider without a phone signal gets a six-digit code from the desk and types it at the dock; it lives two minutes and opens the bike once. A dock on a weak connection sent the same code twice, and both requests read it. The code is a record of the rentals service, not an entity, and the remove at the revision read lets only one of them open the bike.',
+        kind: 'run',
+        code: `// src/rentals/unlock-codes.ts
+import type { StoreValue } from '@leyyo/entity';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { RecordCollection, RecordConflictError } from '@leyyo/entity-records';
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+interface UnlockCode extends StoreValue {
+  bike: string;
+  rider: string;
+  expiresAt: number; // milliseconds since the epoch, by the store's clock
+}
+
+const unlockCodes = RecordCollection.define<UnlockCode>({
+  namespace: 'rentals',
+  name: 'unlock_codes', // the table is leyyo_rentals_unlock_codes
+  ttl: 'expiresAt',
+});
+
+const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() }); // hide
+await unlockCodes.ensure(); // the schema step
+await unlockCodes.start(); // at bootstrap
+
+// the desk gives Arjun a code for b-17, two minutes long
+const now = await unlockCodes.now();
+await unlockCodes.insertIfAbsent('482913', { bike: 'b-17', rider: 'r-arjun', expiresAt: now + 120_000 });
+
+// the dock: unknown, expired or used codes open nothing
+async function redeem(code: string): Promise<string | undefined> {
+  const found = await unlockCodes.get(code);
+  if (found === undefined) return undefined;
+  try {
+    await unlockCodes.remove(code, found.revision);
+    return found.value.bike;
+  } catch (e) {
+    if (e instanceof RecordConflictError) return undefined; // the other request used it
+    throw e;
+  }
+}
+
+out('opened', await Promise.all([redeem('482913'), redeem('482913')]));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A table and its statements written per feature and per database, or a Redis key that a restart loses.',
   },
 ];

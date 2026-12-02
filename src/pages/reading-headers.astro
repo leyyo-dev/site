@@ -19,7 +19,7 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
 <StarlightPage
   frontmatter={{
     title: 'Reading headers',
-    description: `How ${line.label} reads who calls from the headers of a request (language, user agent, address, app, origin) into the context of the call, with the output of running each example.`,
+    description: `How ${line.label} reads who calls from the headers of a request (language, time zone, user agent, address, app, origin) into the context of the call, with the output of running each example.`,
   }}
   headings={READING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
 >

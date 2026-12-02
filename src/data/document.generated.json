@@ -40,6 +40,14 @@
       {
         "label": "volts",
         "code": "[\n  \"Volt City\",\n  \"Volt Trail\"\n]"
+      },
+      {
+        "label": "unsafe",
+        "code": "\"The regular expression of model is outside the linear subset: the regular expression has no groups and no alternatives\""
+      },
+      {
+        "label": "either",
+        "code": "[\n  \"Volt City\",\n  \"Volt Trail\",\n  \"City Glide\"\n]"
       }
     ],
     "document-cas": [

@@ -137,16 +137,22 @@ const STAGES: readonly { stage: string; from: string; checks: string }[] = [
       <code>@leyyo/scanner</code> (2.0.1 or later, with <code>scanObject</code>). The probe installs{' '}
       <code>file-type</code> and
       <code>image-size</code>; ffprobe comes from the image of the application. The texts of the
-      violations are under <code>leyyo.bucket.error</code> (<code>IsFileName</code>,
+      violations are under <code>leyyo.file.upload.error</code> (<code>IsFileName</code>,
       <code>MediaTypeIn#banned</code>, <code>ImageDimensions#max-width</code>, ...).
     </p>
     <p class="ly-small">
       Until 2026-11-26 the two packages lived in leyyo/bucket-mono as
       <code>@leyyo/bucket-upload</code> and <code>@leyyo/bucket-probe</code>. They moved next to the
       chunked uploads, which use them, and started again at 0.1.0. Only the package names in your
-      imports change: the FQNs (<code>leyyo.bucket.IsFileName</code>, ...), the text root
-      <code>leyyo.bucket.error</code> and the <code>leyyo.bucket.*</code> keys of the developer
-      errors stay, so translations, error handlers and alerts keep working.
+      imports changed then. On 2026-12-02, while the packages are 0.x, their names moved too: the
+      rules are <code>leyyo.file.upload.IsFileName</code>,{' '}
+      <code>leyyo.file.upload.MediaTypeIn</code>
+      and <code>leyyo.file.upload.ImageDimensions</code> (the <code>rule</code> of a violation), the
+      text root is <code>leyyo.file.upload.error</code> and the developer errors of the probe are{' '}
+      <code>leyyo.file.probe.*</code>, each before <code>leyyo.bucket.*</code>. A front end or an
+      application that overrides those texts (<code>leyyo.bucket.error.MediaTypeIn</code>) or
+      matches a rule or an error key by its name renames it; <code>leyyo.bucket.*</code> stays for
+      the errors of <code>@leyyo/bucket</code> itself.
     </p>
   </PartedSections>
 

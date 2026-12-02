@@ -514,6 +514,16 @@
       ]
     },
     {
+      "name": "CrossSiteRequestError",
+      "fqn": "leyyo.caller.CrossSiteRequestError",
+      "package": "@leyyo/caller-csrf",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "Cross-site request refused",
+      "params": []
+    },
+    {
       "name": "CsrfTokenError",
       "fqn": "leyyo.caller.CsrfTokenError",
       "package": "@leyyo/caller-csrf",
@@ -521,6 +531,50 @@
       "status": 403,
       "isInherited": true,
       "message": "CSRF token missing or wrong",
+      "params": []
+    },
+    {
+      "name": "IdempotencyKeyInvalidError",
+      "fqn": "leyyo.caller.IdempotencyKeyInvalidError",
+      "package": "@leyyo/caller-idempotency",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The {{header}} header is not a valid idempotency key",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "name": "IdempotencyKeyMissingError",
+      "fqn": "leyyo.caller.IdempotencyKeyMissingError",
+      "package": "@leyyo/caller-idempotency",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The {{header}} header is required",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "name": "IdempotencyKeyReusedError",
+      "fqn": "leyyo.caller.IdempotencyKeyReusedError",
+      "package": "@leyyo/caller-idempotency",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The idempotency key was used with another request",
+      "params": []
+    },
+    {
+      "name": "IdempotencyKeyRunningError",
+      "fqn": "leyyo.caller.IdempotencyKeyRunningError",
+      "package": "@leyyo/caller-idempotency",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "A request with this idempotency key is still running",
       "params": []
     },
     {
@@ -703,6 +757,18 @@
       "isInherited": false,
       "message": "Bad Request",
       "params": []
+    },
+    {
+      "name": "CallDeadlineError",
+      "fqn": "leyyo.core.CallDeadlineError",
+      "package": "@leyyo/core",
+      "parent": "GatewayTimeoutError",
+      "status": 504,
+      "isInherited": true,
+      "message": "The deadline of the call passed {{timeoutMs}} ms after it was set",
+      "params": [
+        "timeoutMs"
+      ]
     },
     {
       "name": "ChoiceMismatchError",
@@ -1319,6 +1385,19 @@
       ]
     },
     {
+      "name": "DelayedJobLostError",
+      "fqn": "leyyo.delayed.DelayedJobLostError",
+      "package": "@leyyo/delayed",
+      "parent": "InternalServerError",
+      "status": 500,
+      "isInherited": true,
+      "message": "Delayed job {{id}} started {{attempt}} tries that ended without a result",
+      "params": [
+        "id",
+        "attempt"
+      ]
+    },
+    {
       "name": "DelayedJobNotFoundError",
       "fqn": "leyyo.delayed.DelayedJobNotFoundError",
       "package": "@leyyo/delayed",
@@ -1469,6 +1548,19 @@
       ]
     },
     {
+      "name": "DocumentRegexLimitError",
+      "fqn": "leyyo.document.DocumentRegexLimitError",
+      "package": "@leyyo/document",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "Document store {{store}} stopped a regular expression at the match limit of its engine ({{op}})",
+      "params": [
+        "store",
+        "op"
+      ]
+    },
+    {
       "name": "DocumentRegexRefusedError",
       "fqn": "leyyo.document.DocumentRegexRefusedError",
       "package": "@leyyo/document",
@@ -1487,9 +1579,10 @@
       "parent": "UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The regular expression of {{path}} may backtrack without end",
+      "message": "The regular expression of {{path}} is outside the linear subset: {{reason}}",
       "params": [
-        "path"
+        "path",
+        "reason"
       ]
     },
     {
@@ -1972,6 +2065,32 @@
       ]
     },
     {
+      "name": "RevisionPreconditionError",
+      "fqn": "leyyo.entity.http.RevisionPreconditionError",
+      "package": "@leyyo/entity-http",
+      "parent": "PreconditionFailedError",
+      "status": 412,
+      "isInherited": true,
+      "message": "{{entity}} {{id}} is not at the revision If-Match names",
+      "params": [
+        "entity",
+        "id"
+      ]
+    },
+    {
+      "name": "RecordConflictError",
+      "fqn": "leyyo.entity.records.RecordConflictError",
+      "package": "@leyyo/entity-records",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Record {{key}} in {{collection}} is not at the revision the write was based on",
+      "params": [
+        "key",
+        "collection"
+      ]
+    },
+    {
       "name": "FileNotFoundError",
       "fqn": "leyyo.file.FileNotFoundError",
       "package": "@leyyo/file",
@@ -2202,6 +2321,19 @@
       ]
     },
     {
+      "name": "FileTypeMismatchError",
+      "fqn": "leyyo.file.probe.FileTypeMismatchError",
+      "package": "@leyyo/file-probe",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The content of the file is {{detected}}, not {{declared}}",
+      "params": [
+        "detected",
+        "declared"
+      ]
+    },
+    {
       "name": "XlsxRowLimitError",
       "fqn": "leyyo.file.xlsx.XlsxRowLimitError",
       "package": "@leyyo/file-xlsx",
@@ -2283,6 +2415,17 @@
       "params": [
         "id",
         "maxSteps"
+      ]
+    },
+    {
+      "name": "RunTakeOverLimitError",
+      "fqn": "leyyo.flow.engine.RunTakeOverLimitError",
+      "package": "@leyyo/flow-engine",
+      "parent": "BaseError",
+      "message": "The run {{id}} was taken over more than {{maxTakeOvers}} times",
+      "params": [
+        "id",
+        "maxTakeOvers"
       ]
     },
     {
@@ -2750,6 +2893,19 @@
       ]
     },
     {
+      "name": "GrpcClientUpstreamError",
+      "fqn": "leyyo.grpc.GrpcClientUpstreamError",
+      "package": "@leyyo/grpc",
+      "parent": "BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "{{path}} at {{target}} answered an error that is not passed on",
+      "params": [
+        "path",
+        "target"
+      ]
+    },
+    {
       "name": "IntegerInvalidError",
       "fqn": "leyyo.grpc.IntegerInvalidError",
       "package": "@leyyo/grpc",
@@ -2849,6 +3005,19 @@
       ]
     },
     {
+      "name": "HttpClientRequestInvalidError",
+      "fqn": "leyyo.http.HttpClientRequestInvalidError",
+      "package": "@leyyo/http",
+      "parent": "InternalServerError",
+      "status": 500,
+      "isInherited": true,
+      "message": "{{method}} {{url}} was refused by the HTTP library before it was sent",
+      "params": [
+        "method",
+        "url"
+      ]
+    },
+    {
       "name": "HttpClientResponseTooLargeError",
       "fqn": "leyyo.http.HttpClientResponseTooLargeError",
       "package": "@leyyo/http",
@@ -2874,6 +3043,19 @@
         "method",
         "url",
         "timeoutMs"
+      ]
+    },
+    {
+      "name": "HttpClientUpstreamError",
+      "fqn": "leyyo.http.HttpClientUpstreamError",
+      "package": "@leyyo/http",
+      "parent": "BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "{{method}} {{url}} answered an error that is not passed on",
+      "params": [
+        "method",
+        "url"
       ]
     },
     {
@@ -3197,6 +3379,31 @@
       ]
     },
     {
+      "name": "LockHeldError",
+      "fqn": "leyyo.lock.LockHeldError",
+      "package": "@leyyo/lock",
+      "parent": "LockedError",
+      "status": 423,
+      "isInherited": true,
+      "message": "The lock {{key}} is held by another holder",
+      "params": [
+        "key"
+      ]
+    },
+    {
+      "name": "LockLostError",
+      "fqn": "leyyo.lock.LockLostError",
+      "package": "@leyyo/lock",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The lock {{key}} is no longer held by fence {{fence}}",
+      "params": [
+        "key",
+        "fence"
+      ]
+    },
+    {
       "name": "MigrateLeaseLostError",
       "fqn": "leyyo.migrate.MigrateLeaseLostError",
       "package": "@leyyo/migrate",
@@ -3418,10 +3625,10 @@
       "parent": "BadGatewayError",
       "status": 502,
       "isInherited": true,
-      "message": "Payment connection {{connection}} broke before the answer; the outcome is not known ({{op}})",
+      "message": "The outcome of {{op}} on payment connection {{connection}} is not known",
       "params": [
-        "connection",
-        "op"
+        "op",
+        "connection"
       ]
     },
     {
@@ -4410,6 +4617,18 @@
       ]
     },
     {
+      "name": "StreamBufferTooLargeError",
+      "fqn": "leyyo.http.StreamBufferTooLargeError",
+      "package": "@leyyo/server",
+      "parent": "InsufficientStorageError",
+      "status": 507,
+      "isInherited": true,
+      "message": "The stream passed {{maxBytes}} bytes",
+      "params": [
+        "maxBytes"
+      ]
+    },
+    {
       "name": "TooManyPartsError",
       "fqn": "leyyo.http.TooManyPartsError",
       "package": "@leyyo/server",
@@ -4602,6 +4821,18 @@
       "params": [
         "connection",
         "op"
+      ]
+    },
+    {
+      "name": "SmsUncertainSendError",
+      "fqn": "leyyo.sms.SmsUncertainSendError",
+      "package": "@leyyo/sms",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "A scheduled SMS on connection {{connection}} may have gone; it is not sent again",
+      "params": [
+        "connection"
       ]
     },
     {
@@ -8056,6 +8287,14 @@
           "initial": "'User-Agent'",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "hasClientHints",
+          "env": "CALLER_AGENT_HAS_CLIENT_HINTS",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -8199,6 +8438,22 @@
           "initial": "['GET', 'HEAD', 'OPTIONS']",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "shouldUseFetchMetadata",
+          "env": "CALLER_CSRF_SHOULD_USE_FETCH_METADATA",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "crossSiteOrigins",
+          "env": "CALLER_CSRF_CROSS_SITE_ORIGINS",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -8221,6 +8476,70 @@
           "env": "CALLER_GATEWAY_TRUSTED_PROXIES",
           "type": "List<leyyo.core.PlainText>",
           "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "CallerIdempotencyConfig",
+      "fqn": "leyyo.caller.CallerIdempotencyConfig",
+      "package": "@leyyo/caller-idempotency",
+      "prefix": "CALLER_IDEMPOTENCY",
+      "fields": [
+        {
+          "name": "ttlMs",
+          "env": "CALLER_IDEMPOTENCY_TTL_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "86_400_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "leaseMs",
+          "env": "CALLER_IDEMPOTENCY_LEASE_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "30_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryAfterSeconds",
+          "env": "CALLER_IDEMPOTENCY_RETRY_AFTER_SECONDS",
+          "type": "leyyo.core.Integer",
+          "initial": "1",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "header",
+          "env": "CALLER_IDEMPOTENCY_HEADER",
+          "type": "leyyo.core.PlainText",
+          "initial": "'Idempotency-Key'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxKeyLength",
+          "env": "CALLER_IDEMPOTENCY_MAX_KEY_LENGTH",
+          "type": "leyyo.core.Integer",
+          "initial": "255",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "keptHeaders",
+          "env": "CALLER_IDEMPOTENCY_KEPT_HEADERS",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[\n    'Location',\n    'Content-Location',\n    'ETag',\n    'Last-Modified',\n    'Link',\n    'Content-Disposition',\n  ]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "cacheName",
+          "env": "CALLER_IDEMPOTENCY_CACHE_NAME",
+          "type": "leyyo.core.PlainText",
+          "initial": "'leyyo-idempotency'",
           "isOptional": false,
           "isSecret": false
         }
@@ -8293,6 +8612,22 @@
           "env": "CALLER_LANGUAGE_HEADER",
           "type": "leyyo.core.PlainText",
           "initial": "'Accept-Language'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "hasTimeZone",
+          "env": "CALLER_LANGUAGE_HAS_TIME_ZONE",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "timeZoneHeader",
+          "env": "CALLER_LANGUAGE_TIME_ZONE_HEADER",
+          "type": "leyyo.core.PlainText",
+          "initial": "'Timezone'",
           "isOptional": false,
           "isSecret": false
         }
@@ -11422,6 +11757,51 @@
       ]
     },
     {
+      "name": "RecordsConfig",
+      "fqn": "leyyo.entity.records.RecordsConfig",
+      "package": "@leyyo/entity-records",
+      "prefix": "LEYYO",
+      "fields": [
+        {
+          "name": "tablePrefix",
+          "env": "LEYYO_TABLE_PREFIX",
+          "type": "string",
+          "initial": "'leyyo_'",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "FlowEngineConfig",
+      "fqn": "leyyo.flow.engine.FlowEngineConfig",
+      "package": "@leyyo/flow-engine",
+      "prefix": "FLOW_ENGINE",
+      "fields": [
+        {
+          "name": "maxTakeOvers",
+          "env": "FLOW_ENGINE_MAX_TAKE_OVERS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "stepTimeoutMs",
+          "env": "FLOW_ENGINE_STEP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "handOffMs",
+          "env": "FLOW_ENGINE_HAND_OFF_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "GraphdbConfig",
       "fqn": "leyyo.graphdb.GraphdbConfig",
       "package": "@leyyo/graphdb",
@@ -13580,6 +13960,21 @@
           "name": "baseUrl",
           "env": "LLM_QWEN_BASE_URL",
           "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "LockSchemaConfig",
+      "fqn": "leyyo.lock.LockSchemaConfig",
+      "package": "@leyyo/lock",
+      "prefix": "LOCK_SCHEMA",
+      "fields": [
+        {
+          "name": "onStart",
+          "env": "LOCK_SCHEMA_ON_START",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -18136,6 +18531,54 @@
       ]
     },
     {
+      "name": "AwsLambdaConfig",
+      "fqn": "leyyo.http.AwsLambdaConfig",
+      "package": "@leyyo/server-aws",
+      "prefix": "SERVER_AWS",
+      "fields": [
+        {
+          "name": "settleMs",
+          "env": "SERVER_AWS_SETTLE_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "2_000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "AzureFunctionsConfig",
+      "fqn": "leyyo.http.AzureFunctionsConfig",
+      "package": "@leyyo/server-azure",
+      "prefix": "SERVER_AZURE",
+      "fields": [
+        {
+          "name": "settleMs",
+          "env": "SERVER_AZURE_SETTLE_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "2_000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "GoogleFunctionsConfig",
+      "fqn": "leyyo.http.GoogleFunctionsConfig",
+      "package": "@leyyo/server-gcp",
+      "prefix": "SERVER_GCP",
+      "fields": [
+        {
+          "name": "settleMs",
+          "env": "SERVER_GCP_SETTLE_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "2_000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "SmsConfig",
       "fqn": "leyyo.sms.SmsConfig",
       "package": "@leyyo/sms",
@@ -22593,6 +23036,27 @@
       ]
     },
     {
+      "name": "LockSettings",
+      "fqn": "leyyo.lock.LockSettings",
+      "package": "@leyyo/lock",
+      "fields": [
+        {
+          "name": "leaseMs",
+          "type": "leyyo.core.Integer",
+          "initial": "30_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryMs",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "ProtectSettings",
       "fqn": "leyyo.protect.ProtectSettings",
       "package": "@leyyo/protect",
@@ -23013,6 +23477,8 @@
         "config-class",
         "graphql-schema",
         "enum-registration",
+        "namespace-file",
+        "toolchain",
         "module-file",
         "exception-file",
         "types-file",
@@ -23028,6 +23494,7 @@
         "interceptor",
         "pipe",
         "middleware",
+        "middleware-next",
         "exception-filter",
         "graphql",
         "pubsub",
@@ -23072,6 +23539,7 @@
         "unknown-type",
         "unknown-setup",
         "validation-options",
+        "pipe-options",
         "validation-message",
         "exception-options",
         "route-path",
@@ -23079,12 +23547,25 @@
         "api-property-options",
         "log-message",
         "listener-topic",
+        "eslint-config",
+        "tsconfig-paths",
+        "unsecured-routes",
+        "guard-security",
         "error-body",
         "empty-status",
         "exception-body",
         "packages",
         "env-keys",
         "pubsub-connection"
+      ]
+    },
+    {
+      "name": "ColumnarConnectionScope",
+      "fqn": "leyyo.columnar.ColumnarConnectionScope",
+      "package": "@leyyo/columnar",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -23540,6 +24021,15 @@
       ]
     },
     {
+      "name": "EmailConnectionScope",
+      "fqn": "leyyo.email.EmailConnectionScope",
+      "package": "@leyyo/email",
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "name": "CascadeAction",
       "fqn": "leyyo.entity.CascadeAction",
       "package": "@leyyo/entity",
@@ -23613,6 +24103,26 @@
       ]
     },
     {
+      "name": "RelationKind",
+      "fqn": "leyyo.entity.RelationKind",
+      "package": "@leyyo/entity",
+      "values": [
+        "many-to-one",
+        "one-to-one",
+        "many-to-many",
+        "one-to-many"
+      ]
+    },
+    {
+      "name": "RelationRole",
+      "fqn": "leyyo.entity.RelationRole",
+      "package": "@leyyo/entity",
+      "values": [
+        "peer",
+        "parent"
+      ]
+    },
+    {
       "name": "ReportFn",
       "fqn": "leyyo.entity.ReportFn",
       "package": "@leyyo/entity",
@@ -23623,6 +24133,16 @@
       "fqn": "leyyo.entity.SearchLevel",
       "package": "@leyyo/entity",
       "values": []
+    },
+    {
+      "name": "StoreCapabilityMode",
+      "fqn": "leyyo.entity.StoreCapabilityMode",
+      "package": "@leyyo/entity",
+      "values": [
+        "native",
+        "fallback",
+        "none"
+      ]
     },
     {
       "name": "UnknownFieldPolicy",
@@ -23818,6 +24338,15 @@
       ]
     },
     {
+      "name": "GrpcAudience",
+      "fqn": "leyyo.grpc.GrpcAudience",
+      "package": "@leyyo/grpc",
+      "values": [
+        "internal",
+        "external"
+      ]
+    },
+    {
       "name": "HistoryEvent",
       "fqn": "leyyo.history.HistoryEvent",
       "package": "@leyyo/history-contracts",
@@ -23841,6 +24370,15 @@
         "expected",
         "warn",
         "error"
+      ]
+    },
+    {
+      "name": "HttpAudience",
+      "fqn": "leyyo.http.HttpAudience",
+      "package": "@leyyo/http",
+      "values": [
+        "internal",
+        "external"
       ]
     },
     {
@@ -23927,6 +24465,15 @@
         "none",
         "basic",
         "ws-security"
+      ]
+    },
+    {
+      "name": "LlmConnectionScope",
+      "fqn": "leyyo.llm.LlmConnectionScope",
+      "package": "@leyyo/llm",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -24161,6 +24708,15 @@
       "values": [
         "automatic",
         "manual"
+      ]
+    },
+    {
+      "name": "PaymentConnectionScope",
+      "fqn": "leyyo.payment.PaymentConnectionScope",
+      "package": "@leyyo/payment",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -24497,6 +25053,15 @@
       ]
     },
     {
+      "name": "SmsConnectionScope",
+      "fqn": "leyyo.sms.SmsConnectionScope",
+      "package": "@leyyo/sms",
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "name": "SmsEncoding",
       "fqn": "leyyo.sms.SmsEncoding",
       "package": "@leyyo/sms",
@@ -24603,6 +25168,15 @@
         "count",
         "first",
         "last"
+      ]
+    },
+    {
+      "name": "TimeseriesConnectionScope",
+      "fqn": "leyyo.timeseries.TimeseriesConnectionScope",
+      "package": "@leyyo/timeseries",
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -24779,6 +25353,15 @@
       "fqn": "leyyo.websocket.LiveRecordEvent",
       "package": "@leyyo/websocket-live",
       "values": []
+    },
+    {
+      "name": "WidecolumnConnectionScope",
+      "fqn": "leyyo.widecolumn.WidecolumnConnectionScope",
+      "package": "@leyyo/widecolumn",
+      "values": [
+        "process",
+        "request"
+      ]
     }
   ],
   "areas": [
@@ -25746,21 +26329,6 @@
       "prefix": "BUCKET_GCS"
     },
     {
-      "fqn": "leyyo.bucket.ImageDimensions",
-      "kind": "validator",
-      "name": "ImageDimensions",
-      "package": "@leyyo/file-upload",
-      "repo": "file-mono",
-      "source": "workspaces/upload/src/rules.ts",
-      "line": 163,
-      "message": "Must be an image size",
-      "params": [],
-      "targets": [
-        "field",
-        "class"
-      ]
-    },
-    {
       "fqn": "leyyo.bucket.InjectBucket",
       "kind": "decorator",
       "name": "InjectBucket",
@@ -25770,32 +26338,6 @@
       "line": 12,
       "targets": [
         "accessor"
-      ]
-    },
-    {
-      "fqn": "leyyo.bucket.IsFileName",
-      "kind": "validator",
-      "name": "IsFileName",
-      "package": "@leyyo/file-upload",
-      "repo": "file-mono",
-      "source": "workspaces/upload/src/rules.ts",
-      "line": 64,
-      "message": "Must be a file name of 1 to {{max}} characters, without / or \\",
-      "params": [
-        "max"
-      ]
-    },
-    {
-      "fqn": "leyyo.bucket.MediaTypeIn",
-      "kind": "validator",
-      "name": "MediaTypeIn",
-      "package": "@leyyo/file-upload",
-      "repo": "file-mono",
-      "source": "workspaces/upload/src/rules.ts",
-      "line": 113,
-      "message": "Must be one of the media types {{allowed}}",
-      "params": [
-        "allowed"
       ]
     },
     {
@@ -26158,7 +26700,7 @@
       "package": "@leyyo/caller",
       "repo": "caller-mono",
       "source": "workspaces/base/src/caller.ctx.ts",
-      "line": 98,
+      "line": 105,
       "fields": [
         {
           "name": "language",
@@ -26241,6 +26783,12 @@
         {
           "name": "timeZone",
           "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "isTimeZoneStated",
+          "type": "boolean",
           "isOptional": false,
           "isSecret": false
         },
@@ -26376,7 +26924,7 @@
       "package": "@leyyo/caller-csrf",
       "repo": "caller-mono",
       "source": "workspaces/csrf/src/config/csrf.config.ts",
-      "line": 10,
+      "line": 11,
       "prefix": "CALLER_CSRF"
     },
     {
@@ -26388,6 +26936,16 @@
       "source": "workspaces/gateway/src/config/gateway.config.ts",
       "line": 18,
       "prefix": "CALLER_GATEWAY"
+    },
+    {
+      "fqn": "leyyo.caller.CallerIdempotencyConfig",
+      "kind": "config",
+      "name": "CallerIdempotencyConfig",
+      "package": "@leyyo/caller-idempotency",
+      "repo": "caller-mono",
+      "source": "workspaces/idempotency/src/config/idempotency.config.ts",
+      "line": 11,
+      "prefix": "CALLER_IDEMPOTENCY"
     },
     {
       "fqn": "leyyo.caller.CallerIpConfig",
@@ -26406,7 +26964,7 @@
       "package": "@leyyo/caller-language",
       "repo": "caller-mono",
       "source": "workspaces/language/src/config/language.config.ts",
-      "line": 8,
+      "line": 9,
       "prefix": "CALLER_LANGUAGE"
     },
     {
@@ -26485,6 +27043,20 @@
       ]
     },
     {
+      "fqn": "leyyo.caller.CrossSiteRequestError",
+      "kind": "error",
+      "name": "CrossSiteRequestError",
+      "package": "@leyyo/caller-csrf",
+      "repo": "caller-mono",
+      "source": "workspaces/csrf/src/errors/cross-site-request.error.ts",
+      "line": 10,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "Cross-site request refused",
+      "params": []
+    },
+    {
       "fqn": "leyyo.caller.Csrf",
       "kind": "asl",
       "name": "csrfContext",
@@ -26545,6 +27117,75 @@
       "params": [
         "host"
       ]
+    },
+    {
+      "fqn": "leyyo.caller.IdempotencyKeyInvalidError",
+      "kind": "error",
+      "name": "IdempotencyKeyInvalidError",
+      "package": "@leyyo/caller-idempotency",
+      "repo": "caller-mono",
+      "source": "workspaces/idempotency/src/errors/idempotency-key-invalid.error.ts",
+      "line": 8,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The {{header}} header is not a valid idempotency key",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "fqn": "leyyo.caller.IdempotencyKeyMissingError",
+      "kind": "error",
+      "name": "IdempotencyKeyMissingError",
+      "package": "@leyyo/caller-idempotency",
+      "repo": "caller-mono",
+      "source": "workspaces/idempotency/src/errors/idempotency-key-missing.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The {{header}} header is required",
+      "params": [
+        "header"
+      ]
+    },
+    {
+      "fqn": "leyyo.caller.IdempotencyKeyReusedError",
+      "kind": "error",
+      "name": "IdempotencyKeyReusedError",
+      "package": "@leyyo/caller-idempotency",
+      "repo": "caller-mono",
+      "source": "workspaces/idempotency/src/errors/idempotency-key-reused.error.ts",
+      "line": 8,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The idempotency key was used with another request",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.caller.IdempotencyKeyRunningError",
+      "kind": "error",
+      "name": "IdempotencyKeyRunningError",
+      "package": "@leyyo/caller-idempotency",
+      "repo": "caller-mono",
+      "source": "workspaces/idempotency/src/errors/idempotency-key-running.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "A request with this idempotency key is still running",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.caller.Idempotent",
+      "kind": "interceptor",
+      "name": "Idempotent",
+      "package": "@leyyo/caller-idempotency",
+      "repo": "caller-mono",
+      "source": "workspaces/idempotency/src/interceptor.ts",
+      "line": 5
     },
     {
       "fqn": "leyyo.caller.IsCountry",
@@ -26736,6 +27377,8 @@
         "config-class",
         "graphql-schema",
         "enum-registration",
+        "namespace-file",
+        "toolchain",
         "module-file",
         "exception-file",
         "types-file",
@@ -26751,6 +27394,7 @@
         "interceptor",
         "pipe",
         "middleware",
+        "middleware-next",
         "exception-filter",
         "graphql",
         "pubsub",
@@ -26795,6 +27439,7 @@
         "unknown-type",
         "unknown-setup",
         "validation-options",
+        "pipe-options",
         "validation-message",
         "exception-options",
         "route-path",
@@ -26802,6 +27447,10 @@
         "api-property-options",
         "log-message",
         "listener-topic",
+        "eslint-config",
+        "tsconfig-paths",
+        "unsecured-routes",
+        "guard-security",
         "error-body",
         "empty-status",
         "exception-body",
@@ -26886,6 +27535,19 @@
       "params": [
         "database",
         "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.columnar.ColumnarConnectionScope",
+      "kind": "literal",
+      "name": "ColumnarConnectionScope",
+      "package": "@leyyo/columnar",
+      "repo": "columnar-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -27180,7 +27842,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 401,
+      "line": 413,
       "targets": [
         "class"
       ]
@@ -27229,6 +27891,22 @@
       "parent": "HttpError",
       "message": "Bad Request",
       "params": []
+    },
+    {
+      "fqn": "leyyo.core.CallDeadlineError",
+      "kind": "error",
+      "name": "CallDeadlineError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/asl/call-deadline.error.ts",
+      "line": 9,
+      "status": 504,
+      "isInherited": true,
+      "parent": "GatewayTimeoutError",
+      "message": "The deadline of the call passed {{timeoutMs}} ms after it was set",
+      "params": [
+        "timeoutMs"
+      ]
     },
     {
       "fqn": "leyyo.core.CallHandler",
@@ -27597,7 +28275,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 343,
+      "line": 355,
       "targets": [
         "class"
       ]
@@ -27670,7 +28348,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 461,
+      "line": 473,
       "targets": [
         "field"
       ]
@@ -27696,7 +28374,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 458,
+      "line": 470,
       "targets": [
         "field"
       ]
@@ -27736,7 +28414,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 297,
+      "line": 309,
       "targets": [
         "field"
       ]
@@ -27814,7 +28492,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 464,
+      "line": 476,
       "targets": [
         "field"
       ]
@@ -27919,7 +28597,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 385,
+      "line": 397,
       "targets": [
         "class"
       ]
@@ -27979,7 +28657,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 117,
+      "line": 127,
       "targets": [
         "method"
       ]
@@ -28390,7 +29068,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/log.config.ts",
-      "line": 13,
+      "line": 14,
       "prefix": "LOG"
     },
     {
@@ -28557,7 +29235,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 145,
+      "line": 155,
       "targets": [
         "method"
       ]
@@ -28698,7 +29376,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 121,
+      "line": 131,
       "targets": [
         "method"
       ]
@@ -28883,7 +29561,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 141,
+      "line": 151,
       "targets": [
         "method"
       ]
@@ -28895,7 +29573,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 149,
+      "line": 159,
       "targets": [
         "method"
       ]
@@ -28980,7 +29658,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 404,
+      "line": 416,
       "targets": [
         "field"
       ]
@@ -29054,7 +29732,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 398,
+      "line": 410,
       "targets": [
         "class"
       ]
@@ -29144,7 +29822,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/types/type-check.error.ts",
-      "line": 7,
+      "line": 11,
       "status": 422,
       "isInherited": false,
       "parent": "MultipleError",
@@ -29304,7 +29982,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 467,
+      "line": 479,
       "targets": [
         "field"
       ]
@@ -29422,9 +30100,26 @@
       "package": "@leyyo/delayed",
       "repo": "delayed-mono",
       "source": "workspaces/base/src/job.ts",
-      "line": 59,
+      "line": 64,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.delayed.DelayedJobLostError",
+      "kind": "error",
+      "name": "DelayedJobLostError",
+      "package": "@leyyo/delayed",
+      "repo": "delayed-mono",
+      "source": "workspaces/base/src/delayed-job-lost.error.ts",
+      "line": 9,
+      "status": 500,
+      "isInherited": true,
+      "parent": "InternalServerError",
+      "message": "Delayed job {{id}} started {{attempt}} tries that ended without a result",
+      "params": [
+        "id",
+        "attempt"
       ]
     },
     {
@@ -29902,6 +30597,23 @@
       ]
     },
     {
+      "fqn": "leyyo.document.DocumentRegexLimitError",
+      "kind": "error",
+      "name": "DocumentRegexLimitError",
+      "package": "@leyyo/document",
+      "repo": "document-mono",
+      "source": "workspaces/base/src/errors/document-regex-limit.error.ts",
+      "line": 10,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "Document store {{store}} stopped a regular expression at the match limit of its engine ({{op}})",
+      "params": [
+        "store",
+        "op"
+      ]
+    },
+    {
       "fqn": "leyyo.document.DocumentRegexRefusedError",
       "kind": "error",
       "name": "DocumentRegexRefusedError",
@@ -29924,13 +30636,14 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-regex-unsafe.error.ts",
-      "line": 9,
+      "line": 11,
       "status": 422,
       "isInherited": true,
       "parent": "UnprocessableContentError",
-      "message": "The regular expression of {{path}} may backtrack without end",
+      "message": "The regular expression of {{path}} is outside the linear subset: {{reason}}",
       "params": [
-        "path"
+        "path",
+        "reason"
       ]
     },
     {
@@ -30128,6 +30841,19 @@
       "source": "workspaces/base/src/config/email.config.ts",
       "line": 11,
       "prefix": "EMAIL"
+    },
+    {
+      "fqn": "leyyo.email.EmailConnectionScope",
+      "kind": "literal",
+      "name": "EmailConnectionScope",
+      "package": "@leyyo/email",
+      "repo": "email-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "process",
+        "request"
+      ]
     },
     {
       "fqn": "leyyo.email.EmailInvalidError",
@@ -30425,7 +31151,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 22,
+      "line": 27,
       "values": [
         "trash",
         "recover",
@@ -30439,7 +31165,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 20,
+      "line": 25,
       "values": [
         "insert",
         "always",
@@ -30453,7 +31179,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 291,
+      "line": 311,
       "targets": [
         "class"
       ]
@@ -30474,7 +31200,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 28,
+      "line": 33,
       "values": [
         "process",
         "request"
@@ -30487,7 +31213,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 23,
+      "line": 28,
       "values": [
         "ref-changed",
         "record-created",
@@ -30567,7 +31293,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 24
+      "line": 29
     },
     {
       "fqn": "leyyo.entity.http.EntityRoute",
@@ -30595,6 +31321,23 @@
         "recover",
         "clone",
         "raw"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.http.RevisionPreconditionError",
+      "kind": "error",
+      "name": "RevisionPreconditionError",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "source": "workspaces/http/src/revision-precondition.error.ts",
+      "line": 10,
+      "status": 412,
+      "isInherited": true,
+      "parent": "PreconditionFailedError",
+      "message": "{{entity}} {{id}} is not at the revision If-Match names",
+      "params": [
+        "entity",
+        "id"
       ]
     },
     {
@@ -30689,7 +31432,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 25
+      "line": 30
     },
     {
       "fqn": "leyyo.entity.OnDelete",
@@ -30698,7 +31441,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 19,
+      "line": 22,
       "values": [
         "keep",
         "mark",
@@ -30803,16 +31546,58 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.records.RecordConflictError",
+      "kind": "error",
+      "name": "RecordConflictError",
+      "package": "@leyyo/entity-records",
+      "repo": "entity-mono",
+      "source": "workspaces/records/src/errors/record-conflict.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Record {{key}} in {{collection}} is not at the revision the write was based on",
+      "params": [
+        "key",
+        "collection"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.records.RecordsConfig",
+      "kind": "config",
+      "name": "RecordsConfig",
+      "package": "@leyyo/entity-records",
+      "repo": "entity-mono",
+      "source": "workspaces/records/src/config/records.config.ts",
+      "line": 5,
+      "prefix": "LEYYO"
+    },
+    {
       "fqn": "leyyo.entity.RefMode",
       "kind": "literal",
       "name": "RefMode",
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 18,
+      "line": 21,
       "values": [
         "historical",
         "current"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.RelationKind",
+      "kind": "literal",
+      "name": "RelationKind",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 23,
+      "values": [
+        "many-to-one",
+        "one-to-one",
+        "many-to-many",
+        "one-to-many"
       ]
     },
     {
@@ -30834,6 +31619,19 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.RelationRole",
+      "kind": "literal",
+      "name": "RelationRole",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 24,
+      "values": [
+        "peer",
+        "parent"
+      ]
+    },
+    {
       "fqn": "leyyo.entity.RelationSettings",
       "kind": "settings",
       "name": "RelationSettings",
@@ -30849,7 +31647,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 26
+      "line": 31
     },
     {
       "fqn": "leyyo.entity.ReportSyntaxError",
@@ -30891,7 +31689,21 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 27
+      "line": 32
+    },
+    {
+      "fqn": "leyyo.entity.StoreCapabilityMode",
+      "kind": "literal",
+      "name": "StoreCapabilityMode",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 34,
+      "values": [
+        "native",
+        "fallback",
+        "none"
+      ]
     },
     {
       "fqn": "leyyo.entity.StoreChangedError",
@@ -31076,7 +31888,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 21,
+      "line": 26,
       "values": [
         "preserve",
         "strip",
@@ -31141,7 +31953,7 @@
       "package": "@leyyo/file-chunked",
       "repo": "file-mono",
       "source": "workspaces/chunked/src/chunked-upload.ts",
-      "line": 151,
+      "line": 152,
       "contexts": [
         "http"
       ]
@@ -31520,6 +32332,64 @@
       ]
     },
     {
+      "fqn": "leyyo.file.probe.FileTypeMismatchError",
+      "kind": "error",
+      "name": "FileTypeMismatchError",
+      "package": "@leyyo/file-probe",
+      "repo": "file-mono",
+      "source": "workspaces/probe/src/errors/file-type-mismatch.error.ts",
+      "line": 10,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The content of the file is {{detected}}, not {{declared}}",
+      "params": [
+        "detected",
+        "declared"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.upload.ImageDimensions",
+      "kind": "validator",
+      "name": "ImageDimensions",
+      "package": "@leyyo/file-upload",
+      "repo": "file-mono",
+      "source": "workspaces/upload/src/rules.ts",
+      "line": 163,
+      "message": "Must be an image size",
+      "params": [],
+      "targets": [
+        "field",
+        "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.upload.IsFileName",
+      "kind": "validator",
+      "name": "IsFileName",
+      "package": "@leyyo/file-upload",
+      "repo": "file-mono",
+      "source": "workspaces/upload/src/rules.ts",
+      "line": 64,
+      "message": "Must be a file name of 1 to {{max}} characters, without / or \\",
+      "params": [
+        "max"
+      ]
+    },
+    {
+      "fqn": "leyyo.file.upload.MediaTypeIn",
+      "kind": "validator",
+      "name": "MediaTypeIn",
+      "package": "@leyyo/file-upload",
+      "repo": "file-mono",
+      "source": "workspaces/upload/src/rules.ts",
+      "line": 113,
+      "message": "Must be one of the media types {{allowed}}",
+      "params": [
+        "allowed"
+      ]
+    },
+    {
       "fqn": "leyyo.file.xlsx.XlsxRowLimitError",
       "kind": "error",
       "name": "XlsxRowLimitError",
@@ -31599,6 +32469,16 @@
       ]
     },
     {
+      "fqn": "leyyo.flow.engine.FlowEngineConfig",
+      "kind": "config",
+      "name": "FlowEngineConfig",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/config/flow-engine.config.ts",
+      "line": 8,
+      "prefix": "FLOW_ENGINE"
+    },
+    {
       "fqn": "leyyo.flow.engine.PortKind",
       "kind": "literal",
       "name": "PortKind",
@@ -31676,6 +32556,21 @@
       "params": [
         "id",
         "maxSteps"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.RunTakeOverLimitError",
+      "kind": "error",
+      "name": "RunTakeOverLimitError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/run-take-over-limit.error.ts",
+      "line": 8,
+      "parent": "BaseError",
+      "message": "The run {{id}} was taken over more than {{maxTakeOvers}} times",
+      "params": [
+        "id",
+        "maxTakeOvers"
       ]
     },
     {
@@ -31872,8 +32767,8 @@
       "line": 48,
       "model": {
         "isolation": [],
-        "pair": {},
-        "portion": [],
+        "lookup": {},
+        "ref": [],
         "relations": [],
         "enums": [],
         "search": {
@@ -31938,8 +32833,8 @@
       "line": 34,
       "model": {
         "isolation": [],
-        "pair": {},
-        "portion": [],
+        "lookup": {},
+        "ref": [],
         "relations": [],
         "enums": [],
         "search": {
@@ -32002,8 +32897,8 @@
       "line": 15,
       "model": {
         "isolation": [],
-        "pair": {},
-        "portion": [],
+        "lookup": {},
+        "ref": [],
         "relations": [],
         "enums": [],
         "search": {
@@ -32035,11 +32930,11 @@
       "package": "@leyyo/flow-entity",
       "repo": "flow-mono",
       "source": "workspaces/entity/src/entity-task-store.ts",
-      "line": 31,
+      "line": 32,
       "model": {
         "isolation": [],
-        "pair": {},
-        "portion": [],
+        "lookup": {},
+        "ref": [],
         "relations": [],
         "enums": [],
         "search": {
@@ -32050,7 +32945,8 @@
           "status",
           "users",
           "roles",
-          "groups"
+          "groups",
+          "isolationKey"
         ],
         "sortable": []
       },
@@ -32094,6 +32990,18 @@
         {
           "name": "task",
           "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "isolation",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isolationKey",
+          "type": "string",
           "isOptional": false,
           "isSecret": false
         }
@@ -32221,8 +33129,8 @@
       "line": 22,
       "model": {
         "isolation": [],
-        "pair": {},
-        "portion": [],
+        "lookup": {},
+        "ref": [],
         "relations": [],
         "enums": [],
         "search": {
@@ -32262,11 +33170,11 @@
       "package": "@leyyo/flow-saga",
       "repo": "flow-mono",
       "source": "workspaces/saga/src/saga-run.ts",
-      "line": 82,
+      "line": 88,
       "model": {
         "isolation": [],
-        "pair": {},
-        "portion": [],
+        "lookup": {},
+        "ref": [],
         "relations": [],
         "enums": [],
         "search": {
@@ -32321,6 +33229,12 @@
           "name": "data",
           "type": "unknown",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "isolation",
+          "type": "unknown",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -33127,6 +34041,19 @@
       ]
     },
     {
+      "fqn": "leyyo.grpc.GrpcAudience",
+      "kind": "literal",
+      "name": "GrpcAudience",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "internal",
+        "external"
+      ]
+    },
+    {
       "fqn": "leyyo.grpc.GrpcCall",
       "kind": "asl",
       "name": "grpcCall",
@@ -33209,6 +34136,23 @@
         "path",
         "target",
         "timeoutMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.grpc.GrpcClientUpstreamError",
+      "kind": "error",
+      "name": "GrpcClientUpstreamError",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "source": "workspaces/base/src/client/errors/grpc-client-upstream.error.ts",
+      "line": 11,
+      "status": 502,
+      "isInherited": true,
+      "parent": "BadGatewayError",
+      "message": "{{path}} at {{target}} answered an error that is not passed on",
+      "params": [
+        "path",
+        "target"
       ]
     },
     {
@@ -33307,7 +34251,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/testing/suite-grpc.ts",
-      "line": 38,
+      "line": 40,
       "fields": [
         {
           "name": "tenantId",
@@ -33341,7 +34285,7 @@
       "package": "@leyyo/history-contracts",
       "repo": "history-mono",
       "source": "workspaces/contracts/src/history.api.ts",
-      "line": 39,
+      "line": 40,
       "fields": [
         {
           "name": "id",
@@ -33439,7 +34383,7 @@
       "package": "@leyyo/history-contracts",
       "repo": "history-mono",
       "source": "workspaces/contracts/src/history.api.ts",
-      "line": 64,
+      "line": 65,
       "parent": "PageQuery",
       "fields": [
         {
@@ -33455,6 +34399,13 @@
           "isOptional": false,
           "isSecret": false,
           "source": "path"
+        },
+        {
+          "name": "isolation",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false,
+          "source": "query"
         }
       ]
     },
@@ -33475,7 +34426,7 @@
       "package": "@leyyo/history-contracts",
       "repo": "history-mono",
       "source": "workspaces/contracts/src/history.api.ts",
-      "line": 21,
+      "line": 22,
       "fields": [
         {
           "name": "before",
@@ -33504,7 +34455,7 @@
       "package": "@leyyo/history-contracts",
       "repo": "history-mono",
       "source": "workspaces/contracts/src/history.api.ts",
-      "line": 29,
+      "line": 30,
       "fields": [
         {
           "name": "user",
@@ -33585,6 +34536,26 @@
       "prefix": "PRJ"
     },
     {
+      "fqn": "leyyo.http.AwsLambdaConfig",
+      "kind": "config",
+      "name": "AwsLambdaConfig",
+      "package": "@leyyo/server-aws",
+      "repo": "server-mono",
+      "source": "workspaces/aws/src/lambda.config.ts",
+      "line": 4,
+      "prefix": "SERVER_AWS"
+    },
+    {
+      "fqn": "leyyo.http.AzureFunctionsConfig",
+      "kind": "config",
+      "name": "AzureFunctionsConfig",
+      "package": "@leyyo/server-azure",
+      "repo": "server-mono",
+      "source": "workspaces/azure/src/functions.config.ts",
+      "line": 4,
+      "prefix": "SERVER_AZURE"
+    },
+    {
       "fqn": "leyyo.http.Body",
       "kind": "decorator",
       "name": "Body",
@@ -33637,7 +34608,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 149,
+      "line": 141,
       "targets": [
         "class"
       ]
@@ -33691,7 +34662,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 101,
+      "line": 102,
       "targets": [
         "method"
       ]
@@ -33703,7 +34674,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 9,
       "values": [
         "expected",
         "warn",
@@ -33769,6 +34740,16 @@
       "repeat": "multiple"
     },
     {
+      "fqn": "leyyo.http.GoogleFunctionsConfig",
+      "kind": "config",
+      "name": "GoogleFunctionsConfig",
+      "package": "@leyyo/server-gcp",
+      "repo": "server-mono",
+      "source": "workspaces/gcp/src/functions.config.ts",
+      "line": 4,
+      "prefix": "SERVER_GCP"
+    },
+    {
       "fqn": "leyyo.http.Header",
       "kind": "decorator",
       "name": "Header",
@@ -33796,6 +34777,19 @@
       "line": 64,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.HttpAudience",
+      "kind": "literal",
+      "name": "HttpAudience",
+      "package": "@leyyo/http",
+      "repo": "http-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10,
+      "values": [
+        "internal",
+        "external"
       ]
     },
     {
@@ -33875,6 +34869,23 @@
       ]
     },
     {
+      "fqn": "leyyo.http.HttpClientRequestInvalidError",
+      "kind": "error",
+      "name": "HttpClientRequestInvalidError",
+      "package": "@leyyo/http",
+      "repo": "http-mono",
+      "source": "workspaces/base/src/errors/http-client-request-invalid.error.ts",
+      "line": 10,
+      "status": 500,
+      "isInherited": true,
+      "parent": "InternalServerError",
+      "message": "{{method}} {{url}} was refused by the HTTP library before it was sent",
+      "params": [
+        "method",
+        "url"
+      ]
+    },
+    {
       "fqn": "leyyo.http.HttpClientResponseTooLargeError",
       "kind": "error",
       "name": "HttpClientResponseTooLargeError",
@@ -33908,6 +34919,23 @@
         "method",
         "url",
         "timeoutMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.HttpClientUpstreamError",
+      "kind": "error",
+      "name": "HttpClientUpstreamError",
+      "package": "@leyyo/http",
+      "repo": "http-mono",
+      "source": "workspaces/base/src/errors/http-client-upstream.error.ts",
+      "line": 12,
+      "status": 502,
+      "isInherited": true,
+      "parent": "BadGatewayError",
+      "message": "{{method}} {{url}} answered an error that is not passed on",
+      "params": [
+        "method",
+        "url"
       ]
     },
     {
@@ -34036,7 +35064,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 8,
       "values": [
         "GET",
         "HEAD",
@@ -34297,7 +35325,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 81,
+      "line": 82,
       "targets": [
         "class"
       ]
@@ -34324,7 +35352,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 113,
+      "line": 114,
       "targets": [
         "method"
       ]
@@ -34421,6 +35449,22 @@
       ]
     },
     {
+      "fqn": "leyyo.http.StreamBufferTooLargeError",
+      "kind": "error",
+      "name": "StreamBufferTooLargeError",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "source": "workspaces/base/src/server/errors/stream-buffer-too-large.error.ts",
+      "line": 9,
+      "status": 507,
+      "isInherited": true,
+      "parent": "InsufficientStorageError",
+      "message": "The stream passed {{maxBytes}} bytes",
+      "params": [
+        "maxBytes"
+      ]
+    },
+    {
       "fqn": "leyyo.http.Throws",
       "kind": "decorator",
       "name": "Throws",
@@ -34440,7 +35484,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 89,
+      "line": 90,
       "targets": [
         "method"
       ]
@@ -35323,13 +36367,26 @@
       ]
     },
     {
+      "fqn": "leyyo.llm.LlmConnectionScope",
+      "kind": "literal",
+      "name": "LlmConnectionScope",
+      "package": "@leyyo/llm",
+      "repo": "llm-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.llm.LlmFinish",
       "kind": "literal",
       "name": "LlmFinish",
       "package": "@leyyo/llm",
       "repo": "llm-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 11,
       "values": [
         "stop",
         "length",
@@ -35394,7 +36451,7 @@
       "package": "@leyyo/llm",
       "repo": "llm-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 12,
       "values": [
         "low",
         "medium",
@@ -35423,7 +36480,7 @@
       "package": "@leyyo/llm",
       "repo": "llm-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 11,
+      "line": 13,
       "values": [
         "user",
         "assistant",
@@ -35469,7 +36526,7 @@
       "package": "@leyyo/llm",
       "repo": "llm-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 12,
+      "line": 14,
       "values": [
         "auto",
         "none",
@@ -35578,6 +36635,58 @@
         "international",
         "china"
       ]
+    },
+    {
+      "fqn": "leyyo.lock.LockHeldError",
+      "kind": "error",
+      "name": "LockHeldError",
+      "package": "@leyyo/lock",
+      "repo": "lock-mono",
+      "source": "workspaces/base/src/lock-held.error.ts",
+      "line": 5,
+      "status": 423,
+      "isInherited": true,
+      "parent": "LockedError",
+      "message": "The lock {{key}} is held by another holder",
+      "params": [
+        "key"
+      ]
+    },
+    {
+      "fqn": "leyyo.lock.LockLostError",
+      "kind": "error",
+      "name": "LockLostError",
+      "package": "@leyyo/lock",
+      "repo": "lock-mono",
+      "source": "workspaces/base/src/lock-lost.error.ts",
+      "line": 9,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The lock {{key}} is no longer held by fence {{fence}}",
+      "params": [
+        "key",
+        "fence"
+      ]
+    },
+    {
+      "fqn": "leyyo.lock.LockSchemaConfig",
+      "kind": "config",
+      "name": "LockSchemaConfig",
+      "package": "@leyyo/lock",
+      "repo": "lock-mono",
+      "source": "workspaces/base/src/config/lock-schema.config.ts",
+      "line": 5,
+      "prefix": "LOCK_SCHEMA"
+    },
+    {
+      "fqn": "leyyo.lock.LockSettings",
+      "kind": "settings",
+      "name": "LockSettings",
+      "package": "@leyyo/lock",
+      "repo": "lock-mono",
+      "source": "workspaces/base/src/lock.settings.ts",
+      "line": 8
     },
     {
       "fqn": "leyyo.log.LogLevelsConfig",
@@ -35839,7 +36948,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 149,
+      "line": 164,
       "targets": [
         "class"
       ]
@@ -35902,7 +37011,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 157,
+      "line": 172,
       "targets": [
         "method"
       ]
@@ -36389,7 +37498,7 @@
       "package": "@leyyo/payment-braintree",
       "repo": "payment-mono",
       "source": "workspaces/braintree/src/config/braintree.config.ts",
-      "line": 42,
+      "line": 43,
       "prefix": "PAYMENT_BRAINTREE"
     },
     {
@@ -36483,7 +37592,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 11,
       "values": [
         "redirect",
         "client"
@@ -36511,7 +37620,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 11,
+      "line": 12,
       "values": [
         "automatic",
         "manual"
@@ -36542,6 +37651,19 @@
       "params": [
         "connection",
         "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payment.PaymentConnectionScope",
+      "kind": "literal",
+      "name": "PaymentConnectionScope",
+      "package": "@leyyo/payment",
+      "repo": "payment-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 13,
+      "values": [
+        "process",
+        "request"
       ]
     },
     {
@@ -36587,7 +37709,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 12,
+      "line": 14,
       "values": [
         "create",
         "checkout",
@@ -36641,14 +37763,14 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-outcome-unknown.error.ts",
-      "line": 12,
+      "line": 14,
       "status": 502,
       "isInherited": true,
       "parent": "BadGatewayError",
-      "message": "Payment connection {{connection}} broke before the answer; the outcome is not known ({{op}})",
+      "message": "The outcome of {{op}} on payment connection {{connection}} is not known",
       "params": [
-        "connection",
-        "op"
+        "op",
+        "connection"
       ]
     },
     {
@@ -36692,7 +37814,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 13,
+      "line": 15,
       "values": [
         "pending",
         "succeeded",
@@ -36741,7 +37863,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 14,
+      "line": 16,
       "values": [
         "requires-action",
         "pending",
@@ -36924,8 +38046,8 @@
       "line": 32,
       "model": {
         "isolation": [],
-        "pair": {},
-        "portion": [],
+        "lookup": {},
+        "ref": [],
         "relations": [],
         "enums": [],
         "search": {
@@ -37730,7 +38852,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/general.ts",
-      "line": 35,
+      "line": 37,
       "mode": "beforeCast"
     },
     {
@@ -37806,7 +38928,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/general.ts",
-      "line": 61,
+      "line": 64,
       "mode": "beforeCast"
     },
     {
@@ -39125,7 +40247,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/canonical.ts",
-      "line": 12,
+      "line": 14,
       "mode": "beforeValidate"
     },
     {
@@ -39135,7 +40257,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/canonical.ts",
-      "line": 43,
+      "line": 46,
       "mode": "beforeValidate"
     },
     {
@@ -39145,7 +40267,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/general.ts",
-      "line": 77,
+      "line": 80,
       "mode": "response"
     },
     {
@@ -39155,7 +40277,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/canonical.ts",
-      "line": 31,
+      "line": 33,
       "mode": "beforeValidate"
     },
     {
@@ -39165,7 +40287,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/canonical.ts",
-      "line": 20,
+      "line": 22,
       "mode": "beforeValidate"
     },
     {
@@ -41182,13 +42304,26 @@
       "prefix": "SMS"
     },
     {
+      "fqn": "leyyo.sms.SmsConnectionScope",
+      "kind": "literal",
+      "name": "SmsConnectionScope",
+      "package": "@leyyo/sms",
+      "repo": "sms-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 9,
+      "values": [
+        "process",
+        "request"
+      ]
+    },
+    {
       "fqn": "leyyo.sms.SmsEncoding",
       "kind": "literal",
       "name": "SmsEncoding",
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 10,
       "values": [
         "gsm-7",
         "ucs-2"
@@ -41303,7 +42438,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 12,
       "values": [
         "queued",
         "sent",
@@ -41321,7 +42456,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 11,
       "values": [
         "alphanumeric",
         "phone",
@@ -41360,6 +42495,22 @@
       "params": [
         "connection",
         "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.sms.SmsUncertainSendError",
+      "kind": "error",
+      "name": "SmsUncertainSendError",
+      "package": "@leyyo/sms",
+      "repo": "sms-mono",
+      "source": "workspaces/base/src/delayed/sms-uncertain-send.error.ts",
+      "line": 11,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "A scheduled SMS on connection {{connection}} may have gone; it is not sent again",
+      "params": [
+        "connection"
       ]
     },
     {
@@ -41946,7 +43097,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 6,
+      "line": 7,
       "values": [
         "avg",
         "min",
@@ -41981,6 +43132,19 @@
       "source": "workspaces/base/src/config/timeseries.config.ts",
       "line": 11,
       "prefix": "TIMESERIES"
+    },
+    {
+      "fqn": "leyyo.timeseries.TimeseriesConnectionScope",
+      "kind": "literal",
+      "name": "TimeseriesConnectionScope",
+      "package": "@leyyo/timeseries",
+      "repo": "timeseries-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "process",
+        "request"
+      ]
     },
     {
       "fqn": "leyyo.timeseries.TimeseriesDatabaseError",
@@ -42755,7 +43919,7 @@
       "package": "@leyyo/webhook-receiver",
       "repo": "webhook-mono",
       "source": "workspaces/receiver/src/verify-webhook.ts",
-      "line": 130,
+      "line": 161,
       "contexts": [
         "http"
       ]
@@ -43428,6 +44592,19 @@
       "source": "workspaces/base/src/config/widecolumn.config.ts",
       "line": 11,
       "prefix": "WIDECOLUMN"
+    },
+    {
+      "fqn": "leyyo.widecolumn.WidecolumnConnectionScope",
+      "kind": "literal",
+      "name": "WidecolumnConnectionScope",
+      "package": "@leyyo/widecolumn",
+      "repo": "widecolumn-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 6,
+      "values": [
+        "process",
+        "request"
+      ]
     },
     {
       "fqn": "leyyo.widecolumn.WidecolumnDatabaseError",

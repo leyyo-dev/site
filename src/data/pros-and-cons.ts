@@ -465,7 +465,7 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
       {
         id: 'http-client',
         title: 'One HTTP client over six libraries',
-        text: 'One `HttpClient` over undici, fetch, axios, got, ky and superagent, with a time limit per try, jitter and `Retry-After`; the correlation id, the token and the baggage go along on their own.',
+        text: 'One `HttpClient` over undici, fetch, axios, got, ky and superagent, with a time limit per try, jitter and `Retry-After`; the correlation id, the token and the baggage go along on their own to a service of the same system, and none of the context to a third party.',
         nest: NONE,
         href: '/remote-client/#retry',
       },

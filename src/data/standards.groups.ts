@@ -46,8 +46,17 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'RFC 8594',
       'RFC 5829',
       'RFC 8288',
+      'RFC 9651',
+      'RFC 7240',
+      'draft-thomson-hybi-http-timeout',
+      'draft-ietf-httpapi-ratelimit-headers-12',
+      'W3C Fetch Metadata Request Headers',
+      'W3C User-Agent Client Hints',
     ],
     pages: {
+      'draft-ietf-httpapi-ratelimit-headers-12': '/cookies-sessions-limits/',
+      'W3C Fetch Metadata Request Headers': '/cookies-sessions-limits/',
+      'W3C User-Agent Client Hints': '/reading-headers/',
       'RFC 9745': '/deprecating-an-api/',
       'RFC 8594': '/deprecating-an-api/',
       'RFC 5829': '/deprecating-an-api/',
@@ -60,6 +69,7 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
     about:
       'The contracts a service offers and the documents made of them: OpenAPI, AsyncAPI, GraphQL, gRPC.',
     rules: [
+      'RFC 8631',
       'OpenAPI 3.1',
       'AsyncAPI 3.0',
       'JSON Schema 2020-12',
@@ -144,6 +154,7 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'ISO 639-1',
       'ISO 3166-1',
       'ISO 4217',
+      'ECMA-402',
     ],
   },
   {

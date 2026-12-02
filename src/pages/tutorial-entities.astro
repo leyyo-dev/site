@@ -98,6 +98,15 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   </p>
   <Code code={install('tb-store')} lang="bash" />
   <p>
+    The brands come from three countries. A fixed list of values is a literal, like the bike kinds
+    of the first tutorial, in a file of its own; country codes keep their ISO form (<code>IT</code>,
+    not <code>it</code>). The literals file gives it its FQN, <code>velo.rentals.BrandCountry</code>
+    , beside the bike kinds: whatever names its values later (an OpenAPI document, a GraphQL enum)
+    names them by it.
+  </p>
+  <Code code={file('tb-store', 'src/brand-country.ts')} lang="ts" title="src/brand-country.ts" />
+  <Code code={file('tb-store', 'src/literals.ts')} lang="ts" title="src/literals.ts" />
+  <p>
     An entity is a class with <code>@Entity</code>; <code>@Infer</code> takes the types of its
     fields from TypeScript, with their rules, as the DTOs of the tutorials before do. A brand has a
     name and a country. The country is an enum, stored as <code>{'{ id }'}</code> like a relation,

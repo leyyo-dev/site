@@ -152,6 +152,8 @@ const PAGES = {
   pubsub: { curated: 'pubsub.curated.ts', sections: 'PUBSUB_SECTIONS', noun: 'pub/sub' },
   queues: { curated: 'queues.curated.ts', sections: 'QUEUES_SECTIONS', noun: 'job queues' },
   mqtt: { curated: 'mqtt.curated.ts', sections: 'MQTT_SECTIONS', noun: 'MQTT' },
+  // The store of `locks` is one per process: each example attaches its own in a process of its own.
+  locks: { curated: 'locks.curated.ts', sections: 'LOCKS_SECTIONS', noun: 'distributed locks', isolate: true },
   'local-events': { curated: 'local-events.curated.ts', sections: 'LOCAL_EVENTS_SECTIONS', noun: 'local events' },
   outbox: { curated: 'outbox.curated.ts', sections: 'OUTBOX_SECTIONS', noun: 'outbox and sagas' },
   manifest: { curated: 'manifest.curated.ts', sections: 'MANIFEST_SECTIONS', noun: 'manifest' },

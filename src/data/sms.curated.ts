@@ -194,7 +194,7 @@ fake.close(); // hide`,
     level: 'scale',
     label: 'Results per recipient',
     summary:
-      'A provider may take a message for some recipients and refuse others: a number it cannot reach, a landline, a recipient who opted out. `send` answers `SmsSent` with a result per recipient in the order of `to` (`to`, `isAccepted`, the `messageId` of that recipient, `segments` as the provider bills them, the `reason` of a refusal), the `accepted` and `refused` numbers, and the `messageId` of the whole sending when the provider gives one. When every recipient is refused, `send` fails with `SmsRejectedError`. A driver whose provider takes one number per call (Twilio, Plivo, Telnyx, AWS, Mobildev) sends them through `deliverEach`, four at a time: a number the provider refuses is a refused result, any other error stops the send.',
+      "A provider may take a message for some recipients and refuse others: a number it cannot reach, a landline, a recipient who opted out. `send` answers `SmsSent` with a result per recipient in the order of `to` (`to`, `isAccepted`, the `messageId` of that recipient, `segments` as the provider bills them, the `reason` of a refusal), the `accepted` and `refused` numbers, and the `messageId` of the whole sending when the provider gives one. When every recipient is refused, `send` fails with `SmsRejectedError`. A driver whose provider takes one number per call (Twilio, Plivo, Telnyx, AWS, Mobildev) sends them through `deliverEach`, four at a time: a number the provider refuses is a refused result, any other error stops the send (no recipient starts after it, and the calls on their way end) and is thrown. Since 0.1.23 that error says what became of each recipient, so a send again never texts anyone twice: `sensitive['recipients']` holds the numbers (`SmsRecipientOutcomes`; numbers are personal data, so never in the params or the log line) and `params.recipients` their counts, in four lists. `accepted`: the provider took the message, never send again. `refused`: the provider refused the number or the message, again fails again. `unknown`: the call timed out, broke once made (`ECONNRESET`, ...) or got a 5xx, so it may have gone, and their delivery reports say, not a blind send again. `unsent`: the message never reached the provider (never tried, refused at once with a 429, a 401 or another 4xx, a connection refused or never made), safe to send again. A provider that takes every recipient in one call puts them all in one list. The error keeps its class, so a catch by class works as before. Why lists and not a retry: no SMS provider of the drivers takes an idempotency key for a send, so these lists are the only guard against a second text.",
     examples: [
       {
         id: 'sms-results',
@@ -242,6 +242,61 @@ function unlockAll(phones: string[]) {
 const sent = await unlockAll(['+12025550142', '+12025550199', '+12025550143']);
 out('results', sent.results);
 out('refused', sent.refused); // shown to the teacher: fix this number
+await app.stop(); // hide
+fake.close(); // hide`,
+      },
+      {
+        id: 'sms-results-resend',
+        title: 'A rate limit in the middle of a group, and a send again that texts nobody twice',
+        intro:
+          'A guide unlocks the bikes of a tour group of three, and Twilio’s rate limit refuses the message for one of them; the other two already have it. The error says what became of each phone, so the service sends again only to the one that never got it, and the other two get no second text. A fake Twilio in the process answers 429 once for that phone.',
+        kind: 'run',
+        logs: false,
+        code: `import { createServer } from 'node:http'; // hide
+import type { AddressInfo } from 'node:net'; // hide
+import type { BaseError } from '@leyyo/core';
+import { smses, type SmsRecipientOutcomes } from '@leyyo/sms';
+import { SmsHost } from '@leyyo/sms'; // hide
+import { SmsTwilio } from '@leyyo/sms-twilio';
+import { FetchProvider } from '@leyyo/http-fetch';
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
+let isLimited = true;
+const fake = createServer((req, res) => {
+  let raw = '';
+  req.on('data', (c) => (raw += c));
+  req.on('end', () => {
+    const to = new URLSearchParams(raw).get('To') ?? '';
+    const isRefused = isLimited && to === '+12025550143';
+    if (isRefused) isLimited = false;
+    res.writeHead(isRefused ? 429 : 201, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(isRefused
+      ? { code: 20429, message: 'Too Many Requests', status: 429 }
+      : { sid: \`SM\${to.slice(-4)}\`, num_segments: '1', status: 'queued' }));
+  });
+});
+await new Promise<void>((r) => fake.listen(0, '127.0.0.1', () => r()));
+const baseUrl = \`http://127.0.0.1:\${(fake.address() as AddressInfo).port}\`;
+// hide-end
+// src/main.ts
+FetchProvider.create().attach();
+SmsTwilio.configure({ accountSid: 'AC00000000000000000000000000000000', authToken: 'secret', from: '+15550100', baseUrl }).attach();
+const app = await testKit.app({ classes: [SmsHost] }); // hide
+
+// src/tours/tour-unlock.service.ts
+const text = 'Your bikes are unlocked.';
+try {
+  await smses.get().send({ to: ['+12025550142', '+12025550143', '+12025550144'], text });
+} catch (e) {
+  const recipients = (e as BaseError).sensitive['recipients'] as SmsRecipientOutcomes | undefined;
+  out('error', (e as BaseError).name);
+  out('recipients', (e as BaseError).params['recipients']); // the counts; the numbers stay in sensitive
+  if (recipients !== undefined && recipients.unsent.length > 0) {
+    const again = await smses.get().send({ to: recipients.unsent, text }); // never the accepted or the unknown ones
+    out('sent again to', again.accepted);
+  }
+}
 await app.stop(); // hide
 fake.close(); // hide`,
       },
@@ -318,7 +373,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Sending at a time, whatever the driver',
     summary:
-      '`sendAt` asks the provider to schedule a message, and not every provider can (a driver that cannot refuses it with `SmsInvalidError`, `send-at`). `smsSchedule.send(connection, message, options)` of `@leyyo/sms/delayed` schedules it in the application instead, as a delayed job of `@leyyo/delayed` (`SmsSendJob`): at its time the job sends the message through the connection of that name, with whatever driver the connection has then. The options (`SmsScheduleOptions`) are a `runAt` with a zone or a `delayMs`, a `key` and `onExists`, and the `records` the message is about (`recordTies.of(...)` of `@leyyo/delayed-entity`, loaded only then) with `skipWhen`: the message is not sent once they are gone, in the trash or moved on. It answers the delayed job (`ScheduledJob`), cancelled or moved with `delayedJobs`. The message takes no `sendAt` (`leyyo.sms.delayed.send-at`), and an unknown connection is `leyyo.sms.not-found`, both rejected by the promise of `send` (since 0.1.9); the message itself is checked when it is sent, so a wrong number parks the job at once, while an unavailable provider, a quota or a timeout is tried again. Delivery is at least once. `@leyyo/delayed` and `@leyyo/delayed-entity` are optional peers; every pod that runs delayed jobs imports `@leyyo/sms/delayed`, so the job is known there. The delayed jobs page has the rest: the stores, the retries, parking.',
+      '`sendAt` asks the provider to schedule a message, and not every provider can (a driver that cannot refuses it with `SmsInvalidError`, `send-at`). `smsSchedule.send(connection, message, options)` of `@leyyo/sms/delayed` schedules it in the application instead, as a delayed job of `@leyyo/delayed` (`SmsSendJob`): at its time the job sends the message through the connection of that name, with whatever driver the connection has then. The options (`SmsScheduleOptions`) are a `runAt` with a zone or a `delayMs`, a `key` and `onExists`, and the `records` the message is about (`recordTies.of(...)` of `@leyyo/delayed-entity`, loaded only then) with `skipWhen`: the message is not sent once they are gone, in the trash or moved on. It answers the delayed job (`ScheduledJob`), cancelled or moved with `delayedJobs`. The message takes no `sendAt` (`leyyo.sms.delayed.send-at`), and an unknown connection is `leyyo.sms.not-found`, both rejected by the promise of `send` (since 0.1.9); the message itself is checked when it is sent, so a wrong number parks the job at once, and a send of which nothing may have gone (an unavailable provider, a quota) is tried again. A send that may have gone to some recipients is never tried again as it is (since 0.1.23): its `unsent` recipients go in a job of their own after `SMS_RESEND_DELAY_MS` (a minute, keyed by the first job, so a try again schedules it once), and when some are `unknown` (a timeout, a 5xx, a connection broken once made) the job is parked at once with `SmsUncertainSendError` (409, `params.recipients.unknown` counts them), never tried again; their delivery reports say whether it went. Rescheduling that parked job sends to every recipient again. Only a pod that dies right after the send and before the job is removed sends it again. `@leyyo/delayed` and `@leyyo/delayed-entity` are optional peers; every pod that runs delayed jobs imports `@leyyo/sms/delayed`, so the job is known there. The delayed jobs page has the rest: the stores, the retries, parking.',
     examples: [
       {
         id: 'sms-at-a-time',
@@ -339,7 +394,7 @@ delayedJobs.use(memoryDelayedStore()); // hide
 const app = await testKit.app({ classes: [SmsHost] }); // hide
 
 // src/rentals/rental-reminder.service.ts
-const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called delayedJobs.use(sqlDelayedStore('main'))
+const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called delayedJobs.use(recordsDelayedStore({ store: 'main' }))
 
 function remindBeforeEnd(rental: { id: string; phone: string; hours: number }) {
   return smsSchedule.send(

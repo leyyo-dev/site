@@ -14,6 +14,7 @@ export const COMMAND: CliCommand = {
   details: [
     '`convert nest` reads the project with ts-morph and rewrites it: module files go (their controllers and providers are imported by the entry point), constructor injection becomes `@Inject(X) accessor` fields (`forwardRef` → `lazyRef`), the lifecycle hooks become `@OnBootstrap`, `@OnReady`, `@OnDrain`, `@OnShutdown`, a controller gets `@Controller({ path })` and an FQN, its routes the decorators of `@leyyo/common-http` with one input DTO each (`@Param` → `@Path`, `@Query`, `@Headers(\'x\')` → `@Header(\'x\')`, `ParseIntPipe` → `leyyo.core.Integer`), class-validator DTOs `@Field` with the rules of `@leyyo/rule-validator`, the exceptions the errors of `@leyyo/core`, and the entry point `lifecycle.start()` with the Node HTTP provider. package.json loses the packages of NestJS and gets `"type": "module"` (the Leyyo packages come with the `leyyo add` line of its `config packages` item), and the project’s own Prettier formats what it wrote. Exception filters and Jest tests stay by hand.',
     'Every place is an item of `leyyo-convert.json` (the source of truth; `leyyo-convert.md` is written from it for people) with a marker in the code, one prefix for one search: `// leyyo-convert#N`. Notes (`replaced`, `new`, `moved`, `redundant`) only tell; the open kinds need a person: `manual`, `unsupported` and `unknown` keep the original code live in their region (so it fails `tsc` once `@nestjs/*` is gone), `review`, `contract` (a change your clients see) and `config` (a change of the deploy). A second run leaves the regions as they are. `--check` and `leyyo doctor` check the markers and close items whose marker is gone; `convert clear` removes the notes, and the record once nothing is open.',
+    'What it can’t say safely it keeps as an item, never a silent drop: a middleware that refuses with `next(error)` becomes an enricher that throws the error in a `manual` region (and `leyyo doctor` fails until someone looks at it), a `try { …; next(); } catch (err) { next(err); }` the same, never an empty catch; `return next(err)` or a `next` handed to another function leaves the middleware as it is, in a `manual` region; another global pipe or interceptor next to `ValidationPipe` or `ClassSerializerInterceptor` stays in a `manual` region; a route parameter pipe with options is a `review` (`pipe-options`), one without options a `redundant` note.',
   ],
   tables: [
     {
@@ -57,7 +58,7 @@ export const COMMAND: CliCommand = {
         ],
         [
           '`ValidationPipe({ whitelist, transform })`',
-          'redundant; `forbidNonWhitelisted` → `INPUT_EXTRA=reject`',
+          'redundant; `forbidNonWhitelisted` → `INPUT_EXTRA=reject`; options that are no literal (`new ValidationPipe(options)`) a `review`',
         ],
         [
           '`@nestjs/graphql`',

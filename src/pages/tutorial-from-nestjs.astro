@@ -1,0 +1,474 @@
+---
+/**
+ * The tutorial "From NestJS": a small NestJS service (a module, a controller, a class-validator
+ * DTO, a service with constructor injection, a NotFoundException, a ConfigService read and an API
+ * key guard registered as APP_GUARD with a @Public() decorator) moves to Leyyo: the report of
+ * `leyyo convert nest --dry-run`, the rewrite with the toolchain of a Leyyo application, the
+ * packages, the open items resolved by hand, the same five calls against both, and `leyyo doctor` and `npm run check`
+ * green at the end. Every output is real: the steps of `src/data/tutorial-from-nestjs.ts` run with
+ * the published packages by `npm run cli:generate` (`src/data/cli.generated.json`), in a folder of
+ * their own.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import SeeAlso from '../components/SeeAlso.astro';
+import generated from '../data/cli.generated.json';
+import { TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-from-nestjs.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label === name)?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string => {
+  const output = run(id, index);
+  return `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}${output === '(no output)' ? '' : `\n${output}`}`;
+};
+/** Several commands of a step, one after the other, in one box. */
+const shells = (id: string, indexes: readonly number[]): string =>
+  indexes.map((i) => shell(id, i)).join('\n');
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+
+const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'From NestJS',
+    description:
+      'A small NestJS service moves to Leyyo step by step: the report of leyyo convert nest, the rewrite with its toolchain, the packages, the open items by hand (a global guard with @Public, a config key, a log line), the same calls answered before and after, and leyyo doctor and npm run check green.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'nest', text: 'The service as it runs today' },
+    { depth: 2, slug: 'report', text: 'A report before any change' },
+    { depth: 2, slug: 'rewrite', text: 'The rewrite' },
+    { depth: 2, slug: 'packages', text: 'The packages' },
+    { depth: 2, slug: 'by-hand', text: 'The open items, by hand' },
+    { depth: 3, slug: 'guard', text: 'The guard, its @Public and APP_GUARD' },
+    { depth: 3, slug: 'config', text: 'The API key, required' },
+    { depth: 3, slug: 'log', text: 'A log line, the contract, the keys' },
+    { depth: 2, slug: 'run', text: 'The same five calls' },
+    { depth: 2, slug: 'green', text: 'Doctor and check' },
+    { depth: 2, slug: 'decisions', text: 'What moved, and what stayed your call' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    The tutorials before this one built Velo's rental API on Leyyo from the first line. Most teams
+    don't start there. This one has a small NestJS service that sells bike accessories: a product
+    catalog with a create route behind an API key, a read route open to everyone, the validation of
+    class-validator, and a config key or two. It works, it has clients, and the team wants to move
+    it to Leyyo without a rewrite from scratch and without surprising those clients.
+  </p>
+  <p>
+    The tool for it is <code>leyyo convert nest</code>. It rewrites what it knows, leaves what it
+    does not know live in the code with a marker, and records every place in a report, so nothing
+    changes silently. Some of it stays by hand, and this page shows all of it. The work happens in a
+    folder of its own, <code>nest-shop</code>; it does not touch the rental project. The CLI is
+    installed once:
+  </p>
+  <Code code={GLOBAL_CLI} lang="bash" />
+  <p>
+    Every command was run as it is shown, with the published packages (<code>@leyyo/cli</code>{' '}
+    {generated.cli}).
+  </p>
+
+  <h2 id="nest">The service as it runs today</h2>
+  <p>
+    A Nest developer will find nothing unusual here, and that is the point. One module wires it
+    together; <code>ConfigModule</code> reads <code>.env</code>; the guard is registered as{' '}
+    <code>APP_GUARD</code>, so every route needs the key unless it carries <code>@Public()</code>.
+    That pattern is a good one: a route somebody adds next month is closed until someone opens it on
+    purpose. We will keep that property.
+  </p>
+  <Code code={file('tn-nest', 'src/app.module.ts')} lang="ts" title="src/app.module.ts" />
+  <Code
+    code={file('tn-nest', 'src/products.controller.ts')}
+    lang="ts"
+    title="src/products.controller.ts"
+  />
+  <Code
+    code={file('tn-nest', 'src/create-product.dto.ts')}
+    lang="ts"
+    title="src/create-product.dto.ts"
+  />
+  <Code
+    code={file('tn-nest', 'src/products.service.ts')}
+    lang="ts"
+    title="src/products.service.ts"
+  />
+  <Code code={file('tn-nest', 'src/api-key.guard.ts')} lang="ts" title="src/api-key.guard.ts" />
+  <Code
+    code={file('tn-nest', 'src/public.decorator.ts')}
+    lang="ts"
+    title="src/public.decorator.ts"
+  />
+  <Code code={file('tn-nest', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>
+    <code>src/product.ts</code> holds the <code>Product</code> interface, and <code>.env</code> the
+    two keys, <code>SHOP_API_KEY</code> and <code>SHOP_CURRENCY</code>. Built and started:
+  </p>
+  <Code code={`${install('tn-nest')}\n${shells('tn-nest', [0, 1])}`} lang="bash" />
+  <p>
+    Five calls a client makes, which we will make again at the end. A product created with the key,
+    with a field the DTO does not know:
+  </p>
+  <Code code={shell('tn-nest', 2)} lang="bash" />
+  <p>Read back, without the key, since the route is public:</p>
+  <Code code={shell('tn-nest', 3)} lang="bash" />
+  <p>A product that is not there:</p>
+  <Code code={shell('tn-nest', 4)} lang="bash" />
+  <p>A name of one letter and a price of zero:</p>
+  <Code code={shell('tn-nest', 5)} lang="bash" />
+  <p>And a write without the key:</p>
+  <Code code={shell('tn-nest', 6)} lang="bash" />
+  <p>
+    <code>whitelist</code> dropped <code>color</code> without a word, and the validation answered
+    every broken rule at once. These are the answers the clients know today.
+  </p>
+
+  <h2 id="report">A report before any change</h2>
+  <p>
+    Commit first, so the rewrite is one diff you can read and undo. Then ask for the report without
+    writing anything. <code>--fqn shop</code> names the prefix of the new class names; without it
+    the converter takes it from the package name (<code>nestshop</code>).
+  </p>
+  <Code code={shells('tn-dry', [0, 1])} lang="bash" />
+  <p>
+    The items come in two families. <strong>Notes</strong> (<code>replaced</code>, <code>new</code>,{' '}
+    <code>moved</code>, <code>redundant</code>) only tell you what happened; nobody has to act on
+    them. The <strong>open kinds</strong> need a person: <code>manual</code> means the converter
+    left the code as it was, <code>review</code> means it converted but the meaning may differ,{' '}
+    <code>contract</code> is a change your clients see, and <code>config</code> is a change of the
+    deploy. Here the guard, the <code>APP_GUARD</code> provider and <code>@Public()</code> are
+    manual: they read metadata with the <code>Reflector</code>, which the converter does not
+    translate. The rest converted, from the DTO's rules to the <code>ConfigService</code> read, and
+    the <code>toolchain</code> note says what the project gets besides: the configs, scripts and dev
+    dependencies of an application <code>leyyo new</code> makes.
+  </p>
+
+  <h2 id="rewrite">The rewrite</h2>
+  <p>
+    The same command without <code>--dry-run</code> writes it, and prints the same report:
+  </p>
+  <Code code={shells('tn-convert', [0, 1])} lang="bash" />
+  <p>
+    <code>leyyo-convert.json</code> is the record, the source of truth;{' '}
+    <code>leyyo-convert.md</code> is the report above, written from it for people. Each item has a
+    marker in the code, <code>// leyyo-convert#N</code>, so one search finds every place:
+  </p>
+  <Code code={shell('tn-convert', 2)} lang="bash" />
+  <p>
+    The controller is what most of the work looks like. The module is gone; the controller has an
+    FQN, <code>@Fqn(FQN)</code> of the namespace the converter wrote in{' '}
+    <code>src/namespace.ts</code>, the constructor injection became an <code>@Inject</code>{' '}
+    accessor, and the parameters of <code>get</code> became one input DTO, since a Leyyo handler
+    takes one input. <code>Product</code>, an interface used only as a type, is imported with{' '}
+    <code>import type</code>: the project is ES modules now, where a plain import of it would stop
+    the start. <code>@Public()</code> stays: the file it comes from is still NestJS.
+  </p>
+  <Code
+    code={file('tn-convert', 'src/products.controller.ts')}
+    lang="ts"
+    title="src/products.controller.ts"
+  />
+  <p>The class-validator rules map one to one to the rules of Leyyo:</p>
+  <Code
+    code={file('tn-convert', 'src/create-product.dto.ts')}
+    lang="ts"
+    title="src/create-product.dto.ts"
+  />
+  <p>
+    The service reads its key through a config section the converter wrote, the exception is the
+    error class of Leyyo, and the log line is wrapped in a <code>review</code> region:
+  </p>
+  <Code
+    code={file('tn-convert', 'src/products.service.ts')}
+    lang="ts"
+    title="src/products.service.ts"
+  />
+  <Code
+    code={file('tn-convert', 'src/config/shop.config.ts')}
+    lang="ts"
+    title="src/config/shop.config.ts"
+  />
+  <p>
+    The guard is left exactly as it was, inside its <code>manual</code> region. That is on purpose:
+    it still imports <code>@nestjs/*</code>, which is no longer installed, so the type check fails
+    until somebody deals with it. Nothing is dropped quietly.
+  </p>
+  <Code code={file('tn-convert', 'src/api-key.guard.ts')} lang="ts" title="src/api-key.guard.ts" />
+  <Code
+    code={file('tn-convert', 'src/public.decorator.ts')}
+    lang="ts"
+    title="src/public.decorator.ts"
+  />
+  <p>
+    What the module did moved into the entry point, which now imports the controller and the service
+    and starts the lifecycle. The provider of <code>APP_GUARD</code> could not move, so{' '}
+    <code>app.module.ts</code> is still there, holding only that.
+  </p>
+  <Code code={file('tn-convert', 'src/app.module.ts')} lang="ts" title="src/app.module.ts" />
+  <Code code={file('tn-convert', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <p>The marker of the keys sits where the keys are:</p>
+  <Code code={file('tn-convert', '.env')} lang="bash" title=".env" />
+  <p>
+    And <code>package.json</code> lost NestJS, <code>rxjs</code>, class-validator and their friends,
+    and became an ES module. NestJS ran on TypeScript's legacy decorators, compiled by{' '}
+    <code>tsc</code>; Leyyo uses standard decorators, which Node does not run yet, so a Leyyo
+    application has a small toolchain around them. The converter brought the one of{' '}
+    <code>leyyo new</code>: <code>tsconfig.json</code> and <code>tsconfig.build.json</code>, the
+    scripts (<code>tsx</code> for <code>npm run dev</code>, <code>leyyo gen</code> for the types),
+    Vitest, ESLint, Prettier and <code>.nvmrc</code>; a Nest project's Jest, ts-node and{' '}
+    <code>nest</code> scripts would have gone too.
+  </p>
+  <Code code={file('tn-convert', 'package.json')} lang="json" title="package.json" />
+
+  <h2 id="packages">The packages</h2>
+  <p>
+    The converter removed the Nest packages but does not add Leyyo's: which ones a service needs is
+    for its developer to confirm. The <code>packages</code> item names them, and one{' '}
+    <code>leyyo add</code> takes them all:
+  </p>
+  <Code code={shells('tn-tooling', [0, 1])} lang="bash" />
+  <Code code={file('tn-tooling', 'package.json')} lang="json" title="package.json" />
+  <p>
+    <code>leyyo doctor</code> lists what is still open. It fails while a <code>manual</code> item is
+    open; the reviews and the notes for the clients and the deploy are recommendations.
+  </p>
+  <Code code={shell('tn-tooling', 2)} lang="bash" />
+
+  <h2 id="by-hand">The open items, by hand</h2>
+  <p>
+    An item is closed by a person: you do the work, delete its marker, and <code>leyyo doctor</code>{' '}
+    closes the item whose marker is gone.
+  </p>
+
+  <h3 id="guard">The guard, its @Public and APP_GUARD</h3>
+  <p>
+    The guard becomes a check, Leyyo's middleware that answers yes or no. Two tags carry the Nest
+    pattern over. <code>security</code> marks it as security middleware, and a decorator tagged{' '}
+    <code>opens-security</code> drops such middleware from the route it marks: that is our{' '}
+    <code>@Public()</code>, a few lines with <code>registry.define</code> and no metadata to read at
+    run time. <code>secures-itself</code> tells the core that this check guards the route by itself,
+    so it does not warn that the route has no security layer. The key comes from the config section,
+    not from a service.
+  </p>
+  <Code code={file('tn-resolve', 'src/api-key.guard.ts')} lang="ts" title="src/api-key.guard.ts" />
+  <Code
+    code={file('tn-resolve', 'src/public.decorator.ts')}
+    lang="ts"
+    title="src/public.decorator.ts"
+  />
+  <p>
+    The check reads <code>api-key</code>: Leyyo accepts its own headers in their old <code>X-</code>{' '}
+    form and reads them by the plain name, so the clients keep sending <code>X-Api-Key</code> (the
+    converter renames such headers in the code it converts; this check is written by hand). For a
+    guard it can convert, the converter writes the check itself, tagged <code>security</code>, with
+    a <code>ConfigService</code> read turned into <code>config.get(...)</code>; it never adds a{' '}
+    <code>@Public()</code> on its own.
+  </p>
+  <p>
+    <code>APP_GUARD</code> was NestJS's way to put a guard on every route, and the item's fix names
+    the Leyyo counterpart: <code>pipeline.use</code> in the entry point, once the guard is a check.
+    The converter writes that line itself when it converts the guard; here it is one line by hand,
+    and the module file goes (<code>rm src/app.module.ts</code>). The controller's{' '}
+    <code>@Public()</code> import already points at the new decorator. The service stays closed by
+    default, as it was.
+  </p>
+  <Code code={file('tn-resolve', 'src/main.ts')} lang="ts" title="src/main.ts" />
+
+  <h3 id="config">The API key, required</h3>
+  <p>
+    The converter made <code>apiKey</code> optional, and that was faithful: a{' '}
+    <code>config.get</code> without a default answered <code>undefined</code> in NestJS. But look at
+    what the Nest guard did with it. On a server where <code>SHOP_API_KEY</code> was missing, a
+    request without the header compared <code>undefined</code> with <code>undefined</code>, and
+    passed. The move is a good moment to close that: the key is required, so a missing one stops the
+    start instead of opening the writes, and <code>@Secret()</code> keeps it out of the logs and
+    removes it from the environment once it is loaded.
+  </p>
+  <Code
+    code={file('tn-resolve', 'src/config/shop.config.ts')}
+    lang="ts"
+    title="src/config/shop.config.ts"
+  />
+
+  <h3 id="log">A log line, the contract, the keys</h3>
+  <p>
+    The <code>review</code> of the log line: a Leyyo log message is a fixed sentence and the
+    variable parts are fields, so the support desk can search for every <code>product created</code>{' '}
+    and filter by <code>id</code>.
+  </p>
+  <Code
+    code={file('tn-resolve', 'src/products.service.ts')}
+    lang="ts"
+    title="src/products.service.ts"
+  />
+  <p>
+    The <code>contract</code> item is a message for the clients: the error bodies change shape. The
+    next section shows exactly how; once the clients know, its marker line goes from{' '}
+    <code>main.ts</code>. The <code>config</code> item of the keys asks you to check that every
+    environment sets them; with the key now required that matters, and once it is done its marker
+    goes from <code>.env</code>:
+  </p>
+  <Code code={file('tn-resolve', '.env')} lang="bash" title=".env" />
+
+  <p>Then the doctor:</p>
+  <Code code={shells('tn-resolve', [0, 1])} lang="bash" />
+  <p>
+    Healthy. <code>types.json</code> is written by <code>leyyo gen</code>, which{' '}
+    <code>npm run dev</code> runs first.
+  </p>
+
+  <h2 id="run">The same five calls</h2>
+  <p>
+    <code>npm run dev</code> starts the service on the same port. The two answers that work are the
+    same, field for field:
+  </p>
+  <Code code={shell('tn-run', 0)} lang="bash" />
+  <Code code={shell('tn-run', 1)} lang="bash" />
+  <p>
+    <code>color</code> was dropped again, as <code>whitelist</code> did, but not silently: the
+    terminal of <code>npm run dev</code> has a warning that names the field and the DTO, and how to
+    take or refuse such fields on purpose.
+  </p>
+  <Code code={run('tn-run', 5)} lang="json" />
+  <p>
+    The errors are where the clients see the move. The status stays for a missing product, and the
+    message is the one the service wrote; the body is Leyyo's, with the error's name, its params and
+    the service it came from:
+  </p>
+  <Code code={shell('tn-run', 2)} lang="bash" />
+  <p>
+    The validation is the one change of status, as the contract item said: NestJS's{' '}
+    <code>ValidationPipe</code> answered 400, and Leyyo answers 422. Each broken rule is an item of
+    its own, with the path of the field and the rule's FQN beside its message, so a form can put
+    each one next to its field:
+  </p>
+  <Code code={shell('tn-run', 3)} lang="bash" />
+  <p>The write without the key is 403 again, and the body names the check that refused it:</p>
+  <Code code={shell('tn-run', 4)} lang="bash" />
+  <p>
+    Every answer carries a <code>Correlation-Id</code>, the same id as in the log lines of the call.
+    For the clients, the list is short: the error body is an object with <code>name</code>,{' '}
+    <code>message</code>, <code>params</code> and, for validation, <code>items</code>; a client that
+    tells errors apart reads <code>name</code>; and a validation error is 422.
+  </p>
+
+  <h2 id="green">Doctor and check</h2>
+  <p>
+    The Nest service had no tests worth converting, so the move gets a small one. It starts the
+    application without a server and calls the controller with headers, as the HTTP server would.{' '}
+    <code>main.ts</code> is not part of a test, so the test puts the guard on every route itself.
+  </p>
+  <Code code={file('tn-green', 'test/products.test.ts')} lang="ts" title="test/products.test.ts" />
+  <p>
+    <code>npm run fix</code> formats what changed (the page keeps only the files it touched), then
+    the whole check: the types of <code>leyyo gen</code>, <code>tsc</code>, the lint, the format and
+    the tests.
+  </p>
+  <Code code={shell('tn-green', 0)} lang="bash" />
+  <Code code={shell('tn-green', 1)} lang="bash" />
+  <p>
+    Nothing is open, so <code>leyyo convert clear</code> removes the notes from the code and the
+    record with them, and the doctor has nothing left to say:
+  </p>
+  <Code code={shells('tn-green', [2, 3])} lang="bash" />
+
+  <h2 id="decisions">What moved, and what stayed your call</h2>
+  <p>The converter moved, without a hand on it:</p>
+  <ul>
+    <li>
+      the module into the entry point, and constructor injection into <code>@Inject</code>
+      accessors;
+    </li>
+    <li>
+      the routes, with one input DTO for the parameters of <code>get</code>;
+    </li>
+    <li>the class-validator rules, one to one;</li>
+    <li>
+      the <code>ConfigService</code> read into a config section, and <code>ConfigModule</code> and{' '}
+      <code>ValidationPipe</code> into nothing, since Leyyo does both by default;
+    </li>
+    <li>the exception into Leyyo's error class, and the logger into a named logger;</li>
+    <li>
+      package.json off NestJS, onto the toolchain of <code>leyyo new</code>, with the FQNs from a
+      namespace and the type-only imports as <code>import type</code>.
+    </li>
+  </ul>
+  <p>
+    Still by hand in this release: a guard that reads metadata with the <code>Reflector</code> (here
+    with its <code>APP_GUARD</code> and its <code>@Public()</code> decorator), adding the Leyyo
+    packages, the log lines as fixed sentences, and the checks of the clients and the deploy.
+  </p>
+  <p>By hand, and each of these was a decision rather than a translation:</p>
+  <ul>
+    <li>
+      <strong>Deny by default.</strong> The guard on every route with an opt-out kept the Nest
+      service's best property; putting the check on single routes would have been shorter and weaker
+      (<a href="#guard">the guard</a>).
+    </li>
+    <li>
+      <strong>A required key.</strong> The converter kept the key optional, as it was; making it
+      required closed a hole the Nest version had (<a href="#config">the key</a>).
+    </li>
+    <li>
+      <strong>The answers the clients see.</strong> Telling them about the error bodies and the 422
+      is your job; no tool can know which clients read what (<a href="#run">the calls</a>).
+    </li>
+  </ul>
+  <p>
+    Where NestJS's way works well, the move does not make it worse: <code>APP_GUARD</code> with a
+    metadata decorator is a clean pattern, and class-validator's rules carried over unchanged. What
+    you give up and why is written down in <a href="/trade-offs/">Deliberate trade-offs</a>: no
+    NestJS code in the same project, no modules, no string tokens, ES modules only, a longer
+    toolchain. How the two compare on the same tasks, measured with both, is on{' '}
+    <a href="/measured-vs-nestjs/">Measured against NestJS</a>. And for the concepts one by one, the
+    Nest way next to the Leyyo way, <a href="/from-nestjs/">Coming from NestJS</a> is the page to
+    keep open while you move the next service.
+  </p>
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/cli-convert/">leyyo convert</a>: what it converts, the kinds of items, and the data
+      layer (TypeORM, Mongoose, Prisma), which it leaves for you to move one area at a time.
+    </li>
+    <li>
+      <a href="/from-nestjs/">Coming from NestJS</a>:{' '}
+      <a href="/from-nestjs/#pipeline">guards, pipes and interceptors</a>,{' '}
+      <a href="/from-nestjs/#config">config</a>, <a href="/from-nestjs/#errors">errors</a> and{' '}
+      <a href="/from-nestjs/#testing">tests</a>.
+    </li>
+    <li>
+      <a href="/handlers/#middleware">Handlers and middleware</a>: checks and the pipeline.
+    </li>
+    <li>
+      <a href="/config/#secrets">Config</a>: required keys and secrets.
+    </li>
+    <li>
+      <a href="/dtos/#extra">DTOs</a>: fields a DTO does not declare.
+    </li>
+    <li>
+      <a href="/logging/#lines">Logging</a>: fixed sentences and fields.
+    </li>
+    <li>
+      <a href="/error-classes/#classes">Errors</a>: the classes and their answers.
+    </li>
+    <li>
+      <a href="/test-kit/#app">Testing</a>: an application in a test.
+    </li>
+  </ul>
+
+  <SeeAlso />
+</StarlightPage>

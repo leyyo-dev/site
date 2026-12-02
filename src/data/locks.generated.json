@@ -1,0 +1,84 @@
+{
+  "outputs": {
+    "locks-nightly": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.billing\",\n  \"message\": \"invoices sent\",\n  \"fields\": {\n    \"pod\": \"pod-a\",\n    \"fence\": 1\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.billing\",\n  \"message\": \"another pod sends the invoices tonight\",\n  \"fields\": {\n    \"pod\": \"pod-b\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.billing\",\n  \"message\": \"another pod sends the invoices tonight\",\n  \"fields\": {\n    \"pod\": \"pod-c\"\n  }\n}"
+      }
+    ],
+    "locks-last-bike": [
+      {
+        "label": "desk 2",
+        "code": "\"The lock bike:b-17 is held by another holder\""
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.rentals\",\n  \"message\": \"rental written\",\n  \"fields\": {\n    \"bike\": \"b-17\",\n    \"desk\": 1,\n    \"fence\": 1\n  }\n}"
+      }
+    ],
+    "locks-long-work": [
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.billing\",\n  \"message\": \"outbox relayed\",\n  \"fields\": {\n    \"batches\": 8\n  }\n}"
+      }
+    ],
+    "locks-fence": [
+      {
+        "label": "pod A",
+        "code": "\"The lock invoice:42 is no longer held by fence 1\""
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.billing\",\n  \"message\": \"invoice closed\",\n  \"fields\": {\n    \"pod\": \"pod-b\",\n    \"fence\": 2\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"velo.billing\",\n  \"message\": \"a newer holder closed the invoice; nothing written\",\n  \"fields\": {\n    \"pod\": \"pod-a\",\n    \"fence\": 1\n  }\n}"
+      }
+    ],
+    "locks-clocks": [
+      {
+        "label": "while it holds",
+        "code": "undefined"
+      },
+      {
+        "label": "fences",
+        "code": "{\n  \"first\": 1,\n  \"second\": 2\n}"
+      }
+    ],
+    "locks-stores-schema": [
+      {
+        "label": "lock",
+        "code": "[\n  \"collection leyyo_lock_leases\"\n]"
+      }
+    ],
+    "locks-dead-holder": [
+      {
+        "label": "right after",
+        "code": "undefined"
+      },
+      {
+        "label": "a lease later",
+        "code": "{\n  \"fence\": 2\n}"
+      }
+    ],
+    "locks-testing": [
+      {
+        "label": "desk 2",
+        "code": "true"
+      },
+      {
+        "label": "after the lease",
+        "code": "2"
+      }
+    ]
+  }
+}

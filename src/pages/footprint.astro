@@ -3,7 +3,7 @@
  * "Install footprint" (`/footprint/`): what a production install of a Leyyo app brings, next to
  * the same app on NestJS, and its first answer after a cold start. The numbers live in
  * `src/data/footprint.ts`, so a new measure changes only that file. The measure is a sample of two
- * equal apps; the page never names where it lives.
+ * equal apps, `workspaces/footprint` of https://github.com/leyyo-dev/nest-vs-leyyo-mono.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
@@ -61,8 +61,9 @@ const ROWS = [
   <p>
     The runtime install of Leyyo is smaller: fewer packages and fewer megabytes. The install with
     dev dependencies has fewer packages on Leyyo but more megabytes, so it is the larger one on the
-    disk. The first answer of Leyyo has the lower median; the top of its range is the first start of
-    the run, before the operating system had the files in its cache. Where that time goes is on{' '}
+    disk. The time to the first answer is equal: the two ranges meet at 203 ms, so the lower median
+    of Leyyo is no lead. The top of its range is the first start of the run, before the operating
+    system had the files in its cache. Where that time goes is on{' '}
     <a href="/cold-start/">Cold start</a>.
   </p>
 

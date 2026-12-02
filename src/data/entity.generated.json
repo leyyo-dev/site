@@ -74,6 +74,20 @@
         "code": "\"velo.fleet.Bike cannot use the filter: batteryPercent is a field of type number: it takes no starts\""
       }
     ],
+    "entity-lists-regex": [
+      {
+        "label": "VX-10 and two digits",
+        "code": "[\n  \"VX-1042\"\n]"
+      },
+      {
+        "label": "a * ? pattern",
+        "code": "[\n  \"TR-1043\",\n  \"VX-1042\"\n]"
+      },
+      {
+        "label": "error",
+        "code": "\"velo.fleet.Bike cannot use the filter: the regular expression has at most one of *, + and {n,}\""
+      }
+    ],
     "entity-fields": [
       {
         "label": "rental.slug",
@@ -280,16 +294,24 @@
     ],
     "entity-search-private": [
       {
-        "label": "name",
-        "code": "\"Ada Yilmaz\""
+        "label": "document",
+        "code": "{\n  \"name\": \"Ada Yilmaz\",\n  \"nickname\": \"ace\",\n  \"emergency\": {\n    \"name\": \"Deniz Yilmaz\"\n  }\n}"
+      }
+    ],
+    "entity-search-hidden": [
+      {
+        "label": "hr",
+        "code": "[\n  \"Murat Gold\",\n  \"Selin Demir\"\n]"
       },
       {
-        "label": "nickname",
-        "code": "\"ace\""
-      },
+        "label": "a dispatcher",
+        "code": "[\n  \"Murat Gold\"\n]"
+      }
+    ],
+    "entity-system-records": [
       {
-        "label": "email",
-        "code": "undefined"
+        "label": "opened",
+        "code": "[\n  \"b-17\",\n  undefined\n]"
       }
     ]
   },

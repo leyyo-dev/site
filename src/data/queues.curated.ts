@@ -654,7 +654,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
     level: 'scale',
     label: 'The errors of a connection, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which system is behind: a server that cannot be reached or a broken connection is `QueueUnavailableError` (503) and marks the connection down; a throttled call or a limit `QueueQuotaError` (429); a call past `callTimeoutMs` `QueueTimeoutError` (504); refused credentials `QueueAuthenticationError`; a job the system refused `QueueJobRejectedError`, one that cannot be read `QueueJobInvalidError`. A route that lets one through answers with its status. `.optional()` lets the service start without the queue: its adds fail at once until it is back, and its workers start once it is.',
+      "Every driver maps its library’s errors to the same classes, so the code that catches them never knows which system is behind: a server that cannot be reached or a broken connection is `QueueUnavailableError` (503) and marks the connection down; a throttled call or a limit `QueueQuotaError` (429); a call past `callTimeoutMs` `QueueTimeoutError` (504); refused credentials `QueueAuthenticationError`; a job the system refused `QueueJobRejectedError`, one that cannot be read `QueueJobInvalidError`. A route that lets one through answers with its status. `.optional()` lets the service start without the queue: its adds fail at once until it is back, and its workers start once it is. They come back through the restore of the connection (`ConnectionSpec.restore` of the core, on the providers page): the core runs it each time the connection is back, and again with backoff (1 s doubling up to 30 s) while one of them fails to start, whatever the error, so a failed start no longer drops a worker for good. Until all are back the health check is `DOWN`, with the waiting classes in `waiting` and `connection: 'restoring'`; only a developer error (a mistake of the setup, which no retry heals) drops a worker and is logged as `error`.",
     examples: [
       {
         id: 'queues-errors',
@@ -701,7 +701,8 @@ import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
 
 QueuePgboss.create('reports').configure(QUEUE_PGBOSS_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its adds fail at once with
-// QueueUnavailableError until it is back; its workers start once it is back`,
+// QueueUnavailableError until it is back; its workers start once it is back, tried again with
+// backoff while one fails, and the health check is DOWN (connection: 'restoring') until all are`,
       },
     ],
     nest: 'The errors of BullMQ and ioredis, mapped by hand.',
@@ -893,7 +894,8 @@ export const QUEUES_SETUP: readonly { method: string; takes: string }[] = [
   { method: '.native(options)', takes: 'once: the library’s own options' },
   {
     method: '.optional()',
-    takes: 'once: the service starts without it; its workers start once it is back',
+    takes:
+      'once: the service starts without it; its workers start once it is back, tried again until all are',
   },
   {
     method: '.hook(hook)',

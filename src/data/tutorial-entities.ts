@@ -194,10 +194,8 @@ const BRAND_ENTITY = `import { Field, Infer } from '@leyyo/core';
 import { Entity, Enum, Filterable, InLookup } from '@leyyo/entity';
 import type { BaseRef } from '@leyyo/entity-types';
 import type { PlainText } from '@leyyo/rule-types';
+import { BrandCountryItems } from './brand-country.ts';
 import { FQN } from './namespace.ts';
-
-/** The countries the brands of the fleet come from (ISO 3166-1). */
-export const BRAND_COUNTRIES = ['IT', 'NL', 'DK'] as const;
 
 /** A brand of bikes: \`velo.rentals.Brand\`. */
 @Entity(FQN, { mode: 'current' })
@@ -208,13 +206,22 @@ export class Brand {
   /** What a lookup of a brand calls its name. */
   @InLookup('name') name!: PlainText<{ max: 60 }>;
   /** inRef: a bike that stores its brand stores the brand's country with it. */
-  @Field('object') @Enum(BRAND_COUNTRIES, { inRef: true }) @Filterable() country!: BaseRef;
+  @Field('object') @Enum(BrandCountryItems, { inRef: true }) @Filterable() country!: BaseRef;
 }
 
 /** What another record stores of a brand: its id and its country's. */
 export interface BrandRef extends BaseRef {
   country: BaseRef;
 }
+`;
+
+/** The countries of the brands: a literal of its own, with the FQN `velo.rentals.BrandCountry`. */
+const BRAND_COUNTRY = `// leyyo-define:literal
+const ITEMS = ['IT', 'NL', 'DK'] as const;
+/** The countries the brands of the fleet come from (ISO 3166-1). */
+export type BrandCountry = (typeof ITEMS)[number];
+/** Every value of \`BrandCountry\`. */
+export const BrandCountryItems: readonly [BrandCountry, ...BrandCountry[]] = ITEMS;
 `;
 
 const BRAND_REPO = `import { Repo } from '@leyyo/entity';
@@ -540,6 +547,18 @@ const GRANTS_SWAP = swap('src/velo-security.provider.ts', [
   ],
 ]);
 
+/** The countries get their FQN where the bike kinds get theirs. */
+const LITERALS_SWAP = swap('src/literals.ts', [
+  [
+    "import { BikeKindItems } from './bike-kind.ts';\n",
+    "import { BikeKindItems } from './bike-kind.ts';\nimport { BrandCountryItems } from './brand-country.ts';\n",
+  ],
+  [
+    "defineLiteral(BikeKindItems, FQN.of('BikeKind'));\n",
+    "defineLiteral(BikeKindItems, FQN.of('BikeKind'));\ndefineLiteral(BrandCountryItems, FQN.of('BrandCountry'));\n",
+  ],
+]);
+
 /**
  * The old SQL service and controller of the bikes take the type of the entity until the routes
  * step removes them: `velo.rentals.Bike` names one type, and `leyyo gen` refuses two.
@@ -805,6 +824,8 @@ const STEPS: readonly Step[] = [
         write('.entity.cjs', ENTITY_PRINTER),
         write('.fleetlog.cjs', LOG_PRINTER),
         ENV_POSTGRES,
+        write('src/brand-country.ts', BRAND_COUNTRY),
+        LITERALS_SWAP,
         write('src/brand.entity.ts', BRAND_ENTITY),
         write('src/brand.repo.ts', BRAND_REPO),
         write('src/bike.entity.ts', BIKE_ENTITY),
@@ -815,6 +836,8 @@ const STEPS: readonly Step[] = [
         write('src/main.ts', main('store')),
       ],
       files: [
+        'src/brand-country.ts',
+        'src/literals.ts',
         'src/brand.entity.ts',
         'src/brand.repo.ts',
         'src/bike.entity.ts',

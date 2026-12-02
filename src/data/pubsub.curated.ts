@@ -433,7 +433,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The errors of a connection, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which server is behind: a server that cannot be reached, a broken connection or a failed ping is `PubsubUnavailableError` (503) and marks the connection down; a throttled call or a limit `PubsubQuotaError` (429); a call past `callTimeoutMs` `PubsubTimeoutError` (504); a message over the limit of the system `PubsubMessageTooLargeError` (413); refused credentials `PubsubAuthenticationError`. `.optional()` lets the service start without the connection: its publishes fail at once until it is back, its subscribers subscribe once it is, and what was published meanwhile is not received, since pub/sub keeps nothing.',
+      "Every driver maps its library’s errors to the same classes, so the code that catches them never knows which server is behind: a server that cannot be reached, a broken connection or a failed ping is `PubsubUnavailableError` (503) and marks the connection down; a throttled call or a limit `PubsubQuotaError` (429); a call past `callTimeoutMs` `PubsubTimeoutError` (504); a message over the limit of the system `PubsubMessageTooLargeError` (413); refused credentials `PubsubAuthenticationError`. `.optional()` lets the service start without the connection: its publishes fail at once until it is back, its subscribers subscribe once it is, and what was published meanwhile is not received, since pub/sub keeps nothing. They come back through the restore of the connection (`ConnectionSpec.restore` of the core, on the providers page): the core runs it each time the connection is back, and again with backoff (1 s doubling up to 30 s) while one of them fails to subscribe, whatever the error, so a refused subscription no longer drops one for good. Until all are back the health check is `DOWN`, with the waiting classes in `waiting` and `connection: 'restoring'`; only a developer error (a mistake of the setup, which no retry heals) drops a subscriber and is logged as `error`.",
     examples: [
       {
         id: 'pubsub-errors',
@@ -478,7 +478,8 @@ import { PUBSUB_NATS_CONFIG, PubsubNats } from '@leyyo/pubsub-nats';
 
 PubsubNats.create('events').configure(PUBSUB_NATS_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its publishes fail at once with
-// PubsubUnavailableError until it is back; its subscribers subscribe once it is back`,
+// PubsubUnavailableError until it is back; its subscribers subscribe once it is back, tried again
+// with backoff while one fails, and the health check is DOWN (connection: 'restoring') until all are`,
       },
     ],
     nest: 'The errors of each client, mapped by hand.',
@@ -635,7 +636,8 @@ export const PUBSUB_SETUP: readonly { method: string; takes: string }[] = [
   { method: '.native(options)', takes: 'once: the library’s own options' },
   {
     method: '.optional()',
-    takes: 'once: the service starts without it; its subscribers subscribe once it is back',
+    takes:
+      'once: the service starts without it; its subscribers subscribe once it is back, tried again until all are',
   },
   {
     method: '.hook(hook)',

@@ -50,6 +50,20 @@
         "code": "[\n  \"+12025550199\"\n]"
       }
     ],
+    "sms-results-resend": [
+      {
+        "label": "error",
+        "code": "\"SmsQuotaError\""
+      },
+      {
+        "label": "recipients",
+        "code": "{\n  \"accepted\": 2,\n  \"refused\": 0,\n  \"unknown\": 0,\n  \"unsent\": 1\n}"
+      },
+      {
+        "label": "sent again to",
+        "code": "[\n  \"+12025550143\"\n]"
+      }
+    ],
     "sms-errors": [
       {
         "label": "error",

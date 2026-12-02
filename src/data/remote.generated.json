@@ -11,7 +11,7 @@
       },
       {
         "label": "headers",
-        "code": "{\n  \"Accept\": \"application/json\",\n  \"Correlation-Id\": \"c-7f3a91\",\n  \"Authorization\": \"Bearer eyJ-service-token\"\n}"
+        "code": "{\n  \"Accept\": \"application/json\",\n  \"Correlation-Id\": \"c-7f3a91\",\n  \"Request-Timeout\": \"1\",\n  \"Via\": \"1.1 rentals\",\n  \"Authorization\": \"Bearer eyJ-service-token\"\n}"
       }
     ],
     "remote-errors": [
@@ -60,10 +60,48 @@
         "code": "\"baseUrl cannot hold a user or a password (user:password@host)\""
       }
     ],
+    "remote-limits-path": [
+      {
+        "label": "name",
+        "code": "\"BadRequestError\""
+      },
+      {
+        "label": "message",
+        "code": "\"The path of a request cannot hold a . or .. segment\""
+      },
+      {
+        "label": "url",
+        "code": "\"http://gateway.velo.internal/rentals-api/rentals/r%2F9\""
+      }
+    ],
+    "remote-limits-header": [
+      {
+        "label": "message",
+        "code": "\"The value of the header Device-Name cannot be sent\""
+      },
+      {
+        "label": "next.body",
+        "code": "{\n  \"bikeId\": \"b-17\",\n  \"inStock\": 4\n}"
+      }
+    ],
     "remote-third-party": [
       {
         "label": "headers",
         "code": "{\n  \"Accept\": \"application/json\",\n  \"Authorization\": \"Basic dmVsbzpmcm9tLWEtc2VjcmV0\",\n  \"Content-Type\": \"application/json\"\n}"
+      }
+    ],
+    "remote-third-party-401": [
+      {
+        "label": "answer",
+        "code": "502"
+      },
+      {
+        "label": "vendor",
+        "code": "401"
+      },
+      {
+        "label": "headers",
+        "code": "{\n  \"Accept\": \"application/json\",\n  \"Authorization\": \"Basic dmVsbzphLWtleS10aGF0LXJhbi1vdXQ=\"\n}"
       }
     ],
     "remote-tokens": [

@@ -743,7 +743,7 @@ class BillingListener {
     level: 'scale',
     label: 'The errors of a broker, and one it can run without',
     summary:
-      'Every driver maps its library’s errors to the same classes, so the code that catches them never knows which broker is behind: a server that cannot be reached or a broken connection is `BrokerUnavailableError` (503) and marks the broker down; a throttled call or a limit `BrokerQuotaError` (429); a call past `callTimeoutMs` `BrokerTimeoutError` (504); a message too large `BrokerMessageTooLargeError` (413); refused credentials or a missing grant `BrokerAuthenticationError` (500, a problem of the setup). The first four extend the error class of their status, so a route that lets one through answers with that status, and the rider sees “try again” instead of a crash. Every broker is required by default: one that cannot open at the start stops the start. `.optional()` lets the service start without it: its publishes fail at once until it is back, and its listeners subscribe when it is. A publish that must not be lost while the broker is down belongs in the same transaction as the record it is about, relayed later: the outbox.',
+      "Every driver maps its library’s errors to the same classes, so the code that catches them never knows which broker is behind: a server that cannot be reached or a broken connection is `BrokerUnavailableError` (503) and marks the broker down; a throttled call or a limit `BrokerQuotaError` (429); a call past `callTimeoutMs` `BrokerTimeoutError` (504); a message too large `BrokerMessageTooLargeError` (413); refused credentials or a missing grant `BrokerAuthenticationError` (500, a problem of the setup). The first four extend the error class of their status, so a route that lets one through answers with that status, and the rider sees “try again” instead of a crash. Every broker is required by default: one that cannot open at the start stops the start. `.optional()` lets the service start without it: its publishes fail at once until it is back, and its listeners subscribe when it is. They come back through the restore of the connection (`ConnectionSpec.restore` of the core, on the providers page): the core runs it each time the connection is back, and again with backoff (1 s doubling up to 30 s) while one of them fails to subscribe, whatever the error, so a refused subscription no longer drops one for good. Until all are back the health check is `DOWN`, with the waiting classes in `waiting` and `connection: 'restoring'`; only a developer error (a mistake of the setup, which no retry heals) drops a listener and is logged as `error`. A publish that must not be lost while the broker is down belongs in the same transaction as the record it is about, relayed later: the outbox.",
     examples: [
       {
         id: 'brokers-errors',
@@ -790,7 +790,8 @@ import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
 
 BrokerKafka.named('audit').configure(BROKER_KAFKA_CONFIG).optional().attach();
 // down at the start: logged once, probed in the background; its publishes fail at once with
-// BrokerUnavailableError until it is back; its listeners subscribe once it is back`,
+// BrokerUnavailableError until it is back; its listeners subscribe once it is back, tried again
+// with backoff while one fails, and the health check is DOWN (connection: 'restoring') until all are`,
       },
     ],
     nest: 'Each client throws its own errors (`KafkaJSConnectionError`, an AMQP channel error), mapped by hand.',
@@ -1068,7 +1069,8 @@ export const BROKERS_SETUP: readonly { method: string; takes: string }[] = [
   },
   {
     method: '.optional()',
-    takes: 'once: the service starts without the broker; its listeners subscribe once it is back',
+    takes:
+      'once: the service starts without the broker; its listeners subscribe once it is back, tried again until all are',
   },
   {
     method: '.hook(hook)',

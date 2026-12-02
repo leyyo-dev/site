@@ -137,6 +137,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/pubsub/', label: 'Pub/sub' },
       { link: '/queues/', label: 'Job queues' },
       { link: '/scheduler/', label: 'Scheduled jobs' },
+      { link: '/locks/', label: 'Distributed locks' },
       { link: '/mqtt/', label: 'MQTT' },
       { link: '/local-events/', label: 'Local events' },
     ],

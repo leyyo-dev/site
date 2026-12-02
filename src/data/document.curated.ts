@@ -81,7 +81,7 @@ ${STOP}`,
     level: 'build',
     label: 'Queries, the same on every store',
     summary:
-      '`find(query)` takes one AST on every driver: conditions in `where` (joined with AND; `{ or: [...] }` for OR, `{ any, where }` over the elements of a list), `orderBy`, `limit`, `offset` and `select` for the paths to return; `count(where)` counts. The 32 operators are those of the list endpoints of the platform (`pag`): `eq`, `in`, `between`, `starts`, `matches`, `includes`, `intersects`, `null`, `undefined`, ... each with its `not-`. A wildcard (`*`, `?`) is matched over the whole value, so `*City*` finds it anywhere and `City*` only at the start; a regular expression (`/^Volt/`) is refused with `DocumentRegexRefusedError` (422) unless the condition says `isRegexAllowed`, which only code sets, since a user could send one that runs for seconds; and even then one that may backtrack without end (`/(a+)+$/`) is `DocumentRegexUnsafeError` (422). So the filters a user picks on a list page reach the store as they are, checked, and each driver compiles them into its own language (N1QL, a MongoDB filter, a DynamoDB expression). One AST for every store is the decision the rest follows from: a caller may hand the filters of a list endpoint, chosen by the end user, straight to the store, whichever store it is; what a store cannot run is evaluated by the base (see the scan, below), at the cost of reading more than the store would.',
+      '`find(query)` takes one AST on every driver: conditions in `where` (joined with AND; `{ or: [...] }` for OR, `{ any, where }` over the elements of a list), `orderBy`, `limit`, `offset` and `select` for the paths to return; `count(where)` counts. The 32 operators are those of the list endpoints of the platform (`pag`): `eq`, `in`, `between`, `starts`, `matches`, `includes`, `intersects`, `null`, `undefined`, ... each with its `not-`. A wildcard (`*`, `?`) is matched over the whole value, so `*City*` finds it anywhere and `City*` only at the start; a regular expression (`/^Volt/`) is refused with `DocumentRegexRefusedError` (422) unless the condition says `isRegexAllowed`, which only code sets, since a user could send one that runs for minutes. `isRegexAllowed` says that the field may take an expression, not that its value is trusted: the store cannot tell a value the code wrote from one a caller sent, so an allowed expression must still be in the linear subset (`linearPattern`), the one the list endpoints of an entity take. In it are literal characters, `.`, `\\d` `\\w` `\\s` and their opposites, punctuation after a backslash, classes (`[a-z0-9_]`, `[^,;]`), one repeat after an atom (`?`, `*`, `+`, `{n}`, `{n,}`, `{n,m}`, numbers up to 100), `^` only first and `$` only last, with at most one unbounded repeat and only after a leading `^`; groups, alternatives, backreferences, lookarounds and lazy repeats are out. Anything else is `DocumentRegexUnsafeError` (422), whose `reason` says what keeps it out, and one that does not compile is `DocumentRegexInvalidError` (422). This is a behaviour change of `@leyyo/document` 2.0.33: before it only a repeated group that repeats or has alternatives was refused, a guess at what is dangerous that let `/a*a*a*a*a*a*a*b/` through, minutes of a blocked event loop on a long text. So `/a|b/`, `/(ab)+/` and `/err.*/` passed and are refused now: alternatives become `in` or a class (`/^[ag][la]/`), `/err.*/` is `/err/`, and `/foo.*bar/` is the wildcard `*foo*bar*`. An accepted expression means the same wherever it runs. In the process (the scan, DynamoDB, Firestore) it runs on a state machine, never on `RegExp`, in a time linear in the text; MongoDB and Cosmos DB, whose PCRE reads `.` and `$` differently, get it written so that `.` takes no line end and a final `$` is the end of the text. On MongoDB a query with an expression is also bounded by the time left of the call (`DocumentTimeoutError`, 504, once nobody waits for it), and when PCRE stops at its match limit on a very long text, the answer is `DocumentRegexLimitError` (422), a client error, instead of the driver’s 500. So the filters a user picks on a list page reach the store as they are, checked, and each driver compiles them into its own language (N1QL, a MongoDB filter, a DynamoDB expression). One AST for every store is the decision the rest follows from: a caller may hand the filters of a list endpoint, chosen by the end user, straight to the store, whichever store it is; what a store cannot run is evaluated by the base (see the scan, below), at the cost of reading more than the store would.',
     examples: [
       {
         id: 'document-queries',
@@ -129,11 +129,11 @@ ${STOP}`,
         id: 'document-queries-checked',
         title: 'A search box riders can type anything into',
         intro:
-          'A rider types `*City*` and expects every City bike. A curious one types `/^Volt/`, and the store refuses it: a user’s regular expression could run for seconds. The admin screen’s own condition, written in the code, may use one.',
+          'A rider types `*City*` and expects every City bike. A curious one types `/^Volt/`, and the store refuses it: a user’s regular expression could run for minutes. The model box of the admin screen does take one, since the code allows it for that condition. Then an admin types `/^(Volt|City)/`. Allowed to be an expression is not allowed to be any expression: a group with alternatives is outside the linear subset, so it is a 422 with the reason, and the store never sees it.',
         kind: 'run',
         logs: false,
         code: `// src/catalog/bike-search.service.ts
-import { DocumentHost, DocumentRegexRefusedError, documents } from '@leyyo/document';
+import { DocumentHost, DocumentRegexRefusedError, DocumentRegexUnsafeError, documents } from '@leyyo/document';
 ${HARNESS}
 
 ${start()}
@@ -158,9 +158,20 @@ try {
   if (e instanceof DocumentRegexRefusedError) out('refused', e.message); // a 422 for the rider
 }
 
-// The admin screen: a pattern the code wrote, allowed for this condition only
-const volts = await bikes.find({ where: [{ path: 'model', op: 'matches', values: ['/^Volt/'], isRegexAllowed: true }] });
-out('volts', volts.map((bike) => bike.value.model));
+// The admin screen: its model box takes an expression, allowed for this condition only
+async function adminSearch(pattern: string) {
+  const found = await bikes.find({ where: [{ path: 'model', op: 'matches', values: [pattern], isRegexAllowed: true }] });
+  return found.map((bike) => bike.value.model);
+}
+
+out('volts', await adminSearch('/^Volt/'));
+
+try {
+  await adminSearch('/^(Volt|City)/');
+} catch (e) {
+  if (e instanceof DocumentRegexUnsafeError) out('unsafe', e.message); // a 422 that says what keeps it out
+}
+out('either', await adminSearch('/^[VC][oi][lt][ty]/')); // the same question, with classes
 ${STOP}`,
       },
     ],

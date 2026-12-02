@@ -81,7 +81,7 @@ out('provider.report()', provider.report());`,
     level: 'scale',
     label: 'Required and optional connections',
     summary:
-      "Every connection of a data source is required: one that cannot open at the start stops the start, so a service never runs without its database. One the service can live without says so where it is defined, `.optional()`: the start goes on, it is logged as down once, tried again in the background, and its operations fail at once with the driver’s unavailable error (503, `CacheUnavailableError` for a cache) instead of each waiting for a network timeout. `connections.find(area, name)` gives its state (`isRequired`, `isUp`). A required one that cannot open fails the start with the `LifecycleHookError` of the host that opens it. `/infra/ready` of `@leyyo/app-infra` lists them with `required` and the classes that use them. Required is the default, caches too, so a service never runs half-connected by accident; optional is a decision written where the connection is defined. A connection that only sends (a broker that publishes but listens to nothing) may open on its first use instead of at the start: until then readiness answers `UP` with `connection: 'idle'`, its config is still checked at the start, and a required one that cannot open fails that first call.",
+      "Every connection of a data source is required: one that cannot open at the start stops the start, so a service never runs without its database. One the service can live without says so where it is defined, `.optional()`: the start goes on, it is logged as down once, tried again in the background, and its operations fail at once with the driver’s unavailable error (503, `CacheUnavailableError` for a cache) instead of each waiting for a network timeout. `connections.find(area, name)` gives its state (`isRequired`, `isUp`). A required one that cannot open fails the start with the `LifecycleHookError` of the host that opens it. `/infra/ready` of `@leyyo/app-infra` lists them with `required` and the classes that use them. Required is the default, caches too, so a service never runs half-connected by accident; optional is a decision written where the connection is defined. A connection that only sends (a broker that publishes but listens to nothing) may open on its first use instead of at the start: until then readiness answers `UP` with `connection: 'idle'`, its config is still checked at the start, and a required one that cannot open fails that first call. A connection that listens (a consumer, a worker, a subscriber) and comes back after it was down mounts its listeners again in the background; until that worked its health check answers `DOWN` with `connection: 'restoring'` (`isRestoring` of `connections.find`), so a pod whose consumers are not back never looks healthy.",
     examples: [
       {
         id: 'providers-connections',
@@ -115,7 +115,7 @@ await app.stop(); // hide`,
         id: 'providers-connections-required',
         title: 'The price cache is required, so the pod does not start',
         intro:
-          'Prices without their cache would hit the database on every quote. The price cache has no `.optional()`, so a pod without it does not start.',
+          'Prices without their cache would hit the database on every quote. The price cache has no `.optional()` and opens at the start (`eager: true`; a cache opens on its first command otherwise), so a pod without it does not start.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts
@@ -123,7 +123,7 @@ import { BaseError, Container, Lifecycle, Registry } from '@leyyo/core';
 import { CacheHost } from '@leyyo/cache';
 import { CacheRedis } from '@leyyo/cache-redis';
 
-CacheRedis.create('prices').configure({ url: 'redis://127.0.0.1:1', prefix: 'velo' }).attach(); // required, the default
+CacheRedis.create('prices').configure({ url: 'redis://127.0.0.1:1', prefix: 'velo', eager: true }).attach(); // required, the default
 
 const app = new Lifecycle({ container: new Container({ classes: [CacheHost] }), registry: new Registry() }); // hide
 try {
@@ -279,19 +279,20 @@ out('(news as ConsoleSms).native', (news as ConsoleSms).native);`,
     level: 'extend',
     label: 'A connection of your own',
     summary:
-      'A driver of a data source does not handle "required or optional" itself: its host opens each connection through `connections.open({ area, name, open, probe?, unavailable })`, or registers it with `connections.register(...)` and lets `connections.start(...)` decide: it opens at the start only when it is eager, inbound (it listens) or used inbound, else on its first use through `ensureOpen()` (one shared open). `assertInbound()` refuses to listen on a connection that only sends (`leyyo.core.connections.inbound-on-outbound`), and `idleDetails()` of the health check says what readiness shows while it is idle. A required one that fails to open stops the start; an optional one (`connections.markOptional`, what `.optional()` of a setup calls) is logged as down once and tried again in the background on the shared waits, through `probe` or else `open`. Before each operation the driver calls `assertUp()`, which fails at once with the driver’s unavailable error while the connection is down; after it, `report(error?)` tells the result, so an unavailable error marks it down and a success marks it up. `use(className)` names its users for the readiness report (`users`), and `connections.stop(area)` ends the tries at shutdown. The first try again comes after half a second to a second.',
+      'A driver of a data source does not handle "required or optional" itself: its host opens each connection through `connections.open({ area, name, open, probe?, unavailable })`, or registers it with `connections.register(...)` and lets `connections.start(...)` decide: it opens at the start only when it is eager, inbound (it listens) or used inbound, else on its first use through `ensureOpen()` (one shared open). `assertInbound()` refuses to listen on a connection that only sends (`leyyo.core.connections.inbound-on-outbound`), and `idleDetails()` of the health check says what readiness shows while it is idle. A required one that fails to open stops the start; an optional one (`connections.markOptional`, what `.optional()` of a setup calls) is logged as down once and tried again in the background on the shared waits, through `probe` or else `open`. Before each operation the driver calls `assertUp()`, which fails at once with the driver’s unavailable error while the connection is down; after it, `report(error?)` tells the result, so an unavailable error marks it down and a success marks it up. `use(className)` names its users for the readiness report (`users`), and `connections.stop(area)` ends the tries at shutdown. The first try again comes after half a second to a second. A host that mounts something on the connection (listeners, workers, subscribers) gives `restore` in the spec: the core runs it in the background each time the connection comes back, after it is marked up, and a failure is logged once (`connection restore failed`) and run again on the same backoff until it succeeds (`connection restored`), the area stops, or the connection goes down again (an unavailable error from it marks it down). Meanwhile `isRestoring` is `true` and the connection’s health check answers `DOWN` with `connection: \'restoring\'`: back is not the same as working, and a pod that takes no messages must not look healthy. A host’s restore resolves only when everything waiting is mounted and keeps what failed for the next run; a developer error is logged and dropped, not tried again. A layer built on the connection that could not do its work while it was down (the item of a SQL layer, the migrations of a search engine) adds its own listener with `connection.onRestore(listener)`: it runs like `restore`, `isRestoring` stays `true` until every listener succeeded, and the call returns the function that removes it (`connections.stop(area)` removes them all). A listener added while the connection is up waits for its next return, so a layer whose open just failed reads `isUp` after adding it.',
     examples: [
       {
         id: 'providers-own-connection',
         title: 'An SMS gateway that is down at start and back a second later',
         intro:
-          'The SMS gateway restarts every night at the same minute as our deploys. The driver opens it through `connections`, so the service starts anyway, sends fail at once while it is down, and the background tries find it back.',
+          'The SMS gateway restarts every night at the same minute as our deploys. The driver opens it through `connections`, so the service starts anyway, sends fail at once while it is down, and the background tries find it back. The delivery receipts come over the same gateway, and one night the pod looked healthy while nobody listened to them; now the driver gives `restore`, and the receipts listen again as soon as the gateway is back.',
         kind: 'run',
         logs: false,
         code: `// an SMS gateway driver: src/gateway.host.ts
 import { BaseError, connections, ServiceUnavailableError } from '@leyyo/core';
 
 let isServerUp = false; // hide
+const receipts = { isListening: false, listen: async () => { receipts.isListening = true; } }; // hide
 connections.markOptional('sms-gateway', 'main'); // what .optional() of its setup does
 
 const gateway = await connections.open({
@@ -300,6 +301,7 @@ const gateway = await connections.open({
   open: async () => {
     if (!isServerUp) throw Object.assign(new Error('connect ECONNREFUSED 10.0.4.9:443'), { code: 'ECONNREFUSED' });
   },
+  restore: () => receipts.listen(), // the delivery receipts, listened to again on every return
   unavailable: () => new ServiceUnavailableError('The SMS gateway can not be reached'),
 });
 gateway.use('SmsService');
@@ -313,7 +315,8 @@ try {
 
 isServerUp = true; // hide
 await new Promise((resolve) => setTimeout(resolve, 1_100)); // the gateway is back
-out('gateway.isUp', gateway.isUp);
+out('gateway', { isUp: gateway.isUp, isRestoring: gateway.isRestoring });
+out('receipts.isListening', receipts.isListening);
 
 connections.stop('sms-gateway'); // at shutdown`,
       },

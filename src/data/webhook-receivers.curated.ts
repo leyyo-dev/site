@@ -1,8 +1,8 @@
 /**
- * The webhook receivers page (`/webhook-receivers/`): `@leyyo/webhook-receiver` 0.1.2 of
+ * The webhook receivers page (`/webhook-receivers/`): `@leyyo/webhook-receiver` 0.1.5 of
  * leyyo/webhook-mono. `@VerifyWebhook` on a route of `@leyyo/server`: the signature checked over
  * the raw body before anything reads the call, the secrets read on every call and rotated, a
- * message run once by its id, the stores of the ids, the schemes of Stripe, GitHub, Slack,
+ * message run once by a key its signature fixes, the stores of the keys, the schemes of Stripe, GitHub, Slack,
  * Shopify and QStash on a route, and the mistakes.
  *
  * The examples start a test application of `@leyyo/test` with the controller and send each call
@@ -163,7 +163,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Each message once',
     summary:
-      'A sender delivers at least once: it tries again until it gets a 2xx, for hours and with a new timestamp and signature each time, but always with the same id of the message. A signature proves who sent a call, not that it is the first one, so `@VerifyWebhook` also runs each message once, by the id the scheme sends (`webhook-id` of `standard`, `X-GitHub-Delivery` of `github`, `X-Shopify-Webhook-Id` of `shopify`, `Upstash-Message-Id` of `qstash`). After the signature, it claims the id in a `WebhookIdStore` and the answer decides: a new id is claimed for at most `runningMs` (`WEBHOOK_RUNNING_MS`, 5 minutes) and the handler runs; once it succeeded the id is kept as done for `keepMs` (`WEBHOOK_KEEP_MS`, 24 hours, longer than the senders retry). A repeat of a done message is answered at once (2xx, no body) without running the handler, so the sender stops trying. A repeat while the first try still runs answers 409 `WebhookInProgressError` (its `id` in the params), so the sender tries later and the handler never runs twice at the same time. A handler that fails frees the id (its error is answered as usual), so the next try of the sender runs it again. The key is the scheme, the path of the call and the id, so two routes never share an id: the same id on another route runs that route’s handler. A repeat that comes after `runningMs` while the handler still runs claims the id again and runs the handler a second time: give a route whose handler may take longer a longer `runningMs` (a pod that dies frees its ids only after it, so not much longer than needed), or keep the handler short and hand long work to a queue.',
+      'A sender delivers at least once: it tries again until it gets a 2xx, for hours and with a new timestamp and signature each time, but always with the same id of the message. A signature proves who sent a call, not that it is the first one, so `@VerifyWebhook` also runs each message once, by a key the signature fixes (`key` of `webhookSchemes.verify`, since 0.1.5): the signed `webhook-id` of `standard`, the `jti` claim of QStash’s token, and the SHA-256 of the verified signature for `github`, `shopify`, `stripe` and `slack`. Never by an unsigned header: `X-GitHub-Delivery`, `X-Shopify-Webhook-Id` and `Upstash-Message-Id` are outside the signature, and a guard keyed on them ran a captured call again once someone changed the header (before 0.1.5). After the signature, it claims the key in a `WebhookIdStore` and the answer decides: a new key is claimed for at most `runningMs` (`WEBHOOK_RUNNING_MS`, 5 minutes) and the handler runs; once it succeeded the id is kept as done for `keepMs` (`WEBHOOK_KEEP_MS`, 24 hours, longer than the senders retry). A repeat of a done message is answered at once (2xx, no body) without running the handler, so the sender stops trying. A repeat while the first try still runs answers 409 `WebhookInProgressError` (its `id` in the params), so the sender tries later and the handler never runs twice at the same time. A handler that fails frees the key (its error is answered as usual), so the next try of the sender runs it again. The key is the scheme and the signed value, without the path (since 0.1.5): the same delivery on two routes that share a store runs once. It is a 24-hour dedupe, not a replay guard, so handlers must be idempotent: GitHub and Shopify sign no time, so the same captured call passes the signature again once `keepMs` is over, and two deliveries of the same body count as one within it; Stripe and Slack sign a timestamp into every try, so a retry is a new key and their handlers still drop an event they saw by its id; QStash signs a new token on each retry, so its `jti` drops replays, not its own retries. Where the signature stops passing sooner (the timestamp of `stripe` and `slack`, the `exp` of `qstash`, plus the tolerance), the key is kept only that long. A repeat that comes after `runningMs` while the handler still runs claims the key again and runs the handler a second time: give a route whose handler may take longer a longer `runningMs` (a pod that dies frees its keys only after it, so not much longer than needed), or keep the handler short and hand long work to a queue.',
     examples: [
       {
         id: 'webhook-receivers-once',
@@ -286,7 +286,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Where the ids are kept',
     summary:
-      'By default the ids live in a memory store of the pod (`memoryWebhookIdStore()`), made on the first route that needs one and shared by its routes; it keeps at most 100,000 ids and drops the oldest first. That serves one pod. With several pods a repeat may reach another pod, so the application gives every route the same store in `ids`, on Redis or a table: a `WebhookIdStore` has three methods. `claim(key, ttlMs)` takes an id for a call for at most `ttlMs`, the `runningMs` of the route (then another try may take it, e.g. after the pod died) and answers what it found, a `WebhookIdState` (`WebhookIdStateItems`): `claimed` (new, now this call’s), `running` (another call handles it) or `done` (handled already). It must be atomic: of two calls at once, one gets `claimed` (`SET key running NX PX ttlMs` on Redis, an insert on a unique key in a table). `complete(key, keepMs)` marks it handled for `keepMs`; `release(key)` frees it after the handler failed. `keepMs` of the decorator sets how long a done id is kept (`WEBHOOK_KEEP_MS`, 86400000, by default): longer than the sender retries; `runningMs` defaults to `WEBHOOK_RUNNING_MS` (300000). `ids: false` turns it off, so every call runs (a route for the test calls of a sender, say); schemes without an id in the headers (`stripe`, `slack`) never use the store at all, and their handlers drop repeats by the id of the event themselves.',
+      'By default the ids live in a memory store of the pod (`memoryWebhookIdStore()`), made on the first route that needs one and shared by its routes; it keeps at most 100,000 ids and drops the oldest first. That serves one pod. With several pods a repeat may reach another pod, so the application gives every route the same store in `ids`, on Redis or a table. `@leyyo/webhook-receiver` ships no shared store: unlike the sender’s store, which keeps its records on the entity store through `@leyyo/webhook-records`, the receiver’s ids are not on that record layer (0.1.6), so the application writes the store itself. A `WebhookIdStore` has three methods. `claim(key, ttlMs)` takes an id for a call for at most `ttlMs`, the `runningMs` of the route (then another try may take it, e.g. after the pod died) and answers what it found, a `WebhookIdState` (`WebhookIdStateItems`): `claimed` (new, now this call’s), `running` (another call handles it) or `done` (handled already). It must be atomic: of two calls at once, one gets `claimed` (`SET key running NX PX ttlMs` on Redis, an insert on a unique key in a table). `complete(key, keepMs)` marks it handled for `keepMs`; `release(key)` frees it after the handler failed. `keepMs` of the decorator sets how long a done id is kept (`WEBHOOK_KEEP_MS`, 86400000, by default): longer than the sender retries; `runningMs` defaults to `WEBHOOK_RUNNING_MS` (300000). `ids: false` turns it off, so every call runs (a route for the test calls of a sender, say). Every scheme uses the store (since 0.1.5; `stripe` and `slack` by the hash of their signature, before that not at all), and one store shared by several routes dedupes a delivery across them, as the key has no path.',
     examples: [
       {
         id: 'webhook-receivers-stores',
@@ -354,13 +354,13 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Stripe, GitHub, Slack, Shopify and QStash',
     summary:
-      '`scheme` names how the sender signs (`WebhookScheme`): `standard`, `stripe`, `github`, `slack`, `shopify` or `qstash` (`qstash` since 0.1.2, which needs `@leyyo/webhook-signature` 0.1.5), each checked by `webhookSchemes.verify` of `@leyyo/webhook-signature` (the headers and the signed content of each are on Webhook signatures, `/webhook-signatures/#provider-schemes`). `toleranceMs` limits the signed timestamp of `standard`, `stripe` and `slack`, and the `exp` and `nbf` of QStash’s token; GitHub and Shopify sign none, so only their id keeps a replay out, and their routes keep the id store on. A GitHub delivery sent again is answered without running the handler, and another body under its signature is refused (`WebhookSignatureInvalidError`). Stripe carries the id of a message in the body (the `id` of the event) and Slack none: the decorator runs every call of theirs, and the handler drops an event it saw by its id. For `qstash` the secrets are the current and the next signing key of the Upstash console, and the id is `Upstash-Message-Id`. One pair of keys signs every message of the Upstash account, so a message meant for another of your endpoints carries a valid signature too; QStash writes the address it called into the `sub` claim of its token, and `url` (since 0.1.6 of `@leyyo/webhook-signature`, 0.1.2 of this package) is the address it must equal, or the call is refused as `WebhookSignatureInvalidError`. Why the route does not take it from the call: behind a gateway or a proxy the route sees its own path, not the public address QStash called. `url` is a text, or a function read on every call (from config, like `secrets`); left out, `sub` is not checked. A job queue on QStash is `@leyyo/queue-qstash`, which takes its pushes on a route of its own (`/queues/#qstash`). The notifications of payment providers, with schemes of their own (Adyen’s HMAC over fields, PayPal’s verification API), are checked by the drivers of `@leyyo/payment`, and taken on a route with `@PaymentWebhook` of `@leyyo/payment-http` (`/payments/#notifications`), not with this decorator.',
+      '`scheme` names how the sender signs (`WebhookScheme`): `standard`, `stripe`, `github`, `slack`, `shopify` or `qstash` (`qstash` since 0.1.2, which needs `@leyyo/webhook-signature` 0.1.5), each checked by `webhookSchemes.verify` of `@leyyo/webhook-signature` (the headers and the signed content of each are on Webhook signatures, `/webhook-signatures/#provider-schemes`). `toleranceMs` limits the signed timestamp of `standard`, `stripe` and `slack`, and the `exp` and `nbf` of QStash’s token; GitHub and Shopify sign none, so only the store keeps a replay out, for `keepMs`, and their routes keep it on. A GitHub delivery sent again is answered without running the handler, also with a new `X-GitHub-Delivery` (the header is not signed, so the key is the hash of the signature), and another body under its signature is refused (`WebhookSignatureInvalidError`). Stripe carries the id of a message in the body (the `id` of the event) and Slack none: the decorator drops a call it saw by its signature, but each retry of theirs signs a new timestamp, so the handler still drops an event it saw by its id. For `qstash` the secrets are the current and the next signing key of the Upstash console, and the key is the `jti` claim of the token (`Upstash-Message-Id` is only the id for logs). One pair of keys signs every message of the Upstash account, so a message meant for another of your endpoints carries a valid signature too; QStash writes the address it called into the `sub` claim of its token, and `url` (since 0.1.6 of `@leyyo/webhook-signature`, 0.1.2 of this package) is the address it must equal, or the call is refused as `WebhookSignatureInvalidError`. Why the route does not take it from the call: behind a gateway or a proxy the route sees its own path, not the public address QStash called. `url` is a text, or a function read on every call (from config, like `secrets`); left out, `sub` is not checked. A job queue on QStash is `@leyyo/queue-qstash`, which takes its pushes on a route of its own (`/queues/#qstash`). The notifications of payment providers, with schemes of their own (Adyen’s HMAC over fields, PayPal’s verification API), are checked by the drivers of `@leyyo/payment`, and taken on a route with `@PaymentWebhook` of `@leyyo/payment-http` (`/payments/#notifications`), not with this decorator.',
     examples: [
       {
         id: 'webhook-receivers-schemes',
         title: 'GitHub and Stripe on one controller',
         intro:
-          'Velo’s release bot hears about pull requests from GitHub, and its billing hears about payments from Stripe; each signs its own way, and the team did not want two SDKs and two ways to get at the raw body. The `scheme` says how the sender signs. GitHub sends an id (`X-GitHub-Delivery`), so the route runs each delivery once by itself; Stripe sends none in its headers, so its handler keeps the ids of the events it handled (a set stands for that table). Each call is signed here the way the provider signs it, with secrets of the example, and sent twice.',
+          'Velo’s release bot hears about pull requests from GitHub, and its billing hears about payments from Stripe; each signs its own way, and the team did not want two SDKs and two ways to get at the raw body. The `scheme` says how the sender signs. GitHub signs no time, so the route runs each delivery once by the hash of its signature, also when a replay comes with a new `X-GitHub-Delivery`; Stripe signs a new timestamp into every retry, so its handler keeps the ids of the events it handled (a set stands for that table). Each call is signed here the way the provider signs it, with secrets of the example, and sent twice.',
         kind: 'run',
         logs: false,
         code: `// src/hooks/velo-hooks.controller.ts
@@ -376,7 +376,7 @@ const handledStripeEvents = new Set<string>(); // in production: a table
 @HttpApi('/hooks')
 class ProviderHooksApi {
   @Post('/github')
-  @VerifyWebhook({ scheme: 'github', secrets: [GITHUB_SECRET] }) // runs each X-GitHub-Delivery once
+  @VerifyWebhook({ scheme: 'github', secrets: [GITHUB_SECRET] }) // runs each signed delivery once
   @Input('unknown')
   @Output('undefined')
   @Status(204)
@@ -385,7 +385,7 @@ class ProviderHooksApi {
   }
 
   @Post('/stripe')
-  @VerifyWebhook({ scheme: 'stripe', secrets: [STRIPE_SECRET] }) // Stripe's id is in the body
+  @VerifyWebhook({ scheme: 'stripe', secrets: [STRIPE_SECRET] }) // a retry signs a new timestamp
   @Input('unknown')
   @Output('undefined')
   @Status(204)
@@ -410,9 +410,9 @@ const event = '{"id":"evt_1","type":"payment_intent.succeeded"}';
 const t = Math.floor(Date.now() / 1000);
 const stripeHeaders = { 'Stripe-Signature': \`t=\${t},v1=\` + webhookHmac.hmac('sha256', STRIPE_SECRET, \`\${t}.\${event}\`, 'hex') };
 // hide-end
-// GitHub delivers a pull request twice, Stripe a payment twice
+// A pull request, then the same call replayed with a new X-GitHub-Delivery; Stripe a payment twice
 await request('POST /hooks/github', delivery, githubHeaders);
-const githubAgain = await request('POST /hooks/github', delivery, githubHeaders);
+const githubAgain = await request('POST /hooks/github', delivery, { ...githubHeaders, 'X-GitHub-Delivery': 'd-43' });
 out('githubAgain', githubAgain);
 await request('POST /hooks/stripe', event, stripeHeaders);
 const stripeAgain = await request('POST /hooks/stripe', event, stripeHeaders);
@@ -571,17 +571,17 @@ export const WEBHOOK_RECEIVERS_OPTIONS: readonly {
   {
     option: 'ids',
     default: 'a memory store of the pod',
-    does: 'the `WebhookIdStore` of handled ids, so a message runs once (`standard`, `github`, `shopify`, `qstash`: the schemes that send an id); `false` runs every call',
+    does: 'the `WebhookIdStore` of handled messages, so a message runs once within `keepMs`, by a key its signature fixes and without the path (every scheme since 0.1.5); `false` runs every call',
   },
   {
     option: 'keepMs',
     default: '`WEBHOOK_KEEP_MS` (24 hours)',
-    does: 'how long a handled id is kept',
+    does: 'how long a handled message is kept, shorter when its signature stops passing sooner (the timestamp of `stripe` and `slack`, the `exp` of `qstash`): a dedupe window, not a replay guard, so handlers are idempotent',
   },
   {
     option: 'runningMs',
     default: '`WEBHOOK_RUNNING_MS` (5 minutes)',
-    does: 'how long a call holds its id while its handler runs, at most; a repeat after it runs the handler again',
+    does: 'how long a call holds its key while its handler runs, at most; a repeat after it runs the handler again',
   },
 ];
 
@@ -593,11 +593,11 @@ export const WEBHOOK_RECEIVERS_MEMBERS: readonly { member: string; does: string 
   },
   {
     member: 'WebhookIdStore',
-    does: '`claim(key, ttlMs)`, `complete(key, keepMs)`, `release(key)`: where the ids of handled messages are kept; `claim` is atomic',
+    does: '`claim(key, ttlMs)`, `complete(key, keepMs)`, `release(key)`: where the keys of handled messages are kept; `claim` is atomic',
   },
   {
     member: 'memoryWebhookIdStore()',
-    does: 'a new memory store of one pod, at most 100,000 ids, the oldest dropped first: the default of `ids`, and for tests',
+    does: 'a new memory store of one pod, at most 100,000 keys, the oldest dropped first: the default of `ids`, and for tests',
   },
   {
     member: 'WebhookIdState, WebhookIdStateItems',
@@ -605,7 +605,7 @@ export const WEBHOOK_RECEIVERS_MEMBERS: readonly { member: string; does: string 
   },
   {
     member: 'WEBHOOK_KEEP_MS',
-    does: '86400000: how long a handled id is kept by default',
+    does: '86400000: how long a handled message is kept by default',
   },
   {
     member: 'WEBHOOK_RUNNING_MS',

@@ -309,7 +309,7 @@
       }
     },
     "delayed-jobs": {
-      "next": 31,
+      "next": 38,
       "examples": {
         "delayed-first": { "n": 1 },
         "delayed-not-a-job": { "n": 2, "gone": true },
@@ -322,9 +322,9 @@
         "delayed-main": { "n": 9 },
         "delayed-tick": { "n": 10 },
         "delayed-function": { "n": 11 },
-        "delayed-sql": { "n": 12 },
-        "delayed-document": { "n": 13 },
-        "delayed-schema": { "n": 14 },
+        "delayed-sql": { "n": 12, "gone": true },
+        "delayed-document": { "n": 13, "gone": true },
+        "delayed-schema": { "n": 14, "gone": true },
         "delayed-schema-deploy": { "n": 15, "gone": true },
         "delayed-records": { "n": 16 },
         "delayed-skip-when": { "n": 17, "gone": true },
@@ -340,7 +340,14 @@
         "delayed-schedule-zone": { "n": 27 },
         "delayed-parked-reschedule": { "n": 28, "gone": true },
         "delayed-schema-production": { "n": 29, "gone": true },
-        "delayed-schema-step": { "n": 30 }
+        "delayed-schema-step": { "n": 30 },
+        "delayed-lost": { "n": 31 },
+        "delayed-records-jobs": { "n": 32 },
+        "delayed-records-not-found": { "n": 33 },
+        "delayed-clock": { "n": 34 },
+        "delayed-moving": { "n": 35 },
+        "delayed-tenant": { "n": 36 },
+        "delayed-records-test": { "n": 37 }
       }
     },
     "deprecating": {
@@ -480,7 +487,7 @@
       }
     },
     "entity": {
-      "next": 46,
+      "next": 50,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -526,7 +533,11 @@
         "entity-raw-trash": { "n": 42, "gone": true },
         "entity-define-infer": { "n": 43 },
         "entity-hooks": { "n": 44 },
-        "entity-files": { "n": 45 }
+        "entity-files": { "n": 45 },
+        "entity-relation-roles": { "n": 46 },
+        "entity-system-records": { "n": 47 },
+        "entity-lists-regex": { "n": 48 },
+        "entity-search-hidden": { "n": 49 }
       }
     },
     "errors": {
@@ -724,7 +735,7 @@
       }
     },
     "grpc": {
-      "next": 32,
+      "next": 34,
       "examples": {
         "grpc-first-service": { "n": 1 },
         "grpc-code-first": { "n": 2 },
@@ -756,7 +767,9 @@
         "grpc-bound": { "n": 28 },
         "grpc-wire": { "n": 29 },
         "grpc-own-provider": { "n": 30 },
-        "grpc-editor": { "n": 31 }
+        "grpc-editor": { "n": 31 },
+        "grpc-metadata-value": { "n": 32 },
+        "grpc-third-party": { "n": 33 }
       }
     },
     "handlers": {
@@ -777,7 +790,7 @@
       }
     },
     "headers": {
-      "next": 20,
+      "next": 22,
       "examples": {
         "headers-caller": { "n": 1 },
         "headers-language": { "n": 2 },
@@ -797,7 +810,9 @@
         "headers-authors": { "n": 16 },
         "gateway-header": { "n": 17 },
         "gateway-trust": { "n": 18 },
-        "gateway-format": { "n": 19 }
+        "gateway-format": { "n": 19 },
+        "headers-time-zone": { "n": 20 },
+        "headers-client-hints": { "n": 21 }
       }
     },
     "history": {
@@ -1031,6 +1046,21 @@
         "locales-startup": { "n": 12 }
       }
     },
+    "locks": {
+      "next": 11,
+      "examples": {
+        "locks-nightly": { "n": 1 },
+        "locks-last-bike": { "n": 2 },
+        "locks-long-work": { "n": 3 },
+        "locks-fence": { "n": 4 },
+        "locks-clocks": { "n": 5 },
+        "locks-stores-schema": { "n": 6 },
+        "locks-stores-setup": { "n": 7 },
+        "locks-dead-holder": { "n": 8 },
+        "locks-testing": { "n": 9 },
+        "locks-own-store": { "n": 10 }
+      }
+    },
     "logging": {
       "next": 20,
       "examples": {
@@ -1088,7 +1118,7 @@
       }
     },
     "mqtt": {
-      "next": 16,
+      "next": 17,
       "examples": {
         "mqtt-connect": { "n": 1 },
         "mqtt-subscribers": { "n": 2 },
@@ -1104,7 +1134,8 @@
         "mqtt-own-driver": { "n": 12 },
         "mqtt-lazy-subscriber": { "n": 13 },
         "mqtt-lazy-record": { "n": 14 },
-        "mqtt-connection-scope": { "n": 15 }
+        "mqtt-connection-scope": { "n": 15 },
+        "mqtt-persistent-held-back": { "n": 16 }
       }
     },
     "newsql": {
@@ -1186,12 +1217,13 @@
       }
     },
     "override": {
-      "next": 5,
+      "next": 6,
       "examples": {
         "override-replace": { "n": 1 },
         "override-mistakes": { "n": 2 },
         "override-start": { "n": 3 },
-        "override-fork": { "n": 4 }
+        "override-fork": { "n": 4 },
+        "override-job": { "n": 5 }
       }
     },
     "payments": {
@@ -1314,7 +1346,7 @@
       }
     },
     "remote": {
-      "next": 17,
+      "next": 20,
       "examples": {
         "remote-client": { "n": 1 },
         "remote-errors": { "n": 2 },
@@ -1331,7 +1363,10 @@
         "remote-bulk": { "n": 13 },
         "remote-bulk-headers": { "n": 14 },
         "remote-bulk-settings": { "n": 15, "gone": true },
-        "remote-own-provider": { "n": 16 }
+        "remote-own-provider": { "n": 16 },
+        "remote-limits-path": { "n": 17 },
+        "remote-limits-header": { "n": 18 },
+        "remote-third-party-401": { "n": 19 }
       }
     },
     "resilience": {
@@ -1428,15 +1463,15 @@
       }
     },
     "scheduler": {
-      "next": 30,
+      "next": 34,
       "examples": {
         "scheduler-job": { "n": 1 },
         "scheduler-timing": { "n": 2 },
         "scheduler-providers": { "n": 3 },
         "scheduler-errors": { "n": 4 },
         "scheduler-control": { "n": 5 },
-        "scheduler-sql": { "n": 6 },
-        "scheduler-document": { "n": 7 },
+        "scheduler-sql": { "n": 6, "gone": true },
+        "scheduler-document": { "n": 7, "gone": true },
         "scheduler-limits": { "n": 8 },
         "scheduler-resume": { "n": 9 },
         "scheduler-misfire": { "n": 10 },
@@ -1458,7 +1493,11 @@
         "scheduler-lazy-job": { "n": 26 },
         "scheduler-lazy-record": { "n": 27 },
         "scheduler-isolated-job": { "n": 28 },
-        "scheduler-platform-cron": { "n": 29 }
+        "scheduler-platform-cron": { "n": 29 },
+        "scheduler-records": { "n": 30 },
+        "scheduler-records-not-found": { "n": 31 },
+        "scheduler-records-plan": { "n": 32 },
+        "scheduler-records-test": { "n": 33 }
       }
     },
     "search": {
@@ -1522,7 +1561,7 @@
       }
     },
     "sessions": {
-      "next": 11,
+      "next": 17,
       "examples": {
         "sessions-cookie": { "n": 1 },
         "sessions-cookie-defaults": { "n": 2 },
@@ -1533,7 +1572,13 @@
         "sessions-limit": { "n": 7 },
         "sessions-limit-callers": { "n": 8 },
         "sessions-limit-callers-key": { "n": 9 },
-        "sessions-limit-bulk": { "n": 10 }
+        "sessions-limit-bulk": { "n": 10 },
+        "sessions-csrf-fetch-metadata": { "n": 11 },
+        "sessions-idempotency": { "n": 12 },
+        "sessions-idempotency-reused": { "n": 13 },
+        "sessions-idempotency-running": { "n": 14 },
+        "sessions-idempotency-store": { "n": 15 },
+        "sessions-idempotency-own-store": { "n": 16 }
       }
     },
     "settings": {
@@ -1553,7 +1598,7 @@
       }
     },
     "sms": {
-      "next": 12,
+      "next": 13,
       "examples": {
         "sms-send": { "n": 1 },
         "sms-checks": { "n": 2 },
@@ -1565,7 +1610,8 @@
         "sms-limits": { "n": 8 },
         "sms-errors-optional": { "n": 9 },
         "sms-reports": { "n": 10 },
-        "sms-reports-secret": { "n": 11 }
+        "sms-reports-secret": { "n": 11 },
+        "sms-results-resend": { "n": 12 }
       }
     },
     "sql": {
@@ -1905,17 +1951,23 @@
       }
     },
     "webhook-stores": {
-      "next": 10,
+      "next": 16,
       "examples": {
-        "webhook-stores-sqlite": { "n": 1 },
-        "webhook-stores-errors": { "n": 2 },
-        "webhook-stores-plan": { "n": 3 },
-        "webhook-stores-schema": { "n": 4 },
+        "webhook-stores-sqlite": { "n": 1, "gone": true },
+        "webhook-stores-errors": { "n": 2, "gone": true },
+        "webhook-stores-plan": { "n": 3, "gone": true },
+        "webhook-stores-schema": { "n": 4, "gone": true },
         "webhook-stores-claims": { "n": 5 },
-        "webhook-stores-document": { "n": 6 },
+        "webhook-stores-document": { "n": 6, "gone": true },
         "webhook-stores-suite": { "n": 7 },
         "webhook-stores-schema-step": { "n": 8 },
-        "webhook-stores-claims-finish": { "n": 9, "gone": true }
+        "webhook-stores-claims-finish": { "n": 9, "gone": true },
+        "webhook-stores-first": { "n": 10 },
+        "webhook-stores-not-found": { "n": 11 },
+        "webhook-stores-record": { "n": 12 },
+        "webhook-stores-keyed": { "n": 13 },
+        "webhook-stores-clock": { "n": 14 },
+        "webhook-stores-test": { "n": 15 }
       }
     },
     "webhooks": {

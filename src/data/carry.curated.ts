@@ -18,7 +18,7 @@ export const CARRY_SECTIONS: readonly PiiSink[] = [
     id: 'id',
     label: 'One id for the whole flow',
     summary:
-      'A call starts with the correlation id its caller sent (`Correlation-Id`, read with `correlation.fromHeaders`), or with a new UUID when the caller sent none. Every transport of leyyo reads it as the call starts, so a service never writes this code; only a transport of your own does. A value that is not an id (spaces, a script, 200 characters) is never taken: the call keeps the new id it started with, because the id goes into every log line, and a caller must not be able to write into the logs through it. The header is `Correlation-Id` unless `CORRELATION_HEADER` names another (a gateway that already sends `Request-Id`); `CORRELATION=off` turns the header off, and every context still has an id for its own logs.',
+      'A call starts with the correlation id its caller sent (`Correlation-Id`, read with `correlation.fromHeaders`), or with a new UUID when the caller sent none. Every transport of leyyo reads it as the call starts, so a service never writes this code; only a transport of your own does. A value that is not an id (spaces, a script, 200 characters) is never taken: the call keeps the new id it started with, because the id goes into every log line, and a caller must not be able to write into the logs through it. The header is `Correlation-Id` unless `CORRELATION_HEADER` names another (a gateway that already sends `Request-Id`); `CORRELATION=off` turns the header off, and every context still has an id for its own logs. Work that runs after its call in parts (an event of a GraphQL subscription) keeps the flow with `callRunner.run(kind, fn, { isForked: true })`: each part runs in a fork of the call’s context, with its correlation id and the caller’s values, and instances of its own.',
     examples: [
       {
         id: 'carry-id',
@@ -87,7 +87,7 @@ asl.run(
     id: 'out',
     label: 'Into outgoing calls',
     summary:
-      'An outgoing HTTP call of the same flow carries the id in `Correlation-Id`, and the fields marked `propagate` in the W3C `baggage` header. The clients of leyyo (`HttpClient`, gRPC, GraphQL) write both on their own; a service never names a header. That is the point: a header written by hand in each service is forgotten in one of them, and the trail ends there.',
+      "An outgoing HTTP call of the same flow to a service of the same system carries the id in `Correlation-Id`, and the fields marked `propagate` in the W3C `baggage` header. The clients of leyyo (`HttpClient`, gRPC, GraphQL) write both on their own; a service never names a header. An `HttpClient` for a third party writes neither: a client without a `tokenProvider` or a `service` is `audience: 'external'` and sends nothing of the context (the id, the baggage, the deadline in `Request-Timeout`, `Via`), so a vendor never learns Velo’s ids or fields; one for a service of Velo’s own without a token says `audience: 'internal'` (the Remote client page). A `GrpcClient` has the same `audience`: `internal` for a code-first contract, `external` for a service generated from a `.proto`. That is the point: a header written by hand in each service is forgotten in one of them, and the trail ends there.",
     examples: [
       {
         id: 'carry-out',

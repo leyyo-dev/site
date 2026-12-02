@@ -44,6 +44,12 @@ export const VALIDATOR_FAMILIES = [
     label: 'Cross-field',
     intro: 'The keys of an object: on a class they check the whole input, on a field its object.',
   },
+  {
+    id: 'file',
+    label: 'Files and uploads',
+    intro:
+      'The name, the media type and the image size of an uploaded file, and the result of its virus scan.',
+  },
 ] as const;
 
 /** A family of validators: `string`, `number`, ... */
@@ -65,6 +71,11 @@ export interface ValidatorExample {
   readonly type: string;
   /** The argument of the decorator, as TypeScript source (`"{ countries: ['TR'] }"`); none: `()`. */
   readonly args?: string;
+  /**
+   * Code the card shows and runs above the class, for an argument that names something
+   * (`() => repairMachine`): its one-line imports first, then the code that defines it.
+   */
+  readonly setup?: string;
 }
 
 /** One public validator, by its FQN: what the code can't say. */
@@ -771,6 +782,28 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     nestNote: '@IsEmpty takes only "", null and undefined; "  " and [] fail',
   },
   {
+    fqn: 'leyyo.flow.fsm.IsState',
+    family: 'general',
+    checks:
+      "One of the states of a state machine (not the move: that is the machine's); the API documents name the machine (`x-leyyo-state-machine`).",
+    example: {
+      dto: 'velo.workshop.RepairTicket',
+      field: 'status',
+      type: 'string',
+      args: '() => repairMachine',
+      setup: `import { stateMachines } from '@leyyo/flow-fsm';
+const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', object>()({
+  name: 'velo.workshop.RepairStatus',
+  states: ['open', 'in-progress', 'done'],
+  initial: 'open',
+  transitions: { open: { 'in-progress': true }, 'in-progress': { done: true } },
+});`,
+    },
+    nestNote:
+      'none; @IsIn(states) or z.enum(states) check the value, but no machine reaches the API document',
+    note: 'A function gives a machine defined after the class; the machine itself can be passed too.',
+  },
+  {
     fqn: 'leyyo.core.Email',
     family: 'format',
     checks: 'An email address in its form (RFC 5321); its canonical form comes from ToEmail.',
@@ -1129,5 +1162,56 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
       args: "['cardNumber', 'iban']",
     },
     nestNote: 'none; a custom class-level validator, or a .refine() on the zod object',
+  },
+  {
+    fqn: 'leyyo.file.upload.IsFileName',
+    family: 'file',
+    checks:
+      'A file name: 1 to `maxLength` code points (255 by default), no `/`, `\\` or control characters, never `.` or `..`.',
+    example: {
+      dto: 'velo.catalog.BikeModel',
+      field: 'photoName',
+      type: 'string',
+      args: '{ maxLength: 120 }',
+    },
+    nestNote: 'none; a custom validator, or @Matches with @MaxLength',
+    note: 'A name that passes never leaves its folder.',
+  },
+  {
+    fqn: 'leyyo.file.upload.MediaTypeIn',
+    family: 'file',
+    checks:
+      'A media type that no `ban` pattern matches and one of `allow` does (every type without `allow`); wildcards (`image/*`), parameters and the case ignored.',
+    example: {
+      dto: 'velo.catalog.BikeModel',
+      field: 'photoType',
+      type: 'string',
+      args: "{ allow: ['image/*'], ban: ['image/svg+xml'] }",
+    },
+    nestNote:
+      'none; @IsMimeType checks only the form, FileTypeValidator of ParseFilePipe checks an uploaded file, not a field',
+    note: 'The same rule runs on what the client declares and on what `@leyyo/file-probe` reads from the bytes.',
+  },
+  {
+    fqn: 'leyyo.file.upload.ImageDimensions',
+    family: 'file',
+    checks:
+      'An image size `{ width, height }` (a field or a class) within the limits: exact `width` and `height`, their minimums and maximums, `maxPixels`, `ratio` with `ratioTolerance` (1%). A limit whose size is missing fails.',
+    example: {
+      dto: 'velo.catalog.BikeModel',
+      field: 'photoSize',
+      type: 'unknown',
+      args: '{ minWidth: 800, maxWidth: 4096, ratio: 1.5 }',
+    },
+    nestNote: 'none; a custom validator',
+  },
+  {
+    fqn: 'leyyo.scanner.IsVirusFree',
+    family: 'file',
+    checks:
+      'A scan result (`ScanResult`) that found no virus: `clean` passes; `infected`, `pending` and a value that is no scan result fail. It runs on an empty field too, so content never scanned never passes.',
+    example: { dto: 'velo.workshop.RepairTicket', field: 'photoScan', type: 'unknown' },
+    nestNote: 'none; NestJS has no virus scan',
+    note: '`fileProber.check` of `@leyyo/file-probe` fills the field with a scan when the class has the rule.',
   },
 ];

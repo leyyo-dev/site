@@ -1,0 +1,388 @@
+---
+/**
+ * The tutorial "Photos and documents": a rider reports a damaged bike with a photo in a multipart
+ * form, within a size limit and a list of media types, and the bytes are checked for what they
+ * are; the photo is kept in a bucket behind a small file hook, and the damage report, a new
+ * entity, keeps it as a file relation shown as its lookup; the lookup's link is signed and opened
+ * by a route of its own; the desk files a rental contract in chunks (tus) and resumes it after a
+ * cut; a test runs it all on a real port, and `npm run check` passes. A checklist ends it. Every
+ * output is real: the steps of `src/data/tutorial-uploads.ts` run with the published packages by
+ * `npm run cli:generate` (`src/data/cli.generated.json`), in the project the live screen tutorial
+ * left.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import SeeAlso from '../components/SeeAlso.astro';
+import generated from '../data/cli.generated.json';
+import { TUTORIAL_INSTALLS, TUTORIAL_SHOWN } from '../data/tutorial-uploads.ts';
+
+interface Output {
+  readonly label: string;
+  readonly code: string;
+  readonly isFile?: boolean;
+}
+const outputs = generated.outputs as Record<string, readonly Output[] | undefined>;
+const all = (id: string): readonly Output[] => outputs[id] ?? [];
+const file = (id: string, name: string): string =>
+  all(id).find((o) => o.isFile === true && o.label.endsWith(name))?.code ?? '';
+const run = (id: string, index = 0): string =>
+  all(id).filter((o) => o.isFile !== true)[index]?.code ?? '';
+/** A command of a step as the reader types it, with its output. */
+const shell = (id: string, index = 0): string => {
+  const output = run(id, index);
+  return `$ ${TUTORIAL_SHOWN[id]?.[index] ?? ''}${output === '(no output)' ? '' : `\n${output}`}`;
+};
+const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
+
+const MAIN_REPORTS = `// src/main.ts, after the socket's listener
+import './damage-report.controller.ts';`;
+
+const MAIN_FILES = `// src/main.ts
+import { BUCKET_FS_CONFIG, BucketFs } from '@leyyo/bucket-fs';
+import { VeloFileHook } from './velo-file.hook.ts';
+import './damage-report.repo.ts';
+
+// Velo's files: a folder as a bucket (BUCKET_FS_FILES_*), and the hook that keeps them there.
+BucketFs.create('files').configure(BUCKET_FS_CONFIG).attach();
+VeloFileHook.create().attach();`;
+
+const ENV_FILES = `# .env: the folder data/ of the project is the bucket's root, and files/ in it the bucket
+BUCKET_FS_FILES_NAME=files
+BUCKET_FS_FILES_ROOT=data
+BUCKET_FS_FILES_SHOULD_CREATE=true
+BUCKET_FS_FILES_LINK_BASE_URL=http://localhost:3000/files
+BUCKET_FS_FILES_LINK_SECRET=a-dev-secret-of-velo-files-32-bytes-or-more`;
+
+const MAIN_LINKS = `// src/main.ts, after the damage reports
+import './files.controller.ts';`;
+
+const MAIN_CHUNKED = `// src/main.ts
+import { ChunkedUploader } from '@leyyo/file-chunked';
+import { sqlChunkStore } from '@leyyo/file-chunked-sql';
+import './contract.controller.ts';
+
+// The chunks of an upload wait in SQLite until the last one came; the file goes to the hook.
+ChunkedUploader.create()
+  .store(sqlChunkStore('main', { shouldCreateTables: true }))
+  .hook('main')
+  .attach();`;
+
+const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Location of the answer`;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Photos and documents',
+    description:
+      'Riders of Velo report a damaged bike with a photo, taken in a multipart form within a size limit and a list of media types and checked for what its bytes are; the photo is kept in a bucket and shown on the damage report as a file lookup with a signed link; the desk files rental contracts in chunks with tus and resumes them after a cut. Tested on a real port, and npm run check green.',
+  }}
+  headings={[
+    { depth: 2, slug: 'start', text: 'Where we start' },
+    { depth: 2, slug: 'photo', text: 'Taking a photo, and only a photo' },
+    { depth: 2, slug: 'keep', text: 'Keeping it, and saying whose it is' },
+    { depth: 2, slug: 'link', text: 'Letting the desk open it' },
+    { depth: 2, slug: 'chunked', text: 'A contract that survives a bad connection' },
+    { depth: 2, slug: 'tests', text: 'Tests for all three' },
+    { depth: 2, slug: 'check', text: 'Green before a commit' },
+    { depth: 2, slug: 'checklist', text: 'The checklist' },
+    { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
+  ]}
+>
+  <h2 id="start">Where we start</h2>
+  <p>
+    This tutorial goes on where <a href="/tutorial-live/">A live screen</a> ends: Velo's rental API
+    in <code>my-api</code>, with its rentals in SQLite, its bikes in the entity store on PostgreSQL,
+    tokens, permissions and a screen at the desk. Two things still go through e-mail. A rider who
+    finds a scratched frame sends a photo to the shop's inbox, and somebody at the desk matches it
+    to a bike by hand. And the signed rental contracts, scanned PDFs of a megabyte or more, are
+    uploaded over the shop's Wi-Fi, which drops just often enough to make the desk start over.
+  </p>
+  <p>
+    Both belong in the API. The photo is a small file in an ordinary form, so it gets a route with
+    limits. The contract is large and the connection is bad, so it goes up in chunks that survive a
+    cut. Both end in the same place: a bucket, behind one small class that every package of files
+    talks to. Every command was run as it is shown, with the published packages (
+    <code>@leyyo/cli</code> {generated.cli}).
+  </p>
+
+  <h2 id="photo">Taking a photo, and only a photo</h2>
+  <p>
+    A route that takes files takes whatever a client sends unless it says otherwise: a 40 MB photo
+    straight from a camera, a HEIC the desk's screen cannot show, a web page renamed to{' '}
+    <code>.png</code>. The limits belong on the field, so they run before the handler, and the check
+    of the bytes belongs in the handler, because only the bytes tell the truth. Two packages: the
+    probe that reads what a file is, and the rules for media types and file names.
+  </p>
+  <Code code={install('tu-photo')} lang="bash" />
+  <p>
+    The form is a class, because the file field needs decorators an interface cannot carry.{' '}
+    <code>@Upload</code> names the largest file and the types it takes, by what the client says.{' '}
+    <code>DamagePhotoContent</code> holds the same list as a rule of the content, which the probe
+    fills from the bytes. The other two shapes are for the next step: a report by its id, and the
+    report as it is read.
+  </p>
+  <Code
+    code={file('tu-photo', 'src/damage-report.dto.ts')}
+    lang="ts"
+    title="src/damage-report.dto.ts"
+  />
+  <p>
+    For now the handler only answers what it found. Who may report is the security tutorial's rule
+    for renting: a rider with <code>rental:create</code>.
+  </p>
+  <Code
+    code={file('tu-photo', 'src/damage-report.controller.ts')}
+    lang="ts"
+    title="src/damage-report.controller.ts"
+  />
+  <Code code={MAIN_REPORTS} lang="ts" />
+  <p>
+    With <code>npm run dev</code> running, Ada photographs the scratch on <code>b-21</code> and
+    sends it:
+  </p>
+  <Code code={shell('tu-photo', 0)} lang="bash" />
+  <Code code={shell('tu-photo', 1)} lang="bash" />
+  <p>The same phone, the camera's full-size file this time:</p>
+  <Code code={shell('tu-photo', 2)} lang="bash" />
+  <p>An iPhone that saves HEIC, which the field does not take:</p>
+  <Code code={shell('tu-photo', 3)} lang="bash" />
+  <p>
+    And the one that matters most: a web page with a script, named <code>invoice.png</code> and sent
+    as <code>image/png</code>. The field's list passes it, since it only knows what the client said;
+    the bytes do not:
+  </p>
+  <Code code={shell('tu-photo', 4)} lang="bash" />
+  <p>
+    Each refusal is its own error class, so the rider's app can tell "too big" from "wrong kind"
+    without reading a message. The first two came before the handler ran; the third names the rule
+    and the field it broke.
+  </p>
+
+  <h2 id="keep">Keeping it, and saying whose it is</h2>
+  <p>
+    A photo the shop can act on needs two things: a place for its bytes, and a record that says
+    which bike it shows and who sent it. The bytes go to a bucket. On a developer machine that is a
+    folder: the file system driver of <code>@leyyo/bucket</code> needs no server and signs links of
+    its own; in production the same calls go to S3 or another storage with another driver.
+  </p>
+  <Code code={install('tu-keep')} lang="bash" />
+  <Code code={ENV_FILES} lang="bash" />
+  <p>
+    Every package that handles files (the chunked uploads, the downloads, the entities) talks to a
+    file hook, never to the bucket: the hook is the port to whatever keeps the files. A company with
+    a file service attaches its SDK there. Velo has none yet, so it writes a small one over the
+    bucket: a file is an object under its id with its name in the metadata, and its lookup carries a
+    link signed for ten minutes. A real file service would also delete the files no record claimed;
+    this one keeps every file until it is deleted, and says so.
+  </p>
+  <Code code={file('tu-keep', 'src/velo-file.hook.ts')} lang="ts" title="src/velo-file.hook.ts" />
+  <p>
+    The report is a new entity. Its bike is a relation and its photo a file relation: both store
+    only an id, and a read shows each as its lookup. Who reported it needs no field, since every
+    write records <code>createdBy</code> from the token. The ids are counted, so the desk can say
+    "report 1" on the phone.
+  </p>
+  <Code
+    code={file('tu-keep', 'src/damage-report.entity.ts')}
+    lang="ts"
+    title="src/damage-report.entity.ts"
+  />
+  <Code
+    code={file('tu-keep', 'src/damage-report.repo.ts')}
+    lang="ts"
+    title="src/damage-report.repo.ts"
+  />
+  <p>
+    The handler now checks the bike first, so no photo is kept for a bike that does not exist, saves
+    the photo through the hook with the type the bytes showed, and writes the report. The desk gets
+    a route to read one. Both answer <code>DamageReportView</code>, which says what the view of a
+    report holds, so the answer is checked against it.
+  </p>
+  <Code
+    code={file('tu-keep', 'src/damage-report.controller.ts')}
+    lang="ts"
+    title="src/damage-report.controller.ts"
+  />
+  <Code code={MAIN_FILES} lang="ts" />
+  <p>Ada sends her photo again, with a note:</p>
+  <Code code={shell('tu-keep', 0)} lang="bash" />
+  <p>
+    The bike is its lookup, and the photo is a <code>FileLookup</code>: name, type, size and a link.
+    In the folder the bytes sit under a hash of the key, never under the rider's file name:
+  </p>
+  <Code code={shell('tu-keep', 1)} lang="bash" />
+
+  <h2 id="link">Letting the desk open it</h2>
+  <p>
+    The link in the lookup is the way to the bytes. It is signed: it names one file, one method and
+    a time it runs out, and the signature covers them all, so nobody can turn it into a link to
+    another file or one that never ends. A storage such as S3 checks its own links; a folder has
+    nobody to check them, so the application gets a route at the link's base address that checks the
+    signature and then streams the file, with ranges and a safe name, through{' '}
+    <code>@leyyo/file-download</code>.
+  </p>
+  <Code code={install('tu-link')} lang="bash" />
+  <Code code={file('tu-link', 'src/files.dto.ts')} lang="ts" title="src/files.dto.ts" />
+  <Code
+    code={file('tu-link', 'src/errors/file-link.error.ts')}
+    lang="ts"
+    title="src/errors/file-link.error.ts"
+  />
+  <Code
+    code={file('tu-link', 'src/files.controller.ts')}
+    lang="ts"
+    title="src/files.controller.ts"
+  />
+  <Code code={MAIN_LINKS} lang="ts" />
+  <p>
+    The route is <code>@Public()</code>: whoever holds the link may open the file until it runs out,
+    the way a browser's image tag needs it. Who may get a link is decided where the lookup is read:
+    here only the desk reads a report.
+  </p>
+  <Code code={shell('tu-link', 0)} lang="bash" />
+  <Code code={shell('tu-link', 1)} lang="bash" />
+  <Code code={shell('tu-link', 2)} lang="bash" />
+  <p>
+    A raster image is shown inline; <code>nosniff</code> keeps a browser from guessing another type.
+    A link with one digit changed is refused before the bucket is touched:
+  </p>
+  <Code code={shell('tu-link', 3)} lang="bash" />
+
+  <h2 id="chunked">A contract that survives a bad connection</h2>
+  <p>
+    A scanned contract is larger than a photo, and the desk uploads it over Wi-Fi that drops. In one
+    request a cut at 90% means starting over. A chunked upload sends it in parts, and after a cut
+    the client asks how far the server got and goes on from there. The protocol is tus, which
+    tus-js-client and Uppy speak in the browser; here curl plays the client, so every request is
+    visible. Two packages: the routes, and a store for the chunks that every pod shares (the next
+    chunk may reach another pod), on the SQLite connection the service has.
+  </p>
+  <Code code={install('tu-chunked')} lang="bash" />
+  <p>The desk gets a permission to file contracts, granted where the others are:</p>
+  <Code
+    code={file('tu-chunked', 'src/velo-security.provider.ts')}
+    lang="ts"
+    title="src/velo-security.provider.ts"
+  />
+  <p>
+    <code>@ChunkedUpload</code> adds the routes of tus to one method, which runs once, when the last
+    chunk came and the content passed its rules. The declared rules run at the start, before a byte
+    is sent: a contract declared as anything but a PDF is refused there. A chunk is at most 512 KiB,
+    below the server's body limit of 1 MiB; the start checks that. <code>@Output</code> names the
+    answer, the lookup of the saved contract; only the last request's answer is checked against it,
+    since every tus request before it answers with headers and no body.
+  </p>
+  <Code
+    code={file('tu-chunked', 'src/contract.controller.ts')}
+    lang="ts"
+    title="src/contract.controller.ts"
+  />
+  <Code code={MAIN_CHUNKED} lang="ts" />
+  <p>
+    The contract of <code>b-21</code> is 1,200,000 bytes: three chunks. The desk starts the upload
+    with its size, name and type:
+  </p>
+  <Code code={shell('tu-chunked', 0)} lang="bash" />
+  <Code code={UPLOAD_VARIABLE} lang="bash" />
+  <p>The first chunk:</p>
+  <Code code={shell('tu-chunked', 1)} lang="bash" />
+  <p>
+    Then the Wi-Fi drops before the answer arrives, and the client, not knowing whether the chunk
+    landed, sends it again. The server knows this chunk: it answers it again, with the same offset,
+    and writes nothing twice. A different chunk at an offset the upload has passed would get 409.
+  </p>
+  <Code code={shell('tu-chunked', 2)} lang="bash" />
+  <p>The client asks where to go on:</p>
+  <Code code={shell('tu-chunked', 3)} lang="bash" />
+  <p>And goes on from there, to the last chunk, whose answer is the contract's lookup:</p>
+  <Code code={shell('tu-chunked', 4)} lang="bash" />
+  <Code code={shell('tu-chunked', 5)} lang="bash" />
+  <p>
+    The file went through the same hook as the photo, so it is in the same bucket, with a link
+    signed the same way. The upload's id became the file's id: a client that repeats the last chunk
+    because its answer got lost gets the same file again, not a second copy.
+  </p>
+
+  <h2 id="tests">Tests for all three</h2>
+  <p>
+    A multipart form and the requests of tus are HTTP, so this test runs the application on a real
+    port, as the live screen's test does, and sends them with <code>fetch</code>, as a browser
+    would. Everything else stays local: SQLite and the entity store in memory, the chunks in the
+    memory store, and the bucket in a temporary folder. The photo is only the head of a PNG: the
+    probe reads no more than that.
+  </p>
+  <Code code={file('tu-test', 'test/uploads.test.ts')} lang="ts" title="test/uploads.test.ts" />
+  <Code code={shell('tu-test')} lang="bash" />
+
+  <h2 id="check">Green before a commit</h2>
+  <p>
+    <code>npm run fix</code> formats and lints what it can; the page keeps only the files it
+    changed. Then the whole check, the generator's, the types, the lint, the format and every test:
+  </p>
+  <Code code={shell('tu-green', 0)} lang="bash" />
+  <Code code={shell('tu-green', 1)} lang="bash" />
+
+  <h2 id="checklist">The checklist</h2>
+  <p>What a service that takes files needs, and where it was done here:</p>
+  <ul>
+    <li>
+      <strong>Limits on the field</strong>: the largest file and the types it takes, refused before
+      the handler with an error class of their own (<a href="#photo">the photo</a>).
+    </li>
+    <li>
+      <strong>The bytes checked, not the name</strong>: the type a file is stored with is the type
+      its content shows.
+    </li>
+    <li>
+      <strong>One port for files</strong>: every package saves and reads through the file hook, so
+      the storage can change without them (<a href="#keep">keeping it</a>).
+    </li>
+    <li>
+      <strong>A record that keeps the file</strong>, storing its id and showing its lookup, with the
+      bike as a relation and the rider from the token.
+    </li>
+    <li>
+      <strong>Links that are signed and run out</strong>, checked before the storage is touched, and
+      given only to those who may read the record (<a href="#link">the link</a>).
+    </li>
+    <li>
+      <strong>Large files in chunks</strong> that resume after a cut, never written twice, declared
+      and checked like the small ones (<a href="#chunked">the contract</a>).
+    </li>
+    <li>
+      <strong>A test on a real port</strong> with real forms and real tus requests (
+      <a href="#tests">the tests</a>).
+    </li>
+  </ul>
+
+  <h2 id="next">Where each topic goes deeper</h2>
+  <ul>
+    <li>
+      <a href="/uploads/#form-storage">File uploads</a>: where the files of a form wait,{' '}
+      <a href="/uploads/#probe">what the bytes say</a> and{' '}
+      <a href="/uploads/#same-rules">one rule for both stages</a>.
+    </li>
+    <li>
+      <a href="/bucket/#fs">Object storage</a>: the file system driver,{' '}
+      <a href="/bucket/#links">signed links</a>.
+    </li>
+    <li>
+      <a href="/file-downloads/#hook">File downloads</a>: the file hook, and{' '}
+      <a href="/file-downloads/#download">streaming a file</a>.
+    </li>
+    <li>
+      <a href="/entity/#files">Entities</a>: files a record keeps.
+    </li>
+    <li>
+      <a href="/chunked-uploads/#route">Chunked uploads</a>: the routes,{' '}
+      <a href="/chunked-uploads/#what-happens">what happens when</a> and{' '}
+      <a href="/chunked-uploads/#sql-store">the SQL store</a>.
+    </li>
+    <li>
+      <a href="/direct-uploads/#steps">Direct uploads</a>: when the browser should send the bytes to
+      the storage itself.
+    </li>
+  </ul>
+
+  <SeeAlso />
+</StarlightPage>

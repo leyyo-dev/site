@@ -16,6 +16,16 @@
         "code": "{\n  \"rentalId\": \"r-1042\",\n  \"writtenIn\": \"en\"\n}"
       }
     ],
+    "headers-time-zone": [
+      {
+        "label": "phone.body",
+        "code": "{\n  \"rideId\": \"r-1042\",\n  \"endedAt\": \"02/12/2026, 18:30:00 CET\"\n}"
+      },
+      {
+        "label": "webShop.body",
+        "code": "{\n  \"rideId\": \"r-1042\",\n  \"endedAt\": \"02/12/2026, 11:30:00 GMT-6\"\n}"
+      }
+    ],
     "headers-agent": [
       {
         "label": "fromPhone.body",
@@ -24,6 +34,12 @@
       {
         "label": "fromScript.body",
         "code": "{}"
+      }
+    ],
+    "headers-client-hints": [
+      {
+        "label": "report.body",
+        "code": "{\n  \"browser\": \"Brave\",\n  \"browserVersion\": \"131\",\n  \"os\": \"Android\",\n  \"deviceType\": \"mobile\"\n}"
       }
     ],
     "headers-app-read": [

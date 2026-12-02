@@ -431,7 +431,7 @@ export const DIAGRAMS: readonly Diagram[] = [
       {
         from: 'service',
         to: 'service',
-        label: 'webhooks.emit: the message and one\ndelivery per endpoint, one write',
+        label: 'webhooks.emit: the message, then one\ndelivery per endpoint',
       },
       {
         from: 'sender',

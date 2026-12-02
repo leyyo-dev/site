@@ -411,7 +411,8 @@ config.onChange(OrdersConfig, 'pageSize'); // may change while running
 
 // src/main.ts
 // AppConfig: a section of the application with the address of the server
-new HttpClient({ name: 'config-server', baseUrl: config.get(AppConfig).configServerUrl }).attach();
+// Velo's own server: internal (a tokenProvider says it too); without either it counts as a third party
+new HttpClient({ name: 'config-server', baseUrl: config.get(AppConfig).configServerUrl, audience: 'internal' }).attach();
 configServer.use({ client: 'config-server', environment: 'prod' });
 
 // The server answers GET /services/rentals/values?environment=prod with

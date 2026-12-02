@@ -182,7 +182,7 @@ LegacySsh.named('booking')
   .native({ algorithms: { compress: ['zlib@openssh.com', 'none'] } }) // ssh2's own options
   .attach();`,
         result:
-          'Without a fingerprint the connection does not open (`leyyo.legacy.ssh.missing-host-fingerprint`); `isHostKeyUnchecked: true` takes any key only with `IS_LOCAL=true` or `DEPLOY_ENV=development` (`leyyo.legacy.ssh.host-key-unchecked` elsewhere), and logs the fingerprint it saw.',
+          'Without a fingerprint the connection does not open (`leyyo.legacy.ssh.missing-host-fingerprint`); `isHostKeyUnchecked: true` takes any key only with `IS_LOCAL=true` or a stated `DEPLOY_ENV=development` (`leyyo.legacy.ssh.host-key-unchecked` elsewhere, also in a process that states no environment, which counts as production), and logs the fingerprint it saw.',
       },
     ],
     nest: '`ssh2` or `node-ssh` used directly: the host key unchecked unless a `hostVerifier` is written, no limit on a command or its output, a non-zero exit handled by each caller.',
@@ -832,7 +832,7 @@ export const LEGACY_DEV_ERRORS = [
   },
   {
     key: 'leyyo.legacy.ssh.host-key-unchecked',
-    when: '`isHostKeyUnchecked` outside a developer machine and the development environment',
+    when: '`isHostKeyUnchecked` outside a developer machine and a stated development environment (`deployment.environment`; a process that states none counts as production)',
   },
   {
     key: 'leyyo.legacy.sftp.invalid-root',

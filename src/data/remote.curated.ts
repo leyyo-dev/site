@@ -20,7 +20,7 @@ export const REMOTE_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A client for one service',
     summary:
-      '`HttpClient` sends one target service its requests through the provider the application attached (axios, undici, got, ky, superagent or fetch; they behave the same). One client per target service: its circuit and its metrics are named after it, so a service that fails opens only its own circuit, and each target stays apart in the metrics. It adds what the call needs on its own: the correlation id of the call, the token of `tokenProvider`, the fields of the context marked `propagate` in `baggage`; setting them by hand is a developer error, and a client for a third party turns them off. Redirects are never followed, so the token never reaches another host; every request has a time limit and a largest answer. Why the token and the password are functions: they are read at every request, so a secret that rotates is used at once, without a restart. Why the address may hold no user or password: the address goes into errors, logs and metrics.',
+      "`HttpClient` sends one target service its requests through the provider the application attached (axios, undici, got, ky, superagent or fetch; they behave the same). One client per target service: its circuit and its metrics are named after it, so a service that fails opens only its own circuit, and each target stays apart in the metrics. It adds what the call needs on its own: the token of `tokenProvider`, and, for a service of the same system, the context of the call: its correlation id, the fields marked `propagate` in `baggage`, the time the call has left in `Request-Timeout` and the services it passed in `Via`; setting the correlation id or the token by hand is a developer error. Who gets the context is the client’s `audience`: `internal` with a `tokenProvider` or a `service` (and for every `@Remote`), `external` otherwise. An external client sends none of the context, so a vendor never learns Velo’s ids, fields or services; a client that calls one of Velo’s own services without a token says `audience: 'internal'`. Redirects are never followed, so the token never reaches another host; every request has a time limit and a largest answer. Why the token and the password are functions: they are read at every request, so a secret that rotates is used at once, without a restart. Why the address may hold no user or password: the address goes into errors, logs and metrics.",
     examples: [
       {
         id: 'remote-client',
@@ -61,7 +61,7 @@ out('headers', outgoing[0]?.headers);`,
     level: 'scale',
     label: 'Errors come back as their class',
     summary:
-      'An error status is an error of the caller’s own: the error the other service threw, revived as its class when the caller knows it, else the class of the status (`NotFoundError` for a 404). No answer in time is `HttpClientTimeoutError` (504), a server that can not be reached `HttpClientNetworkError` (502); the body of an error answer goes to `sensitive`, never into a log line, and the status stays in the params (`$status`). A `GET` is tried again on 502, 503 and 504 when the client says so (below).',
+      'An error status is an error of the caller’s own. From a service of the same system (an `internal` client, or a `@Remote`) it is the error that service threw, revived as its class when the caller knows it, else the class of the status (`NotFoundError` for a 404). From a third party (an `external` client, the default without a `tokenProvider` or a `service`) it is always the class of the status, because someone else’s answer must not choose the class and the message Velo’s caller sees; its 401 and 403 become a 502 (a service of someone else, below). No answer in time is `HttpClientTimeoutError` (504), a server that can not be reached `HttpClientNetworkError` (502); the body of an error answer goes to `sensitive`, never into a log line, and the status stays in the params (`$status`). A `GET` is tried again on 502, 503 and 504 when the client says so (below).',
     examples: [
       {
         id: 'remote-errors',
@@ -91,7 +91,8 @@ fake.replies = [
 ];
 // hide-end
 // src/shop/rental-button.service.ts
-const rentals = new HttpClient({ baseUrl: 'http://rentals.velo.internal/rentals-api' });
+// Velo's own service: internal, so its errors come back as their class (a tokenProvider says it too)
+const rentals = new HttpClient({ baseUrl: 'http://rentals.velo.internal/rentals-api', audience: 'internal' });
 
 try {
   await rentals.post('/rentals', { bikeId: 'b-17' });
@@ -248,7 +249,7 @@ fake.answer = () => FakeHttpClientProvider.reply(200); // hide`,
     level: 'scale',
     label: 'What a client refuses to do',
     summary:
-      'Some defaults keep a service safe from the services it calls. Redirects are never followed, by any provider: a 3xx is the answer and one request is sent, so the token, the correlation id and the context never reach a host the caller did not name. An answer is read up to `maxResponseBytes` (10 MiB by default), so one huge body can not fill the memory; past it the call fails with `HttpClientResponseTooLargeError` (502). Every request has a time limit, of the request, the client, the provider or `HTTP_CLIENT_TIMEOUT_MS`; with none at all the request is a developer error, never a wait for ever. A `baseUrl` with credentials in it is refused (`leyyo.http.client.credentials-in-base-url`), since the address goes into errors, logs and metrics. Why a redirect is never followed: the token, the correlation id and the baggage would go along to another host; a caller that wants to follow one checks the target and sends it with a client of its own.',
+      'Some defaults keep a service safe from the services it calls. Redirects are never followed, by any provider: a 3xx is the answer and one request is sent, so the token, the correlation id and the context never reach a host the caller did not name. An answer is read up to `maxResponseBytes` (10 MiB by default), so one huge body can not fill the memory; past it the call fails with `HttpClientResponseTooLargeError` (502). Every request has a time limit, of the request, the client, the provider or `HTTP_CLIENT_TIMEOUT_MS`; with none at all the request is a developer error, never a wait for ever. A `baseUrl` with credentials in it is refused (`leyyo.http.client.credentials-in-base-url`), since the address goes into errors, logs and metrics. Why a redirect is never followed: the token, the correlation id and the baggage would go along to another host; a caller that wants to follow one checks the target and sends it with a client of its own. A path never leaves `baseUrl` either: a `.` or `..` segment (also written `%2e%2e`, or after a `\\`), a raw `?` or `#`, or a path that resolves outside the base path is `BadRequestError` (400) with nothing sent, so an id like `../../iam-api/admin` never reaches another service behind the gateway with this service’s token. A value from a caller goes into the path encoded (`encodeURIComponent`) and a query through `query`; a `@Remote` encodes its path values itself. And a header that cannot be sent is the same 400 on every provider: a value with a line break (CR, LF), a NUL or a character past Latin-1, or a name that is not a token (RFC 9110), checked once every header is in and before the circuit and the retry. Why before them: axios used to clean such a value silently, and the other libraries failed with a network error that was tried again and counted, so three such requests opened the circuit for everyone. Neither refusal is tried again or counted by the circuit, and the value itself never goes into the error. A request the library itself still refuses to build is `HttpClientRequestInvalidError` (500), a mistake on this side, never tried again.',
     examples: [
       {
         id: 'remote-limits',
@@ -287,6 +288,83 @@ try {
   out('credentials', (e as Error).message); // use basicAuth instead
 }`,
       },
+      {
+        id: 'remote-limits-path',
+        title: 'A rental id that tries to climb out of the rentals API',
+        intro:
+          'The rider’s app sends the rental id, and the shop put it into the path as it came. A review asked what happens with `../../iam-api/admin/users`: behind the gateway that is another service’s admin route, called with the shop’s token. The client refuses the path before anything is sent; the fix in the shop is to encode the value, which also keeps an id with a `/` or a `?` in one piece. The stand-in answers the rental (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/rentals/rental.client.ts
+import { provider } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+import { FakeHttpClientProvider } from '@leyyo/http/testing'; // hide
+
+// hide-start
+const fake = provider.get(FakeHttpClientProvider);
+fake.sent.length = 0;
+fake.replies = [FakeHttpClientProvider.reply(200, { id: 'r/9', bikeId: 'b-17' })];
+const outgoing = fake.sent;
+// hide-end
+const rentals = new HttpClient({
+  baseUrl: 'http://gateway.velo.internal/rentals-api',
+  timeoutMs: 1000,
+  tokenProvider: () => 'eyJ-shop-token',
+});
+
+const fromTheApp = '../../iam-api/admin/users'; // sent as the rental id
+try {
+  await rentals.get(\`/rentals/\${fromTheApp}\`);
+} catch (e) {
+  out('name', (e as Error).name); // a 400 for the rider's app; nothing left the pod
+  out('message', (e as Error).message);
+}
+
+// A value from a caller is one segment: encode it
+await rentals.get(\`/rentals/\${encodeURIComponent('r/9')}\`);
+out('url', outgoing[0]?.url);`,
+      },
+      {
+        id: 'remote-limits-header',
+        title: 'A line break in a header no longer closes the stock service',
+        intro:
+          'The shop passes the name of the rider’s device on to the stock service in a header. Someone sent a name with a line break in it, three times: each request failed as a network error, was tried again, and the circuit counted it and closed the stock service for every rider. Now such a header is the sender’s 400, refused before the circuit and the retry, and the next rider’s call goes through. The stand-in answers the stock (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/stock/stock.client.ts
+import { provider } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+import { FakeHttpClientProvider } from '@leyyo/http/testing'; // hide
+
+// hide-start
+const fake = provider.get(FakeHttpClientProvider);
+fake.sent.length = 0;
+fake.replies = [];
+fake.answer = () => FakeHttpClientProvider.reply(200, { bikeId: 'b-17', inStock: 4 });
+// hide-end
+const stock = new HttpClient({
+  baseUrl: 'http://stock.velo.internal',
+  name: 'stock-of-devices',
+  timeoutMs: 1000,
+  tokenProvider: () => 'eyJ-shop-token',
+  retry: { times: 2, delayMs: 1 },
+  circuit: { failureRate: 0.5, windowSize: 4, minimumCalls: 4, openMs: 30_000 },
+});
+
+const deviceName = 'Pixel 9\\r\\nAuthorization: Bearer forged'; // the Device-Name of a rider's request
+for (let call = 1; call <= 4; call++) {
+  try {
+    await stock.get('/bikes/b-17/stock', { headers: { 'Device-Name': deviceName } });
+  } catch (e) {
+    if (call === 4) out('message', (e as Error).message); // a BadRequestError each time, never the value
+  }
+}
+
+// The next rider: the circuit never heard of those four
+const next = await stock.get('/bikes/b-17/stock');
+out('next.body', next.body);
+fake.answer = () => FakeHttpClientProvider.reply(200); // hide`,
+      },
     ],
     nest: 'axios follows redirects with the headers (`maxRedirects: 0` to stop it) and reads any size unless `maxContentLength` is set; no timeout unless one is given.',
   },
@@ -295,13 +373,13 @@ try {
     level: 'scale',
     label: 'A service of someone else',
     summary:
-      'A client for a third party (a vendor’s API, a database with an HTTP interface) must not get what belongs to the platform: `shouldSendCorrelationId: false` leaves out the correlation id and, with it, the baggage of the context; `shouldSendToken: false` leaves out the token. Such a service often wants `basicAuth` instead, given as a function so a secret is read late, at each request. The defaults of every client come from `HTTP_CLIENT_*` (the table below), and a value in code always wins.',
+      "A third party (a vendor’s API, a database with an HTTP interface) must not get what belongs to the platform, and a client is taken for a third party’s unless it says otherwise: without a `tokenProvider` or a `service` its `audience` is `external` (also with `basicAuth`, a `signer` or `addressGuard`). An external client sends no correlation id, no `baggage`, no `Request-Timeout` and no `Via`, so a vendor learns nothing of Velo’s ids, fields or services; `shouldSendCorrelationId: true` and `shouldPropagate: true` send them where a vendor asks for one, and `shouldSendToken: false` leaves out a token. What a third party answers is not trusted either. Its errors are never revived as classes, only the class of the status. And its 401 or 403 becomes `HttpClientUpstreamError` (502, the vendor’s status in `status` of the params, the body in `sensitive`), never tried again and never counted by the circuit: the vendor refused this service’s key, not the caller, and an `UnauthorizedError` passed on would make the front end sign its user out. `shouldPassAuthErrors: true` passes them on as they are; it is the default of an internal client, whose service judges the caller’s own token. A client with a token that still calls outside says `audience: 'external'`, and so does the `@Remote` of a contract a third party serves. Before 2.0.44 of `@leyyo/http` a client without a token sent the context and revived errors: one that calls a service of the same system now says `audience: 'internal'`. Such a service often wants `basicAuth` instead, given as a function so a secret is read late, at each request. The defaults of every client come from `HTTP_CLIENT_*` (the table below), and a value in code always wins.",
     examples: [
       {
         id: 'remote-third-party',
         title: 'Rental counts from Apache Druid, without leaking the call',
         intro:
-          'The analytics team runs Druid outside Velo. It needs a user and a password, and it has no business knowing Velo’s correlation ids or tokens. The client says so once.',
+          'The analytics team runs Druid outside Velo. It needs a user and a password, and it has no business knowing Velo’s correlation ids or tokens. A client without a token of Velo’s is a third party’s on its own, so there is nothing to turn off.',
         kind: 'run',
         logs: false,
         code: `// src/reports/druid.client.ts
@@ -319,14 +397,50 @@ const druid = new HttpClient({
   baseUrl: 'http://druid.analytics.example',
   timeoutMs: 1000,
   basicAuth: () => ({ user: 'velo', password: 'from-a-secret' }), // read at every request: a rotated secret just works
-  shouldSendCorrelationId: false, // nothing of Velo's call context leaves for a third party
-});
+}); // no tokenProvider, no service: external, so nothing of Velo's call context leaves
 
 await callRunner.run('http', async () => {
   asl.setCorrelationId('c-7f3a91');
   await druid.post('/druid/v2/sql', { query: 'SELECT COUNT(*) FROM rentals' });
 });
 out('headers', outgoing[0]?.headers); // what Druid received`,
+      },
+      {
+        id: 'remote-third-party-401',
+        title: 'The map vendor’s 401 that signed every rider out',
+        intro:
+          'Velo’s key for the map vendor ran out on a Sunday. The vendor answered 401, the shop passed it on as a 401, and the app did what it does on a 401: it signed the rider out, one rider after the other. The vendor refused Velo, not the rider, so the client now gives a 502 with the vendor’s status in its params, and the page shows “no map right now”. The call also goes out bare: no correlation id, no deadline, no `Via`. The stand-in answers 401 (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/maps/maps.client.ts
+import { asl, callRunner, provider, toErrorResult } from '@leyyo/core';
+import { HttpClient, HttpClientUpstreamError } from '@leyyo/http';
+import { FakeHttpClientProvider } from '@leyyo/http/testing'; // hide
+
+// hide-start
+const fake = provider.get(FakeHttpClientProvider);
+fake.sent.length = 0;
+fake.replies = [FakeHttpClientProvider.reply(401, { error: 'invalid_api_key' })];
+const outgoing = fake.sent;
+// hide-end
+const maps = new HttpClient({
+  baseUrl: 'https://api.maps.example',
+  timeoutMs: 1000,
+  basicAuth: () => ({ user: 'velo', password: 'a-key-that-ran-out' }),
+});
+
+await callRunner.run('http', async () => {
+  asl.setCorrelationId('c-7f3a91'); // the rider's call
+  try {
+    await maps.get('/v2/routes', { query: { from: 'b-17', to: 'station-4' } });
+  } catch (e) {
+    if (e instanceof HttpClientUpstreamError) {
+      out('answer', toErrorResult(e).status); // what the rider's app gets: not a 401, so nobody is signed out
+      out('vendor', e.params['status']); // for the log and the developer
+    }
+  }
+});
+out('headers', outgoing[0]?.headers); // what the vendor received`,
       },
     ],
     nest: 'Interceptors of `HttpService` add the headers to every request; leaving them out for one client is a module of its own.',
@@ -393,7 +507,7 @@ void formOf(credentials); // hide`,
     level: 'scale',
     label: 'Signing calls to a cloud API',
     summary:
-      'Some APIs take no bearer token but a signature of each request: `signer` of `HttpClient` is called before every try with the method, the full URL, the headers and the encoded body, and its headers are added (replacing those of the same name), so the time and the nonce are always fresh. `@leyyo/http-signers` has the schemes of the clouds, with `node:crypto` only and no vendor SDK: `awsSigV4Signer` (AWS Signature Version 4), `azureHmacSigner` (Azure Communication Services; `parseAzureConnectionString` reads `endpoint=...;accesskey=...` and names what is missing, never the text), `alibabaCloudSigner` (ACS3-HMAC-SHA256), `tencentCloudSigner` (TC3-HMAC-SHA256), `huaweiCloudSigner` (SDK-HMAC-SHA256, AK/SK) and `huaweiWsseSigner` (X-WSSE of Huawei’s SMS). Each is tested against the provider’s own worked example. A credential is text or a function read at every request, so a rotated secret is picked up without a new client; it is never logged or put into an error. A stream body is signed as `UNSIGNED-PAYLOAD` where the scheme has that form (AWS, Tencent, Huawei AK/SK) and refused where it signs the body (Azure, Alibaba). A cloud API is a third party: give its client `shouldSendCorrelationId: false`.',
+      'Some APIs take no bearer token but a signature of each request: `signer` of `HttpClient` is called before every try with the method, the full URL, the headers and the encoded body, and its headers are added (replacing those of the same name), so the time and the nonce are always fresh. `@leyyo/http-signers` has the schemes of the clouds, with `node:crypto` only and no vendor SDK: `awsSigV4Signer` (AWS Signature Version 4), `azureHmacSigner` (Azure Communication Services; `parseAzureConnectionString` reads `endpoint=...;accesskey=...` and names what is missing, never the text), `alibabaCloudSigner` (ACS3-HMAC-SHA256), `tencentCloudSigner` (TC3-HMAC-SHA256), `huaweiCloudSigner` (SDK-HMAC-SHA256, AK/SK) and `huaweiWsseSigner` (X-WSSE of Huawei’s SMS). Each is tested against the provider’s own worked example. A credential is text or a function read at every request, so a rotated secret is picked up without a new client; it is never logged or put into an error. A stream body is signed as `UNSIGNED-PAYLOAD` where the scheme has that form (AWS, Tencent, Huawei AK/SK) and refused where it signs the body (Azure, Alibaba). A cloud API is a third party: a client with a `signer` and no token is external on its own, so nothing of the context goes along.',
     examples: [
       {
         id: 'remote-signers',
@@ -417,8 +531,7 @@ const outgoing = fake.sent;
 const sqs = new HttpClient({
   baseUrl: 'https://sqs.eu-central-1.amazonaws.com',
   timeoutMs: 1000,
-  shouldSendCorrelationId: false, // a third party gets nothing of the context
-  signer: awsSigV4Signer({
+  signer: awsSigV4Signer({ // a signer and no token: a third party, which gets nothing of the context
     accessKeyId: 'AKIDEXAMPLE',
     secretAccessKey: () => 'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY', // read at every request
     region: 'eu-central-1',
@@ -547,7 +660,7 @@ FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach(); // hide`,
     level: 'scale',
     label: 'Many calls in one request: bulk',
     summary:
-      'A front end that needs several things of one service at once sends them in one request: `@leyyo/app-bulk` adds `BulkController`, the route `POST /{context-path}/bulk` (`BULK_PATH` is `/bulk`, below the context path), once the package is imported. The route itself declares no security: each entry passes the security of the route it names, and since `@leyyo/app-bulk` 2.0.10 the controller has a `leyyo.` FQN (`leyyo.bulk.BulkController`), so the unsecured-route check leaves it open in every environment. The body is entries by key (`BulkRequestBody` of `@leyyo/app-types`: `method`, `path` below the context path, `query`, `headers`, `body`); each entry runs through the routes of the server as a request of its own, with the same input checks, policies and errors, at most `BULK_CONCURRENCY` (10) at a time. The answer is always 200, with the results by the same keys (`BulkResponseBody`: `status`, `statusMessage`, `headers`, `body`), and an entry that fails fails alone. Every entry runs as the caller of the bulk request: it inherits the headers of the bulk request (the token, the correlation id, the language) except those of its body and connection, and may set only the headers `BULK_ENTRY_HEADERS` lists (by default `accept`, `accept-language`, the four conditional `if-*` headers, `idempotency-key` and `prefer`), which win over the inherited ones; another header refuses that entry alone with `BulkHeaderNotAllowedError` (400). The headers of who the caller is and where the call comes from (`authorization`, `cookie`, `dpop`, `host`, `forwarded`, every `x-forwarded-*`, `x-real-ip`, `caller`, `traceparent`, `baggage`, `correlation-id` and those of the body and connection) are refused whatever the list says, and a `BULK_ENTRY_HEADERS` that names one stops the start (`leyyo.bulk.header-not-allowable`); `BULK_ENTRY_DENIED_HEADERS` (empty by default) only adds names to them, such as a gateway header that was renamed. An entry never sends a cookie of its own: it gets the cookies of the bulk request, or only those `BULK_INHERITED_COOKIES` names. A result keeps only the headers that describe its answer (`cache-control`, `correlation-id`, `content-language`, `content-location`, `deprecation`, `etag`, `expires`, `last-modified`, `link`, `location`, `retry-after`, `sunset`, `vary`): a `Set-Cookie` of an entry never reaches the JSON body, where script could read an `HttpOnly` cookie. Limits keep one bulk request from holding the service: an entry with more than `BULK_ENTRY_MAX_HEADERS` headers or `BULK_ENTRY_MAX_HEADER_BYTES` bytes of them is `BulkHeadersTooLargeError` (431) alone; an entry not answered within `BULK_TIMEOUT_MS` of the bulk request is `BulkTimeoutError` (504), its call going on in the background with its answer dropped; a result that takes the bodies past `BULK_MAX_RESPONSE_BYTES` is `BulkResultTooLargeError` (507) without its body. After a timeout or a full answer the entries left are not run, each answered with the same error. Like every 5xx answer, a 504 or 507 says `leyyo.core.InternalError` in its body; the status tells them apart. An entry never calls the bulk route again (`NestedBulkError`) and never reaches leyyo’s own endpoints (`/leyyo/...`, the probes and metrics), which answer 404 for that entry. A body that is not entries by key is `BulkBodyInvalidError` (400), more than `BULK_MAX_ENTRIES` (50) entries `BulkTooLargeError` (413). A bulk request with a single entry is answered as usual, but since `@leyyo/app-bulk` 2.0.12 it is warned of once per process (the second one is answered without a warning) (the developer warning `leyyo.bulk.single.entry`, with the method and path of the entry): it only adds the bulk round (one more call of the limits, the results wrapped in JSON) to a call its route answers directly, so call the route itself and keep the bulk route for two calls or more. Rate limits see through a bulk request: the bulk call counts once in the app-wide limit, and each entry counts as a call of its own, in the app-wide limit and in the limit of the route it names, so an entry over its route’s limit is a 429 of its own and the others go on. The header rules are those of `virtualCallHeaders` of `@leyyo/common-http` (2.0.56), the rules of every call that runs inside another request or connection, which the `http` calls of Live on the WebSocket share: which headers a call may never set, the checks of number and size, the cookies it gets and the result headers it keeps. The client side needs nothing of its own: a front end or another service posts the body with its HTTP client and types it with `@leyyo/app-types`, as here with `HttpClient`. Why an entry may set only listed headers: it runs as the caller of the bulk request, and an entry that could set its own `Authorization`, `Cookie` or `X-Forwarded-For` would call as someone else, or from somewhere else.',
+      'A front end that needs several things of one service at once sends them in one request: `@leyyo/app-bulk` adds `BulkController`, the route `POST /{context-path}/bulk` (`BULK_PATH` is `/bulk`, below the context path), once the package is imported. The route itself declares no security: each entry passes the security of the route it names, and since `@leyyo/app-bulk` 2.0.10 the controller has a `leyyo.` FQN (`leyyo.bulk.BulkController`), so the unsecured-route check leaves it open in every environment. The body is entries by key (`BulkRequestBody` of `@leyyo/app-types`: `method`, `path` below the context path, `query`, `headers`, `body`); each entry runs through the routes of the server as a request of its own, with the same input checks, policies and errors, at most `BULK_CONCURRENCY` (10) at a time. The answer is always 200, with the results by the same keys (`BulkResponseBody`: `status`, `statusMessage`, `headers`, `body`), and an entry that fails fails alone. Every entry runs as the caller of the bulk request: it inherits the headers of the bulk request (the token, the correlation id, the language) except those of its body and connection, and may set only the headers `BULK_ENTRY_HEADERS` lists (by default `accept`, `accept-language`, the four conditional `if-*` headers, `idempotency-key` and `prefer`), which win over the inherited ones; another header refuses that entry alone with `BulkHeaderNotAllowedError` (400). The headers of who the caller is and where the call comes from (`authorization`, `cookie`, `dpop`, `host`, `forwarded`, every `x-forwarded-*`, `x-real-ip`, `caller`, `traceparent`, `baggage`, `correlation-id` and those of the body and connection) are refused whatever the list says, and a `BULK_ENTRY_HEADERS` that names one stops the start (`leyyo.bulk.header-not-allowable`); `BULK_ENTRY_DENIED_HEADERS` (empty by default) only adds names to them, such as a gateway header that was renamed. An entry never sends a cookie of its own: it gets the cookies of the bulk request, or only those `BULK_INHERITED_COOKIES` names. A result keeps only the headers that describe its answer (`cache-control`, `correlation-id`, `content-language`, `content-location`, `deprecation`, `etag`, `expires`, `last-modified`, `link`, `location`, `retry-after`, `sunset`, `vary`): a `Set-Cookie` of an entry never reaches the JSON body, where script could read an `HttpOnly` cookie. Limits keep one bulk request from holding the service: an entry with more than `BULK_ENTRY_MAX_HEADERS` headers or `BULK_ENTRY_MAX_HEADER_BYTES` bytes of them is `BulkHeadersTooLargeError` (431) alone; an entry not answered within `BULK_TIMEOUT_MS` of the bulk request is `BulkTimeoutError` (504), its call going on in the background with its answer dropped; a result that takes the bodies past `BULK_MAX_RESPONSE_BYTES` (5 MiB) is `BulkResultTooLargeError` (507) without its body. Each entry is limited to the bytes left under that limit, also one whose route streams its answer (a download, an export, an event stream): it is measured while it is read and stopped at the bytes left (`httpServer.dispatch` with `maxBytes`, since app-bulk 2.0.19), so one large entry is never read into memory whole. After a timeout or a full answer the entries left are not run, each answered with the same error. Like every 5xx answer, a 504 or 507 says `leyyo.core.InternalError` in its body; the status tells them apart. An entry never calls the bulk route again (`NestedBulkError`) and never reaches leyyo’s own endpoints (`/leyyo/...`, the probes and metrics), which answer 404 for that entry. A body that is not entries by key is `BulkBodyInvalidError` (400), more than `BULK_MAX_ENTRIES` (50) entries `BulkTooLargeError` (413). A bulk request with a single entry is answered as usual, but since `@leyyo/app-bulk` 2.0.12 it is warned of once per process (the second one is answered without a warning) (the developer warning `leyyo.bulk.single.entry`, with the method and path of the entry): it only adds the bulk round (one more call of the limits, the results wrapped in JSON) to a call its route answers directly, so call the route itself and keep the bulk route for two calls or more. Rate limits see through a bulk request: the bulk call counts once in the app-wide limit, and each entry counts as a call of its own, in the app-wide limit and in the limit of the route it names, so an entry over its route’s limit is a 429 of its own and the others go on. The header rules are those of `virtualCallHeaders` of `@leyyo/common-http` (2.0.56), the rules of every call that runs inside another request or connection, which the `http` calls of Live on the WebSocket share: which headers a call may never set, the checks of number and size, the cookies it gets and the result headers it keeps. The client side needs nothing of its own: a front end or another service posts the body with its HTTP client and types it with `@leyyo/app-types`, as here with `HttpClient`. Why an entry may set only listed headers: it runs as the caller of the bulk request, and an entry that could set its own `Authorization`, `Cookie` or `X-Forwarded-For` would call as someone else, or from somewhere else.',
     examples: [
       {
         id: 'remote-bulk',

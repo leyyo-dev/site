@@ -1,37 +1,49 @@
 {
   "outputs": {
-    "webhook-stores-sqlite": [
+    "webhook-stores-first": [
       {
-        "label": "deliveries",
-        "code": "[\n  {\n    \"status\": \"succeeded\",\n    \"attempt\": 1,\n    \"last_status\": 204,\n    \"claimed_by\": null\n  }\n]"
+        "label": "leyyo_webhook_deliveries",
+        "code": "[\n  {\n    \"status\": \"succeeded\",\n    \"attempt\": 1,\n    \"lastStatus\": 204\n  }\n]"
       },
       {
-        "label": "attempts",
-        "code": "[\n  {\n    \"attempt\": 1,\n    \"status\": 204,\n    \"error\": null\n  }\n]"
+        "label": "leyyo_webhook_attempts",
+        "code": "[\n  {\n    \"attempt\": 1,\n    \"status\": 204\n  }\n]"
       }
     ],
-    "webhook-stores-errors": [
+    "webhook-stores-not-found": [
       {
         "label": "error",
-        "code": "\"leyyo.webhook.sql.missing-table\""
+        "code": "\"leyyo.entity.store.not-found\""
       }
     ],
-    "webhook-stores-plan": [
+    "webhook-stores-record": [
       {
-        "label": "plan",
-        "code": "[\n  \"CREATE TABLE IF NOT EXISTS webhook_endpoints (id TEXT NOT NULL PRIMARY KEY, owner TEXT NOT NULL, url TEXT NOT NULL, types TEXT NOT NULL, status TEXT NOT NULL, paused_until TEXT, disabled_reason TEXT, failure_streak INTEGER NOT NULL, failing_since TEXT, description TEXT, secret TEXT NOT NULL, previous_secret TEXT, previous_until TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)\",\n  \"CREATE TABLE IF NOT EXISTS webhook_messages (id TEXT NOT NULL PRIMARY KEY, owner TEXT NOT NULL, event_type TEXT NOT NULL, body TEXT NOT NULL, msg_key TEXT, created_at TEXT NOT NULL)\",\n  \"CREATE TABLE IF NOT EXISTS webhook_deliveries (id TEXT NOT NULL PRIMARY KEY, message_id TEXT NOT NULL, endpoint_id TEXT NOT NULL, owner TEXT NOT NULL, status TEXT NOT NULL, attempt INTEGER NOT NULL, next_at TEXT, claimed_by TEXT, claimed_until TEXT, last_status INTEGER, last_error TEXT, done_at TEXT, created_at TEXT NOT NULL)\",\n  \"CREATE TABLE IF NOT EXISTS webhook_attempts (delivery_id TEXT NOT NULL, attempt INTEGER NOT NULL, attempted_at TEXT NOT NULL, endpoint_id TEXT NOT NULL, duration_ms INTEGER NOT NULL, status INTEGER, error TEXT, response_head TEXT, PRIMARY KEY (delivery_id, attempt, attempted_at))\",\n  \"CREATE INDEX IF NOT EXISTS ix_webhook_endpoints_owner ON webhook_endpoints (owner, created_at, id)\",\n  \"CREATE INDEX IF NOT EXISTS ix_webhook_deliveries_due ON webhook_deliveries (next_at, id)\",\n  \"CREATE INDEX IF NOT EXISTS ix_webhook_deliveries_owner ON webhook_deliveries (owner, created_at)\",\n  \"CREATE INDEX IF NOT EXISTS ix_webhook_deliveries_endpoint ON webhook_deliveries (endpoint_id, created_at)\",\n  \"CREATE INDEX IF NOT EXISTS ix_webhook_deliveries_message ON webhook_deliveries (message_id)\",\n  \"CREATE INDEX IF NOT EXISTS ix_webhook_attempts_at ON webhook_attempts (attempted_at)\"\n]"
-      }
-    ],
-    "webhook-stores-schema": [
+        "label": "waiting",
+        "code": "{\n  \"status\": \"pending\",\n  \"dueAt\": 1795683600000\n}"
+      },
       {
-        "label": "tables",
-        "code": "[\n  \"webhook_attempts\",\n  \"webhook_deliveries\",\n  \"webhook_endpoints\",\n  \"webhook_messages\"\n]"
+        "label": "claimed",
+        "code": "{\n  \"status\": \"pending\",\n  \"dueAt\": 1795683600000,\n  \"claimedBy\": \"pod-a\",\n  \"claimUntil\": 1795683665000\n}"
+      },
+      {
+        "label": "done",
+        "code": "{\n  \"status\": \"succeeded\"\n}"
       }
     ],
     "webhook-stores-schema-step": [
       {
-        "label": "tables",
-        "code": "[\n  \"webhook_attempts\",\n  \"webhook_deliveries\",\n  \"webhook_endpoints\",\n  \"webhook_messages\"\n]"
+        "label": "plan",
+        "code": "[\n  \"collection leyyo_webhook_endpoints, index ix_leyyo_webhook_endpoints_owner (owner, createdAt)\",\n  \"collection leyyo_webhook_messages\",\n  \"collection leyyo_webhook_deliveries, index ix_leyyo_webhook_deliveries_owner (owner, createdAt), index ix_leyyo_webhook_deliveries_endpoint (endpointId, createdAt), index ix_leyyo_webhook_deliveries_message (messageId), index ix_leyyo_webhook_deliveries_status (status, createdAt), index ix_leyyo_webhook_deliveries_due (dueAt)\",\n  \"collection leyyo_webhook_attempts, index ix_leyyo_webhook_attempts_delivery (deliveryId, attempt), index ix_leyyo_webhook_attempts_at (atMs)\"\n]"
+      }
+    ],
+    "webhook-stores-keyed": [
+      {
+        "label": "outcomes",
+        "code": "[\n  \"added\",\n  \"kept\"\n]"
+      },
+      {
+        "label": "deliveries",
+        "code": "2"
       }
     ],
     "webhook-stores-claims": [
@@ -52,18 +64,14 @@
         "code": "true"
       }
     ],
-    "webhook-stores-document": [
+    "webhook-stores-clock": [
       {
-        "label": "availableAt",
-        "code": "\"2026-11-26T09:00:00.000Z\""
+        "label": "pod-a",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 1,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
       },
       {
-        "label": "availableAt",
-        "code": "\"2026-11-26T09:01:05.000Z\""
-      },
-      {
-        "label": "availableAt",
-        "code": "undefined"
+        "label": "pod-b",
+        "code": "{\n  \"succeeded\": 0,\n  \"failed\": 0,\n  \"dead\": 0,\n  \"postponed\": 0\n}"
       }
     ]
   }

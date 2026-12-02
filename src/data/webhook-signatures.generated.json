@@ -63,11 +63,11 @@
     "webhook-signatures-schemes": [
       {
         "label": "stripeEvent",
-        "code": "{\n  \"timestampS\": 1795000000\n}"
+        "code": "{\n  \"timestampS\": 1795000000,\n  \"key\": \"a2192e8f22e223661a029af755b20790419ff8af9c3fd57d72e7a24d156ecc20\",\n  \"keyUntilMs\": 1795000300000\n}"
       },
       {
         "label": "push",
-        "code": "{\n  \"id\": \"msg_26hZCxZCuWyyTWPmSVBrNB882AMR\",\n  \"timestampS\": 1795000000\n}"
+        "code": "{\n  \"id\": \"msg_26hZCxZCuWyyTWPmSVBrNB882AMR\",\n  \"timestampS\": 1795000000,\n  \"key\": \"jwt_1\",\n  \"keyUntilMs\": 1795000600000\n}"
       }
     ],
     "webhook-signatures-provider-schemes": [

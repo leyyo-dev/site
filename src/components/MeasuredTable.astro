@@ -1,0 +1,112 @@
+---
+/**
+ * A table of a measurement, as its README has it (`MeasuredTable` of `src/data/measured-lazy.ts`):
+ * `code` in backticks, `**strong**` kept. A wide table scrolls inside its own box, so the page
+ * never scrolls sideways on a phone. With `like`, a cell of a comparison is tinted by how it came
+ * out: equal, lower on Leyyo, or NestJS ahead beyond the spread.
+ */
+import type { MeasuredTable } from '../data/measured-lazy';
+
+interface Props {
+  readonly table: MeasuredTable;
+  /** A like-with-like table: its cells are tinted by their result. */
+  readonly like?: boolean;
+  /** Long sentences in the cells: let them wrap instead of keeping each cell on one line. */
+  readonly wrap?: boolean;
+}
+
+const { table, like = false, wrap = false } = Astro.props;
+
+/** A part of a cell: plain, `code` or **strong**. */
+interface Part {
+  readonly text: string;
+  readonly kind: 'text' | 'code' | 'strong';
+}
+
+const partsOf = (cell: string): Part[] =>
+  cell.split('**').flatMap((chunk, strong) =>
+    chunk.split('`').map((text, code): Part => ({
+      text,
+      kind: code % 2 === 1 ? 'code' : strong % 2 === 1 ? 'strong' : 'text',
+    })),
+  );
+
+const verdictOf = (cell: string): string | undefined => {
+  if (!like) return undefined;
+  if (cell.startsWith('equal')) return 'ly-ml-eq';
+  if (cell.startsWith('**−')) return 'ly-ml-nest';
+  if (cell.startsWith('+')) return 'ly-ml-low';
+  return undefined;
+};
+---
+
+<div class="ly-ml-table" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+  <table class:list={[{ 'ly-ml-wrap': wrap }]}>
+    <thead>
+      <tr>
+        {table.head.map((h) => (
+          <th>{partsOf(h).map((p) => (p.kind === 'code' ? <code>{p.text}</code> : p.text))}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {table.rows.map((r) => (
+        <tr>
+          {r.map((c) => (
+            <td class={verdictOf(c)}>
+              {partsOf(c).map((p) =>
+                p.kind === 'code' ? (
+                  <code>{p.text}</code>
+                ) : p.kind === 'strong' ? (
+                  <strong>{p.text}</strong>
+                ) : (
+                  p.text
+                ),
+              )}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .ly-ml-table {
+    overflow-x: auto;
+    max-width: 100%;
+    margin-top: 1rem;
+  }
+  .ly-ml-table table {
+    display: table;
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-ml-table th,
+  .ly-ml-table td {
+    white-space: nowrap;
+    vertical-align: top;
+  }
+  .ly-ml-table td:first-child,
+  .ly-ml-table th:first-child {
+    font-weight: 600;
+  }
+  .ly-ml-wrap td:last-child,
+  .ly-ml-wrap th:last-child {
+    white-space: normal;
+    min-width: 18rem;
+  }
+  .ly-ml-eq {
+    color: var(--sl-color-gray-2);
+  }
+  .ly-ml-low {
+    color: var(--sl-color-green-high);
+    background: var(--sl-color-green-low);
+  }
+  .ly-ml-nest {
+    color: var(--sl-color-red-high);
+    background: var(--sl-color-red-low);
+  }
+</style>

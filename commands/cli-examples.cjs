@@ -40,6 +40,10 @@ const TUTORIALS = [
   'tutorial-security.ts',
   'tutorial-entities.ts',
   'tutorial-production.ts',
+  'tutorial-testing.ts',
+  'tutorial-live.ts',
+  'tutorial-uploads.ts',
+  'tutorial-from-nestjs.ts',
 ];
 const DATA = path.join(SITE, 'src', 'data', 'cli');
 const OUT = path.join(SITE, 'src', 'data', 'cli.generated.json');

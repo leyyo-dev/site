@@ -1,7 +1,7 @@
 ---
 /**
  * The cookies, sessions and limits page: the middleware of leyyo/caller-mono that work on the call
- * (cookies, sessions, CSRF tokens, rate limits). The examples are in `src/data/sessions.curated.ts`;
+ * (cookies, sessions, CSRF tokens, rate limits, idempotent routes). The examples are in `src/data/sessions.curated.ts`;
  * their outputs are in `src/data/sessions.generated.json`, written by
  * `npm run examples:generate sessions` by running them.
  */
@@ -26,9 +26,10 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   <p>
     The <code>@leyyo/caller-*</code> packages that work on the call rather than read who it is (that
     is <a href="/reading-headers/">reading headers</a>): cookies with safe defaults, sessions kept
-    in a store, CSRF tokens for routes browsers call, and rate limits. Each is a decorator on a
-    route or a controller, or <code>pipeline.use(...)</code> for every call, and each has its keys
-    to change or turn it off, listed among the
+    in a store, CSRF tokens for routes browsers call, rate limits, and idempotent routes, where a
+    retried request runs once and gets the first answer again. Each is a decorator on a route or a
+    controller, or <code>pipeline.use(...)</code> for every call, and each has its keys to change or
+    turn it off, listed among the
     <a href="/environment-keys/?q=caller_">environment keys</a>. The outputs below come from running
     each example against the packages with <code>npm run examples:generate</code>.
   </p>

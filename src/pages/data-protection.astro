@@ -157,9 +157,9 @@ const SETTING_MEANS: Record<string, string> = {
       <code>@leyyo/core</code> is a peer of both; <code>@leyyo/protect</code> and{' '}
       <code>@leyyo/entity</code> are peers of <code>@leyyo/protect-entity</code>. The packages that
       use protection (<code>@leyyo/caller-cookie</code>, <code>@leyyo/caller-csrf</code>,{' '}
-      <code>@leyyo/entity</code>, <code>@leyyo/server</code>) have it as an optional peer and find{' '}
-      <code>dataProtection</code> on <code>globalThis</code> under{' '}
-      <code>Symbol.for(DATA_PROTECTION_KEY)</code>.
+      <code>@leyyo/caller-idempotency</code>, <code>@leyyo/entity</code>, <code>@leyyo/server</code>
+      ) have it as an optional peer and find <code>dataProtection</code> on <code>globalThis</code>{' '}
+      under <code>Symbol.for(DATA_PROTECTION_KEY)</code>.
     </p>
 
     <h3 id="the-keys">The environment variable</h3>

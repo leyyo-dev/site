@@ -33,7 +33,7 @@
     "dtos-mapped": [
       {
         "label": "signUp",
-        "code": "{\n  \"name\": \"Ada\",\n  \"email\": \"ada@velo.example\"\n}"
+        "code": "{\n  \"name\": \"Ada\",\n  \"email\": \"ada@velo.example\",\n  \"maxBikes\": 2\n}"
       },
       {
         "label": "update",

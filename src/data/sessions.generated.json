@@ -58,6 +58,20 @@
         "code": "\"leyyo.caller.CsrfTokenError\""
       }
     ],
+    "sessions-csrf-fetch-metadata": [
+      {
+        "label": "order.status",
+        "code": "204"
+      },
+      {
+        "label": "forged.status",
+        "code": "403"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.caller.CrossSiteRequestError\""
+      }
+    ],
     "sessions-csrf-session": [
       {
         "label": "order.status",
@@ -70,8 +84,12 @@
     ],
     "sessions-limit": [
       {
-        "label": "remaining",
-        "code": "\"2\""
+        "label": "policy",
+        "code": "\"\\\"route\\\";q=3;w=60\""
+      },
+      {
+        "label": "rateLimit",
+        "code": "\"\\\"route\\\";a=2;w=60\""
       },
       {
         "label": "fourth.status",
@@ -86,8 +104,8 @@
         "code": "\"leyyo.core.TooManyRequestsError\""
       },
       {
-        "label": "remaining",
-        "code": "\"2\""
+        "label": "neighbour",
+        "code": "\"\\\"route\\\";a=2;w=60\""
       }
     ],
     "sessions-limit-callers": [
@@ -134,6 +152,66 @@
       {
         "label": "third.status",
         "code": "429"
+      }
+    ],
+    "sessions-idempotency": [
+      {
+        "label": "first.body",
+        "code": "{\n  \"id\": \"r-4101\",\n  \"bikeId\": \"b-17\"\n}"
+      },
+      {
+        "label": "retry.status",
+        "code": "201"
+      },
+      {
+        "label": "retry.headers",
+        "code": "{\n  \"Location\": \"/rentals/r-4101\",\n  \"Idempotent-Replayed\": \"true\",\n  \"Cache-Status\": \"leyyo-idempotency; hit\"\n}"
+      },
+      {
+        "label": "retry.body",
+        "code": "{\n  \"id\": \"r-4101\",\n  \"bikeId\": \"b-17\"\n}"
+      }
+    ],
+    "sessions-idempotency-reused": [
+      {
+        "label": "switched.status",
+        "code": "422"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.caller.IdempotencyKeyReusedError\""
+      }
+    ],
+    "sessions-idempotency-running": [
+      {
+        "label": "secondTap.status",
+        "code": "409"
+      },
+      {
+        "label": "retryAfter",
+        "code": "\"1\""
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.caller.IdempotencyKeyRunningError\""
+      },
+      {
+        "label": "aSecondLater.replayed",
+        "code": "\"true\""
+      },
+      {
+        "label": "aSecondLater.body",
+        "code": "{\n  \"id\": \"r-4101\",\n  \"bikeId\": \"b-17\"\n}"
+      }
+    ],
+    "sessions-idempotency-store": [
+      {
+        "label": "retry.body",
+        "code": "{\n  \"id\": \"t-1\",\n  \"eur\": 20\n}"
+      },
+      {
+        "label": "later.body",
+        "code": "{\n  \"id\": \"t-2\",\n  \"eur\": 20\n}"
       }
     ]
   }

@@ -72,7 +72,7 @@ new EbikeReturnService().close('r-1043'); // logs as EbikeReturnService, with no
     level: 'build',
     label: 'What a line never carries',
     summary:
-      'Every line is masked before it is written, whoever wrote it: keys such as `authorization` and every key that ends with `token`, `password`, `secret` or `apiKey` (`apiToken`, `db_password`; more with `LOG_PII_KEYS`), Bearer and Basic credentials and JWTs in any value, also inside a text, the `@Pii` and `@Secret` fields of a DTO, the `sensitive` values of an error. An error is written once with its causes; a second line about the same error has only its head. Sizes are limited, so one huge value can not flood the logs. Words of a sentence stay (the Basic plan); other values (a card number in a field of any name) are masked by marking their field `@Pii`. Personal data has a page of its own.',
+      "Every line is masked before it is written, whoever wrote it: keys such as `authorization` and every key that ends with `token`, `password`, `secret` or `apiKey` (`apiToken`, `db_password`; more with `LOG_PII_KEYS`), Bearer and Basic credentials and JWTs in any value, also inside a text, the `@Pii` and `@Secret` fields of a DTO, the `sensitive` values of an error. A message filled from a `@Pii` or `@Secret` param is written with the masked param wherever the error shows: in its own line, in the “Suppressed” sections a `MultipleError` adds to its stack, and as a value in a field of a line (`log.warn('retrying', { last: error })`). An error is written once with its causes; a second line about the same error has only its head. Sizes are limited, so one huge value can not flood the logs. Words of a sentence stay (the Basic plan); other values (a card number in a field of any name) are masked by marking their field `@Pii`. Personal data has a page of its own.",
     examples: [
       {
         id: 'logging-masked',
@@ -921,7 +921,7 @@ export const LOG_ENV_NOTES: Readonly<Record<string, { initial: string; text: str
   },
   LOG_PII_KEYS: {
     initial: 'none',
-    text: 'More keys to mask, beside `password`, `token`, `secret`, `apiKey`... (`iban;taxNo`).',
+    text: 'More keys to mask, beside `password`, `token`, `secret`, `apiKey`..., separated by `;` (`iban;taxNo`) or `,` (`iban, taxNo`). Read from the process before the config loads too, so every key masks from the first line on.',
   },
   LOG_MAX_STRING: {
     initial: '8192',

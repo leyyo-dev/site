@@ -419,8 +419,9 @@ await app.start(); // GrpcServerHost mounts the controllers and listens`}</code>
       <code>GrpcClientCanceledError</code> is not a failure of the service: the caller’s own{' '}
       <code>signal</code> stopped the call, so it has no HTTP status of its own. The errors of the
       client also carry <code>durationMs</code> and <code>durationKind</code>; an error the service
-      answered is revived with its own class and params. The status of each error on the wire is in{' '}
-      <a href="#errors">Errors across the wire</a>.
+      answered is revived with its own class and params by an internal client, while an external one
+      gets the class of the status (<a href="#third-party">A service of someone else</a>). The
+      status of each error on the wire is in <a href="#errors">Errors across the wire</a>.
     </p>
 
     <h3 id="the-developer-errors">The developer errors</h3>

@@ -1,14 +1,15 @@
 /**
  * The delayed jobs page (`/delayed-jobs/`): `@leyyo/delayed` and the workspaces of
- * leyyo/delayed-mono (`@leyyo/delayed-sql`, `@leyyo/delayed-document`, `@leyyo/delayed-entity`).
+ * leyyo/delayed-mono (`@leyyo/delayed-records`, `@leyyo/delayed-entity`).
  * A job class and its run; scheduling, a new time, a cancel and a round by hand; the check before a
- * job runs; failed tries, parking and settings; the stores on SQL and document databases; jobs
+ * job runs; failed tries, parking and settings; the stores (memory, and the records store on any
+ * entity store), its collections, its clock and moving from the 0.x stores; jobs
  * tied to records, of this service or of another, and the jobs of a removed record cancelled at
  * once; the schema step `delayed`; `tick` where no process keeps running; an SMS or a mail at a
  * time; how it differs from the scheduler and the queues, and handing a job to a queue; the timed
  * moves of a state machine; a store of your own. The examples run in memory: the memory store of `@leyyo/delayed/testing` (no
- * Vitest since 0.1.1), SQLite in memory for the SQL store, `DocumentMemory` for the document store
- * and the memory entity store for jobs tied to records. Time is moved by hand: a round runs
+ * Vitest since 0.1.1), and the memory entity store for the records store and for jobs tied to
+ * records. Time is moved by hand: a round runs
  * with `delayedJobs.runDue(at)` at a time hours ahead, and nothing waits. All examples run in one
  * process (`node commands/examples.cjs delayed-jobs`); each stops its test application, which
  * resets the process (`testResets`); their outputs go into `delayed-jobs.generated.json`, without
@@ -35,14 +36,16 @@ const settleOf = (): string =>
 
 /** The intro sentence of the examples that move time by hand. */
 const ROUNDS =
-  '`runDue(later(...))` runs one round of the runner as if that much time had passed; in the app the runner of every pod runs one every second. The jobs wait in the memory store here (hidden); `main.ts` attaches the SQL store.';
+  '`runDue(later(...))` runs one round of the runner as if that much time had passed; in the app the runner of every pod runs one every second. The jobs wait in the memory store here (hidden); `main.ts` attaches the records store.';
 
 /**
  * The test application of most examples (hidden): the memory store of `@leyyo/delayed/testing`,
- * where `main.ts` attaches the SQL store. `classes: []` keeps the runner's host out, so only
+ * where `main.ts` attaches the records store. `classes: []` keeps the runner's host out, so only
  * `runDue` runs rounds.
  */
-const appOf = (settings = ''): string => `// main.ts: delayedJobs.use(sqlDelayedStore('main'))${
+const appOf = (
+  settings = '',
+): string => `// main.ts: delayedJobs.use(recordsDelayedStore({ store: 'main' }))${
   settings === '' ? '' : `\n// settings: { "leyyo.delayed.DelayedSettings": ${settings} }`
 }
 // hide-start
@@ -311,7 +314,7 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Retries, parking, at least once',
     summary:
-      'A try fails when `run` or the check throws. A failure that no later try mends parks the job at once, on that try: an error whose status is a 4xx but 408, 409 and 429, the caller’s own (a wrong message, a validation error, a record that is not there), as the handler pipeline gives its status; trying a letter without an address ten times only fills the log. A 408 (a timeout), a 429 (too many requests), a 5xx and an error without a status are tried again, and so is a 409 since 0.1.3: a run whose write lost a race (`RevisionConflictError`, `DocumentChangedError`, a `ConflictError`) reads again on its next try, where the change it lost to may make its check skip the job or its work go through. Any other failure is tried again after a wait that doubles from `retryMs` (a second) up to 5 minutes, with a little jitter so the pods do not retry together; `ctx.attempt` counts the tries and the stored job keeps the error of the last one (`lastError`: its class name and message, `DelayedJobError`). After `maxAttempts` (the job’s own option, else the setting, 10) the job is parked: it stays in the store with `parkedAt`, is never due again and is logged as an error, waiting for a developer (`a delayed job failed its last try and was parked`, with `job`, `jobId`, `attempt` and the `error`; each failed try also leaves the `handler failed` line of the job, as every handler does). `reschedule` lets a parked job wait again with its tries back at 0; `cancel` removes it. A job of a class this process does not know (an older or a newer deploy) is parked at once, never claimed again and again, with the error line `a delayed job of an unknown class was parked` and the `lastError` `No @DelayedJob class is known as velo.billing.RetiredReminderJob in this process`. A class that is a job but does not write `run` fails every try with `HalfWrittenJob does not write run(ctx)` (a `DeveloperError`) and is parked after its last one. "Runs once across pods" means one pod at a time, not exactly once: delivery is at least once. A pod holds a claim for `leaseMs` and holds it again every third of it while the job runs; a pod that dies holds its jobs until their claims end, and another pod then runs them again. So `run` uses `ctx.jobId`, the same on every try, as the idempotency key of its work (the mail provider’s idempotency header, a unique key on the row it writes), and long work checks `ctx.signal`, aborted when the pod loses the claim or stops. `delayedJobs.listParked({ limit, offset })` lists the parked jobs for a developer, the latest parked first (then by id), in the shape of every list: `{ items, pagination: { limit, offset, total } }` (`ParkedJobs`). `limit` is 1 to 100, 20 when left out, and `offset` 0 or more; a value outside is corrected, never refused, and `pagination` says what was used.',
+      'A try fails when `run` or the check throws. A failure that no later try mends parks the job at once, on that try: an error whose status is a 4xx but 408, 409 and 429, the caller’s own (a wrong message, a validation error, a record that is not there), as the handler pipeline gives its status; trying a letter without an address ten times only fills the log. A 408 (a timeout), a 429 (too many requests), a 5xx and an error without a status are tried again, and so is a 409 since 0.1.3: a run whose write lost a race (`RevisionConflictError`, `DocumentChangedError`, a `ConflictError`) reads again on its next try, where the change it lost to may make its check skip the job or its work go through. Any other failure is tried again after a wait that doubles from `retryMs` (a second) up to 5 minutes, with a little jitter so the pods do not retry together; `ctx.attempt` counts the tries and the stored job keeps the error of the last one (`lastError`: its class name and message, `DelayedJobError`). After `maxAttempts` (the job’s own option, else the setting, 10) the job is parked: it stays in the store with `parkedAt`, is never due again and is logged as an error, waiting for a developer (`a delayed job failed its last try and was parked`, with `job`, `jobId`, `attempt` and the `error`; each failed try also leaves the `handler failed` line of the job, as every handler does). `reschedule` lets a parked job wait again with its tries back at 0; `cancel` removes it. A job of a class this process does not know (an older or a newer deploy) is parked at once, never claimed again and again, with the error line `a delayed job of an unknown class was parked` and the `lastError` `No @DelayedJob class is known as velo.billing.RetiredReminderJob in this process`. A class that is a job but does not write `run` fails every try with `HalfWrittenJob does not write run(ctx)` (a `DeveloperError`) and is parked after its last one. "Runs once across pods" means one pod at a time, not exactly once: delivery is at least once. A pod holds a claim for `leaseMs` and holds it again every third of it while the job runs; a pod that dies holds its jobs until their claims end, and another pod then runs them again. Every claim carries a token of its own (`claimedBy`: the pod and the claim), and right before `run` the pod holds its claim again, which only that token can do and only before the claim ended: a job whose claim ran out and was taken by another pod (or another round) is left to it, and a pod whose claim was taken writes nothing about the try. A claim counts its try before the job runs (`attempt` goes up with the claim, before any job of the round starts), so a try that ended its process (a crash, an out-of-memory kill) is spent too: a claim that finds the tries spent parks the job with `DelayedJobLostError` (500, kept as its `lastError`) instead of running it again and again. So `run` uses `ctx.jobId`, the same on every try, as the idempotency key of its work (the mail provider’s idempotency header, a unique key on the row it writes), and long work checks `ctx.signal`, aborted when the pod loses the claim or stops. `delayedJobs.listParked({ limit, offset })` lists the parked jobs for a developer, the latest parked first (then by id), in the shape of every list: `{ items, pagination: { limit, offset, total } }` (`ParkedJobs`). `limit` is 1 to 100, 20 when left out, and `offset` 0 or more; a value outside is corrected, never refused, and `pagination` says what was used.',
     examples: [
       {
         id: 'delayed-parked',
@@ -352,6 +355,45 @@ out('parked', { attempt: parked?.attempt, lastError: parked?.lastError });
 mailProvider.isUp = true; // hide
 await delayedJobs.reschedule(id, { delayMs: 10 * HOUR });
 await delayedJobs.runDue(later(11 * HOUR));
+await app.stop(); // hide`,
+      },
+      {
+        id: 'delayed-lost',
+        title: 'The invoice PDF that killed its pod',
+        intro: `The month-end statement of a big fleet partner is a PDF of thousands of rides, and building it ran the pod out of memory. The pod died in the middle of the try, so nothing was written about how it ended; the job was claimed again when its claim ran out, killed the next pod, and so on through the night. A claim now counts its try before the job runs, so the three tries are spent by the three kills, and the next claim parks the job instead of running it a fourth time. The three killed pods are claims made by hand here (hidden). ${ROUNDS}`,
+        kind: 'run',
+        logs: false,
+        code: `// src/billing/partner-statement.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
+import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
+${HARNESS}
+
+const FQN = defineNamespace('velo.billing');
+${clockOf()}
+
+@Fqn(FQN)
+@DelayedJob({ maxAttempts: 3 })
+class PartnerStatementJob extends BaseDelayedJob<{ partnerId: string; month: string }> {
+  override async run(ctx: DelayedJobContext<{ partnerId: string; month: string }>): Promise<void> {
+    out('building', ctx.data); // never reached: each try ended its process
+  }
+}
+
+// main.ts: delayedJobs.use(recordsDelayedStore({ store: 'main' }))
+// hide-start
+const store = memoryDelayedStore();
+const app = await testKit.app({ classes: [], setup: () => { delayedJobs.use(store); } });
+// hide-end
+const { id } = await delayedJobs.schedule(PartnerStatementJob, { delayMs: 0, data: { partnerId: 'p-7', month: '2026-11' } });
+
+// hide-start
+for (const pod of [1, 2, 3]) await store.claimDue({ now: later(pod * HOUR), limit: 1, owner: \`pod-\${pod}\`, until: later(pod * HOUR + 60_000) });
+// hide-end
+// The night: three pods claimed it and were killed while it ran
+const round = await delayedJobs.runDue(later(4 * HOUR));
+out('round', round);
+const parked = await delayedJobs.find(id);
+out('parked', { attempt: parked?.attempt, lastError: parked?.lastError?.name }); // its message names the job's id
 await app.stop(); // hide`,
       },
       {
@@ -414,7 +456,7 @@ await app.stop(); // hide`,
     principles: ['12f-3'],
     label: 'The runner, its settings and metrics',
     summary:
-      'Where does a job run? In whichever pod claims it: every pod runs a runner, started by `DelayedHost` when the application is ready and stopped when it drains: the drain waits at most 5 seconds for the running jobs, after their signals were aborted. Without a store and without a job class it starts nothing; a job class without a store stops the start (`leyyo.delayed.no-store`). Each round claims the due jobs (`runAt` passed, not claimed, not parked), the oldest first, at most `batchSize`, and runs at most `concurrency` of them at a time; after a full batch the next round starts at once, else after `intervalMs`. Five pods share the due jobs this way: a pod claims a job before it runs it, so one pod runs it. The precision is the interval, a second by default; below a second, use a queue. `delayedJobs.runDue(at?)` runs one round by hand and answers a `DueRound`, the count by outcome: in tests, with `at` hours ahead. A platform that keeps no process running calls `tick` instead (next section). The settings are `DelayedSettings`, `{ "leyyo.delayed.DelayedSettings": { ... } }`, changeable while it runs: `isTimed` (`true`: the runner keeps a timer of its own; read when it starts), `intervalMs` (1000), `batchSize` (100), `concurrency` (10), `leaseMs` (60000), `maxAttempts` (10), `retryMs` (1000). `delayedMetrics` counts `delayed_jobs_total` by `job` and `outcome` and measures `delayed_jobs_lag_seconds` by `job` (now minus `runAt` when a try starts), once a metrics package is plugged into the core.',
+      'Where does a job run? In whichever pod claims it: every pod runs a runner, started by `DelayedHost` when the application is ready and stopped when it drains: the drain waits at most 5 seconds for the running jobs, after their signals were aborted. Without a store and without a job class it starts nothing; a job class without a store stops the start (`leyyo.delayed.no-store`). Each round runs at most `batchSize` due jobs (`runAt` passed, not claimed, not parked), the oldest first, at most `concurrency` of them at a time; it claims only as many as it has free workers and claims again as they free up, so a claimed job starts at once and never waits in line while its claim runs out (a round used to claim the whole batch, and past a few seconds a job the claims of the last ones ran out and another pod took them too); after a full batch the next round starts at once, else after `intervalMs`. Five pods share the due jobs this way: a pod claims a job before it runs it, so one pod runs it. The precision is the interval, a second by default; below a second, use a queue. `delayedJobs.runDue(at?)` runs one round by hand and answers a `DueRound`, the count by outcome: in tests, with `at` hours ahead. A platform that keeps no process running calls `tick` instead (next section). The settings are `DelayedSettings`, `{ "leyyo.delayed.DelayedSettings": { ... } }`, changeable while it runs: `isTimed` (`true`: the runner keeps a timer of its own; read when it starts), `intervalMs` (1000), `batchSize` (100), `concurrency` (10), `leaseMs` (60000), `maxAttempts` (10), `retryMs` (1000). `delayedMetrics` counts `delayed_jobs_total` by `job` and `outcome` and measures `delayed_jobs_lag_seconds` by `job` (now minus `runAt` when a try starts), once a metrics package is plugged into the core.',
     examples: [
       {
         id: 'delayed-batch',
@@ -460,9 +502,9 @@ await app.stop(); // hide`,
         kind: 'code',
         code: `// main.ts
 import { delayedJobs } from '@leyyo/delayed';
-import { sqlDelayedStore } from '@leyyo/delayed-sql';
+import { recordsDelayedStore } from '@leyyo/delayed-records';
 
-delayedJobs.use(sqlDelayedStore('main')); // the connection the service already has
+delayedJobs.use(recordsDelayedStore({ store: 'main' })); // the entity store the repositories already use
 delayedJobs.hook({ finished: (e) => audit.write(e) }); // every try: ran, skipped (with its reason), failed, parked, cancelled
 
 // settings: changeable while it runs
@@ -552,23 +594,23 @@ export default {
     id: 'stores',
     level: 'scale',
     principles: ['solid-d'],
-    label: 'The stores: SQL and document databases',
+    label: 'The stores: memory or records',
     summary:
-      'The application attaches the connection it already has and names it, as with the scheduler: a name, a DI token or the object itself (`SqlRef`, `DocumentRef`). There is no Redis store, on purpose: a lost job is a job that never runs, and a lost tie is a job that runs although its record is gone, so the jobs live in a database that keeps its data. `@leyyo/delayed-sql`’s `sqlDelayedStore(ref, { shouldCreateTables })` keeps the jobs in the table `delayed_jobs` of a connection, and the references of their records in `delayed_job_refs` (see the jobs of a removed record below), of `@leyyo/sql` (`SqlDelayedStoreOptions`): PostgreSQL, CockroachDB and YugabyteDB (`TIMESTAMPTZ`, claimed in one statement with `FOR UPDATE SKIP LOCKED`, so pods that claim at once take different jobs), SQLite (ISO 8601 text, one statement), MySQL, TiDB, SQL Server and Oracle 23ai (epoch milliseconds, the same moment whatever the zone of the server or the session) and Spanner (`TIMESTAMP`, JSON kept as text, no partial index). The last five claim in three steps: the due ids, a conditional mark of them, and the rows this round marked; pods that claim at once may pick the same ids, and each row still goes to one pod, the others get fewer. A new job is a plain `INSERT` and a key used again is the database’s duplicate key (`SqlDuplicateError`), then kept or replaced; Spanner, which answers a failing statement slowly and has its client try it again, uses `INSERT OR IGNORE` instead. Another database stops the start (`leyyo.delayed.sql.unsupported-database`). `shouldCreateTables: true` creates both tables and the index on `run_at` whenever the store opens; without it the schema step makes them (next section), and a store that opens without them stops the start (`leyyo.delayed.sql.missing-table`); a store on a connection name with nothing behind it stops it with `leyyo.delayed.sql.not-found`. `@leyyo/delayed-document`’s `documentDelayedStore(ref, { collection, shouldCreateCollections })` keeps one document per job in `delayed_jobs` of any store of `@leyyo/document` (Couchbase, MongoDB, Cosmos DB, DynamoDB, Firestore, ...) (`DocumentDelayedStoreOptions`): a document is the job plus `availableAt`, its `runAt` while it waits and the end of its claim while it runs, so one condition and one index (`ix_delayed_jobs_available`) find the due jobs, and a second one on the list field `refs` (`ix_delayed_jobs_refs`) the jobs of a record; `shouldCreateCollections: true` makes the collection and both indexes whenever the store opens, else the schema step does; every change reads the job and writes it guarded by its CAS, and a write that lost a race reads again, up to 5 times (`DocumentChangedError` after that). The parked jobs of `listParked` are one select with `LIMIT` and `OFFSET` (`OFFSET ... FETCH NEXT` on SQL Server and Oracle) and a count on SQL, a `find` on `parkedAt` and a `count`, read consistently, on a document store. The shared suite of the stores passed on the nine SQL databases (Spanner on its emulator) and on the memory store of `@leyyo/document`, MongoDB, Couchbase and the local images of Firestore, DynamoDB and Cosmos DB. Both work on the pods’ clocks: keep them in sync (NTP).',
+      "Two stores come with the packages. `memoryDelayedStore()` of `@leyyo/delayed/testing` keeps the jobs in the process: a restart loses them and no other pod sees them, so it is for tests and scripts, never for an application. The store of an application is `recordsDelayedStore({ store: 'main' })` of `@leyyo/delayed-records`: it keeps the jobs as system records of `@leyyo/entity-records` on the entity store the repositories already use, so delayed jobs run on every database the entity stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. It replaced `@leyyo/delayed-sql` and `@leyyo/delayed-document` on 2026-12-02, which are gone; moving from them is a section below. There is no Redis store, on purpose: a lost job is a job that never runs, and a lost tie is a job that runs although its record is gone, so the jobs live in a database that keeps its data. Pods that run rounds at once never take the same job: the due jobs are claimed with `claimDue` of the record layer, `FOR UPDATE SKIP LOCKED` on PostgreSQL and MySQL, `READPAST` on SQL Server, else a loop by revision, and a job whose pod died is taken again when its claim ends. The claim writes the runner’s token and the end of the claim; the try is counted by a second write, at the revision the claim returned, before any job of the round runs, so a pod that dies between the two writes leaves the try uncounted but never ran the job either. Every other change (a new time, a cancel, a retry, a park, the removal after a run) is a write or a remove at the revision read; a change that lost a race reads again, five times in all, then fails with the `ConflictError` of the last one. Why the claim is not a lock of `@leyyo/lock`: claiming a job, counting its try, holding it and writing how it ended are writes of the job’s own record, fenced by the claim’s token. A lock would be a second record per job, so a claim would need two writes that can part (a lock without its job, a job claimed without a lock), and its fence would guard nothing the token does not guard already.",
     examples: [
       {
-        id: 'delayed-sql',
+        id: 'delayed-records-jobs',
         title: 'The DBA asks what this new table is',
         intro:
-          'One row per waiting job, in the database the service already has; a row goes when its job ran. PostgreSQL in the app, SQLite in memory here (hidden).',
+          'One record per waiting job in `leyyo_delayed_jobs`, in the database the service already has; a record goes when its job ran. PostgreSQL in the app, the memory entity store here (hidden).',
         kind: 'run',
         logs: false,
         code: `// src/billing/late-fee.job.ts
 import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { sqlDelayedStore } from '@leyyo/delayed-sql';
-import { SqlHost, sqls } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
+import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.billing');
@@ -580,74 +622,79 @@ class LateFeeJob extends BaseDelayedJob<{ invoiceId: string; feeEur: number }> {
   override async run(): Promise<void> {}
 }
 
-// main.ts: SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); delayedJobs.use(sqlDelayedStore('main'))
+// main.ts: PostgresEntityStore.create().database('main').attach(); the entity store of the repositories
+const store = recordsDelayedStore({ store: 'main' }); // main.ts: delayedJobs.use(store)
 // hide-start
 const app = await testKit.app({
-  classes: [SqlHost],
+  classes: [EntityStoreHost],
   setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
-    delayedJobs.use(sqlDelayedStore('main', { shouldCreateTables: true }));
+    MemoryEntityStore.create('main').attach();
+    delayedJobs.use(store);
   },
 });
+await store.applySchema();
 // hide-end
 await delayedJobs.schedule(LateFeeJob, { delayMs: HOUR, data: { invoiceId: 'inv-1042', feeEur: 5 }, key: 'fee:inv-1042' });
 await delayedJobs.schedule(LateFeeJob, { delayMs: 3 * HOUR, data: { invoiceId: 'inv-1043', feeEur: 5 }, key: 'fee:inv-1043' });
 
-const query = 'SELECT job, job_key, data, attempt, claimed_by, parked_at FROM delayed_jobs ORDER BY job_key';
-const before = await sqls.get().execute(query);
-out('before', before.rows);
+// what the DBA selects from leyyo_delayed_jobs
+const rows = async () =>
+  (await store.jobs.collection.find({ isConsistent: true }))
+    .map((r) => r.value)
+    .sort((a, b) => String(a['key']).localeCompare(String(b['key'])))
+    .map((job) => ({ job: job['job'], key: job['key'], data: job['data'], state: job['state'], attempt: job['attempt'] }));
+out('before', await rows());
 
 await delayedJobs.runDue(later(2 * HOUR)); // two hours later, the first fee was charged
-const after = await sqls.get().execute(query);
-out('after', after.rows);
-await app.stop(); // hide`,
-      },
-      {
-        id: 'delayed-document',
-        title: 'On MongoDB',
-        intro:
-          'The dunning service keeps everything in MongoDB, so its jobs go there too: one document per job. The memory store of `@leyyo/document/testing` stands in for MongoDB here (hidden).',
-        kind: 'run',
-        logs: false,
-        code: `// src/dunning/dunning-mail.job.ts
-import { defineNamespace, Fqn } from '@leyyo/core';
-import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { documentDelayedStore } from '@leyyo/delayed-document';
-import { DocumentHost, documents } from '@leyyo/document';
-import { DocumentMemory } from '@leyyo/document/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-const FQN = defineNamespace('velo.billing');
-${clockOf()}
-
-@Fqn(FQN)
-@DelayedJob()
-class DunningMailJob extends BaseDelayedJob<{ invoiceId: string }> {
-  override async run(): Promise<void> {}
-}
-
-// main.ts: DocumentMongodb.configure(DOCUMENT_MONGODB_CONFIG).attach(); delayedJobs.use(documentDelayedStore('main'))
-// hide-start
-const app = await testKit.app({
-  classes: [DocumentHost],
-  setup: () => {
-    DocumentMemory.configure({}).attach();
-    delayedJobs.use(documentDelayedStore('main', { shouldCreateCollections: true }));
-  },
-});
-// hide-end
-const { id } = await delayedJobs.schedule(DunningMailJob, { delayMs: HOUR, data: { invoiceId: 'inv-1042' }, key: 'dunning:inv-1042' });
-
-const stored = await documents.get().collection('delayed_jobs').get(id);
-const { job, key, data, attempt } = stored?.value as { job: string; key: string; data: unknown; attempt: number };
-out('document', { job, key, data, attempt });
-
-const round = await delayedJobs.runDue(later(2 * HOUR));
-out('round', round);
+out('after', await rows());
 await app.stop(); // hide`,
       },
     ],
     nest: 'BullMQ keeps delayed jobs in Redis only, which must then be kept like a database; `@nestjs/schedule` keeps nothing.',
+  },
+  {
+    id: 'store-records',
+    level: 'scale',
+    principles: ['solid-d', 'fail-fast'],
+    label: 'The records store: what to attach',
+    summary:
+      "`recordsDelayedStore({ store, clockRefreshMs, shouldCreateCollections })` (`RecordsDelayedStoreOptions`) takes the entity store by its name, `main` when left out, never a driver: the application attaches the entity store as it does for its repositories (`PostgresEntityStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the jobs follow. The service installs `@leyyo/delayed-records` next to `@leyyo/delayed`, `@leyyo/entity` and `@leyyo/entity-records`, and `main.ts` calls `delayedJobs.use(recordsDelayedStore({ store: 'main' }))` once. The store’s `name`, in the logs, is `records:{store}`. `open()`, which the runner calls when the application starts, finds the entity store and checks that it has a clock and `claimDue`, as every entity store but ClickHouse has: an entity store that is not attached stops the start with `leyyo.entity.store.not-found`, one without the clock or the claim with `leyyo.entity.store.no-capability`. These are the developer errors of `@leyyo/entity`; the store has none of its own. `store.jobs` and `store.refs` are its two collections (`RecordCollection`), for a script that reads them. Why on the record layer rather than SQL and document code of its own, as before: one claim, one clock and one write order on every database, the same ones the scheduler, the webhooks and the locks use, and one package to keep instead of two with eight SQL dialects and a CAS loop between them. The package is experimental (2.0.0): no stability promise yet.",
+    examples: [
+      {
+        id: 'delayed-records-not-found',
+        title: 'A store named after the wrong database stops the start',
+        intro:
+          'The dunning service attaches its entity store as `main`, and a developer wrote the store of the delayed jobs for `dunning`, the name of the database. The opening stops at once with a key that says what is missing, instead of a first reminder that fails three days later.',
+        kind: 'run',
+        logs: false,
+        code: `// src/main.ts
+import type { DeveloperError } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
+import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { entityStores } from '@leyyo/entity'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+
+if (!config.isLoaded) config.load({ sources: [envSource({ env: {} })] }); // hide
+await MemoryEntityStore.create('main').attach().connect(); // hide
+try {
+  await recordsDelayedStore({ store: 'dunning' }).open(); // what the runner does when the application starts
+} catch (e) {
+  out('error', (e as DeveloperError).code);
+}
+entityStores.$testReset(); // hide`,
+      },
+    ],
+    nest: 'A jobs table and its locking per database the service may run on, each written by hand; or a Redis kept for BullMQ.',
+  },
+  {
+    id: 'store-tables',
+    level: 'scale',
+    principles: ['single-source'],
+    label: 'Collections and their fields',
+    summary:
+      'Two collections in the namespace `delayed` of the record layer, named with the prefix `LEYYO_TABLE_PREFIX` of `@leyyo/entity-records` (`leyyo_` by default): tables on a SQL database, collections on a document one. `leyyo_delayed_jobs` keeps a job under its id: the `DelayedJobRecord` in JSON with its times as ISO strings, plus the fields the queries read. `state` is `waiting` or `parked`; `dueAt` is its `runAt` in milliseconds and is there only while the job waits, so a parked job is never claimed and the claim needs no other condition; `parkedMs` is there only while it is parked; `claimUntil` is the end of its claim in milliseconds, and `claimedBy` the claim’s token. Its indexes are `due` (dueAt) for the claims and `parked` (state, parkedMs, id) for `listParked`. `leyyo_delayed_job_refs` keeps the references of the records a job is tied to (the jobs of a removed record, below): one record `{ ref, jobId }` per pair, under a SHA-256 of the two, with the indexes `ref` (ref, jobId) and `job` (jobId). Why a collection of their own and not a list field of the job: the record layer indexes no list field on every database. The references are written after the job and removed after it, not in one write with it: a reference left behind by a pod that died finds a job that is gone, so its cancel finds nothing, and a missing one leaves the job to be skipped at its time, which a tied job does anyway. The tenant of a job rides in its `data` (the tenant of a job, below), so no field is added for it. `listParked` and the jobs of a reference read the entity store’s collection on these indexes, a page at a time, since the record layer’s `find` takes no offset and gives no count. The tables of the old stores were unprefixed (`delayed_jobs`, `delayed_job_refs`), so the new ones never meet them.',
+    examples: [],
+    nest: 'A table designed per project, with its own columns for the state, the lock and the next try.',
   },
   {
     id: 'schema',
@@ -655,71 +702,30 @@ await app.stop(); // hide`,
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
-      'The table or collection of the store and its indexes are the schema step `delayed` of `@leyyo/core` (`schemaSteps`), next to the steps of the other packages that keep data (`entity`, ...). It is made in one of two ways, as the entity stores’ schema is. At the start: before the runner opens its store it makes them, when `schemaSteps.isOnStart` says so: `DELAYED_SCHEMA_ON_START` (`DelayedSchemaConfig`) for delayed jobs alone, else `SCHEMA_ON_START` of the core for every package, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`, so a developer never makes them by hand. As a deploy step: in staging and production a Kubernetes Job or an init container runs `leyyo run core.schema` (`--dry-run` prints the plan, `--step delayed` only this step) before the new version starts, with a database user allowed to change the schema. Why not at start in production: ten pods starting at once would race to make the same table, and the application’s own database user should not be allowed to change the schema. The dry run prints `delayed --dry-run: nothing changed` and the statements of the step; the run prints `delayed: ensured` once the tables and the index exist. A small service that makes its tables at start everywhere sets `DELAYED_SCHEMA_ON_START=true`. `true` makes it at start anywhere, `false` never; a run of `leyyo run` never makes it at start. Making it again leaves what exists, on any number of pods. A store has it as `planSchema()` (one line per table or collection with its index) and `applySchema()`; `delayedJobs.planSchema()` and `delayedJobs.applySchema()` call those of the attached store, and a store without a schema of its own (the memory store) has neither, so nothing is made and no config is read. `shouldCreateTables` / `shouldCreateCollections` still make it whenever the store opens, whatever the environment: for a test or a small service only.',
+      'The two collections of the records store and their indexes are the schema step `delayed` of `@leyyo/core` (`schemaSteps`), next to the steps of the other packages that keep data (`entity`, ...). It is made in one of two ways, as the entity stores’ schema is. At the start: before the runner opens its store it makes them, when `schemaSteps.isOnStart` says so: `DELAYED_SCHEMA_ON_START` (`DelayedSchemaConfig`) for delayed jobs alone, else `SCHEMA_ON_START` of the core for every package, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`, so a developer never makes them by hand. As a deploy step: in staging and production a Kubernetes Job or an init container runs `leyyo run core.schema` (`--dry-run` prints the plan, `--step delayed` only this step) before the new version starts, with a database user allowed to change the schema. Why not at start in production: the application’s own database user should not be allowed to change the schema, and ten pods starting at once would all try to make the same tables. The step must have run before the new version starts: `open` of the records store checks the entity store, not the collections, so a version started without them starts and then meets the database’s own error for a missing table at its first schedule and in every round (the old SQL store stopped the start on a missing table; the records store does not). Where pods do make them together, the store holds: on PostgreSQL the second `CREATE TABLE IF NOT EXISTS` may fail on the catalog while the first runs, so a failed creation runs again, three times in all, and finds what the other pod made. The dry run prints `delayed --dry-run: nothing changed` and the lines of the plan; the run prints `delayed: ensured` once the collections and their indexes exist. A small service that makes its collections at start everywhere sets `DELAYED_SCHEMA_ON_START=true`. `true` makes it at start anywhere, `false` never; a run of `leyyo run` never makes it at start. Making it again leaves what exists, on any number of pods. A store has it as `planSchema()` (one line per collection with its indexes) and `applySchema()` (`ensure()` of the record layer); `delayedJobs.planSchema()` and `delayedJobs.applySchema()` call those of the attached store, and a store without a schema of its own (the memory store) has neither, so nothing is made and no config is read. `recordsDelayedStore({ shouldCreateCollections: true })` still makes it whenever the store opens, whatever the environment: for a test or a small service only.',
     examples: [
-      {
-        id: 'delayed-schema',
-        title: 'Works on my machine, stops in production',
-        intro:
-          'On a developer’s machine the start makes the tables, so nobody runs a migration by hand. The same image started in production, before the deploy step ran, stops at once on the missing table instead of failing at the first reminder an hour later. `startApp` stands for the start of the application with `DEPLOY_ENV` set, on SQLite in memory (hidden).',
-        kind: 'run',
-        logs: false,
-        code: `// main.ts
-import { DeveloperError } from '@leyyo/core';
-import { DelayedHost, delayedJobs } from '@leyyo/delayed';
-import { sqlDelayedStore } from '@leyyo/delayed-sql';
-import { SqlHost, sqls } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-// hide-start
-const startApp = (env: string) =>
-  testKit.app({
-    classes: [SqlHost, DelayedHost],
-    config: { DEPLOY_ENV: env },
-    settings: { 'leyyo.delayed.DelayedSettings': { isTimed: false } },
-    setup: () => {
-      SqlSqlite.create().configure({ file: ':memory:' }).attach();
-      delayedJobs.use(sqlDelayedStore('main'));
-    },
-  });
-// hide-end
-
-// DEPLOY_ENV=development: the start makes the tables
-const devApp = await startApp('development');
-const { rows } = await sqls.get().execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
-out('tables', rows.map((row) => row['name']));
-await devApp.stop();
-
-// DEPLOY_ENV=production, before the deploy step ran
-try {
-  await startApp('production');
-} catch (e) {
-  out('error', (e as DeveloperError).code);
-}`,
-      },
       {
         id: 'delayed-schema-step',
         title: 'The deploy step, before the new version starts',
         intro:
-          'What `leyyo run core.schema --step delayed` runs in the deploy Job: the plan, which `--dry-run` prints for review, then the step, which a second deploy can run again without harm. SQLite in memory here (hidden).',
+          'What `leyyo run core.schema --step delayed` runs in the deploy Job: the plan, which `--dry-run` prints for review, then the step, which a second deploy can run again without harm. The same plan makes tables on PostgreSQL and collections on MongoDB; the memory entity store here (hidden).',
         kind: 'run',
         logs: false,
         code: `// what leyyo run core.schema --step delayed does
 import { schemaSteps } from '@leyyo/core';
 import { delayedJobs } from '@leyyo/delayed';
-import { sqlDelayedStore } from '@leyyo/delayed-sql';
-import { SqlHost, sqls } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
+import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 // hide-start
 const app = await testKit.app({
-  classes: [SqlHost],
+  classes: [EntityStoreHost],
   config: { DEPLOY_ENV: 'production' },
   setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
-    delayedJobs.use(sqlDelayedStore('main'));
+    MemoryEntityStore.create('main').attach();
+    delayedJobs.use(recordsDelayedStore({ store: 'main' }));
   },
 });
 // hide-end
@@ -729,12 +735,116 @@ out('plan', await step?.plan());
 
 await step?.apply();
 await step?.apply(); // a second deploy changes nothing
-const { rows } = await sqls.get().execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
-out('tables', rows.map((row) => row['name']));
 await app.stop(); // hide`,
       },
     ],
     nest: 'TypeORM’s `synchronize` or its migrations, run by hand or at start; BullMQ needs no schema, its Redis keys are made as it writes.',
+  },
+  {
+    id: 'store-clock',
+    level: 'scale',
+    principles: ['timeouts'],
+    label: 'The store’s clock',
+    summary:
+      'A delayed job is all about time, and the pods’ clocks differ. So the records store gives one clock, and `delayedJobs` takes its times from it. `now()` of the store is `now()` of the record layer, the database’s own time, the same clock the scheduler, the webhooks and the locks use; `DelayedStore.now?()` is in the contract since `@leyyo/delayed` 0.1.12. From it come the time of a round and of its claims, the end of a claim, the `runAt` of a `delayMs` in `schedule` and `reschedule`, and the time that tells whether a job is running when it is cancelled or moved. A pod whose clock runs behind does not leave a due job waiting; one that runs ahead neither runs a job early nor takes a claim that still holds; and a `delayMs` counts from the database’s time, whichever pod scheduled it. The store reads that clock at most every `clockRefreshMs` (10 s; `0` reads it every time) and uses the offset between. A `runAt` is a moment the caller names and is kept as given, and a time handed to `runDue(at)` is used as it is. A store without `now` (the memory store, a store of your own written before 0.1.12) keeps the process clock, and its pods’ clocks must be kept in sync (NTP).',
+    examples: [
+      {
+        id: 'delayed-clock',
+        title: 'A pod whose clock is ten minutes behind',
+        intro:
+          'The kiosk service runs on one pod, and its node came back from maintenance with its clock ten minutes behind: holds ended ten minutes late, while riders stood at bikes that should have been free. Now the round asks the database what time it is. The memory entity store stands for PostgreSQL here, with a clock ten minutes ahead of this process (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/kiosk/hold-release.job.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
+import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
+import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.kiosk');
+const MINUTE = 60 * 1000;
+
+@Fqn(FQN)
+@DelayedJob()
+class HoldReleaseJob extends BaseDelayedJob<{ bike: string }> {
+  override async run(ctx: DelayedJobContext<{ bike: string }>): Promise<void> {
+    out('released', ctx.data.bike);
+  }
+}
+
+// hide-start
+const store = recordsDelayedStore({ store: 'main', clockRefreshMs: 0 });
+const app = await testKit.app({
+  classes: [EntityStoreHost],
+  setup: () => {
+    MemoryEntityStore.create('main').clock(() => Date.now() + 10 * MINUTE).attach();
+    delayedJobs.use(store);
+  },
+});
+await store.applySchema();
+// hide-end
+// The hold ends in five minutes by this pod's clock; by the database's it ended five minutes ago
+const inFiveMinutes = new Date(Date.now() + 5 * MINUTE).toISOString();
+await delayedJobs.schedule(HoldReleaseJob, { runAt: inFiveMinutes, data: { bike: 'b-17' } });
+// A wait counts from the database's time
+const hold = await delayedJobs.schedule(HoldReleaseJob, { delayMs: 30 * MINUTE, data: { bike: 'b-21' } });
+out('minutesAheadOfThisPod', Math.round((Date.parse(hold.runAt) - Date.now()) / MINUTE));
+
+const round = await delayedJobs.runDue(); // the runner's round, at the store's time
+out('round', round);
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'Each BullMQ worker compares times with the clock of its Redis; a jobs table written by hand compares with whichever pod runs the query.',
+  },
+  {
+    id: 'store-moving',
+    level: 'scale',
+    principles: ['fail-fast'],
+    label: 'Moving from 0.x',
+    summary:
+      "`@leyyo/delayed-sql` and `@leyyo/delayed-document` are gone, and their jobs are not carried over by themselves: the records store never reads, renames or drops the old tables (`delayed_jobs` and `delayed_job_refs` of the SQL store, the collection `delayed_jobs` of the document store). Without a copy the old jobs simply never run, and nothing fails, so nothing warns either: a reminder scheduled last week for next month is lost in silence unless it is moved. A service with no waiting or parked jobs needs no step. A service that has them moves them once, in four steps. Stop the runners of the old version (scale the service to zero, or deploy with `isTimed: false` of `DelayedSettings` and no tick), so no claim is in flight. Make the new collections (`leyyo run core.schema`). Copy the jobs with a script: every old row becomes a `DelayedJobRecord` without its claim (`claimedBy`, `claimedUntil`) and is added with `store.add(record, 'keep', now)`, which keeps its id, so a keyed job keeps its identity and a second run of the script adds nothing twice. Start the new version, and drop the old tables by hand once the copy is checked. A document of the old document store is already a `DelayedJobRecord`, with `availableAt` to drop besides the claim. On MySQL, SQL Server, Oracle and TiDB the old times are milliseconds since the epoch, and the JSON columns of SQLite, SQL Server and Spanner are text to parse.",
+    examples: [
+      {
+        id: 'delayed-moving',
+        title: 'The copy script, run once between the two versions',
+        intro:
+          'Velo’s billing service had some thousand reminders waiting in `delayed_jobs` on PostgreSQL the day it moved. The script reads the old rows with the driver the service has and adds each job to the new store under its old id.',
+        source: 'delayed-mono workspaces/records/README.md "Moving from 0.x"',
+        kind: 'code',
+        code: `// scripts/move-delayed-jobs.ts: the runners of the old version are stopped, core.schema has run
+import { recordsDelayedStore } from '@leyyo/delayed-records';
+
+const store = recordsDelayedStore({ store: 'main' });
+await store.open();
+const now = await store.now();
+// sql.query: the driver the service has, giving rows as objects
+for (const row of await sql.query('SELECT * FROM delayed_jobs')) {
+  const refs = await sql.query('SELECT ref FROM delayed_job_refs WHERE job_id = $1', [row.id]);
+  await store.add(
+    {
+      id: row.id,
+      job: row.job,
+      ...(row.job_key === null ? {} : { key: row.job_key }),
+      ...(refs.length === 0 ? {} : { refs: refs.map((r) => r.ref) }),
+      data: row.data,
+      runAt: new Date(row.run_at).toISOString(),
+      createdAt: new Date(row.created_at).toISOString(),
+      attempt: row.attempt,
+      ...(row.parked_at === null ? {} : { parkedAt: new Date(row.parked_at).toISOString() }),
+      ...(row.last_error === null ? {} : { lastError: row.last_error }),
+    },
+    'keep', // the id is kept: a second run adds nothing twice
+    now,
+  );
+}`,
+        result:
+          'Every waiting and parked job is in `leyyo_delayed_jobs` under its old id, with its tries and its last error; the old tables are untouched and are dropped by hand once the copy is checked.',
+      },
+    ],
+    nest: 'BullMQ jobs move between Redis instances with a script of your own too; nothing carries them over.',
   },
   {
     id: 'records',
@@ -892,7 +1002,7 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'The jobs of a removed record, cancelled at once',
     summary:
-      'A job tied to a record that was removed waits until its time and is skipped then (`record-removed`). That is enough for what the jobs do; what it costs is room: a reminder a month away keeps its row for a month. `RecordRemovedCanceller` of `@leyyo/delayed-entity` cancels such jobs as soon as the record is removed for good. A record in the trash keeps its jobs, since a recover before their time lets them run, and the check still skips them if it is in the trash when they are due. It is optional and changes no outcome a job would have; a job that already started finishes. It hears `{entity}.record-removed` of every entity this service keeps or reads (`lookupSources`), also of those added after it started: `start()` (in `@OnReady`) needs the topics from the hub of `@leyyo/core` in mode `shared`, so one pod of the service takes each event, and `stop()` (in `@OnDrain`) drops them; `topics` lists them. Without a broker the outbox relay hands it the events: `new OutboxRelay({ handlers: [canceller] })`, as it is an `OutboxHandler`. A store that fails rejects its `handle`, so the event comes again. It finds the jobs by the references each job keeps: `refsOf(data)` of `BaseDelayedJob` gives them when the job is scheduled (none in the base; it is called on the prototype, so it reads only the data), the store keeps them with the job (`refs` of `DelayedJobRecord`), and `findByRef(ref)` of the store gives the ids of the jobs of a reference: the table `delayed_job_refs` on SQL, the indexed list field `refs` in a document store, a scan in the memory store. `EntityDelayedJob` gives the references of its `records`, made by `recordTies.refOf(record)`: `{entity}|{isolation}|{id}`, the isolation values sorted by name, the same for a tie and for an event of the record: `velo.contracts.Contract||c-1` without isolation, `velo.contracts.Contract|region=eu,tenant=velo-tr|c-9` with it. `delayedJobs.cancelByRef(ref)` cancels the waiting jobs of a reference and answers how many it cancelled; a job of your own that writes `refsOf` with `recordTies.refOf` is cancelled the same way. A store without `findByRef` (an older or your own) cancels nothing, and its jobs are skipped at their time.',
+      'A job tied to a record that was removed waits until its time and is skipped then (`record-removed`). That is enough for what the jobs do; what it costs is room: a reminder a month away keeps its row for a month. `RecordRemovedCanceller` of `@leyyo/delayed-entity` cancels such jobs as soon as the record is removed for good. A record in the trash keeps its jobs, since a recover before their time lets them run, and the check still skips them if it is in the trash when they are due. It is optional and changes no outcome a job would have; a job that already started finishes. It hears `{entity}.record-removed` of every entity this service keeps or reads (`lookupSources`), also of those added after it started: `start()` (in `@OnReady`) needs the topics from the hub of `@leyyo/core` in mode `shared`, so one pod of the service takes each event, and `stop()` (in `@OnDrain`) drops them; `topics` lists them. Without a broker the outbox relay hands it the events: `new OutboxRelay({ handlers: [canceller] })`, as it is an `OutboxHandler`. A store that fails rejects its `handle`, so the event comes again. It finds the jobs by the references each job keeps: `refsOf(data)` of `BaseDelayedJob` gives them when the job is scheduled (none in the base; it is called on the prototype, so it reads only the data), the store keeps them with the job (`refs` of `DelayedJobRecord`), and `findByRef(ref)` of the store gives the ids of the jobs of a reference: the collection `leyyo_delayed_job_refs` of the records store, a scan in the memory store. `EntityDelayedJob` gives the references of its `records`, made by `recordTies.refOf(record)`: `{entity}|{isolation}|{id}`, the isolation values sorted by name, the same for a tie and for an event of the record: `velo.contracts.Contract||c-1` without isolation, `velo.contracts.Contract|region=eu,tenant=velo-tr|c-9` with it. `delayedJobs.cancelByRef(ref)` cancels the waiting jobs of a reference and answers how many it cancelled; a job of your own that writes `refsOf` with `recordTies.refOf` is cancelled the same way. A store without `findByRef` (one of your own that leaves it out) cancels nothing, and its jobs are skipped at their time.',
     examples: [
       {
         id: 'delayed-removed',
@@ -981,6 +1091,61 @@ await app.stop(); // hide`,
     nest: 'A listener on the delete that finds the BullMQ jobs of the record (by a `jobId` convention, or a scan of the delayed set) and removes each, written per project.',
   },
   {
+    id: 'tenant',
+    level: 'scale',
+    principles: ['fail-fast'],
+    label: 'The tenant of a job',
+    summary:
+      'A job runs in a round of the runner, where no call carries the tenant, so before 2026-12-02 a job ran as no tenant, or as the tenant of whatever call ran the round, unless its package put the tenant into its data itself. `delayedJobs.useIsolation(isolation)` (`DelayedIsolation`: `capture()` reads the isolation values of the active call, `runIn(values, work)` runs work in them; the same shape as `FlowIsolation` of the flow engine) makes `schedule` keep the isolation values of its call with the job and run the job’s check and its work in them, wherever and whenever a round runs it. In an application it is `entityJobIsolation` of `@leyyo/delayed-entity`, which reads them from `entityContext` (the isolation names of the repositories of the process), at startup in every pod that runs jobs. Only the isolation values are kept, never the caller’s identity: a job runs later, when the user’s rights may be gone, so it never acts as that user. `ctx.isolation` gives a job its values, and `find` and `listParked` give them as `isolation`. They ride in the data the store keeps (`{ leyyoIsolated: { isolation, data } }`), so every store keeps them with no schema change, and a job without values is stored as before. A key is one per tenant: the id of a keyed job includes the isolation values, so a tenant never keeps, replaces or cancels another tenant’s job by its key; a keyed job of a tenant scheduled before the release keeps its old id, so a schedule after it adds a second one. A job with values claimed by a pod that never called `useIsolation` is parked with a `DeveloperError` and logged, never run as no tenant; `reschedule` lets it wait again once that pod is fixed. The timeouts of the state machines and the ties to records put the tenant into their own data already and keep doing so.',
+    examples: [
+      {
+        id: 'delayed-tenant',
+        title: 'Two shops, one rental number, each reminder in its own shop',
+        intro: `Velo runs a shop per country on one service, and both the Turkish and the German shop have a rental \`r-1\`. Each schedules its return reminder with the key of the rental, and a round runs them later with no call and no tenant. Each job runs in the shop that scheduled it. Here a small store of the tenant stands for \`entityContext\` (hidden), and \`main.ts\` attaches \`entityJobIsolation\`. ${ROUNDS}`,
+        kind: 'run',
+        logs: false,
+        code: `// src/rentals/return-reminder.job.ts
+import { AsyncLocalStorage } from 'node:async_hooks'; // hide
+import { defineNamespace, Fqn } from '@leyyo/core';
+import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedIsolation, type DelayedJobContext } from '@leyyo/delayed';
+${HARNESS}
+
+const FQN = defineNamespace('velo.rentals');
+${clockOf()}
+// hide-start
+const tenants = new AsyncLocalStorage<Readonly<Record<string, string>>>();
+const inShop = <T>(tenant: string, work: () => Promise<T>): Promise<T> => tenants.run({ tenant }, work);
+const entityJobIsolation: DelayedIsolation = {
+  capture: () => tenants.getStore(),
+  runIn: (values, work) => tenants.run(values, work),
+};
+// hide-end
+
+@Fqn(FQN)
+@DelayedJob()
+class ShopReturnReminderJob extends BaseDelayedJob<{ rentalId: string }> {
+  override async run(ctx: DelayedJobContext<{ rentalId: string }>): Promise<void> {
+    // the repositories read and write in the shop of the job
+    out('reminding', { rentalId: ctx.data.rentalId, isolation: ctx.isolation });
+  }
+}
+
+${appOf()}
+// main.ts, in every pod that runs jobs
+delayedJobs.useIsolation(entityJobIsolation); // of @leyyo/delayed-entity
+
+// src/rentals/rental.service.ts, in a call of each shop
+await inShop('velo-tr', () => delayedJobs.schedule(ShopReturnReminderJob, { delayMs: HOUR, data: { rentalId: 'r-1' }, key: 'rental:r-1' }));
+const de = await inShop('velo-de', () => delayedJobs.schedule(ShopReturnReminderJob, { delayMs: HOUR, data: { rentalId: 'r-1' }, key: 'rental:r-1' }));
+out('velo-de', de.outcome); // a job of its own, not the Turkish shop's
+
+await delayedJobs.runDue(later(HOUR + 1000)); // a round, with no call and no tenant
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A tenant id in the job’s data, and every job sets it up again by hand before it touches a repository.',
+  },
+  {
     id: 'messages',
     level: 'scale',
     principles: ['inversion-of-control'],
@@ -1028,7 +1193,7 @@ await delayedJobs.reschedule(sms.id, { runAt: '2026-11-27T10:00:00+03:00' }); //
     level: 'scale',
     label: 'Testing a job',
     summary:
-      'A test schedules the job and runs a round at a time it chooses, `runDue(at)` with `at` hours ahead: nothing waits, and nothing runs unless the test asks for a round. `memoryDelayedStore()` of `@leyyo/delayed/testing` is a store of one process for tests: each call gives a new, empty store, and it loses its jobs on restart, so an application never runs on it. `delayedJobs.$testReset()` forgets the store, the hooks and the known jobs (the resets of `testResets` call it, so `app.stop()` of a test application and `testKit.reset()` do too). The testing entry holds only the memory store and loads no Vitest, so a script and an application’s test kit take it too, as the examples of this page do; the shared suite of the stores, which loads Vitest, is `@leyyo/delayed-testing`. A check (`findSkipReason`) is tested by its outcome, which the round counts and the hook hears with its reason.',
+      'A test schedules the job and runs a round at a time it chooses, `runDue(at)` with `at` hours ahead: nothing waits, and nothing runs unless the test asks for a round. `memoryDelayedStore()` of `@leyyo/delayed/testing` is a store of one process for tests: each call gives a new, empty store, and it loses its jobs on restart, so an application never runs on it. `delayedJobs.$testReset()` forgets the store, the hooks and the known jobs (the resets of `testResets` call it, so `app.stop()` of a test application and `testKit.reset()` do too). The testing entry holds only the memory store and loads no Vitest, so a script and an application’s test kit take it too, as the examples of this page do; the shared suite of the stores, which loads Vitest, is `@leyyo/delayed-testing`. Where a test should run the claim and the clock of production, give `delayedJobs` the records store on `MemoryEntityStore` of `@leyyo/entity/testing`, with `shouldCreateCollections: true`: `.clock(fn)` of the memory entity store moves the store’s clock by hand, and `entityStores.$testReset()` forgets the entity stores between tests. The records store passes the shared suite on the memory entity store and, in its own tests, on PostgreSQL, MySQL, MongoDB and Couchbase; SQL Server, Oracle, Cosmos DB, Firestore and DynamoDB are not run yet. A check (`findSkipReason`) is tested by its outcome, which the round counts and the hook hears with its reason.',
     examples: [
       {
         id: 'delayed-test',
@@ -1062,6 +1227,34 @@ describe('invoice reminder', () => {
 });`,
         result:
           'The test passes without waiting three hours: each round claims the jobs due at the time it is given. The store is empty again for the next test.',
+      },
+      {
+        id: 'delayed-records-test',
+        title: 'The records store in a test, on the memory entity store',
+        intro:
+          'Velo’s billing tests check that two rounds at once never send one reminder twice, and the team wanted the claim of production in that test, not a map in memory.',
+        kind: 'code',
+        code: `// test/setup.ts
+import { afterEach, beforeAll, beforeEach } from 'vitest';
+import { config } from '@leyyo/core';
+import { testTool } from '@leyyo/core/testing';
+import { delayedJobs } from '@leyyo/delayed';
+import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { entityStores } from '@leyyo/entity';
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+beforeAll(() => {
+  // the table prefix is read from the config; a test without an application loads it
+  if (!config.isLoaded) config.load({ sources: [testTool.source({})] });
+});
+beforeEach(async () => {
+  entityStores.$testReset();
+  await MemoryEntityStore.create('main').attach().connect();
+  delayedJobs.use(recordsDelayedStore({ store: 'main', shouldCreateCollections: true }));
+});
+afterEach(() => delayedJobs.$testReset());`,
+        result:
+          'Every test runs on an empty entity store `main`, with the claims, the revisions and the store’s clock the service has in production; `runDue(at)` still moves the time by hand.',
       },
     ],
     nest: 'Jest fake timers (`jest.advanceTimersByTime`) for `@nestjs/schedule` timeouts; BullMQ delayed jobs need a Redis in the test, or a mocked queue.',
@@ -1195,20 +1388,20 @@ await app.stop(); // hide`,
     principles: ['solid-d'],
     label: 'A store of your own',
     summary:
-      'A store is a `DelayedStore`: `name` (for logs), `open()` (resolves what it is plugged into, once), `add(record, policy, now)` (answers `AddOutcome`; a running job is always kept), `find`, `cancel` and `reschedule` (answer `ChangeOutcome`; a parked job waits again with its tries at 0), `claimDue(options)` (`ClaimDueOptions`: `now`, `limit`, `owner`, `until`; the due jobs, not parked, not running, the oldest first), `extend` (`false` when the owner lost the claim), `retry` and `park` (with a `FailedTry`: the tries and the `lastError`; both free the claim), `remove` (only while the owner holds the claim) and `listParked(page)` (a `PageRequest` of `limit` and `offset`, already corrected by `delayedJobs`; it answers a `ParkedPage`: the parked jobs of the page, the latest parked first and then by id, and the `total` of all parked jobs). Three members are optional: `planSchema()` and `applySchema()`, the store’s part of the schema step `delayed` (it makes what is missing, leaves what exists, and may run again and on several pods), and `findByRef(ref)`, the ids of the jobs whose `refs` hold the reference (a job that ran, was cancelled, or was replaced by one without the reference is no longer found). A store without them has no schema step and cancels nothing by reference. A job is a `DelayedJobRecord`: `id`, `job`, `key`, `refs`, `data`, `runAt`, `createdAt`, `attempt`, `claimedBy`, `claimedUntil`, `parkedAt`, `lastError`, times as ISO 8601 in UTC. A job is running while its claim holds (`claimedUntil` after now); a claim that passed holds nothing. Every method that changes a job is atomic for it, across pods: that is the whole of "runs once across pods", so a store that cannot do it cannot be a store. `delayedStoreSuite(name, create)` of `@leyyo/delayed-testing` (it loads Vitest) holds the tests every store passes, the memory store, the SQL store and the document store among them: `create` gives an empty, opened store for each test.',
+      'A store is a `DelayedStore`: `name` (for logs), `open()` (resolves what it is plugged into, once), `add(record, policy, now)` (answers `AddOutcome`; a running job is always kept), `find`, `cancel` and `reschedule` (answer `ChangeOutcome`; a parked job waits again with its tries at 0), `claimDue(options)` (`ClaimDueOptions`: `now`, `limit`, `owner`, `until`; the due jobs, not parked, not running, the oldest first, with the `attempt` of each raised before it is given, so a try counts before it runs; `owner` is the token of the claim), `extend(id, owner, until, now)` (only while that token holds the claim and it has not ended at `now`, else `false`), `retry` and `park` (with a `FailedTry`: the tries and the `lastError`; both free the claim), `remove` (only while the owner holds the claim) and `listParked(page)` (a `PageRequest` of `limit` and `offset`, already corrected by `delayedJobs`; it answers a `ParkedPage`: the parked jobs of the page, the latest parked first and then by id, and the `total` of all parked jobs). Four members are optional: `planSchema()` and `applySchema()`, the store’s part of the schema step `delayed` (it makes what is missing, leaves what exists, and may run again and on several pods), `findByRef(ref)`, the ids of the jobs whose `refs` hold the reference (a job that ran, was cancelled, or was replaced by one without the reference is no longer found), and `now()`, the store’s clock (since 0.1.12): a store that has it gives `delayedJobs` the time of its rounds, its claims, a `delayMs` and the check of a running job, so write it when the database has a clock of its own. A store without them has no schema step, cancels nothing by reference and runs on the clocks of the pods. A job is a `DelayedJobRecord`: `id`, `job`, `key`, `refs`, `data`, `runAt`, `createdAt`, `attempt`, `claimedBy`, `claimedUntil`, `parkedAt`, `lastError`, times as ISO 8601 in UTC. A job is running while its claim holds (`claimedUntil` after now); a claim that passed holds nothing. Every method that changes a job is atomic for it, across pods: that is the whole of "runs once across pods", so a store that cannot do it cannot be a store. `delayedStoreSuite(name, create)` of `@leyyo/delayed-testing` (it loads Vitest) holds the tests every store passes, the memory store and the records store among them: `create` gives an empty, opened store for each test.',
     examples: [
       {
         id: 'delayed-store',
         title: 'Two pods, one job, and a job of a class that is gone',
         intro:
-          'What a store must get right, called by hand on the SQL store with the times given: only one pod gets the job, a running job is not cancelled, a pod that lost its claim cannot extend it, and a job of a class the last deploy removed is parked at once instead of being claimed again and again.',
+          'What a store must get right, called by hand on the records store with the times given: only one pod gets the job, a running job is not cancelled, a pod that lost its claim cannot extend it, and a job of a class the last deploy removed is parked at once instead of being claimed again and again.',
         kind: 'run',
         logs: false,
         code: `// what the runner asks of a store
 import { delayedJobs, type DelayedJobRecord } from '@leyyo/delayed';
-import { sqlDelayedStore } from '@leyyo/delayed-sql';
-import { SqlHost } from '@leyyo/sql';
-import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
+import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const at = (time: string) => new Date(\`2026-11-26T\${time}Z\`);
@@ -1220,12 +1413,12 @@ const record: DelayedJobRecord = {
   createdAt: at('06:00:00').toISOString(),
   attempt: 0,
 };
-const store = sqlDelayedStore('main', { shouldCreateTables: true });
+const store = recordsDelayedStore({ store: 'main', shouldCreateCollections: true });
 // hide-start
 const app = await testKit.app({
-  classes: [SqlHost],
+  classes: [EntityStoreHost],
   setup: () => {
-    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+    MemoryEntityStore.create('main').attach();
     delayedJobs.use(store);
   },
 });
@@ -1240,7 +1433,7 @@ const claimedByPodB = await claim('pod-b');
 out('claimedByPodB', claimedByPodB.map((job) => job.id));
 
 out('cancel', await store.cancel('j-1', at('09:00:30')));
-out('extendedByPodB', await store.extend('j-1', 'pod-b', at('09:02:00')));
+out('extendedByPodB', await store.extend('j-1', 'pod-b', at('09:02:00'), at('09:00:40')));
 
 await store.retry('j-1', 'pod-a', at('09:00:07'), { attempt: 1, lastError: { name: 'BadGatewayError', message: 'The mail provider did not answer' } });
 const afterRetry = await store.find('j-1');
@@ -1273,7 +1466,7 @@ delayedStoreSuite('cassandra', async () => {
   },
 ];
 
-/** The exported names of the four packages and the delayed entries of sms and email, for the table of the page. */
+/** The exported names of the packages and the delayed entries of sms and email, for the table of the page. */
 export const DELAYED_JOBS_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'delayedJobs',
@@ -1339,8 +1532,12 @@ export const DELAYED_JOBS_MEMBERS: readonly { name: string; does: string }[] = [
   { name: 'DelayedJobRunningError', does: '`409`: `reschedule` of a job that started' },
   { name: 'InvalidRunAtError', does: '`400`: a `runAt` that is not ISO 8601 with a zone' },
   {
+    name: 'DelayedJobLostError',
+    does: '`500`: kept as the `lastError` of a job parked because its tries ended without a result (the process stopped)',
+  },
+  {
     name: 'DelayedStore',
-    does: 'the contract of a store: `open`, `add`, `find`, `cancel`, `reschedule`, `claimDue`, `extend`, `retry`, `park`, `remove`, `listParked`, and optional `planSchema`, `applySchema`, `findByRef`',
+    does: 'the contract of a store: `open`, `add`, `find`, `cancel`, `reschedule`, `claimDue`, `extend`, `retry`, `park`, `remove`, `listParked`, and optional `planSchema`, `applySchema`, `findByRef`, `now`',
   },
   { name: 'DelayedJobRecord', does: 'a job as a store keeps it, with the `refs` of its records' },
   { name: 'DelayedJobError', does: 'the kept error of a failed try: `name`, `message`' },
@@ -1357,12 +1554,12 @@ export const DELAYED_JOBS_MEMBERS: readonly { name: string; does: string }[] = [
     does: '`@leyyo/delayed-testing`: the tests every store passes; loads Vitest',
   },
   {
-    name: 'sqlDelayedStore',
-    does: '`@leyyo/delayed-sql`: the store on a connection (`SqlRef`), with `SqlDelayedStoreOptions` (`shouldCreateTables`)',
+    name: 'recordsDelayedStore',
+    does: '`@leyyo/delayed-records`: the store on the system records of an entity store, with `RecordsDelayedStoreOptions` (`store`, `clockRefreshMs`, `shouldCreateCollections`); it answers a `RecordsDelayedStore` (`jobs`, `refs`, `now`, `planSchema`, `applySchema`, `findByRef`)',
   },
   {
-    name: 'documentDelayedStore',
-    does: '`@leyyo/delayed-document`: the store on a document store (`DocumentRef`), with `DocumentDelayedStoreOptions` (`collection`, `shouldCreateCollections`)',
+    name: 'DELAYED_RECORDS_NAMESPACE',
+    does: '`@leyyo/delayed-records`: `delayed`, the namespace of its collections in the record layer',
   },
   {
     name: 'EntityDelayedJob',
