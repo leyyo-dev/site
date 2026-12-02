@@ -44,6 +44,30 @@
         "code": "{\n  \"bikes\": []\n}"
       }
     ],
+    "sessions-store-records": [
+      {
+        "label": "table",
+        "code": "\"leyyo_caller_sessions\""
+      },
+      {
+        "label": "carts",
+        "code": "[\n  \"b-17\",\n  \"b-18\"\n]"
+      }
+    ],
+    "sessions-store-clock": [
+      {
+        "label": "afterTenMinutes",
+        "code": "{\n  \"bikes\": [\n    \"b-17\"\n  ]\n}"
+      },
+      {
+        "label": "afterSixteenMore",
+        "code": "{\n  \"bikes\": []\n}"
+      },
+      {
+        "label": "swept",
+        "code": "1"
+      }
+    ],
     "sessions-csrf": [
       {
         "label": "order.status",
@@ -120,6 +144,24 @@
       {
         "label": "rateLimiter.skipped",
         "code": "3"
+      }
+    ],
+    "sessions-limit-session": [
+      {
+        "label": "fourth.status",
+        "code": "429"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.core.TooManyRequestsError\""
+      },
+      {
+        "label": "typo.status",
+        "code": "201"
+      },
+      {
+        "label": "typo.rateLimit",
+        "code": "\"\\\"route\\\";a=2;w=60\""
       }
     ],
     "sessions-limit-callers-key": [

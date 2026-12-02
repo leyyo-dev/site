@@ -1,11 +1,11 @@
 ---
 /**
- * The chunked uploads page: `@leyyo/file-chunked`, `@leyyo/file-chunked-sql` and
- * `@leyyo/file-chunked-document` of leyyo/file-mono, resumable uploads by the tus protocol 1.0. What it is (the routes, the
+ * The chunked uploads page: `@leyyo/file-chunked` and `@leyyo/file-chunked-records` of
+ * leyyo/file-mono, resumable uploads by the tus protocol 1.0. What it is (the routes, the
  * packages), getting started (a route, the finished file, the browser), in production (cuts,
- * repeats and limits, the departures from tus and the size of a chunk, the store on SQL, the store
- * on a document database) and
- * extending (the uploader, its options, testing). The examples are in
+ * repeats and limits, the departures from tus and the size of a chunk, native parts, the stores:
+ * memory or records, what to attach, the collections, the store's clock, what the move cost) and
+ * extending (the uploader, its options, testing, a store of your own). The examples are in
  * `src/data/chunked.curated.ts`; their outputs are in `src/data/chunked.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
@@ -65,9 +65,9 @@ const ROUTES = [
       uses tus-js-client or Uppy as they are. A decorator on a controller method adds the routes;
       they run the controller's security, errors and texts like every other route, and the handler
       gets the finished file once, checked by the rules of the file uploads.
-      <Kind kind="package" name="@leyyo/file-chunked-sql" /> keeps the chunks on SQL and
-      <Kind kind="package" name="@leyyo/file-chunked-document" /> on a document database, so the
-      next chunk may reach any pod. A service that does not install the package has none of it.
+      <Kind kind="package" name="@leyyo/file-chunked-records" /> keeps the chunks as system records
+      on the entity store the service already has, so the next chunk may reach any pod. A service
+      that does not install the package has none of it.
     </p>
 
     <h3 id="the-routes">The routes</h3>

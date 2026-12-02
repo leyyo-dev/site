@@ -41,15 +41,15 @@
       },
       {
         "label": "after 4 chunks",
-        "code": "{\n  \"calls\": [],\n  \"chunkRows\": 4\n}"
+        "code": "{\n  \"calls\": [],\n  \"chunkRecords\": 4\n}"
       },
       {
         "label": "after 7 chunks",
-        "code": "{\n  \"calls\": [\n    \"part 1: 5.00 MiB\"\n  ],\n  \"chunkRows\": 3\n}"
+        "code": "{\n  \"calls\": [\n    \"part 1: 5.00 MiB\"\n  ],\n  \"chunkRecords\": 2\n}"
       },
       {
         "label": "after 12 chunks",
-        "code": "{\n  \"calls\": [\n    \"part 1: 5.00 MiB\",\n    \"part 2: 5.00 MiB\"\n  ],\n  \"chunkRows\": 3\n}"
+        "code": "{\n  \"calls\": [\n    \"part 1: 5.00 MiB\",\n    \"part 2: 5.00 MiB\"\n  ],\n  \"chunkRecords\": 2\n}"
       },
       {
         "label": "last.status",
@@ -68,15 +68,11 @@
         "code": "{\n  \"size\": 12583012,\n  \"contentType\": \"video/mp4\"\n}"
       },
       {
-        "label": "chunk rows after the completion",
+        "label": "chunk records after the completion",
         "code": "0"
       }
     ],
-    "chunked-document-store": [
-      {
-        "label": "largest chunk",
-        "code": "12579840"
-      },
+    "chunked-records-store": [
       {
         "label": "the two answers",
         "code": "[\n  204,\n  204\n]"
@@ -86,7 +82,7 @@
         "code": "\"32\""
       },
       {
-        "label": "chunk documents",
+        "label": "chunk records",
         "code": "1"
       },
       {
@@ -94,8 +90,34 @@
         "code": "{\n  \"sizeBytes\": 70\n}"
       },
       {
-        "label": "chunk documents after the completion",
+        "label": "chunk records after the completion",
         "code": "0"
+      }
+    ],
+    "chunked-records-not-found": [
+      {
+        "label": "error",
+        "code": "\"leyyo.entity.store.not-found\""
+      }
+    ],
+    "chunked-records-schema": [
+      {
+        "label": "plan",
+        "code": "[\n  \"collection leyyo_file_uploads, index ix_leyyo_file_uploads_caller (callerKey, state, expiresAtMs), index ix_leyyo_file_uploads_expiry (state, expiresAtMs), index ix_leyyo_file_uploads_ttl (keptUntilMs)\",\n  \"collection leyyo_file_upload_chunks, index ix_leyyo_file_upload_chunks_upload (uploadId, startBytes)\",\n  \"collection leyyo_file_upload_parts, index ix_leyyo_file_upload_parts_upload (uploadId, partNumber)\"\n]"
+      },
+      {
+        "label": "largest chunk",
+        "code": "12579840"
+      }
+    ],
+    "chunked-clock": [
+      {
+        "label": "minutesAheadOfThisPod",
+        "code": "10"
+      },
+      {
+        "label": "expiresInMinutesByThisPod",
+        "code": "40"
       }
     ],
     "chunked-events": [

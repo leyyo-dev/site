@@ -174,13 +174,32 @@ failing recovery is logged and the others still run.
 **Situation.** A run that waits three days for a bank transfer must survive deploys, be woken
 once across pods, and be found by the webhook's signal.
 
-**What Leyyo offers.** `entityRunStore()`, `entityBlueprintStore()` and `delayedDelayer(...)` of
-`@leyyo/flow-entity`: runs and blueprints are entity records in the service's own database, a
-signal and the recovery find runs by queries, and waits are delayed jobs.
+**What Leyyo offers.** `recordsRunStore()` of `@leyyo/flow-records` (since 2026-12-02; before,
+`entityRunStore()` of `@leyyo/flow-entity`), `entityBlueprintStore()` and `delayedDelayer(...)` of
+`@leyyo/flow-entity`: runs are system records and blueprints entity records in the service's own
+database, a signal and the recovery find runs by queries, and waits are delayed jobs.
 
 **What it brings.** The engine runs on the database the service has; no workflow cluster.
 
-**flow-u119** flow-t115, flow-t116, flow-t117
+**flow-u119** flow-t116, flow-t243, flow-t244, flow-t245, flow-t246, flow-t247, flow-t251
+
+### Flow runs on any database, named as the platform's own tables (2026-12-02)
+
+**Situation.** A service keeps its flows' runs in the database it has, PostgreSQL in one team and
+MongoDB or Couchbase in another; a database administrator must see at a glance which tables are the
+platform's, and a run must never be cached, versioned into history or sent to the outbox like a
+business record.
+
+**What Leyyo offers.** `recordsRunStore({ store })` of `@leyyo/flow-records`: the runs are system
+records of `@leyyo/entity-records` on any entity store, in `leyyo_flow_runs` and
+`leyyo_flow_run_signals` (the prefix `LEYYO_TABLE_PREFIX`), each run written by revision, a signal
+found through its own collection, the stale runs through an index. The blueprints, tasks and tables,
+which people edit, stay entities.
+
+**What it brings.** One run store for every database the service may use, no driver of the flows'
+own, and system tables that cannot be mistaken for the application's.
+
+**flow-u254** flow-t243, flow-t244, flow-t245, flow-t246, flow-t247, flow-t248, flow-t249, flow-t250, flow-t251
 
 ### Drafts, published and archived flows (2026-11-26)
 

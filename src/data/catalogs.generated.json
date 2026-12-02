@@ -26934,7 +26934,7 @@
       "package": "@leyyo/caller-gateway",
       "repo": "caller-mono",
       "source": "workspaces/gateway/src/config/gateway.config.ts",
-      "line": 18,
+      "line": 19,
       "prefix": "CALLER_GATEWAY"
     },
     {
@@ -26954,7 +26954,7 @@
       "package": "@leyyo/caller-ip",
       "repo": "caller-mono",
       "source": "workspaces/ip/src/config/ip.config.ts",
-      "line": 17,
+      "line": 18,
       "prefix": "CALLER_IP"
     },
     {
@@ -32763,8 +32763,8 @@
       "name": "FlowBlueprintRecord",
       "package": "@leyyo/flow-entity",
       "repo": "flow-mono",
-      "source": "workspaces/entity/src/entity-run-store.ts",
-      "line": 48,
+      "source": "workspaces/entity/src/entity-blueprint-store.ts",
+      "line": 28,
       "model": {
         "isolation": [],
         "lookup": {},
@@ -32819,70 +32819,6 @@
           "name": "samples",
           "type": "unknown",
           "isOptional": true,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "fqn": "leyyo.flow.entity.FlowRunRecord",
-      "kind": "entity",
-      "name": "FlowRunRecord",
-      "package": "@leyyo/flow-entity",
-      "repo": "flow-mono",
-      "source": "workspaces/entity/src/entity-run-store.ts",
-      "line": 34,
-      "model": {
-        "isolation": [],
-        "lookup": {},
-        "ref": [],
-        "relations": [],
-        "enums": [],
-        "search": {
-          "high": [],
-          "middle": []
-        },
-        "filterable": [
-          "status",
-          "leaseUntil",
-          "signals"
-        ],
-        "sortable": []
-      },
-      "fields": [
-        {
-          "name": "id",
-          "type": "leyyo.core.PlainText",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "flow",
-          "type": "leyyo.core.PlainText",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "status",
-          "type": "leyyo.core.PlainText",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "leaseUntil",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "signals",
-          "type": "string[]",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "run",
-          "type": "unknown",
-          "isOptional": false,
           "isSecret": false
         }
       ]

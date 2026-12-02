@@ -2874,7 +2874,7 @@
                   "name": "a forged Caller header from an untrusted peer is refused, whatever it claims to come through",
                   "package": "@leyyo/caller-gateway",
                   "file": "workspaces/gateway/test/gateway.test.ts",
-                  "line": 324
+                  "line": 338
                 }
               ]
             }
@@ -2904,7 +2904,7 @@
           "title": "Sessions kept in the database, safely (2026-11-14)",
           "isPlanned": false,
           "line": 264,
-          "body": "**Situation.** Sessions must survive a restart and be shared by every pod. A logout running at the\nsame time as a slow request must not be undone when that request saves the session.\n\n**In NestJS.** express-session with a store package (connect-redis, connect-mongo), configured as\nExpress middleware; HTTP only. A store keeping sessions in Redis alone loses them on a restart.\n\n**What Leyyo offers.** `@leyyo/caller-session`, with the id in a signed cookie and the values in a\ncollection of `@leyyo/document` (or in memory for tests):\n\n```ts\npipeline.use(registry.get(CallerSession));\nsessions.useStore(sessionStores.document(documents.get().collection('sessions')));\n\nconst session = sessions.of(ctx);\nsession.set('cart', items);\nsession.regenerate(); // a new id after a sign-in\nsession.destroy(); // sign-out\n```\n\n**What it brings.**\n\n- A loaded session is written back only while the store still has it, so a concurrent logout\n  wins.\n- Ended sessions are swept in batches; the memory store is bounded and warns outside a local run.\n- With `CALLER_COOKIE=off` sessions refuse every call, instead of trusting unsigned ids.\n- `caller.sessionId` follows `regenerate()` and `destroy()`; a token's session id wins.\n- A rolling session still ends `CALLER_SESSION_MAX_LIFETIME_MS` (seven days) after it was made,\n  however often it is used; `regenerate()` keeps its creation time. express-session has no\n  absolute lifetime: a team keeps a creation time in the session and checks it itself.",
+          "body": "**Situation.** Sessions must survive a restart and be shared by every pod. A logout running at the\nsame time as a slow request must not be undone when that request saves the session.\n\n**In NestJS.** express-session with a store package (connect-redis, connect-mongo), configured as\nExpress middleware; HTTP only. A store keeping sessions in Redis alone loses them on a restart.\n\n**What Leyyo offers.** `@leyyo/caller-session`, with the id in a signed cookie and the values in\nthe system records of an entity store (`@leyyo/caller-session-records`, the table\n`leyyo_caller_sessions` on any database of the entity stores; in memory for tests):\n\n```ts\npipeline.use(registry.get(CallerSession));\nsessions.useStore(recordsSessionStore({ store: 'main' }));\n\nconst session = sessions.of(ctx);\nsession.set('cart', items);\nsession.regenerate(); // a new id after a sign-in\nsession.destroy(); // sign-out\n```\n\n**What it brings.**\n\n- A loaded session is written back only while the store still has it, so a concurrent logout\n  wins.\n- Ended sessions are swept by the database's clock, the same moment on every pod; the memory store\n  is bounded and warns outside a local run.\n- A client that drops its cookie on every call never gets a session id counted for it: a new\n  session's id is the caller's only once something is written into it.\n- With `CALLER_COOKIE=off` sessions refuse every call, instead of trusting unsigned ids.\n- `caller.sessionId` follows `regenerate()` and `destroy()`; a token's session id wins.\n- A rolling session still ends `CALLER_SESSION_MAX_LIFETIME_MS` (seven days) after it was made,\n  however often it is used; `regenerate()` keeps its creation time. express-session has no\n  absolute lifetime: a team keeps a creation time in the session and checks it itself.",
           "labels": [
             {
               "id": "caller-u20",
@@ -2916,7 +2916,7 @@
                   "name": "a rolling session ends maxLifetimeMs after its creation however often it is used",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 388
+                  "line": 383
                 }
               ]
             }
@@ -2927,7 +2927,7 @@
           "slug": "caller-u21",
           "title": "CSRF tokens bound to the session (2026-11-13)",
           "isPlanned": true,
-          "line": 298,
+          "line": 302,
           "body": "**Situation.** Routes called by browsers with cookies need CSRF protection, also for plain HTML\nforms that cannot send a header, and a token planted from a sibling subdomain must not work.\n\n**In NestJS.** csrf-csrf (double submit, with session binding through a getter) is a good\ncommunity package; reading the token from a form field and giving it to a template is the team's\ncode.\n\n**What Leyyo offers.** `@CallerCsrf()` of `@leyyo/caller-csrf`: a double-submit token in a signed\n`__Host-csrf` cookie, sent back in the `Csrf-Token` header or the `_csrf` form field, and bound to\n`caller.sessionId` when the call has one. The page gets it from the context.\n\n```ts\n@Post('/orders')\n@CallerCsrf()\ncreate(input: NewOrderDto): Promise<OrderDto> { ... }\n```\n\n```html\n<input type=\"hidden\" name=\"_csrf\" value=\"{{#context}}leyyo.caller.Csrf.token{{/context}}\" />\n```\n\n**What it brings.**\n\n- A token of another session is refused; the `__Host-` cookie cannot be set from a subdomain.\n- Forms and scripts work the same way; the header wins when both are sent.\n- No package depends on the template engine: the token is a context field marked `render`.",
           "labels": [{ "id": "caller-u21", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -2936,7 +2936,7 @@
           "slug": "caller-u22",
           "title": "Cookies and CSRF tokens on a key ring that rotates (2026-11-18)",
           "isPlanned": true,
-          "line": 329,
+          "line": 333,
           "body": "**Situation.** A session cookie signed with a secret is readable by the browser (and by whatever\nreads its storage), and the secret is one value that someone has to rotate by hand. A team wants\nthe cookie unreadable and its keys rotated on their own, without logging everyone out.\n\n**In NestJS.** cookie-parser signs with secrets; encryption means express-session's store or a\nhand-written cipher around `res.cookie`, and the key rotation is the team's own work. ASP.NET Core\ndoes it with its Data Protection API.\n\n**What Leyyo offers.** When `@leyyo/protect` is set up (an optional peer: imported by the\napplication, a key store, `PROTECT_MASTER_KEYS`), `cookieJar.setSigned` encrypts the value with\nthe key ring for the purpose `caller.cookie` and the cookie's name (`p:<payload>`), and the CSRF\ntoken is bound to its session through the purpose `caller.csrf`. Nothing else changes in the code.\n\n```ts\nimport { dataProtection } from '@leyyo/protect';\nimport { EntityKeyStore } from '@leyyo/protect-entity';\n\ndataProtection.configure({ store: new EntityKeyStore() });\ncookieJar.setSigned(ctx, 'sid', sessionId); // p:<AES-256-GCM payload>, unreadable in the browser\n```\n\n**What it brings.**\n\n- The browser sees no session id, user id or cart in a cookie, and a value cannot be moved from\n  one cookie to another.\n- Keys rotate every 90 days on their own; old cookies keep working until their key is revoked.\n- Moving from secrets to the key ring logs nobody out: `s:` cookies and HMAC-bound CSRF tokens of\n  `CALLER_COOKIE_SECRETS` are still read while the secrets stay set.\n- Without `@leyyo/protect` nothing is loaded and the secrets work as before.",
           "labels": [{ "id": "caller-u22", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -2945,7 +2945,7 @@
           "slug": "caller-u23",
           "title": "Rate limits on every transport (2026-11-14)",
           "isPlanned": true,
-          "line": 363,
+          "line": 367,
           "body": "**Situation.** A login route allows five attempts a minute per IP; the whole API allows a hundred\ncalls a minute per user; GraphQL, WebSocket messages and gRPC calls must count too, and every pod\nmust count together.\n\n**In NestJS.** `@nestjs/throttler` is native, with named limits and a storage interface; Redis\nstorage is a community package. GraphQL and WebSocket need a guard that overrides\n`getRequestResponse`, gRPC has no ready support, and slowing down (rather than refusing) is\nexpress-slow-down, HTTP only.\n\n**What Leyyo offers.** `@RateLimit` of `@leyyo/caller-limit`, on `rate-limiter-flexible`: the\nsame check for HTTP, GraphQL, WebSocket messages and gRPC, counted by IP, user, client, session\nor a function of the call, in memory or in Redis.\n\n```ts\npipeline.use(registry.get(RateLimit)); // every call, CALLER_LIMIT_* settings, bucket 'app'\n\n@Post('/login')\n@RateLimit({ points: 5, windowMs: 60_000, by: 'ip', delayAfter: 3, delayMs: 200 })\nlogin(input: LoginDto): Promise<TokenDto> { ... }\n\nrateLimiter.useRedis({ client: redis }); // ioredis; isNodeRedis: true for node-redis\n```\n\n**What it brings.**\n\n- `RateLimit-Policy` and `RateLimit` headers (the IETF draft's structured form), 429 with\n  `Retry-After`; outside HTTP the error has `retryAfterSeconds`.\n- When Redis fails, the instance's own counters take over until it is back.\n- Callers that cannot be told apart follow `CALLER_LIMIT_ANONYMOUS` (`by-ip` by default), so one\n  client cannot use up the limit of every anonymous caller.\n- A wrong setting fails the config load, not a call.",
           "labels": [{ "id": "caller-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -2954,8 +2954,8 @@
           "slug": "caller-u231",
           "title": "Rate limits a client cannot multiply (2026-11-27)",
           "isPlanned": false,
-          "line": 399,
-          "body": "**Situation.** A login or OTP route allows five attempts a minute per caller. The attacker's\nhost has a routed IPv6 /64 (common at home and in clouds) and sends each attempt from a new\naddress of it, or sends a new random session cookie with each attempt to a route counted by\nsession.\n\n**In NestJS.** `@nestjs/throttler` keys on `req.ip` as it is, so every IPv6 address is a new\ntracker unless `getTracker` is overridden by hand; a session-keyed tracker takes the cookie as\nthe client sends it. express-rate-limit 8 masks IPv6 with `ipv6Subnet` (56 by default).\n\n**What Leyyo offers.** `@RateLimit` keys an IPv6 caller by its /64 (`CALLER_LIMIT_IPV6_PREFIX`),\nand `@CallerSessionId()` writes only the id of a session the store has, so a made-up id is counted\nby its IP.\n\n```ts\npipeline.use(registry.get(CallerIp));\npipeline.use(registry.get(CallerSessionId));\n\n@Post('/otp')\n@RateLimit({ points: 5, windowMs: 60_000, by: 'session' }) // unknown sessions: by their IP\nverify(input: OtpDto): Promise<void> { ... }\n```\n\n```dotenv\nCALLER_LIMIT_IPV6_PREFIX=56 # also group the subnets of a site\n```\n\n**What it brings.**\n\n- Rotating addresses inside one /64 stay one caller, and the counters grow per /64, not per\n  address.\n- IPv4 and IPv4-mapped addresses are counted whole.\n- Random or ended session ids get no counter; the call is counted by its IP.",
+          "line": 403,
+          "body": "**Situation.** A login or OTP route allows five attempts a minute per caller. The attacker's\nhost has a routed IPv6 /64 (common at home and in clouds) and sends each attempt from a new\naddress of it, or sends a new random session cookie with each attempt to a route counted by\nsession.\n\n**In NestJS.** `@nestjs/throttler` keys on `req.ip` as it is, so every IPv6 address is a new\ntracker unless `getTracker` is overridden by hand; a session-keyed tracker takes the cookie as\nthe client sends it. express-rate-limit 8 masks IPv6 with `ipv6Subnet` (56 by default).\n\n**What Leyyo offers.** `@RateLimit` keys an IPv6 caller by its /64 (`CALLER_LIMIT_IPV6_PREFIX`),\nand `@CallerSessionId()` writes only the id of a session the store has, so a made-up id is counted\nby its IP.\n\n```ts\npipeline.use(registry.get(CallerIp));\npipeline.use(registry.get(CallerSessionId));\n\n@Post('/otp')\n@RateLimit({ points: 5, windowMs: 60_000, by: 'session' }) // unknown sessions: by their IP\nverify(input: OtpDto): Promise<void> { ... }\n```\n\n```dotenv\nCALLER_LIMIT_IPV6_PREFIX=56 # also group the subnets of a site\n```\n\n**What it brings.**\n\n- Rotating addresses inside one /64 stay one caller, and the counters grow per /64, not per\n  address.\n- IPv4 addresses and IPv6 addresses that carry one (mapped, translated, compatible) are counted whole.\n- Random or ended session ids get no counter; the call is counted by its IP.",
           "labels": [
             {
               "id": "caller-u231",
@@ -2967,42 +2967,42 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 241
+                  "line": 243
                 },
                 {
                   "id": "caller-t226",
                   "name": "CALLER_LIMIT_IPV6_PREFIX sets the prefix; 128 counts every address; a value out of range fails",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 256
+                  "line": 258
                 },
                 {
                   "id": "caller-t227",
                   "name": "IPv4 addresses, also IPv4-mapped ones, are counted whole; a zone is dropped",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 281
+                  "line": 283
                 },
                 {
                   "id": "caller-t228",
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 419
+                  "line": 414
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 445
+                  "line": 440
                 },
                 {
                   "id": "caller-t230",
                   "name": "@CallerSessionId and @CallerSession read the store once per call",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 499
+                  "line": 496
                 }
               ]
             },
@@ -3016,7 +3016,7 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 241
+                  "line": 243
                 }
               ]
             },
@@ -3030,14 +3030,14 @@
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 419
+                  "line": 414
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 445
+                  "line": 440
                 }
               ]
             }
@@ -3048,7 +3048,7 @@
           "slug": "caller-u24",
           "title": "Renewing the CSRF token after a sign-in on its own (2026-11-24)",
           "isPlanned": false,
-          "line": 440,
+          "line": 444,
           "body": "**Situation.** A sign-in changes the session (a new id against session fixation), so the CSRF\ntoken the page holds, bound to no or the old session, no longer fits: the next call that changes\nsomething would be refused with 403. A sign-out leaves a token bound to a session that is gone.\n\n**In NestJS.** With csrf-csrf the sign-in handler generates a new token itself after\n`req.session.regenerate()`, overwriting the old one; a handler that forgets it ships a login that\nbreaks the next form.\n\n**What Leyyo offers.** `regenerate()` and `destroy()` of `@leyyo/caller-session` tell\n`sessionChanges` of `@leyyo/caller`, and `@leyyo/caller-csrf` renews its token for the new\nsession (unbound after `destroy()`), in its cookie and `csrfContext.token`.\n\n```ts\n@Post('/login')\n@CallerCsrf()\nasync login(input: LoginDto, ctx: HandlerContext): Promise<{ csrfToken: string }> {\n  await signIn(input, ctx); // sessions.of(ctx).regenerate(), ...\n  return { csrfToken: csrfGuard.token(ctx) }; // the token regenerate() renewed\n}\n```\n\n**What it brings.**\n\n- No sign-in or sign-out can forget the renewal; the two packages still do not import each other.\n- An explicit `csrfGuard.renew(ctx)` after it is harmless: the last token wins. It is still needed\n  when the session moves another way (the session of a token).\n- Without `CALLER_COOKIE_SECRETS` or `@leyyo/protect`, `regenerate()` fails at once with\n  `leyyo.caller.cookie.no-secret`, instead of a sign-in whose next call is refused.",
           "labels": [
             {
@@ -3079,7 +3079,7 @@
           "slug": "caller-u25",
           "title": "Time limits on session and limit stores (2026-11-24)",
           "isPlanned": false,
-          "line": 473,
+          "line": 477,
           "body": "**Situation.** A database or a Redis that hangs, rather than fails, must not take the service\nwith it: the session sweep must not stop for good, a call must not wait on a rate-limit counter,\nand a call whose work is done must not answer 5xx because its session could not be written.\n\n**In NestJS.** express-session saves the session before it ends the answer, so a store that\nhangs holds the answer and a store error reaches the error handler; time limits are the store\npackage's business. `@nestjs/throttler` with a Redis storage waits as long as the client does;\nthe insurance limiter of `rate-limiter-flexible` helps only when Redis fails, not when it hangs.\n\n**What Leyyo offers.** Time limits with defaults, and a save that never fails a finished call:\n\n| Key                               | Default | What                                                    |\n| --------------------------------- | ------- | ------------------------------------------------------- |\n| `CALLER_SESSION_SWEEP_TIMEOUT_MS` | `30000` | a sweep past it is given up; the next one runs          |\n| `CALLER_LIMIT_REDIS_TIMEOUT_MS`   | `1000`  | a counter past it is counted by the instance; `0`: none |\n\n**What it brings.**\n\n- A store that hangs once never stops the sweeps; the timeout is logged.\n- A Redis that hangs never holds the calls: the instance counts them, with a warning.\n- A session that cannot be saved after the handler is logged as an error; the call keeps its\n  answer.",
           "labels": [
             {
@@ -3092,21 +3092,21 @@
                   "name": "a sweep the store never answers is given up after sweepTimeoutMs; the next one runs",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 308
+                  "line": 303
                 },
                 {
                   "id": "caller-t202",
                   "name": "a Redis that does not answer in redisTimeoutMs never holds the call; the instance counts it",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 140
+                  "line": 142
                 },
                 {
                   "id": "caller-t203",
                   "name": "a store that fails to save after the handler is logged; the call keeps its answer",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 367
+                  "line": 362
                 }
               ]
             }
@@ -3117,7 +3117,7 @@
           "slug": "caller-u26",
           "title": "Sessions behind a cache (planned, todo [7])",
           "isPlanned": true,
-          "line": 500,
+          "line": 504,
           "body": "**What Leyyo plans.** The session store behind the platform's cache-aside layer with a negative\ncache, so a busy service reads its sessions from the cache and an unknown session id does not\nreach the database again and again.",
           "labels": [{ "id": "caller-u26", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3126,7 +3126,7 @@
           "slug": "caller-u27",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 508,
+          "line": 512,
           "body": "Reading the user agent (`ua-parser-js`, kept on the MIT 1.x line), the reference data of\ncountries, currencies and time zones (`@leyyo/caller-geo` wraps `i18n-iso-countries`,\n`currency-codes`, `country-to-currency` and `countries-and-timezones`, with `IsCountry`,\n`IsCurrency` and `IsTimeZone` validators): a Nest team uses the same libraries directly. Leyyo's\ngain there is the shared `caller` context and one copy of each library per process.",
           "labels": [{ "id": "caller-u27", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3135,7 +3135,7 @@
           "slug": "caller-u275",
           "title": "A repeated request runs once (`Idempotency-Key`, 2026-12-02)",
           "isPlanned": false,
-          "line": 518,
+          "line": 522,
           "body": "**Situation.** A client posts a payment, the connection drops before the answer, and the client\nsends it again. Without a guard the order is placed twice; with a guard that only checks \"seen\nbefore\", the retry gets nothing useful back, and two pods that see the retry and the original at\nthe same moment both run it.\n\n**In NestJS.** Nothing built in: a hand-written interceptor around a Redis `SET NX`, or a\ncommunity package that keeps answers in a cache. Neither tells a retry with another body from a\nreal retry, holds a running request across pods with a lease, or keeps personal data out of the\nstored answer.\n\n**What Leyyo offers.** `@Idempotent()` of `@leyyo/caller-idempotency` on a route: the first call\nwith a key runs under a lease of `@leyyo/lock`, its answer (a success or a 4xx) is kept in a durable\nstore for 24 hours, and a repeat with the same body and route parameters gets it again with\n`Idempotent-Replayed: true`.\n\n```ts\nimport { idempotency, Idempotent } from '@leyyo/caller-idempotency';\n\nidempotency.use(store); // a durable store; memoryIdempotencyStore() of @leyyo/caller-testing in tests\nlocks.use(sqlLockStore('main'));\n\n@Post('/payments')\n@Idempotent({ required: true })\npay(input: PaymentInput): Promise<PaymentDto> { ... }\n```\n\n**What it brings.**\n\n- A retry gets the first answer again, its status, `Location` and body, so the client can go on.\n- Another body with the same key is 422 `IdempotencyKeyReusedError`; a repeat while the first\n  still runs is 409 `IdempotencyKeyRunningError` with `Retry-After`, on every pod at once.\n- A pod that dies while it runs does not lock the key for a day: the key is taken over once its\n  lease ended.\n- A 5xx frees the key, so the client's retry runs again; a 4xx is kept, so a refused request stays\n  refused.\n- Keys are scoped by tenant, caller and route: two users who pick the same key never meet.\n- `@Pii` fields of the stored answer are encrypted with `@leyyo/protect`; the store never holds\n  them in clear, and the replay is whole.\n\n**Why it is shaped this way.** The lock and the record are two things: the lease says who runs now\n(and ends by itself when a pod dies), the record says what the answer was, written with a\nrevision check, so a late answer of a dead pod never overwrites the one that took over.",
           "labels": [
             {
@@ -3257,7 +3257,7 @@
           "slug": "caller-u292",
           "title": "A client sees its quota before it runs out (`RateLimit`, 2026-12-02)",
           "isPlanned": false,
-          "line": 569,
+          "line": 573,
           "body": "**Situation.** A client of a public API calls in bursts. It learns about the limit only from a\n429, so it backs off too late, or it guesses a pause. Libraries that read the headers expect the\nIETF names, not each server's own.\n\n**In NestJS.** `@nestjs/throttler` writes `X-RateLimit-Limit`, `X-RateLimit-Remaining` and\n`X-RateLimit-Reset`, the names of no standard; the draft's `RateLimit-Policy` and `RateLimit`\nare written by hand.\n\n**What Leyyo offers.** `@RateLimit` writes the headers of the IETF draft \"RateLimit header fields\nfor HTTP\" (draft-ietf-httpapi-ratelimit-headers-12) on every counted answer:\n`RateLimit-Policy: \"app\";q=100;w=60` and `RateLimit: \"app\";a=99;w=42`, with `Retry-After` on the\nrefused one.\n\n**What it brings.**\n\n- A client knows its quota and how long until the window ends on every answer, and slows down\n  before the 429.\n- A call counted by the app's limit and its route's lists both policies.\n- The headers name no class, method, IP or user: a route's own bucket is `route`, and there is no\n  partition key.\n\n**Why it is shaped this way.** The draft lets a server send the fields on every answer or only\nnear the limit (5.1). Every answer: two short headers cost nothing next to a call, and a client\nthat sees them only near the limit cannot tell \"far from it\" from \"no limit\".",
           "labels": [
             {
@@ -3270,21 +3270,21 @@
                   "name": "every counted answer carries RateLimit-Policy and RateLimit in their structured form",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 309
+                  "line": 346
                 },
                 {
                   "id": "caller-t279",
                   "name": "a refused call has a=0 and a Retry-After no earlier than the end of the window",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 325
+                  "line": 362
                 },
                 {
                   "id": "caller-t280",
                   "name": "two limiters of one call list both policies; a route bucket and the caller stay hidden",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 336
+                  "line": 373
                 }
               ]
             }
@@ -3295,7 +3295,7 @@
           "slug": "caller-u293",
           "title": "A cross-site request refused without a token (Fetch Metadata, 2026-12-02)",
           "isPlanned": false,
-          "line": 598,
+          "line": 602,
           "body": "**Situation.** A single-page app posts to its own API with a cookie session. The double-submit\ntoken works, but every call has to carry it, and a page that forgot it gets a 403 that looks like\nan attack.\n\n**In NestJS.** `csurf` is deprecated; the tokens are a community package (`csrf-csrf`), and Fetch\nMetadata is a hand-written middleware.\n\n**What Leyyo offers.** `@CallerCsrf()` reads the browser's `Sec-Fetch-Site` first: a call of the\npage's own origin passes without a token, a cross-site one that changes something is refused with\n`CrossSiteRequestError` (403), and the rest (a sibling subdomain, an old browser, another client)\nfalls back to the token.\n\n**What it brings.**\n\n- The classic CSRF, a form or a script on another site posting with the user's cookie, is refused\n  by a header no page can forge, also when a token leaked.\n- Same-origin calls need no token.\n- A partner origin can be let through to the token check (`CALLER_CSRF_CROSS_SITE_ORIGINS`).",
           "labels": [
             {
@@ -3340,7 +3340,7 @@
           "slug": "caller-u294",
           "title": "The real browser behind a reduced User-Agent (Client Hints, 2026-12-02)",
           "isPlanned": false,
-          "line": 621,
+          "line": 625,
           "body": "**Situation.** Chrome freezes its `User-Agent`: the minor version is `0.0.0`, Android devices are\nall `K`, and Edge, Opera and Brave look like Chrome. Statistics and support screens show the wrong\nbrowser and miss phones.\n\n**In NestJS.** Nothing built in; a UA parser in an interceptor, the hints read by hand.\n\n**What Leyyo offers.** `@CallerAgent()` reads `Sec-CH-UA`, `Sec-CH-UA-Platform` and\n`Sec-CH-UA-Mobile` next to `User-Agent`: the significant brand, the platform and the mobile flag\nwin over the reduced agent.\n\n**What it brings.**\n\n- `caller.browser` is `Edge` for Edge, `caller.os` the real platform, `caller.deviceType` `mobile`\n  for a phone behind `Android 10; K`.\n- No `Accept-CH`, so no high-entropy hints are asked for: no new fingerprinting surface.",
           "labels": [
             {
@@ -3378,7 +3378,7 @@
           "slug": "caller-u295",
           "title": "The caller's own time zone (`Timezone`, 2026-12-02)",
           "isPlanned": false,
-          "line": 641,
+          "line": 645,
           "body": "**Situation.** A report shows \"today\" or a reminder fires at 9:00 in the user's time. The zone of\nthe IP is a guess that is wrong behind a VPN, a mobile network or a travelling user; the app knows\nthe real one.\n\n**In NestJS.** Nothing built in; the app sends a custom header and every handler reads and checks\nit.\n\n**What Leyyo offers.** `@CallerLanguage()` reads a `Timezone` header with an IANA name into\n`caller.timeZone`, checked against the runtime's time zone data, and marks it\n`caller.isTimeZoneStated`; `@CallerIp()` never replaces it with the IP's guess.\n\n**What it brings.**\n\n- One place for the caller's zone, `caller.timeZone`, whichever middleware wrote it.\n- A value that is not a known zone (an offset, a typo, an injection attempt) is ignored, never\n  stored or passed on.",
           "labels": [
             {
@@ -5754,7 +5754,7 @@
                   "name": "a malformed trusted list fails the load and configure",
                   "package": "@leyyo/caller-gateway",
                   "file": "workspaces/gateway/test/gateway.test.ts",
-                  "line": 361
+                  "line": 375
                 }
               ]
             }
@@ -11864,7 +11864,7 @@
                   "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 341
+                  "line": 336
                 },
                 {
                   "id": "file-t133",
@@ -17697,7 +17697,7 @@
           "title": "Flow runs that survive restarts: entity stores and delayed jobs (2026-11-26)",
           "isPlanned": false,
           "line": 292,
-          "body": "**Situation.** A run that waits three days for a bank transfer must survive deploys, be woken\nonce across pods, and be found by the webhook's signal.\n\n**What Leyyo offers.** `entityRunStore()`, `entityBlueprintStore()` and `delayedDelayer(...)` of\n`@leyyo/flow-entity`: runs and blueprints are entity records in the service's own database, a\nsignal and the recovery find runs by queries, and waits are delayed jobs.\n\n**What it brings.** The engine runs on the database the service has; no workflow cluster.",
+          "body": "**Situation.** A run that waits three days for a bank transfer must survive deploys, be woken\nonce across pods, and be found by the webhook's signal.\n\n**What Leyyo offers.** `recordsRunStore()` of `@leyyo/flow-records` (since 2026-12-02; before,\n`entityRunStore()` of `@leyyo/flow-entity`), `entityBlueprintStore()` and `delayedDelayer(...)` of\n`@leyyo/flow-entity`: runs are system records and blueprints entity records in the service's own\ndatabase, a signal and the recovery find runs by queries, and waits are delayed jobs.\n\n**What it brings.** The engine runs on the database the service has; no workflow cluster.",
           "labels": [
             {
               "id": "flow-u119",
@@ -17705,25 +17705,133 @@
               "text": null,
               "tests": [
                 {
-                  "id": "flow-t115",
-                  "name": "a run waits in an entity record and its signal finds it by a query",
-                  "package": "@leyyo/flow-entity",
-                  "file": "workspaces/entity/test/entity-flow-store.test.ts",
-                  "line": 84
-                },
-                {
                   "id": "flow-t116",
                   "name": "a delayed job wakes a run at its time, past restarts",
                   "package": "@leyyo/flow-entity",
                   "file": "workspaces/entity/test/entity-flow-store.test.ts",
-                  "line": 92
+                  "line": 89
                 },
                 {
-                  "id": "flow-t117",
-                  "name": "a write of an old revision is RunChangedError, and a stale run is found",
-                  "package": "@leyyo/flow-entity",
-                  "file": "workspaces/entity/test/entity-flow-store.test.ts",
-                  "line": 104
+                  "id": "flow-t243",
+                  "name": "on ${name}: a run is found as it was inserted, and a missing id is undefined",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 49
+                },
+                {
+                  "id": "flow-t244",
+                  "name": "on ${name}: a write at the run's revision gives the next one; an old revision or a missing run is RunChangedError",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 61
+                },
+                {
+                  "id": "flow-t245",
+                  "name": "on ${name}: of two writes of one revision at once, one passes and the other is RunChangedError",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 87
+                },
+                {
+                  "id": "flow-t246",
+                  "name": "on ${name}: a signal finds the running and waiting runs that wait for it, never ended runs, other keys or runs that moved on",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 106
+                },
+                {
+                  "id": "flow-t247",
+                  "name": "on ${name}: the stale runs are the running ones whose lease ended before the time",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 124
+                },
+                {
+                  "id": "flow-t251",
+                  "name": "the engine runs on records: a signal finds the waiting run, its signal goes when it ends, a dead driver is taken over",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/memory.test.ts",
+                  "line": 110
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flow-u254",
+          "slug": "flow-u254",
+          "title": "Flow runs on any database, named as the platform's own tables (2026-12-02)",
+          "isPlanned": false,
+          "line": 306,
+          "body": "**Situation.** A service keeps its flows' runs in the database it has, PostgreSQL in one team and\nMongoDB or Couchbase in another; a database administrator must see at a glance which tables are the\nplatform's, and a run must never be cached, versioned into history or sent to the outbox like a\nbusiness record.\n\n**What Leyyo offers.** `recordsRunStore({ store })` of `@leyyo/flow-records`: the runs are system\nrecords of `@leyyo/entity-records` on any entity store, in `leyyo_flow_runs` and\n`leyyo_flow_run_signals` (the prefix `LEYYO_TABLE_PREFIX`), each run written by revision, a signal\nfound through its own collection, the stale runs through an index. The blueprints, tasks and tables,\nwhich people edit, stay entities.\n\n**What it brings.** One run store for every database the service may use, no driver of the flows'\nown, and system tables that cannot be mistaken for the application's.",
+          "labels": [
+            {
+              "id": "flow-u254",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "flow-t243",
+                  "name": "on ${name}: a run is found as it was inserted, and a missing id is undefined",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 49
+                },
+                {
+                  "id": "flow-t244",
+                  "name": "on ${name}: a write at the run's revision gives the next one; an old revision or a missing run is RunChangedError",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 61
+                },
+                {
+                  "id": "flow-t245",
+                  "name": "on ${name}: of two writes of one revision at once, one passes and the other is RunChangedError",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 87
+                },
+                {
+                  "id": "flow-t246",
+                  "name": "on ${name}: a signal finds the running and waiting runs that wait for it, never ended runs, other keys or runs that moved on",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 106
+                },
+                {
+                  "id": "flow-t247",
+                  "name": "on ${name}: the stale runs are the running ones whose lease ended before the time",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/run-store-suite.ts",
+                  "line": 124
+                },
+                {
+                  "id": "flow-t248",
+                  "name": "a second insert of a run id is RunChangedError and leaves the first run",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/memory.test.ts",
+                  "line": 86
+                },
+                {
+                  "id": "flow-t249",
+                  "name": "keeps two collections in the namespace flow and plans them with their indexes",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/memory.test.ts",
+                  "line": 95
+                },
+                {
+                  "id": "flow-t250",
+                  "name": "on ${name}: two pods that open at once on a new store both create the collections and open",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/schema-race.ts",
+                  "line": 13
+                },
+                {
+                  "id": "flow-t251",
+                  "name": "the engine runs on records: a signal finds the waiting run, its signal goes when it ends, a dead driver is taken over",
+                  "package": "@leyyo/flow-records",
+                  "file": "workspaces/records/test/memory.test.ts",
+                  "line": 110
                 }
               ]
             }
@@ -17734,7 +17842,7 @@
           "slug": "flow-u124",
           "title": "Flow runs on every pod: a queue (2026-11-26)",
           "isPlanned": false,
-          "line": 305,
+          "line": 324,
           "body": "**Situation.** The shop runs thousands of flows a day; one pod must not drive them all, and a pod\nthat takes a run must not lose it when it dies.\n\n**What Leyyo offers.** `flowEngine.use({ queue })` with a `FlowQueue` that adds a job of the\napplication's queue (`@leyyo/queue`); its worker calls `flowEngine.drive(runId)` on whichever pod\ntakes the job. The run's lease keeps two pods from driving it, and the recovery hands a run whose\njob was lost to the queue again.\n\n**What it brings.** Flows spread over the pods of a service with the queue it has; the engine knows\nno queue system.",
           "labels": [
             {
@@ -17772,7 +17880,7 @@
           "slug": "flow-u129",
           "title": "A flow for every order: triggers (2026-11-26)",
           "isPlanned": false,
-          "line": 320,
+          "line": 339,
           "body": "**Situation.** Every order the shop's webhook receives starts the confirmation flow; publishing a\nnew version of the flow must switch the webhook over, and a deploy must not leave it listening.\n\n**What Leyyo offers.** A trigger connector (`listen` with `emit`) at the start of a blueprint and\n`flowEngine.activate(blueprint)`: the trigger listens from the ready stage to the drain, each emit\nstarts a run, `deactivate` stops it. Inputs given as JSON Schemas are checked with Ajv.\n\n**What it brings.** Flows start themselves from events, without a handler per flow.",
           "labels": [
             {
@@ -17810,7 +17918,7 @@
           "slug": "flow-u137",
           "title": "Drafts, published and archived flows (2026-11-26)",
           "isPlanned": false,
-          "line": 333,
+          "line": 352,
           "body": "**Situation.** A clerk edits the shop's order flow for a week before it goes live; once live, the\nruns started on it must never see it change, and replacing it with a new version must stop the old\none's webhook without breaking the orders it is handling.\n\n**What Leyyo offers.** `flowBlueprints` of `@leyyo/flow-entity`: `saveDraft` keeps a draft that may\nchange, `publish` checks it and lets its triggers listen, `archive` stops them while its runs go\non; the moves are a state machine of `@leyyo/flow-fsm`, so a move it lacks is\n`TransitionNotAllowedError`, and a draft saved over a published version is\n`BlueprintPublishedError`.\n\n**What it brings.** Editing and going live are two steps, and a version that ran is the version\nthat stays.",
           "labels": [
             {
@@ -17855,7 +17963,7 @@
           "slug": "flow-u147",
           "title": "One payment flow that every flow calls (2026-11-26)",
           "isPlanned": false,
-          "line": 350,
+          "line": 369,
           "body": "**Situation.** The shop's order, subscription and repair flows all charge a card the same way; the\npayment steps must be written once, run on their own record, and a failed or cancelled payment\nmust reach the flow that waited for it.\n\n**What Leyyo offers.** The built-in node `FlowCall`: `wait` goes on with the callee's outputs or by\n`error` with its failure, `start` goes on at once; the callee is a run of its own that names its\ncaller and gets its `$ctx`. `flowEngine.checkCalls` refuses flows that call each other and\ncallees that are not published; `maxCallDepth` stops what only shows at run time;\n`flowEngine.cancel` cancels a run with the runs it waits for, which close their open human\ntasks as `cancelled`, so nobody answers a task of a stopped flow.\n\n**What it brings.** Shared sub-flows without copies, with records small enough to keep for years.",
           "labels": [
             {
@@ -17928,7 +18036,7 @@
           "slug": "flow-u154",
           "title": "An expense claim a manager approves: human tasks (2026-11-26)",
           "isPlanned": false,
-          "line": 367,
+          "line": 386,
           "body": "**Situation.** An employee's expense claim waits for their manager or anyone in finance; a\nrejection needs a reason, the employee may not approve their own claim, a board decision needs two\nvotes but one veto is enough, and a claim nobody answers in three days goes to escalation.\n\n**What Leyyo offers.** The built-in node `Task`: its buttons are ports with kinds, a JSON Schema\nchecks the form's data, a button may ask for its own fields; `assignees` by user, role and group\n(references fill them from the run), `requester` for four eyes, `quorum` and `decisive` for\nseveral people, `dueMs` for the `timeout` port. `flowTasks.inbox(actor)` lists the open tasks a\nperson may answer; `claim`, `release`, `delegate`, `complete` and `cancel` work on them, and\n`entityTaskStore()` keeps them in the service's database.\n\n**What it brings.** Approvals inside the flow, without a second workflow product; the application\ndraws only the inbox.",
           "labels": [
             {
@@ -17983,7 +18091,7 @@
                   "name": "the inbox queries open task records by user and group; a stale write is refused",
                   "package": "@leyyo/flow-entity",
                   "file": "workspaces/entity/test/entity-task-store.test.ts",
-                  "line": 44
+                  "line": 50
                 },
                 {
                   "id": "flow-t182",
@@ -18001,7 +18109,7 @@
           "slug": "flow-u203",
           "title": "A claim nobody answers: reminders and escalations (2026-11-26)",
           "isPlanned": false,
-          "line": 385,
+          "line": 404,
           "body": "**Situation.** An expense claim sits with a manager on holiday; the employee wants it reminded\ndaily, the manager wants to push it to tomorrow, and after two days the finance lead must be able\nto answer it too.\n\n**What Leyyo offers.** `remindMs` and `flowTasks.onRemind` remind until the deadline,\n`flowTasks.snooze` moves the next reminder, `escalations` add assignees after their time\n(`flowTasks.onEscalate`), on timers or delayed jobs; publishing refuses a button that leads\nnowhere.\n\n**What it brings.** Tasks that do not stall, without a scheduler written for each flow.",
           "labels": [
             {
@@ -18046,7 +18154,7 @@
           "slug": "flow-u161",
           "title": "Trying a flow before it is published: simulation (2026-11-26)",
           "isPlanned": false,
-          "line": 400,
+          "line": 419,
           "body": "**Situation.** The clerk who builds the confirmation flow wants to see what happens when the email\nbounces, without mailing a customer, waiting a day or reading the signing key.\n\n**What Leyyo offers.** `flowEngine.simulate(blueprint, { samples, scenario })`: samples answer the\nnodes with side effects (an output and a port, or an error), a scenario picks one per node, pure\nnodes and logic run for real, delays pass at once, secrets are placeholders. The answer is a trace\nof every step, the nodes never reached and the problems (samples off their schema, side effects\nwithout samples, waits nobody answers).\n\n**What it brings.** A flow tried in the editor and asserted in CI with the same samples.",
           "labels": [
             {
@@ -18105,7 +18213,7 @@
           "slug": "flow-u199",
           "title": "Every failure tried in CI: scenarios, callees and kept samples (2026-11-26)",
           "isPlanned": false,
-          "line": 415,
+          "line": 434,
           "body": "**Situation.** The order flow has a dozen samples, a payment flow it calls, and a team that wants\nevery failing path of it tried before each deploy.\n\n**What Leyyo offers.** `flowEngine.scenarios(blueprint, samples)` makes one scenario per sample\nthat leaves by a negative or error port; `callees` simulates the called payment flow with its own\nsamples; the trace shows the callee and the state changes; `flowBlueprints.saveSamples` keeps the\nsamples with the version.\n\n**What it brings.** The failures of a flow tried as a matter of course, with samples that travel\nwith the flow.",
           "labels": [
             {
@@ -18143,7 +18251,7 @@
           "slug": "flow-u165",
           "title": "Prices from tables: lookups and decision tables (2026-11-26)",
           "isPlanned": false,
-          "line": 430,
+          "line": 449,
           "body": "**Situation.** The shop's pricing flow needs the tax rate of a country and the discount of a\ncustomer; finance changes the rates and the discount rules more often than the flow.\n\n**What Leyyo offers.** The built-in nodes `Lookup` (a key to a value with a default, or the port\n`missing`) and `DecisionTable` (rows of conditions with the operators of the filters, the hit\npolicies first, unique and all, the port `no-match`); a table sits in the node or is named and\nread from a table store the application attaches, so several flows share it.\n\n**What it brings.** Business rules as data that a person edits and a simulation tries, not code.",
           "labels": [
             {
@@ -18181,7 +18289,7 @@
           "slug": "flow-u195",
           "title": "Rates that finance changes: named tables on entities (2026-11-26)",
           "isPlanned": false,
-          "line": 444,
+          "line": 463,
           "body": "**Situation.** Finance publishes a new tax table every quarter; the flows that price orders name\nthe table they were built on, and a running flow must never see its table change.\n\n**What Leyyo offers.** `entityTableStore()` of `@leyyo/flow-entity`: tables saved by name and\nversion (`velo.tax.Rates@2`) in the service's database, a kept version never changing, read by the\n`Lookup` and `DecisionTable` nodes through `flowEngine.use({ tables })`.\n\n**What it brings.** Business tables that change without a deploy and without touching running flows.",
           "labels": [
             {
@@ -18205,7 +18313,7 @@
           "slug": "flow-u169",
           "title": "Totals without code: expressions (2026-11-26)",
           "isPlanned": false,
-          "line": 457,
+          "line": 476,
           "body": "**Situation.** The shop's flow needs the total of an order and a line for its invoice; a mapping\nor a table cannot compute them, and code typed into a blueprint would run on the server.\n\n**What Leyyo offers.** `@leyyo/flow-expression`: the node `Expression` evaluates a JSONata\nexpression over the values references give it (`$sum(items.(price * qty))`), without `eval`; a\nbroken expression is refused when the flow is checked, a failing one is `ExpressionFailedError`.\n\n**What it brings.** The computations of a flow as data an editor shows, with no code to deploy.",
           "labels": [
             {
@@ -18250,7 +18358,7 @@
           "slug": "flow-u173",
           "title": "A few lines of a partner's code, isolated: the Code node (2026-11-26)",
           "isPlanned": false,
-          "line": 470,
+          "line": 489,
           "body": "**Situation.** A partner maps its own order format inside a flow and cannot ship a connector to\nthe shop's repository; code typed into an editor must not reach the server, other tenants or the\nsecrets, nor block a pod with a loop.\n\n**What Leyyo offers.** `@leyyo/flow-code`, off until `flowCode.enable()`: the node `Code` runs\nJavaScript in QuickJS on WebAssembly, a fresh sandbox per run without network, files, timers or\nhost objects, stopped at its time and memory limits (`CodeLimitError`); `flowCode.permission`\nnames who may write such code.\n\n**What it brings.** The rare case that needs code, without remote code execution.",
           "labels": [
             {
@@ -18295,7 +18403,7 @@
           "slug": "flow-u178",
           "title": "A saga that waits for days, on Temporal (2026-11-26)",
           "isPlanned": false,
-          "line": 485,
+          "line": 504,
           "body": "**Situation.** A service whose company already runs Temporal wants its order sagas there: waits of\ndays for a bank transfer, the retries and the deadlines kept by the cluster, the history in\nTemporal's UI.\n\n**What Leyyo offers.** `@leyyo/flow-saga-temporal`: the same `sagas.define` steps, started with\n`temporalSagas.start(saga, data, { id })` and run by `temporalSagas.worker(...)`; refusals undo\nthe completed steps at once, runtime failures are tried again by Temporal with the step's retry,\nwaits end with `temporalSagas.signal`, the saga's `timeoutMs` undoes a late run, and `onEnd`\npublishes the end.\n\n**What it brings.** One way to write a saga, two places to keep it: the service's database or\nTemporal.",
           "labels": [
             {
@@ -18389,7 +18497,7 @@
           "slug": "flow-u209",
           "title": "Flows that move between environments: export, preflight, import (2026-11-26)",
           "isPlanned": false,
-          "line": 502,
+          "line": 521,
           "body": "**Situation.** The order flow is built and tried on staging and must reach production with the\npayment flow it calls, without a connector missing there and without changing a version that\nproduction already runs; the payment flow is published again every month, and the order flow\nshould always call its latest version.\n\n**What Leyyo offers.** A `FlowCall` without a version runs the latest published version, pinned\nfor each run. `flowExports.manifest` (and `flowBlueprints.export(refs, { withSamples })`) carries\nthe flows, the flows they call, their connectors and samples; `preflight` names what stops the\nimport; `import` keeps them (as drafts on entities, for a person to publish).\n\n**What it brings.** Flows promoted like code, checked before they land.",
           "labels": [
             {
@@ -18448,7 +18556,7 @@
           "slug": "flow-u214",
           "title": "Deadlines in working hours, and who did what (2026-11-26)",
           "isPlanned": false,
-          "line": 518,
+          "line": 537,
           "body": "**Situation.** An approval is due in two working days, not over the weekend, and the audit asks who\nclaimed, delegated and approved each claim.\n\n**What Leyyo offers.** `flowTasks.useCalendar(workdayCalendar(...))` counts deadlines, reminders,\nescalations and snoozes in working hours with holidays; every change of a task is in its `log`\nand goes to `flowTasks.onLogged` for the history.\n\n**What it brings.** Fair deadlines and an audit trail of every task, written once.",
           "labels": [
             {
@@ -18479,7 +18587,7 @@
           "slug": "flow-u132",
           "title": "Names an editor makes, outcomes a dashboard counts (2026-11-26)",
           "isPlanned": false,
-          "line": 531,
+          "line": 550,
           "body": "**Situation.** An editor adds nodes without asking for a name, and samples and runs refer to them\nfor good; the operations team wants to see which flows end badly.\n\n**What Leyyo offers.** `blueprintIds.addNode` and `addEdge` give `node-{n}` and `edge-{n}` with a\ncounter kept in the blueprint; the engine counts every step by the kind of the port it left by\n(`flow_steps_total{port_kind}`) and every run by how it ended (`flow_runs_total`).\n\n**What it brings.** Ids that never come back after a delete, and the negative outcomes of every\nflow on one dashboard.",
           "labels": [
             {
@@ -18510,7 +18618,7 @@
           "slug": "saga-u8",
           "title": "Placing an order over stock, payment and shipping: a saga (2026-11-18)",
           "isPlanned": false,
-          "line": 545,
+          "line": 564,
           "body": "**Situation.** Placing an order touches three services: the stock service reserves the items, the\npayment service charges the card, the shipping service books a carrier. There is no transaction\nacross them. When the carrier refuses the parcel, the card has to be refunded and the items\nreleased, in that order; when the payment service is down for a minute, the charge should be tried\nagain, not the whole order undone; and when the pod that drives the order dies in the middle, the\norder must not stay half done.\n\n**In NestJS.** `@nestjs/cqrs` has sagas, but they are RxJS streams that map events to commands in\nmemory: no state is kept, nothing undoes completed steps, a dead process forgets the process, and\nretries are the team's code. Teams write a state table and a poller by hand, or run Temporal or a\nworkflow engine as infrastructure.\n\n**What Leyyo offers.** `sagas.define` lists the steps; each sends a command through\n`commands.send` of `@leyyo/cqrs` (in the process or routed to the owning service) and may have a\ncompensating command. The run is an entity record written after every step with its revision; its\nend goes to the outbox in the same transaction.\n\n```ts\nexport const placeOrder = sagas.define<PlaceOrderData>({\n  fqn: FQN.of('PlaceOrder'),\n  steps: [\n    {\n      name: 'reserve-stock',\n      run: (data, ctx) =>\n        Object.assign(new ReserveStock(), { orderId: data.orderId, key: ctx.key }),\n      compensate: (data, results) =>\n        Object.assign(new ReleaseStock(), { reservationId: results['reserve-stock'] }),\n    },\n    {\n      name: 'charge',\n      run: (data, ctx) =>\n        Object.assign(new ChargeCard(), {\n          orderId: data.orderId,\n          amount: data.amount,\n          key: ctx.key,\n        }),\n      compensate: (data, results) =>\n        Object.assign(new RefundCard(), { paymentId: results['charge'] }),\n      retry: { times: 5, delayMs: 500 },\n    },\n    {\n      name: 'ship',\n      run: (data, ctx) => Object.assign(new ShipOrder(), { orderId: data.orderId, key: ctx.key }),\n    },\n  ],\n});\n\nconst run = await placeOrder.start({ orderId, amount }, { id: `place-order-${orderId}` });\n```\n\n**What it brings.**\n\n- A refused step (a 4xx error) undoes the completed steps at once, last first; a runtime failure\n  (5xx, a timeout) is tried again with backoff first.\n- A compensation that keeps failing leaves the run `failed`, logged, with `{saga}.failed` in the\n  outbox: a person knows, and nothing is undone twice.\n- A pod that dies leaves the run with a lease; the recovery (`FlowHost` of `@leyyo/flow`) of another pod takes it over and goes on\n  from the step it reached. Every write checks the revision, so two drivers never drive one run.\n- `{saga}.completed`, `.compensated` and `.failed` reach the other services exactly when the run\n  says so (the outbox in the run's transaction). The error of the run names its class by FQN\n  (`leyyo.core.ConflictError`), so a consumer tells a declined card from an outage by the name the\n  error answers carry, and revives the class with `findByFqn`.\n- `start` with the order's id never starts the order twice.\n\n**Why it is shaped this way.** The steps are the commands the services have already, so a saga\nadds no new contract. The state lives in the service's own database next to its records, so the\nend event shares their transaction and no workflow cluster is needed; a Temporal driver for\nprocesses that wait for days is planned (flow-31). Steps are idempotent by `ctx.key`, since any\nstep may run twice after a crash.",
           "labels": [
             {
@@ -18590,7 +18698,7 @@
           "slug": "saga-u44",
           "title": "Waiting for a bank transfer, with deadlines: saga waits (2026-11-26)",
           "isPlanned": false,
-          "line": 621,
+          "line": 640,
           "body": "**Situation.** An order paid by bank transfer reserves the bike, waits up to three days for the\nmoney and ships; if the money does not come, the reservation is released. No order may stay open\nfor more than a week, whatever its steps do.\n\n**In NestJS.** A status column, a cron job that scans it, a webhook handler that updates it, and\nthe undo written by hand.\n\n**What Leyyo offers.** A step with `waitFor: { event, key, timeoutMs }` instead of `run`; the\nwebhook calls `sagas.signal(event, orderId, data)`. A saga `timeoutMs` bounds the whole run. When a\ntime passes, the completed steps are undone like after a refused step (`SagaWaitTimeoutError`,\n`SagaTimeoutError`); the times are woken by the delayer of `@leyyo/flow` (delayed jobs in\nproduction).\n\n**What it brings.**\n\n- A saga that waits for days without a status column or a cron job.\n- One place for the undo, whether a step refused, a wait ran out or the run took too long.",
           "labels": [
             {
@@ -18649,7 +18757,7 @@
           "slug": "saga-u48",
           "title": "A person handles a failed saga run (2026-11-26)",
           "isPlanned": false,
-          "line": 643,
+          "line": 662,
           "body": "**Situation.** The refund of an order kept failing while the payment service was down for an\nhour; the run ended `failed`. Once the service is back, someone must finish the undo, or close the\nrun after refunding by hand.\n\n**What Leyyo offers.** `sagas.retryCompensation(id)` goes on with the compensation from the step\nwhere it stopped; `sagas.close(id, note)` marks the run handled. The runs end in\n`saga_runs_total{saga, status}` and `saga_run_duration_seconds`.\n\n**What it brings.** A failed run is a task with two buttons, not a database edit.",
           "labels": [
             {
@@ -18687,7 +18795,7 @@
           "slug": "saga-u52",
           "title": "A payment through a queue, its result in the saga (2026-11-26)",
           "isPlanned": false,
-          "line": 657,
+          "line": 676,
           "body": "**Situation.** The order saga charges the card through the payments service's queue; the next\nstep needs the id of the payment, and a declined card must undo the reservation.\n\n**What Leyyo offers.** `awaitReply` on the step: the run waits for the reply of the queued command\n(the reply queue of `@leyyo/cqrs-queue`), takes its result, or undoes the steps before on a\nrefusal, and undoes the step too when no reply comes in time; on Temporal the same with\n`temporalSagas.reply`.\n\n**What it brings.** Queued commands inside sagas, with their results, surviving restarts.",
           "labels": [
             {
@@ -18746,7 +18854,7 @@
           "slug": "saga-u9",
           "title": "A refusal undoes, a runtime failure is tried again",
           "isPlanned": false,
-          "line": 671,
+          "line": 690,
           "body": "**Situation.** The charge step of an order fails. When the card is declined (the payment service\nanswers 422), trying again is useless and the order must be undone; when the payment service is\nrestarting (503) or does not answer in time, the same charge should be tried again a moment later,\nwith the same idempotency key, so the card is never charged twice.\n\n**In NestJS.** A saga of `@nestjs/cqrs` maps events to commands; telling a refusal from an outage\nand waiting between tries is code the team writes in every handler.\n\n**What Leyyo offers.** The class of the error decides: a 4xx error (except 408 and 429) and a\n`DeveloperError` refuse the step; everything else (5xx, a timeout, an error of a library) is a\nruntime failure, tried again with the step's `retry`. A step with `timeoutMs` turns a slow try\ninto `SagaStepTimeoutError`, which is tried again too. A step may give its own `isRetryable`.\n\n**What it brings.**\n\n- A declined card undoes the order at once; an outage of a minute costs a few tries, not the order.\n- Every try of a step has the same `ctx.key`, so the owning service can drop a repeated command.\n- A step that keeps failing at runtime is undone with the steps before it once its tries are used.",
           "labels": [
             {
@@ -18798,7 +18906,7 @@
           "slug": "saga-u10",
           "title": "A run outlives the pod that drives it",
           "isPlanned": false,
-          "line": 696,
+          "line": 715,
           "body": "**Situation.** The pod that drives an order is killed between the charge and the shipping (a\ndeploy, an out-of-memory). Nobody should have to find the half-done order by hand, and a pod that\nwas only slow must not drive the order next to the one that took it over.\n\n**In NestJS.** The in-memory saga of `@nestjs/cqrs` is gone with the process; a team adds a state\ntable, a poller and a lock of its own.\n\n**What Leyyo offers.** A running run holds a lease (`leaseMs` of `SagaSettings`, 60000 by\ndefault, longer than any step). `FlowHost` of `@leyyo/flow` calls `sagas.recover()` when the application is ready:\na run whose lease ran out is taken over and goes on from the step it reached; the steps before it\nare not run again. Every write checks the run's revision, so a driver whose run was taken over\nstops at its next write.\n\n**What it brings.**\n\n- A crash in the middle of an order ends as a completed or compensated order, not a stuck one.\n- Two pods never drive one run; a slow pod finds out at its next write and stops.\n- A run whose saga changed its steps since it started is not driven on a plan it never had: it\n  fails and waits for a person.",
           "labels": [
             {
@@ -18857,7 +18965,7 @@
           "slug": "saga-u11",
           "title": "Saga definitions checked at startup",
           "isPlanned": true,
-          "line": 722,
+          "line": 741,
           "body": "**Situation.** A developer copies a saga to start a new one and forgets to change its FQN, names a\nstep with a space, or configures where the runs are kept after the first run was read.\n\n**In NestJS.** A saga is an RxJS stream; nothing checks names, duplicates or the order of the\nsetup, and the mistake shows up as a process that never ran.\n\n**What Leyyo offers.** `sagas.define` refuses, with a `DeveloperError` at import, a second saga of\nthe same FQN (`leyyo.flow.saga.duplicate`), an FQN that is not `{namespace}.{Name}` or that uses the\n`leyyo` namespace (`leyyo.flow.saga.invalid-fqn`), no steps (`leyyo.flow.saga.no-steps`), and steps with a\nname that is not kebab-case or repeats, without `run`, or with a `timeoutMs` of 0\n(`leyyo.flow.saga.invalid-step`). `sagas.configure` after the repository of the runs was made is\n`leyyo.flow.saga.late-configure`. A second copy of the package in one process is refused when it is\nimported.\n\n**What it brings.**\n\n- The mistake fails the start, with the saga's name, before any order is placed.\n- The end events of a saga (`{saga}.completed`, ...) always get topic names a broker takes.",
           "labels": [
             { "id": "saga-u11", "kind": "use-case", "text": null, "tests": [] },

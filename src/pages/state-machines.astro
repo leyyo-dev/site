@@ -129,8 +129,8 @@ const inline = (text: string) => partsOf(text);
       <code>flow-timeout:&#123;machine&#125;:&#123;id&#125;:&#123;state&#125;</code> (followed by
       the isolation values of an isolated record, <code>@tenant=velo</code>, since 0.1.11), and
       <code>leyyo.flow.entity.FlowWakeJob</code>, the wakes of the flow engine. Its stores of the
-      engine's runs, blueprints and tasks (<code>entityRunStore</code>,
-      <code>entityBlueprintStore</code>, <code>entityTaskStore</code>) and the life of a version (
+      engine's blueprints and tasks (<code>entityBlueprintStore</code>,<code>entityTaskStore</code>;
+      the runs moved to <code>@leyyo/flow-records</code>) and the life of a version (
       <code>flowBlueprints</code>, <code>BlueprintStatusItems</code>) are on the flow engine page.
     </p>
   </PartedSections>

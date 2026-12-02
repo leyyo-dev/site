@@ -58,12 +58,13 @@ import './files.controller.ts';`;
 
 const MAIN_CHUNKED = `// src/main.ts
 import { ChunkedUploader } from '@leyyo/file-chunked';
-import { sqlChunkStore } from '@leyyo/file-chunked-sql';
+import { recordsChunkStore } from '@leyyo/file-chunked-records';
 import './contract.controller.ts';
 
-// The chunks of an upload wait in SQLite until the last one came; the file goes to the hook.
+// The chunks of an upload wait in the entity store (PostgreSQL) until the last one came; the
+// file goes to the hook.
 ChunkedUploader.create()
-  .store(sqlChunkStore('main', { shouldCreateTables: true }))
+  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))
   .hook('main')
   .attach();`;
 
@@ -255,7 +256,10 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
     the client asks how far the server got and goes on from there. The protocol is tus, which
     tus-js-client and Uppy speak in the browser; here curl plays the client, so every request is
     visible. Two packages: the routes, and a store for the chunks that every pod shares (the next
-    chunk may reach another pod), on the SQLite connection the service has.
+    chunk may reach another pod). The store keeps them as system records of the entity store, so
+    they go where the bikes are, to PostgreSQL; <code>@leyyo/entity-records</code> is the layer
+    under it. Not to SQLite, where the rentals are: the store runs on the databases that have an
+    entity store, and SQLite has none yet.
   </p>
   <Code code={install('tu-chunked')} lang="bash" />
   <p>The desk gets a permission to file contracts, granted where the others are:</p>
@@ -268,9 +272,10 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
     <code>@ChunkedUpload</code> adds the routes of tus to one method, which runs once, when the last
     chunk came and the content passed its rules. The declared rules run at the start, before a byte
     is sent: a contract declared as anything but a PDF is refused there. A chunk is at most 512 KiB,
-    below the server's body limit of 1 MiB; the start checks that. <code>@Output</code> names the
-    answer, the lookup of the saved contract; only the last request's answer is checked against it,
-    since every tus request before it answers with headers and no body.
+    below the server's body limit of 1 MiB; the start checks that. The method's return type is the
+    answer, the lookup of the saved contract, recorded by <code>leyyo gen</code> like any other
+    method's, so it needs no <code>@Output</code>; only the last request's answer is checked against
+    it, since every tus request before it answers with headers and no body.
   </p>
   <Code
     code={file('tu-chunked', 'src/contract.controller.ts')}
@@ -278,6 +283,15 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
     title="src/contract.controller.ts"
   />
   <Code code={MAIN_CHUNKED} lang="ts" />
+  <p>
+    <code>store: 'main'</code> is the name of the entity store, the one
+    <code>PostgresEntityStore.create()</code> attached in the entities tutorial.
+    <code>shouldCreateCollections</code> makes the three tables of the uploads (
+    <code>leyyo_file_uploads</code>, <code>leyyo_file_upload_chunks</code>,{' '}
+    <code>leyyo_file_upload_parts</code>) when the store opens, which suits a developer machine. In
+    production it stays off, and a deploy script makes them with the store's{' '}
+    <code>applySchema()</code> before the new version starts.
+  </p>
   <p>
     The contract of <code>b-21</code> is 1,200,000 bytes: three chunks. The desk starts the upload
     with its size, name and type:
@@ -376,7 +390,7 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
     <li>
       <a href="/chunked-uploads/#route">Chunked uploads</a>: the routes,{' '}
       <a href="/chunked-uploads/#what-happens">what happens when</a> and{' '}
-      <a href="/chunked-uploads/#sql-store">the SQL store</a>.
+      <a href="/chunked-uploads/#stores">the stores</a>.
     </li>
     <li>
       <a href="/direct-uploads/#steps">Direct uploads</a>: when the browser should send the bytes to

@@ -223,7 +223,7 @@
     "engine-application": [
       {
         "label": "record",
-        "code": "{\n  \"flow\": \"velo.shop.AwaitPayment@1\",\n  \"status\": \"waiting\",\n  \"signals\": [\n    \"[\\\"order-paid\\\",\\\"R-1042\\\"]\"\n  ]\n}"
+        "code": "{\n  \"flow\": \"velo.shop.AwaitPayment@1\",\n  \"status\": \"waiting\"\n}"
       },
       {
         "label": "signalled",

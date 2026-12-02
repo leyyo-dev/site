@@ -668,6 +668,18 @@
           ]
         },
         {
+          "name": "@leyyo/caller-session-records",
+          "description": "The durable store of the Leyyo sessions on the system records of @leyyo/entity-records: one collection on any entity store, writes by revision, the store's clock and expiry",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "caller",
+            "session",
+            "records",
+            "store"
+          ]
+        },
+        {
           "name": "@leyyo/caller-testing",
           "description": "Test helpers of the Leyyo caller middleware: the memory idempotency store and the shared idempotency and session store tests on Vitest",
           "type": "x-be-component",
@@ -1819,7 +1831,7 @@
         },
         {
           "name": "@leyyo/flow-entity",
-          "description": "Flows of the Leyyo platform on entities: state machines of @leyyo/flow-fsm on the status field of an entity (moves with the revision and an outbox event, timed moves as delayed jobs), and the runs, blueprints and delayer of @leyyo/flow-engine on entities and delayed jobs",
+          "description": "Flows of the Leyyo platform on entities: state machines of @leyyo/flow-fsm on the status field of an entity (moves with the revision and an outbox event, timed moves as delayed jobs), and the blueprints, tasks, tables and delayer of @leyyo/flow-engine on entities and delayed jobs",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -1846,6 +1858,17 @@
           "tags": [
             "state-machine",
             "fsm"
+          ]
+        },
+        {
+          "name": "@leyyo/flow-records",
+          "description": "The runs of the Leyyo flow engine on the system records of @leyyo/entity-records: one record per run, written by revision, on any entity store",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "flow",
+            "records",
+            "store"
           ]
         },
         {
@@ -3087,6 +3110,16 @@
             "payment",
             "stripe",
             "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-testing",
+          "description": "The shared tests of the payment packages of the Leyyo platform, on Vitest (paymentSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "payment",
+            "testing"
           ]
         },
         {

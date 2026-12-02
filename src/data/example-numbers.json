@@ -161,17 +161,21 @@
       }
     },
     "chunked": {
-      "next": 10,
+      "next": 14,
       "examples": {
         "chunked-route": { "n": 1 },
         "chunked-finished-file": { "n": 2 },
         "chunked-what-happens": { "n": 3 },
         "chunked-browser": { "n": 4 },
         "chunked-body-limit": { "n": 5 },
-        "chunked-sql-store": { "n": 6 },
+        "chunked-sql-store": { "n": 6, "gone": true },
         "chunked-events": { "n": 7 },
-        "chunked-document-store": { "n": 8 },
-        "chunked-native-parts": { "n": 9 }
+        "chunked-document-store": { "n": 8, "gone": true },
+        "chunked-native-parts": { "n": 9 },
+        "chunked-records-store": { "n": 10 },
+        "chunked-records-not-found": { "n": 11 },
+        "chunked-records-schema": { "n": 12 },
+        "chunked-clock": { "n": 13 }
       }
     },
     "cloud": {
@@ -487,7 +491,7 @@
       }
     },
     "entity": {
-      "next": 50,
+      "next": 51,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -537,7 +541,8 @@
         "entity-relation-roles": { "n": 46 },
         "entity-system-records": { "n": 47 },
         "entity-lists-regex": { "n": 48 },
-        "entity-search-hidden": { "n": 49 }
+        "entity-search-hidden": { "n": 49 },
+        "entity-records-missing-collection": { "n": 50 }
       }
     },
     "errors": {
@@ -1561,7 +1566,7 @@
       }
     },
     "sessions": {
-      "next": 17,
+      "next": 22,
       "examples": {
         "sessions-cookie": { "n": 1 },
         "sessions-cookie-defaults": { "n": 2 },
@@ -1578,7 +1583,12 @@
         "sessions-idempotency-reused": { "n": 13 },
         "sessions-idempotency-running": { "n": 14 },
         "sessions-idempotency-store": { "n": 15 },
-        "sessions-idempotency-own-store": { "n": 16 }
+        "sessions-idempotency-own-store": { "n": 16 },
+        "sessions-store-records": { "n": 17 },
+        "sessions-store-clock": { "n": 18 },
+        "sessions-store-moving": { "n": 19 },
+        "sessions-store-suite": { "n": 20 },
+        "sessions-limit-session": { "n": 21 }
       }
     },
     "settings": {

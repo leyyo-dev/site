@@ -7,8 +7,8 @@
  * bucket of `@leyyo/bucket-fs` behind a small file hook of `@leyyo/file`, and the report, a new
  * entity, keeps it as a file relation whose view is a `FileLookup`; the lookup's link is signed by
  * the bucket and opened by a route of `@leyyo/file-download`; the desk files a contract through a
- * chunked upload (`@leyyo/file-chunked`, tus) with its chunks in SQLite
- * (`@leyyo/file-chunked-sql`) and resumes it after a cut; a test runs it all on a real port, and
+ * chunked upload (`@leyyo/file-chunked`, tus) with its chunks as system records of the entity
+ * store on PostgreSQL (`@leyyo/file-chunked-records`) and resumes it after a cut; a test runs it all on a real port, and
  * `npm run check` passes at the end.
  *
  * The server runs with `npm run dev` on the test containers (`tutorial-servers.ts`), as in the
@@ -263,7 +263,7 @@ const MAIN_LINKS = swap('src/main.ts', [
 const MAIN_CHUNKED = swap('src/main.ts', [
   [
     "import { dataProtection } from '@leyyo/protect';\n",
-    "import { ChunkedUploader } from '@leyyo/file-chunked';\nimport { sqlChunkStore } from '@leyyo/file-chunked-sql';\nimport { dataProtection } from '@leyyo/protect';\n",
+    "import { ChunkedUploader } from '@leyyo/file-chunked';\nimport { recordsChunkStore } from '@leyyo/file-chunked-records';\nimport { dataProtection } from '@leyyo/protect';\n",
   ],
   [
     "import './files.controller.ts';\n",
@@ -271,7 +271,7 @@ const MAIN_CHUNKED = swap('src/main.ts', [
   ],
   [
     'VeloFileHook.create().attach();\n',
-    "VeloFileHook.create().attach();\n// The chunks of an upload wait in SQLite until the last one came; the file goes to the hook.\nChunkedUploader.create()\n  .store(sqlChunkStore('main', { shouldCreateTables: true }))\n  .hook('main')\n  .attach();\n",
+    "VeloFileHook.create().attach();\n// The chunks of an upload wait in the entity store (PostgreSQL) until the last one came; the\n// file goes to the hook.\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .hook('main')\n  .attach();\n",
   ],
 ]);
 
@@ -612,7 +612,7 @@ export interface FileKey {
 }
 `;
 
-const CONTRACT_CONTROLLER = `import { Field, Fqn, Output } from '@leyyo/core';
+const CONTRACT_CONTROLLER = `import { Field, Fqn } from '@leyyo/core';
 import { ChunkedUpload, type ChunkedFile } from '@leyyo/file-chunked';
 import type { FileLookup } from '@leyyo/file-types';
 import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
@@ -649,7 +649,6 @@ export class ContractController {
     rules: { declared: ContractStart, content: ContractContent },
   })
   @HasPermission('file')
-  @Output('leyyo.file.FileLookup')
   filed(file: ChunkedFile): FileLookup | undefined {
     return file.lookup;
   }
@@ -975,7 +974,7 @@ const STEPS: readonly Step[] = [
       intro: '',
       cwd: 'my-api',
       prepare: [
-        INSTALL('@leyyo/file-chunked @leyyo/file-chunked-sql'),
+        INSTALL('@leyyo/file-chunked @leyyo/file-chunked-records @leyyo/entity-records'),
         GRANTS_SWAP,
         write('src/contract.controller.ts', CONTRACT_CONTROLLER),
         MAIN_CHUNKED,
@@ -1052,5 +1051,5 @@ export const TUTORIAL_INSTALLS: Readonly<Record<string, string>> = {
   'tu-photo': 'npm install @leyyo/file-probe @leyyo/file-upload',
   'tu-keep': 'npm install @leyyo/bucket @leyyo/bucket-fs @leyyo/file @leyyo/file-types',
   'tu-link': 'npm install @leyyo/file-download',
-  'tu-chunked': 'npm install @leyyo/file-chunked @leyyo/file-chunked-sql',
+  'tu-chunked': 'npm install @leyyo/file-chunked @leyyo/file-chunked-records @leyyo/entity-records',
 };

@@ -66,16 +66,23 @@
     "sessions": {
       "sections": {
         "limit-callers": [
-          "caller-d232"
+          "caller-d232",
+          "caller-d233",
+          "security-d197",
+          "security-d210"
         ],
         "idempotency-running": [
           "caller-d276",
           "caller-d277"
+        ],
+        "cookie": [
+          "common-d1269"
+        ],
+        "session": [
+          "common-d1271"
         ]
       },
-      "rest": [
-        "caller-d233"
-      ]
+      "rest": []
     },
     "cloud": {
       "sections": {
@@ -284,18 +291,10 @@
         "input-shapes": [
           "common-d1267"
         ],
-        "lists": [
-          "common-d1271"
-        ],
         "versions": [
           "common-d1273",
           "server-d289",
           "server-d394"
-        ],
-        "route-checks": [
-          "security-d197",
-          "security-d210",
-          "server-d307"
         ],
         "bodies": [
           "server-d365",
@@ -318,43 +317,15 @@
           "server-d305",
           "server-d309",
           "server-d312"
+        ],
+        "route-checks": [
+          "server-d307"
         ]
       },
       "rest": [
         "server-d288",
         "server-d420"
       ]
-    },
-    "remote": {
-      "sections": {
-        "contract": [
-          "common-d1269",
-          "http-d245",
-          "http-d253"
-        ],
-        "limits": [
-          "http-d237"
-        ],
-        "client": [
-          "http-d239",
-          "http-d256"
-        ],
-        "retry": [
-          "http-d242",
-          "http-d258"
-        ],
-        "tokens": [
-          "http-d248",
-          "http-d250"
-        ],
-        "signers": [
-          "http-d252"
-        ],
-        "durations": [
-          "http-d280"
-        ]
-      },
-      "rest": []
     },
     "texts": {
       "sections": {
@@ -525,6 +496,36 @@
         "connection-scope": [
           "graphdb-d171",
           "graphdb-d173"
+        ]
+      },
+      "rest": []
+    },
+    "remote": {
+      "sections": {
+        "limits": [
+          "http-d237"
+        ],
+        "client": [
+          "http-d239",
+          "http-d256"
+        ],
+        "retry": [
+          "http-d242",
+          "http-d258"
+        ],
+        "contract": [
+          "http-d245",
+          "http-d253"
+        ],
+        "tokens": [
+          "http-d248",
+          "http-d250"
+        ],
+        "signers": [
+          "http-d252"
+        ],
+        "durations": [
+          "http-d280"
         ]
       },
       "rest": []

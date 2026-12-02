@@ -146,7 +146,7 @@ await app.stop(); // hide`,
     id: 'session',
     label: '@CallerSession: a session per browser',
     summary:
-      '`@CallerSession` keeps values per browser: the id travels in the `sid` cookie (signed with the cookie secrets), the values in a store, the memory one by default or a document collection that every instance shares. A session is written only when it changed, and a call that keeps nothing gets no cookie (the first look at the cart answers no `Set-Cookie`): a call that only reads its session costs no write to the store, and empty sessions would make a record for every call without a cookie (a crawler, a health check, a first visit), kept and swept for nothing and pushing real sessions out of the bounded memory store; the session cookie is `sid`. `regenerate()` gives a new id after a sign-in, `destroy()` forgets it and clears the cookie (`sid=` with `Max-Age=0`), and an ended or destroyed session is never made again by a late call. A session ends `CALLER_SESSION_TTL_MS` after its last write and never later than `CALLER_SESSION_MAX_LIFETIME_MS` (7 days) after it was made, also across `regenerate()`. A save that fails after the handler is logged, and the call keeps its answer. Why a failed save is only logged: the handler’s work is done, and a 5xx would make the client do it again. An update writes only while the store still has the session, so a sign-out running at the same moment wins. With `CALLER_COOKIE=off` sessions refuse to start rather than take unsigned ids, which would drop the signing silently.',
+      '`@CallerSession` keeps values per browser: the id travels in the `sid` cookie (signed with the cookie secrets), the values in a store: the memory one by default, or the records store of `@leyyo/caller-session-records`, in the database every instance shares (where sessions are kept, below). A session is written only when it changed, and a call that keeps nothing gets no cookie (the first look at the cart answers no `Set-Cookie`): a call that only reads its session costs no write to the store, and empty sessions would make a record for every call without a cookie (a crawler, a health check, a first visit), kept and swept for nothing and pushing real sessions out of the bounded memory store; the session cookie is `sid`. `regenerate()` gives a new id after a sign-in, `destroy()` forgets it and clears the cookie (`sid=` with `Max-Age=0`), and an ended or destroyed session is never made again by a late call. A session ends `CALLER_SESSION_TTL_MS` after its last write and never later than `CALLER_SESSION_MAX_LIFETIME_MS` (7 days) after it was made, also across `regenerate()`. A save that fails after the handler is logged, and the call keeps its answer. Why a failed save is only logged: the handler’s work is done, and a 5xx would make the client do it again. An update writes only while the store still has the session, so a sign-out running at the same moment wins. With `CALLER_COOKIE=off` sessions refuse to start rather than take unsigned ids, which would drop the signing silently. The id of a session is the caller’s (`caller.sessionId`) once a stored session is loaded, once a new one is given its first value, or after `regenerate()`, and no longer after `destroy()`; a new session nothing was written into has none, since it is never stored. Why not from the start: a client that sends no cookie, or a made-up one, on every call would be a new caller on every call, with a fresh rate-limit counter each time (who counts as one caller, below).',
     examples: [
       {
         id: 'sessions-session',
@@ -220,15 +220,16 @@ await app.stop(); // hide`,
   {
     id: 'store',
     level: 'scale',
-    label: 'Where sessions are kept',
+    principles: ['single-source'],
+    label: 'Where sessions are kept: memory or records',
     summary:
-      "By default sessions are kept in the memory of the process (`sessionStores.memory()`): fine for tests and one instance on a developer machine, warned about once anywhere else, since the instances do not share them and a restart loses them. It keeps at most `CALLER_SESSION_MAX_RECORDS` (100,000); when full, the session written longest ago (the one that ends first) is evicted, counted in `evicted` and warned about at most once a minute. In production give `sessions.useStore(sessionStores.document(documents.get().collection('sessions')))`: a document collection of `@leyyo/document` that every instance shares, written to the database, never to a cache only; its sweep deletes ended sessions every `CALLER_SESSION_SWEEP_INTERVAL_MS` through the collection’s `find`, and without `find` an ended session is deleted when it is met. A store of your own implements `SessionStore`: `get`, `set`, `update` (writes only while the store still has the session, so one another call destroyed is never made again), `destroy` and an optional `sweep`. The session of a call is `HTTP_SESSION` in its handler context, which `sessions.of(ctx)` reads. The second and third browsers keep their carts; the first finds an empty one.",
+      "Two stores come with the packages. By default sessions are kept in the memory of the process (`sessionStores.memory()`): fine for tests and one instance on a developer machine, warned about once anywhere else, since the instances do not share them and a restart loses them. It keeps at most `CALLER_SESSION_MAX_RECORDS` (100,000); when full, the session written longest ago (the one that ends first) is evicted, counted in `evicted` and warned about at most once a minute: below, the second and third browsers keep their carts and the first finds an empty one. The store of an application is `recordsSessionStore({ store: 'main' })` of `@leyyo/caller-session-records`: it keeps the sessions as system records of `@leyyo/entity-records` on the entity store the service already has, so sessions run on every database the entity stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. It replaced the document store of `@leyyo/caller-session` (`sessionStores.document(collection)`, with its `SessionCollection` and `SessionQuery`) on 2026-12-02, which is gone; moving from it is a section below. How to choose: the records store on the entity store of the service, always; the memory store in tests and on a developer machine. Why no Redis store: a session is data that must survive, a sign-in or a cart, and a Redis that runs without disk loses every one of them at its next restart; a cache in front of the records store may only be cache-aside, the database holding the only copy that survives. The session of a call is `HTTP_SESSION` in its handler context, which `sessions.of(ctx)` reads.",
     examples: [
       {
         id: 'sessions-store',
         title: 'What a full memory store does to the oldest cart',
         intro:
-          'Before Velo moved sessions to the database, someone asked what happens when the memory store fills up during a campaign. Here the store holds two sessions and three riders pick a bike each: the oldest session is pushed out, counted, and its rider finds an empty cart. In production `sessions.useStore(sessionStores.document(...))` keeps them in a collection every instance shares.',
+          "Before Velo moved sessions to the database, someone asked what happens when the memory store fills up during a campaign. Here the store holds two sessions and three riders pick a bike each: the oldest session is pushed out, counted, and its rider finds an empty cart. In production `sessions.useStore(recordsSessionStore({ store: 'main' }))` keeps them in a table every instance shares.",
         kind: 'run',
         logs: false,
         code: `// src/main.ts
@@ -283,6 +284,227 @@ await app.stop(); // hide`,
       },
     ],
     nest: '`express-session` takes a store of a package of your choice (connect-redis, connect-mongo); its default MemoryStore leaks and is not meant for production, and nothing bounds it.',
+  },
+  {
+    id: 'store-records',
+    level: 'scale',
+    principles: ['solid-d', 'fail-fast'],
+    label: 'The records store: what to attach',
+    summary:
+      "`recordsSessionStore({ store, clockRefreshMs })` (`RecordsSessionStoreOptions`) takes the entity store by its name, `main` when left out, never a driver: the application attaches the entity store as it does for its repositories (`PostgresEntityStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the sessions follow. The service installs `@leyyo/caller-session-records` next to `@leyyo/caller-session`, `@leyyo/entity` and `@leyyo/entity-records`, and `main.ts` calls `sessions.useStore(store)` once. `await store.open()` at bootstrap, after the entity store connects, finds the entity store and checks that it has a clock and `expire`, so a store that is missing fails the start. It then checks that the table and its index exist, and a missing one stops the start with `leyyo.entity.records.missing-collection` (the system records of the entity page), so `ensure()` has run before it; the first use finds the store and checks its clock and expiry, without the table check. An entity store that is not attached is `leyyo.entity.store.not-found`, one without the clock or the expiry `leyyo.entity.store.no-capability`: the developer errors of `@leyyo/entity`, the store has none of its own. `await store.ensure()` makes the table and its index in the schema step (a schema command, the start of a development run), never on every connect. The sessions are one collection, `caller.sessions`, written `leyyo_caller_sessions` (the prefix is `LEYYO_TABLE_PREFIX` of `@leyyo/entity-records`): a record’s key is the session id, its body `{ data, expiresAt, createdAt }`, the values of the session, the time it ends (the TTL field of the collection, indexed as `ttl`) and the time it was made. `store.records` is that collection (`RecordCollection`), for a script that reads it, and the store’s `name`, in the logs, is `records:{store}`. Every write goes by revision: a new session is an `insertIfAbsent`, and an update is written at the revision read and only while a live record is there, so a session that ended, or that a sign-out destroyed at the same moment, is never made again. A write that lost to another call of the same session is read and written again after a short random wait, ten times in all, so the last writer wins as on the memory store. Why on the record layer rather than on a document collection, as before: one clock, one expiry and one write order on every database, the same ones the locks, the delayed jobs and the idempotent answers use, and SQL databases next to the document ones. The package is experimental (2.0.0): no stability promise yet.",
+    examples: [
+      {
+        id: 'sessions-store-records',
+        title: 'The carts, in the database the rentals already use',
+        intro:
+          'The Tuesday deploy used to empty every cart: the pods restarted, and the memory store went with them. Now the carts are rows of `leyyo_caller_sessions` in the PostgreSQL the rentals use, one per browser that kept something, and any pod reads them. The memory entity store stands for PostgreSQL here (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/cart/cart.controller.ts
+import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
+import { Get, Path, Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { CallerSession, sessions } from '@leyyo/caller-session';
+import { recordsSessionStore } from '@leyyo/caller-session-records';
+import { testKit } from '@leyyo/test'; // hide
+import { Public } from '@leyyo/security';
+
+class BikeRef {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+class CartDto {
+  @Field('leyyo.core.PlainText[]') bikes!: string[];
+}
+
+@Controller({ path: '/cart' })
+@Public()
+@CallerSession()
+class CartController {
+  @Get()
+  @NoInput()
+  @Output(CartDto)
+  read(_input: undefined, ctx: HandlerContext): CartDto {
+    return { bikes: (sessions.of(ctx).get('cart') as string[] | undefined) ?? [] };
+  }
+
+  @Post('/:bikeId')
+  @Input(BikeRef)
+  @Output(CartDto)
+  add(input: BikeRef, ctx: HandlerContext): CartDto {
+    sessions.of(ctx).set('cart', [input.bikeId]);
+    return { bikes: [input.bikeId] };
+  }
+}
+
+// src/main.ts: PostgresEntityStore.create().database('main').attach(); the entity store of the rentals
+const store = recordsSessionStore({ store: 'main' });
+sessions.useStore(store);
+${CALLER('CartController, EntityStoreHost', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }", "MemoryEntityStore.create('main').attach();")}
+await store.ensure(); // in the schema step: the table and its index
+await store.open(); // at bootstrap, after the entity store connects: a missing store or table fails the start
+const [ayse, mehmet, crawler] = [newCaller(), newCaller(), newCaller()]; // hide
+
+await ayse.post('/cart/b-17');
+await mehmet.post('/cart/b-18');
+await crawler.get('/cart'); // only looked: nothing kept, so no row
+
+out('table', store.records.table);
+// what the DBA selects from it
+const rows = await store.records.find({ limit: 10 });
+out('carts', rows.flatMap((r) => r.value.data['cart'] as string[]).sort());
+await app.stop(); // hide`,
+      },
+    ],
+    nest: '`express-session` with connect-pg-simple, connect-mongo or another store package per database, each with its own table, options and expiry.',
+  },
+  {
+    id: 'store-clock',
+    level: 'scale',
+    principles: ['timeouts'],
+    label: 'The store’s clock, and the sweep',
+    summary:
+      'When a session ends is a matter of time, and the pods’ clocks differ. `SessionStore` has an optional `now()`: when a store has it, the middleware takes every time from it, never from the pod: when a session was made and when it ends (`CALLER_SESSION_TTL_MS` after its last write, never later than `CALLER_SESSION_MAX_LIFETIME_MS` after it was made), whether a session it meets has ended, and the time handed to the sweep. The records store answers the database’s own time, `now()` of the record layer, the same clock the locks, the delayed jobs and the idempotent answers use; it reads it at most every `clockRefreshMs` (10 s; `0` reads it every time) and uses the offset between. So every pod ends a session at the same moment, and a pod whose clock runs behind never keeps one alive. The memory store has no clock and uses the pod’s, the only pod that sees its sessions anyway; a store of your own without `now` does the same, and its pods’ clocks must be kept in sync (NTP). Ended sessions are removed by the sweep of the middleware, every `CALLER_SESSION_SWEEP_INTERVAL_MS` (a minute): on the records store it is the collection’s `expire()`, one `DELETE` on SQL and a sweep by CAS on the document stores, every ended session by the store’s clock, safe on every pod at once. There is no loop to add (`entityLoops`), since the sweep already starts with the first call and stops with the lifecycle; `store.expire()` does it at once, for a job of your own. An ended session reads as absent whether or not it was removed; removing only frees space.',
+    examples: [
+      {
+        id: 'sessions-store-clock',
+        title: 'A kiosk cart that ends by the database’s clock',
+        intro:
+          'At the station kiosks a session ends fifteen minutes after its last touch, so the next rider never finds the last rider’s cart. One kiosk pod came back from maintenance with its clock behind, and its sessions outlived everyone else’s. Now the end of a session is a time of the database, whichever pod asks. The memory entity store stands for PostgreSQL here, with a clock moved by hand (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/kiosk/cart.controller.ts
+import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
+import { Get, Path, Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { CallerSession, sessions } from '@leyyo/caller-session';
+import { recordsSessionStore } from '@leyyo/caller-session-records';
+import { fakeLockClock } from '@leyyo/lock-testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+import { Public } from '@leyyo/security';
+
+class BikeRef {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+class CartDto {
+  @Field('leyyo.core.PlainText[]') bikes!: string[];
+}
+
+@Controller({ path: '/cart' })
+@Public()
+@CallerSession()
+class CartController {
+  @Get()
+  @NoInput()
+  @Output(CartDto)
+  read(_input: undefined, ctx: HandlerContext): CartDto {
+    return { bikes: (sessions.of(ctx).get('cart') as string[] | undefined) ?? [] };
+  }
+
+  @Post('/:bikeId')
+  @Input(BikeRef)
+  @Output(CartDto)
+  add(input: BikeRef, ctx: HandlerContext): CartDto {
+    sessions.of(ctx).set('cart', [input.bikeId]);
+    return { bikes: [input.bikeId] };
+  }
+}
+
+const MINUTE = 60_000;
+const postgresClock = fakeLockClock(Date.now()); // hide
+// src/main.ts; .env: CALLER_SESSION_TTL_MS=900000 (fifteen minutes)
+const store = recordsSessionStore({ store: 'main', clockRefreshMs: 0 });
+sessions.useStore(store);
+${CALLER('CartController, EntityStoreHost', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11', CALLER_SESSION_TTL_MS: 900_000 }", "MemoryEntityStore.create('main').clock(() => postgresClock.now()).attach();")}
+await store.ensure(); // hide
+const kiosk = newCaller(); // hide
+
+await kiosk.post('/cart/b-17');
+postgresClock.advance(10 * MINUTE); // ten minutes later, by the database's clock
+const stillThere = await kiosk.get('/cart');
+out('afterTenMinutes', stillThere.body);
+
+postgresClock.advance(16 * MINUTE); // the rider walked away
+const nextRider = await kiosk.get('/cart');
+out('afterSixteenMore', nextRider.body);
+out('swept', await store.expire()); // what the sweep does every minute: the ended rows go
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'Each store package of `express-session` decides its own expiry: a TTL index of MongoDB, a pruning interval of connect-pg-simple, compared with whichever clock it uses.',
+  },
+  {
+    id: 'store-moving',
+    level: 'scale',
+    principles: ['fail-fast'],
+    label: 'Moving from the document store',
+    summary:
+      '`sessionStores.document(collection)` of `@leyyo/caller-session` (up to 2.0.17) kept the sessions in a document collection the application named (often `sessions`), each document `{ data, expiresAt, createdAt }` under the session id. It is gone, and its sessions are not carried over by themselves: the records store never reads, moves or drops that collection. Doing nothing is safe, and it has a price: after the move the old sessions are not found, so every signed-in user signs in once more and every cart kept in a session is empty. Nothing fails and nothing warns. The old collection then only holds sessions that end within `CALLER_SESSION_TTL_MS` (and never after `CALLER_SESSION_MAX_LIFETIME_MS`), and nothing reads or sweeps it any more. An application that keeps its users signed in copies the live documents once, before the new version takes calls, in a task of its own: the body has the same fields, so each document whose `expiresAt` is still ahead goes over as it is, under its key, with `store.records.insertIfAbsent(key, { data, expiresAt, createdAt })`. The cookies the browsers hold then find their sessions in the new table; `insertIfAbsent` keeps a session the new version wrote first, and a second run of the task adds nothing twice. Dropping the old collection is the operator’s step, by hand, once the longest session lifetime has passed: no version of leyyo drops a table or a collection on its own.',
+    examples: [
+      {
+        id: 'sessions-store-moving',
+        title: 'The copy task, run once before the new version takes calls',
+        intro:
+          'Velo had some forty thousand riders signed in on the day of the move, and signing all of them out on a Tuesday morning was not an option. The task reads the live documents of the old `sessions` collection with the document driver the service still has and writes each one under its session id.',
+        source: 'caller-mono workspaces/session-records/README.md "Moving from the document store"',
+        kind: 'code',
+        code: `// src/tasks/move-sessions.ts: the schema step has run, the new version takes no calls yet
+import { documents } from '@leyyo/document';
+import { recordsSessionStore, type SessionRecordBody } from '@leyyo/caller-session-records';
+
+const store = recordsSessionStore({ store: 'main' });
+await store.open();
+const now = await store.now();
+const old = documents.get().collection('sessions'); // the collection the document store was given
+const PAGE = 500;
+
+for (let offset = 0; ; offset += PAGE) {
+  const live = await old.find({
+    where: [{ path: 'expiresAt', op: 'gt', values: [now] }], // an ended session is not worth a row
+    orderBy: [{ path: 'expiresAt', direction: 'asc' }],
+    limit: PAGE,
+    offset,
+  });
+  for (const { key, value } of live) {
+    // the same fields; a session the new version already wrote is kept
+    await store.records.insertIfAbsent(key, value as SessionRecordBody);
+  }
+  if (live.length < PAGE) break;
+}`,
+        result:
+          'Every live session is in `leyyo_caller_sessions` under its id, so the riders stay signed in; the old collection is untouched, and the operator drops it by hand once the longest session lifetime has passed.',
+      },
+    ],
+    nest: 'Moving `express-session` from connect-mongo to connect-pg-simple is a script of your own too; the stores share no format.',
+  },
+  {
+    id: 'store-own',
+    level: 'extend',
+    principles: ['solid-d', 'solid-l'],
+    label: 'A session store of your own, and the shared suite',
+    summary:
+      'A store the platform has none for implements `SessionStore` of `@leyyo/caller-session`: `get(id)` (the session, or `undefined`; an ended one may be answered too, the middleware checks), `set(id, record)` (writes it, replacing what was there), `update(id, record)` (writes only while the store still has the session and answers whether it did, so one another call destroyed is never made again), `destroy(id)`, and three optional members: `sweep(now, limit)` deletes the sessions that ended before `now`, at most `limit` (`CALLER_SESSION_SWEEP_BATCH`, 1,000) per sweep, and a store without it must expire its records itself (a TTL of the database); `now()` is the store’s clock (the store’s clock, above); `isProcessLocal` says the store lives in one process, which the middleware warns about once outside a local run. A record is `{ data, expiresAt, createdAt? }` (`SessionRecord`), the times in milliseconds since the epoch. `sessionStoreSuite(name, open, { ttlMs? })` under `@leyyo/caller-testing/suite` (it needs Vitest, and `@leyyo/caller-session` as a peer) is the suite every store passes, the memory store and the records store among them (on the memory entity store and, when their keys are set, on PostgreSQL, MySQL, MongoDB and Couchbase): a session read back as it was written, `set` replacing, `update` never making a session, a destroyed one staying gone, an ended one absent or ended, the sweep taking only the ended ones, nested JSON values kept, many writes of one session at the same moment with one winner and no failure, and a clock in milliseconds. `open` gives `{ store, advance? }`, a new and empty store for each test; without `advance` the suite waits real time, with sessions of 600 ms (`ttlMs`), and it takes its times from the store’s `now()` when the store has one. In the tests of an application nothing needs to be attached: the memory store is the default, and `sessionStores.memory({ maxRecords })` gives one to look into (`size`, `evicted`).',
+    examples: [
+      {
+        id: 'sessions-store-suite',
+        title: 'The store a platform team wrote, under the shared suite',
+        intro:
+          'The parent company keeps every session of its apps in one key-value service, and its platform team wrote the store that puts Velo’s there. The suite checks it the way the memory store and the records store are checked.',
+        kind: 'code',
+        code: `// test/kv-session-store.test.ts
+import { sessionStoreSuite } from '@leyyo/caller-testing/suite';
+import { kvSessionStore } from '../src/kv-session-store.ts';
+
+sessionStoreSuite('kv', async () => {
+  const store = kvSessionStore({ namespace: 'test-' + crypto.randomUUID() }); // an empty store per test
+  return { store }; // no advance: the suite waits real time
+});`,
+      },
+    ],
+    nest: 'A store of `express-session` extends its `Store` class; nothing checks it the way the next one is checked.',
   },
   {
     id: 'csrf',
@@ -388,7 +610,7 @@ await app.stop(); // hide`,
     principles: ['defense-in-depth'],
     label: 'A CSRF token bound to the session',
     summary:
-      'With a session the CSRF token is bound to it, so a token taken from another session does not pass. `@CallerSession` is an interceptor and loads the session only after the checks, so `@CallerSessionId` (an enricher) writes the id of the session cookie into `caller.sessionId` first, for `@CallerCsrf` to check against. A sign-in calls `regenerate()` against session fixation; the CSRF token is renewed for the new id on its own, and the token the page had before no longer passes. The packages never import each other: `@leyyo/caller-session` tells `sessionChanges` of `@leyyo/caller`, which `@leyyo/caller-csrf` listens to. The new token is in `csrfContext.token`, for the answer or the page: it is marked `render`, so a template of `@leyyo/template` writes it with `{{#context}}leyyo.caller.Csrf.token{{/context}}`. Only a session id that moves another way (a JWT sign-in, `@leyyo/security-jwt`) needs `csrfGuard.renew(ctx)` by hand. Why bound to the session: a token pair of another session, planted from a sibling subdomain, is refused.',
+      'With a session the CSRF token is bound to it, so a token taken from another session does not pass. `@CallerSession` is an interceptor and loads the session only after the checks, so `@CallerSessionId` (an enricher) writes the id of the session cookie into `caller.sessionId` first, for `@CallerCsrf` to check against. A sign-in calls `regenerate()` against session fixation; the CSRF token is renewed for the new id on its own, and the token the page had before no longer passes. The packages never import each other: `@leyyo/caller-session` tells `sessionChanges` of `@leyyo/caller`, which `@leyyo/caller-csrf` listens to. The new token is in `csrfContext.token`, for the answer or the page: it is marked `render`, so a template of `@leyyo/template` writes it with `{{#context}}leyyo.caller.Csrf.token{{/context}}`. Only a session id that moves another way (a JWT sign-in, `@leyyo/security-jwt`) needs `csrfGuard.renew(ctx)` by hand. Why bound to the session: a token pair of another session, planted from a sibling subdomain, is refused. One order matters in a handler: a new session has an id only from its first value on (a session nothing was written into is never stored), so `csrfGuard.token(ctx)` asked before that gives a token bound to no session. Issue the token of a new session after its first value, and it is bound to it. A token bound to none is still safe while there is no session, and it stops passing the moment the browser has one: a call of a session refuses a token of another session or of none, and a page of the session gets a new one in its place. That is what happens below: the page asks for its token before anything is in the session, the sign-in writes the user and regenerates, and the token it answers is the bound one. The price was paid for the rate limit: the id used to be the caller’s as soon as the session was made, so a client throwing its cookie away got a new id, and a new counter, on every call.',
     examples: [
       {
         id: 'sessions-csrf-session',
@@ -514,7 +736,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Who counts as one caller',
     summary:
-      '`by` names who one caller is: a field of `caller`, one of `RateLimitFieldItems` (`ip`, `user`, `client`, `session`; `CALLER_LIMIT_BY`, `ip` by default), or a function of the call that answers a key. A call whose key is not known (no user on a public route, no `@CallerIp` before the limit) follows `anonymous`, one of `RateLimitAnonymousItems` (`CALLER_LIMIT_ANONYMOUS`): `by-ip` (the default) counts it by its address, kept apart from user ids of the same text, and lets it through when the address is unknown too; `skip` lets it through; `shared` counts all of them in one counter, so one client can use up the limit of all of them. Every call let through is counted in `rateLimiter.skipped` and warned about once a minute. Routes with the same `bucket` share their counter. `rateLimiter.useRedis({ client })` keeps the counters in Redis (ioredis, or node-redis with `isNodeRedis: true`) so every instance counts together; `rateLimiter.consume(ctx, options)` counts by hand, e.g. only the sign-ins that failed. With `delayAfter` and `delayMs` the calls over a mark are slowed (at most `CALLER_LIMIT_MAX_DELAY_MS`) before they are refused. Why `by-ip` and not one shared counter by default: one counter for every caller that can’t be told apart let one client rate-limit everyone where the platform gives no IP, so `shared` must be chosen.',
+      '`by` names who one caller is: a field of `caller`, one of `RateLimitFieldItems` (`ip`, `user`, `client`, `session`; `CALLER_LIMIT_BY`, `ip` by default), or a function of the call that answers a key. A call whose key is not known (no user on a public route, no `@CallerIp` before the limit) follows `anonymous`, one of `RateLimitAnonymousItems` (`CALLER_LIMIT_ANONYMOUS`): `by-ip` (the default) counts it by its address, kept apart from user ids of the same text, and lets it through when the address is unknown too; `skip` lets it through; `shared` counts all of them in one counter, so one client can use up the limit of all of them. Every call let through is counted in `rateLimiter.skipped` and warned about once a minute. Routes with the same `bucket` share their counter. `rateLimiter.useRedis({ client })` keeps the counters in Redis (ioredis, or node-redis with `isNodeRedis: true`) so every instance counts together; `rateLimiter.consume(ctx, options)` counts by hand, e.g. only the sign-ins that failed. Counting by `session` takes only the id of a session the store has. Before the checks `@CallerSessionId()` writes no other, and after `@CallerSession()` a new session has an id only from its first value on, when it is going to be stored; so a client that sends no cookie, or a random `sid`, on every call never gets a fresh counter per call: it has no session id and follows `anonymous`, counted by its address. Counting by session is meant for stored sessions and by address for the rest: where a handler writes into the session before it counts, a client that drops its cookie still gets a new session, and a new counter, each time. An IPv6 caller is counted by its prefix, the first `CALLER_LIMIT_IPV6_PREFIX` (64) bits, since a host picks the rest of its address at will and would be a new caller per call. An IPv6 address that carries an IPv4 one, mapped (`::ffff:192.0.2.1`), translated (`::ffff:0:192.0.2.1`) or compatible (`::192.0.2.1`), is counted as that IPv4 address, whole: cut to a prefix, every such caller would share the one counter of `::/64`. With `delayAfter` and `delayMs` the calls over a mark are slowed (at most `CALLER_LIMIT_MAX_DELAY_MS`) before they are refused. Why `by-ip` and not one shared counter by default: one counter for every caller that can’t be told apart let one client rate-limit everyone where the platform gives no IP, so `shared` must be chosen.',
     examples: [
       {
         id: 'sessions-limit-callers',
@@ -557,6 +779,84 @@ await visitor.get('/reports/search');
 const thirdSearch = await visitor.get('/reports/search');
 out('thirdSearch.status', thirdSearch.status);
 out('rateLimiter.skipped', rateLimiter.skipped); // every call let through uncounted; warned once a minute
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sessions-limit-session',
+        title: 'Coupon guesses from a script that throws its cookie away',
+        intro:
+          'Three wrong coupon codes a minute are allowed per session, counted by hand, since a code that works should cost nothing. Someone ran a script against it that sends no cookie at all, hoping to be a new visitor on every guess. A session nothing was written into has no id, so the script is counted by its address; a rider on the same café Wi-Fi who has a cart, and so a stored session, is counted on her own.',
+        kind: 'run',
+        logs: false,
+        code: `// src/cart/cart.controller.ts
+import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
+import { Path, Post } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { CallerIp } from '@leyyo/caller-ip';
+import { rateLimiter } from '@leyyo/caller-limit';
+import { CallerSession, sessions } from '@leyyo/caller-session';
+import { testKit } from '@leyyo/test'; // hide
+import { Public } from '@leyyo/security';
+
+class BikeRef {
+  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+}
+class CartDto {
+  @Field('leyyo.core.PlainText[]') bikes!: string[];
+}
+class CouponRef {
+  @Path() @Field('leyyo.core.PlainText') code!: string;
+}
+class CouponDto {
+  @Field('leyyo.core.Integer') percentOff!: number;
+}
+
+const coupons = new Map([['spring-10', 10]]); // hide
+@Controller({ path: '/cart' })
+@Public()
+@CallerIp() // the address, for callers without a stored session
+@CallerSession()
+class CartController {
+  @Post('/bikes/:bikeId')
+  @Input(BikeRef)
+  @Output(CartDto)
+  add(input: BikeRef, ctx: HandlerContext): CartDto {
+    sessions.of(ctx).set('cart', [input.bikeId]); // the first value: the session is stored, its id is the caller's
+    return { bikes: [input.bikeId] };
+  }
+
+  @Post('/coupons/:code')
+  @Input(CouponRef)
+  @Output(CouponDto)
+  async apply(input: CouponRef, ctx: HandlerContext): Promise<CouponDto> {
+    const percentOff = coupons.get(input.code);
+    if (percentOff === undefined) {
+      await rateLimiter.consume(ctx, { points: 3, windowMs: 60_000, by: 'session' }); // only wrong codes count
+      return { percentOff: 0 };
+    }
+    sessions.of(ctx).set('coupon', input.code);
+    return { percentOff };
+  }
+}
+
+${CALLER('CartController', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }")}
+const cafe = '203.0.113.9'; // hide
+const guess = (code: string) => newCaller(cafe).post('/cart/coupons/' + code); // hide
+const zeynep = newCaller(cafe); // hide
+
+// The script: no cookie on any call, so each guess starts a new, empty session
+await guess('spring-01');
+await guess('spring-02');
+await guess('spring-03');
+const fourth = await guess('spring-04');
+out('fourth.status', fourth.status);
+out('error', (fourth.body as { name: string }).name);
+
+// Zeynep, at the next table, has a bike in her cart and mistypes her code once
+await zeynep.post('/cart/bikes/b-17');
+const typo = await zeynep.post('/cart/coupons/sprnig-10');
+out('typo.status', typo.status);
+out('typo.rateLimit', typo.headers['RateLimit']); // two tries left, on her own session
 await app.stop(); // hide`,
       },
       {
@@ -855,7 +1155,7 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'Where the answers are kept',
     summary:
-      'There is no default store: an idempotent route called before `idempotency.use(store)` is the developer error `leyyo.caller.idempotency.no-store`, and a second `use` is `leyyo.caller.idempotency.store-set`. In production the store is `recordsIdempotencyStore({ store })` of `@leyyo/caller-idempotency-records`: one collection, `caller.idempotency` (written `leyyo_caller_idempotency`, the prefix is `LEYYO_TABLE_PREFIX`), on the system records of `@leyyo/entity-records`, on the entity store the service already has (`main` when left out): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, with no driver of its own. Every write goes by revision and every time by the store’s clock (its offset kept `clockRefreshMs`, 10 s), so the pods agree on when an answer ends. `await store.ensure()` makes the collection in the schema step, never on every connect; `entityLoops.add(store)` removes the ended records every `expireEveryMs` (10 minutes) while the application runs, and on a platform cron each tick removes them once. An ended record reads as absent at once, removed or not; the removal only frees space. `memoryIdempotencyStore()` of `@leyyo/caller-testing` is for tests and scripts: each pod would keep its own keys and a restart loses them. How to choose: the records store on the entity store of the service, always; the memory store in tests. Why no Redis store: answers are data that must survive, and a Redis that runs without disk loses them at its next restart, when a retry would run a payment again. The packages are experimental (0.1): no stability promise yet.',
+      'There is no default store: an idempotent route called before `idempotency.use(store)` is the developer error `leyyo.caller.idempotency.no-store`, and a second `use` is `leyyo.caller.idempotency.store-set`. In production the store is `recordsIdempotencyStore({ store })` of `@leyyo/caller-idempotency-records`: one collection, `caller.idempotency` (written `leyyo_caller_idempotency`, the prefix is `LEYYO_TABLE_PREFIX`), on the system records of `@leyyo/entity-records`, on the entity store the service already has (`main` when left out): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, with no driver of its own. Every write goes by revision and every time by the store’s clock (its offset kept `clockRefreshMs`, 10 s), so the pods agree on when an answer ends. `await store.ensure()` makes the collection in the schema step, never on every connect, and the loop’s start checks that it is there: a missing table or index stops it with `leyyo.entity.records.missing-collection` (the system records of the entity page); `entityLoops.add(store)` removes the ended records every `expireEveryMs` (10 minutes) while the application runs, and on a platform cron each tick removes them once. An ended record reads as absent at once, removed or not; the removal only frees space. `memoryIdempotencyStore()` of `@leyyo/caller-testing` is for tests and scripts: each pod would keep its own keys and a restart loses them. How to choose: the records store on the entity store of the service, always; the memory store in tests. Why no Redis store: answers are data that must survive, and a Redis that runs without disk loses them at its next restart, when a retry would run a payment again. The packages are experimental (0.1): no stability promise yet.',
     examples: [
       {
         id: 'sessions-idempotency-store',

@@ -687,6 +687,26 @@ export const RELATIONS: readonly Relation[] = [
     about: 'endpoints, messages, deliveries and attempts as system records on the entity store',
   },
   {
+    a: '/webhook-stores/#schema',
+    b: '/entity/#system-records',
+    about: 'a webhook collection whose table or indexes are missing stops the open of the store',
+  },
+  {
+    a: '/delayed-jobs/#schema',
+    b: '/entity/#system-records',
+    about: 'a version started before its schema step stops at the start, not at its first schedule',
+  },
+  {
+    a: '/delayed-jobs/#store-tables',
+    b: '/entity/#system-records',
+    about: 'a jobs or references table that is missing, or one of its indexes, stops the start',
+  },
+  {
+    a: '/scheduler/#store-tables',
+    b: '/entity/#system-records',
+    about: 'the runs and controls tables are checked when the scheduler opens its store',
+  },
+  {
     a: '/webhook-stores/#records',
     b: '/locks/#stores',
     about: 'the same record layer under the webhooks and the locks, by name of the entity store',
@@ -934,7 +954,12 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/flow-engine/#application',
     b: '/entity/#stores',
-    about: 'the runs and blueprints of the engine kept as entity records in the service’s store',
+    about: 'the blueprints of the engine kept as entity records in the service’s store',
+  },
+  {
+    a: '/flow-engine/#application',
+    b: '/entity/#system-records',
+    about: 'the runs of the engine and their signals as system records on the entity store',
   },
   {
     a: '/flow-engine/#application',
@@ -1572,6 +1597,21 @@ export const RELATIONS: readonly Relation[] = [
     a: '/cookies-sessions-limits/#idempotency-store',
     b: '/entity/#system-records',
     about: 'the kept answers of idempotent routes as system records on the entity store',
+  },
+  {
+    a: '/cookies-sessions-limits/#store-records',
+    b: '/entity/#system-records',
+    about: 'sessions as system records on the entity store, the table `leyyo_caller_sessions`',
+  },
+  {
+    a: '/cookies-sessions-limits/#store-own',
+    b: '/test-kit/#shared-suites',
+    about: '`sessionStoreSuite`, the shared tests of a session store',
+  },
+  {
+    a: '/cookies-sessions-limits/#limit-callers',
+    b: '/reading-headers/#ip',
+    about: 'the address a rate limit counts by, and how IPv6 and IPv4 inside IPv6 are counted',
   },
   {
     a: '/iam/#jwt',
@@ -3401,6 +3441,26 @@ export const RELATIONS: readonly Relation[] = [
     about: 'delayed jobs and their record references as system records on the entity store',
   },
   {
+    a: '/chunked-uploads/#store-records',
+    b: '/entity/#system-records',
+    about: 'the uploads, their chunks and their kept parts as system records on the entity store',
+  },
+  {
+    a: '/chunked-uploads/#store-clock',
+    b: '/locks/#clocks',
+    about: 'the clock of the entity store, for expiries and completion claims as for leases',
+  },
+  {
+    a: '/chunked-uploads/#store-tables',
+    b: '/entity/#system-records',
+    about: 'a record collection whose table or indexes are missing stops the start',
+  },
+  {
+    a: '/chunked-uploads/#store-tables',
+    b: '/delayed-jobs/#schema',
+    about: 'delayed jobs have a schema step of core.schema; the uploads are made by applySchema',
+  },
+  {
     a: '/delayed-jobs/#store-clock',
     b: '/locks/#clocks',
     about: 'the clock of the entity store, for due times, claims and leases alike',
@@ -3714,8 +3774,8 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/tutorial-uploads/',
-    b: '/chunked-uploads/#sql-store',
-    about: 'the chunks of the contracts wait in SQLite until the last one came',
+    b: '/chunked-uploads/#stores',
+    about: 'the chunks of the contracts wait as records in PostgreSQL until the last one came',
   },
   {
     a: '/tutorial-uploads/',

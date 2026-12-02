@@ -114,6 +114,75 @@
       }
     },
     {
+      "key": "leyyo.flow.entity.FlowRunRecord",
+      "package": "@leyyo/flow-entity",
+      "removedIn": "0.1.19",
+      "last": {
+        "fqn": "leyyo.flow.entity.FlowRunRecord",
+        "kind": "entity",
+        "name": "FlowRunRecord",
+        "package": "@leyyo/flow-entity",
+        "repo": "flow-mono",
+        "source": "workspaces/entity/src/entity-run-store.ts",
+        "line": 34,
+        "model": {
+          "isolation": [],
+          "lookup": {},
+          "ref": [],
+          "relations": [],
+          "enums": [],
+          "search": {
+            "high": [],
+            "middle": []
+          },
+          "filterable": [
+            "status",
+            "leaseUntil",
+            "signals"
+          ],
+          "sortable": []
+        },
+        "fields": [
+          {
+            "name": "id",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "flow",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "status",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "leaseUntil",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "signals",
+            "type": "string[]",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "run",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
       "key": "leyyo.orm.InPair",
       "package": "@leyyo/orm",
       "removedIn": "2.0.23",
