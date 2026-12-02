@@ -206,13 +206,13 @@ await app.stop(); // hide`,
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
-      "The collections and their indexes are the schema step `webhook` of `@leyyo/core` (`schemaSteps`), next to `entity`, `delayed`, `lock` and the steps of the other packages that keep data, made the way the delayed jobs make theirs (see the delayed jobs' schema). The record layer adds its own step for the same four collections, `records.webhook.main` (the system records of the entity page), so `leyyo run core.schema` without `--step` runs both and the second finds everything made. At the start: `WebhookHost` makes them before the sender opens its store when `schemaSteps.isOnStart` says so: `WEBHOOK_SCHEMA_ON_START` (`WebhookSchemaConfig`) for webhooks alone, else `SCHEMA_ON_START` of the core, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`. So a developer's `npm start` makes them, `DEPLOY_ENV=production` alone starts without making them, `WEBHOOK_SCHEMA_ON_START=true` makes them in production too, and `SCHEMA_ON_START=false` keeps them from being made in development. As a deploy step: a Kubernetes Job or an init container runs `leyyo run core.schema` (`--step webhook` for this one, `--dry-run` for the plan) with a user allowed to change the schema, before the new version starts. The step is `ensure()` of the record layer: it makes what is missing and leaves what exists, so it may run again and on several pods. `store.applySchema()` does it at once, for a test or a script. A version started before the step does not get far: `open` of the records store starts its four collections, and one whose table or indexes are missing stops it with `leyyo.entity.records.missing-collection` (the system records of the entity page). The memory store has no schema, so nothing is made and no config is read.",
+      "The collections and their indexes are the schema step `webhook` of `@leyyo/core` (`schemaSteps`), next to `entity`, `delayed`, `lock` and the steps of the other packages that keep data, made the way the delayed jobs make theirs (see the delayed jobs' schema). The record layer adds its own step for the same four collections, `records.webhook.main` (the system records of the entity page), so `leyyo run core.schema` without `--step` runs both and the second finds everything made. At the start: `WebhookHost` makes them before the sender opens its store when `schemaSteps.isOnStart` says so: `WEBHOOK_SCHEMA_ON_START` (`WebhookSchemaConfig`) for webhooks alone, else `SCHEMA_ON_START` of the core, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`. So a developer's `npm start` makes them, `DEPLOY_ENV=production` alone starts without making them, `WEBHOOK_SCHEMA_ON_START=true` makes them in production too, and `SCHEMA_ON_START=false` keeps them from being made in development. As a deploy step: a Kubernetes Job or an init container runs `leyyo run core.schema` (`--step records.webhook.main` for this one, `--dry-run` for the plan) with a user allowed to change the schema, before the new version starts. The step is `ensure()` of the record layer: it makes what is missing and leaves what exists, so it may run again and on several pods. `store.applySchema()` does it at once, for a test or a script. A version started before the step does not get far: `open` of the records store starts its four collections, and one whose table or indexes are missing stops it with `leyyo.entity.records.missing-collection` (the system records of the entity page). The memory store has no schema, so nothing is made and no config is read.",
     examples: [
       {
         id: 'webhook-stores-schema-step',
         title: 'In production the deploy Job makes the collections, not the app',
         intro:
-          'In production ten pods start at once, and ten pods racing to create the same tables is how a deploy fails at 3 a.m. So the collections are made once, by the Job that runs before the new version: `leyyo run core.schema --step webhook` runs the step `webhook` of `schemaSteps` on the store the application attached. Velo’s DBA reads the plan of the dry run first. Why a step and not a migration file: the same step makes the collections of each database the entity stores run on, the way that database names them.',
+          'In production ten pods start at once, and ten pods racing to create the same tables is how a deploy fails at 3 a.m. So the collections are made once, by the Job that runs before the new version: `leyyo run core.schema --step records.webhook.main` runs the step `records.webhook.main` of `schemaSteps` on the store the application attached. Velo’s DBA reads the plan of the dry run first. Why a step and not a migration file: the same step makes the collections of each database the entity stores run on, the way that database names them.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts, as the deploy Job starts it
@@ -237,10 +237,10 @@ webhooks.use(recordsWebhookStore({ store: 'main' }));
 });
 // hide-end
 
-const step = schemaSteps.list().find((s) => s.name === 'webhook');
-// leyyo run core.schema --step webhook --dry-run
+const step = schemaSteps.list().find((s) => s.name === 'records.webhook.main');
+// leyyo run core.schema --step records.webhook.main --dry-run
 out('plan', await step?.plan());
-// leyyo run core.schema --step webhook
+// leyyo run core.schema --step records.webhook.main
 await step?.apply();
 await job.stop(); // hide`,
       },
