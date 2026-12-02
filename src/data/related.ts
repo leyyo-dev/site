@@ -369,7 +369,7 @@ export const RELATIONS: readonly Relation[] = [
     a: '/measured-lazy-loading/',
     b: '/isolated-workers/#cost',
     about:
-      'a worker per heavy call next to `worker_threads` and Piscina: the main thread comes back, the RSS does not',
+      'a worker per heavy call next to `worker_threads` and Piscina: the main thread comes back at once, the RSS once the process is idle',
   },
   {
     a: '/measured-lazy-loading/',

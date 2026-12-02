@@ -38,6 +38,11 @@ import {
   MEASURED_LAZY_DAY,
   MEASURED_LAZY_REPO,
   QUIET_LOAD,
+  RSS_LINUX_GLIBC_1G,
+  RSS_LINUX_GLIBC_512M,
+  RSS_LINUX_MUSL_1G,
+  RSS_LINUX_MUSL_512M,
+  RSS_LINUX_REPORTS,
 } from '../data/measured-lazy';
 
 const TREE = `${MEASURED_LAZY_REPO}/tree/main/workspaces`;
@@ -160,6 +165,7 @@ async export(): Promise<void> {
     { depth: 2, slug: 'twenty-areas', text: 'Twenty areas over a week' },
     { depth: 2, slug: 'jobs', text: 'Four jobs over a week' },
     { depth: 2, slug: 'workers', text: 'A heavy call in a worker of its own' },
+    { depth: 2, slug: 'rss-linux', text: 'The RSS after a worker, on Linux' },
     { depth: 2, slug: 'code', text: 'The code on both sides' },
     { depth: 2, slug: 'nest-ahead', text: 'Where NestJS is equal or ahead' },
     { depth: 2, slug: 'not-measured', text: 'Not measured' },
@@ -219,8 +225,12 @@ async export(): Promise<void> {
     </li>
     <li>
       <strong>A worker per heavy call</strong> gives the main thread its heap and its module cache
-      back on both sides; the RSS of the process does not come back on either. What differs is the
-      code: one decorator on leyyo, a worker written by hand or a Piscina pool on NestJS.
+      back on both sides. The RSS of the process comes back too, on both, but not at once: 10 to 30
+      s after the last call on Linux (glibc and musl, in Docker under a 512 MB and a 1 GB limit) and
+      about 60 s on macOS, once the process is idle (<a href="#rss-linux">the Linux measure</a>).
+      This page said before that it does not come back; that was a reading one second after the
+      call. What differs is the code: one decorator on leyyo, a worker written by hand or a Piscina
+      pool on NestJS.
     </li>
   </ul>
 
@@ -653,14 +663,19 @@ async export(): Promise<void> {
       never on the main thread.
     </li>
     <li>
-      <strong>The RSS of the process does not come back, on any of the three.</strong> It rises by
-      30 to 50 MB during a call in a worker, is still there one second later, and grows with each
-      later call: 179 MB after five admin calls on Leyyo, 174 MB on <code>worker_threads</code>, 176
-      MB on Piscina, against 151 and 160 MB when the area is loaded once on the main thread. In the
-      week the worker rows end with the highest RSS of the lazy rows (206 and 207 MB against 191 and
-      196 MB). So a worker per call frees the main thread’s heap and module cache, which keeps later
-      collections small, but not the memory a pod is charged for, at least not within seconds on
-      macOS. Linux, where the allocator may return freed pages sooner or later, was not measured.
+      <strong>The RSS of the process comes back late, on all three.</strong> In the table above
+      (macOS) it rises by 30 to 50 MB during a call in a worker, is still there one second later,
+      and grows with the first calls: 179 MB after five admin calls on Leyyo, 174 MB on{' '}
+      <code>worker_threads</code>, 176 MB on Piscina, against 151 and 160 MB when the area is loaded
+      once on the main thread. Those readings stop one second after the call, and from them this
+      page said the RSS does not come back. That was read too early (corrected on{' '}
+      {MEASURED_LAZY_DAY}). Read later, it falls back once the process is idle: on macOS a probe
+      (two processes per row) found it still at 173–179 MB after 30 s and back to 100–129 MB at 60
+      s; on Linux it falls 10 to 30 s after the last call (<a href="#rss-linux">next section</a>).
+      In the week the worker rows end with the highest RSS of the lazy rows (206 and 207 MB against
+      191 and 196 MB). So a worker per call frees the main thread’s heap and module cache with the
+      call, which keeps later collections small, and the memory a pod is charged for some seconds
+      later, once the process is idle.
     </li>
     <li>
       <strong>Every call pays for its worker</strong>: its start and its imports. In the quiet run
@@ -674,6 +689,110 @@ async export(): Promise<void> {
     <li>
       <strong>During a call</strong> Leyyo’s main heap rises by about 5 MB (to 21 MB) and falls back
       after it; NestJS’s rises by under 1 MB.
+    </li>
+  </ul>
+
+  <h2 id="rss-linux">The RSS after a worker, on Linux</h2>
+  <p>
+    Since the macOS reading one second after a call had not come back, the heavy calls ran again on
+    Linux, in Docker with a memory limit, to see whether a pod gets the memory back. The same five
+    rows: the two main-thread rows as the baseline, <code>@Isolated()</code>, the{' '}
+    <code>worker_threads</code> worker written by hand and Piscina. Five calls of an area in a fresh
+    process, 10 processes per row, the rows alternating, a full collection before every read. The
+    memory is read before the first call, right after every call and 1, 10, 20, 30, 45 and 60 s
+    after the fifth: the RSS of the row’s process, and the container’s cgroup (
+    <code>memory.current</code>, what a Kubernetes limit counts: the row, the command that drives
+    it, about 20 MB, and the page cache).
+  </p>
+  <ul>
+    <li>
+      <strong>Images:</strong> <code>node:26</code> (Debian, glibc) and <code>node:26-alpine</code>{' '}
+      (musl), both Node.js 26.14.0, linux arm64, in Docker Desktop 29.9.2 on the same M3 Max (cgroup
+      v2, 16 CPUs); each with <code>--memory=512m</code> and <code>--memory=1g</code>.{' '}
+      <code>@leyyo/core</code> was 2.0.141 by then.
+    </li>
+    <li>
+      <strong>Runs:</strong> admin (ExcelJS) up to 60 s after the fifth call; before it, admin and
+      reports (PDFKit) up to 10 s. The four setups ran side by side, so the times of the calls are
+      not used.
+    </li>
+  </ul>
+  <p>
+    RSS of the row’s process in MB, median (min–max) of 10 processes. glibc (<code>node:26</code>),{' '}
+    <code>--memory=512m</code>, admin:
+  </p>
+  <MeasuredTable table={RSS_LINUX_GLIBC_512M} />
+  <p>
+    glibc (<code>node:26</code>), <code>--memory=1g</code>, admin:
+  </p>
+  <MeasuredTable table={RSS_LINUX_GLIBC_1G} />
+  <p>
+    musl (<code>node:26-alpine</code>), <code>--memory=512m</code>, admin:
+  </p>
+  <MeasuredTable table={RSS_LINUX_MUSL_512M} />
+  <p>
+    musl (<code>node:26-alpine</code>), <code>--memory=1g</code>, admin:
+  </p>
+  <MeasuredTable table={RSS_LINUX_MUSL_1G} />
+  <p>Reports (PDFKit), all four setups, the first run (up to 10 s):</p>
+  <MeasuredTable table={RSS_LINUX_REPORTS} />
+  <ul>
+    <li>
+      <strong>
+        The RSS comes back after a call in a worker, on glibc and on musl, under either limit, but
+        not at once.
+      </strong>{' '}
+      Right after the first call the process holds 26 to 42 MB more (the worker’s isolate and its
+      imports), the same on Leyyo’s <code>@Isolated()</code>, the worker written by hand and
+      Piscina. It grows a few MB more over the next calls and then stays level: 28 to 50 MB after
+      the fifth, with no growth per call as on macOS. It is still there 1 s and, in nearly every
+      process, 10 s after the last call. Between 10 and 20 s (20 and 30 s without the preload that
+      collects before a read) it falls back to where the process started or below it: 95–107 MB on
+      glibc and 96–100 MB on musl at 60 s, against 97–114 MB before the first call. The cgroup’s{' '}
+      <code>memory.current</code> falls with it, below its value before the first call (68–80 MB on
+      glibc, 54–61 MB on musl).
+    </li>
+    <li>
+      <strong>No lead for either side.</strong> It is the same mechanism on all three worker rows;
+      what differs between them is the code, as above.
+    </li>
+    <li>
+      <strong>The reports runs</strong> (up to 10 s only) show the same first part: 20 to 30 MB
+      more, most of it still there 10 s after the fifth call.
+    </li>
+    <li>
+      <strong>The main-thread rows are trimmed too, but keep the area loaded.</strong> They grow by
+      11 to 16 MB over the five calls and fall by 8 to 17 MB at the same time as the worker rows,
+      ending between 6 MB below and 8 MB above their start (the start includes the garbage of the
+      start-up). At 60 s the worker rows are 5 to 10 MB below the main-thread row of the same
+      framework, except NestJS on glibc with 1 GB (equal): that is ExcelJS still loaded on the main
+      thread.
+    </li>
+    <li>
+      <strong>What gives it back is V8’s memory reducer of the main thread</strong>, which runs once
+      the process is idle, the same on both frameworks. A probe without the preload showed the same
+      fall between 20 and 30 s; started with <code>--no-memory-reducer</code> (on the row of the
+      worker written by hand; Node.js refuses that flag for the worker of <code>@Isolated()</code>),
+      the process kept the 33 MB after 60 s. A process that never goes idle, a pod under steady
+      traffic, may therefore keep the worker’s memory until it does.
+    </li>
+    <li>
+      <strong>The limit changes the levels, not the return.</strong> With <code>--memory=1g</code>{' '}
+      V8 sizes its heap for the larger limit: the processes start 7 to 8 MB higher and five calls in
+      a worker add 35 to 50 MB instead of 28 to 38 MB; both fall back the same way. Nothing came
+      near either limit (the highest <code>memory.current</code> was 160 MB), and no process was
+      killed for memory.
+    </li>
+    <li>
+      <strong>glibc against musl:</strong> musl starts 7 MB higher in RSS and 7 to 10 MB lower in
+      the cgroup; after the fall both end in the same range. No difference in whether the memory
+      comes back.
+    </li>
+    <li>
+      <strong>What it means for a pod.</strong> A <code>worker_threads</code> worker per call is
+      enough to give the memory back: no child process is needed for that. What a worker does not do
+      is keep the peak low: during a call the pod needs the worker’s memory on top, and the limit
+      has to cover the peak of the calls that run at once, which was not measured.
     </li>
   </ul>
 
@@ -813,7 +932,8 @@ async export(): Promise<void> {
     </li>
     <li>
       <strong>Equal: a worker per call.</strong> The main thread comes back on both sides, the RSS
-      on neither, and the time of a call is equal by the ranges.
+      too once the process is idle (10 to 30 s after the last call on Linux, about 60 s on macOS),
+      and the time of a call is equal by the ranges.
     </li>
     <li>
       <strong>Fewer lines in total</strong>: 85 against 95 lazy, 60 against 90 eager, and no
@@ -832,8 +952,10 @@ async export(): Promise<void> {
   <h2 id="not-measured">Not measured</h2>
   <ul>
     <li>
-      <strong>RSS on Linux.</strong> The RSS after a worker is that of macOS’s allocator; glibc and
-      musl may return freed pages sooner or later. A container with a memory limit was not tried.
+      <strong>RSS on Linux under load.</strong> <a href="#rss-linux">The Linux measure</a> reads an
+      idle process. A process that keeps serving requests between its calls in a worker (V8’s memory
+      reducer waits for idle) and several such calls at once were not measured; nor amd64, a real
+      Kubernetes node or memory pressure near the limit.
     </li>
     <li>
       <strong>Serverless platforms</strong> (AWS Lambda, Azure Functions, Cloud Run): their cold

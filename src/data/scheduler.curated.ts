@@ -507,7 +507,7 @@ import './leyyo.lazy.gen.ts'; // written by leyyo gen (npm run dev runs leyyo ge
         id: 'scheduler-isolated-job',
         title: 'The nightly report, freed after every run',
         intro:
-          'As a lazy job the report loaded its spreadsheet library on the pod that ran it once, and kept it there until the next deploy. Isolated, each night’s run imports it in a worker of its own, and the memory goes back when the run ends.',
+          'As a lazy job the report loaded its spreadsheet library on the pod that ran it once, and kept it there until the next deploy. Isolated, each night’s run imports it in a worker of its own: the main thread never holds it, and the pod’s memory goes back some seconds after the run, once the pod is idle.',
         source:
           'scheduler-mono workspaces/base/README.md "An isolated job: `@Lazy() @Isolated()`"; use case scheduler-u271',
         kind: 'code',

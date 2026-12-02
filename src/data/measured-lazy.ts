@@ -1,8 +1,8 @@
 /**
  * The tables of the page "Lazy loading, measured against NestJS" (`/measured-lazy-loading/`),
  * copied cell by cell from the READMEs of `workspaces/lazy` and `workspaces/lazy-curve` of
- * https://github.com/leyyo-dev/nest-vs-leyyo-mono at commit 6ae6d4d (the two runs of 2026-12-02:
- * one on a busy machine, and the timings again on a quieter one).
+ * https://github.com/leyyo-dev/nest-vs-leyyo-mono at commit f4eca3d (the two runs of 2026-12-02:
+ * one on a busy machine, and the timings again on a quieter one; and the RSS on Linux in Docker).
  * A cell is the README's text: `code` in backticks, `(quiet)` where the README took the cell from
  * the quiet run, `**strong**` where the README marks a gap beyond the spread in NestJS's favour.
  * The README's bold around a gap in Leyyo's favour (`**+16% ...**`) is left out, so the page tints
@@ -22,7 +22,7 @@ export interface MeasuredTable {
 export const MEASURED_LAZY_REPO = 'https://github.com/leyyo-dev/nest-vs-leyyo-mono';
 
 /** The commit the tables were copied from. */
-export const MEASURED_LAZY_COMMIT = '6ae6d4d';
+export const MEASURED_LAZY_COMMIT = 'f4eca3d';
 
 /** The day of the runs. */
 export const MEASURED_LAZY_DAY = '2026-12-02';
@@ -1684,6 +1684,336 @@ export const CURVE_QUIET_HEAVY: MeasuredTable = {
       'equal (+30%, −9414 to +62)',
       '73.9 (62.6–95.0; 67.2–89.0) / 98.6 (0.9–123.0; 1.3–112.6)',
       'equal (+25%, −10456 to +49)',
+    ],
+  ],
+};
+
+/** RSS on Linux, in Docker: glibc (node:26), --memory=512m, admin. MB, median (min–max) of 10 processes. */
+export const RSS_LINUX_GLIBC_512M: MeasuredTable = {
+  head: [
+    'Row',
+    'RSS before',
+    'after call 1',
+    'after call 5',
+    '1 s',
+    '10 s',
+    '20 s',
+    '60 s',
+    '`memory.current` before → call 5 → 60 s',
+  ],
+  rows: [
+    [
+      'Leyyo, `@Lazy()` (main thread)',
+      '96 (95–97)',
+      '108 (107–110)',
+      '110 (109–112)',
+      '110 (109–112)',
+      '110 (109–112)',
+      '109 (102–111)',
+      '101 (100–103)',
+      '77 (75–79) → 92 (91–95) → 78 (73–79)',
+    ],
+    [
+      'Leyyo, `@Isolated()`',
+      '97 (96–97)',
+      '126 (125–127)',
+      '135 (127–136)',
+      '127 (127–129)',
+      '127 (127–129)',
+      '96 (96–99)',
+      '95 (94–98)',
+      '76 (69–79) → 116 (110–122) → 71 (66–74)',
+    ],
+    [
+      'NestJS, `LazyModuleLoader` (main thread)',
+      '98 (98–99)',
+      '111 (110–113)',
+      '114 (113–116)',
+      '114 (113–116)',
+      '114 (113–116)',
+      '107 (106–108)',
+      '106 (105–106)',
+      '82 (78–87) → 100 (95–104) → 83 (78–86)',
+    ],
+    [
+      'NestJS, `worker_threads`',
+      '99 (97–100)',
+      '129 (127–134)',
+      '134 (131–138)',
+      '133 (131–138)',
+      '132 (104–138)',
+      '101 (99–107)',
+      '100 (98–105)',
+      '82 (79–84) → 119 (114–124) → 76 (72–83)',
+    ],
+    [
+      'NestJS, Piscina',
+      '99 (98–100)',
+      '130 (129–134)',
+      '137 (132–141)',
+      '135 (132–140)',
+      '134 (132–140)',
+      '103 (101–107)',
+      '103 (99–106)',
+      '82 (79–84) → 122 (117–125) → 80 (76–81)',
+    ],
+  ],
+};
+
+/** RSS on Linux, in Docker: glibc (node:26), --memory=1g, admin. MB, median (min–max) of 10 processes. */
+export const RSS_LINUX_GLIBC_1G: MeasuredTable = {
+  head: [
+    'Row',
+    'RSS before',
+    'after call 1',
+    'after call 5',
+    '1 s',
+    '10 s',
+    '20 s',
+    '60 s',
+    '`memory.current` before → call 5 → 60 s',
+  ],
+  rows: [
+    [
+      'Leyyo, `@Lazy()` (main thread)',
+      '104 (103–105)',
+      '116 (115–118)',
+      '119 (117–119)',
+      '119 (117–119)',
+      '118 (117–119)',
+      '118 (102–119)',
+      '102 (100–104)',
+      '83 (80–90) → 100 (94–106) → 76 (68–77)',
+    ],
+    [
+      'Leyyo, `@Isolated()`',
+      '104 (104–106)',
+      '145 (140–148)',
+      '151 (150–153)',
+      '143 (142–144)',
+      '142 (142–144)',
+      '97 (95–98)',
+      '95 (94–96)',
+      '82 (75–84) → 129 (122–133) → 68 (64–70)',
+    ],
+    [
+      'NestJS, `LazyModuleLoader` (main thread)',
+      '107 (105–107)',
+      '119 (118–121)',
+      '122 (120–123)',
+      '121 (120–122)',
+      '121 (120–122)',
+      '106 (105–107)',
+      '105 (103–106)',
+      '88 (84–90) → 105 (100–111) → 79 (77–81)',
+    ],
+    [
+      'NestJS, `worker_threads`',
+      '107 (105–108)',
+      '147 (145–152)',
+      '155 (152–159)',
+      '153 (148–155)',
+      '153 (103–155)',
+      '105 (101–106)',
+      '104 (100–105)',
+      '88 (85–97) → 138 (131–143) → 76 (72–80)',
+    ],
+    [
+      'NestJS, Piscina',
+      '107 (106–108)',
+      '146 (144–151)',
+      '157 (151–161)',
+      '155 (150–157)',
+      '154 (150–157)',
+      '107 (103–109)',
+      '107 (101–108)',
+      '89 (85–91) → 140 (133–144) → 80 (74–88)',
+    ],
+  ],
+};
+
+/** RSS on Linux, in Docker: musl (node:26-alpine), --memory=512m, admin. MB, median (min–max) of 10 processes. */
+export const RSS_LINUX_MUSL_512M: MeasuredTable = {
+  head: [
+    'Row',
+    'RSS before',
+    'after call 1',
+    'after call 5',
+    '1 s',
+    '10 s',
+    '20 s',
+    '60 s',
+    '`memory.current` before → call 5 → 60 s',
+  ],
+  rows: [
+    [
+      'Leyyo, `@Lazy()` (main thread)',
+      '103 (102–105)',
+      '114 (113–116)',
+      '114 (113–116)',
+      '114 (112–115)',
+      '114 (112–115)',
+      '113 (106–115)',
+      '105 (103–107)',
+      '67 (63–71) → 82 (75–88) → 65 (60–67)',
+    ],
+    [
+      'Leyyo, `@Isolated()`',
+      '103 (102–105)',
+      '129 (128–140)',
+      '138 (138–140)',
+      '129 (129–131)',
+      '129 (100–130)',
+      '97 (97–99)',
+      '96 (95–97)',
+      '66 (59–70) → 106 (96–111) → 54 (48–61)',
+    ],
+    [
+      'NestJS, `LazyModuleLoader` (main thread)',
+      '106 (105–108)',
+      '117 (116–119)',
+      '118 (116–119)',
+      '117 (115–118)',
+      '116 (109–117)',
+      '109 (108–110)',
+      '108 (107–108)',
+      '71 (65–74) → 86 (79–91) → 66 (64–73)',
+    ],
+    [
+      'NestJS, `worker_threads`',
+      '106 (106–107)',
+      '133 (131–139)',
+      '136 (133–143)',
+      '133 (132–134)',
+      '133 (132–133)',
+      '101 (100–101)',
+      '99 (99–100)',
+      '72 (65–76) → 106 (95–113) → 58 (55–66)',
+    ],
+    [
+      'NestJS, Piscina',
+      '106 (106–107)',
+      '133 (132–138)',
+      '134 (133–141)',
+      '133 (132–134)',
+      '132 (120–133)',
+      '101 (100–101)',
+      '100 (99–100)',
+      '70 (65–77) → 106 (95–113) → 59 (56–63)',
+    ],
+  ],
+};
+
+/** RSS on Linux, in Docker: musl (node:26-alpine), --memory=1g, admin. MB, median (min–max) of 10 processes. */
+export const RSS_LINUX_MUSL_1G: MeasuredTable = {
+  head: [
+    'Row',
+    'RSS before',
+    'after call 1',
+    'after call 5',
+    '1 s',
+    '10 s',
+    '20 s',
+    '60 s',
+    '`memory.current` before → call 5 → 60 s',
+  ],
+  rows: [
+    [
+      'Leyyo, `@Lazy()` (main thread)',
+      '111 (110–112)',
+      '122 (121–123)',
+      '122 (121–123)',
+      '122 (120–122)',
+      '122 (120–122)',
+      '121 (106–122)',
+      '105 (104–106)',
+      '76 (72–82) → 89 (81–100) → 66 (62–72)',
+    ],
+    [
+      'Leyyo, `@Isolated()`',
+      '111 (110–111)',
+      '153 (143–153)',
+      '154 (152–155)',
+      '145 (143–146)',
+      '144 (114–146)',
+      '97 (97–98)',
+      '96 (95–96)',
+      '74 (71–79) → 119 (115–125) → 54 (52–57)',
+    ],
+    [
+      'NestJS, `LazyModuleLoader` (main thread)',
+      '114 (113–114)',
+      '125 (123–126)',
+      '125 (124–126)',
+      '125 (124–125)',
+      '124 (123–125)',
+      '109 (108–110)',
+      '108 (107–109)',
+      '81 (77–84) → 99 (91–103) → 70 (64–76)',
+    ],
+    [
+      'NestJS, `worker_threads`',
+      '114 (113–116)',
+      '154 (148–158)',
+      '158 (150–160)',
+      '149 (148–151)',
+      '148 (137–151)',
+      '101 (100–103)',
+      '100 (99–101)',
+      '79 (75–84) → 124 (119–131) → 60 (55–66)',
+    ],
+    [
+      'NestJS, Piscina',
+      '114 (113–116)',
+      '149 (148–156)',
+      '149 (148–157)',
+      '149 (148–151)',
+      '149 (147–150)',
+      '101 (100–102)',
+      '100 (99–102)',
+      '82 (76–86) → 120 (113–129) → 61 (55–68)',
+    ],
+  ],
+};
+
+/** RSS on Linux, in Docker: reports (pdfkit), all four setups, the first run (up to 10 s). MB, median (min–max) of 10 processes. */
+export const RSS_LINUX_REPORTS: MeasuredTable = {
+  head: ['Row', 'glibc 512m: RSS before → call 5 → 10 s', 'glibc 1g', 'musl 512m', 'musl 1g'],
+  rows: [
+    [
+      'Leyyo, `@Lazy()` (main thread)',
+      '98 (97–99) → 104 (103–105) → 104 (103–105)',
+      '105 (105–106) → 111 (110–112) → 111 (110–112)',
+      '104 (103–105) → 110 (109–111) → 110 (109–111)',
+      '111 → 117 (116–117) → 117',
+    ],
+    [
+      'Leyyo, `@Isolated()`',
+      '98 (97–98) → 128 (121–129) → 121 (120–122)',
+      '106 (105–106) → 136 (130–139) → 129 (129–132)',
+      '103 (103–105) → 133 (132–134) → 124 (98–125)',
+      '111 → 141 (140–141) → 132 (131–132)',
+    ],
+    [
+      'NestJS, `LazyModuleLoader` (main thread)',
+      '100 (100–101) → 106 (105–107) → 106 (106–107)',
+      '109 (108–109) → 115 (114–115) → 115 (114–115)',
+      '107 (106–108) → 112 (111–114) → 112 (111–114)',
+      '114 (113–115) → 120 (120–121) → 120 (120–121)',
+    ],
+    [
+      'NestJS, `worker_threads`',
+      '101 (100–102) → 125 (123–127) → 125 (123–127)',
+      '109 (108–109) → 134 (133–135) → 134 (133–135)',
+      '107 (106–109) → 127 (126–129) → 127 (125–128)',
+      '114 (114–115) → 136 (135–136) → 135 (134–136)',
+    ],
+    [
+      'NestJS, Piscina',
+      '101 (100–102) → 130 (124–132) → 125 (124–127)',
+      '109 (108–111) → 137 (135–140) → 135 (133–136)',
+      '107 (106–109) → 131 (126–136) → 127 (125–128)',
+      '115 (114–115) → 140 (136–144) → 136 (135–136)',
     ],
   ],
 };
