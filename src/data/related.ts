@@ -3633,6 +3633,16 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/support-policy/',
+    b: '/deprecating-an-api/#decorator',
+    about: 'how long a deprecation lasts before a removal, and how one is written and announced',
+  },
+  {
+    a: '/support-policy/',
+    b: '/deprecations/',
+    about: 'the deprecation period, and what every package has deprecated and removed',
+  },
+  {
+    a: '/support-policy/',
     b: '/edge-runtimes/#node-only',
     about: 'the runtime floor, Node.js 24 and later, and what runs on an edge runtime already',
   },

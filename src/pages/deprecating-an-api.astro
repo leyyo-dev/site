@@ -43,6 +43,12 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     rental app, Velo. It runs as it is shown, against the published packages; a <code>// →</code>{' '}
     comment shows what a line printed, and a longer value is shown under the code.
   </p>
+  <p>
+    How long it stays: in a stable package a deprecated API is removed only in a later major, and at
+    least 6 months after it was deprecated; an experimental package may remove it in its next
+    release, after a deprecation note (<a href="/support-policy/#deprecation">the support policy</a>
+    ).
+  </p>
 
   <div class="ly-dscroll">
     <table class="ly-dtable">

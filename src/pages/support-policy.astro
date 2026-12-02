@@ -26,7 +26,9 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
   headings={[
     { depth: 2, slug: 'report', text: 'Reporting a vulnerability' },
     { depth: 2, slug: 'versions', text: 'Which versions get fixes' },
+    { depth: 2, slug: 'steps', text: 'What a version step means' },
     { depth: 2, slug: 'stability', text: 'Stable and experimental' },
+    { depth: 2, slug: 'deprecation', text: 'How long a deprecation lasts' },
     { depth: 2, slug: 'runtime', text: 'The runtime' },
     { depth: 2, slug: 'supply-chain', text: 'The supply chain' },
     { depth: 2, slug: 'sbom', text: 'The SBOM of a package' },
@@ -100,6 +102,22 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
     changes of each version are recorded as the <a href="/changelog/">changelog</a> page describes.
   </p>
 
+  <h2 id="steps">What a version step means</h2>
+  <ul>
+    <li>
+      <strong>A build-number step</strong> (<code>2.0.41</code> to <code>2.0.42</code>) carries
+      fixes and additions that stay compatible. The commit tool raises it on every change.
+    </li>
+    <li>
+      <strong>A minor step</strong> (<code>2.0</code> to <code>2.1</code>) marks a notable set of
+      features, and is the step that goes to npm. The developer chooses it.
+    </li>
+    <li>
+      <strong>A major step</strong> (<code>2</code> to <code>3</code>) is a breaking change. A
+      stable package breaks only with a new major.
+    </li>
+  </ul>
+
   <h2 id="stability">Stable and experimental</h2>
   <p>
     Every published package says what it promises, in its <code>keywords</code> and in a line of its
@@ -159,6 +177,17 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
     decides it, the driver is added to the list of stable drivers in the CLI, and its keyword and
     README line change to <code>stable</code> with a release. From then on it follows the table of
     the fixes above.
+  </p>
+
+  <h2 id="deprecation">How long a deprecation lasts</h2>
+  <p>
+    In a stable package a deprecated API is removed only in a later major, and at least 6 months
+    after it was deprecated. The date is said where a client and a tool read it: the{' '}
+    <code>Sunset</code> header of a deprecated route and the deprecation mark of the package’s
+    manifest. An experimental package may remove a deprecated API in its next release, after a
+    deprecation note. How a deprecation is written and announced is on{' '}
+    <a href="/deprecating-an-api/#decorator">Deprecating an API</a>; what every package has
+    deprecated and removed is on <a href="/deprecations/">Deprecated objects</a>.
   </p>
 
   <h2 id="runtime">The runtime</h2>
