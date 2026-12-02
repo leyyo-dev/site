@@ -476,7 +476,20 @@ const shownOf = (
 <section>
   <Heading id={section.id}>{section.label}</Heading>
   <PrincipleBadges ids={section.principles ?? []} />
-  <p>{partsOf(section.summary).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}</p>
+  {
+    /* A long summary is written as paragraphs, a blank line between them; a paragraph may open
+       with its topic in bold (`**What it stores.** …`), so a reader finds the part they came for. */
+    section.summary.split(/\n{2,}/).map((paragraph) => {
+      const lead = /^\*\*(.+?)\*\*\s*/.exec(paragraph);
+      const rest = lead === null ? paragraph : paragraph.slice(lead[0].length);
+      return (
+        <p>
+          {lead !== null && <strong>{lead[1]} </strong>}
+          {partsOf(rest).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+        </p>
+      );
+    })
+  }
   <FlowDiagram page={page} section={section.id} />
   <StateDiagram page={page} section={section.id} />
   <BlueprintDiagram page={page} section={section.id} />
