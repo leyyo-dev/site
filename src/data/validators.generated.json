@@ -2007,6 +2007,27 @@
       }
     },
     {
+      "fqn": "leyyo.caller.IdempotencyKey",
+      "name": "IdempotencyKey",
+      "package": "@leyyo/caller-idempotency",
+      "targets": [
+        "field"
+      ],
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IdempotencyKey } from '@leyyo/caller-idempotency';\n\nclass OrderDto {\n  @Field('string') @IdempotencyKey() requestId!: string;\n}",
+      "interface": {
+        "form": "shape",
+        "note": "No type or tag can say it: the `defineShape` form.",
+        "code": "import { defineShape } from '@leyyo/core';\nimport { IdempotencyKey } from '@leyyo/caller-idempotency';\n\ninterface OrderDto {\n  requestId: string;\n}\n\ndefineShape<OrderDto>('velo.orders.Order', {\n  requestId: [IdempotencyKey()],\n});"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"requestId\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[\\\\x20-\\\\x7e]+$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input OrderInput {\n  \"\"\"Pattern /^[\\x20-\\x7e]+$/\"\"\"\n  requestId: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.rule.IsLocale",
       "name": "IsLocale",
       "package": "@leyyo/rule-format",

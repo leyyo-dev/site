@@ -246,6 +246,12 @@
         "code": "{\n  \"id\": \"r-4101\",\n  \"bikeId\": \"b-17\"\n}"
       }
     ],
+    "sessions-idempotency-job": [
+      {
+        "label": "charged",
+        "code": "[\n  \"r-4101: 450 cents\"\n]"
+      }
+    ],
     "sessions-idempotency-store": [
       {
         "label": "retry.body",

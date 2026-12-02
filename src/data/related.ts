@@ -1594,6 +1594,21 @@ export const RELATIONS: readonly Relation[] = [
       'two different keys: one keeps your route from running twice, the other keeps the payment provider from charging twice',
   },
   {
+    a: '/cookies-sessions-limits/#idempotency-messages',
+    b: '/queues/#retries',
+    about: 'a job delivered twice runs once, by the key in its headers or its data',
+  },
+  {
+    a: '/cookies-sessions-limits/#idempotency-messages',
+    b: '/brokers/#lease',
+    about: 'a message that comes again after its handler ended is not handled twice',
+  },
+  {
+    a: '/graphql/#field-rules',
+    b: '/personal-data/#response',
+    about: 'a secret field is in no GraphQL type; personal data is sent as on HTTP',
+  },
+  {
     a: '/cookies-sessions-limits/#idempotency-store',
     b: '/entity/#system-records',
     about: 'the kept answers of idempotent routes as system records on the entity store',

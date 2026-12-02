@@ -303,7 +303,7 @@ out('token', error.sensitive['token']); // only the code that caught it reads th
     principles: ['privacy-by-design'],
     label: 'Responses',
     summary:
-      'An answer carries personal data: it is the caller’s own record. A secret never leaves, also when the handler returns the whole object.',
+      'An answer carries personal data: it is the caller’s own record. A secret never leaves, also when the handler returns the whole object. GraphQL follows the same pipeline: a `@Pii` field is sent as it is, and a `@Secret` field is not a field of the GraphQL type at all, so an operation that selects it is refused as invalid instead of answering `null` (/graphql/#field-rules).',
     examples: [
       {
         id: 'response-dto',

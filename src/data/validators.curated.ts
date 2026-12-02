@@ -941,6 +941,15 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     note: 'No format type and no tag. Twin of IsCurrency of @leyyo/rule-format.',
   },
   {
+    fqn: 'leyyo.caller.IdempotencyKey',
+    family: 'format',
+    checks:
+      'An idempotency key carried in the data: one or more printable ASCII characters. `@Idempotent` reads it from the input of a job or a message that has no `Idempotency-Key` header.',
+    example: { dto: 'velo.orders.Order', field: 'requestId', type: 'string' },
+    nestNote: 'none; @IsAscii, and the reading of the key written by hand',
+    note: "`@Idempotent` finds the key by the type of the field, `@Field('leyyo.caller.IdempotencyKey')`; the decorator on a `string` field, as in this card, only checks the characters. The longest length is not the format's: `@Idempotent` checks it against `CALLER_IDEMPOTENCY_MAX_KEY_LENGTH`, as for the header.",
+  },
+  {
     fqn: 'leyyo.rule.IsLocale',
     family: 'format',
     checks: 'A BCP 47 language tag (`tr-TR`, `zh-Hant-TW`).',

@@ -633,7 +633,7 @@ try {
     principles: ['least-privilege', 'privacy-by-design'],
     label: 'Fields a caller may not see',
     summary:
-      'With a security provider attached (`fieldGuard.use(fieldAccess)`, the `security` area of `@leyyo/security`), the field rules of a DTO (`@CanView`, `@DenyView`) work as on HTTP: a field the caller may not see is `null`, with no error, so a caller cannot tell a hidden field from an empty one, and it is nullable in the schema. A `@GraphqlField` named like such a field never runs for that caller (a batch field leaves that caller out of its batch), so a resolver cannot give what the output pipeline hides. Views work the same way: a field sent only in some views (`@Expose`) is nullable, the view comes from `@Output(DTO, { view })` or a middleware’s `VIEW`, and there is one type per DTO, never one per view.',
+      'With a security provider attached (`fieldGuard.use(fieldAccess)`, the `security` area of `@leyyo/security`), the field rules of a DTO (`@CanView`, `@DenyView`) work as on HTTP: a field the caller may not see is `null`, with no error, so a caller cannot tell a hidden field from an empty one, and it is nullable in the schema. A `@GraphqlField` named like such a field never runs for that caller (a batch field leaves that caller out of its batch), so a resolver cannot give what the output pipeline hides. Views work the same way: a field sent only in some views (`@Expose`) is nullable, the view comes from `@Output(DTO, { view })` or a middleware’s `VIEW`, and there is one type per DTO, never one per view. The events of a subscription follow the same rules as the answer of a query, for the caller who subscribed: each event goes through the output pipeline before a field resolver reads it, so a property the `@Output` DTO does not declare is dropped there too. The rest of the output pipeline holds as on HTTP: a field that never leaves for any caller, `@Secret` (read from input only) or `@Exclude`, is in no output type, so an operation that selects it is refused when it is validated (`Cannot query field ...`), before any resolver runs, and a client learns it at its first try instead of reading `null` for ever; a `@Pii` field is sent as it is, the caller’s own record, and masked only in logs. Why not `null` as for a hidden field: a hidden field has a value for some callers, a secret has one for none, and a non-null one in the type failed the whole operation. Breaking for a client that selected an `@Secret` field (it only ever read `null`): take the field out of the operation.',
     examples: [
       {
         id: 'graphql-field-rules',
@@ -688,6 +688,49 @@ out('a mechanic', forMechanic.data);
 const forManager = await runtime.execute({ query }, asRoles(['fleet-manager']));
 out('a fleet manager', forManager.data);
 out('the type', printSchema(runtime.schema).split('\\n\\n').find((t) => t.startsWith('type Mechanic '))?.split('\\n'));`,
+      },
+      {
+        id: 'graphql-field-never-leaves',
+        title: 'A supplier’s API key that a screen asked for',
+        intro:
+          'The supplier portal’s account screen was built from the account DTO, and a front-end developer selected `apiKey` along with the rest. The key is `@Secret`: suppliers send it, Velo never sends it back, so the `SupplierAccount` type has no such field and the operation is refused before the resolver runs. The contact e-mail is `@Pii`: it is the supplier’s own record and arrives as it is.',
+        kind: 'run',
+        logs: false,
+        code: `// src/suppliers/supplier-account.resolver.ts
+import { defineNamespace, Field, Fqn, Output, Pii, Secret } from '@leyyo/core';
+import { config, envSource } from '@leyyo/core'; // hide
+import { GraphqlQuery, GraphqlResolver, graphqlEngine } from '@leyyo/graphql';
+import type { GraphQLObjectType } from 'graphql';
+
+const FQN = defineNamespace('velo.suppliers');
+
+config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); // hide
+
+@Fqn(FQN)
+class SupplierAccountDto {
+  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.Email') @Pii() email!: string;
+  @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
+}
+
+@GraphqlResolver()
+class SupplierAccountResolver {
+  @GraphqlQuery()
+  @Output(SupplierAccountDto)
+  account(): SupplierAccountDto {
+    // the whole record, as the store gives it
+    return { name: 'Kestrel Parts', email: 'orders@kestrel-parts.example', apiKey: 'kp_test_7f3a91c2e4' };
+  }
+}
+
+const runtime = graphqlEngine.create({ resolvers: [SupplierAccountResolver] });
+
+const withKey = await runtime.execute({ query: '{ account { name email apiKey } }' });
+out('with the key', withKey.errors?.map((e) => e.message));
+
+const withoutKey = await runtime.execute({ query: '{ account { name email } }' });
+out('without it', withoutKey.data);
+out('the fields of the type', Object.keys((runtime.schema.getType('SupplierAccount') as GraphQLObjectType).getFields()));`,
       },
     ],
     nest: 'A field middleware or a guard per field that you write, usually throwing an error, so the client learns the field exists and is hidden; the schema still says non-null.',

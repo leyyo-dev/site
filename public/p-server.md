@@ -89,7 +89,10 @@ A handler answers text instead of JSON (e.g. Prometheus metrics) by setting its 
 returning a string: `ctx.find(HTTP_RESPONSE)?.setContentType('text/plain; version=0.0.4; charset=utf-8')`.
 Errors are still JSON. Providers write every reply through `replyPayload(reply)`. `HTTP_RESPONSE` and
 `HttpResponseControl` live in `@leyyo/common-http` (the contract) and are re-exported here, so a
-package that only sets a header of the answer needs no server.
+package that only sets a header of the answer needs no server. So do `HTTP_REQUEST`, `HttpRequest`
+and `FaasRequest` (since 2026-12-02): a package that only reads the request (the body and route
+parameters `@leyyo/caller-idempotency` fingerprints) imports them from `@leyyo/common-http`. Each
+token is one object, whichever package it is imported from.
 
 One method and path may have several versions (`@Version(2)` of `@leyyo/common-http`; its README
 has the rules). They answer through one route of the provider: `mediaVersion.pick` takes the

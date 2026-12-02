@@ -202,6 +202,20 @@
         "code": "[\n  \"type Mechanic {\",\n  \"  name: String!\",\n  \"  hourlyWageEur: Float\",\n  \"}\"\n]"
       }
     ],
+    "graphql-field-never-leaves": [
+      {
+        "label": "with the key",
+        "code": "[\n  \"Cannot query field \\\"apiKey\\\" on type \\\"SupplierAccount\\\".\"\n]"
+      },
+      {
+        "label": "without it",
+        "code": "{\n  \"account\": {\n    \"name\": \"Kestrel Parts\",\n    \"email\": \"orders@kestrel-parts.example\"\n  }\n}"
+      },
+      {
+        "label": "the fields of the type",
+        "code": "[\n  \"name\",\n  \"email\"\n]"
+      }
+    ],
     "graphql-subscriptions": [
       {
         "label": "event",
