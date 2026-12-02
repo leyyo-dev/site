@@ -529,10 +529,10 @@ async export(): Promise<void> {
     </li>
     <li>
       <strong>The twenty first calls go the other way.</strong> On the eager rows NestJS is ahead
-      beyond the spread: their sum is 42 ms against 72 ms on Leyyo (−69%). Each eager call is a few
-      milliseconds, and Leyyo’s takes 1.5 ms more on average. On the lazy rows the sum is equal with
-      NestJS’s median lower: 299 ms against 356 ms with <code>@Lazy()</code> and 337 ms with units
-      (their p10–p90 just touch); on the worker rows the medians are within 3%.
+      beyond the spread: their sum is 42.4 ms against 71.5 ms on Leyyo (−69%). Each eager call is a
+      few milliseconds, and Leyyo’s takes 1.5 ms more on average. On the lazy rows the sum is equal
+      with NestJS’s median lower: 299 ms against 356 ms with <code>@Lazy()</code> and 337 ms with
+      units (their p10–p90 just touch); on the worker rows the medians are within 3%.
     </li>
     <li>
       <strong>Start plus the twenty first calls is equal</strong> on four of the five pairs (Leyyo’s
@@ -760,9 +760,9 @@ async export(): Promise<void> {
   <h2 id="nest-ahead">Where NestJS is equal or ahead</h2>
   <ul>
     <li>
-      <strong>Ahead beyond the spread: the twenty first calls on the eager rows</strong>, 42 ms on
-      NestJS against 72 ms in the quiet run (−69%). An eager call takes about 1.5 ms more on Leyyo.
-      With the start added the two are equal (455 against 496 ms).
+      <strong>Ahead beyond the spread: the twenty first calls on the eager rows</strong>, 42.4 ms on
+      NestJS against 71.5 ms in the quiet run (−69%). An eager call takes about 1.5 ms more on
+      Leyyo. With the start added the two are equal (455 against 496 ms).
     </li>
     <li>
       <strong>
