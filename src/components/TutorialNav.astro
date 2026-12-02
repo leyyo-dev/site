@@ -24,7 +24,7 @@ const after = at >= 0 ? TUTORIALS[at + 1] : undefined;
     {TUTORIALS.map((t) => (
       <li>
         <a href={t.link}>{t.title}</a>
-        {`: ${t.about}${t.isChained ? '' : ' (a project of its own)'}.`}
+        {` — ${t.about}${t.isChained ? '' : ' (a project of its own)'}`}
       </li>
     ))}
   </ol>
