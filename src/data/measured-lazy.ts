@@ -1,7 +1,7 @@
 /**
  * The tables of the page "Lazy loading, measured against NestJS" (`/measured-lazy-loading/`),
  * copied cell by cell from the READMEs of `workspaces/lazy` and `workspaces/lazy-curve` of
- * https://github.com/leyyo-dev/nest-vs-leyyo-mono at commit f4eca3d (the two runs of 2026-12-02:
+ * https://github.com/leyyo-dev/nest-vs-leyyo-mono at commit 9087ef4 (the two runs of 2026-12-02:
  * one on a busy machine, and the timings again on a quieter one; and the RSS on Linux in Docker).
  * A cell is the README's text: `code` in backticks, `(quiet)` where the README took the cell from
  * the quiet run, `**strong**` where the README marks a gap beyond the spread in NestJS's favour.
@@ -22,7 +22,7 @@ export interface MeasuredTable {
 export const MEASURED_LAZY_REPO = 'https://github.com/leyyo-dev/nest-vs-leyyo-mono';
 
 /** The commit the tables were copied from. */
-export const MEASURED_LAZY_COMMIT = 'f4eca3d';
+export const MEASURED_LAZY_COMMIT = '9087ef4';
 
 /** The day of the runs. */
 export const MEASURED_LAZY_DAY = '2026-12-02';
@@ -2014,6 +2014,84 @@ export const RSS_LINUX_REPORTS: MeasuredTable = {
       '109 (108–111) → 137 (135–140) → 135 (133–136)',
       '107 (106–109) → 131 (126–136) → 127 (125–128)',
       '115 (114–115) → 140 (136–144) → 136 (135–136)',
+    ],
+  ],
+};
+
+/** RSS on Linux, 60 s after call 5: `@Isolated()` against the worker rows (admin). MB, median (min–max; p10–p90), Leyyo / NestJS; N = 10. */
+export const RSS_LINUX_60S: MeasuredTable = {
+  head: [
+    'Setup',
+    'Pair',
+    'RSS 60 s after call 5',
+    'Verdict',
+    '`memory.current` 60 s after call 5',
+    'Verdict',
+  ],
+  rows: [
+    [
+      'glibc 512m',
+      '`@Isolated()` / `worker_threads`',
+      '95 (94–98; 94–96) / 100 (98–105; 98–103)',
+      'equal (+5%, −0 to +10)',
+      '71 (66–74; 69–74) / 76 (72–83; 74–79)',
+      'equal (+6%, −3 to +21)',
+    ],
+    [
+      'glibc 512m',
+      '`@Isolated()` / Piscina',
+      '95 (94–98; 94–96) / 103 (99–106; 99–105)',
+      '+8% (+1 to +11)',
+      '71 (66–74; 69–74) / 80 (76–81; 77–81)',
+      '+11% (+2 to +20)',
+    ],
+    [
+      'glibc 1g',
+      '`@Isolated()` / `worker_threads`',
+      '95 (94–96; 94–96) / 104 (100–105; 101–105)',
+      '+8% (+4 to +10)',
+      '68 (64–70; 65–70) / 76 (72–80; 74–79)',
+      '+11% (+3 to +20)',
+    ],
+    [
+      'glibc 1g',
+      '`@Isolated()` / Piscina',
+      '95 (94–96; 94–96) / 107 (101–108; 103–107)',
+      '+11% (+4 to +12)',
+      '68 (64–70; 65–70) / 80 (74–88; 77–82)',
+      '+15% (+6 to +28)',
+    ],
+    [
+      'musl 512m',
+      '`@Isolated()` / `worker_threads`',
+      '96 (95–97; 95–97) / 99 (99–100; 99–100)',
+      '+3% (+1 to +4)',
+      '54 (48–61; 49–58) / 58 (55–66; 57–62)',
+      'equal (+7%, −10 to +27)',
+    ],
+    [
+      'musl 512m',
+      '`@Isolated()` / Piscina',
+      '96 (95–97; 95–97) / 100 (99–100; 99–100)',
+      '+4% (+2 to +5)',
+      '54 (48–61; 49–58) / 59 (56–63; 57–62)',
+      'equal (+9%, −9 to +23)',
+    ],
+    [
+      'musl 1g',
+      '`@Isolated()` / `worker_threads`',
+      '96 (95–96; 95–96) / 100 (99–101; 99–100)',
+      '+4% (+2 to +6)',
+      '54 (52–57; 52–56) / 60 (55–66; 57–63)',
+      'equal (+9%, −2 to +22)',
+    ],
+    [
+      'musl 1g',
+      '`@Isolated()` / Piscina',
+      '96 (95–96; 95–96) / 100 (99–102; 100–101)',
+      '+4% (+2 to +7)',
+      '54 (52–57; 52–56) / 61 (55–68; 57–67)',
+      'equal (+11%, −4 to +24)',
     ],
   ],
 };
