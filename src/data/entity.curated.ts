@@ -1647,7 +1647,7 @@ out('a dispatcher', await search(['dispatcher']));`,
     level: 'extend',
     label: 'System records: `@leyyo/entity-records`',
     summary:
-      'Some records are not entities: the leases of a lock, the answers kept for an idempotency key, the parts of an upload. A feature keeps them for itself and needs none of what a repository adds (cache, events, outbox, history, trash, isolation, schema versions), but it still wants to run on whatever database the service has. `RecordCollection.define({ namespace, name, store, indexes, ttl, claims })` of `@leyyo/entity-records` gives it a collection on an entity store (`main` when left out), named `{prefix}{namespace}_{name}` (`LEYYO_TABLE_PREFIX`, `leyyo_` by default; a name over 63 characters or not in snake_case is `leyyo.entity.records.invalid-name`). Its calls: `get`, `insertIfAbsent`, `update` and `remove` at the revision read (`RecordConflictError`, 409, when someone else wrote or removed it since), `find` on indexed fields only, `claimDue` for work that waits (claimers at once never get the same record), `expire` and `now()`, the store’s clock, so every pod compares times with one clock. A record past its TTL reads as missing at once; `expire`, from a scheduled job, only frees the space. `start()` at bootstrap checks what the collection needs of the store (a clock, `expire`, `claimDue`), and a store that has none of it, ClickHouse, stops the start (`leyyo.entity.store.no-capability`); `ensure()` is the schema step. `start()` then checks the schema: it asks the store whether the table or collection and its indexes exist (`StoreCollection.inspect()`, read from the database’s catalog, nothing created), and a collection whose table or one of whose indexes is missing stops the start with the developer error `leyyo.entity.records.missing-collection`. Its params are `collection`, `table`, `store`, `tech`, `hasCollection` and the missing `indexes`, and its fix names `leyyo run core.schema` and the feature store’s `shouldCreateCollections`. Why: a version deployed before its schema step should stop at its start, where the rollout halts and the old pods keep serving, not start and meet the database’s own error at its first write. How each store checks: PostgreSQL in `pg_class` and `pg_index`, MySQL in `information_schema`, SQL Server and Oracle in their catalog views (`sys.tables` and `sys.indexes`, `all_tables` and `all_indexes`; these two statements are tested but not yet run on a server), MongoDB with `listCollections` and `listIndexes` (it makes a collection at the first write, but never its indexes). No check yet on Couchbase, Cosmos DB, DynamoDB and Firestore, where the store cannot be asked, so there the first write meets a missing object as before, and none on ClickHouse. The memory store makes a collection on first use and is not checked either; `.strictSchema(true)` of its setup makes it answer like a database, for a test of a start. `start({ shouldCheck: false })` skips the check, for a store that makes its collections right after; a collection used without `start` finds its store on first use, without the check. The locks (`@leyyo/lock-records`), the webhooks (`@leyyo/webhook-records`), the runs and controls of the scheduler (`@leyyo/scheduler-records`), the delayed jobs (`@leyyo/delayed-records`), the chunked uploads (`@leyyo/file-chunked-records`), the idempotency keys of routes (`@leyyo/caller-idempotency-records`), the sessions (`@leyyo/caller-session-records`) and the runs of the flow engine (`@leyyo/flow-records`) are built this way; `recordStoreSuite` of `@leyyo/entity-records/testing` checks the layer on a store adapter.',
+      'Some records are not entities: the leases of a lock, the answers kept for an idempotency key, the parts of an upload. A feature keeps them for itself and needs none of what a repository adds (cache, events, outbox, history, trash, isolation, schema versions), but it still wants to run on whatever database the service has. `RecordCollection.define({ namespace, name, store, indexes, ttl, claims })` of `@leyyo/entity-records` gives it a collection on an entity store (`main` when left out), named `{prefix}{namespace}_{name}` (`LEYYO_TABLE_PREFIX`, `leyyo_` by default; a name over 63 characters or not in snake_case is `leyyo.entity.records.invalid-name`). `store` is the name the entity store was attached under, in kebab-case (`main`, `audit-log`); any other form is `leyyo.entity.records.invalid-store` at `define`, since the store also names the schema step below. Its calls: `get`, `insertIfAbsent`, `update` and `remove` at the revision read (`RecordConflictError`, 409, when someone else wrote or removed it since), `find` on indexed fields only, `claimDue` for work that waits (claimers at once never get the same record), `expire` and `now()`, the store’s clock, so every pod compares times with one clock. A record past its TTL reads as missing at once; `expire`, from a scheduled job, only frees the space. `start()` at bootstrap checks what the collection needs of the store (a clock, `expire`, `claimDue`), and a store that has none of it, ClickHouse, stops the start (`leyyo.entity.store.no-capability`). The schema: `define` adds the collection to a schema step of `@leyyo/core` (`schemaSteps`), one per namespace and entity store, `records.{namespace}.{store}` with the namespace in kebab-case (`records.rentals.main`, `records.delayed.main`). So `leyyo run core.schema` makes the table and indexes of every record collection the application defined, its own and those of the packages it uses, with no code in the feature; `--step records.rentals.main` runs one step, and `--dry-run` prints the plan, one line per collection. In development and test `start()` makes them itself before its check (`SCHEMA_ON_START` of the core, on by default there), so a developer runs no command. In staging and production the deploy runs the command before the new version starts, and the start only checks. Why a deploy step makes the schema and the start only checks it: the application’s own database user should not be allowed to change the schema, and ten pods starting at once would all try to make the same tables. The step runs `ensure()` of each collection, which makes what is missing and leaves what exists, so a second run is harmless; it tries up to three times, because on PostgreSQL a `CREATE ... IF NOT EXISTS` can fail on the catalog while another Job makes the same object. A collection defined twice with the same namespace, name and store is in its step once. After that `start()` checks the schema: it asks the store whether the table or collection and its indexes exist (`StoreCollection.inspect()`, read from the database’s catalog, nothing created), and a collection whose table or one of whose indexes is missing stops the start with the developer error `leyyo.entity.records.missing-collection`. Its params are `collection`, `table`, `store`, `tech`, `hasCollection` and the missing `indexes`, and its fix names `leyyo run core.schema` with the collection’s step, `SCHEMA_ON_START` and the feature store’s `shouldCreateCollections`. Why: a version deployed before its schema step should stop at its start, where the rollout halts and the old pods keep serving, not start and meet the database’s own error at its first write. How each store checks: PostgreSQL in `pg_class` and `pg_index`, MySQL in `information_schema`, SQL Server and Oracle in their catalog views (`sys.tables` and `sys.indexes`, `all_tables` and `all_indexes`; these two statements are tested but not yet run on a server), MongoDB with `listCollections` and `listIndexes` (it makes a collection at the first write, but never its indexes). No check yet on Couchbase, Cosmos DB, DynamoDB and Firestore, where the store cannot be asked, so there the first write meets a missing object as before, and none on ClickHouse. The memory store makes a collection on first use and is not checked either; `.strictSchema(true)` of its setup makes it answer like a database, for a test of a start. `start({ shouldCheck: false })` neither makes nor checks them, for a store that makes its collections right after; a collection used without `start` finds its store on first use, without the check. The locks (`@leyyo/lock-records`), the webhooks (`@leyyo/webhook-records`), the runs and controls of the scheduler (`@leyyo/scheduler-records`), the delayed jobs (`@leyyo/delayed-records`), the chunked uploads (`@leyyo/file-chunked-records`), the idempotency keys of routes (`@leyyo/caller-idempotency-records`), the sessions (`@leyyo/caller-session-records`) and the runs of the flow engine (`@leyyo/flow-records`) are built this way; `recordStoreSuite` of `@leyyo/entity-records/testing` checks the layer on a store adapter.',
     examples: [
       {
         id: 'entity-system-records',
@@ -1675,8 +1675,7 @@ const unlockCodes = RecordCollection.define<UnlockCode>({
 });
 
 const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() }); // hide
-await unlockCodes.ensure(); // the schema step
-await unlockCodes.start(); // at bootstrap
+await unlockCodes.start(); // at bootstrap; a development run makes the table here
 
 // the desk gives Arjun a code for b-17, two minutes long
 const now = await unlockCodes.now();
@@ -1702,11 +1701,12 @@ await app.stop(); // hide`,
         id: 'entity-records-missing-collection',
         title: 'A version that reached the cluster before its schema step',
         intro:
-          'The rentals service got a new collection for the alerts of a dock, and the rollout began before the deploy Job that calls its `ensure()` had run. The first new pod stops at its start and says which table and which index are missing, so the rollout halts with the old pods still serving. Once the Job ran, the same start passes. The memory store here (hidden) answers like a database with `.strictSchema(true)`.',
+          'The rentals service got a new collection for the alerts of a dock, and in production the rollout began before the deploy Job that runs `leyyo run core.schema` had run. The first new pod stops at its start and says which table and which index are missing, so the rollout halts with the old pods still serving. Once the Job ran the step `records.rentals.main`, the same start passes. On a developer’s machine the start would have made the table. The memory store here (hidden) answers like a database with `.strictSchema(true)`, and the application runs with `DEPLOY_ENV=production`.',
         kind: 'run',
         logs: false,
         code: `// src/rentals/dock-alerts.ts
 import type { DeveloperError } from '@leyyo/core';
+import { schemaSteps } from '@leyyo/core';
 import type { StoreValue } from '@leyyo/entity';
 import { EntityStoreHost } from '@leyyo/entity'; // hide
 import { RecordCollection } from '@leyyo/entity-records';
@@ -1725,8 +1725,8 @@ const dockAlerts = RecordCollection.define<DockAlert>({
   indexes: [{ name: 'dock', fields: ['dock', 'at'] }],
 });
 
-const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().strictSchema(true).attach() }); // hide
-// at bootstrap, before the schema step ran
+const app = await testKit.app({ classes: [EntityStoreHost], config: { DEPLOY_ENV: 'production' }, setup: () => void MemoryEntityStore.create().strictSchema(true).attach() }); // hide
+// at bootstrap in production, before the schema step ran
 try {
   await dockAlerts.start();
 } catch (e) {
@@ -1735,8 +1735,50 @@ try {
   out('params', error.params);
 }
 
-await dockAlerts.ensure(); // what the deploy Job runs
+// what leyyo run core.schema does in the deploy Job
+await schemaSteps.list().find((s) => s.name === 'records.rentals.main')?.apply();
 await dockAlerts.start(); // the next pod starts
+await app.stop(); // hide`,
+      },
+      {
+        id: 'entity-records-schema-plan',
+        title: 'What the deploy will make, read before it runs',
+        intro:
+          'Velo’s DBA wants to see every table before a deploy touches the production database. `leyyo run core.schema --dry-run` prints the plan of each step and changes nothing; this is the plan of the step that the two collections of the rentals service joined when they were defined. Nobody wrote a schema step for them.',
+        kind: 'run',
+        logs: false,
+        code: `// what leyyo run core.schema --step records.rentals.main --dry-run prints
+import { schemaSteps } from '@leyyo/core';
+import type { StoreValue } from '@leyyo/entity';
+import { EntityStoreHost } from '@leyyo/entity'; // hide
+import { RecordCollection } from '@leyyo/entity-records';
+import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+interface UnlockCode extends StoreValue {
+  bike: string;
+  rider: string;
+  expiresAt: number;
+}
+
+interface DockAlert extends StoreValue {
+  dock: string;
+  at: number;
+  reason: string;
+}
+
+// src/rentals/unlock-codes.ts
+RecordCollection.define<UnlockCode>({ namespace: 'rentals', name: 'unlock_codes', ttl: 'expiresAt' });
+// src/rentals/dock-alerts.ts
+RecordCollection.define<DockAlert>({
+  namespace: 'rentals',
+  name: 'dock_alerts',
+  indexes: [{ name: 'dock', fields: ['dock', 'at'] }],
+});
+
+const app = await testKit.app({ classes: [EntityStoreHost], config: { DEPLOY_ENV: 'production' }, setup: () => void MemoryEntityStore.create().attach() }); // hide
+const step = schemaSteps.list().find((s) => s.name === 'records.rentals.main');
+out('plan', await step?.plan());
 await app.stop(); // hide`,
       },
     ],

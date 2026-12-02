@@ -359,9 +359,9 @@
       },
       "rest": []
     },
-    "webhook-receivers": {
+    "flow-engine": {
       "sections": {
-        "verify": [
+        "application": [
           "common-d1388"
         ]
       },
@@ -441,7 +441,7 @@
           "entity-d523",
           "entity-d532"
         ],
-        "define": [
+        "system-records": [
           "entity-d525"
         ],
         "relations": [
