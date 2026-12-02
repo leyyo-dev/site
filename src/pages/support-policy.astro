@@ -83,12 +83,12 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
           <td>none; upgrade to a supported version</td>
         </tr>
         <tr>
-          <td>experimental (0.x)</td>
+          <td>experimental</td>
           <td>the newest version</td>
           <td>every fix</td>
         </tr>
         <tr>
-          <td>experimental (0.x)</td>
+          <td>experimental</td>
           <td>any other version</td>
           <td>none; upgrade to the newest version</td>
         </tr>
@@ -111,7 +111,7 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
       breaking change comes only with a new major version, and the fixes follow the table above.
     </li>
     <li>
-      <code>experimental</code>: <em>Stability: experimental — 0.x, no stability promise yet.</em>
+      <code>experimental</code>: <em>Stability: experimental, no stability promise yet.</em>
       Any version may change the API; only the newest version gets fixes.
     </li>
   </ul>
