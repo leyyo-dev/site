@@ -1569,7 +1569,7 @@
       }
     },
     "sessions": {
-      "next": 23,
+      "next": 24,
       "examples": {
         "sessions-cookie": { "n": 1 },
         "sessions-cookie-defaults": { "n": 2 },
@@ -1592,7 +1592,8 @@
         "sessions-store-moving": { "n": 19 },
         "sessions-store-suite": { "n": 20 },
         "sessions-limit-session": { "n": 21 },
-        "sessions-idempotency-job": { "n": 22 }
+        "sessions-idempotency-job": { "n": 22 },
+        "sessions-idempotency-job-field": { "n": 23 }
       }
     },
     "settings": {

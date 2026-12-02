@@ -117,7 +117,7 @@ await isolated.run({ fqn: 'velo.shop.MonthlyReport', url: monthlyReport.url }, '
     principles: ['timeouts'],
     label: 'The options of a call',
     summary:
-      'A call takes `IsolatedRunOptions` (the table below). A signal aborted already rejects the call at once, with no worker started. At an abort the call rejects with `IsolatedAbortedError`, at the deadline with `IsolatedTimeoutError`; the worker is told (its `isolated.signal` aborts, with the same error as its reason) and terminated after `abortGraceMs`. The worker aborts its own signal at the deadline too, and an answer that comes after it is a timeout. After the answer the worker stops its lifecycle and writes its last log lines, then is terminated; one that takes longer than `stopTimeoutMs` is terminated anyway, and a worker that answered no longer keeps the process alive.',
+      'A call takes `IsolatedRunOptions` (the table below). A signal aborted already rejects the call at once, with no worker started. At an abort the call rejects with `IsolatedAbortedError`, at the deadline with `IsolatedTimeoutError`; the worker is told (its `isolated.signal` aborts, with the same error as its reason) and terminated after `abortGraceMs`. The worker aborts its own signal at the deadline too, and an answer that comes after it is a timeout. After the answer the worker stops its lifecycle and writes its last log lines, then is terminated; one that takes longer than `stopTimeoutMs` is terminated anyway, and a worker that answered no longer keeps the process alive. Without `execArgv` the worker inherits the Node.js options of the process, Node’s default for a worker: its loaders (`--import tsx`, `--conditions`) and its process-wide options (`--expose-gc`) alike, so `@Isolated()` works in a service started with `--expose-gc` (from `@leyyo/core` 2.0.142). A given `execArgv` replaces the inherited options, it is not added to them, and it must hold only options Node allows in a worker: a process-wide one (`--expose-gc`, `--title`) fails the call with Node’s `ERR_WORKER_INVALID_EXEC_ARGV`.',
     examples: [
       {
         id: 'isolated-options',
@@ -468,9 +468,9 @@ export const ISOLATED_OPTIONS: readonly { option: string; fallback: string; mean
   },
   {
     option: '`execArgv`',
-    fallback: '`process.execArgv`',
+    fallback: 'inherited',
     meaning:
-      'the Node.js options of the worker, so a process of `tsx` or `--conditions` gives its workers the same',
+      'the Node.js options of the worker; without it the worker inherits those of the process (`tsx`, `--conditions`, `--expose-gc`), given it replaces them and holds only options allowed in a worker',
   },
   {
     option: '`onNotice`',

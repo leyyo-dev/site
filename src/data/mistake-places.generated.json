@@ -75,6 +75,9 @@
           "caller-d276",
           "caller-d277"
         ],
+        "idempotency-messages": [
+          "common-d1451"
+        ],
         "cookie": [
           "common-d1269"
         ],
@@ -189,19 +192,6 @@
       },
       "rest": []
     },
-    "lazy": {
-      "sections": {
-        "unit": [
-          "common-d1451",
-          "common-d1243",
-          "common-d1488"
-        ],
-        "records": [
-          "common-d1424"
-        ]
-      },
-      "rest": []
-    },
     "rules": {
       "sections": {
         "outside": [
@@ -253,6 +243,18 @@
         ],
         "process": [
           "common-d1263"
+        ]
+      },
+      "rest": []
+    },
+    "lazy": {
+      "sections": {
+        "unit": [
+          "common-d1243",
+          "common-d1488"
+        ],
+        "records": [
+          "common-d1424"
         ]
       },
       "rest": []

@@ -6896,14 +6896,14 @@
                   "name": "a plain text is not an Iban, an Iban is a text",
                   "package": "@leyyo/rule-types",
                   "file": "workspaces/types/test/types.test.ts",
-                  "line": 18
+                  "line": 19
                 },
                 {
                   "id": "rule-t134",
                   "name": "tags constrain without branding",
                   "package": "@leyyo/rule-types",
                   "file": "workspaces/types/test/types.test.ts",
-                  "line": 52
+                  "line": 53
                 },
                 {
                   "id": "doc-t93",
@@ -6938,7 +6938,7 @@
                   "name": "a plain value fits a constraining format",
                   "package": "@leyyo/rule-types",
                   "file": "workspaces/types/test/types.test.ts",
-                  "line": 47
+                  "line": 48
                 }
               ]
             },
@@ -8548,35 +8548,35 @@
                   "name": "runs a call in a worker with the caller context, the config, DTOs, log lines and metrics",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 50
+                  "line": 53
                 },
                 {
                   "id": "common-t1516",
                   "name": "an error of the worker is revived as its class, with its params and the stack of the worker",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 95
+                  "line": 98
                 },
                 {
                   "id": "common-t1517",
                   "name": "an abort and a deadline reach the signal of the worker and end the call",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 115
+                  "line": 118
                 },
                 {
                   "id": "common-t1518",
                   "name": "a change of the config on the main thread reaches the worker; the worker cannot change it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 140
+                  "line": 143
                 },
                 {
                   "id": "common-t1519",
                   "name": "refuses a class that is not @Isolated, a missing class and a relative URL",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 155
+                  "line": 158
                 }
               ]
             }
@@ -8607,7 +8607,7 @@
                   "name": "notices reach the caller, a module that does not export the class is refused, and the stop of the application terminates the workers",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 178
+                  "line": 181
                 }
               ]
             }
@@ -8631,7 +8631,7 @@
                   "name": "notices reach the caller, a module that does not export the class is refused, and the stop of the application terminates the workers",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 178
+                  "line": 181
                 }
               ]
             }
@@ -28237,7 +28237,7 @@
                   "name": "a project writes its own tags with RuleTag, sharing the options type",
                   "package": "@leyyo/rule-types",
                   "file": "workspaces/types/test/types.test.ts",
-                  "line": 125
+                  "line": 131
                 },
                 {
                   "id": "cli-t498",
@@ -29350,10 +29350,46 @@
           "id": "security-u13",
           "slug": "security-u13",
           "title": "The same authentication on every transport",
-          "isPlanned": true,
+          "isPlanned": false,
           "line": 50,
-          "body": "**Situation.** A service has HTTP routes, a GraphQL endpoint, a WebSocket server, gRPC methods and\nbroker listeners. The same rule (a valid token, a permission) must hold on each.\n\n**In NestJS.** Guards are shared, but each one branches on `ExecutionContext.getType()` and reads\nthe request, the GraphQL context, the WebSocket client or the gRPC metadata in its own way;\nPassport strategies expect an HTTP request, so GraphQL and WebSocket need `getRequest` overrides.\n\n**What Leyyo offers.** The schemes read the credential from `CALL_REQUEST` of `@leyyo/core`, the\ncaller's request on any transport: the HTTP or GraphQL request, the upgrade request of a WebSocket\nconnection (verified again for every message), the metadata of a gRPC call, the headers of a\nbroker message.\n\n**What it brings.**\n\n- One decorator, the same behaviour everywhere.\n- A token that expires or is revoked while a WebSocket stays open fails from the next message.\n- An own scheme gets the same reach without transport code.",
-          "labels": [{ "id": "security-u13", "kind": "use-case", "text": null, "tests": [] }]
+          "body": "**Situation.** A service has HTTP routes, a GraphQL endpoint, a WebSocket server, gRPC methods and\nbroker listeners. The same rule (a valid token, a permission) must hold on each.\n\n**In NestJS.** Guards are shared, but each one branches on `ExecutionContext.getType()` and reads\nthe request, the GraphQL context, the WebSocket client or the gRPC metadata in its own way;\nPassport strategies expect an HTTP request, so GraphQL and WebSocket need `getRequest` overrides.\n\n**What Leyyo offers.** The schemes read the credential from `CALL_REQUEST` of `@leyyo/core`, the\ncaller's request on any transport: the HTTP or GraphQL request, the upgrade request of a WebSocket\nconnection (verified again for every message), the metadata of a gRPC call, the headers of a\nbroker message or a queue job.\n\n**What it brings.**\n\n- One decorator, the same behaviour everywhere.\n- A token that expires or is revoked while a WebSocket stays open fails from the next message.\n- An own scheme gets the same reach without transport code.",
+          "labels": [
+            {
+              "id": "security-u13",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "security-t153",
+                  "name": "a gRPC call and a broker message are authenticated from their metadata and headers",
+                  "package": "@leyyo/security-jwt",
+                  "file": "workspaces/jwt/test/auth.test.ts",
+                  "line": 341
+                },
+                {
+                  "id": "security-t222",
+                  "name": "a job without a token is refused: the worker never runs and the job fails",
+                  "package": "@leyyo/security-jwt",
+                  "file": "workspaces/jwt/test/queue.test.ts",
+                  "line": 72
+                },
+                {
+                  "id": "security-t223",
+                  "name": "a job with an expired token is refused: the worker never runs and the job fails",
+                  "package": "@leyyo/security-jwt",
+                  "file": "workspaces/jwt/test/queue.test.ts",
+                  "line": 77
+                },
+                {
+                  "id": "security-t224",
+                  "name": "a job with a valid token passes and runs as the user of the token",
+                  "package": "@leyyo/security-jwt",
+                  "file": "workspaces/jwt/test/queue.test.ts",
+                  "line": 83
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "security-u14",

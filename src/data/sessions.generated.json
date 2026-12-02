@@ -252,6 +252,12 @@
         "code": "[\n  \"r-4101: 450 cents\"\n]"
       }
     ],
+    "sessions-idempotency-job-field": [
+      {
+        "label": "refunded",
+        "code": "[\n  \"r-4101: 450 cents\"\n]"
+      }
+    ],
     "sessions-idempotency-store": [
       {
         "label": "retry.body",
@@ -262,5 +268,13 @@
         "code": "{\n  \"id\": \"t-2\",\n  \"eur\": 20\n}"
       }
     ]
+  },
+  "compiled": {
+    "sessions-idempotency-job-field": {
+      "file": "refund",
+      "ts": "// src/payments/refund.worker.ts\nimport { defineNamespace, Fqn } from '@leyyo/core';\nimport { OnJob, QueueHost, Worker, queues } from '@leyyo/queue';\nimport type { IdempotencyKey, Integer, PlainText } from '@leyyo/rule-types';\nimport { idempotency, Idempotent } from '@leyyo/caller-idempotency';\n\nconst FQN = defineNamespace('velo.payments');\n\n// in @velo/payments-types\nexport interface RefundRide {\n  requestId: IdempotencyKey; // the key, when the job has no idempotency-key header\n  rentalId: PlainText;\n  amountCents: Integer<{ min: 1 }>;\n}\n\n@Fqn(FQN)\n@Worker()\nexport class RefundWorker {\n  @OnJob('payments.refund-ride')\n  @Idempotent()\n  async refund(ride: RefundRide): Promise<void> {\n    await cards.refund(ride.rentalId, ride.amountCents);\n  }\n}",
+      "js": "// __runInitializers, __esDecorate: the helpers TypeScript writes into every file with decorators\n// src/payments/refund.worker.ts\nimport { defineNamespace, Fqn } from '@leyyo/core';\nimport { OnJob, QueueHost, Worker, queues } from '@leyyo/queue';\nimport { idempotency, Idempotent } from '@leyyo/caller-idempotency';\nconst FQN = defineNamespace('velo.payments');\nlet RefundWorker = (() => {\n    let _classDecorators = [Fqn(FQN), Worker()];\n    let _classDescriptor;\n    let _classExtraInitializers = [];\n    let _classThis;\n    let _instanceExtraInitializers = [];\n    let _refund_decorators;\n    var RefundWorker = class {\n        static { _classThis = this; }\n        static {\n            const _metadata = typeof Symbol === \"function\" && Symbol.metadata ? Object.create(null) : void 0;\n            _refund_decorators = [OnJob('payments.refund-ride'), Idempotent()];\n            __esDecorate(this, null, _refund_decorators, { kind: \"method\", name: \"refund\", static: false, private: false, access: { has: obj => \"refund\" in obj, get: obj => obj.refund }, metadata: _metadata }, null, _instanceExtraInitializers);\n            __esDecorate(null, _classDescriptor = { value: _classThis }, _classDecorators, { kind: \"class\", name: _classThis.name, metadata: _metadata }, null, _classExtraInitializers);\n            RefundWorker = _classThis = _classDescriptor.value;\n            if (_metadata) Object.defineProperty(_classThis, Symbol.metadata, { enumerable: true, configurable: true, writable: true, value: _metadata });\n            __runInitializers(_classThis, _classExtraInitializers);\n        }\n        async refund(ride) {\n            await cards.refund(ride.rentalId, ride.amountCents);\n        }\n        constructor() {\n            __runInitializers(this, _instanceExtraInitializers);\n        }\n    };\n    return RefundWorker = _classThis;\n})();\nexport { RefundWorker };",
+      "types": "{\n  \"types\": {\n    \"velo.payments.RefundRide\": {\n      \"fields\": {\n        \"requestId\": {\n          \"type\": \"leyyo.caller.IdempotencyKey\"\n        },\n        \"rentalId\": {\n          \"type\": \"leyyo.core.PlainText\"\n        },\n        \"amountCents\": {\n          \"type\": \"leyyo.core.Integer\",\n          \"options\": {\n            \"min\": 1\n          }\n        }\n      }\n    }\n  },\n  \"handlers\": {\n    \"velo.payments.RefundWorker.refund\": {\n      \"input\": \"velo.payments.RefundRide\",\n      \"output\": \"undefined\"\n    }\n  }\n}"
+    }
   }
 }

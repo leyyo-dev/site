@@ -33,8 +33,8 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
     Security is a chain of middleware on a call, in a fixed order: who calls (
     <code>@Authenticate</code>), what the token itself must say, the caller's permissions, then the
     record and its fields. Each is a decorator on a route or a controller, the same on HTTP,
-    GraphQL, WebSocket, gRPC and broker messages, and each failure is its own error with its status,
-    so a front end knows what to do. A rule that needs a caller but has no
+    GraphQL, WebSocket, gRPC, broker messages and queue jobs, and each failure is its own error with
+    its status, so a front end knows what to do. A rule that needs a caller but has no
     <code>@Authenticate</code> before it fails the start. The outputs below come from running each
     example against the packages with <code>npm run examples:generate</code>.
   </p>

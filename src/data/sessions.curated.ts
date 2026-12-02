@@ -1156,7 +1156,7 @@ await app.stop(); // hide`,
     principles: ['retry-backoff'],
     label: '@Idempotent on jobs and messages: a redelivery runs once',
     summary:
-      "Queues and brokers deliver at least once: a job whose pod died after the work but before the acknowledgement comes again, and so does a message replayed from the dead letters or sent twice by a producer that timed out. `@Idempotent()` on an `@OnJob` method of `@leyyo/queue` or an `@OnEvent` method of `@leyyo/broker` (the `event` context) makes that safe the way it does on a route: the first delivery with a key runs and its result is kept, a success or a 4xx error; a repeat with the same data does not call the handler and ends with that first result. The key is the `Idempotency-Key` header of the job or the message, set by whoever sends it (`queue.add(name, { data, headers: { 'idempotency-key': key } })`): the headers of a message are its caller’s request (`CALL_REQUEST`), on a broker and, from `@leyyo/queue` 2.0.59, on a queue. A producer that cannot set headers (another team’s system, a platform that forwards only a body) writes the key into the data: a field of the handler’s input of the format `leyyo.caller.IdempotencyKey` (`@Field('leyyo.caller.IdempotencyKey') requestId!: string`, printable ASCII; loading `@leyyo/caller-idempotency` defines it) carries the key when no header came. The header wins over the field, a key from a field is never echoed as a header, and on a queue older than 2.0.59 only the field is read. The request is told apart by a SHA-256 of the data of the job or the message: the key with other data fails with `IdempotencyKeyReusedError`, a repeat while the first still runs with `IdempotencyKeyRunningError`, which the queue or the broker tries again later like any failed try, and a 5xx frees the key, so the next delivery runs. A field value that is not printable ASCII fails the input (`ValidationError`); one longer than `CALLER_IDEMPOTENCY_MAX_KEY_LENGTH` is `IdempotencyKeyInvalidError`, as for the header. The scope is the one of a route: the tenant, the caller’s user or client when the message carries them, the handler and the key; the stores and the lease are the same too. What it does not cover: a handler that charged the card and then failed with a 5xx, or whose pod died half-way, has no kept result, so the next delivery runs it again; a write that must never land twice carries its own guard as well (the payment provider’s idempotency key, a version checked in the update). Why the sender makes the key and not the queue’s job id: a producer that sent twice made two jobs with two ids, and only it knows they are one intent. Without a key a job runs on every delivery, as before.",
+      "Queues and brokers deliver at least once: a job whose pod died after the work but before the acknowledgement comes again, and so does a message replayed from the dead letters or sent twice by a producer that timed out. `@Idempotent()` on an `@OnJob` method of `@leyyo/queue` or an `@OnEvent` method of `@leyyo/broker` (the `event` context) makes that safe the way it does on a route: the first delivery with a key runs and its result is kept, a success or a 4xx error; a repeat with the same data does not call the handler and ends with that first result. The key is the `Idempotency-Key` header of the job or the message, set by whoever sends it (`queue.add(name, { data, headers: { 'idempotency-key': key } })`): the headers of a message are its caller’s request (`CALL_REQUEST`), on a broker and, from `@leyyo/queue` 2.0.59, on a queue. A producer that cannot set headers (another team’s system, a platform that forwards only a body) writes the key into the data: a field of the handler’s input that the validator of the format `leyyo.caller.IdempotencyKey` checks (printable ASCII; loading `@leyyo/caller-idempotency` defines it) carries the key when no header came. `@Idempotent` finds that field by its validator, not by how it was written, so three forms mark it: the format as the field’s type (`@Field('leyyo.caller.IdempotencyKey') requestId!: string`), the decorator on a field of another type (`@Field('string') @IdempotencyKey() requestId!: string`), and, with no class at all, an interface field typed `IdempotencyKey` of `@leyyo/rule-types` (`requestId: IdempotencyKey`), read from the record `leyyo gen` keeps of the handler’s signature, as the core reads an input without `@Input`. The first such field of the input is the key. The header wins over the field, a key from a field is never echoed as a header, and on a queue older than 2.0.59 only the field is read. The request is told apart by a SHA-256 of the data of the job or the message: the key with other data fails with `IdempotencyKeyReusedError`, a repeat while the first still runs with `IdempotencyKeyRunningError`, which the queue or the broker tries again later like any failed try, and a 5xx frees the key, so the next delivery runs. A field value that is not printable ASCII fails the input (`ValidationError`); one longer than `CALLER_IDEMPOTENCY_MAX_KEY_LENGTH` is `IdempotencyKeyInvalidError`, as for the header. The scope is the one of a route: the tenant, the caller’s user or client when the message carries them, the handler and the key; the stores and the lease are the same too. What it does not cover: a handler that charged the card and then failed with a 5xx, or whose pod died half-way, has no kept result, so the next delivery runs it again; a write that must never land twice carries its own guard as well (the payment provider’s idempotency key, a version checked in the update). Why the sender makes the key and not the queue’s job id: a producer that sent twice made two jobs with two ids, and only it knows they are one intent. Without a key a job runs on every delivery, as before. A service that only runs workers or listeners installs no HTTP server for it: `@leyyo/caller-idempotency` reads the request through the contract (`HTTP_REQUEST` of `@leyyo/common-http`) and has no `@leyyo/server` peer.",
     examples: [
       {
         id: 'sessions-idempotency-job',
@@ -1204,6 +1204,58 @@ await (queues.get() as QueueMemory).drain(); // hide
 await queues.get().add('payments.charge-ride', job); // stands for the redelivery: the same job, the same key
 await (queues.get() as QueueMemory).drain(); // hide
 out('charged', charged);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'sessions-idempotency-job-field',
+        title: 'A refund whose key is in the data, in an interface',
+        intro:
+          'Refunds decided at the service desk reach the billing queue through the parent company’s bridge, which forwards a body and no headers. So the desk writes its request id into the job, and the interface says that this field is the key: `requestId: IdempotencyKey`. No class and no decorator; `leyyo gen` records the type, and `@Idempotent()` reads the key from it. The bridge timed out once and sent a refund twice; the rider got the money once. `cards` stands for the payment client (hidden).',
+        kind: 'run',
+        logs: false,
+        compiled: 'refund',
+        code: `// src/payments/refund.worker.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
+import { OnJob, QueueHost, Worker, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import type { IdempotencyKey, Integer, PlainText } from '@leyyo/rule-types';
+import { idempotency, Idempotent } from '@leyyo/caller-idempotency';
+import { memoryIdempotencyStore } from '@leyyo/caller-testing'; // hide
+import { locks } from '@leyyo/lock'; // hide
+import { memoryLockStore } from '@leyyo/lock-testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.payments');
+
+// in @velo/payments-types
+export interface RefundRide {
+  requestId: IdempotencyKey; // the key, when the job has no idempotency-key header
+  rentalId: PlainText;
+  amountCents: Integer<{ min: 1 }>;
+}
+
+const refunded: string[] = []; // hide
+const cards = { refund: async (rentalId: string, amountCents: number): Promise<void> => { refunded.push(\`\${rentalId}: \${String(amountCents)} cents\`); } }; // hide
+@Fqn(FQN)
+@Worker()
+export class RefundWorker {
+  @OnJob('payments.refund-ride')
+  @Idempotent()
+  async refund(ride: RefundRide): Promise<void> {
+    await cards.refund(ride.rentalId, ride.amountCents);
+  }
+}
+// compiled-end
+
+const app = await testKit.app({ classes: [QueueHost, RefundWorker], setup: () => { QueueMemory.configure({}).attach(); idempotency.use(memoryIdempotencyStore()); locks.use(memoryLockStore()); } }); // hide
+// what the bridge adds: a body, no headers
+const job = { data: { requestId: 'desk-2291', rentalId: 'r-4101', amountCents: 450 } };
+await queues.get().add('payments.refund-ride', job);
+await (queues.get() as QueueMemory).drain(); // hide
+
+await queues.get().add('payments.refund-ride', job); // the bridge timed out and sent it again
+await (queues.get() as QueueMemory).drain(); // hide
+out('refunded', refunded);
 await app.stop(); // hide`,
       },
     ],

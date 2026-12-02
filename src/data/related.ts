@@ -1630,6 +1630,11 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/iam/#jwt',
+    b: '/queues/#workers',
+    about: 'a worker under @Authenticate is checked with the token in the job’s headers',
+  },
+  {
+    a: '/iam/#jwt',
     b: '/handlers/#middleware',
     about: 'checks are middleware',
   },

@@ -947,7 +947,7 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
       'An idempotency key carried in the data: one or more printable ASCII characters. `@Idempotent` reads it from the input of a job or a message that has no `Idempotency-Key` header.',
     example: { dto: 'velo.orders.Order', field: 'requestId', type: 'string' },
     nestNote: 'none; @IsAscii, and the reading of the key written by hand',
-    note: "`@Idempotent` finds the key by the type of the field, `@Field('leyyo.caller.IdempotencyKey')`; the decorator on a `string` field, as in this card, only checks the characters. The longest length is not the format's: `@Idempotent` checks it against `CALLER_IDEMPOTENCY_MAX_KEY_LENGTH`, as for the header.",
+    note: "`@Idempotent` finds the key field by this validator, so every form in this card marks it: the format as the type of the field (`@Field('leyyo.caller.IdempotencyKey')`), the decorator on a `string` field, and an interface field typed `IdempotencyKey` of `@leyyo/rule-types`. The longest length is not the format's: `@Idempotent` checks it against `CALLER_IDEMPOTENCY_MAX_KEY_LENGTH`, as for the header.",
   },
   {
     fqn: 'leyyo.rule.IsLocale',
