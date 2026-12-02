@@ -3491,6 +3491,11 @@ export const RELATIONS: readonly Relation[] = [
     about: 'many calls in one request',
   },
   {
+    a: '/http-server/#streams',
+    b: '/remote-client/#bulk',
+    about: 'a call dispatched in process with maxBytes: a streamed answer stopped at 507',
+  },
+  {
     a: '/remote-client/#tokens',
     b: '/iam/#jwt',
     about: 'a token exchanged for a call to another service',

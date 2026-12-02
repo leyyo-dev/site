@@ -82,6 +82,20 @@
         "code": "\"1008 authentication timeout\""
       }
     ],
+    "websocket-auth-renewal": [
+      {
+        "label": "morning",
+        "code": "\"b-17 retired\""
+      },
+      {
+        "label": "renewed",
+        "code": "true"
+      },
+      {
+        "label": "afternoon",
+        "code": "\"leyyo.core.ForbiddenError\""
+      }
+    ],
     "websocket-live-calls": [
       {
         "label": "status",

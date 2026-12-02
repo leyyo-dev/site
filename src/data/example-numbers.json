@@ -860,7 +860,7 @@
       }
     },
     "http-api": {
-      "next": 24,
+      "next": 25,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -884,7 +884,8 @@
         "http-api-input-class": { "n": 20 },
         "http-api-input-interface": { "n": 21 },
         "http-api-byte-stream": { "n": 22 },
-        "http-api-lazy-controller": { "n": 23 }
+        "http-api-lazy-controller": { "n": 23 },
+        "http-api-dispatch-max-bytes": { "n": 24 }
       }
     },
     "hub": {
@@ -2004,7 +2005,7 @@
       }
     },
     "websocket": {
-      "next": 20,
+      "next": 21,
       "examples": {
         "websocket-first-socket": { "n": 1 },
         "websocket-connections": { "n": 2 },
@@ -2024,7 +2025,8 @@
         "websocket-contract": { "n": 16 },
         "websocket-contract-start": { "n": 17 },
         "websocket-contract-app": { "n": 18 },
-        "websocket-lazy-controller": { "n": 19 }
+        "websocket-lazy-controller": { "n": 19 },
+        "websocket-auth-renewal": { "n": 20 }
       }
     },
     "widecolumn": {

@@ -262,6 +262,20 @@
         "code": "\"leyyo.http.FileRangeError\""
       }
     ],
+    "http-api-dispatch-max-bytes": [
+      {
+        "label": "count.body",
+        "code": "{\n  \"rides\": 412\n}"
+      },
+      {
+        "label": "rides.status",
+        "code": "507"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.http.StreamBufferTooLargeError\""
+      }
+    ],
     "http-api-bodies": [
       {
         "label": "bike.body",

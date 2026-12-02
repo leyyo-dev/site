@@ -7011,7 +7011,7 @@
                   "name": "a Long is read from text and sent as text, an Email and a DateTime as text",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 1516
+                  "line": 1665
                 }
               ]
             },
@@ -7909,7 +7909,7 @@
                   "name": "the resolvers of one operation share one instance, completed once",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 868
+                  "line": 870
                 },
                 {
                   "id": "test-t44",
@@ -8721,7 +8721,7 @@
                   "name": "runs the app middleware once per operation, in the context the resolvers share",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 442
+                  "line": 444
                 }
               ]
             },
@@ -11530,7 +11530,7 @@
                   "name": "answers the params of the error as its public JSON gives them, never a $ param",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 426
+                  "line": 428
                 }
               ]
             },
@@ -19383,14 +19383,14 @@
                   "name": "a batch field reading a field its parent DTO lacks fails once, with the DTO and the field named",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 543
+                  "line": 545
                 },
                 {
                   "id": "graphql-t213",
                   "name": "a field resolver reading a field its parent DTO lacks gets the same error; declared fields and probes read as usual",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 560
+                  "line": 562
                 }
               ]
             }
@@ -26961,14 +26961,14 @@
                   "name": "runs a job with its input, job and correlation id",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 97
+                  "line": 105
                 },
                 {
                   "id": "queue-t73",
                   "name": "adds the checked data as a job with its version and options",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 152
+                  "line": 174
                 },
                 {
                   "id": "queue-t112",
@@ -27048,14 +27048,14 @@
                   "name": "runs a job with its input, job and correlation id",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 97
+                  "line": 105
                 },
                 {
                   "id": "queue-t73",
                   "name": "adds the checked data as a job with its version and options",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 152
+                  "line": 174
                 },
                 {
                   "id": "queue-t77",
@@ -27083,14 +27083,14 @@
                   "name": "data that breaks the input fails the job at once",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 118
+                  "line": 140
                 },
                 {
                   "id": "queue-t71",
                   "name": "a worker takes the connection of its options",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 133
+                  "line": 155
                 },
                 {
                   "id": "queue-t68",
@@ -27111,21 +27111,21 @@
                   "name": "data that breaks the input is not added",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 167
+                  "line": 189
                 },
                 {
                   "id": "queue-t75",
                   "name": "an @Enqueue method outside a dispatcher is a developer error",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 179
+                  "line": 201
                 },
                 {
                   "id": "queue-t72",
                   "name": "a queue has one worker method per process",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/decorators.test.ts",
-                  "line": 141
+                  "line": 163
                 }
               ]
             }

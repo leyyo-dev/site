@@ -550,7 +550,7 @@ socket.on('rentals.changed', (data) => refresh(data.id)); // data: RentalChanged
     principles: ['secure-by-default', 'least-privilege'],
     label: 'Authentication after the upgrade',
     summary:
-      "A browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs, so a client authenticates with its first message after the upgrade, the reserved `auth` message: `{ type: 'auth', id, data: { authorization: 'Bearer ...' } }`. The `@OnAuthenticate()` handlers of the controllers verify it: the application puts its security middleware on one (`@Authenticate()` of `@leyyo/security`), which reads the message’s credentials as `CALL_REQUEST` of `@leyyo/core`. Only the headers of `credentialHeaders` (`['authorization']`) are taken, as texts (`InvalidCredentialsMessageError` otherwise). When every handler passes, the credentials replace those of the connection, `isAuthenticated` turns `true` and the answer is `true`. A message of another shape (a cookie instead of the authorization) is answered with its error, and the connection keeps what it had. A handler that refuses (401 for a bad token) is answered with its error, then the connection is closed (`WS_AUTH_CLOSE_CODE`, `authentication rejected`; since 2.0.36, when it kept what it had before), and the client connects again with a good token. Why close: the refused handler ran in the connection’s context and may have left a part of the new identity there, and a context has no way to undo its writes. The handlers run in the connection’s context (values they set reach every later message) and again for every `auth`, so a new token before the old one expires refreshes the connection; `isAuthenticated` tells a refresh from a first sign-in. Without an `@OnAuthenticate` handler the server takes no `auth` message. `isAuthRequired` (`WS_IS_AUTH_REQUIRED`) answers every other message of a connection that has not authenticated with `UnauthenticatedConnectionError` (401), with or without a handler, so it learns nothing of the types, and sends it nothing (`send` answers `false`, no broadcast or room message); `authTimeoutMs` (`WS_AUTH_TIMEOUT_MS`) closes a connection that has not authenticated in time (`authentication timeout`) with the close code of credentials, `WS_AUTH_CLOSE_CODE` (`authCloseCode` of `.ws(...)`, which wins; since 2.0.20): 1008 (policy violation) by default, so no client of today sees another code, or a code of 3000-4999 the service picks (4401 by custom) so its clients tell a token problem from any other close; any other value fails the setup (`leyyo.websocket.invalid-auth-close-code`). The rider above stays connected meanwhile. Both are off by default; `.ws(...)` wins over the environment, so `0` and `false` there turn off what the environment turned on, and either one without an `@OnAuthenticate` handler fails the mount (`leyyo.websocket.no-authenticate`). When the verified claims (`AUTH_CLAIMS`) carry `exp`, the connection is closed then (`WS_AUTH_CLOSE_CODE`, `credentials expired`), unless a later `auth` moved it; this is always on. A message’s own `@Authenticate` still verifies the current credentials, so a token revoked while the connection is open is refused from that message on. `@OnConnect` runs at the upgrade, before any `auth`, with the upgrade request only: leave `@Authenticate` off it, and off `@OnDisconnect`, which runs when the token may have expired. When a security middleware on an `@OnConnect` handler verified the upgrade’s credentials anyway (a service client that can send a header), claims with `exp` close the connection at that time, as after an `auth` (since 2.0.36; before, such a connection outlived its token); it is not marked authenticated by it.",
+      "A browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs, so a client authenticates with its first message after the upgrade, the reserved `auth` message: `{ type: 'auth', id, data: { authorization: 'Bearer ...' } }`. The `@OnAuthenticate()` handlers of the controllers verify it: the application puts its security middleware on one (`@Authenticate()` of `@leyyo/security`), which reads the message’s credentials as `CALL_REQUEST` of `@leyyo/core`. Only the headers of `credentialHeaders` (`['authorization']`) are taken, as texts (`InvalidCredentialsMessageError` otherwise). When every handler passes, the credentials replace those of the connection, `isAuthenticated` turns `true` and the answer is `true`. A message of another shape (a cookie instead of the authorization) is answered with its error, and the connection keeps what it had. A handler that refuses (401 for a bad token) is answered with its error, then the connection is closed (`WS_AUTH_CLOSE_CODE`, `authentication rejected`; since 2.0.36, when it kept what it had before), and the client connects again with a good token. Why close: the refused handler ran in the connection’s context and may have left a part of the new identity there, and a context has no way to undo its writes. The handlers run in the connection’s context (values they set reach every later message) and again for every `auth`, so a new token before the old one expires refreshes the connection; `isAuthenticated` tells a refresh from a first sign-in. A renewal replaces the caller as a whole: the `jwt` scheme of `@leyyo/security-jwt` writes every field of the caller for each verified token and clears those the new token lacks (`caller.clientId`, `caller.sessionId`, `caller.actorId`, `GROUPS` with a groups claim; since security-jwt 2.0.15, see `/iam/#jwt`), because the fields of the first token sit in the connection’s context and a group taken away, a session ended or an impersonation dropped by the renewal would otherwise live as long as the connection. Without an `@OnAuthenticate` handler the server takes no `auth` message. `isAuthRequired` (`WS_IS_AUTH_REQUIRED`) answers every other message of a connection that has not authenticated with `UnauthenticatedConnectionError` (401), with or without a handler, so it learns nothing of the types, and sends it nothing (`send` answers `false`, no broadcast or room message); `authTimeoutMs` (`WS_AUTH_TIMEOUT_MS`) closes a connection that has not authenticated in time (`authentication timeout`) with the close code of credentials, `WS_AUTH_CLOSE_CODE` (`authCloseCode` of `.ws(...)`, which wins; since 2.0.20): 1008 (policy violation) by default, so no client of today sees another code, or a code of 3000-4999 the service picks (4401 by custom) so its clients tell a token problem from any other close; any other value fails the setup (`leyyo.websocket.invalid-auth-close-code`). The rider above stays connected meanwhile. Both are off by default; `.ws(...)` wins over the environment, so `0` and `false` there turn off what the environment turned on, and either one without an `@OnAuthenticate` handler fails the mount (`leyyo.websocket.no-authenticate`). When the verified claims (`AUTH_CLAIMS`) carry `exp`, the connection is closed then (`WS_AUTH_CLOSE_CODE`, `credentials expired`), unless a later `auth` moved it; this is always on. A message’s own `@Authenticate` still verifies the current credentials, so a token revoked while the connection is open is refused from that message on. `@OnConnect` runs at the upgrade, before any `auth`, with the upgrade request only: leave `@Authenticate` off it, and off `@OnDisconnect`, which runs when the token may have expired. When a security middleware on an `@OnConnect` handler verified the upgrade’s credentials anyway (a service client that can send a header), claims with `exp` close the connection at that time, as after an `auth` (since 2.0.36; before, such a connection outlived its token); it is not marked authenticated by it.",
     examples: [
       {
         id: 'websocket-authentication',
@@ -665,6 +665,114 @@ const silent = await connect(\`ws://127.0.0.1:\${port}/rentals/ws\`);
 out('closed', await silent.closed);
 
 rider.close(); // hide
+await wsServer.close(); // hide
+await httpServer.close(); // hide`,
+      },
+      {
+        id: 'websocket-auth-renewal',
+        title: 'Deniz left the fleet team at noon',
+        intro:
+          'Deniz ran the fleet desk until noon, then moved to billing, and the identity provider took her out of `fleet-admins`. Her dashboard has been open since the morning and renews its token on the socket every few minutes. The next token carries no `groups` claim at all, and the connection must not go on with the groups of the token before it: the renewal clears what the new token lacks, so retiring a bike is refused from the next message on. `sign` stands for the identity provider and `connect` is a small client of the ws library (both hidden).',
+        kind: 'run',
+        logs: false,
+        source:
+          'security-mono/workspaces/jwt/README.md (security-t219); security-mono/docs/design.md ("A renewed token")',
+        code: `// src/fleet/fleet.socket.ts
+import { NoInput, Output } from '@leyyo/core';
+import { httpServer } from '@leyyo/server';
+import { NodeHttpProvider } from '@leyyo/server-node';
+import { Authenticate, HasGroup } from '@leyyo/security';
+import { jose, JwtSecurityProvider } from '@leyyo/security-jwt';
+import { OnAuthenticate, OnMessage, WsController, wsServer } from '@leyyo/websocket';
+import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
+
+@WsController()
+class FleetSocket {
+  @OnAuthenticate()
+  @Authenticate() // the first auth message, and every renewal after it
+  @NoInput()
+  authenticated(): void {}
+
+  // no @Authenticate() here: the message runs with what the connection holds since its last auth
+  @OnMessage('bikes.retire')
+  @HasGroup('fleet-admins')
+  @NoInput()
+  @Output('string')
+  retire(): string {
+    return 'b-17 retired';
+  }
+}
+
+// src/main.ts: the groups come from the token's groups claim; on a server both settings are
+// SECURITY_JWT_SECRET (or the key set of the identity provider) and SECURITY_JWT_GROUPS_CLAIM
+const SECRET = 'velo-fleet-secret-of-32-bytes-at-least'; // hide
+JwtSecurityProvider.create()
+  .jwt({ issuers: ['https://id.velo.example'], audiences: ['fleet'], secret: SECRET, groupsClaim: 'groups' })
+  .attach();
+const http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1', contextPath: 'fleet' }).attach();
+WsLibProvider.create().ws({ path: '/ws', isAuthRequired: true }).attach();
+httpServer.mount({ controllers: [] }); // hide
+wsServer.mount({ controllers: [FleetSocket] }); // hide
+const { port } = await http.listen(); // hide
+
+// hide-start
+const sign = (claims: jose.JWTPayload) =>
+  new jose.SignJWT({ iss: 'https://id.velo.example', aud: 'fleet', ...claims })
+    .setProtectedHeader({ alg: 'HS256', typ: 'at+jwt' })
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(new TextEncoder().encode(SECRET));
+// hide-end
+// hide-start
+interface Frame {
+  type: string;
+  replyTo?: string;
+  data?: any;
+  position?: string;
+}
+const connect = async (url: string, options?: { headers?: Record<string, string> }) => {
+  const socket = new WebSocket(url, options);
+  const waiting = new Map<string, (frame: Frame) => void>();
+  const pushed: Frame[] = [];
+  let next = 0;
+  const closed = new Promise<string>((resolve) => socket.on('close', (code, reason) => resolve(\`\${code} \${String(reason)}\`.trim())));
+  socket.on('message', (raw) => {
+    const frame = JSON.parse(String(raw)) as Frame;
+    if (frame.replyTo !== undefined && waiting.has(frame.replyTo)) {
+      waiting.get(frame.replyTo)?.(frame);
+      waiting.delete(frame.replyTo);
+      return;
+    }
+    pushed.push(frame);
+  });
+  await new Promise((resolve) => socket.once('open', resolve));
+  const ask = (type: string, data?: unknown): Promise<Frame> =>
+    new Promise((resolve) => {
+      next += 1;
+      waiting.set(String(next), resolve);
+      socket.send(JSON.stringify({ type, id: String(next), data }));
+    });
+  const until = async (count: number) => {
+    for (let i = 0; i < 400 && pushed.length < count; i++) await new Promise((r) => setTimeout(r, 5));
+  };
+  return { socket, ask, pushed, until, closed, send: (frame: object) => socket.send(JSON.stringify(frame)), close: () => socket.close() };
+};
+// hide-end
+// dashboard/src/fleet-socket.ts: Deniz's dashboard, open since the morning
+const deniz = await connect(\`ws://127.0.0.1:\${port}/fleet/ws\`);
+await deniz.ask('auth', { authorization: \`Bearer \${await sign({ sub: 'deniz', groups: ['fleet-admins'] })}\` });
+
+const morning = await deniz.ask('bikes.retire');
+out('morning', morning.data);
+
+// After noon the dashboard renews its token; the new one has no groups claim
+const renewed = await deniz.ask('auth', { authorization: \`Bearer \${await sign({ sub: 'deniz' })}\` });
+out('renewed', renewed.data);
+
+const afternoon = await deniz.ask('bikes.retire');
+out('afternoon', afternoon.data.name);
+
+deniz.close(); // hide
 await wsServer.close(); // hide
 await httpServer.close(); // hide`,
       },

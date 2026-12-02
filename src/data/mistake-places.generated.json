@@ -291,8 +291,11 @@
         "input-shapes": [
           "common-d1267"
         ],
-        "versions": [
+        "streams": [
           "common-d1273",
+          "server-d294"
+        ],
+        "versions": [
           "server-d289",
           "server-d394"
         ],
@@ -303,9 +306,6 @@
         "static-files": [
           "server-d291",
           "server-d299"
-        ],
-        "streams": [
-          "server-d294"
         ],
         "answers": [
           "server-d297"

@@ -893,7 +893,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Answers that stream',
     summary:
-      'A handler that returns an async iterable streams its items, each through the output pipeline (`@Output` is the type of one item): newline-delimited JSON (`application/x-ndjson`) by default, server-sent events (`text/event-stream`, `data: <json>` per item) when the client asks for them (`Accept: text/event-stream`, as `EventSource` does) or the handler sets that media type before its first item. A route marked `@EventStream` always answers events, with an id from a field of the item, an event name, `retry:` once, and a `: keep-alive` comment after 15 seconds without an event (`EVENT_STREAM_DEFAULTS.keepAliveMs`, for every SSE answer). A failure ends an SSE stream with an `event: error` holding the public error (or what an error filter answers for it) and breaks an NDJSON answer. The items are asked for only when the socket has room, so nothing is buffered without end: a client that goes away stops the handler’s iterator at once, and one that stops reading is cut after `SERVER_STREAM_WRITE_STALL_MS` (60 s; the time the stream waits for its own next item never counts). At shutdown, open streams are stopped after `drainTimeoutMs`. A function platform, `httpServer.dispatch` and the memory server of tests cannot send parts: they read the stream to its end, within `requestTimeoutMs`. Since server 2.0.42 (core 2.0.108) a route can also answer raw bytes as a stream: a route with its own media type (`@Download`, `httpDownload.attach`, or `setContentType` with a type other than `text/event-stream` and `application/x-ndjson`) that returns an async iterable answers its chunks as the bytes of the body, as they are read. A chunk is a `Uint8Array` (a `Buffer`) or a string (written as UTF-8); a Node.js `Readable` and a web `ReadableStream` are async iterables of them, so a stream from a storage SDK is returned as it is. The answer has the handler’s own status and headers: `setStatus(206)` with `Content-Range` for a range, `setStatus(304)` and `undefined` for no body, and a range outside the file is a thrown `FileRangeError` (416, `Content-Range: bytes */size`), which answers the error’s JSON. Set them in a plain method and return the chunks of a private `async *` method: the body of an `async *` method runs only when its first chunk is read, and by then the head of the answer is already written, so a header set there is lost. The chunks of a `@Download` route (tagged `answers-result`) pass the output pipeline untouched; an item that is neither bytes nor text ends the stream with the developer error `leyyo.http.byte-stream-item`. A `HEAD` request, answered by the `GET` route, sends the head and never reads a chunk; a client that goes away stops the iterator (`return()`, a `Readable` is destroyed) and aborts `ctx.signal`, so a source waiting on its own I/O should take the signal. Why streams and not a `Buffer`: a few hundred downloads of a few hundred megabytes each would take the pod down, and a stream holds one chunk at a time (server-u405). The limit: a function platform reads the chunks to the end and sends one body, so a download there is held in memory and bounded by the platform’s answer size, 6 MB on AWS Lambda and 32 MiB on Cloud Run functions; serve large files from a listening server, or hand out a signed link to the storage (`/file-downloads/`).',
+      'A handler that returns an async iterable streams its items, each through the output pipeline (`@Output` is the type of one item): newline-delimited JSON (`application/x-ndjson`) by default, server-sent events (`text/event-stream`, `data: <json>` per item) when the client asks for them (`Accept: text/event-stream`, as `EventSource` does) or the handler sets that media type before its first item. A route marked `@EventStream` always answers events, with an id from a field of the item, an event name, `retry:` once, and a `: keep-alive` comment after 15 seconds without an event (`EVENT_STREAM_DEFAULTS.keepAliveMs`, for every SSE answer). A failure ends an SSE stream with an `event: error` holding the public error (or what an error filter answers for it) and breaks an NDJSON answer. The items are asked for only when the socket has room, so nothing is buffered without end: a client that goes away stops the handler’s iterator at once, and one that stops reading is cut after `SERVER_STREAM_WRITE_STALL_MS` (60 s; the time the stream waits for its own next item never counts). At shutdown, open streams are stopped after `drainTimeoutMs`. A function platform, `httpServer.dispatch` and the memory server of tests cannot send parts: they read the stream to its end, within `requestTimeoutMs`. `httpServer.dispatch(request, { maxBytes })` answers a request through the mounted routes without a network (the full path, context path included): the route’s input pipeline, middleware and security run as for a request, which is how a package runs a call inside another one, as the entries of a bulk request (`/remote-client/#bulk`) and the calls of Live do. A package that dispatches a call it did not write gives `maxBytes` (since server 2.0.57): the stream is measured while it is read and stopped at the chunk that passes it, and the answer is 507 `StreamBufferTooLargeError` (`leyyo.http.StreamBufferTooLargeError`, params `{ maxBytes }`) without reading the rest; an answer without a stream is left as it is. Why: the time limit alone does not bound memory, and an export or a download read whole for one dispatched call can take the memory of the process, since nothing on the other side slows the stream down. Since server 2.0.42 (core 2.0.108) a route can also answer raw bytes as a stream: a route with its own media type (`@Download`, `httpDownload.attach`, or `setContentType` with a type other than `text/event-stream` and `application/x-ndjson`) that returns an async iterable answers its chunks as the bytes of the body, as they are read. A chunk is a `Uint8Array` (a `Buffer`) or a string (written as UTF-8); a Node.js `Readable` and a web `ReadableStream` are async iterables of them, so a stream from a storage SDK is returned as it is. The answer has the handler’s own status and headers: `setStatus(206)` with `Content-Range` for a range, `setStatus(304)` and `undefined` for no body, and a range outside the file is a thrown `FileRangeError` (416, `Content-Range: bytes */size`), which answers the error’s JSON. Set them in a plain method and return the chunks of a private `async *` method: the body of an `async *` method runs only when its first chunk is read, and by then the head of the answer is already written, so a header set there is lost. The chunks of a `@Download` route (tagged `answers-result`) pass the output pipeline untouched; an item that is neither bytes nor text ends the stream with the developer error `leyyo.http.byte-stream-item`. A `HEAD` request, answered by the `GET` route, sends the head and never reads a chunk; a client that goes away stops the iterator (`return()`, a `Readable` is destroyed) and aborts `ctx.signal`, so a source waiting on its own I/O should take the signal. Why streams and not a `Buffer`: a few hundred downloads of a few hundred megabytes each would take the pod down, and a stream holds one chunk at a time (server-u405). The limit: a function platform reads the chunks to the end and sends one body, so a download there is held in memory and bounded by the platform’s answer size, 6 MB on AWS Lambda and 32 MiB on Cloud Run functions; serve large files from a listening server, or hand out a signed link to the storage (`/file-downloads/`).',
     examples: [
       {
         id: 'http-api-streams',
@@ -1008,6 +1008,55 @@ out('again.status', again.status);
 const past = await request('GET /repairs/rv-77/video', { headers: { range: 'bytes=4-40' } });
 out('past.status', past.status);
 out('error', (past.body as { name: string }).name);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'http-api-dispatch-max-bytes',
+        title: 'The morning digest asks for the rides export',
+        intro:
+          'Velo’s digest package builds the mail a branch manager reads at eight by calling the service’s own routes in process, so each number passes the same checks and output types a browser gets. Which routes go into the mail is a setting, and someone listed the export of every ride, a CSV that streams for as long as there are rides. With `maxBytes` the package takes 4 KiB of any answer and no more: the count arrives as it is, and the export is stopped at the chunk that passes the limit, a 507 the digest skips, instead of a year of rides held in memory for one mail.',
+        kind: 'run',
+        logs: false,
+        source:
+          'server-mono/workspaces/base/README.md (`httpServer.dispatch`); server-t450, server-t451',
+        code: `// src/rides/ride.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, Download, HttpServerHost, httpServer } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+class RideCount {
+  @Field('leyyo.core.Integer') rides!: number;
+}
+
+@Controller({ path: '/rides' })
+@Public() // open on purpose for this page; a route without security is closed in production
+class RideController {
+  @Get('/today/count')
+  @Output(RideCount)
+  count(): RideCount {
+    return { rides: 412 };
+  }
+
+  @Get('/export')
+  @Download({ fileName: 'rides.csv', contentType: 'text/csv' })
+  async *export(): AsyncIterable<string> {
+    for (let ride = 1; ; ride++) yield \`r-\${ride},b-17,kadikoy,besiktas,2026-12-02T07:\${String(ride % 60).padStart(2, '0')}:00Z\\n\`; // every ride there is
+  }
+}
+
+const app = await testKit.app({ classes: [RideController, HttpServerHost] }); // hide
+// packages/digest/src/digest.ts: one route of the mail, answered in process
+const answerOf = (path: string) =>
+  httpServer.dispatch({ method: 'GET', path, query: {}, headers: {}, body: undefined, files: {} }, { maxBytes: 4096 });
+
+const count = await answerOf('/rides/today/count');
+out('count.body', count.body);
+
+const rides = await answerOf('/rides/export');
+out('rides.status', rides.status);
+out('error', (rides.body as { name: string }).name);
 await app.stop(); // hide`,
       },
     ],
@@ -1280,7 +1329,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'Writing a provider',
     summary:
-      'A provider brings a framework or a platform and nothing else: the routes, the input pipeline, the answers and the errors stay the server’s, which is why every provider answers alike (and runs the shared `serverSuite` and `inputSuite` of `@leyyo/server-testing`). A framework that listens extends `HttpServerProvider` with its own `HttpServerSetup`; a function platform extends `HttpFunctionProvider` (no port; `dispatch` answers one request, `faas: { invocationId }` fills `faasCall`) and its handler calls `startFunction()` first, which starts the application once, on the first call. On the way in: `requestTarget.check(url)` before routing, `readBody(source, headers, this.bodyLimitsOf(route))` for the body (its `raw` bytes go on to the request as `rawBody`; a multipart form has none) (`parseForm` and `MultipartForm` for a framework that parses forms itself, so the limits are the same), `parseQuery` for the query, and `HttpRouter` (sorted by `compareRoutePaths`) for a provider without a router. On the way out: every answer through `this.finish(reply, origin)`, which adds only CORS and the security headers (the ETag, the compression, `Server-Timing`, the access log and the metrics are done by the server before the answer reaches the provider, so a provider adds none of them), `replyPayload(reply)` for the bytes and media type, `replyHeaders(reply)` with lists as arrays (one `Set-Cookie` each); a stream through `pipeStream(stream, res)`, `guardStall(stream, res)` for a framework that pipes itself, or `bufferReply(reply, { timeoutMs })` on a platform that sends one body. An error before a handler runs is answered by `errorReply(error, { request })`, through the application’s error filters; `localizeErrorReply` adds `Content-Language` to an error reply built another way. A package that answers routes in a form other than JSON adds a resolver to `httpBodyWriters`, as `@leyyo/server-render` does.',
+      'A provider brings a framework or a platform and nothing else: the routes, the input pipeline, the answers and the errors stay the server’s, which is why every provider answers alike (and runs the shared `serverSuite` and `inputSuite` of `@leyyo/server-testing`). A framework that listens extends `HttpServerProvider` with its own `HttpServerSetup`; a function platform extends `HttpFunctionProvider` (no port; `dispatch` answers one request, `faas: { invocationId }` fills `faasCall`) and its handler calls `startFunction()` first, which starts the application once, on the first call. On the way in: `requestTarget.check(url)` before routing, `readBody(source, headers, this.bodyLimitsOf(route))` for the body (its `raw` bytes go on to the request as `rawBody`; a multipart form has none) (`parseForm` and `MultipartForm` for a framework that parses forms itself, so the limits are the same), `parseQuery` for the query, and `HttpRouter` (sorted by `compareRoutePaths`) for a provider without a router. On the way out: every answer through `this.finish(reply, origin)`, which adds only CORS and the security headers (the ETag, the compression, `Server-Timing`, the access log and the metrics are done by the server before the answer reaches the provider, so a provider adds none of them), `replyPayload(reply)` for the bytes and media type, `replyHeaders(reply)` with lists as arrays (one `Set-Cookie` each); a stream through `pipeStream(stream, res)`, `guardStall(stream, res)` for a framework that pipes itself, or `bufferReply(reply, { timeoutMs, maxBytes })` on a platform that sends one body (`maxBytes` stops a stream at the bytes the platform can answer, 507 `StreamBufferTooLargeError`, instead of reading it whole first). An error before a handler runs is answered by `errorReply(error, { request })`, through the application’s error filters; `localizeErrorReply` adds `Content-Language` to an error reply built another way. A package that answers routes in a form other than JSON adds a resolver to `httpBodyWriters`, as `@leyyo/server-render` does.',
     examples: [
       {
         id: 'http-api-provider-authors',
@@ -1381,8 +1430,9 @@ export const HTTP_AUTHOR_MEMBERS: readonly { member: string; does: string }[] = 
     does: '`sse` or `ndjson` for a stream (the handler’s own type, else `Accept`, else NDJSON), and the items encoded in it, with ids, event names and keep-alives',
   },
   {
-    member: 'pipeStream(stream, res), guardStall(stream, res), bufferReply(reply, { timeoutMs })',
-    does: 'a stream written to a Node.js writable as the client takes it; its chunks cut after the write stall limit for a framework that pipes them; or read whole, 504 `StreamBufferTimeoutError` past the time',
+    member:
+      'pipeStream(stream, res), guardStall(stream, res), bufferReply(reply, { timeoutMs, maxBytes })',
+    does: 'a stream written to a Node.js writable as the client takes it; its chunks cut after the write stall limit for a framework that pipes them; or read whole, 504 `StreamBufferTimeoutError` past the time and, with `maxBytes`, stopped with 507 `StreamBufferTooLargeError` at the chunk that passes them',
   },
   {
     member: 'errorReply(error, options), localizeErrorReply(reply, error)',
