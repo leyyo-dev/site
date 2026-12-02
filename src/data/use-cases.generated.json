@@ -12534,7 +12534,7 @@
                   "name": "keeps two collections in the namespace delayed and plans them with their indexes",
                   "package": "@leyyo/delayed-records",
                   "file": "workspaces/records/test/memory.test.ts",
-                  "line": 92
+                  "line": 93
                 }
               ]
             },
@@ -12576,7 +12576,7 @@
                   "name": "the rounds and a wait count from the store clock, not the pod clock",
                   "package": "@leyyo/delayed-records",
                   "file": "workspaces/records/test/memory.test.ts",
-                  "line": 108
+                  "line": 109
                 }
               ]
             },
@@ -12590,7 +12590,7 @@
                   "name": "a tenant job keeps its tenant in the record, one key per tenant, and runs in it",
                   "package": "@leyyo/delayed-records",
                   "file": "workspaces/records/test/memory.test.ts",
-                  "line": 128
+                  "line": 129
                 }
               ]
             }
@@ -17459,56 +17459,56 @@
                   "name": "a run follows the edges of the ports and completes, the references filled",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 110
+                  "line": 111
                 },
                 {
                   "id": "flow-t84",
                   "name": "a port of the connector leads elsewhere",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 121
+                  "line": 122
                 },
                 {
                   "id": "flow-t85",
                   "name": "a failed step leaves by its error edge with the error",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 127
+                  "line": 128
                 },
                 {
                   "id": "flow-t86",
                   "name": "a failed step without an error edge fails the run, kept in the store",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 134
+                  "line": 135
                 },
                 {
                   "id": "flow-t87",
                   "name": "an input that breaks the connector DTO is a step error, taken by the error edge",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 148
+                  "line": 149
                 },
                 {
                   "id": "flow-t88",
                   "name": "a loop stops at maxSteps with RunStepLimitError",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 159
+                  "line": 160
                 },
                 {
                   "id": "flow-t89",
                   "name": "a blueprint with an unknown connector, port or node, or no start, is a developer error",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 181
+                  "line": 182
                 },
                 {
                   "id": "flow-t90",
                   "name": "the run store refuses a write of an old revision",
                   "package": "@leyyo/flow-engine",
                   "file": "workspaces/engine/test/flow-engine.test.ts",
-                  "line": 218
+                  "line": 219
                 }
               ]
             }
@@ -17751,7 +17751,7 @@
                   "name": "the engine runs on records: a signal finds the waiting run, its signal goes when it ends, a dead driver is taken over",
                   "package": "@leyyo/flow-records",
                   "file": "workspaces/records/test/memory.test.ts",
-                  "line": 110
+                  "line": 116
                 }
               ]
             }
@@ -17810,14 +17810,14 @@
                   "name": "a second insert of a run id is RunChangedError and leaves the first run",
                   "package": "@leyyo/flow-records",
                   "file": "workspaces/records/test/memory.test.ts",
-                  "line": 86
+                  "line": 92
                 },
                 {
                   "id": "flow-t249",
                   "name": "keeps two collections in the namespace flow and plans them with their indexes",
                   "package": "@leyyo/flow-records",
                   "file": "workspaces/records/test/memory.test.ts",
-                  "line": 95
+                  "line": 101
                 },
                 {
                   "id": "flow-t250",
@@ -17831,7 +17831,7 @@
                   "name": "the engine runs on records: a signal finds the waiting run, its signal goes when it ends, a dead driver is taken over",
                   "package": "@leyyo/flow-records",
                   "file": "workspaces/records/test/memory.test.ts",
-                  "line": 110
+                  "line": 116
                 }
               ]
             }

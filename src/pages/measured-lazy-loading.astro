@@ -4,7 +4,8 @@
  * Velo with its areas loaded eagerly and lazily on leyyo and on NestJS, what each row loaded, held
  * and took, and the rare heavy calls in a worker per call. Like is compared with like, a gap whose
  * min–max ranges overlap is "equal", and the rows where NestJS is equal or ahead are shown as
- * plainly as the others. The tables are the READMEs' own, in `src/data/measured-lazy.ts`; nothing
+ * plainly as the others. The timings were taken twice on the same day, on a busy machine and on a
+ * quieter one; the page shows both and says which verdicts differ. The tables are the READMEs' own, in `src/data/measured-lazy.ts`; nothing
  * here runs at build time: these are measurements, not examples.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
@@ -20,17 +21,23 @@ import {
   CURVE_LIKE_AREAS,
   CURVE_LIKE_HEAVY,
   CURVE_LIKE_JOBS,
+  CURVE_QUIET_HEAVY,
+  CURVE_QUIET_JOBS,
+  CURVE_QUIET_STEPS,
   CURVE_STEPS,
   CURVE_WEEK,
   LAZY_AREAS,
   LAZY_BUNDLED,
   LAZY_BUNDLED_LIKE,
+  LAZY_BUNDLED_QUIET,
   LAZY_CODE,
   LAZY_LIKE,
+  LAZY_QUIET,
   LAZY_RESULTS,
   MEASURED_LAZY_COMMIT,
   MEASURED_LAZY_DAY,
   MEASURED_LAZY_REPO,
+  QUIET_LOAD,
 } from '../data/measured-lazy';
 
 const TREE = `${MEASURED_LAZY_REPO}/tree/main/workspaces`;
@@ -147,6 +154,7 @@ async export(): Promise<void> {
   headings={[
     { depth: 2, slug: 'glance', text: 'At a glance' },
     { depth: 2, slug: 'how', text: 'How it was measured' },
+    { depth: 2, slug: 'two-runs', text: 'Two runs: a busy machine and a quieter one' },
     { depth: 2, slug: 'five-areas', text: 'Five areas: the start and the first call' },
     { depth: 2, slug: 'bundled', text: 'Bundled into one file' },
     { depth: 2, slug: 'twenty-areas', text: 'Twenty areas over a week' },
@@ -169,10 +177,30 @@ async export(): Promise<void> {
   <h2 id="glance">At a glance</h2>
   <ul>
     <li>
-      <strong>Every timing is equal.</strong> The start, the first call to an area, the sum of
-      twenty first calls, the weekly call and the first runs of the jobs: on every pair the lowest
-      and highest runs of the two sides overlap, so none of them is called a lead. The medians are
-      in the tables.
+      <strong>On a quieter machine Leyyo answers its first request sooner, built with tsc.</strong>
+      Lazy against lazy, five areas: the first 200 after 136 ms against 195 ms (30% sooner), and a
+      process whose first request is a report answers it after 170 against 225 ms (24%). Eager
+      against eager: 282 against 334 ms (16%). With twenty areas 31% lazy and 15% eager; on the lazy
+      jobs 28%. These are gaps beyond the spread: the lowest and highest runs of the two sides do
+      not overlap.
+    </li>
+    <li>
+      <strong>The first run of the same measure called every timing equal.</strong> Other builds and
+      tests ran on the machine then, each row had a slow run or two, and the ranges overlapped. Both
+      runs are on this page, under <a href="#two-runs">Two runs</a>, with what “quieter” was: no
+      other builds or tests, but not an idle machine.
+    </li>
+    <li>
+      <strong>Still equal in both runs:</strong> the first call to a lazy area, where NestJS’s
+      median is the lower one (27.9 against 32.3 ms); every timing of the bundled rows; every call
+      in a worker.
+    </li>
+    <li>
+      <strong>NestJS is ahead beyond the spread in four places.</strong> The sum of the twenty first
+      calls on the eager rows (42 against 72 ms), the first run of the reminders job with{' '}
+      <code>scheduler.lazy</code> (13.9 against 16.1 ms), the first run of a synchronous job on the
+      eager rows (0.0 against 2.1 ms) and the RSS after a day on the row of leyyo’s units (161
+      against 181 MB). All four are under <a href="#nest-ahead">Where NestJS is equal or ahead</a>.
     </li>
     <li>
       <strong>Leyyo is lower beyond the spread in modules and heap.</strong> Lazy against lazy, five
@@ -188,12 +216,6 @@ async export(): Promise<void> {
     </li>
     <li>
       <strong>RSS is equal almost everywhere</strong>, lazy and eager.
-    </li>
-    <li>
-      <strong>NestJS is ahead beyond the spread in two places</strong>: the first run of a
-      synchronous job on the eager rows (0.0 against 2.4 ms) and the RSS after a day on the row of
-      leyyo’s units (161 against 181 MB). Both are under{' '}
-      <a href="#nest-ahead">Where NestJS is equal or ahead</a>.
     </li>
     <li>
       <strong>A worker per heavy call</strong> gives the main thread its heap and its module cache
@@ -220,7 +242,8 @@ async export(): Promise<void> {
     </li>
     <li>
       <strong>The setup:</strong> {MEASURED_LAZY_DAY}, Node.js 26.12.1, macOS arm64, Apple M3 Max;
-      <code>@leyyo/core</code> 2.0.140, <code>@leyyo/server</code> 2.0.56,{' '}
+      <code>@leyyo/core</code> 2.0.140 (2.0.141 on the plain Leyyo rows of the quiet run, see{' '}
+      <a href="#two-runs">Two runs</a>), <code>@leyyo/server</code> 2.0.56,{' '}
       <code>@leyyo/server-node</code> 2.0.19, <code>@leyyo/scheduler</code> 2.0.42;{' '}
       <code>@nestjs/core</code> 12.6.3 on Express, <code>@nestjs/schedule</code> 12.0.4, Piscina
       5.3.2; esbuild 0.28.2 for the bundled rows.
@@ -257,11 +280,67 @@ async export(): Promise<void> {
       range the runs allow.
     </li>
     <li>
-      <strong>The machine was busy:</strong> other builds and tests ran on it during the runs, so
-      the time ranges are wide (one slow run of 600 to 750 ms on several rows). A check run of 10
-      more processes per row gave medians inside the ranges on every row.
+      <strong>Two runs on the same day.</strong> Everything was measured once while other builds and
+      tests ran on the machine; the timings alone were then taken again without them. Modules, heap
+      and RSS were not measured again: they do not depend on the load. The next section has both.
     </li>
   </ul>
+
+  <h2 id="two-runs">Two runs: a busy machine and a quieter one</h2>
+  <p>
+    During the first run other sessions built and tested on the same machine. Each row had one or
+    two slow runs (600 to 750 ms on several rows), and since a gap counts only when the lowest and
+    highest runs of the two sides do not overlap, every timing came out “equal”, while the medians
+    differed by up to 43%. A check run of 10 more processes per row gave medians inside those
+    ranges.
+  </p>
+  <p>
+    So the timing passes were run again the same day, without other builds and tests: the same
+    method, 20 fresh processes per row, the rows alternating, the same built output of commit{' '}
+    <code>692dff6</code> and the bundles of the first run. Three things to know before reading the
+    quiet numbers:
+  </p>
+  <ul>
+    <li>
+      <strong>Quieter, not idle.</strong> The plan was to wait for a 1-minute load average below
+      2.5; in 30 minutes it never fell below 3.99, so the run started anyway. The load came from
+      processes that could not be stopped: the Docker Desktop VM with the containers of other
+      projects, at 63 to 295% CPU through the whole run, and a Chrome renderer at about 60%. No
+      build or test of another session ran during the parts kept here, and no other Node.js process
+      used the CPU before or after a part. The load stayed at 3 to 6.5, as high as before, but
+      steady.
+    </li>
+    <li>
+      <strong>One part was thrown away and run again.</strong> The first try of the heavy calls
+      overlapped another session’s <code>tsc</code> and <code>vitest</code> (170 to 190% CPU), so
+      that part was run again whole. In the repeat a <code>tsc</code> showed in one 15-second
+      sample.
+    </li>
+    <li>
+      <strong>One version differs.</strong> The plain Leyyo rows of the quiet run loaded{' '}
+      <code>@leyyo/core</code> 2.0.141, installed after the first run, which used 2.0.140; the patch
+      is a small change in how a handler’s answer is chosen. The bundled rows are the bundles of the
+      first run and still hold 2.0.140. NestJS’s packages are the same in both runs.
+    </li>
+  </ul>
+  <MeasuredTable table={QUIET_LOAD} />
+  <p>
+    The rule did not change between the runs: “equal” where the min–max ranges overlap. What changed
+    is the spread. NestJS’s eager start has a p10–p90 of 310–350 ms in the quiet run instead of
+    356–566 ms, and the slowest start of a plain row of the five areas is 363 ms instead of 600 to
+    770 ms. Both sides got faster (Leyyo’s lazy start from 151 to 136 ms, NestJS’s from 225 to 195
+    ms), so it is the ranges that now separate some rows, not new medians. A few slow runs remain,
+    such as 239 ms on the bundled <code>@Lazy()</code> row against a median of 159 ms.
+  </p>
+  <p>
+    In the tables that show both runs, a cell is the median with (min–max; p10–p90) in brackets,
+    Leyyo first, in milliseconds. A busy median can differ from the same row’s other tables by 1 in
+    the last digit, since the saved runs are rounded. In the like-with-like tables a cell marked
+    “(quiet)” is the quiet run’s, shown where its verdict differs from the busy run’s; the other
+    timings there are the busy run’s and kept their verdict. Every run of both is in the{' '}
+    <code>results/</code> folders, the quiet ones as <code>lazy-2026-12-02-quiet.json</code> and{' '}
+    <code>curve-2026-12-02-quiet.json</code>.
+  </p>
 
   <h2 id="five-areas">Five areas: the start and the first call</h2>
   <p>
@@ -314,10 +393,21 @@ async export(): Promise<void> {
   <MeasuredTable table={LAZY_LIKE} like />
   <ul>
     <li>
-      <strong>Time is equal on every pair.</strong> The medians favour Leyyo at start (151 against
-      224 ms lazy, 336 against 396 ms eager), but one slow run on either side (673 ms on the unit
-      row, 734 ms on the eager NestJS row) makes the ranges overlap. The first report has the lower
-      median on NestJS’s lazy row (32.3 against 35.3 and 33.8 ms).
+      <strong>On the quieter machine the start is lower on Leyyo beyond the spread</strong>: the
+      first 200 after 136 ms with <code>@Lazy()</code> and 137 ms with units against 195 ms (30%),
+      eager 282 against 334 ms (16%); spawn to the first report 24%, 26% and 16%. The eager pair
+      only just: its ranges miss each other by 1 ms (303 against 304 ms). In the busy run the same
+      medians were 151 against 224 ms lazy and 336 against 396 ms eager, and one slow run on either
+      side (673 ms on the unit row, 734 ms on the eager NestJS row) made the ranges overlap.
+    </li>
+    <li>
+      <strong>
+        The first report is equal in both runs, with the lower median on NestJS’s lazy row
+      </strong>
+      : 27.9 ms against 32.3 ms with <code>@Lazy()</code> and 29.1 ms with units in the quiet run
+      (32.3 against 35.3 and 33.8 ms in the busy one). The p10–p90 of the <code>@Lazy()</code> pair
+      barely touch (28.8–34.2 against 25.7–30.4 ms): <code>LazyModuleLoader</code> answers its first
+      report a little sooner in most runs, inside the rule’s “equal”.
     </li>
     <li>
       <strong>RSS is equal</strong> at start and after the first report, lazy and eager.
@@ -332,11 +422,16 @@ async export(): Promise<void> {
     <li>
       <strong>What deferring saves on one side</strong>, lazy against eager, not a comparison of the
       frameworks: with <code>@Lazy()</code> Leyyo starts with 988 modules and 16.7 MB less, and its
-      median first 200 comes 185 ms sooner; NestJS with <code>LazyModuleLoader</code> saves 942
-      modules, 16.2 MB and 172 ms.
+      median first 200 came 185 ms sooner in the busy run; NestJS with <code>LazyModuleLoader</code>{' '}
+      saves 942 modules, 16.2 MB and 172 ms.
     </li>
   </ul>
-  <p>Every row, as measured:</p>
+  <p>The timings of both runs, pair by pair:</p>
+  <MeasuredTable table={LAZY_QUIET} like />
+  <p>
+    Every row, as measured in the busy run; modules, heap and RSS were measured once, the times here
+    are that run’s:
+  </p>
   <MeasuredTable table={LAZY_RESULTS} />
 
   <h2 id="bundled">Bundled into one file</h2>
@@ -348,11 +443,17 @@ async export(): Promise<void> {
   <MeasuredTable table={LAZY_BUNDLED_LIKE} like />
   <ul>
     <li>
-      <strong>Time is equal, and the medians are close</strong>: 205 against 220 ms eager, 171
-      against 181 ms lazy. One file needs no module resolution, which closes most of the gap of the
-      medians between the frameworks. The lazy rows gain little: Leyyo’s median start is slower
-      bundled than built with <code>tsc</code> (171 against 151 ms), NestJS’s faster (181 against
-      224 ms).
+      <strong>Time is equal in both runs, and the medians are close</strong>: 205 against 220 ms
+      eager and 171 against 181 ms lazy in the busy run, 186 against 200 ms and 159 against 166 ms
+      in the quiet one. One file needs no module resolution, which closes most of the gap between
+      the frameworks: bundled, the two start within 7 to 14 ms of each other. The lead of the plain
+      builds does not carry over to a bundle. The first report has the lower median on NestJS here
+      too (16.6 against 19.3 and 19.0 ms lazy, 5.0 against 5.5 ms eager, in the quiet run).
+    </li>
+    <li>
+      <strong>The lazy rows gain little from bundling.</strong> In the busy run Leyyo’s median start
+      was slower bundled than built with <code>tsc</code> (171 against 151 ms), NestJS’s faster (181
+      against 224 ms).
     </li>
     <li>
       <strong>Heap is lower on Leyyo</strong> (12% eager, 16% lazy), and the RSS by 4 to 8%, except
@@ -369,6 +470,8 @@ async export(): Promise<void> {
       are left external, or the bundle does not build.
     </li>
   </ul>
+  <p>The timings of both runs, then every row of the busy run:</p>
+  <MeasuredTable table={LAZY_BUNDLED_QUIET} like />
   <MeasuredTable table={LAZY_BUNDLED} />
 
   <h2 id="twenty-areas">Twenty areas over a week</h2>
@@ -399,7 +502,8 @@ async export(): Promise<void> {
   <h3 id="steps">The step curve</h3>
   <p>
     Modules and heap of the main thread, and the RSS of the process, at the start and after the
-    steps 5, 10 and 20.
+    steps 5, 10 and 20. The times in this table are the busy run’s; both runs are side by side under{' '}
+    <a href="#twenty-like">Like with like</a>.
   </p>
   <MeasuredTable table={CURVE_STEPS} />
 
@@ -411,13 +515,33 @@ async export(): Promise<void> {
   <MeasuredTable table={CURVE_WEEK} />
 
   <h3 id="twenty-like">Like with like</h3>
+  <p>The timings of the step curve in both runs, then every measure:</p>
+  <MeasuredTable table={CURVE_QUIET_STEPS} like />
   <MeasuredTable table={CURVE_LIKE_AREAS} like />
   <ul>
     <li>
-      <strong>Time is equal on every pair.</strong> The medians of the first 200 favour Leyyo (163
-      against 260 ms lazy, 475 against 625 ms eager); the sum of the twenty first calls has the
-      lower median on NestJS (431 against 442 ms lazy, 64 against 92 ms eager), and so has the
-      weekly call on the lazy rows (268 against 282 ms).
+      <strong>
+        On the quieter machine the start is lower on Leyyo beyond the spread on every pair
+      </strong>
+      : 385 against 452 ms eager (15%), and 136 to 145 ms against 198 ms on the lazy, unit and
+      worker rows (27 to 31%). In the busy run every pair had a slow run and was equal (163 against
+      260 ms lazy, 475 against 625 ms eager, at the median).
+    </li>
+    <li>
+      <strong>The twenty first calls go the other way.</strong> On the eager rows NestJS is ahead
+      beyond the spread: their sum is 42 ms against 72 ms on Leyyo (−69%). Each eager call is a few
+      milliseconds, and Leyyo’s takes 1.5 ms more on average. On the lazy rows the sum is equal with
+      NestJS’s median lower: 299 ms against 356 ms with <code>@Lazy()</code> and 337 ms with units
+      (their p10–p90 just touch); on the worker rows the medians are within 3%.
+    </li>
+    <li>
+      <strong>Start plus the twenty first calls is equal</strong> on four of the five pairs (Leyyo’s
+      median 2 to 8% lower): the faster start and the slower first calls cancel out. Against Piscina
+      Leyyo is lower just beyond the spread, 585 against 645 ms (9%).
+    </li>
+    <li>
+      <strong>The weekly call is equal</strong>, with the lower median on NestJS’s lazy row (268
+      against 282 ms); it is timed in the week, which was not run again.
     </li>
     <li>
       <strong>Lazy loading pays for what is seldom or never called, the same on both sides.</strong>
@@ -437,7 +561,7 @@ async export(): Promise<void> {
     </li>
     <li>
       <strong>RSS is equal</strong>, with one exception in NestJS’s favour: after a day, the row of
-      leyyo’s units holds 181 MB against 161 MB.
+      leyyo’s units holds 181 MB against 161 MB. The memory was measured in the busy run only.
     </li>
   </ul>
 
@@ -459,7 +583,10 @@ async export(): Promise<void> {
     and so load no timer library. A leyyo application in production attaches one, such as
     <code>@leyyo/scheduler-croner</code> (4 modules), which is not in these rows.
   </p>
+  <p>Every row, with the times of the busy run:</p>
   <MeasuredTable table={CURVE_JOB_WEEK} />
+  <p>The timings of both runs, then every measure:</p>
+  <MeasuredTable table={CURVE_QUIET_JOBS} like />
   <MeasuredTable table={CURVE_LIKE_JOBS} like />
   <ul>
     <li>
@@ -469,9 +596,25 @@ async export(): Promise<void> {
       lazy rows hold what the others hold on both sides (1,167 and 1,817 modules).
     </li>
     <li>
-      <strong>The first runs are equal on every pair but one.</strong> The payouts job is
+      <strong>On the quieter machine the lazy and worker job rows start sooner on Leyyo</strong>,
+      beyond the spread: 147 to 148 ms against 204 to 206 ms (28 to 29%). The eager pair stays equal
+      (287 against 334 ms; its ranges touch at 340 against 319 ms).
+    </li>
+    <li>
+      <strong>NestJS is ahead beyond the spread on two first runs.</strong> The payouts job is
       synchronous (Stripe’s client is made, no call leaves the process): its first run takes 0.0 ms
-      on NestJS’s eager row against 2.4 ms on Leyyo’s, because a leyyo run writes its run records.
+      on NestJS’s eager row against 2.1 ms on Leyyo’s (2.4 ms in the busy run), because a leyyo run
+      writes its run records. And in the quiet run the first reminders run with{' '}
+      <code>scheduler.lazy</code> takes 16.1 ms against 13.9 ms on NestJS’s lazy row (−16%).
+    </li>
+    <li>
+      <strong>
+        Every other first run is equal, and on the lazy and worker rows NestJS’s median is the lower
+        one
+      </strong>{' '}
+      by 6 to 18%: reminders 13.7 to 14.1 ms against 15.4 to 16.1 ms, the weekly export 86.2 ms
+      against 95.3 to 95.9 ms on <code>LazyModuleLoader</code>. The weekly export in a worker is
+      within 2%.
     </li>
     <li>
       <strong>RSS is equal</strong> at start and after the week. At one hour it is 4 to 5% lower on
@@ -494,6 +637,11 @@ async export(): Promise<void> {
     The low ends of Piscina’s calls 2–5 (3.6 and 1.4 ms) are calls that found the previous thread
     still alive.
   </p>
+  <p>
+    The times in the table above are the busy run’s. The time of the request in both runs (on the
+    worker rows the worker’s start, its imports and the work), then every measure:
+  </p>
+  <MeasuredTable table={CURVE_QUIET_HEAVY} like />
   <MeasuredTable table={CURVE_LIKE_HEAVY} like />
   <ul>
     <li>
@@ -515,11 +663,13 @@ async export(): Promise<void> {
       macOS. Linux, where the allocator may return freed pages sooner or later, was not measured.
     </li>
     <li>
-      <strong>Every call pays for its worker</strong>: its start and its imports. Admin takes about
-      170 ms on Leyyo and about 194 ms on NestJS’s workers, reports 81 against 109 to 116 ms (the
-      medians of calls 2 to 5; equal by the ranges), against 8 and 1.4 ms on the main thread once
-      the area is loaded. Leyyo’s worker imports the core; the worker written by hand imports
-      nothing but the service, and is not faster.
+      <strong>Every call pays for its worker</strong>: its start and its imports. In the quiet run
+      the first admin call takes 163 ms on Leyyo against 173 and 187 ms on NestJS’s workers, the
+      first report 83 against 104 to 106 ms; the medians are 6 to 25% lower on Leyyo and equal by
+      the ranges, in both runs. On the main thread the first call is equal with NestJS’s median
+      lower (admin 95.9 against 111.7 ms, reports 28.3 against 32.5 ms), and once the area is loaded
+      a call takes about 7 and 1 to 2 ms on both. Leyyo’s worker imports the core; the worker
+      written by hand imports nothing but the service, and is not faster.
     </li>
     <li>
       <strong>During a call</strong> Leyyo’s main heap rises by about 5 MB (to 21 MB) and falls back
@@ -610,9 +760,47 @@ async export(): Promise<void> {
   <h2 id="nest-ahead">Where NestJS is equal or ahead</h2>
   <ul>
     <li>
-      <strong>Equal: every timing.</strong> Start, first call, the twenty first calls, the weekly
-      call, the first runs of the jobs, the calls in a worker; built with <code>tsc</code> and
-      bundled.
+      <strong>Ahead beyond the spread: the twenty first calls on the eager rows</strong>, 42 ms on
+      NestJS against 72 ms in the quiet run (−69%). An eager call takes about 1.5 ms more on Leyyo.
+      With the start added the two are equal (455 against 496 ms).
+    </li>
+    <li>
+      <strong>
+        Ahead beyond the spread: the first reminders run with <code>scheduler.lazy</code>
+      </strong>
+      , 13.9 ms on NestJS’s lazy row against 16.1 ms in the quiet run (−16%).
+    </li>
+    <li>
+      <strong>Ahead beyond the spread: the first run of a synchronous job</strong> on the eager
+      rows, 0.0 against 2.1 ms (2.4 ms in the busy run). A leyyo run writes its run records.
+    </li>
+    <li>
+      <strong>Ahead beyond the spread: RSS after a day of the areas on the unit row</strong>, 161 MB
+      on NestJS against 181 MB (12% lower), in the busy run; the memory was not measured again. The
+      same 12% on the <code>@Lazy()</code> row is inside the ranges, so it counts as equal.
+    </li>
+    <li>
+      <strong>Equal, with NestJS’s median lower: the first call to a lazy area.</strong> The first
+      report takes 27.9 ms against 32.3 ms with <code>@Lazy()</code> (−16%) and 29.1 ms with units
+      (−4%); bundled 16.6 against 19.3 and 19.0 ms. On the main thread of the twenty areas, the
+      first admin call 95.9 against 111.7 ms (−16%) and the first report 28.3 against 32.5 ms
+      (−15%).
+    </li>
+    <li>
+      <strong>Equal, with NestJS’s median lower: the twenty first calls on the lazy rows</strong>,
+      299 ms against 356 ms with <code>@Lazy()</code> (−19%) and 337 ms with units (−13%), and the
+      weekly call on the lazy rows (268 against 282 ms, busy run).
+    </li>
+    <li>
+      <strong>Equal, with NestJS’s median lower: the first runs of the lazy and worker jobs</strong>
+      , by 6 to 18%, and the eager daily report and weekly export (−9%, −4%).
+    </li>
+    <li>
+      <strong>Equal: every bundled timing.</strong> Start, first report and the two together, in
+      both runs; the bundled first report has the lower median on NestJS (−10 to −16%).
+    </li>
+    <li>
+      <strong>Equal: the eager job rows’ start</strong> (287 against 334 ms; the ranges touch).
     </li>
     <li>
       <strong>Equal: RSS, almost everywhere.</strong> It follows what the process touched, both
@@ -620,28 +808,12 @@ async export(): Promise<void> {
     </li>
     <li>
       <strong>Equal: what lazy loading does.</strong> <code>LazyModuleLoader</code> keeps every area
-      package out of the start as well as <code>@Lazy()</code> and the units do, and a first call
-      costs the same.
+      package out of the start as well as <code>@Lazy()</code> and the units do, and a first call is
+      equal by the ranges.
     </li>
     <li>
       <strong>Equal: a worker per call.</strong> The main thread comes back on both sides, the RSS
-      on neither, and a call costs the same.
-    </li>
-    <li>
-      <strong>Ahead beyond the spread: the first run of a synchronous job</strong> on the eager
-      rows, 0.0 against 2.4 ms. A leyyo run writes its run records.
-    </li>
-    <li>
-      <strong>Ahead beyond the spread: RSS after a day of the areas on the unit row</strong>, 161 MB
-      on NestJS against 181 MB (12% lower). The same 12% on the <code>@Lazy()</code> row is inside
-      the ranges, so it counts as equal.
-    </li>
-    <li>
-      <strong>Lower medians inside the ranges:</strong> the first report on the lazy rows (32.3
-      against 35.3 ms; bundled 17.9 against 20.2 ms), the sum of the twenty first calls (431 against
-      442 ms lazy, 64 against 92 ms eager), the weekly call on the lazy rows (268 against 282 ms),
-      most first runs of the lazy jobs (18.3, 33.7 and 117.8 ms against 20.3, 38.5 and 130.3 ms) and
-      the first admin call on the main thread (116.7 against 135.0 ms).
+      on neither, and the time of a call is equal by the ranges.
     </li>
     <li>
       <strong>Fewer lines in total</strong>: 85 against 95 lazy, 60 against 90 eager, and no
@@ -695,6 +867,11 @@ async export(): Promise<void> {
     <li>
       <strong>CommonJS output, other machines and other Node.js versions:</strong> one Apple M3 Max,
       Node.js 26, ES modules, a warm file cache.
+    </li>
+    <li>
+      <strong>An idle machine.</strong> The quiet run had no other builds or tests, but a load of 3
+      to 6.5 from other processes; and memory and the simulated weeks were measured in the busy run
+      only.
     </li>
     <li>
       <strong>One run that exited.</strong> A timing run of the <code>worker_threads</code> job row

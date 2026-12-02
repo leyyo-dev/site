@@ -3,7 +3,7 @@
  * NestJS-vs-leyyo sample (https://github.com/leyyo-dev/nest-vs-leyyo-mono, public since
  * 2026-12-02 and linked from the page), where the same routes of Velo's web shop run on
  * NestJS and on leyyo and one suite sends the same requests to both (samples-t1..t21 and nvl-t1..t5, 2026-11-26;
- * the lazy loading topic is the runs of 2026-12-02, in full on `/measured-lazy-loading/`).
+ * the lazy loading topic is the two runs of 2026-12-02, busy and quiet, in full on `/measured-lazy-loading/`).
  * The code is excerpted from the sample's sources; the answers are what the applications answered
  * (status lines and bodies as they came, with long bodies cut at `…`), or, for the Kafka, cron and
  * shutdown rounds, what the suite recorded and asserted. Nothing here is run by the site's example
@@ -1321,7 +1321,7 @@ the process keeps running`,
     id: 'lazy',
     label: 'Lazy loading',
     intro:
-      'One shop with five areas (rentals, billing, reports, notifications, admin), each pulling in a package of its own (luxon, stripe, pdfkit, nodemailer, exceljs), and a second one with twenty areas and four jobs called over a simulated week. Built output, `NODE_ENV=production`, 20 fresh processes per row; modules counted with `module.registerHooks`, heap after a full collection; median with the lowest and highest run in brackets. Lazy is compared with lazy and eager with eager, and a gap whose ranges overlap is equal. Measured on 2026-12-02.',
+      'One shop with five areas (rentals, billing, reports, notifications, admin), each pulling in a package of its own (luxon, stripe, pdfkit, nodemailer, exceljs), and a second one with twenty areas and four jobs called over a simulated week. Built output, `NODE_ENV=production`, 20 fresh processes per row; modules counted with `module.registerHooks`, heap after a full collection; median with the lowest and highest run in brackets. Lazy is compared with lazy and eager with eager, and a gap whose ranges overlap is equal. Measured on 2026-12-02, twice: once while other builds and tests ran on the machine, and the timings again without them (still under a load of 3 to 6.5 from other processes). The times shown are the quiet run’s; modules, heap and RSS were measured once. In the first run every timing was equal.',
     more: { href: '/lazy-loading/#unit', label: 'Units loaded on first use' },
     scenarios: [
       {
@@ -1374,37 +1374,37 @@ export class ReportsController {
         ],
         exchanges: [
           {
-            label: 'median (min–max) of 20 fresh processes',
+            label: 'median (min–max) of 20 fresh processes; times of the quiet run',
             test: 'nvl-9',
             request: `start, then GET /ping (the first 200), then GET /reports (loads the area)`,
             requestLang: 'text',
             nest: `eager modules (as documented):
   modules at start 1,791, area packages loaded: all five
-  first 200: 396 ms (343–734), heap 34.8 MB, RSS 163 MB
-  first /reports: 6.6 ms (4.9–9.2)
+  first 200: 334 ms (304–363), heap 34.8 MB, RSS 163 MB
+  first /reports: 5.9 ms (4.5–12.2)
 
 LazyModuleLoader:
   modules at start 849, area packages loaded: none
-  first 200: 224 ms (199–336), heap 18.6 MB, RSS 120 MB
-  first /reports: 32.3 ms (28.3–45.7), heap after 22.6 MB`,
+  first 200: 195 ms (180–217), heap 18.6 MB, RSS 120 MB
+  first /reports: 27.9 ms (24.7–30.8), heap after 22.6 MB`,
             leyyo: `eager controllers:
   modules at start 1,125, area packages loaded: all five
-  first 200: 336 ms (300–446), heap 32.5 MB, RSS 163 MB
-  first /reports: 5.5 ms (4.9–6.4)
+  first 200: 282 ms (260–303), heap 32.5 MB, RSS 163 MB
+  first /reports: 5.1 ms (4.5–6.1)
 
 @Lazy() controllers:
   modules at start 137, area packages loaded: none
-  first 200: 151 ms (140–210), heap 15.8 MB, RSS 118 MB
-  first /reports: 35.3 ms (32.8–76.7), heap after 19.9 MB`,
+  first 200: 136 ms (124–146), heap 15.8 MB, RSS 118 MB
+  first /reports: 32.3 ms (28.1–34.4), heap after 19.9 MB`,
             answerLang: 'text',
           },
         ],
         reading:
-          'Lazy against lazy, NestJS’s `LazyModuleLoader` keeps the five area packages out of the start just as leyyo’s `@Lazy()` does, and every timing is equal: the ranges of the first 200 overlap, lazy and eager, and so do those of the first report, whose median is lower on NestJS (32.3 against 35.3 ms). RSS is equal too. leyyo is lower beyond the spread in two measures: modules at start (137 against 849, 84% fewer; eager 1,125 against 1,791, 37% fewer) and heap at start (15.8 against 18.6 MB, 15% less; eager 7% less). That gap is the framework under the areas, Express and its dependencies, not the lazy loading: the first report adds the same 53 modules and about 4 MB on both. The lazy part is one `@Lazy()` per controller on leyyo, against a module per area and a four-line load per handler on NestJS; in total lines leyyo is still longer (95 against 85 lazy, 90 against 60 eager), and it needs `leyyo gen` in its build. Bundled into one file with esbuild the timings are equal as well (205 against 220 ms eager, 171 against 181 ms lazy, at the median), and leyyo needs `keepNames`. Not measured: other bundlers and code splitting, serverless platforms, CommonJS, other machines, throughput.',
+          'Lazy against lazy, NestJS’s `LazyModuleLoader` keeps the five area packages out of the start just as leyyo’s `@Lazy()` does. On the quieter machine leyyo answers its first request sooner beyond the spread: 136 against 195 ms lazy (30%), 282 against 334 ms eager (16%; the two ranges miss each other by 1 ms), and so a process whose first request is a report (170 against 225 ms, 24%). In the first run, with other builds on the machine, the same starts were equal: a slow run on either side made the ranges overlap. The first report is equal in both runs, and its median is lower on NestJS (27.9 against 32.3 ms). RSS is equal too. leyyo is lower beyond the spread in modules at start (137 against 849, 84% fewer; eager 1,125 against 1,791, 37% fewer) and heap at start (15.8 against 18.6 MB, 15% less; eager 7% less). That gap is the framework under the areas, Express and its dependencies, not the lazy loading: the first report adds the same 53 modules and about 4 MB on both. The lazy part is one `@Lazy()` per controller on leyyo, against a module per area and a four-line load per handler on NestJS; in total lines leyyo is still longer (95 against 85 lazy, 90 against 60 eager), and it needs `leyyo gen` in its build. Bundled into one file with esbuild every timing is equal in both runs (186 against 200 ms eager, 159 against 166 ms lazy, at the median of the quiet run), so the lead at start does not carry over to a bundle, and leyyo needs `keepNames`. The plain leyyo rows of the quiet run loaded `@leyyo/core` 2.0.141, the first run and the bundles 2.0.140. Not measured: an idle machine, other bundlers and code splitting, serverless platforms, CommonJS, other machines, throughput.',
         versions: {
           nest: ['NestJS 12.6.3', '@nestjs/platform-express 12.6.3', 'Node.js 26.12.1'],
           leyyo: [
-            '@leyyo/core 2.0.140',
+            '@leyyo/core 2.0.140 (2.0.141 in the quiet run)',
             '@leyyo/server 2.0.56',
             '@leyyo/server-node 2.0.19',
             'Node.js 26.12.1',
@@ -1449,22 +1449,22 @@ export class WeeklyExportScheduler extends BaseScheduler<{ result: string }> {
         ],
         exchanges: [
           {
-            label: 'all twenty areas called one by one',
+            label: 'all twenty areas called one by one; times of the quiet run',
             test: 'nvl-68',
             request: `start, then the first call of each area, 1 to 20`,
             requestLang: 'text',
-            nest: `eager: start 625 ms (511–1,223);
+            nest: `eager: start 452 ms (416–496);
   2,579 modules, 48.6 MB at step 20;
-  start plus the 20 first calls 690 ms (568–1,306)
-LazyModuleLoader: start 260 ms (225–422);
+  start plus the 20 first calls 496 ms (456–538)
+LazyModuleLoader: start 198 ms (186–215);
   2,599 modules, 49.0 MB at step 20;
-  start plus the 20 first calls 685 ms (581–1,218)`,
-            leyyo: `eager: start 475 ms (439–531);
+  start plus the 20 first calls 498 ms (465–533)`,
+            leyyo: `eager: start 385 ms (355–400);
   1,913 modules, 47.1 MB at step 20;
-  start plus the 20 first calls 563 ms (527–665)
-@Lazy(): start 163 ms (145–667);
+  start plus the 20 first calls 455 ms (427–476)
+@Lazy(): start 136 ms (124–150);
   1,914 modules, 47.6 MB at step 20;
-  start plus the 20 first calls 600 ms (555–1,498)`,
+  start plus the 20 first calls 488 ms (453–523)`,
             answerLang: 'text',
           },
           {
@@ -1475,40 +1475,40 @@ LazyModuleLoader: start 260 ms (225–422);
             requestLang: 'text',
             nest: `eager:            2,579 modules, 49.5 MB after a week
 LazyModuleLoader: 2,173 modules, 43.5 MB after a week
-the weekly call: eager 13.8 ms (11.6–34.4),
+the weekly call (busy run): eager 13.8 ms (11.6–34.4),
   lazy 268.0 ms (101.9–573.8)`,
             leyyo: `eager:   1,913 modules, 47.2 MB after a week
 @Lazy(): 1,488 modules, 42.3 MB after a week
-the weekly call: eager 14.0 ms (12.1–42.7),
+the weekly call (busy run): eager 14.0 ms (12.1–42.7),
   lazy 282.2 ms (117.8–611.1)`,
             answerLang: 'text',
           },
           {
-            label: 'a week of four jobs',
+            label: 'a week of four jobs; times of the quiet run',
             test: 'nvl-68',
             request: `jobs at */10, hourly, daily and weekly, each running a service with its package`,
             requestLang: 'text',
             nest: `@Cron, service imported:
-  start 474 ms (384–1,085), 1,811 modules
+  start 334 ms (319–360), 1,811 modules
 @Cron + LazyModuleLoader:
-  start 261 ms (230–731), 871 modules;
-  first weekly run 117.8 ms (102.4–205.2);
+  start 206 ms (190–222), 871 modules;
+  first weekly run 86.2 ms (79.8–101.3);
   1,817 modules after the week`,
             leyyo: `job imports its service:
-  start 377 ms (307–720), 1,164 modules
+  start 287 ms (270–340), 1,164 modules
 @Lazy() jobs:
-  start 201 ms (154–580), 179 modules;
-  first weekly run 130.3 ms (111.3–692.7);
+  start 148 ms (138–153), 179 modules;
+  first weekly run 95.3 ms (87.7–101.0);
   1,167 modules after the week`,
             answerLang: 'text',
           },
         ],
         reading:
-          'Lazy loading pays for code a process never or seldom calls, the same on both sides; once every area is called, the lazy rows hold what the eager ones hold. Every timing is equal on every pair: the start, the sum of the twenty first calls (its median is lower on NestJS, 431 against 442 ms lazy), the weekly call (268 against 282 ms) and the first runs of the jobs. leyyo is lower beyond the spread in modules and heap: 84% fewer modules and 16% less heap at start on the lazy pair, 26% and 7% on the eager one, closing to 26% and 3% once all twenty areas are loaded; on the jobs 79% and 16% lazy, 36% and 8% eager. RSS is equal almost everywhere. NestJS is ahead beyond the spread in two places: the first run of the synchronous payouts job on the eager rows (0.0 against 2.4 ms, since a leyyo run writes its run records) and the RSS after a day of the areas on the row of leyyo’s units (161 against 181 MB). Neither side unloads loaded code on the main thread. A worker per heavy call (`@Isolated()` on leyyo, a `worker_threads` worker written by hand or Piscina on NestJS) gives the main thread its heap and module cache back on both sides, while the RSS of the process comes back on neither (macOS; Linux not measured); the difference there is the code, 13 lines for an isolated job against 35 and 19. The jobs are driven by the measure: the NestJS rows load `@nestjs/schedule` with its timer library at start, the leyyo rows no timer library. Not measured: real time, several pods, bundled output of this application, serverless platforms.',
+          'Lazy loading pays for code a process never or seldom calls, the same on both sides; once every area is called, the lazy rows hold what the eager ones hold. On the quieter machine the start is lower on leyyo beyond the spread on every pair but the eager jobs: 15% on the eager areas, 31% on the lazy ones, 28% on the lazy jobs; in the first run, with other builds on the machine, every timing was equal. The twenty first calls go the other way: on the eager rows their sum is lower on NestJS beyond the spread (42 against 72 ms), and on the lazy rows it is equal with NestJS’s median lower (299 against 356 ms). Start plus the twenty first calls is equal, eager and lazy. The weekly call is equal (268 against 282 ms, first run), and so are the first runs of the lazy jobs, with NestJS’s median lower by 6 to 18%. leyyo is lower beyond the spread in modules and heap: 84% fewer modules and 16% less heap at start on the lazy pair, 26% and 7% on the eager one, closing to 26% and 3% once all twenty areas are loaded; on the jobs 79% and 16% lazy, 36% and 8% eager. RSS is equal almost everywhere. NestJS is ahead beyond the spread in four places: the sum of the twenty first calls on the eager rows (42 against 72 ms), the first run of the reminders job with `scheduler.lazy` (13.9 against 16.1 ms), the first run of the synchronous payouts job on the eager rows (0.0 against 2.1 ms, since a leyyo run writes its run records) and the RSS after a day of the areas on the row of leyyo’s units (161 against 181 MB, first run). Neither side unloads loaded code on the main thread. A worker per heavy call (`@Isolated()` on leyyo, a `worker_threads` worker written by hand or Piscina on NestJS) gives the main thread its heap and module cache back on both sides, while the RSS of the process comes back on neither (macOS; Linux not measured); the difference there is the code, 13 lines for an isolated job against 35 and 19. The jobs are driven by the measure: the NestJS rows load `@nestjs/schedule` with its timer library at start, the leyyo rows no timer library. Not measured: an idle machine, real time, several pods, bundled output of this application, serverless platforms.',
         versions: {
           nest: ['NestJS 12.6.3', '@nestjs/schedule 12.0.4', 'Piscina 5.3.2', 'Node.js 26.12.1'],
           leyyo: [
-            '@leyyo/core 2.0.140',
+            '@leyyo/core 2.0.140 (2.0.141 in the quiet run)',
             '@leyyo/server 2.0.56',
             '@leyyo/scheduler 2.0.42',
             'Node.js 26.12.1',

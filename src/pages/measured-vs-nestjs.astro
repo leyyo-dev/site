@@ -74,9 +74,10 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
     <li>
       The lazy loading runs (<code>nvl-9</code>, and <code>nvl-68</code> for a simulated week) are
       of 2026-12-02, on Node.js 26.12.1 with 20 fresh processes per row. They compare lazy with lazy
-      and eager with eager, and call a gap whose lowest and highest runs overlap equal. Every table
-      of them, the bundled rows, the workers and what was not measured are on{' '}
-      <a href="/measured-lazy-loading/">Lazy loading, measured against NestJS</a>.
+      and eager with eager, and call a gap whose lowest and highest runs overlap equal. The timings
+      were taken twice that day, on a busy machine and on a quieter one, and the times shown here
+      are the quiet run’s. Every table of them, the bundled rows, the workers and what was not
+      measured are on <a href="/measured-lazy-loading/">Lazy loading, measured against NestJS</a>.
     </li>
     <li>
       The code is excerpted from the two applications. Both, the suite and every measured run are

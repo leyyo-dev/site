@@ -1,10 +1,13 @@
 /**
  * The tables of the page "Lazy loading, measured against NestJS" (`/measured-lazy-loading/`),
  * copied cell by cell from the READMEs of `workspaces/lazy` and `workspaces/lazy-curve` of
- * https://github.com/leyyo-dev/nest-vs-leyyo-mono at commit 692dff6 (the runs of 2026-12-02).
- * A cell is the README's text: `code` in backticks, `**strong**` where the README marks a gap
- * beyond the spread in NestJS's favour. A new measure replaces this file; never edit a number here
- * by hand.
+ * https://github.com/leyyo-dev/nest-vs-leyyo-mono at commit 847b60c (the two runs of 2026-12-02:
+ * one on a busy machine, and the timings again on a quieter one).
+ * A cell is the README's text: `code` in backticks, `(quiet)` where the README took the cell from
+ * the quiet run, `**strong**` where the README marks a gap beyond the spread in NestJS's favour.
+ * The README's bold around a gap in Leyyo's favour (`**+16% ...**`) is left out, so the page tints
+ * the cell as it does every other lead of Leyyo. A new measure replaces this file; never edit a
+ * number here by hand.
  *
  * Plain TypeScript, so the page reads it as it is.
  */
@@ -19,7 +22,7 @@ export interface MeasuredTable {
 export const MEASURED_LAZY_REPO = 'https://github.com/leyyo-dev/nest-vs-leyyo-mono';
 
 /** The commit the tables were copied from. */
-export const MEASURED_LAZY_COMMIT = '692dff6';
+export const MEASURED_LAZY_COMMIT = '847b60c';
 
 /** The day of the runs. */
 export const MEASURED_LAZY_DAY = '2026-12-02';
@@ -41,7 +44,7 @@ export const LAZY_AREAS: MeasuredTable = {
   ],
 };
 
-/** Five areas, built with `tsc`: every row, median (min–max) of 20 fresh processes. */
+/** Five areas, built with `tsc`: every row of the busy run, median (min–max) of 20 fresh processes. */
 export const LAZY_RESULTS: MeasuredTable = {
   head: [
     'Row',
@@ -197,7 +200,7 @@ export const LAZY_BUNDLED: MeasuredTable = {
   ],
 };
 
-/** Five areas, like with like: (Nest − Leyyo) / Nest of the medians. */
+/** Five areas, like with like: (Nest − Leyyo) / Nest of the medians; the `(quiet)` cells are the quiet run's. */
 export const LAZY_LIKE: MeasuredTable = {
   head: [
     'Measure',
@@ -213,12 +216,12 @@ export const LAZY_LIKE: MeasuredTable = {
     ['Modules after `/reports`', '1,127 / 1,793', '+37%', '190 / 902', '+79%', '198 / 902', '+78%'],
     [
       'First 200 of `/ping`',
-      '336 (300–446) / 396 (343–734) ms',
-      'equal (+15%, −30 to +59)',
-      '151 (140–210) / 224 (199–336) ms',
-      'equal (+33%, −5 to +58)',
-      '157 (145–673) / 224 (199–336) ms',
-      'equal (+30%, −237 to +57)',
+      '282 (260–303) / 334 (304–363) ms (quiet)',
+      '+16% (+0 to +28)',
+      '136 (124–146) / 195 (180–217) ms (quiet)',
+      '+30% (+19 to +43)',
+      '137 (125–156) / 195 (180–217) ms (quiet)',
+      '+30% (+13 to +42)',
     ],
     [
       'First `/reports`',
@@ -231,12 +234,12 @@ export const LAZY_LIKE: MeasuredTable = {
     ],
     [
       'Spawn to `/reports`',
-      '341 / 403 ms',
-      'equal (+15%, −29 to +59)',
-      '187 / 257 ms',
-      'equal (+27%, −17 to +53)',
-      '191 / 257 ms',
-      'equal (+26%, −229 to +53)',
+      '287 / 341 ms (quiet)',
+      '+16% (+1 to +28)',
+      '170 / 225 ms (quiet)',
+      '+24% (+12 to +38)',
+      '167 / 225 ms (quiet)',
+      '+26% (+9 to +38)',
     ],
     ['Heap at start', '32.5 / 34.8 MB', '+7%', '15.8 / 18.6 MB', '+15%', '16.0 / 18.6 MB', '+14%'],
     [
@@ -819,11 +822,11 @@ export const CURVE_LIKE_AREAS: MeasuredTable = {
   rows: [
     [
       'Areas: first 200',
-      'equal (+24%, −4 to +64)',
-      'equal (+37%, −197 to +66)',
-      'equal (+30%, −75 to +63)',
-      'equal (+43%, −270 to +60)',
-      'equal (+36%, −248 to +85)',
+      '+15% (+4 to +28) (quiet)',
+      '+31% (+19 to +42) (quiet)',
+      '+27% (+17 to +38) (quiet)',
+      '+31% (+19 to +40) (quiet)',
+      '+31% (+19 to +46) (quiet)',
     ],
     ['Areas: modules at start', '+26%', '+84%', '+82%', '+84%', '+84%'],
     ['Areas: heap at start', '+7%', '+16%', '+12%', '+16%', '+17% (+17 to +18)'],
@@ -847,7 +850,7 @@ export const CURVE_LIKE_AREAS: MeasuredTable = {
     ],
     [
       'Areas: steps 1–20, sum',
-      'equal (−45%, −292 to +25)',
+      '**−69% (−106 to −24)** (quiet)',
       'equal (−3%, −144 to +58)',
       'equal (−9%, −148 to +58)',
       'equal (−3%, −145 to +50)',
@@ -859,7 +862,7 @@ export const CURVE_LIKE_AREAS: MeasuredTable = {
       'equal (+12%, −158 to +54)',
       'equal (+4%, −79 to +54)',
       'equal (+11%, −118 to +49)',
-      'equal (+14%, −119 to +57)',
+      '+9% (+0 to +22) (quiet)',
     ],
     ['Week: modules, 1 day', '+26%', '+47%', '+47%', '+49%', '+49%'],
     ['Week: heap, 1 day', '+5%', '+4%', '+4%', '+5%', '+6%'],
@@ -907,11 +910,11 @@ export const CURVE_LIKE_JOBS: MeasuredTable = {
     [
       'Jobs: first 200',
       'equal (+20%, −88 to +72)',
-      'equal (+23%, −153 to +79)',
-      'equal (+27%, −134 to +79)',
-      'equal (+33%, −135 to +78)',
-      'equal (+29%, −140 to +76)',
-      'equal (+29%, −137 to +63)',
+      '+28% (+19 to +38) (quiet)',
+      '+28% (+7 to +37) (quiet)',
+      '+29% (+14 to +37) (quiet)',
+      '+28% (+18 to +35) (quiet)',
+      '+28% (+20 to +37) (quiet)',
     ],
     ['Jobs: modules at start', '+36%', '+79%', '+79%', '+79%', '+79%', '+80%'],
     ['Jobs: heap at start', '+8%', '+16%', '+17%', '+16%', '+16%', '+17%'],
@@ -1036,5 +1039,651 @@ export const CURVE_JOB_CODE: MeasuredTable = {
     ['NestJS, `LazyModuleLoader`', '1', '14'],
     ['NestJS, `worker_threads`', '3', '35 (the runner of 21 shared with the areas)'],
     ['NestJS, Piscina', '2', '19'],
+  ],
+};
+
+/** The load average of the machine before and after each part of the quiet run. */
+export const QUIET_LOAD: MeasuredTable = {
+  head: ['Part (local time)', 'Load average before (1, 5, 15 min)', 'After'],
+  rows: [
+    ['`lazy` timings, 15:31–15:32', '6.46, 7.29, 6.98', '5.39, 6.86, 6.84'],
+    ['Step curve timings, 15:32–15:33', '5.39, 6.86, 6.84', '3.23, 5.79, 6.43'],
+    ['Job timings, 15:33–15:34', '3.23, 5.79, 6.43', '4.18, 5.58, 6.30'],
+    ['Heavy calls (repeat), 15:44–15:53', '4.02, 4.10, 5.04', '6.10, 5.66, 5.43'],
+  ],
+};
+
+/** Five areas, the timings of both runs: median (min–max; p10–p90), Leyyo / NestJS, ms. */
+export const LAZY_QUIET: MeasuredTable = {
+  head: ['Pair', 'Measure', 'Busy: Leyyo / NestJS', 'Busy', 'Quiet: Leyyo / NestJS', 'Quiet'],
+  rows: [
+    [
+      'Eager',
+      'First 200 of `/ping`',
+      '336 (300–446; 311–398) / 396 (343–734; 356–566)',
+      'equal (+15%, −30 to +59)',
+      '282 (260–303; 265–298) / 334 (304–363; 310–350)',
+      '+16% (+0 to +28)',
+    ],
+    [
+      'Eager',
+      'First `/reports`',
+      '5.5 (4.9–6.4; 5.2–5.9) / 6.6 (4.9–9.2; 5.0–8.6)',
+      'equal (+16%, −31 to +47)',
+      '5.1 (4.5–6.1; 4.6–5.9) / 5.9 (4.5–12.2; 4.7–7.6)',
+      'equal (+14%, −36 to +63)',
+    ],
+    [
+      'Eager',
+      'Spawn to `/reports`',
+      '341 (305–452; 316–404) / 403 (350–742; 363–574)',
+      'equal (+15%, −29 to +59)',
+      '287 (266–308; 270–303) / 341 (310–369; 318–356)',
+      '+16% (+1 to +28)',
+    ],
+    [
+      'Lazy: `@Lazy()` / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '151 (140–210; 142–159) / 225 (199–336; 212–305)',
+      'equal (+33%, −6 to +58)',
+      '136 (124–146; 131–142) / 195 (180–217; 183–200)',
+      '+30% (+19 to +43)',
+    ],
+    [
+      'Lazy: `@Lazy()` / `LazyModuleLoader`',
+      'First `/reports`',
+      '35.3 (32.8–76.7; 33.8–41.6) / 32.3 (28.3–45.7; 29.7–36.7)',
+      'equal (−9%, −171 to +28)',
+      '32.3 (28.1–34.4; 28.8–34.2) / 27.9 (24.7–30.8; 25.7–30.4)',
+      'equal (−16%, −39 to +9)',
+    ],
+    [
+      'Lazy: `@Lazy()` / `LazyModuleLoader`',
+      'Spawn to `/reports`',
+      '187 (173–268; 178–203) / 257 (228–372; 241–342)',
+      'equal (+27%, −18 to +53)',
+      '170 (152–179; 161–176) / 225 (204–245; 209–230)',
+      '+24% (+12 to +38)',
+    ],
+    [
+      'Lazy: units / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '157 (145–673; 148–178) / 225 (199–336; 212–305)',
+      'equal (+30%, −238 to +57)',
+      '137 (125–156; 127–144) / 195 (180–217; 183–200)',
+      '+30% (+13 to +42)',
+    ],
+    [
+      'Lazy: units / `LazyModuleLoader`',
+      'First `/reports`',
+      '33.9 (30.9–76.3; 31.3–40.0) / 32.3 (28.3–45.7; 29.7–36.7)',
+      'equal (−5%, −170 to +32)',
+      '29.1 (26.3–33.1; 26.5–31.6) / 27.9 (24.7–30.8; 25.7–30.4)',
+      'equal (−4%, −34 to +15)',
+    ],
+    [
+      'Lazy: units / `LazyModuleLoader`',
+      'Spawn to `/reports`',
+      '191 (176–749; 180–217) / 257 (228–372; 241–342)',
+      'equal (+26%, −229 to +53)',
+      '167 (151–185; 154–175) / 225 (204–245; 209–230)',
+      '+26% (+9 to +38)',
+    ],
+  ],
+};
+
+/** Five areas bundled, the timings of both runs. */
+export const LAZY_BUNDLED_QUIET: MeasuredTable = {
+  head: ['Pair', 'Measure', 'Busy: Leyyo / NestJS', 'Busy', 'Quiet: Leyyo / NestJS', 'Quiet'],
+  rows: [
+    [
+      'Bundled, eager',
+      'First 200 of `/ping`',
+      '206 (194–276; 195–242) / 220 (205–344; 213–251)',
+      'equal (+7%, −35 to +44)',
+      '186 (170–226; 178–196) / 200 (182–212; 190–209)',
+      'equal (+7%, −24 to +20)',
+    ],
+    [
+      'Bundled, eager',
+      'First `/reports`',
+      '5.9 (5.2–7.5; 5.4–6.4) / 5.7 (5.0–13.6; 5.3–7.8)',
+      'equal (−4%, −50 to +62)',
+      '5.5 (4.7–6.6; 5.0–6.3) / 5.0 (4.6–6.2; 4.8–5.6)',
+      'equal (−10%, −43 to +24)',
+    ],
+    [
+      'Bundled, eager',
+      'Spawn to `/reports`',
+      '211 (199–282; 201–248) / 226 (210–352; 218–258)',
+      'equal (+6%, −34 to +43)',
+      '191 (175–232; 183–202) / 205 (186–218; 195–214)',
+      'equal (+7%, −25 to +20)',
+    ],
+    [
+      'Bundled, lazy: `@Lazy()` / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '171 (162–342; 163–197) / 181 (174–288; 175–219)',
+      'equal (+6%, −97 to +44)',
+      '159 (145–239; 154–167) / 166 (153–175; 158–173)',
+      'equal (+4%, −56 to +17)',
+    ],
+    [
+      'Bundled, lazy: `@Lazy()` / `LazyModuleLoader`',
+      'First `/reports`',
+      '20.3 (19.4–29.0; 19.6–22.3) / 17.9 (16.7–27.6; 17.3–19.2)',
+      'equal (−13%, −74 to +30)',
+      '19.3 (17.1–21.1; 17.7–21.1) / 16.6 (15.0–18.5; 15.5–18.3)',
+      'equal (−16%, −41 to +8)',
+    ],
+    [
+      'Bundled, lazy: `@Lazy()` / `LazyModuleLoader`',
+      'Spawn to `/reports`',
+      '191 (182–367; 182–218) / 198 (191–307; 193–238)',
+      'equal (+4%, −92 to +41)',
+      '179 (162–257; 171–186) / 182 (171–193; 174–191)',
+      'equal (+2%, −50 to +16)',
+    ],
+    [
+      'Bundled, lazy: units / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '168 (160–208; 161–181) / 181 (174–288; 175–219)',
+      'equal (+7%, −20 to +44)',
+      '155 (146–165; 146–161) / 166 (153–175; 158–173)',
+      'equal (+7%, −8 to +17)',
+    ],
+    [
+      'Bundled, lazy: units / `LazyModuleLoader`',
+      'First `/reports`',
+      '19.4 (17.7–23.9; 18.2–22.0) / 17.9 (16.7–27.6; 17.3–19.2)',
+      'equal (−8%, −43 to +36)',
+      '19.0 (16.1–20.4; 17.0–19.6) / 16.6 (15.0–18.5; 15.5–18.3)',
+      'equal (−14%, −36 to +13)',
+    ],
+    [
+      'Bundled, lazy: units / `LazyModuleLoader`',
+      'Spawn to `/reports`',
+      '187 (178–231; 180–203) / 198 (191–307; 193–238)',
+      'equal (+6%, −21 to +42)',
+      '173 (162–185; 163–181) / 182 (171–193; 174–191)',
+      'equal (+5%, −8 to +16)',
+    ],
+  ],
+};
+
+/** The step curve, the timings of both runs. */
+export const CURVE_QUIET_STEPS: MeasuredTable = {
+  head: ['Pair', 'Measure', 'Busy: Leyyo / NestJS', 'Busy', 'Quiet: Leyyo / NestJS', 'Quiet'],
+  rows: [
+    [
+      'Eager',
+      'First 200 of `/ping`',
+      '475 (439–531; 446–515) / 625 (511–1,223; 523–950)',
+      'equal (+24%, −4 to +64)',
+      '385 (355–400; 363–394) / 452 (416–496; 419–476)',
+      '+15% (+4 to +28)',
+    ],
+    [
+      'Eager',
+      'Steps 1–20, sum',
+      '92 (77–176; 79–118) / 64 (45–103; 49–77)',
+      'equal (−45%, −293 to +25)',
+      '72 (65–78; 66–78) / 42 (38–52; 39–46)',
+      '**−69% (−106 to −24)**',
+    ],
+    [
+      'Eager',
+      'Start plus steps 1–20',
+      '563 (526–665; 530–630) / 690 (568–1,307; 584–1,011)',
+      'equal (+18%, −17 to +60)',
+      '455 (427–476; 429–470) / 496 (456–538; 459–521)',
+      'equal (+8%, −4 to +21)',
+    ],
+    [
+      'Lazy: `@Lazy()` / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '163 (145–667; 152–210) / 260 (225–422; 240–368)',
+      'equal (+37%, −196 to +66)',
+      '136 (124–150; 130–144) / 198 (186–215; 187–206)',
+      '+31% (+19 to +42)',
+    ],
+    [
+      'Lazy: `@Lazy()` / `LazyModuleLoader`',
+      'Steps 1–20, sum',
+      '442 (397–831; 407–637) / 431 (340–935; 356–560)',
+      'equal (−3%, −144 to +57)',
+      '356 (324–378; 329–373) / 299 (275–324; 282–316)',
+      'equal (−19%, −38 to +0)',
+    ],
+    [
+      'Lazy: `@Lazy()` / `LazyModuleLoader`',
+      'Start plus steps 1–20',
+      '600 (555–1,498; 569–804) / 685 (581–1,218; 596–945)',
+      'equal (+12%, −158 to +54)',
+      '488 (453–523; 459–519) / 498 (465–533; 474–521)',
+      'equal (+2%, −12 to +15)',
+    ],
+    [
+      'Lazy: units / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '183 (157–392; 166–210) / 260 (225–422; 240–368)',
+      'equal (+30%, −74 to +63)',
+      '145 (133–154; 139–153) / 198 (186–215; 187–206)',
+      '+27% (+17 to +38)',
+    ],
+    [
+      'Lazy: units / `LazyModuleLoader`',
+      'Steps 1–20, sum',
+      '471 (392–843; 398–649) / 431 (340–935; 356–560)',
+      'equal (−9%, −148 to +58)',
+      '337 (308–356; 317–351) / 299 (275–324; 282–316)',
+      'equal (−13%, −30 to +5)',
+    ],
+    [
+      'Lazy: units / `LazyModuleLoader`',
+      'Start plus steps 1–20',
+      '655 (564–1,042; 574–843) / 685 (581–1,218; 596–945)',
+      'equal (+4%, −79 to +54)',
+      '485 (449–501; 460–498) / 498 (465–533; 474–521)',
+      'equal (+3%, −8 to +16)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'First 200 of `/ping`',
+      '158 (145–771; 147–241) / 276 (208–360; 223–335)',
+      'equal (+43%, −271 to +60)',
+      '137 (125–147; 127–140) / 198 (181–210; 187–207)',
+      '+31% (+19 to +40)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'Steps 1–20, sum',
+      '584 (496–1,240; 522–920) / 570 (506–985; 513–674)',
+      'equal (−3%, −145 to +50)',
+      '447 (409–472; 419–466) / 433 (403–474; 406–457)',
+      'equal (−3%, −17 to +14)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'Start plus steps 1–20',
+      '742 (643–1,609; 674–1,385) / 837 (737–1,265; 759–999)',
+      'equal (+11%, −118 to +49)',
+      '585 (535–609; 552–599) / 631 (585–670; 601–656)',
+      'equal (+7%, −4 to +20)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'First 200 of `/ping`',
+      '158 (145–771; 147–241) / 247 (221–948; 225–410)',
+      'equal (+36%, −249 to +85)',
+      '137 (125–147; 127–140) / 198 (181–230; 190–209)',
+      '+31% (+19 to +46)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'Steps 1–20, sum',
+      '584 (496–1,240; 522–920) / 596 (512–872; 526–704)',
+      'equal (+2%, −142 to +43)',
+      '447 (409–472; 419–466) / 443 (420–482; 421–455)',
+      'equal (−1%, −12 to +15)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'Start plus steps 1–20',
+      '742 (643–1,609; 674–1,385) / 866 (735–1,495; 751–1,083)',
+      'equal (+14%, −119 to +57)',
+      '585 (535–609; 552–599) / 645 (610–687; 617–656)',
+      '+9% (+0 to +22)',
+    ],
+  ],
+};
+
+/** The jobs, the timings of both runs. */
+export const CURVE_QUIET_JOBS: MeasuredTable = {
+  head: ['Pair', 'Measure', 'Busy: Leyyo / NestJS', 'Busy', 'Quiet: Leyyo / NestJS', 'Quiet'],
+  rows: [
+    [
+      'Eager',
+      'First 200 of `/ping`',
+      '377 (307–720; 325–463) / 474 (384–1,085; 399–691)',
+      'equal (+20%, −88 to +72)',
+      '287 (270–340; 278–301) / 334 (319–360; 326–351)',
+      'equal (+14%, −7 to +25)',
+    ],
+    [
+      'Eager',
+      'First run of reminders',
+      '5.1 (4.2–8.3; 4.4–7.0) / 5.6 (3.2–8.2; 3.3–7.7)',
+      'equal (+10%, −159 to +49)',
+      '4.0 (3.7–4.5; 3.7–4.3) / 4.0 (3.0–5.8; 3.0–5.2)',
+      'equal (+1%, −50 to +37)',
+    ],
+    [
+      'Eager',
+      'First run of payouts',
+      '2.4 (2.0–3.4; 2.1–3.4) / 0.0 (0.0–0.1; 0.0–0.1)',
+      '−5162% (−10531 to −1252)',
+      '2.1 (1.7–2.5; 1.8–2.4) / 0.0 (0.0–0.1; 0.0–0.0)',
+      '**−5348% (−8473 to −3003)**',
+    ],
+    [
+      'Eager',
+      'First run of daily-report',
+      '5.0 (4.5–12.8; 4.7–6.7) / 4.5 (3.8–19.7; 4.1–6.8)',
+      'equal (−12%, −235 to +77)',
+      '4.3 (3.8–4.8; 4.1–4.7) / 4.0 (3.5–4.5; 3.6–4.4)',
+      'equal (−9%, −35 to +16)',
+    ],
+    [
+      'Eager',
+      'First run of weekly-export',
+      '16.3 (11.9–57.5; 12.8–28.1) / 15.1 (11.7–83.6; 11.8–23.0)',
+      'equal (−8%, −391 to +86)',
+      '11.7 (10.7–13.0; 11.0–12.8) / 11.2 (10.3–12.8; 10.7–12.0)',
+      'equal (−4%, −27 to +16)',
+    ],
+    [
+      'Lazy: `@Lazy()` jobs / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '201 (154–580; 160–398) / 261 (230–731; 236–332)',
+      'equal (+23%, −152 to +79)',
+      '148 (138–153; 139–150) / 206 (190–222; 198–215)',
+      '+28% (+19 to +38)',
+    ],
+    [
+      'Lazy: `@Lazy()` jobs / `LazyModuleLoader`',
+      'First run of reminders',
+      '20.3 (17.1–52.2; 17.9–33.0) / 18.3 (14.9–47.4; 15.5–23.8)',
+      'equal (−10%, −250 to +64)',
+      '15.9 (14.7–18.1; 15.1–16.5) / 13.9 (12.6–14.8; 13.0–14.7)',
+      'equal (−14%, −43 to +1)',
+    ],
+    [
+      'Lazy: `@Lazy()` jobs / `LazyModuleLoader`',
+      'First run of payouts',
+      '38.5 (31.7–174.5; 32.8–90.7) / 33.7 (28.6–52.3; 29.3–40.7)',
+      'equal (−14%, −510 to +39)',
+      '27.8 (25.9–31.8; 26.6–30.9) / 26.2 (23.6–28.1; 24.3–27.3)',
+      'equal (−6%, −35 to +8)',
+    ],
+    [
+      'Lazy: `@Lazy()` jobs / `LazyModuleLoader`',
+      'First run of daily-report',
+      '32.9 (29.9–61.3; 30.6–49.5) / 32.4 (28.3–82.7; 29.5–45.2)',
+      'equal (−2%, −117 to +64)',
+      '27.8 (25.8–30.7; 26.1–29.0) / 25.9 (24.2–29.6; 24.4–27.7)',
+      'equal (−7%, −27 to +13)',
+    ],
+    [
+      'Lazy: `@Lazy()` jobs / `LazyModuleLoader`',
+      'First run of weekly-export',
+      '130.3 (111.3–692.7; 112.4–218.1) / 117.8 (102.4–205.2; 105.7–159.1)',
+      'equal (−11%, −576 to +46)',
+      '95.3 (87.7–101.0; 88.8–99.2) / 86.2 (79.8–101.3; 81.5–94.6)',
+      'equal (−10%, −27 to +13)',
+    ],
+    [
+      'Lazy: `scheduler.lazy` / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '191 (152–537; 165–343) / 261 (230–731; 236–332)',
+      'equal (+27%, −133 to +79)',
+      '148 (139–176; 140–156) / 206 (190–222; 198–215)',
+      '+28% (+7 to +37)',
+    ],
+    [
+      'Lazy: `scheduler.lazy` / `LazyModuleLoader`',
+      'First run of reminders',
+      '22.2 (17.2–58.1; 17.9–30.2) / 18.3 (14.9–47.4; 15.5–23.8)',
+      'equal (−21%, −290 to +64)',
+      '16.1 (14.9–17.9; 15.0–16.7) / 13.9 (12.6–14.8; 13.0–14.7)',
+      '**−16% (−42 to −1)**',
+    ],
+    [
+      'Lazy: `scheduler.lazy` / `LazyModuleLoader`',
+      'First run of payouts',
+      '36.9 (30.4–130.7; 32.3–51.4) / 33.7 (28.6–52.3; 29.3–40.7)',
+      'equal (−9%, −357 to +42)',
+      '28.4 (25.9–31.8; 26.1–30.6) / 26.2 (23.6–28.1; 24.3–27.3)',
+      'equal (−8%, −35 to +8)',
+    ],
+    [
+      'Lazy: `scheduler.lazy` / `LazyModuleLoader`',
+      'First run of daily-report',
+      '33.9 (29.7–130.8; 31.4–44.6) / 32.4 (28.3–82.7; 29.5–45.2)',
+      'equal (−5%, −362 to +64)',
+      '28.1 (25.9–31.1; 26.2–30.0) / 25.9 (24.2–29.6; 24.4–27.7)',
+      'equal (−8%, −29 to +13)',
+    ],
+    [
+      'Lazy: `scheduler.lazy` / `LazyModuleLoader`',
+      'First run of weekly-export',
+      '134.1 (103.7–767.2; 109.4–261.5) / 117.8 (102.4–205.2; 105.7–159.1)',
+      'equal (−14%, −649 to +49)',
+      '95.9 (88.0–107.4; 89.5–99.8) / 86.2 (79.8–101.3; 81.5–94.6)',
+      'equal (−11%, −35 to +13)',
+    ],
+    [
+      'Lazy: `lazyEntry` / `LazyModuleLoader`',
+      'First 200 of `/ping`',
+      '175 (158–540; 168–220) / 261 (230–731; 236–332)',
+      'equal (+33%, −135 to +78)',
+      '147 (139–164; 141–156) / 206 (190–222; 198–215)',
+      '+29% (+14 to +37)',
+    ],
+    [
+      'Lazy: `lazyEntry` / `LazyModuleLoader`',
+      'First run of reminders',
+      '18.4 (15.9–39.5; 16.7–23.5) / 18.3 (14.9–47.4; 15.5–23.8)',
+      'equal (−0%, −165 to +66)',
+      '15.4 (14.0–16.9; 14.1–16.3) / 13.9 (12.6–14.8; 13.0–14.7)',
+      'equal (−11%, −34 to +5)',
+    ],
+    [
+      'Lazy: `lazyEntry` / `LazyModuleLoader`',
+      'First run of payouts',
+      '36.2 (30.3–138.8; 31.6–94.7) / 33.7 (28.6–52.3; 29.3–40.7)',
+      'equal (−8%, −385 to +42)',
+      '27.7 (25.4–31.4; 25.6–29.8) / 26.2 (23.6–28.1; 24.3–27.3)',
+      'equal (−6%, −33 to +10)',
+    ],
+    [
+      'Lazy: `lazyEntry` / `LazyModuleLoader`',
+      'First run of daily-report',
+      '32.2 (28.9–192.4; 30.5–49.9) / 32.4 (28.3–82.7; 29.5–45.2)',
+      'equal (+1%, −580 to +65)',
+      '27.7 (25.4–32.5; 25.6–29.9) / 25.9 (24.2–29.6; 24.4–27.7)',
+      'equal (−7%, −34 to +14)',
+    ],
+    [
+      'Lazy: `lazyEntry` / `LazyModuleLoader`',
+      'First run of weekly-export',
+      '133.2 (106.7–483.6; 112.3–243.0) / 117.8 (102.4–205.2; 105.7–159.1)',
+      'equal (−13%, −372 to +48)',
+      '95.8 (87.9–104.1; 90.8–102.0) / 86.2 (79.8–101.3; 81.5–94.6)',
+      'equal (−11%, −31 to +13)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'First 200 of `/ping`',
+      '186 (155–543; 160–242) / 261 (226–644; 234–334)',
+      'equal (+29%, −140 to +76)',
+      '148 (139–156; 141–152) / 205 (191–214; 193–214)',
+      '+28% (+18 to +35)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'First run of reminders',
+      '20.5 (16.8–36.5; 17.6–28.5) / 17.1 (14.5–52.1; 15.4–44.9)',
+      'equal (−20%, −152 to +68)',
+      '16.1 (14.6–17.3; 15.1–16.9) / 13.7 (12.4–15.4; 12.7–14.8)',
+      'equal (−18%, −39 to +5)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'First run of payouts',
+      '38.4 (31.8–128.7; 33.7–62.6) / 33.6 (27.2–125.4; 29.1–63.5)',
+      'equal (−14%, −374 to +75)',
+      '28.0 (26.0–38.6; 26.1–30.1) / 25.5 (22.7–29.3; 23.9–27.4)',
+      'equal (−10%, −70 to +11)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'First run of daily-report',
+      '33.5 (29.8–65.8; 31.5–44.6) / 33.4 (28.7–186.1; 30.1–46.0)',
+      'equal (−0%, −129 to +84)',
+      '28.1 (26.1–30.4; 26.4–29.7) / 25.6 (24.1–31.5; 24.3–27.2)',
+      'equal (−9%, −26 to +17)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'First run of weekly-export',
+      '205.6 (172.1–478.4; 176.4–353.5) / 209.1 (171.5–571.4; 185.2–286.1)',
+      'equal (+2%, −179 to +70)',
+      '154.5 (141.7–162.3; 147.2–159.1) / 155.6 (142.4–164.5; 145.1–163.4)',
+      'equal (+1%, −14 to +14)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'First 200 of `/ping`',
+      '186 (155–543; 160–242) / 263 (228–422; 231–294)',
+      'equal (+29%, −138 to +63)',
+      '148 (139–156; 141–152) / 204 (195–220; 196–215)',
+      '+28% (+20 to +37)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'First run of reminders',
+      '20.5 (16.8–36.5; 17.6–28.5) / 17.8 (14.9–48.4; 15.2–24.1)',
+      'equal (−15%, −144 to +65)',
+      '16.1 (14.6–17.3; 15.1–16.9) / 14.1 (12.6–15.7; 13.2–14.8)',
+      'equal (−14%, −37 to +7)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'First run of payouts',
+      '38.4 (31.8–128.7; 33.7–62.6) / 30.2 (26.8–64.7; 27.5–42.3)',
+      'equal (−27%, −381 to +51)',
+      '28.0 (26.0–38.6; 26.1–30.1) / 24.6 (22.8–28.5; 23.3–27.8)',
+      'equal (−14%, −69 to +9)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'First run of daily-report',
+      '33.5 (29.8–65.8; 31.5–44.6) / 32.4 (28.5–92.7; 29.7–41.6)',
+      'equal (−3%, −131 to +68)',
+      '28.1 (26.1–30.4; 26.4–29.7) / 26.3 (23.8–29.2; 24.9–27.7)',
+      'equal (−7%, −28 to +11)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'First run of weekly-export',
+      '205.6 (172.1–478.4; 176.4–353.5) / 223.6 (177.7–382.3; 184.6–308.9)',
+      'equal (+8%, −169 to +55)',
+      '154.5 (141.7–162.3; 147.2–159.1) / 158.0 (149.3–168.5; 150.3–166.4)',
+      'equal (+2%, −9 to +16)',
+    ],
+  ],
+};
+
+/** The heavy calls, the timings of both runs: the time of the request. */
+export const CURVE_QUIET_HEAVY: MeasuredTable = {
+  head: ['Pair', 'Measure', 'Busy: Leyyo / NestJS', 'Busy', 'Quiet: Leyyo / NestJS', 'Quiet'],
+  rows: [
+    [
+      'Main thread: `@Lazy()` / `LazyModuleLoader`',
+      'admin, first call',
+      '135.1 (120.1–198.3; 122.5–195.8) / 116.7 (101.9–387.9; 105.5–190.8)',
+      'equal (−16%, −95 to +69)',
+      '111.7 (98.3–130.5; 98.7–121.8) / 95.9 (88.1–112.3; 91.0–109.6)',
+      'equal (−16%, −48 to +12)',
+    ],
+    [
+      'Main thread: `@Lazy()` / `LazyModuleLoader`',
+      'admin, calls 2–5',
+      '8.0 (4.8–26.5; 5.8–15.1) / 7.7 (3.9–33.7; 5.2–17.4)',
+      'equal (−4%, −579 to +86)',
+      '7.5 (5.0–14.5; 5.7–11.9) / 7.4 (3.9–14.1; 4.9–10.7)',
+      'equal (−1%, −272 to +65)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'admin, first call',
+      '191.8 (170.0–431.8; 176.6–244.4) / 211.8 (183.8–392.1; 197.8–262.6)',
+      'equal (+9%, −135 to +57)',
+      '163.2 (143.3–182.3; 153.5–176.0) / 172.8 (162.1–192.5; 164.8–182.2)',
+      'equal (+6%, −12 to +26)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'admin, calls 2–5',
+      '170.4 (150.0–297.8; 157.6–238.5) / 194.7 (165.6–315.6; 176.7–261.1)',
+      'equal (+12%, −80 to +52)',
+      '150.9 (128.6–190.4; 140.6–166.9) / 167.8 (145.4–231.5; 152.9–188.8)',
+      'equal (+10%, −31 to +44)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'admin, first call',
+      '191.8 (170.0–431.8; 176.6–244.4) / 220.0 (194.1–345.6; 198.0–269.8)',
+      'equal (+13%, −122 to +51)',
+      '163.2 (143.3–182.3; 153.5–176.0) / 187.1 (164.1–200.5; 168.0–194.6)',
+      'equal (+13%, −11 to +29)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'admin, calls 2–5',
+      '170.4 (150.0–297.8; 157.6–238.5) / 193.6 (3.6–441.9; 7.1–269.7)',
+      'equal (+12%, −8172 to +66)',
+      '150.9 (128.6–190.4; 140.6–166.9) / 170.5 (3.3–193.9; 3.6–186.7)',
+      'equal (+12%, −5670 to +34)',
+    ],
+    [
+      'Main thread: `@Lazy()` / `LazyModuleLoader`',
+      'reports, first call',
+      '36.2 (32.3–90.3; 33.3–72.9) / 33.5 (29.8–122.5; 30.1–40.0)',
+      'equal (−8%, −203 to +74)',
+      '32.5 (29.5–38.1; 30.6–35.2) / 28.3 (24.5–31.1; 26.3–29.7)',
+      'equal (−15%, −56 to +5)',
+    ],
+    [
+      'Main thread: `@Lazy()` / `LazyModuleLoader`',
+      'reports, calls 2–5',
+      '1.5 (0.9–91.9; 1.1–2.8) / 1.2 (0.7–4.0; 0.9–2.2)',
+      'equal (−21%, −13029 to +78)',
+      '1.8 (0.9–4.3; 1.2–3.1) / 1.2 (0.7–4.7; 0.9–2.6)',
+      'equal (−50%, −514 to +81)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'reports, first call',
+      '95.9 (87.6–223.8; 89.1–126.1) / 121.3 (110.8–185.6; 113.1–134.3)',
+      'equal (+21%, −102 to +53)',
+      '82.5 (75.9–142.4; 78.8–88.8) / 106.4 (89.9–120.2; 98.5–110.6)',
+      'equal (+22%, −58 to +37)',
+    ],
+    [
+      'Worker: `@Isolated()` / `worker_threads`',
+      'reports, calls 2–5',
+      '80.9 (72.3–133.2; 75.3–97.5) / 109.2 (97.6–266.5; 99.8–153.0)',
+      'equal (+26%, −36 to +73)',
+      '73.9 (62.6–95.0; 67.2–89.0) / 97.1 (81.4–123.3; 89.0–111.2)',
+      'equal (+24%, −17 to +49)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'reports, first call',
+      '95.9 (87.6–223.8; 89.1–126.1) / 124.7 (112.4–299.0; 114.9–152.6)',
+      'equal (+23%, −99 to +71)',
+      '82.5 (75.9–142.4; 78.8–88.8) / 103.8 (90.3–117.5; 94.8–113.1)',
+      'equal (+20%, −58 to +35)',
+    ],
+    [
+      'Worker: `@Isolated()` / Piscina',
+      'reports, calls 2–5',
+      '80.9 (72.3–133.2; 75.3–97.5) / 115.5 (1.4–191.7; 97.3–154.9)',
+      'equal (+30%, −9414 to +62)',
+      '73.9 (62.6–95.0; 67.2–89.0) / 98.6 (0.9–123.0; 1.3–112.6)',
+      'equal (+25%, −10456 to +49)',
+    ],
   ],
 };

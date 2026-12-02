@@ -54,7 +54,7 @@ Leyyo was built to turn firefighting back into engineering. No ceremony: rules b
 
 </Persona>
 
-**Measured, not claimed.** Lazy against lazy, a Leyyo service starts with 84% fewer modules and 15% less heap than the same service on NestJS with its `LazyModuleLoader` (137 modules against 849, 15.8 MB against 18.6 MB); the start time and the first call are equal. Every row, also those where NestJS is equal or ahead: [Lazy loading, measured against NestJS](/measured-lazy-loading/).
+**Measured, not claimed.** Lazy against lazy, a Leyyo service answers its first request 30% sooner than the same service on NestJS with its `LazyModuleLoader` (136 against 195 ms, on a quiet machine; on a busy one the two were equal) and starts with 84% fewer modules and 15% less heap (137 modules against 849, 15.8 MB against 18.6 MB). The first call to a lazy area is equal, and bundled into one file the start is equal too. Every row, also those where NestJS is equal or ahead: [Lazy loading, measured against NestJS](/measured-lazy-loading/).
 
 <div class="ly-agents">
 
