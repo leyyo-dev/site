@@ -1,0 +1,29 @@
+---
+/**
+ * The home page's list of what is new on the site (the user, 2026-12-03): at most five pages
+ * published or changed in the week before the build, the latest first, each with its day and
+ * whether it is new. Without such a page the section is left out. The days come from the git
+ * history (`src/data/page-dates.ts`).
+ */
+import { pageDates } from '../data/page-dates';
+
+const pages = pageDates.recent(Math.floor(Date.now() / 1000));
+---
+
+{pages.length > 0 && (
+  <section class="ly-recent" aria-labelledby="ly-recent-title">
+    <h2 id="ly-recent-title">Recently published</h2>
+    <ul>
+      {pages.map((page) => (
+        <li>
+          <a href={page.address}>{page.title}</a>
+          <span class="ly-recent-meta">
+            {page.isNew ? 'new' : 'updated'}
+            {' · '}
+            <time datetime={page.updated}>{pageDates.format(page.updated)}</time>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

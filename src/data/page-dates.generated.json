@@ -1,0 +1,1065 @@
+{
+  "pages": {
+    "/": {
+      "published": "2026-11-19",
+      "updated": "2026-12-03",
+      "at": 1796326223
+    },
+    "/address-guard/": {
+      "title": "The address guard",
+      "published": "2026-11-26",
+      "updated": "2026-12-03",
+      "at": 1796283325
+    },
+    "/api-docs/": {
+      "title": "OpenAPI and AsyncAPI documents",
+      "published": "2026-11-22",
+      "updated": "2026-11-30",
+      "at": 1796063903
+    },
+    "/behind-a-gateway/": {
+      "title": "Behind a gateway",
+      "published": "2026-11-22",
+      "updated": "2026-12-02",
+      "at": 1796211307
+    },
+    "/brokers/": {
+      "title": "Message brokers",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796305228
+    },
+    "/bucket/": {
+      "title": "Object storage",
+      "published": "2026-11-22",
+      "updated": "2026-11-29",
+      "at": 1795908595
+    },
+    "/business-rules/": {
+      "title": "Rules",
+      "published": "2026-11-22",
+      "updated": "2026-11-26",
+      "at": 1795725835
+    },
+    "/cache/": {
+      "title": "Caches",
+      "published": "2026-11-22",
+      "updated": "2026-11-26",
+      "at": 1795677416
+    },
+    "/call-context/": {
+      "title": "Call context",
+      "published": "2026-11-22",
+      "updated": "2026-11-25",
+      "at": 1795605802
+    },
+    "/carrying-values/": {
+      "title": "Carrying values",
+      "published": "2026-11-22",
+      "updated": "2026-11-22",
+      "at": 1795353465
+    },
+    "/changelog/": {
+      "title": "Changelog",
+      "published": "2026-11-28",
+      "updated": "2026-12-02",
+      "at": 1796236714
+    },
+    "/chunked-uploads/": {
+      "title": "Chunked uploads",
+      "published": "2026-11-27",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/class-rules/": {
+      "title": "Class rules and presets",
+      "published": "2026-11-22",
+      "updated": "2026-11-24",
+      "at": 1795552754
+    },
+    "/cli-reference/": {
+      "title": "Reference: every command",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796281977
+    },
+    "/cli/": {
+      "title": "Overview",
+      "published": "2026-11-22",
+      "updated": "2026-11-25",
+      "at": 1795617129
+    },
+    "/cloud/": {
+      "title": "Cloud credentials",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795810493
+    },
+    "/cold-start/": {
+      "title": "Cold start",
+      "published": "2026-12-02",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/columnar/": {
+      "title": "Columnar databases",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795810493
+    },
+    "/common-mistakes/": {
+      "title": "Common mistakes",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796307447
+    },
+    "/config/": {
+      "title": "Config",
+      "published": "2026-11-22",
+      "updated": "2026-11-26",
+      "at": 1795677416
+    },
+    "/contact/": {
+      "title": "Contact",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/cookies-sessions-limits/": {
+      "title": "Cookies, sessions and limits",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/cqrs/": {
+      "title": "Commands and queries",
+      "published": "2026-11-25",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/data-protection/": {
+      "title": "Data protection",
+      "published": "2026-11-25",
+      "updated": "2026-11-27",
+      "at": 1795737273
+    },
+    "/data-sources/": {
+      "title": "How data sources work",
+      "published": "2026-11-25",
+      "updated": "2026-11-27",
+      "at": 1795783814
+    },
+    "/decorator-utilities/": {
+      "title": "Decorator utilities",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/delayed-jobs/": {
+      "title": "Delayed jobs",
+      "published": "2026-11-26",
+      "updated": "2026-12-03",
+      "at": 1796303738
+    },
+    "/dependency-injection/": {
+      "title": "Dependency injection",
+      "published": "2026-11-22",
+      "updated": "2026-11-26",
+      "at": 1795725097
+    },
+    "/deprecating-an-api/": {
+      "title": "Deprecating an API",
+      "published": "2026-11-28",
+      "updated": "2026-12-02",
+      "at": 1796237055
+    },
+    "/deprecations/": {
+      "title": "Deprecated objects",
+      "published": "2026-11-28",
+      "updated": "2026-11-28",
+      "at": 1795886265
+    },
+    "/developer-error-keys/": {
+      "title": "Developer error keys",
+      "published": "2026-11-22",
+      "updated": "2026-11-25",
+      "at": 1795599952
+    },
+    "/developer-errors/": {
+      "title": "Developer errors and warnings",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795825991
+    },
+    "/direct-uploads/": {
+      "title": "Direct uploads",
+      "published": "2026-11-27",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/document/": {
+      "title": "Document stores",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795810493
+    },
+    "/driver-catalog/": {
+      "title": "Driver catalog",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796283325
+    },
+    "/dtos/": {
+      "title": "DTOs",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796320415
+    },
+    "/edge-runtimes/": {
+      "title": "Edge runtimes",
+      "published": "2026-11-27",
+      "updated": "2026-11-28",
+      "at": 1795873902
+    },
+    "/editor/": {
+      "title": "Editor support",
+      "published": "2026-11-22",
+      "updated": "2026-11-25",
+      "at": 1795627319
+    },
+    "/email/": {
+      "title": "E-mail",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795787756
+    },
+    "/entity/": {
+      "title": "Entities",
+      "published": "2026-11-25",
+      "updated": "2026-12-03",
+      "at": 1796323341
+    },
+    "/environment-keys/": {
+      "title": "Environment keys",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796318407
+    },
+    "/error-catalog/": {
+      "title": "Error catalog",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795886265
+    },
+    "/error-classes/": {
+      "title": "Errors",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795783814
+    },
+    "/extend/": {
+      "title": "Overview",
+      "published": "2026-11-27",
+      "updated": "2026-11-27",
+      "at": 1795730087
+    },
+    "/file-downloads/": {
+      "title": "File downloads",
+      "published": "2026-11-27",
+      "updated": "2026-11-27",
+      "at": 1795737273
+    },
+    "/flow-engine/": {
+      "title": "Flow engine",
+      "published": "2026-11-26",
+      "updated": "2026-12-02",
+      "at": 1796216889
+    },
+    "/footprint/": {
+      "title": "Install footprint",
+      "published": "2026-11-28",
+      "updated": "2026-12-02",
+      "at": 1796237475
+    },
+    "/from-nestjs/": {
+      "title": "Coming from NestJS",
+      "published": "2026-11-24",
+      "updated": "2026-12-03",
+      "at": 1796307765
+    },
+    "/getting-started/": {
+      "title": "Getting started",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796302737
+    },
+    "/glossary/": {
+      "title": "Glossary",
+      "published": "2026-11-27",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/graphdb/": {
+      "title": "Graph databases",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795810493
+    },
+    "/graphql/": {
+      "title": "GraphQL",
+      "published": "2026-11-25",
+      "updated": "2026-12-02",
+      "at": 1796222063
+    },
+    "/grpc/": {
+      "title": "gRPC",
+      "published": "2026-11-25",
+      "updated": "2026-11-28",
+      "at": 1795886265
+    },
+    "/handlers/": {
+      "title": "Handlers and middleware",
+      "published": "2026-11-22",
+      "updated": "2026-12-02",
+      "at": 1796220604
+    },
+    "/health-metrics-traces/": {
+      "title": "Health, metrics and traces",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795813027
+    },
+    "/history/": {
+      "title": "Record history",
+      "published": "2026-11-25",
+      "updated": "2026-11-28",
+      "at": 1795866200
+    },
+    "/host-root-files/": {
+      "title": "Host-root files",
+      "published": "2026-11-28",
+      "updated": "2026-11-28",
+      "at": 1795827445
+    },
+    "/http-server/": {
+      "title": "HTTP server",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796323896
+    },
+    "/hub/": {
+      "title": "The hub",
+      "published": "2026-11-22",
+      "updated": "2026-11-22",
+      "at": 1795353465
+    },
+    "/iam/": {
+      "title": "Security",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796324365
+    },
+    "/isolated-workers/": {
+      "title": "Isolated workers",
+      "published": "2026-11-27",
+      "updated": "2026-12-02",
+      "at": 1796229744
+    },
+    "/lazy-loading/": {
+      "title": "Lazy loading",
+      "published": "2026-11-22",
+      "updated": "2026-12-02",
+      "at": 1796216889
+    },
+    "/legacy-systems/": {
+      "title": "Legacy systems",
+      "published": "2026-11-25",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/lifecycle/": {
+      "title": "Lifecycle and shutdown",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795873902
+    },
+    "/literal-catalog/": {
+      "title": "Literal catalog",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795886265
+    },
+    "/literals/": {
+      "title": "Literals",
+      "published": "2026-11-22",
+      "updated": "2026-11-24",
+      "at": 1795552754
+    },
+    "/llm/": {
+      "title": "LLMs",
+      "published": "2026-11-25",
+      "updated": "2026-11-27",
+      "at": 1795787756
+    },
+    "/local-events/": {
+      "title": "Local events",
+      "published": "2026-11-22",
+      "updated": "2026-11-25",
+      "at": 1795632688
+    },
+    "/locales/": {
+      "title": "Languages and locales",
+      "published": "2026-11-25",
+      "updated": "2026-11-25",
+      "at": 1795564768
+    },
+    "/locks/": {
+      "title": "Distributed locks",
+      "published": "2026-12-02",
+      "updated": "2026-12-02",
+      "at": 1796216889
+    },
+    "/log-manager/": {
+      "title": "Log manager",
+      "published": "2026-11-22",
+      "updated": "2026-11-24",
+      "at": 1795552754
+    },
+    "/logging/": {
+      "title": "Logging",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795785944
+    },
+    "/manifest/": {
+      "title": "The manifest of a package",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796283325
+    },
+    "/measured-abort/": {
+      "title": "Measured: The client leaves mid-request",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-api-docs/": {
+      "title": "Measured: API documents",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-config/": {
+      "title": "Measured: Config",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-conflict/": {
+      "title": "Measured: A unique conflict",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-contract/": {
+      "title": "Measured: API and client",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/measured-crud/": {
+      "title": "Measured: A CRUD endpoint and its changes",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-cycles/": {
+      "title": "Measured: Circular dependencies",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/measured-db-down/": {
+      "title": "Measured: The database down",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796325575
+    },
+    "/measured-decorators/": {
+      "title": "Measured: Own decorators",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/measured-first-endpoint/": {
+      "title": "Measured: Zero to the first endpoint",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-history/": {
+      "title": "Measured: The history of a record",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796325575
+    },
+    "/measured-ide/": {
+      "title": "Measured: The IDE experience",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-idempotency/": {
+      "title": "Measured: Idempotency",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-input/": {
+      "title": "Measured: Hostile input",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-lazy-loading/": {
+      "title": "Measured: Lazy loading",
+      "published": "2026-12-02",
+      "updated": "2026-12-02",
+      "at": 1796237475
+    },
+    "/measured-list/": {
+      "title": "Measured: A list endpoint",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-live/": {
+      "title": "Measured: Changes while running",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-lost-update/": {
+      "title": "Measured: A lost update",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796325575
+    },
+    "/measured-migration/": {
+      "title": "Measured: A migration after a schema change",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796325575
+    },
+    "/measured-mistakes/": {
+      "title": "Measured: Mistakes",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/measured-nightly-job/": {
+      "title": "Measured: A nightly job across pods",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796325575
+    },
+    "/measured-rate-limit/": {
+      "title": "Measured: Rate limit",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-roles/": {
+      "title": "Measured: Roles and the current user",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-rules/": {
+      "title": "Measured: CRUD bases",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/measured-sdk/": {
+      "title": "Measured: The SDK of another service",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-secrets/": {
+      "title": "Measured: Personal data and secrets",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-signup-email/": {
+      "title": "Measured: An e-mail after sign-up",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796325575
+    },
+    "/measured-soft-delete/": {
+      "title": "Measured: Soft delete and restore",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796325575
+    },
+    "/measured-tenancy/": {
+      "title": "Measured: Multi-tenancy",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-testing/": {
+      "title": "Measured: Tests a team writes",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-texts/": {
+      "title": "Measured: Texts in the caller's language",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-trace/": {
+      "title": "Measured: A 500 in production",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322422
+    },
+    "/measured-types/": {
+      "title": "Measured: Generic and interface DTOs",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/measured-vs-nestjs/": {
+      "title": "Measured against NestJS",
+      "published": "2026-11-26",
+      "updated": "2026-12-02",
+      "at": 1796237475
+    },
+    "/migrate/": {
+      "title": "Migrations and seeds",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795825991
+    },
+    "/mqtt/": {
+      "title": "MQTT",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795873902
+    },
+    "/newsletter/": {
+      "title": "Newsletter",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/newsql/": {
+      "title": "NewSQL databases",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795810493
+    },
+    "/of-functions/": {
+      "title": "The ...Of functions",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796322988
+    },
+    "/orm/": {
+      "title": "ORM adapters",
+      "published": "2026-11-22",
+      "updated": "2026-11-26",
+      "at": 1795726722
+    },
+    "/outbox-sagas/": {
+      "title": "Outbox and sagas",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795866200
+    },
+    "/overrider/": {
+      "title": "Overrider",
+      "published": "2026-11-22",
+      "updated": "2026-11-22",
+      "at": 1795353465
+    },
+    "/package-status/": {
+      "title": "Package status",
+      "published": "2026-11-25",
+      "updated": "2026-12-03",
+      "at": 1796307447
+    },
+    "/packages/": {
+      "title": "Packages",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796318407
+    },
+    "/payments/": {
+      "title": "Payments",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795787756
+    },
+    "/personal-data/": {
+      "title": "Personal data",
+      "published": "2026-11-22",
+      "updated": "2026-11-26",
+      "at": 1795725097
+    },
+    "/pipes/": {
+      "title": "Pipes",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796291586
+    },
+    "/principles/": {
+      "title": "Principles",
+      "published": "2026-11-21",
+      "updated": "2026-11-21",
+      "at": 1795294614
+    },
+    "/pros-and-cons/": {
+      "title": "Advantages and disadvantages",
+      "published": "2026-11-27",
+      "updated": "2026-12-03",
+      "at": 1796307765
+    },
+    "/providers/": {
+      "title": "Providers and connections",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/pubsub/": {
+      "title": "Pub/sub",
+      "published": "2026-11-22",
+      "updated": "2026-11-28",
+      "at": 1795873902
+    },
+    "/queues/": {
+      "title": "Job queues",
+      "published": "2026-11-22",
+      "updated": "2026-12-02",
+      "at": 1796222063
+    },
+    "/reading-headers/": {
+      "title": "Reading headers",
+      "published": "2026-11-22",
+      "updated": "2026-12-02",
+      "at": 1796211307
+    },
+    "/refs-and-lookups/": {
+      "title": "Refs and lookups",
+      "published": "2026-12-02",
+      "updated": "2026-12-02",
+      "at": 1796165042
+    },
+    "/remote-client/": {
+      "title": "Remote client",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796320259
+    },
+    "/resilience/": {
+      "title": "Retries and circuit breakers",
+      "published": "2026-11-25",
+      "updated": "2026-11-25",
+      "at": 1795564768
+    },
+    "/scanners/": {
+      "title": "Virus scanners",
+      "published": "2026-11-26",
+      "updated": "2026-11-28",
+      "at": 1795866200
+    },
+    "/scheduled-entry-point/": {
+      "title": "Scheduled entry point",
+      "published": "2026-11-28",
+      "updated": "2026-11-28",
+      "at": 1795873902
+    },
+    "/scheduler/": {
+      "title": "Scheduled jobs",
+      "published": "2026-11-25",
+      "updated": "2026-12-02",
+      "at": 1796229112
+    },
+    "/search/": {
+      "title": "Search engines",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795813027
+    },
+    "/server-and-remote/": {
+      "title": "Server and remote together",
+      "published": "2026-11-22",
+      "updated": "2026-11-22",
+      "at": 1795353465
+    },
+    "/serverless-functions/": {
+      "title": "Serverless functions",
+      "published": "2026-11-30",
+      "updated": "2026-12-03",
+      "at": 1796307447
+    },
+    "/settings/": {
+      "title": "Settings",
+      "published": "2026-11-22",
+      "updated": "2026-11-22",
+      "at": 1795353465
+    },
+    "/sms/": {
+      "title": "SMS",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795787756
+    },
+    "/sql/": {
+      "title": "SQL",
+      "published": "2026-11-22",
+      "updated": "2026-11-26",
+      "at": 1795725835
+    },
+    "/standards/": {
+      "title": "Standards the code follows",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796291150
+    },
+    "/state-machines/": {
+      "title": "State machines",
+      "published": "2026-11-25",
+      "updated": "2026-12-02",
+      "at": 1796210750
+    },
+    "/stereotype-catalog/": {
+      "title": "Stereotype catalog",
+      "published": "2026-11-25",
+      "updated": "2026-12-03",
+      "at": 1796318407
+    },
+    "/stereotypes/": {
+      "title": "Stereotypes and FQNs",
+      "published": "2026-11-22",
+      "updated": "2026-11-25",
+      "at": 1795617129
+    },
+    "/support-policy/": {
+      "title": "Support policy",
+      "published": "2026-11-28",
+      "updated": "2026-12-02",
+      "at": 1796237055
+    },
+    "/symbols/": {
+      "title": "Symbols",
+      "published": "2026-11-25",
+      "updated": "2026-11-25",
+      "at": 1795617129
+    },
+    "/templates/": {
+      "title": "Templates",
+      "published": "2026-11-25",
+      "updated": "2026-11-25",
+      "at": 1795564768
+    },
+    "/test-containers/": {
+      "title": "Test containers",
+      "published": "2026-11-28",
+      "updated": "2026-11-28",
+      "at": 1795866200
+    },
+    "/test-kit/": {
+      "title": "Testing",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/text-tools/": {
+      "title": "Text tools",
+      "published": "2026-11-25",
+      "updated": "2026-11-25",
+      "at": 1795564768
+    },
+    "/texts/": {
+      "title": "Texts by FQN",
+      "published": "2026-11-22",
+      "updated": "2026-11-22",
+      "at": 1795353465
+    },
+    "/timeseries/": {
+      "title": "Time series databases",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795810493
+    },
+    "/trade-offs/": {
+      "title": "Deliberate trade-offs",
+      "published": "2026-11-27",
+      "updated": "2026-12-03",
+      "at": 1796307765
+    },
+    "/translations/": {
+      "title": "The text client",
+      "published": "2026-11-25",
+      "updated": "2026-11-26",
+      "at": 1795702847
+    },
+    "/tutorial-entities/": {
+      "title": "Tutorial: bikes as entities",
+      "published": "2026-11-27",
+      "updated": "2026-12-02",
+      "at": 1796228505
+    },
+    "/tutorial-events/": {
+      "title": "Tutorial: events and jobs",
+      "published": "2026-11-25",
+      "updated": "2026-12-02",
+      "at": 1796228505
+    },
+    "/tutorial-from-nestjs/": {
+      "title": "Tutorial: from NestJS",
+      "published": "2026-12-02",
+      "updated": "2026-12-02",
+      "at": 1796228505
+    },
+    "/tutorial-live/": {
+      "title": "Tutorial: a live screen",
+      "published": "2026-12-02",
+      "updated": "2026-12-02",
+      "at": 1796228505
+    },
+    "/tutorial-production/": {
+      "title": "Tutorial: ready for production",
+      "published": "2026-11-27",
+      "updated": "2026-12-02",
+      "at": 1796228505
+    },
+    "/tutorial-rentals/": {
+      "title": "Tutorial: a rental service",
+      "published": "2026-11-25",
+      "updated": "2026-12-03",
+      "at": 1796299208
+    },
+    "/tutorial-security/": {
+      "title": "Tutorial: security",
+      "published": "2026-11-25",
+      "updated": "2026-12-02",
+      "at": 1796228505
+    },
+    "/tutorial-testing/": {
+      "title": "Tutorial: tests",
+      "published": "2026-12-02",
+      "updated": "2026-12-03",
+      "at": 1796292165
+    },
+    "/tutorial-uploads/": {
+      "title": "Tutorial: photos and documents",
+      "published": "2026-12-02",
+      "updated": "2026-12-02",
+      "at": 1796228505
+    },
+    "/types/": {
+      "title": "Types",
+      "published": "2026-11-22",
+      "updated": "2026-12-03",
+      "at": 1796320044
+    },
+    "/uploads/": {
+      "title": "File uploads",
+      "published": "2026-11-26",
+      "updated": "2026-11-27",
+      "at": 1795737273
+    },
+    "/use-cases/": {
+      "title": "Use cases",
+      "published": "2026-11-27",
+      "updated": "2026-11-27",
+      "at": 1795773541
+    },
+    "/utilities/": {
+      "title": "Utilities",
+      "published": "2026-11-25",
+      "updated": "2026-11-26",
+      "at": 1795702847
+    },
+    "/validators/": {
+      "title": "Validators",
+      "published": "2026-11-22",
+      "updated": "2026-12-02",
+      "at": 1796222063
+    },
+    "/vector/": {
+      "title": "Vector stores",
+      "published": "2026-11-22",
+      "updated": "2026-11-22",
+      "at": 1795353465
+    },
+    "/vs-nestjs/": {
+      "title": "Side by side with NestJS",
+      "published": "2026-11-19",
+      "updated": "2026-11-27",
+      "at": 1795731957
+    },
+    "/webhook-receivers/": {
+      "title": "Receiving webhooks",
+      "published": "2026-11-26",
+      "updated": "2026-11-26",
+      "at": 1795725097
+    },
+    "/webhook-routes/": {
+      "title": "Webhook routes",
+      "published": "2026-11-26",
+      "updated": "2026-11-26",
+      "at": 1795690391
+    },
+    "/webhook-signatures/": {
+      "title": "Webhook signatures",
+      "published": "2026-11-26",
+      "updated": "2026-11-26",
+      "at": 1795702847
+    },
+    "/webhook-stores/": {
+      "title": "Webhook stores",
+      "published": "2026-11-26",
+      "updated": "2026-12-02",
+      "at": 1796216889
+    },
+    "/webhooks/": {
+      "title": "Sending webhooks",
+      "published": "2026-11-26",
+      "updated": "2026-11-28",
+      "at": 1795873902
+    },
+    "/websocket/": {
+      "title": "WebSocket",
+      "published": "2026-11-25",
+      "updated": "2026-12-02",
+      "at": 1796219923
+    },
+    "/which-one/": {
+      "title": "Which one to use",
+      "published": "2026-11-25",
+      "updated": "2026-11-25",
+      "at": 1795555855
+    },
+    "/widecolumn/": {
+      "title": "Wide-column databases",
+      "published": "2026-11-22",
+      "updated": "2026-11-27",
+      "at": 1795810493
+    },
+    "/work-after-the-answer/": {
+      "title": "Work after the answer",
+      "published": "2026-11-28",
+      "updated": "2026-12-03",
+      "at": 1796306418
+    }
+  }
+}

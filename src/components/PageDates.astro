@@ -1,0 +1,23 @@
+---
+/**
+ * Starlight's `LastUpdated`, overridden (astro.config.mjs, `components.LastUpdated`): at the foot
+ * of every page with a file of its own, the day it was first published and, when it changed
+ * since, the day of its last change (the user, 2026-12-03). The days come from the git history
+ * (`src/data/page-dates.ts`); the pages made from a catalog and the home page show nothing.
+ */
+import { pageDates } from '../data/page-dates';
+
+const address = Astro.url.pathname;
+const dates = address === '/' ? undefined : pageDates.find(address);
+---
+
+{dates !== undefined && (
+  <p class="ly-page-dates">
+    Published <time datetime={dates.published}>{pageDates.format(dates.published)}</time>
+    {dates.updated !== dates.published && (
+      <Fragment>
+        {' · '}Updated <time datetime={dates.updated}>{pageDates.format(dates.updated)}</time>
+      </Fragment>
+    )}
+  </p>
+)}

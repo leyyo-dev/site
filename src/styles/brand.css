@@ -764,3 +764,32 @@ code {
 .ly-agents li + li {
   margin-top: 0.6rem;
 }
+
+/* The days of a page at its foot (src/components/PageDates.astro). */
+.ly-page-dates {
+  margin: 0;
+}
+/* What is new on the site, on the home page (src/components/RecentPages.astro). */
+.ly-recent {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.ly-recent ul {
+  list-style: none;
+  padding: 0;
+}
+.ly-recent li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+.ly-recent li + li {
+  margin-top: 0;
+}
+.ly-recent-meta {
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
