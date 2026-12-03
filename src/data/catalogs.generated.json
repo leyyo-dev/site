@@ -25659,6 +25659,15 @@
       ]
     },
     {
+      "name": "InputWrite",
+      "fqn": "leyyo.core.InputWrite",
+      "package": "@leyyo/core",
+      "values": [
+        "create",
+        "change"
+      ]
+    },
+    {
       "name": "LanguageCode",
       "fqn": "leyyo.core.LanguageCode",
       "package": "@leyyo/core",
@@ -32185,7 +32194,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 413,
+      "line": 419,
       "targets": [
         "class"
       ]
@@ -32299,7 +32308,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 22,
+      "line": 23,
       "values": [
         "declared",
         "observed"
@@ -32312,7 +32321,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 23,
+      "line": 24,
       "values": [
         "server",
         "client"
@@ -32453,7 +32462,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 20,
+      "line": 21,
       "values": [
         "as-is",
         "kebab",
@@ -32509,7 +32518,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 28,
+      "line": 29,
       "values": [
         "inbound",
         "outbound",
@@ -32575,7 +32584,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 30,
+      "line": 31,
       "values": [
         "class",
         "method",
@@ -32657,7 +32666,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 21,
+      "line": 22,
       "values": [
         "production",
         "development",
@@ -32694,7 +32703,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 473,
+      "line": 479,
       "targets": [
         "field"
       ]
@@ -32720,7 +32729,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 470,
+      "line": 476,
       "targets": [
         "field"
       ]
@@ -32732,7 +32741,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 19,
+      "line": 20,
       "values": [
         "strip",
         "allow",
@@ -32838,7 +32847,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 476,
+      "line": 482,
       "targets": [
         "field"
       ]
@@ -32943,7 +32952,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 397,
+      "line": 403,
       "targets": [
         "class"
       ]
@@ -33017,6 +33026,19 @@
       "source": "workspaces/core/src/config/input.config.ts",
       "line": 12,
       "prefix": "INPUT"
+    },
+    {
+      "fqn": "leyyo.core.InputWrite",
+      "kind": "literal",
+      "name": "InputWrite",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/literals.ts",
+      "line": 32,
+      "values": [
+        "create",
+        "change"
+      ]
     },
     {
       "fqn": "leyyo.core.InsufficientStorageError",
@@ -33137,7 +33159,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 18,
+      "line": 19,
       "values": [
         "aa",
         "ab",
@@ -33424,7 +33446,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 26,
+      "line": 27,
       "values": [
         "json",
         "text"
@@ -33437,7 +33459,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 27,
+      "line": 28,
       "values": [
         "fatal",
         "error",
@@ -33510,7 +33532,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 24,
+      "line": 25,
       "values": [
         "declared",
         "observed",
@@ -33526,7 +33548,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 25,
+      "line": 26,
       "values": [
         "reader",
         "writer"
@@ -34004,7 +34026,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 416,
+      "line": 422,
       "targets": [
         "field"
       ]
@@ -34078,7 +34100,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 410,
+      "line": 416,
       "targets": [
         "class"
       ]
@@ -34181,7 +34203,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 29,
+      "line": 30,
       "values": [
         "none",
         "opportunistic",
@@ -34362,7 +34384,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 479,
+      "line": 485,
       "targets": [
         "field"
       ]
@@ -38955,7 +38977,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 147,
+      "line": 149,
       "targets": [
         "class"
       ]

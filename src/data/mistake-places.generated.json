@@ -306,9 +306,10 @@
           "common-d1273",
           "server-d294"
         ],
-        "versions": [
+        "route-checks": [
           "server-d289",
-          "server-d394"
+          "server-d305",
+          "server-d307"
         ],
         "bodies": [
           "server-d365",
@@ -318,6 +319,9 @@
           "server-d291",
           "server-d299"
         ],
+        "versions": [
+          "server-d394"
+        ],
         "answers": [
           "server-d297"
         ],
@@ -325,12 +329,8 @@
           "server-d301"
         ],
         "lazy-controllers": [
-          "server-d305",
           "server-d309",
           "server-d312"
-        ],
-        "route-checks": [
-          "server-d307"
         ]
       },
       "rest": [
