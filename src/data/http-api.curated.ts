@@ -1517,6 +1517,90 @@ await app.stop(); // hide`,
     nest: "Nothing for `Prefer`: `@Headers('prefer')` and a parser of your own in each handler, `Preference-Applied` set by hand on the response.",
   },
   {
+    id: 'idempotency',
+    level: 'scale',
+    label: 'A call sent twice runs once: the Idempotency-Key header',
+    summary:
+      '`@Idempotent()` of `@leyyo/caller-idempotency` (experimental) makes a route idempotent by the `Idempotency-Key` header (IETF draft): the first call with a key runs and its answer is kept; a repeat with the same request gets that answer again, with `Idempotent-Replayed: true`, the key header as it came and `Cache-Status: leyyo-idempotency; hit`; the key with another body or other route parameters is refused with 422 `IdempotencyKeyReusedError`; a repeat while the first still runs with 409 `IdempotencyKeyRunningError` and `Retry-After`. Without a key the call runs as usual, or is refused with 400 `IdempotencyKeyMissingError` on a route with `required: true`.\n\n**What is kept.** Only what the handler answers: a success or a 4xx is kept, a 5xx frees the key, so a retry after a failure that came after a side effect runs it again (keep such work behind an outbox or make it idempotent itself). An input that fails its checks is refused before `@Idempotent` runs, so it is not kept: a corrected body under the same key runs. The kept answer is the status, the media type, the headers of `CALLER_IDEMPOTENCY_KEPT_HEADERS` (not `Set-Cookie` by default) and the body, for `CALLER_IDEMPOTENCY_TTL_MS` (24 hours by default); streams are not kept. Fields marked `@Pii` or `@Secret` are encrypted with `@leyyo/protect` before they reach the store.\n\n**Whose key.** A key belongs to the tenant (when `idempotency.useTenant` is set), the caller (`caller.userId`, else `caller.clientId`; never the IP) and the route. The request is told apart by a SHA-256 of its body and route parameters with the object keys sorted, so the order of the fields never counts. The key is read from the header only, never from the query.\n\n**The setup.** `idempotency.use(store)` gives the store of the answers and `locks.use(lockStore)` the leases of the running calls (`@leyyo/lock`). Answers must survive, so the store is durable, never a cache only: `recordsIdempotencyStore()` of `@leyyo/caller-idempotency-records`; in tests `memoryIdempotencyStore()` of `@leyyo/caller-testing`. The start checks it: `@Idempotent` on a class with no store attached stops the start with `leyyo.caller.idempotency.no-store`, and the memory store in production is logged as a warning, since it is lost on a restart and not shared by the pods.\n\n**Jobs and messages.** `@Idempotent()` also works on an `@OnJob` method of `@leyyo/queue` and an `@OnEvent` method of `@leyyo/broker`: a redelivered job or message with the key runs its handler once. The key is the `Idempotency-Key` header of the job or the message, else a field of the input of the format `leyyo.caller.IdempotencyKey`.',
+    examples: [
+      {
+        id: 'http-api-idempotency',
+        title: 'A payment the app sent twice',
+        intro:
+          'The rider taps Pay in a tunnel; the app gets no answer and sends the payment again with the same `Idempotency-Key`. The card is charged once: the repeat gets the first answer back. The same key with another amount is a mistake of the client and is refused. `request` stands for the app; hidden lines attach the memory stores of the tests, where production attaches its durable ones.',
+        kind: 'run',
+        logs: false,
+        code: `// src/payments/payment.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
+import { Post } from '@leyyo/common-http';
+import { Idempotent } from '@leyyo/caller-idempotency';
+import { idempotency } from '@leyyo/caller-idempotency'; // hide
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+import { locks } from '@leyyo/lock'; // hide
+import { memoryLockStore } from '@leyyo/lock-testing'; // hide
+import { memoryIdempotencyStore } from '@leyyo/caller-testing'; // hide
+
+class PaymentInput {
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
+
+  @Field('leyyo.core.Integer')
+  amountEur!: number;
+}
+
+class PaymentDto {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  amountEur!: number;
+}
+
+let charges = 0;
+
+@Controller({ path: '/payments' })
+@Public()
+class PaymentController {
+  @Post()
+  @Idempotent({ required: true })
+  @Input(PaymentInput)
+  @Output(PaymentDto)
+  pay(input: PaymentInput): PaymentDto {
+    charges += 1; // the card is charged here
+    return Object.assign(new PaymentDto(), { id: \`pay-\${charges}\`, amountEur: input.amountEur });
+  }
+}
+
+// hide-start
+idempotency.use(memoryIdempotencyStore());
+locks.use(memoryLockStore());
+const app = await testKit.app({ classes: [PaymentController, HttpServerHost] });
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never);
+// hide-end
+const key = { 'Idempotency-Key': 'tap-7f3a' };
+const first = await request('POST /payments', { headers: key, body: { rentalId: 'r-1042', amountEur: 12 } });
+out('first', { status: first.status, body: first.body });
+
+// no answer arrived, so the app sends it again
+const again = await request('POST /payments', { headers: key, body: { rentalId: 'r-1042', amountEur: 12 } });
+out('again', { status: again.status, body: again.body, replayed: again.headers['Idempotent-Replayed'] });
+out('charges', charges);
+
+// the same key with another amount
+const other = await request('POST /payments', { headers: key, body: { rentalId: 'r-1042', amountEur: 15 } });
+out('other', { status: other.status, name: (other.body as { name: string }).name });
+
+// a route that requires the key, called without one
+const bare = await request('POST /payments', { body: { rentalId: 'r-1042', amountEur: 12 } });
+out('bare', { status: bare.status, name: (bare.body as { name: string }).name });
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'Nothing built in: an interceptor and a store of your own (or a community package), with the running call, the reused key and the 5xx to decide by hand.',
+  },
+  {
     id: 'add-route',
     level: 'extend',
     label: 'A route a package adds',

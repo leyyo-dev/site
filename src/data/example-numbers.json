@@ -865,7 +865,7 @@
       }
     },
     "http-api": {
-      "next": 27,
+      "next": 28,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -892,7 +892,8 @@
         "http-api-lazy-controller": { "n": 23 },
         "http-api-dispatch-max-bytes": { "n": 24 },
         "http-api-validation-400": { "n": 25 },
-        "http-api-prefer": { "n": 26 }
+        "http-api-prefer": { "n": 26 },
+        "http-api-idempotency": { "n": 27 }
       }
     },
     "hub": {

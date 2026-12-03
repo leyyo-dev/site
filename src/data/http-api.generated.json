@@ -366,6 +366,28 @@
         "code": "\"not applied\""
       }
     ],
+    "http-api-idempotency": [
+      {
+        "label": "first",
+        "code": "{\n  \"status\": 201,\n  \"body\": {\n    \"id\": \"pay-1\",\n    \"amountEur\": 12\n  }\n}"
+      },
+      {
+        "label": "again",
+        "code": "{\n  \"status\": 201,\n  \"body\": {\n    \"id\": \"pay-1\",\n    \"amountEur\": 12\n  },\n  \"replayed\": \"true\"\n}"
+      },
+      {
+        "label": "charges",
+        "code": "1"
+      },
+      {
+        "label": "other",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.caller.IdempotencyKeyReusedError\"\n}"
+      },
+      {
+        "label": "bare",
+        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.caller.IdempotencyKeyMissingError\"\n}"
+      }
+    ],
     "http-api-add-route": [
       {
         "label": "signature",
