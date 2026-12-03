@@ -1,0 +1,15 @@
+---
+/**
+ * "One service using the SDK of another, measured against NestJS" (`/measured-sdk/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-sdk.generated.json';
+---
+
+<MeasuredReadme
+  title="One service using the SDK of another, measured against NestJS"
+  description="Two microservices, one using the package the other publishes, on NestJS 12 and on Leyyo: what each side writes, what a failure of the called service is in the caller's catch, what travels with the call, and what happens when the service moves on and the caller keeps the old package."
+  workspace="sdk"
+  data={MEASURED}
+/>

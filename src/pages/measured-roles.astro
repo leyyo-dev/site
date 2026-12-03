@@ -1,0 +1,15 @@
+---
+/**
+ * "Roles and the current user, measured against NestJS" (`/measured-roles/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-roles.generated.json';
+---
+
+<MeasuredReadme
+  title="Roles and the current user, measured against NestJS"
+  description="Protecting a route by role and reaching the current user inside a service without passing the request, on Leyyo and on NestJS 12: a missing, wrong, expired or tampered token, a forgotten step, and the user two levels deep, after a timer, in an event handler and in a scheduled job."
+  workspace="roles"
+  data={MEASURED}
+/>

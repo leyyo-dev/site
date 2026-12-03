@@ -1,0 +1,15 @@
+---
+/**
+ * "A rate limit on four transports, measured against NestJS" (`/measured-rate-limit/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-rate-limit.generated.json';
+---
+
+<MeasuredReadme
+  title="A rate limit on four transports, measured against NestJS"
+  description="The same limit, 5 calls in 10 seconds per caller, on HTTP, GraphQL, WebSocket and gRPC, on NestJS 12 and on Leyyo: what call 6 gets on each."
+  workspace="rate-limit"
+  data={MEASURED}
+/>

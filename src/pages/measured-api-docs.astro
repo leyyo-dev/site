@@ -1,0 +1,15 @@
+---
+/**
+ * "API documents with two classes of one name, measured against NestJS" (`/measured-api-docs/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-api-docs.generated.json';
+---
+
+<MeasuredReadme
+  title="API documents with two classes of one name, measured against NestJS"
+  description="Two Address classes in two folders of one application, on Leyyo and on NestJS 12: what the OpenAPI and AsyncAPI documents make of them, and what a client generated from the OpenAPI document gets."
+  workspace="api-docs"
+  data={MEASURED}
+/>

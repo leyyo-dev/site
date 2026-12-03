@@ -1,0 +1,15 @@
+---
+/**
+ * "A list endpoint: paging, filters, sort, measured against NestJS" (`/measured-list/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-list.generated.json';
+---
+
+<MeasuredReadme
+  title="A list endpoint: paging, filters, sort, measured against NestJS"
+  description="A page, a filter and a sort of a list, on NestJS 12 and on Leyyo: whether only the allowed fields and operators are accepted, what happens to a window outside the range, and whether the OpenAPI document says what the route really takes."
+  workspace="list"
+  data={MEASURED}
+/>

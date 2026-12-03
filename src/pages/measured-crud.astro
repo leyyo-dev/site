@@ -1,0 +1,15 @@
+---
+/**
+ * "A CRUD endpoint, a new field, a renamed field, measured against NestJS" (`/measured-crud/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-crud.generated.json';
+---
+
+<MeasuredReadme
+  title="A CRUD endpoint, a new field, a renamed field, measured against NestJS"
+  description="One endpoint written from zero, then a field added, then a field renamed, on NestJS 12 and on Leyyo: what a team writes, what a tool checks, and what goes wrong quietly when a place is forgotten."
+  workspace="crud"
+  data={MEASURED}
+/>

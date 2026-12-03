@@ -26,6 +26,20 @@ const TOPICS = {
   contract: 'An HTTP API and its client',
   decorators: 'Decorators of the team',
   types: 'Generics and interfaces as DTOs',
+  input: 'Hostile input',
+  secrets: 'Personal data and secrets',
+  tenancy: 'Multi-tenancy',
+  'api-docs': 'API documents: two classes of one name',
+  live: 'Changes while running',
+  conflict: 'A unique conflict',
+  'rate-limit': 'Rate limit on four transports',
+  crud: 'A CRUD endpoint, a new field, a renamed field',
+  sdk: 'One service using the SDK of another',
+  list: 'A list endpoint: paging, filters, sort',
+  roles: 'Roles and the current user',
+  texts: "Texts in the caller's language",
+  config: 'Config: a typed value with a default, and a secret added',
+  testing: 'Testing: the unit test and the e2e test a team writes',
 };
 const isCheck = process.argv.includes('--check');
 

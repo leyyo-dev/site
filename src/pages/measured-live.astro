@@ -1,0 +1,15 @@
+---
+/**
+ * "Changes while running, measured against NestJS" (`/measured-live/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-live.generated.json';
+---
+
+<MeasuredReadme
+  title="Changes while running, measured against NestJS"
+  description="What an operator changes in a running application without starting it again, on Leyyo and on NestJS 12, as two processes per side: the level of two named loggers, the text of an error and of a validation message, and a limit of the config."
+  workspace="live"
+  data={MEASURED}
+/>

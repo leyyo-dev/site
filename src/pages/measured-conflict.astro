@@ -1,0 +1,15 @@
+---
+/**
+ * "A unique conflict, measured against NestJS" (`/measured-conflict/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-conflict.generated.json';
+---
+
+<MeasuredReadme
+  title="A unique conflict, measured against NestJS"
+  description="What a caller gets when a value that must be unique is taken, on NestJS 12 and on Leyyo, written to a real PostgreSQL: what each application answers and what it writes to its log."
+  workspace="conflict"
+  data={MEASURED}
+/>

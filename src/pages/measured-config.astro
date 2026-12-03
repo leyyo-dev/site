@@ -1,0 +1,15 @@
+---
+/**
+ * "Config: a typed value with a default, and a secret added, measured against NestJS" (`/measured-config/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-config.generated.json';
+---
+
+<MeasuredReadme
+  title="Config: a typed value with a default, and a secret added, measured against NestJS"
+  description="Reading a typed config value with a default and adding a secret, on NestJS 12 with @nestjs/config and on Leyyo: the same keys given through the environment, a .env file or a JSON file, and what each process answers, writes and how it ends."
+  workspace="config"
+  data={MEASURED}
+/>

@@ -1,0 +1,16 @@
+---
+/**
+ * "Hostile input, measured against NestJS" (`/measured-input/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time. The README says which of
+ * its timings were measured on older versions and not measured again.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-input.generated.json';
+---
+
+<MeasuredReadme
+  title="Hostile input, measured against NestJS"
+  description="What a caller who means harm gets from NestJS 12 and from Leyyo: a customer that sends a role with its own profile, and bodies made to exhaust a server (an array of 1,000,000 items, JSON nested 10,000 levels deep, an object with 100,000 keys)."
+  workspace="input"
+  data={MEASURED}
+/>

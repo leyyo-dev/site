@@ -1,0 +1,15 @@
+---
+/**
+ * "The unit test and the e2e test a team writes, measured against NestJS" (`/measured-testing/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-testing.generated.json';
+---
+
+<MeasuredReadme
+  title="The unit test and the e2e test a team writes, measured against NestJS"
+  description="The tests a team writes, on NestJS 12 and on Leyyo: a unit test of a service with three dependencies and the lines that mock them, and an e2e test of a protected route with a token and a role."
+  workspace="testing"
+  data={MEASURED}
+/>
