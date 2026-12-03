@@ -1,18 +1,25 @@
 {
   "places": {
+    "serverless": {
+      "sections": {
+        "azure-service-bus": [
+          "broker-d264"
+        ]
+      },
+      "rest": []
+    },
     "brokers": {
       "sections": {
-        "drivers": [
-          "broker-d264",
-          "broker-d270",
-          "broker-d272"
-        ],
         "listeners": [
           "broker-d266",
           "broker-d274"
         ],
         "lazy-listeners": [
           "broker-d268"
+        ],
+        "drivers": [
+          "broker-d270",
+          "broker-d272"
         ],
         "retries": [
           "broker-d277"

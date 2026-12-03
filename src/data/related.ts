@@ -1089,6 +1089,16 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a Lambda triggered by an SQS queue hands its records to the pushed listeners',
   },
   {
+    a: '/serverless-functions/#azure-service-bus',
+    b: '/brokers/#push',
+    about: 'a Service Bus trigger of Azure Functions hands its messages to the pushed listeners',
+  },
+  {
+    a: '/serverless-functions/#gcp-pubsub',
+    b: '/brokers/#push',
+    about: 'a Pub/Sub push to a Cloud Run function goes to the pushed listeners',
+  },
+  {
     a: '/serverless-functions/#cold-start',
     b: '/http-server/#lazy-controllers',
     about: 'a @Lazy controller is imported by its first call, not by the cold start',

@@ -170,7 +170,7 @@ await lifecycle.stop(); // hide`,
     level: 'scale',
     label: 'Events that are not HTTP: a queue that triggers the function',
     summary:
-      "The handler answers HTTP events itself and hands any other event to the first of its `triggers` whose `matches(event)` takes it; the trigger’s answer goes back to Lambda as it is, and an event no trigger takes fails the invocation with `leyyo.http.aws.unknown-event`. The messaging drivers give the triggers of their platform, so `@leyyo/server-aws` depends on none of them; a trigger is any object with `matches(event: unknown)` and `handle(event: unknown)` (`AwsLambdaTrigger`). `lambdaSqs` of `@leyyo/broker-aws` is the trigger of a function called by the SQS queue of a group: its messages go through the pushed listeners of `@leyyo/broker` (`listeners.useMode('push')`, before the start), so no consumer of the driver starts, and `lambdaSqs` reads the SNS envelope of each record and hands it to `listeners.deliver`. A function that takes only SQS events needs no server: `export const handler = lambdaSqs.handler();`, which starts the application on the first call.\n\n**The answer** is `{ batchItemFailures }`: turn on `ReportBatchItemFailures` on the event source mapping, so SQS deletes the messages handled (or moved to `<topic>.dlq`) and delivers the others again.\n\n**The order.** On a standard queue a run of records of one topic goes in one `deliver`; on a FIFO queue the records go one by one, and every record after one given back is given back untried, so a message group keeps its order.\n\n**Tries.** `single-try` by default: SQS’s `ApproximateReceiveCount` counts the tries, and once `retries + 1` are spent the message goes to `<topic>.dlq`. The wait before the next try is the queue’s visibility timeout; `retryDelayMs` of the outcome is not passed on, as a Lambda answer cannot set it per message. `retryMode: 'in-process'` tries in the invocation instead.\n\n**A body that is no SNS envelope** (raw message delivery, a message sent to the queue by hand) cannot name its topic: it is logged as a warning and given back, so the queue’s redrive policy ends it; give the queue one.\n\n**Options** (`SqsTriggerOptions`): `broker` (`main` when left out), `group` (when several pushed listeners read a topic), `retryMode`, and `settleMs`, how long the call waits for the work the listeners deferred before Lambda freezes the environment (2 seconds; `0` waits for nothing). The triggers of Azure Service Bus and of a Pub/Sub push subscription are not built yet.",
+      "The handler answers HTTP events itself and hands any other event to the first of its `triggers` whose `matches(event)` takes it; the trigger’s answer goes back to Lambda as it is, and an event no trigger takes fails the invocation with `leyyo.http.aws.unknown-event`. The messaging drivers give the triggers of their platform, so `@leyyo/server-aws` depends on none of them; a trigger is any object with `matches(event: unknown)` and `handle(event: unknown)` (`AwsLambdaTrigger`). `lambdaSqs` of `@leyyo/broker-aws` is the trigger of a function called by the SQS queue of a group: its messages go through the pushed listeners of `@leyyo/broker` (`listeners.useMode('push')`, before the start), so no consumer of the driver starts, and `lambdaSqs` reads the SNS envelope of each record and hands it to `listeners.deliver`. A function that takes only SQS events needs no server: `export const handler = lambdaSqs.handler();`, which starts the application on the first call.\n\n**The answer** is `{ batchItemFailures }`: turn on `ReportBatchItemFailures` on the event source mapping, so SQS deletes the messages handled (or moved to `<topic>.dlq`) and delivers the others again.\n\n**The order.** On a standard queue a run of records of one topic goes in one `deliver`; on a FIFO queue the records go one by one, and every record after one given back is given back untried, so a message group keeps its order.\n\n**Tries.** `single-try` by default: SQS’s `ApproximateReceiveCount` counts the tries, and once `retries + 1` are spent the message goes to `<topic>.dlq`. The wait before the next try is the queue’s visibility timeout; `retryDelayMs` of the outcome is not passed on, as a Lambda answer cannot set it per message. `retryMode: 'in-process'` tries in the invocation instead.\n\n**A body that is no SNS envelope** (raw message delivery, a message sent to the queue by hand) cannot name its topic: it is logged as a warning and given back, so the queue’s redrive policy ends it; give the queue one.\n\n**Options** (`SqsTriggerOptions`): `broker` (`main` when left out), `group` (when several pushed listeners read a topic), `retryMode`, and `settleMs`, how long the call waits for the work the listeners deferred before Lambda freezes the environment (2 seconds; `0` waits for nothing). Azure Functions and Cloud Run functions need no `triggers` option: there each trigger is a function of its own beside the HTTP function (the next two sections).",
     examples: [
       {
         id: 'serverless-aws-sqs',
@@ -193,6 +193,68 @@ export const handler = AwsLambdaProvider.handler({ triggers: [lambdaSqs.trigger(
       },
     ],
     nest: 'A second handler written by hand for the queue: it parses the SQS records and the SNS envelope itself, calls a service taken out of the application context, and builds `batchItemFailures` by hand.',
+  },
+  {
+    id: 'azure-service-bus',
+    level: 'scale',
+    label: 'Azure Functions: a Service Bus subscription that triggers a function',
+    summary:
+      "A function triggered by the subscription of a group takes its messages through the pushed listeners of `@leyyo/broker` (`listeners.useMode('push')`, before the start): no consumer of the driver starts, and `functionsServiceBus` of `@leyyo/broker-azure` hands each message to `listeners.deliver`. Azure Functions registers every trigger as a function of its own, so this one sits beside the HTTP function of `@leyyo/server-azure`.\n\n**The topic** is given in the options: the metadata of the trigger does not name it.\n\n**The answer.** The host completes a message when the handler returns and abandons it when it throws, so a message given back throws the error of its try (or `BrokerUnavailableError`, 503) and Service Bus delivers it again.\n\n**A batch** (`cardinality: 'many'`) goes one message at a time, in its order, and stops at the first one given back; the host abandons the whole batch then, so the messages before it come again too (at least once, as every broker delivery). Keep the default cardinality, one message per call, unless the handlers are cheap to repeat.\n\n**The body.** `dataType: 'binary'` hands it over as it was sent. Without it the host parses JSON bodies; the handler writes them back as JSON, which loses nothing but the difference between a JSON string that holds JSON (`\"123\"`) and that JSON.\n\n**Tries.** `single-try` by default; the host’s `deliveryCount` counts them, and once `retries + 1` are spent the message goes to `<topic>.dlq`. Service Bus’s own `MaxDeliveryCount` must be above `retries + 1`, or Service Bus dead-letters it first.\n\n**Options** (`ServiceBusHandlerOptions`): `topic`, `broker` (`main` when left out), `group` (when several pushed listeners read the topic), `retryMode`, and `settleMs`, how long the call waits for the work the listeners deferred (2 seconds; `0` waits for nothing). `handle(message, context, options)` delivers without starting the application.",
+    examples: [
+      {
+        id: 'serverless-azure-service-bus',
+        title: 'The invoices function, triggered by its subscription',
+        intro:
+          'The billing service runs on a function app; its invoice listener reads `orders.order-created`. The trigger is registered beside the HTTP function, with the subscription name the driver gives the group.',
+        kind: 'code',
+        source:
+          'broker-mono workspaces/azure/README.md "On Azure Functions: the Service Bus trigger"; tests broker-t415, broker-t416',
+        result:
+          'each message of the subscription runs in the `@OnEvent` method of the topic; a handled one is completed, a failed try throws, so the host abandons the message and Service Bus delivers it again.',
+        code: `// src/functions/orders-created.ts
+import { app } from '@azure/functions';
+import { listeners } from '@leyyo/broker';
+import { BrokerAzure, functionsServiceBus } from '@leyyo/broker-azure';
+
+listeners.useMode('push'); // before the start
+app.serviceBusTopic('orders-created', {
+  topicName: 'orders.order-created',
+  subscriptionName: BrokerAzure.subscriptionOf('billing-service.invoices'),
+  connection: 'SERVICE_BUS',
+  dataType: 'binary', // the body as it was sent
+  handler: functionsServiceBus.handler({ topic: 'orders.order-created' }),
+});`,
+      },
+    ],
+    nest: 'A trigger function written by hand: it creates a standalone application context, takes a service out of it, and decides itself when to throw so Service Bus delivers the message again.',
+  },
+  {
+    id: 'gcp-pubsub',
+    level: 'scale',
+    label: 'Cloud Run functions: a function that Pub/Sub pushes to',
+    summary:
+      "A function that Pub/Sub pushes to takes its messages through the pushed listeners of `@leyyo/broker` (`listeners.useMode('push')`, before the start): no consumer of the driver starts, and `functionsPubsub` of `@leyyo/broker-gcp` hands the message to `listeners.deliver`. A CloudEvent function sits beside the HTTP function of `@leyyo/server-gcp`.\n\n**The topic** comes from the CloudEvent’s `source` (`//pubsub.googleapis.com/projects/<project>/topics/<topic>`). A route that takes the body of a push subscription itself calls `functionsPubsub.handle(body, { topic })`. An event that is no Pub/Sub push is the developer error `leyyo.broker.gcp.not-pubsub-push`.\n\n**The answer.** Pub/Sub acknowledges a push that is answered and pushes again one that fails, so a message given back throws the error of its try (or `BrokerUnavailableError`, 503).\n\n**Tries.** `single-try` by default. Pub/Sub counts the deliveries (`deliveryAttempt`) only for a subscription with a dead-letter policy; with one, once `retries + 1` are spent the message goes to `<topic>.dlq`, so keep its `maxDeliveryAttempts` above `retries + 1`. Without one every push is a first try and only Pub/Sub’s retention ends it. The wait between pushes is the subscription’s retry policy.\n\n**Options** (`PubsubHandlerOptions`): `topic`, `broker` (`main` when left out), `group` (when several pushed listeners read the topic), `retryMode`, and `settleMs`, how long the call waits for the work the listener deferred (2 seconds; `0` waits for nothing).",
+    examples: [
+      {
+        id: 'serverless-gcp-pubsub',
+        title: 'The invoices function, pushed to by Pub/Sub',
+        intro:
+          'The same listener on Cloud Run functions: a CloudEvent function beside the HTTP one, two lines long.',
+        kind: 'code',
+        source:
+          'broker-mono workspaces/gcp/README.md "On Cloud Run functions: Pub/Sub push"; test broker-t417',
+        result:
+          'the pushed message runs in the `@OnEvent` method of the topic named by the event’s `source`; a failed try throws, so Pub/Sub pushes the message again.',
+        code: `// src/index.ts
+import { cloudEvent } from '@google-cloud/functions-framework';
+import { listeners } from '@leyyo/broker';
+import { functionsPubsub } from '@leyyo/broker-gcp';
+
+listeners.useMode('push'); // before the start
+cloudEvent('orders-created', functionsPubsub.handler());`,
+      },
+    ],
+    nest: 'A CloudEvent function written by hand: it decodes the base64 `message.data` itself, takes a service out of a standalone application context, and throws by its own rule so Pub/Sub pushes again.',
   },
   {
     id: 'azure',
