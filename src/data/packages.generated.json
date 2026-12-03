@@ -886,7 +886,7 @@
         },
         {
           "name": "@leyyo/columnar-migrate",
-          "description": "Migrations and seeds of the columnar databases of @leyyo/columnar: steps in code, SQL files, history and lease in records",
+          "description": "Migrations and seeds of the columnar databases of @leyyo/columnar: steps in code, SQL files, history in a record, the lock on @leyyo/lock",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -1193,7 +1193,7 @@
         },
         {
           "name": "@leyyo/document-migrate",
-          "description": "Migrations and seeds of the document stores of @leyyo/document: steps in code, a history collection and a lease",
+          "description": "Migrations and seeds of the document stores of @leyyo/document: steps in code, a history collection and the lock of @leyyo/lock",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -1988,7 +1988,7 @@
         },
         {
           "name": "@leyyo/graphdb-migrate",
-          "description": "Migrations and seeds of the graph databases of @leyyo/graphdb: steps in code, files in each database's language, history and lease in records",
+          "description": "Migrations and seeds of the graph databases of @leyyo/graphdb: steps in code, files in each database's language, history in a record, the lock on @leyyo/lock",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -2712,7 +2712,7 @@
       "packages": [
         {
           "name": "@leyyo/migrate",
-          "description": "The shared engine of the migrations and seeds of the Leyyo data source areas: ordered steps, checksums, history, selection, tasks and a lease for stores without a lock",
+          "description": "The shared engine of the migrations and seeds of the Leyyo data source areas: ordered steps, checksums, history, selection, tasks and a lock on @leyyo/lock for stores without one",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -3648,7 +3648,7 @@
         },
         {
           "name": "@leyyo/search-migrate",
-          "description": "Migrations and seeds of the search engines of @leyyo/search: steps in code under a lease record, or from one task where the engine has no records",
+          "description": "Migrations and seeds of the search engines of @leyyo/search: steps in code under the lock of @leyyo/lock, or from one task where the engine has no records",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -3783,18 +3783,6 @@
             "auth",
             "authentication",
             "api-key"
-          ]
-        },
-        {
-          "name": "@leyyo/security-basic",
-          "description": "The Basic scheme of the Leyyo security: a user and a password in Authorization: Basic, verified by the application",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "security",
-            "auth",
-            "authentication",
-            "basic"
           ]
         },
         {
@@ -4415,7 +4403,7 @@
         },
         {
           "name": "@leyyo/timeseries-migrate",
-          "description": "Migrations and seeds of the time series databases of @leyyo/timeseries: steps in code under a lease record, or from one task where the database keeps plain records only",
+          "description": "Migrations and seeds of the time series databases of @leyyo/timeseries: steps in code under the lock of @leyyo/lock, or from one task where the database keeps plain records only",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -4720,7 +4708,7 @@
         },
         {
           "name": "@leyyo/vector-migrate",
-          "description": "Migrations and seeds of the vector stores of @leyyo/vector: steps in code under a lease marker, or from one task where the store has no markers",
+          "description": "Migrations and seeds of the vector stores of @leyyo/vector: steps in code under the lock of @leyyo/lock, or from one task where the store has no markers",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -5065,7 +5053,7 @@
         },
         {
           "name": "@leyyo/widecolumn-migrate",
-          "description": "Migrations and seeds of the wide column databases of @leyyo/widecolumn: steps in code, CQL files on Cassandra, a history table and a lease",
+          "description": "Migrations and seeds of the wide column databases of @leyyo/widecolumn: steps in code, CQL files on Cassandra, a history table and the lock of @leyyo/lock",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [

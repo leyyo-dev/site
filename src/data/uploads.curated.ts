@@ -45,9 +45,17 @@ const FQN = defineNamespace('velo.rentals');
 
 @Fqn(FQN)
 class StartDamagePhoto {
-  @Field('string') @IsFileName() name!: string; // never leaves its folder: no /, \\, . or ..
-  @Field('string') @MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] }) mediaType!: string; // an SVG can run scripts
-  @Field('number') @Max(10_000_000) sizeBytes!: number;
+  @Field('string')
+  @IsFileName()
+  name!: string; // never leaves its folder: no /, \\, . or ..
+
+  @Field('string')
+  @MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] })
+  mediaType!: string; // an SVG can run scripts
+
+  @Field('number')
+  @Max(10_000_000)
+  sizeBytes!: number;
 }
 
 // what the route's input pipeline does with the body of POST /damage-photos/start
@@ -145,10 +153,19 @@ const FQN = defineNamespace('velo.parking');
 @Fqn(FQN)
 @ImageDimensions({ minWidth: 640, maxWidth: 4096, maxPixels: 12_000_000 })
 class ParkingPhotoContent {
-  @Field('string') @MediaTypeIn({ allow: ['image/png', 'image/jpeg', 'image/webp'] }) mediaType!: string;
-  @Field('number') @Max(10_000_000) sizeBytes!: number;
-  @Field('number | undefined') width: number | undefined;
-  @Field('number | undefined') height: number | undefined;
+  @Field('string')
+  @MediaTypeIn({ allow: ['image/png', 'image/jpeg', 'image/webp'] })
+  mediaType!: string;
+
+  @Field('number')
+  @Max(10_000_000)
+  sizeBytes!: number;
+
+  @Field('number | undefined')
+  width: number | undefined;
+
+  @Field('number | undefined')
+  height: number | undefined;
 }
 
 // src/parking/parking-photo.service.ts: the end of the upload
@@ -192,7 +209,9 @@ const FQN = defineNamespace('velo.riders');
 @Fqn(FQN)
 class AvatarSize {
   // maxPixels: a 20000 x 20000 image is small on disk and huge in memory
-  @Field('unknown') @ImageDimensions({ ratio: 1, minWidth: 128, maxPixels: 4_000_000 }) size: unknown;
+  @Field('unknown')
+  @ImageDimensions({ ratio: 1, minWidth: 128, maxPixels: 4_000_000 })
+  size: unknown;
 }
 
 // the size the probe read from two uploads
@@ -273,9 +292,17 @@ const FQN = defineNamespace('velo.shops');
 
 @Fqn(FQN)
 class ShopDocumentContent {
-  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('number') @Max(20_000_000) sizeBytes!: number;
-  @Field('unknown') @IsVirusFree() scan!: ScanResult; // asks check for a scan, and checks its result
+  @Field('string')
+  @MediaTypeIn({ allow: ['application/pdf'] })
+  mediaType!: string;
+
+  @Field('number')
+  @Max(20_000_000)
+  sizeBytes!: number;
+
+  @Field('unknown')
+  @IsVirusFree()
+  scan!: ScanResult; // asks check for a scan, and checks its result
 }
 
 // src/main.ts: ScannerClamav.configure(SCANNER_CLAMAV_CONFIG).attach()
@@ -359,8 +386,12 @@ import { Post, Upload } from '@leyyo/common-http';
 import { Controller, UploadStorage, type UploadedFile } from '@leyyo/server';
 
 class DamageReportForm {
-  @Field('leyyo.core.PlainText') note!: string;
-  @Upload() @Field('leyyo.http.HttpFile') photo!: UploadedFile;
+  @Field('leyyo.core.PlainText')
+  note!: string;
+
+  @Upload()
+  @Field('leyyo.http.HttpFile')
+  photo!: UploadedFile;
 }
 
 @Controller({ path: '/damage-reports' })
@@ -401,7 +432,8 @@ NodeHttpProvider.create().http({ uploadLimitBytes: 52_428_800 }).attach();`,
         code: `// src/damage/damage-photo.controller.ts
 @Controller({ path: '/damage-photos' })
 class DamagePhotoController {
-  @InjectBucket('photos') accessor photos!: BucketBase;
+  @InjectBucket('photos')
+  accessor photos!: BucketBase;
 
   @Post('/start')
   @Input(StartDamagePhoto) // the declaration's rules run here: a 400 before any byte is sent
@@ -434,7 +466,8 @@ class DamagePhotoController {
 
 // src/reviews/video-scan.job.ts: a job of the application, for a video of 400 MB
 class VideoScanJob {
-  @InjectBucket('videos') accessor videos!: BucketBase;
+  @InjectBucket('videos')
+  accessor videos!: BucketBase;
 
   async run(key: string): Promise<void> {
     const { body } = await this.videos.get(key);
@@ -465,9 +498,16 @@ const FQN = defineNamespace('velo.riders');
 
 @Fqn(FQN)
 class LicenceContent {
-  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('number') sizeBytes!: number;
-  @Field('unknown') @IsVirusFree() scan!: ScanResult; // the verdict of GuardDuty
+  @Field('string')
+  @MediaTypeIn({ allow: ['application/pdf'] })
+  mediaType!: string;
+
+  @Field('number')
+  sizeBytes!: number;
+
+  @Field('unknown')
+  @IsVirusFree()
+  scan!: ScanResult; // the verdict of GuardDuty
 }
 
 const app = await testKit.app({ classes: [ScannerHost], setup: () => { ScannerMemory.create().configure({}).attach(); } }); // hide

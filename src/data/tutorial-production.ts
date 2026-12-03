@@ -414,7 +414,8 @@ import { FQN } from './namespace.ts';
 @Settings(FQN)
 export class RentalSettings {
   /** Taken off the price of every rental, in percent: an offer of the shop. */
-  @Field('leyyo.core.Integer') discountPercent = 0;
+  @Field('leyyo.core.Integer')
+  discountPercent = 0;
 }
 
 // Opens the field: a change of the settings file reaches it while the service runs.

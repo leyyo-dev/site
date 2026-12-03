@@ -208,6 +208,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'Overview', link: '/cli/' },
+            { label: 'Reference: every command', link: '/cli-reference/' },
             ...CLI_CATEGORIES.map((c) => ({
               label: c.label,
               collapsed: true,

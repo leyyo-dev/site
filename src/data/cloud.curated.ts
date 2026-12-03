@@ -38,7 +38,8 @@ const FQN = defineNamespace('velo.jobs');
 // onDemand: read when the driver first asks for it, not at every start
 @Config(FQN, { prefix: 'QUEUE_AWS', onDemand: true })
 class QueueAwsConfig extends awsCredentials.fieldsOf(Object) {
-  @Field('leyyo.core.PlainText | undefined') endpoint: string | undefined;
+  @Field('leyyo.core.PlainText | undefined')
+  endpoint: string | undefined;
 }
 
 // the pod's environment:

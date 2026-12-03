@@ -127,6 +127,7 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
     label: 'Cryptography, encodings and text',
     about: 'Hashes, encryption and key derivation, the encodings of bytes, ids, numbers and text.',
     rules: [
+      'RFC 9325',
       'FIPS 180-4',
       'W3C WebCryptoAPI',
       'NIST SP 800-38D',
@@ -179,6 +180,8 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
     about:
       'The protocols of brokers, mail and SMS, and of the legacy systems the platform reaches.',
     rules: [
+      'RFC 8314',
+      'RFC 3207',
       'AMQP 0-9-1',
       'MQTT 3.1.1 / 5.0',
       'RFC 5322',

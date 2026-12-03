@@ -102,7 +102,8 @@ import { Config, DeveloperError, Field, Fqn, Injectable } from '@leyyo/core';
 
 @Config('velo.rental.ToolsConfig', { prefix: 'TOOLS' })
 export class ToolsConfig {
-  @Field('leyyo.core.Integer') limit = 3;
+  @Field('leyyo.core.Integer')
+  limit = 3;
 }
 
 @Fqn('velo.rental.RentalTools')

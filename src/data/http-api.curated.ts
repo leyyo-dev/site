@@ -35,9 +35,14 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class BikeView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') model!: string;
-  @Field('leyyo.core.Integer') hourlyEur!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  model!: string;
+
+  @Field('leyyo.core.Integer')
+  hourlyEur!: number;
 }
 const bikes = [
   ['b-1', 'Trail Blazer', 9],
@@ -117,16 +122,25 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class BikeV1 {
-  @Field('leyyo.core.PlainText') model!: string;
-  @Field('leyyo.core.Integer') hourlyEur!: number;
+  @Field('leyyo.core.PlainText')
+  model!: string;
+
+  @Field('leyyo.core.Integer')
+  hourlyEur!: number;
 }
 class Price {
-  @Field('leyyo.core.Integer') amount!: number;
-  @Field("'EUR' | 'TRY'") currency!: 'EUR' | 'TRY';
+  @Field('leyyo.core.Integer')
+  amount!: number;
+
+  @Field("'EUR' | 'TRY'")
+  currency!: 'EUR' | 'TRY';
 }
 class BikeV2 {
-  @Field('leyyo.core.PlainText') model!: string;
-  @Field(Price) hourly!: Price;
+  @Field('leyyo.core.PlainText')
+  model!: string;
+
+  @Field(Price)
+  hourly!: Price;
 }
 
 @Controller({ path: '/bikes' })
@@ -211,16 +225,25 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class ReturnPhotoDto {
-  @Body() @Field('leyyo.core.PlainText') note!: string;
+  @Body()
+  @Field('leyyo.core.PlainText')
+  note!: string;
   @Upload({ maxSizeBytes: 1024, types: ['image/png', 'image/jpeg'] })
   @Field('leyyo.http.HttpFile')
   photo!: HttpFile;
 }
 class PhotoView {
-  @Field('leyyo.core.PlainText') note!: string;
-  @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.PlainText') type!: string;
-  @Field('leyyo.core.Integer') size!: number;
+  @Field('leyyo.core.PlainText')
+  note!: string;
+
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  type!: string;
+
+  @Field('leyyo.core.Integer')
+  size!: number;
 }
 
 @Controller({ path: '/returns' })
@@ -323,7 +346,9 @@ import { Controller, httpDownload, httpRedirect, HttpServerHost } from '@leyyo/s
 import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @Controller({ path: '/shop' })
@@ -458,23 +483,42 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 export class BikeQueryDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
-  @Query() @Field('leyyo.core.PlainText | undefined') station?: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Query()
+  @Field('leyyo.core.PlainText | undefined')
+  station?: string;
 }
 export class BikeChangeDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
-  @Body() @Field('leyyo.core.PlainText | undefined') station?: string;
-  @Body() @Field('leyyo.core.PlainText') @MaxLength(200) note!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Body()
+  @Field('leyyo.core.PlainText | undefined')
+  station?: string;
+
+  @Body()
+  @Field('leyyo.core.PlainText')
+  @MaxLength(200)
+  note!: string;
 }
 
 @Controller({ path: '/bikes' })
 @Public()
 export class BikeController {
-  @Get('/:bikeId') @Input(BikeQueryDto) @Output(BikeQueryDto)
+  @Get('/:bikeId')
+  @Input(BikeQueryDto)
+  @Output(BikeQueryDto)
   get(input: BikeQueryDto): BikeQueryDto {
     return input;
   }
-  @Patch('/:bikeId') @Input(BikeChangeDto) @Output(BikeChangeDto)
+
+  @Patch('/:bikeId')
+  @Input(BikeChangeDto)
+  @Output(BikeChangeDto)
   change(input: BikeChangeDto): BikeChangeDto {
     return input;
   }
@@ -581,8 +625,11 @@ export interface BikeChange extends BikeQuery {
 @Fqn(FQN)
 @Controller('bikes')
 export class BikeController {
-  @Get(':bikeId') get(input: BikeQuery) { return input; }
-  @Patch(':bikeId') change(input: BikeChange) { return input; }
+  @Get(':bikeId')
+  get(input: BikeQuery) { return input; }
+
+  @Patch(':bikeId')
+  change(input: BikeChange) { return input; }
 }
 
 // In a package: the same answer the server and the remote client use.
@@ -619,49 +666,77 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class CategoryDto {
-  @Path() @Field('leyyo.core.PlainText') category!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  category!: string;
 }
 class SlugDto {
-  @Path() @Field('leyyo.core.PlainText') slug!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  slug!: string;
 }
 class BrandDto {
-  @Path() @Field('leyyo.core.PlainText') id!: string; // the path says :brandId
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string; // the path says :brandId
 }
 class CategoryView {
-  @Field('leyyo.core.PlainText') category!: string;
+  @Field('leyyo.core.PlainText')
+  category!: string;
 }
 class SlugView {
-  @Field('leyyo.core.PlainText') slug!: string;
+  @Field('leyyo.core.PlainText')
+  slug!: string;
 }
 class BrandView {
-  @Field('leyyo.core.PlainText') brand!: string;
+  @Field('leyyo.core.PlainText')
+  brand!: string;
 }
 class StockView {
-  @Field('leyyo.core.Integer') inStock!: number;
+  @Field('leyyo.core.Integer')
+  inStock!: number;
 }
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @Controller({ path: '/catalog' })
 @Public()
 class CatalogController {
-  @Get('/categories/:category') @Input(CategoryDto) @Output(CategoryView) one(input: CategoryDto): CategoryView {
+  @Get('/categories/:category')
+  @Input(CategoryDto)
+  @Output(CategoryView)
+  one(input: CategoryDto): CategoryView {
     return { category: input.category };
   }
-  @Get('/categories/all') @Output(CategoryView) all(): CategoryView {
+
+  @Get('/categories/all')
+  @Output(CategoryView)
+  all(): CategoryView {
     return { category: 'every one' };
   }
-  @Get('/categories/:slug') @Input(SlugDto) @Output(SlugView) bySlug(input: SlugDto): SlugView {
+
+  @Get('/categories/:slug')
+  @Input(SlugDto)
+  @Output(SlugView)
+  bySlug(input: SlugDto): SlugView {
     return { slug: input.slug };
   }
-  @Get('/brands/:brandId') @Input(BrandDto) @Output(BrandView) brand(input: BrandDto): BrandView {
+
+  @Get('/brands/:brandId')
+  @Input(BrandDto)
+  @Output(BrandView)
+  brand(input: BrandDto): BrandView {
     return { brand: input.id };
   }
 }
 @Controller({ path: '/stock' })
 class StockController {
-  @Get('/:bikeId') @Output(StockView) count(): StockView {
+  @Get('/:bikeId')
+  @Output(StockView)
+  count(): StockView {
     return { inStock: 4 };
   }
 }
@@ -670,9 +745,17 @@ class StockController {
 @Public()
 class ReturnsController {
   // 204 says the answer has no body: \`@Output('undefined')\` agrees with it.
-  @Post('/:bikeId') @Input(BikeIdDto) @Output('undefined') @Status(204) take(_input: BikeIdDto): void {}
+  @Post('/:bikeId')
+  @Input(BikeIdDto)
+  @Output('undefined')
+  @Status(204)
+  take(_input: BikeIdDto): void {}
   // A 204 never sends what this handler returns.
-  @Delete('/:bikeId') @Input(BikeIdDto) @Output(StockView) @Status(204) cancel(_input: BikeIdDto): StockView {
+  @Delete('/:bikeId')
+  @Input(BikeIdDto)
+  @Output(StockView)
+  @Status(204)
+  cancel(_input: BikeIdDto): StockView {
     return { inStock: 4 };
   }
 }
@@ -788,7 +871,8 @@ const lockedAs423: HttpErrorFilter = ({ error, standard, body }) =>
 @Controller({ path: '/rentals' })
 @Public()
 class RentalController {
-  @Post('/r-1042/close') close() {
+  @Post('/r-1042/close')
+  close() {
     throw new RentalLockedError({ rentalId: 'r-1042' });
   }
 }
@@ -796,7 +880,8 @@ class RentalController {
 @Public()
 @ErrorFilter(lockedAs423)
 class ReturnController {
-  @Post('/r-1042') take() {
+  @Post('/r-1042')
+  take() {
     throw new RentalLockedError({ rentalId: 'r-1042' });
   }
   @Post('/r-1042/v2')
@@ -851,7 +936,8 @@ import { Controller, Download, HttpServerHost, Redirect } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class ReturnDto {
-  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 interface Receipt {
   no: string;
@@ -910,8 +996,11 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class DockView {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.Integer') dock!: number;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.Integer')
+  dock!: number;
 }
 
 @Controller({ path: '/stations' })
@@ -955,8 +1044,13 @@ const VIDEO = new TextEncoder().encode('0123456789'); // hide
 const VIDEO_TAG = '"rv-77-v1"'; // hide
 
 class VideoQuery {
-  @Header('Range') @Field('leyyo.core.PlainText | undefined') range?: string;
-  @Header('If-None-Match') @Field('leyyo.core.PlainText | undefined') ifNoneMatch?: string;
+  @Header('Range')
+  @Field('leyyo.core.PlainText | undefined')
+  range?: string;
+
+  @Header('If-None-Match')
+  @Field('leyyo.core.PlainText | undefined')
+  ifNoneMatch?: string;
 }
 
 @Controller({ path: '/repairs' })
@@ -1027,7 +1121,8 @@ import { Controller, Download, HttpServerHost, httpServer } from '@leyyo/server'
 import { testKit } from '@leyyo/test'; // hide
 
 class RideCount {
-  @Field('leyyo.core.Integer') rides!: number;
+  @Field('leyyo.core.Integer')
+  rides!: number;
 }
 
 @Controller({ path: '/rides' })
@@ -1085,13 +1180,18 @@ import { Controller, HttpServerHost, parseForm, parseQuery } from '@leyyo/server
 import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @Controller({ path: '/bikes' })
 @Public() // open on purpose; a route without security is closed in production
 class BikeController {
-  @Get('/:bikeId') @Input(BikeIdDto) @Output(BikeIdDto) one(input: BikeIdDto): BikeIdDto {
+  @Get('/:bikeId')
+  @Input(BikeIdDto)
+  @Output(BikeIdDto)
+  one(input: BikeIdDto): BikeIdDto {
     return input;
   }
 }
@@ -1141,10 +1241,15 @@ import { testKit } from '@leyyo/test'; // hide
 @Controller({ path: '/rentals' })
 @Public() // open on purpose; a route without security is closed in production
 class RentalController {
-  @Post() @Output('string') open(): string {
+  @Post()
+  @Output('string')
+  open(): string {
     return 'r-1043';
   }
-  @Get() @Output('string') list(): string {
+
+  @Get()
+  @Output('string')
+  list(): string {
     return 'r-1042, r-1043';
   }
 }
@@ -1197,18 +1302,28 @@ import { Controller, httpCall, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class CallView {
-  @Field('leyyo.core.PlainText') method!: string;
-  @Field('leyyo.core.PlainText') route!: string;
-  @Field('leyyo.core.PlainText') path!: string;
+  @Field('leyyo.core.PlainText')
+  method!: string;
+
+  @Field('leyyo.core.PlainText')
+  route!: string;
+
+  @Field('leyyo.core.PlainText')
+  path!: string;
 }
 
 @Controller({ path: '/bikes' })
 @Public() // open on purpose; a route without security is closed in production
 class BikeController {
-  @Get('/:bikeId') @Input(BikeIdDto) @Output(CallView) one(): CallView {
+  @Get('/:bikeId')
+  @Input(BikeIdDto)
+  @Output(CallView)
+  one(): CallView {
     return Object.assign(new CallView(), { method: httpCall.method, route: httpCall.route, path: httpCall.path });
   }
 }
@@ -1296,7 +1411,8 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class PaymentWebhookHost {
-  @OnBootstrap({ before: [HttpServerHost] }) mount() {
+  @OnBootstrap({ before: [HttpServerHost] })
+  mount() {
     httpServer.addRoute({
       method: 'POST',
       path: '/webhooks/payments',

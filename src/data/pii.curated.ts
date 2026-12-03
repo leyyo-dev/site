@@ -131,12 +131,27 @@ export const PII_SINKS: readonly PiiSink[] = [
 import { Field, Pii, Secret, logger, parseInput } from '@leyyo/core';
 
 class PersonDto {
-  @Field('leyyo.core.Email') @Pii() email!: string;
-  @Field('leyyo.core.PlainText') @Pii({ mask: 'partial' }) phone!: string; // support asks for the last digits
-  @Field('leyyo.core.PlainText') @Pii({ mask: 'remove' }) birthDate!: string; // no line ever needs it
-  @Field('leyyo.core.PlainText') @Secret() recoveryCode!: string;
-  @Field('leyyo.core.Email') workEmail!: string; // its validator masks it anyway
-  @Field('leyyo.core.PlainText') city!: string;
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Pii({ mask: 'partial' })
+  phone!: string; // support asks for the last digits
+
+  @Field('leyyo.core.PlainText')
+  @Pii({ mask: 'remove' })
+  birthDate!: string; // no line ever needs it
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  recoveryCode!: string;
+
+  @Field('leyyo.core.Email')
+  workEmail!: string; // its validator masks it anyway
+
+  @Field('leyyo.core.PlainText')
+  city!: string;
 }
 
 // src/riders/sign-up.service.ts
@@ -182,8 +197,12 @@ logger.info('Calling the supplier', {
 import { Field, Pii, logger, parseInput } from '@leyyo/core';
 
 class DeliveryDto {
-  @Field('leyyo.core.PlainText') @Pii() recipientName!: string;
-  @Field('leyyo.core.PlainText') city!: string;
+  @Field('leyyo.core.PlainText')
+  @Pii()
+  recipientName!: string;
+
+  @Field('leyyo.core.PlainText')
+  city!: string;
 }
 
 // src/deliveries/deliveries.service.ts
@@ -252,7 +271,9 @@ const FQN = defineNamespace('velo.shop');
 // src/riders/contact.dto.ts
 @Fqn(FQN) // its name in errors and contracts: velo.shop.ContactDto
 class ContactDto {
-  @Field('leyyo.core.Email') @Pii() email!: string;
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
 }
 
 // src/riders/contact.controller.ts
@@ -276,7 +297,9 @@ const FQN = defineNamespace('velo.shop');
 
 // src/riders/applicant.dto.ts
 class ApplicantDto {
-  @Field('leyyo.core.Email') @Pii() email!: string;
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
 }
 
 // src/riders/sign-up-refused.error.ts
@@ -315,8 +338,13 @@ out('token', error.sensitive['token']); // only the code that caught it reads th
 import { Field, Pii, Secret, parseInput, transform } from '@leyyo/core';
 
 class SupplierAccountDto {
-  @Field('leyyo.core.Email') @Pii() email!: string;
-  @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  apiKey!: string;
 }
 
 // src/suppliers/supplier-account.controller.ts
@@ -347,8 +375,13 @@ import { Field, Pii, Secret } from '@leyyo/core';
 import { SchemaBuilder } from '@leyyo/doc';
 
 class SupplierAccountDto {
-  @Field('leyyo.core.Email') @Pii() email!: string;
-  @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  apiKey!: string;
 }
 
 // What the document says of each field

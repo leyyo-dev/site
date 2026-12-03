@@ -20,6 +20,20 @@
         "code": "{\n  \"http-server\": \"fastify\"\n}"
       }
     ],
+    "providers-transport-refused": [
+      {
+        "label": "(e as DeveloperError).code",
+        "code": "\"leyyo.core.transport.refused\""
+      },
+      {
+        "label": "(e as DeveloperError).message",
+        "code": "\"http (main) would leave the machine in plain text: http://stock.velo.internal:8040\""
+      },
+      {
+        "label": "(e as DeveloperError).params['fix']",
+        "code": "\"Use TLS with the certificate verified (https://, wss://, ssl: true; a private CA goes to the driver's ca option, never rejectUnauthorized: false), in the baseUrl of the HttpClient (or its @RemoteService), or its insecure option. Only when something else protects the path, state it: for a whole network (a service mesh doing mTLS), once for the deployment, TRANSPORT_TRUSTED_HOSTS=*.svc.cluster.local with TRANSPORT_TRUSTED_REASON; for this connection alone (a legacy server on a closed network), insecure: { reason: 'closed network' }.\""
+      }
+    ],
     "providers-connections": [
       {
         "label": "sessions",
@@ -44,6 +58,32 @@
       {
         "label": "error.params['$status']",
         "code": "503"
+      }
+    ],
+    "providers-transport-reason": [
+      {
+        "label": "transportPolicy.exceptions()",
+        "code": "[\n  {\n    \"kind\": \"http\",\n    \"name\": \"main\",\n    \"address\": \"http://tariffs.depot.velo.internal:8080\",\n    \"tls\": \"none\",\n    \"hasCredentials\": false,\n    \"reason\": \"closed line to the depot; the server speaks no TLS\",\n    \"environment\": \"production\"\n  }\n]"
+      }
+    ],
+    "providers-transport-no-reason": [
+      {
+        "label": "(e as DeveloperError).code",
+        "code": "\"leyyo.core.transport.no-reason\""
+      },
+      {
+        "label": "(e as DeveloperError).message",
+        "code": "\"The exception of http (main) gives no reason, and production needs one: http://tariffs.depot.velo.internal:8080\""
+      }
+    ],
+    "providers-transport-trusted": [
+      {
+        "label": "transportPolicy.exceptions()",
+        "code": "[\n  \"http://stock.rental.svc.cluster.local:8040 by *.svc.cluster.local: service mesh mTLS (Istio)\",\n  \"http://pricing.rental.svc:8040 by *.svc: service mesh mTLS (Istio)\"\n]"
+      },
+      {
+        "label": "(e as DeveloperError).code",
+        "code": "\"leyyo.core.transport.refused\""
       }
     ],
     "providers-refused": [
@@ -90,6 +130,24 @@
       {
         "label": "receipts.isListening",
         "code": "true"
+      }
+    ],
+    "providers-own-transport": [
+      {
+        "label": "on the laptop",
+        "code": "\"loopback\""
+      },
+      {
+        "label": "with TLS",
+        "code": "\"secure\""
+      },
+      {
+        "label": "(e as DeveloperError).message",
+        "code": "\"sms-gateway (main) would leave the machine in plain text: gateway.sms.example:2775\""
+      },
+      {
+        "label": "(e as DeveloperError).params['hint']",
+        "code": "\"Off loopback a connection goes with verified TLS in every environment: anyone on the way could read its credentials and its data, or answer in place of the server.\""
       }
     ],
     "providers-own-pool": [

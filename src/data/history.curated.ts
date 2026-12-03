@@ -145,14 +145,15 @@ out('sale.correlationId', sale.correlationId); // paste it into the log search`,
         intro:
           'The back office shows the last five changes of a bike under its details. The remote is injected like any class; the setup is one key in the `.env`.',
         kind: 'code',
-        code: `// back office, .env: HISTORY_REMOTE_BASE_URL=http://history-service:7252/history-service
+        code: `// back office, .env: HISTORY_REMOTE_BASE_URL=https://history-service:7252/history-service
 // back office, src/fleet/bike-audit.service.ts
 import { Inject, Injectable } from '@leyyo/core';
 import { HistoryRecordQuery, HistoryRemote } from '@leyyo/history-contracts';
 
 @Injectable()
 export class BikeAudit {
-  @Inject(HistoryRemote) private accessor _history!: HistoryRemote;
+  @Inject(HistoryRemote)
+  private accessor _history!: HistoryRemote;
 
   lastChanges(bikeId: string) {
     const query = Object.assign(new HistoryRecordQuery(), { entity: 'velo.catalog.Bike', recordId: bikeId, limit: 5 });

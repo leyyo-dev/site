@@ -145,7 +145,8 @@ import type { Bike } from './rentals.dto.ts';
 @Fqn(FQN)
 @Public()
 export class BikesController {
-  @Inject(BikeService) accessor bikes!: BikeService;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
 
   /** Adds a bike to the fleet. */
   @Post()
@@ -169,8 +170,11 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 @Fqn(FQN)
 @Public()
 export class RentalsController {
-  @Inject(BikeService) accessor bikes!: BikeService;
-  @Inject(RentalService) accessor rentals!: RentalService;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
+
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
 
   /** Rents a bike of the fleet. */
   @Post()
@@ -243,8 +247,11 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 @Fqn(FQN)
 @Public()
 export class RentalsController {
-  @Inject(BikeService) accessor bikes!: BikeService;
-  @Inject(RentalService) accessor rentals!: RentalService;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
+
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
 
   /** Rents a bike of the fleet, unless it is out already. */
   @Post()
@@ -277,9 +284,14 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 @Fqn(FQN)
 @Public()
 export class RentalsController {
-  @Inject(BikeService) accessor bikes!: BikeService;
-  @Inject(RentalService) accessor rentals!: RentalService;
-  @InjectConfig(RentalsConfig) accessor config!: RentalsConfig;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
+
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
+
+  @InjectConfig(RentalsConfig)
+  accessor config!: RentalsConfig;
 
   /** Rents a bike of the fleet, unless it is out already. */
   @Post()
@@ -320,7 +332,8 @@ import type { Bike } from './rentals.dto.ts';
 @Injectable()
 @Fqn(FQN)
 export class BikeService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async insert(bike: Bike): Promise<Bike> {
     await this.db.execute('INSERT INTO bikes (id, model, kind) VALUES (?, ?, ?)', [
@@ -359,7 +372,8 @@ const COLUMNS = 'id, bike_id AS bikeId, rider, hours, total_eur AS totalEur';
 @Injectable()
 @Fqn(FQN)
 export class RentalService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async insert(rental: Omit<Rental, 'id'>): Promise<Rental> {
     const { rows } = await this.db.execute<Rental>(
@@ -392,7 +406,8 @@ import type { Bike } from './rentals.dto.ts';
 @Fqn(FQN)
 @Public()
 export class BikesController {
-  @Inject(BikeService) accessor bikes!: BikeService;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
 
   /** Adds a bike to the fleet. */
   @Post()
@@ -531,9 +546,14 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 @Fqn(FQN)
 @Public()
 export class RentalsController extends RentalsApi {
-  @Inject(BikeService) accessor bikes!: BikeService;
-  @Inject(RentalService) accessor rentals!: RentalService;
-  @InjectConfig(RentalsConfig) accessor config!: RentalsConfig;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
+
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
+
+  @InjectConfig(RentalsConfig)
+  accessor config!: RentalsConfig;
 
   override async rent(input: NewRental): Promise<Rental> {
     if ((await this.bikes.find(input.bikeId)) === undefined) {
@@ -579,7 +599,7 @@ describe('rentals, called through the contract', () => {
     config: {
       SQL_SQLITE_FILE: ':memory:',
       SQL_MIGRATE_ON_START: 'true',
-      RENTALS_REMOTE_BASE_URL: 'http://rentals.velo.test',
+      RENTALS_REMOTE_BASE_URL: 'https://rentals.velo.test',
     },
     setup: () => {
       SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();

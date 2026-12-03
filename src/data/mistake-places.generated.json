@@ -7,15 +7,12 @@
           "broker-d270",
           "broker-d272"
         ],
-        "push": [
-          "broker-d266",
-          "broker-d366"
-        ],
-        "lease": [
-          "broker-d268"
-        ],
         "listeners": [
+          "broker-d266",
           "broker-d274"
+        ],
+        "lazy-listeners": [
+          "broker-d268"
         ],
         "retries": [
           "broker-d277"
@@ -28,6 +25,9 @@
           "broker-d363",
           "broker-d365",
           "broker-d367"
+        ],
+        "push": [
+          "broker-d366"
         ]
       },
       "rest": []
@@ -270,8 +270,10 @@
     },
     "providers": {
       "sections": {
+        "transport-exceptions": [
+          "common-d1256"
+        ],
         "connections": [
-          "common-d1256",
           "common-d1261"
         ],
         "own-connection": [
@@ -636,7 +638,7 @@
         "drivers": [
           "queue-d168"
         ],
-        "connect": [
+        "retries": [
           "queue-d169"
         ],
         "push": [

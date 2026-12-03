@@ -237,7 +237,8 @@ import { testKit } from '@leyyo/test'; // hide
 // src/fleet/bike-photo.service.ts
 @Injectable()
 class BikePhotoService {
-  @InjectBucket('photos') accessor photos!: BucketBase; // main.ts: BucketS3.create('photos').configure(BUCKET_S3_CONFIG)
+  @InjectBucket('photos')
+  accessor photos!: BucketBase; // main.ts: BucketS3.create('photos').configure(BUCKET_S3_CONFIG)
 
   async save(bikeId: string, image: Uint8Array): Promise<string> {
     await this.photos.put(\`bikes/\${bikeId}.jpg\`, image, { contentType: 'image/jpeg' });

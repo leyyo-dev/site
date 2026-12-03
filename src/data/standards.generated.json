@@ -1955,7 +1955,7 @@
         }
       ],
       "group": "security",
-      "sees": 1
+      "sees": 2
     },
     {
       "rule": "RFC 7518",
@@ -2007,7 +2007,7 @@
         },
         {
           "name": "security-basic",
-          "repo": "security-mono"
+          "repo": null
         }
       ],
       "group": "security",
@@ -2236,6 +2236,66 @@
       ],
       "group": "http",
       "sees": 41
+    },
+    {
+      "rule": "RFC 9325",
+      "description": "Secure use of TLS: a connection that leaves the machine goes with TLS and the server's certificate verified; plain text, opportunistic TLS and unverified TLS need an exception with a reason (the transport policy).",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "http",
+          "repo": "http-mono"
+        },
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        },
+        {
+          "name": "email-smtp",
+          "repo": "email-mono"
+        },
+        {
+          "name": "graphdb-gremlin",
+          "repo": "graphdb-mono"
+        },
+        {
+          "name": "sql-postgres",
+          "repo": "sql-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 4
+    },
+    {
+      "rule": "RFC 8314",
+      "description": "Cleartext considered obsolete for e-mail: SMTP submission requires TLS (implicit, or STARTTLS that must succeed) off loopback.",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        },
+        {
+          "name": "email-smtp",
+          "repo": "email-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 3
+    },
+    {
+      "rule": "RFC 3207",
+      "description": "SMTP STARTTLS: an upgrade only when the server offers it can be stripped on the way, so it is required (`requireTLS`).",
+      "packages": [
+        {
+          "name": "email-smtp",
+          "repo": "email-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 1
     },
     {
       "rule": "RFC 9113",

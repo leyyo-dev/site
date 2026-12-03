@@ -49,7 +49,7 @@ const EVENTS = [
 /** What each key of the service does. */
 const KEY_MEANS: Record<string, string> = {
   HISTORY_REMOTE_BASE_URL:
-    'the history service with its context path, for `HistoryRemote` (`http://history-service:7252/history-service`)',
+    'the history service with its context path, for `HistoryRemote` (`https://history-service:7252/history-service`)',
   HISTORY_ENTITIES: 'the entity FQNs whose history is kept, separated by `;`',
   HISTORY_FROM_BEGINNING: 'a new consumer group starts at the oldest message the broker keeps',
   HISTORY_BROKER_DRIVER: '`kafka`, `nats` or `rabbitmq`; the driver reads its own `BROKER_*` keys',

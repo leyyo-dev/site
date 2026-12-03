@@ -187,17 +187,20 @@ const Midnight = nightlyDef.alias({ fqn: FQN.of('Midnight') }).factory(() => nig
 
 @Job()
 class StockReport {
-  @Nightly('02:00') run() {}
+  @Nightly('02:00')
+  run() {}
 }
 
 @Job()
 class Backup {
-  @Midnight() run() {}
+  @Midnight()
+  run() {}
 }
 
 // src/prices/price-export.job.ts: the @Job is missing
 class PriceExport {
-  @Nightly() run() {}
+  @Nightly()
+  run() {}
 }
 try {
   registry.link(PriceExport); // hide
@@ -352,10 +355,13 @@ registry.onApply(countedDef, ({ entry }) => counters.push(\`\${String(entry.memb
 
 // src/prices/price.service.ts
 class PriceService {
-  @Counted('price.quote') quote(hours: number) {
+  @Counted('price.quote')
+  quote(hours: number) {
     return hours * 9;
   }
-  @Counted('price.refund') refund() {
+
+  @Counted('price.refund')
+  refund() {
     return 0;
   }
 }

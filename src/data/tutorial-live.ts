@@ -253,7 +253,8 @@ import type { Rental } from './rentals.dto.ts';
 @Authenticate()
 @LoadPermissions()
 export class RentalResolver {
-  @Inject(RentalService) accessor table!: RentalService;
+  @Inject(RentalService)
+  accessor table!: RentalService;
 
   /** A page of every rental, by id. */
   @GraphqlQuery()
@@ -365,7 +366,8 @@ export const DESK_ROOM = 'desk';
 @Authenticate()
 @LoadPermissions()
 export class DeskScreenSocket extends DeskScreenApi {
-  @Inject(RentalService) accessor rentals!: RentalService;
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
 
   /** The \`auth\` message: the token is checked here, once for the connection. */
   @OnAuthenticate()

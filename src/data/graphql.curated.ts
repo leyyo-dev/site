@@ -42,20 +42,29 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class BikeDto {
-  @Field('string') id!: string;
-  @Field('string') model!: string;
-  @Field('leyyo.core.Integer') weightGrams!: number;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  model!: string;
+
+  @Field('leyyo.core.Integer')
+  weightGrams!: number;
 }
 
 @Fqn(FQN)
 class BikeIdDto {
-  @Field('string') id!: string;
+  @Field('string')
+  id!: string;
 }
 
 @Fqn(FQN)
 class RenameBikeDto {
-  @Field('string') id!: string;
-  @Field('string') model!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  model!: string;
 }
 
 const fleet = new Map<string, BikeDto>([
@@ -148,28 +157,54 @@ defineLiteral(RentalStatusItems, FQN.of('RentalStatus'));
 @Fqn(FQN)
 @Description('A rental of one bike by one rider')
 class RentalDto {
-  @Field('string') id!: string;
-  @Field('velo.rental.RentalStatus') status!: RentalStatus;
-  @Field('date') startedAt!: Date;
-  @Field('date | undefined') endedAt?: Date;
-  @Field('number') priceEur!: number;
-  @Field('leyyo.core.Integer') meters!: number;
-  @Field('leyyo.core.Port') dockPort!: number;
-  @Field('bigint') ledgerNo!: bigint;
-  @Field('leyyo.core.Email') riderEmail!: string;
-  @Field('boolean') isPaid!: boolean;
-  @Deprecated('Use priceEur') @Field('number | undefined') price?: number;
+  @Field('string')
+  id!: string;
+
+  @Field('velo.rental.RentalStatus')
+  status!: RentalStatus;
+
+  @Field('date')
+  startedAt!: Date;
+
+  @Field('date | undefined')
+  endedAt?: Date;
+
+  @Field('number')
+  priceEur!: number;
+
+  @Field('leyyo.core.Integer')
+  meters!: number;
+
+  @Field('leyyo.core.Port')
+  dockPort!: number;
+
+  @Field('bigint')
+  ledgerNo!: bigint;
+
+  @Field('leyyo.core.Email')
+  riderEmail!: string;
+
+  @Field('boolean')
+  isPaid!: boolean;
+
+  @Deprecated('Use priceEur')
+  @Field('number | undefined')
+  price?: number;
 }
 
 @Fqn(FQN)
 class RentalFilterDto {
-  @Field('velo.rental.RentalStatus | undefined') status?: RentalStatus;
-  @Field('leyyo.core.Integer') limit = 20;
+  @Field('velo.rental.RentalStatus | undefined')
+  status?: RentalStatus;
+
+  @Field('leyyo.core.Integer')
+  limit = 20;
 }
 
 @Fqn(FQN)
 class ReturnRentalDto {
-  @Field('string') id!: string;
+  @Field('string')
+  id!: string;
 }
 
 @GraphqlResolver()
@@ -223,13 +258,17 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class StationDto {
-  @Field('string') name!: string;
-  @Field('leyyo.core.Integer') freeDocks!: number;
+  @Field('string')
+  name!: string;
+
+  @Field('leyyo.core.Integer')
+  freeDocks!: number;
 }
 
 @Fqn(FQN)
 class CloseStationDto {
-  @Field('string') name!: string;
+  @Field('string')
+  name!: string;
 }
 
 @GraphqlResolver()
@@ -367,14 +406,20 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(PEOPLE)
 class RiderDto {
-  @Field('string') id!: string;
-  @Field('string') name!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  name!: string;
 }
 
 @Fqn(RENTAL)
 class RentalDto {
-  @Field('string') id!: string;
-  @Field('string') riderId!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  riderId!: string;
 }
 
 const riders = new Map([['p-1', 'Ada'], ['p-2', 'Alan'], ['p-3', 'Grace']]);
@@ -517,17 +562,24 @@ const FLEET = defineNamespace('velo.fleet');
 
 @Fqn(GEO)
 class CityDto {
-  @Field('string') name!: string;
+  @Field('string')
+  name!: string;
 }
 @Fqn(GEO)
 class StationDto {
-  @Field('string') name!: string;
-  @Field('velo.geo.CityDto') city!: CityDto;
+  @Field('string')
+  name!: string;
+
+  @Field('velo.geo.CityDto')
+  city!: CityDto;
 }
 @Fqn(FLEET)
 class BikeDto {
-  @Field('string') id!: string;
-  @Field('velo.geo.StationDto') station!: StationDto;
+  @Field('string')
+  id!: string;
+
+  @Field('velo.geo.StationDto')
+  station!: StationDto;
 }
 
 @GraphqlResolver()
@@ -597,7 +649,8 @@ defineLiteral(RentalStatusItems, FQN.of('RentalStatus'));
 
 @Fqn(FQN)
 class RentalQueryDto {
-  @Field('velo.rental.RentalStatus') status!: RentalStatus;
+  @Field('velo.rental.RentalStatus')
+  status!: RentalStatus;
 }
 
 
@@ -656,8 +709,12 @@ fieldGuard.use(fieldAccess);
 
 @Fqn(FQN)
 class MechanicDto {
-  @Field('string') name!: string;
-  @CanView({ role: ['fleet-manager'] }) @Field('number | undefined') hourlyWageEur?: number;
+  @Field('string')
+  name!: string;
+
+  @CanView({ role: ['fleet-manager'] })
+  @Field('number | undefined')
+  hourlyWageEur?: number;
 }
 
 
@@ -708,9 +765,16 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class SupplierAccountDto {
-  @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.Email') @Pii() email!: string;
-  @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  apiKey!: string;
 }
 
 @GraphqlResolver()
@@ -761,12 +825,16 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class StationIdDto {
-  @Field('string') stationId!: string;
+  @Field('string')
+  stationId!: string;
 }
 @Fqn(FQN)
 class DockChangeDto {
-  @Field('string') stationId!: string;
-  @Field('leyyo.core.Integer') freeDocks!: number;
+  @Field('string')
+  stationId!: string;
+
+  @Field('leyyo.core.Integer')
+  freeDocks!: number;
 }
 
 
@@ -846,12 +914,16 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class StationIdDto {
-  @Field('string') stationId!: string;
+  @Field('string')
+  stationId!: string;
 }
 @Fqn(FQN)
 class DockChangeDto {
-  @Field('leyyo.core.Integer') freeDocks!: number;
-  @Field('string') seenBy!: string;
+  @Field('leyyo.core.Integer')
+  freeDocks!: number;
+
+  @Field('string')
+  seenBy!: string;
 }
 
 @GraphqlResolver()
@@ -930,7 +1002,8 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class StationDto {
-  @Field('string') name!: string;
+  @Field('string')
+  name!: string;
 }
 
 @GraphqlResolver(StationDto)
@@ -999,13 +1072,18 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class BikeKeyDto {
-  @Field('string') id!: string;
+  @Field('string')
+  id!: string;
 }
 
 @Fqn(FQN)
 class BikeDto {
-  @Field('string') id!: string;
-  @GraphqlExternal() @Field('leyyo.core.Integer') weightGrams!: number;
+  @Field('string')
+  id!: string;
+
+  @GraphqlExternal()
+  @Field('leyyo.core.Integer')
+  weightGrams!: number;
 }
 
 @GraphqlResolver(BikeDto)
@@ -1108,21 +1186,27 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 @GraphqlInterface()
 @Fqn(FQN)
 class LookupDto {
-  @Field('string') id!: string;
-  @Field('string') name!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  name!: string;
 }
 @Fqn(FQN)
 class BrandLookupDto extends LookupDto {
-  @Field('string | undefined') country?: string;
+  @Field('string | undefined')
+  country?: string;
 }
 
 @Fqn(FQN)
 class BikeDto {
-  @Field('string') model!: string;
+  @Field('string')
+  model!: string;
 }
 @Fqn(FQN)
 class PartDto {
-  @Field('string') sku!: string;
+  @Field('string')
+  sku!: string;
 }
 variants.define('__typename', undefined, { Bike: BikeDto, Part: PartDto });
 graphqlUnions.name('SearchResult', [BikeDto, PartDto]);
@@ -1130,11 +1214,13 @@ graphqlUnions.name('SearchResult', [BikeDto, PartDto]);
 @GraphqlName('BikeFilter')
 @Fqn(FQN)
 class BikeFilterDto {
-  @Field('string') text!: string;
+  @Field('string')
+  text!: string;
 }
 @Fqn(FQN)
 class SearchDto {
-  @Field('velo.catalog.BikeFilterDto') filter!: BikeFilterDto;
+  @Field('velo.catalog.BikeFilterDto')
+  filter!: BikeFilterDto;
 }
 
 @GraphqlResolver()
@@ -1190,8 +1276,11 @@ const FQN = defineNamespace('velo.stock');
 
 @Fqn(FQN)
 class StockDto {
-  @Field('string') sku!: string;
-  @Field('leyyo.core.Port') count!: number;
+  @Field('string')
+  sku!: string;
+
+  @Field('leyyo.core.Port')
+  count!: number;
 }
 
 @GraphqlResolver()
@@ -1252,7 +1341,8 @@ config.load({ sources: [envSource({ env: { DEPLOY_ENV: 'development' } })] }); /
 
 @Fqn(FQN)
 class BikeDto {
-  @Field('string') id!: string;
+  @Field('string')
+  id!: string;
 }
 
 @GraphqlResolver(BikeDto)

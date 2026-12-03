@@ -303,7 +303,8 @@ import { testKit } from '@leyyo/test'; // hide
 // src/fleet/fleet.service.ts
 @Injectable()
 class Fleet {
-  @InjectTimeseries('fleet') accessor db!: TimeseriesBase;
+  @InjectTimeseries('fleet')
+  accessor db!: TimeseriesBase;
 
   async report(bike: string, shop: string, level: number, time: Date): Promise<void> {
     await this.db.write([{ measurement: 'battery', tags: { bike, shop }, fields: { level }, time }]);

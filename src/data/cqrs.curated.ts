@@ -47,8 +47,12 @@ class RentalStore {
 // src/rentals/start-rental.command.ts
 @Command()
 class StartRental extends CommandDto<string> { // string: the id of the new rental
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.PlainText') riderId!: string;
+
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.PlainText')
+  riderId!: string;
 }
 
 // src/rentals/start-rental.handler.ts
@@ -144,8 +148,11 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 @Command()
 class StartRental extends CommandDto<string> {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.PlainText') riderId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.PlainText')
+  riderId!: string;
 }
 
 @CommandHandler(StartRental)
@@ -204,8 +211,11 @@ const rentalsOf: Record<string, RentalView[]> = {
 
 @Query()
 class ListRentals extends QueryDto<RentalView[]> {
-  @Field('leyyo.core.PlainText') riderId!: string;
-  @Field('leyyo.core.Integer') limit!: number;
+  @Field('leyyo.core.PlainText')
+  riderId!: string;
+
+  @Field('leyyo.core.Integer')
+  limit!: number;
 }
 
 // src/rentals/list-rentals.handler.ts
@@ -248,7 +258,8 @@ import { testKit } from '@leyyo/test';
 
 @Command()
 class EndRental extends CommandDto {
-  @Field('leyyo.core.PlainText') rentalId!: string;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
 }
 
 // src/main.ts: the deploy starts the service, without EndRental's handler
@@ -304,8 +315,11 @@ commands.configure({ transaction: (work) => db.transaction(work) });
 // src/payments/pay-rental.handler.ts
 @Command()
 class PayRental extends CommandDto<string> {
-  @Field('leyyo.core.PlainText') rentalId!: string;
-  @Field('leyyo.core.Integer') amountCents!: number;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
+
+  @Field('leyyo.core.Integer')
+  amountCents!: number;
 }
 
 @CommandHandler(PayRental, { transaction: true })
@@ -356,8 +370,11 @@ commands.configure({
 
 @Command()
 class PayRental extends CommandDto<string> {
-  @Field('leyyo.core.PlainText') rentalId!: string;
-  @Field('leyyo.core.Integer') amountCents!: number;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
+
+  @Field('leyyo.core.Integer')
+  amountCents!: number;
 }
 
 @CommandHandler(PayRental, { transaction: true })
@@ -406,7 +423,8 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Command()
 class LockBike extends CommandDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @CommandHandler(LockBike)
@@ -455,21 +473,25 @@ import { testKit } from '@leyyo/test'; // hide
 // packages/fleet-contracts/src/bikes.ts: the handlers now live in the fleet service
 @Command()
 class LockBike extends CommandDto<string> {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 @Command()
 class UnlockBike extends CommandDto<string> {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 @Query()
 class FindBike extends QueryDto<{ id: string; isLocked: boolean }> {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 // src/reports/report-bike.handler.ts: this one stays in the rentals service
 @Command()
 class ReportBike extends CommandDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 @CommandHandler(ReportBike)
 class ReportBikeHandler implements CommandExecutor<ReportBike> {
@@ -528,11 +550,13 @@ import { testKit } from '@leyyo/test'; // hide
 const contracts = () => {
   @Command()
   class LockBike extends CommandDto<string> {
-    @Field('leyyo.core.PlainText') bikeId!: string;
+    @Field('leyyo.core.PlainText')
+    bikeId!: string;
   }
   @Query()
   class FindBike extends QueryDto<{ id: string; model: string }> {
-    @Field('leyyo.core.PlainText') bikeId!: string;
+    @Field('leyyo.core.PlainText')
+    bikeId!: string;
   }
   return { LockBike, FindBike };
 };
@@ -566,7 +590,7 @@ queries.route(rentals.FindBike, cqrsHttp('fleet'));
 const app = await testKit.app({
   classes: [HttpServerHost, controller, LockBikeHandler, FindBikeHandler],
   remote: true,
-  setup: () => { new HttpClient({ name: 'fleet', baseUrl: 'http://fleet.test', audience: 'internal' }).attach(); },
+  setup: () => { new HttpClient({ name: 'fleet', baseUrl: 'https://fleet.test', audience: 'internal' }).attach(); },
 });
 // hide-end
 
@@ -615,7 +639,8 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 @Command()
 class RetireBike extends CommandDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 @CommandHandler(RetireBike)
 class RetireBikeHandler implements CommandExecutor<RetireBike> {
@@ -651,7 +676,8 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 @Command()
 class RetireBike extends CommandDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 @CommandHandler(RetireBike)
 class RetireBikeHandler implements CommandExecutor<RetireBike> {
@@ -700,8 +726,11 @@ import { testKit } from '@leyyo/test'; // hide
 const contract = () => {
   @Command()
   class ServiceBike extends CommandDto {
-    @Field('leyyo.core.PlainText') bikeId!: string;
-    @Field('leyyo.core.PlainText') reason!: string;
+    @Field('leyyo.core.PlainText')
+    bikeId!: string;
+
+    @Field('leyyo.core.PlainText')
+    reason!: string;
   }
   return ServiceBike;
 };
@@ -756,8 +785,11 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 @Command()
 class ServiceBike extends CommandDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.PlainText') reason!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.PlainText')
+  reason!: string;
 }
 @CommandHandler(ServiceBike)
 class ServiceBikeHandler implements CommandExecutor<ServiceBike> {
@@ -815,8 +847,11 @@ import { testKit } from '@leyyo/test'; // hide
 const contract = () => {
   @Command()
   class ChargeCard extends CommandDto<string> {
-    @Field('leyyo.core.PlainText') rentalId!: string;
-    @Field('leyyo.core.Integer') amountCents!: number;
+    @Field('leyyo.core.PlainText')
+    rentalId!: string;
+
+    @Field('leyyo.core.Integer')
+    amountCents!: number;
   }
   return ChargeCard;
 };
@@ -910,7 +945,8 @@ import { Command, CommandDto, CommandHandler, commands, cqrsLifecycle, type Comm
 
 @Command()
 class ParkBike extends CommandDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 @CommandHandler(ParkBike)
 class ParkBikeHandler implements CommandExecutor<ParkBike> {
@@ -958,8 +994,11 @@ import { testKit } from '@leyyo/test'; // hide
 const contract = () => {
   @Command()
   class ChargeRider extends CommandDto<string> {
-    @Field('leyyo.core.PlainText') riderId!: string;
-    @Field('leyyo.core.Integer') amountCents!: number;
+    @Field('leyyo.core.PlainText')
+    riderId!: string;
+
+    @Field('leyyo.core.Integer')
+    amountCents!: number;
   }
   return ChargeRider;
 };

@@ -468,9 +468,15 @@ const FQN = defineNamespace('velo.billing');
 // src/billing/customer.entity.ts
 @Entity(FQN, { isolation: ['tenant'] })
 class Customer {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.PlainText') @Encrypted() iban!: string; // the database only ever sees a payload
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Encrypted()
+  iban!: string; // the database only ever sees a payload
 }
 
 // hide-start

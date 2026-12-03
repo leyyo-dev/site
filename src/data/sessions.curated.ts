@@ -65,7 +65,8 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class CartDto {
-  @Field('leyyo.core.PlainText | undefined') bikeId?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  bikeId?: string;
 }
 
 @Controller({ path: '/cart' })
@@ -164,10 +165,13 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeRef {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class CartDto {
-  @Field('leyyo.core.PlainText[]') bikes!: string[];
+  @Field('leyyo.core.PlainText[]')
+  bikes!: string[];
 }
 
 @Controller({ path: '/cart' })
@@ -241,10 +245,13 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeRef {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class CartDto {
-  @Field('leyyo.core.PlainText[]') bikes!: string[];
+  @Field('leyyo.core.PlainText[]')
+  bikes!: string[];
 }
 
 // src/cart/cart.controller.ts
@@ -312,10 +319,13 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeRef {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class CartDto {
-  @Field('leyyo.core.PlainText[]') bikes!: string[];
+  @Field('leyyo.core.PlainText[]')
+  bikes!: string[];
 }
 
 @Controller({ path: '/cart' })
@@ -388,10 +398,13 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeRef {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class CartDto {
-  @Field('leyyo.core.PlainText[]') bikes!: string[];
+  @Field('leyyo.core.PlainText[]')
+  bikes!: string[];
 }
 
 @Controller({ path: '/cart' })
@@ -530,7 +543,8 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class CsrfDto {
-  @Field('leyyo.core.PlainText') token!: string;
+  @Field('leyyo.core.PlainText')
+  token!: string;
 }
 
 @Controller({ path: '/orders' })
@@ -630,7 +644,8 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class CsrfDto {
-  @Field('leyyo.core.PlainText') token!: string;
+  @Field('leyyo.core.PlainText')
+  token!: string;
 }
 
 @Controller({ path: '/account' })
@@ -800,16 +815,22 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeRef {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class CartDto {
-  @Field('leyyo.core.PlainText[]') bikes!: string[];
+  @Field('leyyo.core.PlainText[]')
+  bikes!: string[];
 }
 class CouponRef {
-  @Path() @Field('leyyo.core.PlainText') code!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  code!: string;
 }
 class CouponDto {
-  @Field('leyyo.core.Integer') percentOff!: number;
+  @Field('leyyo.core.Integer')
+  percentOff!: number;
 }
 
 const coupons = new Map([['spring-10', 10]]); // hide
@@ -993,11 +1014,15 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class StartRental {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class RentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 let rentals = 0; // hide
@@ -1048,11 +1073,15 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class StartRental {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class RentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @Controller({ path: '/rentals' })
@@ -1107,11 +1136,15 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class StartRental {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class RentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 let lockOpened = () => {}; // hide
@@ -1176,8 +1209,11 @@ import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 class ChargeRide {
-  @Field('leyyo.core.PlainText') rentalId!: string;
-  @Field('leyyo.core.Integer') amountCents!: number;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
+
+  @Field('leyyo.core.Integer')
+  amountCents!: number;
 }
 
 const charged: string[] = []; // hide
@@ -1290,11 +1326,15 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class TopUp {
-  @Field('leyyo.core.Integer') eur!: number;
+  @Field('leyyo.core.Integer')
+  eur!: number;
 }
 class TopUpDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.Integer') eur!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  eur!: number;
 }
 
 let topUps = 0; // hide

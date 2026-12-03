@@ -43,15 +43,25 @@ import { Public } from '@leyyo/security';
 const FQN = defineNamespace('velo.rentals');
 
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') @MinLength(3) bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  @MinLength(3)
+  bikeId!: string;
 }
 class BookDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.Integer') hours!: number;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.Integer')
+  hours!: number;
 }
 class RentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.Integer') totalEur!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  totalEur!: number;
 }
 // The message is the default text; errorTexts of the core translates it (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
@@ -94,7 +104,7 @@ class BikeController extends BikeApi {
 }
 
 // src/shop/bike.remote.ts: the shop calls the same contract, and writes no body at all
-@Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
+@Remote({ baseUrl: 'https://rentals/rentals-api', timeoutMs: 1000 })
 class BikeRemote extends BikeApi {}
 
 // hide-start
@@ -147,17 +157,24 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class RentalIdDto {
-  @Path() @Field('leyyo.core.PlainText') rentalId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
 }
 class RentalV1 {
-  @Field('leyyo.core.Integer') totalEur!: number;
+  @Field('leyyo.core.Integer')
+  totalEur!: number;
 }
 class Price {
-  @Field('leyyo.core.Integer') amount!: number;
-  @Field("'EUR' | 'TRY'") currency!: 'EUR' | 'TRY';
+  @Field('leyyo.core.Integer')
+  amount!: number;
+
+  @Field("'EUR' | 'TRY'")
+  currency!: 'EUR' | 'TRY';
 }
 class RentalV2 {
-  @Field(Price) total!: Price;
+  @Field(Price)
+  total!: Price;
 }
 
 // Version 2 of the types package: both versions side by side, until the last caller has moved
@@ -200,11 +217,11 @@ class RentalController extends RentalApi {
   }
 }
 // shop/src/rental.remote.ts: the shop, on the new types package
-@Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
+@Remote({ baseUrl: 'https://rentals/rentals-api', timeoutMs: 1000 })
 class NewShop extends RentalApi {}
 
 // kiosk/src/rental.remote.ts: the kiosk, still on the old one
-@Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
+@Remote({ baseUrl: 'https://rentals/rentals-api', timeoutMs: 1000 })
 class OldShop extends OldRentalApi {}
 
 const app = await testKit.app({ classes: [RentalController, NewShop, OldShop, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true }); // hide
@@ -245,10 +262,13 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class ShopIdDto {
-  @Path() @Field('leyyo.core.PlainText') shopId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  shopId!: string;
 }
 class ReportDto {
-  @Field('leyyo.core.Integer') rentals!: number;
+  @Field('leyyo.core.Integer')
+  rentals!: number;
 }
 
 @HttpApi('/reports')
@@ -270,7 +290,7 @@ class ReportController extends ReportApi {
   }
 }
 // src/shop/report.remote.ts: 1 s for every route, 50 ms for the report
-@Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
+@Remote({ baseUrl: 'https://rentals/rentals-api', timeoutMs: 1000 })
 class ReportRemote extends ReportApi {
   @Timeout(50) // the method is written again only to carry its own limit
   override daily(input: ShopIdDto): Promise<ReportDto> {
@@ -347,11 +367,16 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class FeedQuery {
-  @Header('Last-Event-ID') @Field('leyyo.core.PlainText | undefined') lastEventId?: string;
+  @Header('Last-Event-ID')
+  @Field('leyyo.core.PlainText | undefined')
+  lastEventId?: string;
 }
 class ReturnEvent {
-  @Field('leyyo.core.Integer') seq!: number;
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.Integer')
+  seq!: number;
+
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @HttpApi('/returns')
@@ -376,7 +401,7 @@ class ReturnController extends ReturnApi {
   }
 }
 // src/shop/return.remote.ts
-@Remote({ baseUrl: 'http://rentals/rentals-api', timeoutMs: 1000 })
+@Remote({ baseUrl: 'https://rentals/rentals-api', timeoutMs: 1000 })
 class ReturnRemote extends ReturnApi {}
 
 const app = await testKit.app({ classes: [ReturnController, ReturnRemote, HttpServerHost], http: { contextPath: 'rentals-api' }, remote: true }); // hide

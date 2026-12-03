@@ -117,7 +117,7 @@
     "utilities-remote": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.main\",\n  \"message\": \"remote ready\",\n  \"fields\": {\n    \"service\": \"velo.stock.StockService\",\n    \"baseUrl\": \"http://stock-service:8040/stock-service\",\n    \"timeoutMs\": 3000,\n    \"retry\": {\n      \"times\": 2,\n      \"delayMs\": 200\n    }\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.main\",\n  \"message\": \"remote ready\",\n  \"fields\": {\n    \"service\": \"velo.stock.StockService\",\n    \"baseUrl\": \"https://stock-service:8040/stock-service\",\n    \"timeoutMs\": 3000,\n    \"retry\": {\n      \"times\": 2,\n      \"delayMs\": 200\n    }\n  }\n}"
       }
     ],
     "utilities-redis": [

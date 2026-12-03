@@ -35,13 +35,19 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class BikeIdDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 class BikeDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') model!: string;
-  @Field('number') perHourEur!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  model!: string;
+
+  @Field('number')
+  perHourEur!: number;
 }
 
 // The numbers module the package's test writes (see "Field numbers that never change").
@@ -55,7 +61,9 @@ const bikeServiceNumbers: ProtoNumbers = {
 
 @GrpcApi('velo.rental.v1.BikeService', { numbers: bikeServiceNumbers })
 class BikeApi {
-  @Rpc() @Input(BikeIdDto) @Output(BikeDto)
+  @Rpc()
+  @Input(BikeIdDto)
+  @Output(BikeDto)
   getBike(input: BikeIdDto): Promise<BikeDto> {
     return rpcContract(input);
   }
@@ -124,33 +132,56 @@ defineLiteral([...BikeKindItems], FQN.of('BikeKind'));
 
 @Fqn(FQN)
 class StopDto {
-  @Field('leyyo.core.PlainText') stationId!: string;
-  @Field('date') at!: Date;
+  @Field('leyyo.core.PlainText')
+  stationId!: string;
+
+  @Field('date')
+  at!: Date;
 }
 
 class RentalIdDto {
-  @Field('leyyo.core.Integer') rentalId!: number;
+  @Field('leyyo.core.Integer')
+  rentalId!: number;
 }
 
 class RentalDto {
-  @Field('leyyo.core.Integer') id!: number;
-  @Field('velo.rental.BikeKind') kind!: BikeKind;
-  @Field('number') priceEur!: number;
-  @Field('boolean') isOpen!: boolean;
-  @Field('date') startedAt!: Date;
-  @Field('List<velo.rental.StopDto>') stops!: StopDto[];
-  @Field('Map<leyyo.core.PlainText, leyyo.core.PlainText>') labels!: Record<string, string>;
-  @Field('leyyo.core.PlainText | undefined') voucher?: string;
+  @Field('leyyo.core.Integer')
+  id!: number;
+
+  @Field('velo.rental.BikeKind')
+  kind!: BikeKind;
+
+  @Field('number')
+  priceEur!: number;
+
+  @Field('boolean')
+  isOpen!: boolean;
+
+  @Field('date')
+  startedAt!: Date;
+
+  @Field('List<velo.rental.StopDto>')
+  stops!: StopDto[];
+
+  @Field('Map<leyyo.core.PlainText, leyyo.core.PlainText>')
+  labels!: Record<string, string>;
+
+  @Field('leyyo.core.PlainText | undefined')
+  voucher?: string;
 }
 
 @GrpcApi('velo.rental.v1.RentalService')
 class RentalApi {
-  @Rpc() @Input(RentalIdDto) @Output(RentalDto)
+  @Rpc()
+  @Input(RentalIdDto)
+  @Output(RentalDto)
   getRental(input: RentalIdDto): Promise<RentalDto> {
     return rpcContract(input);
   }
 
-  @Rpc({ stream: 'server' }) @Input(RentalIdDto) @Output(StopDto)
+  @Rpc({ stream: 'server' })
+  @Input(RentalIdDto)
+  @Output(StopDto)
   watchStops(input: RentalIdDto): AsyncIterable<StopDto> {
     return rpcContract(input);
   }
@@ -226,7 +257,7 @@ export class BikeGrpc {
     principles: ['timeouts'],
     label: 'Clients and the pool',
     summary:
-      "`GrpcClient.create(name)` sets up a client of one target service: `.service(BikeService)` (the generated service) or `.contract(BikeApi)` (a contract), `.target('bike-service:50052')` (`host:port`, an IPv6 host in brackets, never a scheme or a path), `.options(...)` (deadline, metadata, TLS, thresholds, the `audience`), `.attach()`. The `audience` says who the client calls: `internal`, a service of the same system, which gets the call’s context and whose errors are revived, or `external`, a third party, which gets neither. A client of a code-first contract is internal on its own; a client of a generated service, or of a contract bound to one (`@GrpcApi(name, { service })`), is external until it says `audience: 'internal'` (the section “A service of someone else” below). Each setup method is called once (`leyyo.grpc.client.repeated-option`); a setup left without `.attach()` is attached at the start. The client joins the pool `grpcClients` by its name (`main` without one), so other code finds it with `grpcClients.get('bikes')` (`leyyo.grpc.client.not-found` when it is missing) or `find`. A method the service does not have is `leyyo.grpc.client.unknown-method`, a target with a scheme (`http://maps:50052`) `leyyo.grpc.client.invalid-target`, a second client of the same name `leyyo.grpc.client.duplicate-name`. The channel opens at the first call and `GrpcClientHost` closes it at shutdown. `call` answers once; `callServerStream`, `callClientStream` and `callBidiStream` take and give `AsyncIterable`s; `asContract(BikeApi)` gives the contract's methods, taking and giving DTO data. Every call carries a deadline: its `timeoutMs`, else the client's, else the provider's; with none at all the call is the developer error `leyyo.grpc.client.missing-timeout`. A metadata value is checked before anything is sent: gRPC carries printable ASCII and spaces only, so a value with a line break, a tab or a letter past ASCII (`café`) is `BadRequestError` (400) on every provider, with the key, the path and the target in its params and never the value.",
+      "`GrpcClient.create(name)` sets up a client of one target service: `.service(BikeService)` (the generated service) or `.contract(BikeApi)` (a contract), `.target('bike-service:50052')` (`host:port`, an IPv6 host in brackets, never a scheme or a path), `.options(...)` (deadline, metadata, TLS, thresholds, the `audience`), `.attach()`. A target off loopback needs `tls` in its options, or the client is refused at `.attach()` (the section “TLS and mutual TLS” below). The `audience` says who the client calls: `internal`, a service of the same system, which gets the call’s context and whose errors are revived, or `external`, a third party, which gets neither. A client of a code-first contract is internal on its own; a client of a generated service, or of a contract bound to one (`@GrpcApi(name, { service })`), is external until it says `audience: 'internal'` (the section “A service of someone else” below). Each setup method is called once (`leyyo.grpc.client.repeated-option`); a setup left without `.attach()` is attached at the start. The client joins the pool `grpcClients` by its name (`main` without one), so other code finds it with `grpcClients.get('bikes')` (`leyyo.grpc.client.not-found` when it is missing) or `find`. A method the service does not have is `leyyo.grpc.client.unknown-method`, a target with a scheme (`http://maps:50052`) `leyyo.grpc.client.invalid-target`, a second client of the same name `leyyo.grpc.client.duplicate-name`. The channel opens at the first call and `GrpcClientHost` closes it at shutdown. `call` answers once; `callServerStream`, `callClientStream` and `callBidiStream` take and give `AsyncIterable`s; `asContract(BikeApi)` gives the contract's methods, taking and giving DTO data. Every call carries a deadline: its `timeoutMs`, else the client's, else the provider's; with none at all the call is the developer error `leyyo.grpc.client.missing-timeout`. A metadata value is checked before anything is sent: gRPC carries printable ASCII and spaces only, so a value with a line break, a tab or a letter past ASCII (`café`) is `BadRequestError` (400) on every provider, with the key, the path and the target in its params and never the value.",
     examples: [
       {
         id: 'grpc-clients',
@@ -242,12 +273,16 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class StationIdDto {
-  @Field('leyyo.core.PlainText') stationId!: string;
+  @Field('leyyo.core.PlainText')
+  stationId!: string;
 }
 
 class DockDto {
-  @Field('leyyo.core.Integer') free!: number;
-  @Field('leyyo.core.Integer') total!: number;
+  @Field('leyyo.core.Integer')
+  free!: number;
+
+  @Field('leyyo.core.Integer')
+  total!: number;
 }
 
 const numbers: ProtoNumbers = {
@@ -260,7 +295,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.station.v1.StationService', { numbers })
 class StationApi {
-  @Rpc() @Input(StationIdDto) @Output(DockDto)
+  @Rpc()
+  @Input(StationIdDto)
+  @Output(DockDto)
   getDocks(input: StationIdDto): Promise<DockDto> {
     return rpcContract(input);
   }
@@ -320,11 +357,13 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider } from '@leyyo/grpc-connect';
 
 class StationIdDto {
-  @Field('leyyo.core.PlainText') stationId!: string;
+  @Field('leyyo.core.PlainText')
+  stationId!: string;
 }
 
 class DockDto {
-  @Field('leyyo.core.Integer') free!: number;
+  @Field('leyyo.core.Integer')
+  free!: number;
 }
 
 const numbers: ProtoNumbers = {
@@ -337,7 +376,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.station.v1.StationService', { numbers })
 class StationApi {
-  @Rpc() @Input(StationIdDto) @Output(DockDto)
+  @Rpc()
+  @Input(StationIdDto)
+  @Output(DockDto)
   getDocks(input: StationIdDto): Promise<DockDto> {
     return rpcContract(input);
   }
@@ -345,7 +386,7 @@ class StationApi {
 
 // src/main.ts
 ConnectClientProvider.create().client({ timeoutMs: 3_000 }).attach();
-const stations = GrpcClient.create('stations').contract(StationApi).target('station-service:50052').attach();
+const stations = GrpcClient.create('stations').contract(StationApi).target('station-service:50052').options({ tls: true }).attach();
 
 // src/screen/docks.ts
 const station = { id: 'harbour-cafe', name: 'Café am Hafen' };
@@ -383,11 +424,13 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class StationIdDto {
-  @Field('leyyo.core.PlainText') stationId!: string;
+  @Field('leyyo.core.PlainText')
+  stationId!: string;
 }
 
 class FreeDto {
-  @Field('leyyo.core.Integer') free!: number;
+  @Field('leyyo.core.Integer')
+  free!: number;
 }
 
 const numbers: ProtoNumbers = {
@@ -400,7 +443,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.station.v1.DockService', { numbers })
 class DockApi {
-  @Rpc({ stream: 'server' }) @Input(StationIdDto) @Output(FreeDto)
+  @Rpc({ stream: 'server' })
+  @Input(StationIdDto)
+  @Output(FreeDto)
   watchFree(input: StationIdDto): AsyncIterable<FreeDto> {
     return rpcContract(input);
   }
@@ -453,18 +498,27 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class ReturnDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.Integer') minutes!: number;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.Integer')
+  minutes!: number;
 }
 
 class ReturnedDto {
-  @Field('leyyo.core.Integer') count!: number;
-  @Field('leyyo.core.Integer') minutes!: number;
+  @Field('leyyo.core.Integer')
+  count!: number;
+
+  @Field('leyyo.core.Integer')
+  minutes!: number;
 }
 
 class PriceDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('number') priceEur!: number;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('number')
+  priceEur!: number;
 }
 
 const numbers: ProtoNumbers = {
@@ -478,12 +532,16 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.station.v1.ReturnService', { numbers })
 class ReturnApi {
-  @Rpc({ stream: 'client' }) @Input(ReturnDto) @Output(ReturnedDto)
+  @Rpc({ stream: 'client' })
+  @Input(ReturnDto)
+  @Output(ReturnedDto)
   returnBikes(inputs: AsyncIterable<ReturnDto>): Promise<ReturnedDto> {
     return rpcContract(inputs);
   }
 
-  @Rpc({ stream: 'bidi' }) @Input(ReturnDto) @Output(PriceDto)
+  @Rpc({ stream: 'bidi' })
+  @Input(ReturnDto)
+  @Output(PriceDto)
   price(inputs: AsyncIterable<ReturnDto>): AsyncIterable<PriceDto> {
     return rpcContract(inputs);
   }
@@ -570,7 +628,9 @@ export class ChatGrpc {
 }
 
 // code first
-@Rpc({ stream: 'bidi', each: true }) @Input(NoteDto) @Output(NoteDto)
+@Rpc({ stream: 'bidi', each: true })
+@Input(NoteDto)
+@Output(NoteDto)
 chat(inputs: AsyncIterable<NoteDto>): AsyncIterable<NoteDto> { return rpcContract(inputs); }`,
         result:
           'A client or bidi stream that the server ends or fails first stops sending at once and gives its `inputs` back (`return()`); a failure is the error of the server, revived as for a unary call; `inputs` that throw cancel the call, which fails with their error as it is, on every provider.',
@@ -605,11 +665,13 @@ const FQN = defineNamespace('velo.rental');
 class BikeRentedError extends ConflictError {}
 
 class RentDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 class RentalDto {
-  @Field('leyyo.core.Integer') rentalId!: number;
+  @Field('leyyo.core.Integer')
+  rentalId!: number;
 }
 
 const numbers: ProtoNumbers = {
@@ -622,7 +684,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.rental.v1.RentService', { numbers })
 class RentApi {
-  @Rpc() @Input(RentDto) @Output(RentalDto)
+  @Rpc()
+  @Input(RentDto)
+  @Output(RentalDto)
   rent(input: RentDto): Promise<RentalDto> {
     return rpcContract(input);
   }
@@ -698,11 +762,13 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class AskDto {
-  @Field('leyyo.core.Integer') minutes!: number;
+  @Field('leyyo.core.Integer')
+  minutes!: number;
 }
 
 class PriceDto {
-  @Field('number') eur!: number;
+  @Field('number')
+  eur!: number;
 }
 
 const numbers: ProtoNumbers = {
@@ -715,7 +781,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.pricing.v1.PricingService', { numbers })
 class PricingApi {
-  @Rpc() @Input(AskDto) @Output(PriceDto)
+  @Rpc()
+  @Input(AskDto)
+  @Output(PriceDto)
   price(input: AskDto): Promise<PriceDto> {
     return rpcContract(input);
   }
@@ -811,12 +879,16 @@ import { ConnectClientProvider } from '@leyyo/grpc-connect';
 import { GrpcJsServerProvider } from '@leyyo/grpc-grpcjs';
 
 class BikeIdDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 class BikeDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('bigint') odometerMeters!: bigint;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('bigint')
+  odometerMeters!: bigint;
 }
 
 const numbers: ProtoNumbers = {
@@ -829,7 +901,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.fleet.v1.FleetService', { numbers })
 class FleetApi {
-  @Rpc() @Input(BikeIdDto) @Output(BikeDto)
+  @Rpc()
+  @Input(BikeIdDto)
+  @Output(BikeDto)
   getBike(input: BikeIdDto): Promise<BikeDto> {
     return rpcContract(input);
   }
@@ -941,14 +1015,17 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class PingDto {
-  @Field('leyyo.core.PlainText') text!: string;
+  @Field('leyyo.core.PlainText')
+  text!: string;
 }
 
 const numbers: ProtoNumbers = { messages: { PingDto: { numbers: { text: 1 }, reserved: [] } }, enums: {} };
 
 @GrpcApi('velo.rental.v1.PingService', { numbers })
 class PingApi {
-  @Rpc() @Input(PingDto) @Output(PingDto)
+  @Rpc()
+  @Input(PingDto)
+  @Output(PingDto)
   ping(input: PingDto): Promise<PingDto> {
     return rpcContract(input);
   }
@@ -1026,14 +1103,17 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class PingDto {
-  @Field('leyyo.core.PlainText') text!: string;
+  @Field('leyyo.core.PlainText')
+  text!: string;
 }
 
 const numbers: ProtoNumbers = { messages: { PingDto: { numbers: { text: 1 }, reserved: [] } }, enums: {} };
 
 @GrpcApi('velo.rental.v1.PingService', { numbers })
 class PingApi {
-  @Rpc() @Input(PingDto) @Output(PingDto)
+  @Rpc()
+  @Input(PingDto)
+  @Output(PingDto)
   ping(input: PingDto): Promise<PingDto> {
     return rpcContract(input);
   }
@@ -1091,7 +1171,7 @@ GrpcJsServerProvider.create().grpc({ port: 50052, isBaggageTrusted: true }).atta
 GrpcClient.create('pricing')
   .service(PricingService)
   .target('pricing-service:50052')
-  .options({ audience: 'internal' })
+  .options({ audience: 'internal', tls: true })
   .attach();`,
         result:
           'A call from the rental service carries `correlation-id` and `baggage: tenant=velo-berlin`; the pricing handler reads the tenant from its context. Without the trust, the handler sees no tenant, while the correlation id and the trace still join the logs.',
@@ -1122,12 +1202,16 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class RouteQueryDto {
-  @Field('leyyo.core.PlainText') from!: string;
-  @Field('leyyo.core.PlainText') to!: string;
+  @Field('leyyo.core.PlainText')
+  from!: string;
+
+  @Field('leyyo.core.PlainText')
+  to!: string;
 }
 
 class RouteDto {
-  @Field('leyyo.core.Integer') meters!: number;
+  @Field('leyyo.core.Integer')
+  meters!: number;
 }
 
 // the numbers of the vendor's .proto
@@ -1141,7 +1225,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('maps.v2.RouteService', { numbers })
 class RouteApi {
-  @Rpc() @Input(RouteQueryDto) @Output(RouteDto)
+  @Rpc()
+  @Input(RouteQueryDto)
+  @Output(RouteDto)
   plan(input: RouteQueryDto): Promise<RouteDto> {
     return rpcContract(input);
   }
@@ -1197,7 +1283,7 @@ await grpcServer.close(); // hide`,
     principles: ['secure-by-default'],
     label: 'TLS and mutual TLS',
     summary:
-      "Inside the cluster calls are plaintext; a mesh or an Ingress adds TLS. A call that leaves it gives the client `tls`: `true` checks the server against the system's CAs; options (`GrpcTls`) give own CAs (`ca`), a client certificate for mutual TLS (`cert` and `key`) or the name the server certificate carries (`serverName`). A server that takes calls from outside (no Ingress or mesh ends TLS before it) gives `.grpc({ tls: { cert, key } })`, and `ca` with `isClientCertRequired: true` for mutual TLS. Every value is PEM text from a secret, never a file path in code. `grpcTlsTool.check(tls, side)` runs when the server is attached and when the client's options are given; a wrong combination is the developer error `leyyo.grpc.invalid-tls`, with a message that names it: a server without its certificate and key, a certificate without its key, `serverName` on a server, `isClientCertRequired` on a client, mutual TLS without the `ca` of the client certificates.",
+      "A client whose target is off loopback needs `tls`: without it the client is refused at `.attach()`, in every environment, with the developer error `leyyo.core.transport.refused` by the transport policy (/providers/#transport); a target on loopback (`127.0.0.1`, `localhost`, `[::1]`) needs nothing. A cluster whose mesh does mTLS between the pods says so once for the deployment (`TRANSPORT_TRUSTED_HOSTS` with `TRANSPORT_TRUSTED_REASON`), or per client with `insecure: { reason }` in its options (/providers/#transport-exceptions). `tls: true` checks the server against the system's CAs; options (`GrpcTls`) give own CAs (`ca`), a client certificate for mutual TLS (`cert` and `key`) or the name the server certificate carries (`serverName`). A server that takes calls from outside (no Ingress or mesh ends TLS before it) gives `.grpc({ tls: { cert, key } })`, and `ca` with `isClientCertRequired: true` for mutual TLS. Every value is PEM text from a secret, never a file path in code. `grpcTlsTool.check(tls, side)` runs when the server is attached and when the client's options are given; a wrong combination is the developer error `leyyo.grpc.invalid-tls`, with a message that names it: a server without its certificate and key, a certificate without its key, `serverName` on a server, `isClientCertRequired` on a client, mutual TLS without the `ca` of the client certificates.",
     examples: [
       {
         id: 'grpc-tls',
@@ -1290,15 +1376,20 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider } from '@leyyo/grpc-connect';
 
 class SlotDto {
-  @Field('date') startsAt!: Date;
-  @Field('leyyo.core.Integer') seats!: number;
+  @Field('date')
+  startsAt!: Date;
+
+  @Field('leyyo.core.Integer')
+  seats!: number;
 }
 
 const numbers: ProtoNumbers = { messages: { SlotDto: { numbers: { startsAt: 1, seats: 2 }, reserved: [] } }, enums: {} };
 
 @GrpcApi('velo.booking.v1.SlotService', { numbers })
 class SlotApi {
-  @Rpc() @Input(SlotDto) @Output(SlotDto)
+  @Rpc()
+  @Input(SlotDto)
+  @Output(SlotDto)
   book(input: SlotDto): Promise<SlotDto> {
     return rpcContract(input);
   }
@@ -1349,9 +1440,14 @@ import { GrpcApi, grpcContract, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 
 class QuoteDto {
-  @Field('leyyo.core.Integer') minutes!: number;
-  @Field('number') priceEur!: number;
-  @Field('leyyo.core.PlainText | undefined') voucher?: string;
+  @Field('leyyo.core.Integer')
+  minutes!: number;
+
+  @Field('number')
+  priceEur!: number;
+
+  @Field('leyyo.core.PlainText | undefined')
+  voucher?: string;
 }
 
 // The committed module, from before the change.
@@ -1362,7 +1458,9 @@ const quoteServiceNumbers: ProtoNumbers = {
 
 @GrpcApi('velo.pricing.v1.QuoteService', { numbers: quoteServiceNumbers })
 class QuoteApi {
-  @Rpc() @Input(QuoteDto) @Output(QuoteDto)
+  @Rpc()
+  @Input(QuoteDto)
+  @Output(QuoteDto)
   quote(input: QuoteDto): Promise<QuoteDto> {
     return rpcContract(input);
   }
@@ -1375,7 +1473,9 @@ out('the new numbers', files.numbers.slice(files.numbers.indexOf('=') + 1).repla
 
 @GrpcApi('velo.pricing.v1.DraftService')
 class DraftApi {
-  @Rpc() @Input(QuoteDto) @Output(QuoteDto)
+  @Rpc()
+  @Input(QuoteDto)
+  @Output(QuoteDto)
   quote(input: QuoteDto): Promise<QuoteDto> {
     return rpcContract(input);
   }
@@ -1387,11 +1487,14 @@ try {
 }
 
 class RouteDto {
-  @Field('[number, number]') from!: [number, number];
+  @Field('[number, number]')
+  from!: [number, number];
 }
 @GrpcApi('velo.maps.v1.RouteService')
 class RouteApi {
-  @Rpc() @Input(RouteDto) @Output(RouteDto)
+  @Rpc()
+  @Input(RouteDto)
+  @Output(RouteDto)
   route(input: RouteDto): Promise<RouteDto> {
     return rpcContract(input);
   }
@@ -1448,12 +1551,16 @@ import { grpcWeb } from '@leyyo/grpc-web';
 import { MemoryHttpProvider } from '@leyyo/server';
 
 class BikeIdDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 class BikeDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('number') perHourEur!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('number')
+  perHourEur!: number;
 }
 
 const numbers: ProtoNumbers = {
@@ -1466,7 +1573,9 @@ const numbers: ProtoNumbers = {
 
 @GrpcApi('velo.rental.v1.BikeService', { numbers })
 class BikeApi {
-  @Rpc() @Input(BikeIdDto) @Output(BikeDto)
+  @Rpc()
+  @Input(BikeIdDto)
+  @Output(BikeDto)
   getBike(input: BikeIdDto): Promise<BikeDto> {
     return rpcContract(input);
   }
@@ -1533,14 +1642,17 @@ import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class BikeIdDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 const numbers: ProtoNumbers = { messages: { BikeIdDto: { numbers: { bikeId: 1 }, reserved: [] } }, enums: {} };
 
 @GrpcApi('velo.rental.v1.LockService', { numbers })
 class LockApi {
-  @Rpc() @Input(BikeIdDto) @Output(BikeIdDto)
+  @Rpc()
+  @Input(BikeIdDto)
+  @Output(BikeIdDto)
   unlock(input: BikeIdDto): Promise<BikeIdDto> {
     return rpcContract(input);
   }
@@ -1611,7 +1723,7 @@ import { ConnectClientProvider } from '@leyyo/grpc-connect';
 
 ConnectClientProvider.create().client({ timeoutMs: 5_000 }).attach();
 const remoteOf = (name: string, target: string, remote?: string) =>
-  GrpcClient.create(name).service(Health).target(target).options(remote === undefined ? {} : { remote }).attach().remote ?? null;
+  GrpcClient.create(name).service(Health).target(target).options({ tls: true, ...(remote === undefined ? {} : { remote }) }).attach().remote ?? null;
 
 out('a service of the cluster', remoteOf('a', 'bike-service.rental.svc.cluster.local:50052'));
 out('a short name', remoteOf('b', 'pricing:50052'));
@@ -1641,16 +1753,20 @@ import { GrpcApi, GrpcClient, grpcContract, grpcServer, Health, Rpc, rpcContract
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 
 class CheckDto {
-  @Field('leyyo.core.PlainText') service!: string;
+  @Field('leyyo.core.PlainText')
+  service!: string;
 }
 
 class StatusDto {
-  @Field("'unknown' | 'serving' | 'not-serving' | 'service-unknown'") status!: string;
+  @Field("'unknown' | 'serving' | 'not-serving' | 'service-unknown'")
+  status!: string;
 }
 
 @GrpcApi('grpc.health.v1.Health', { service: Health })
 class HealthApi {
-  @Rpc() @Input(CheckDto) @Output(StatusDto)
+  @Rpc()
+  @Input(CheckDto)
+  @Output(StatusDto)
   check(input: CheckDto): Promise<StatusDto> {
     return rpcContract(input);
   }
@@ -1797,8 +1913,11 @@ message Quote {
 
 // src/quote.dto.ts (ours)
 export class QuoteDto {
-  @Field('leyyo.core.Integer') minutes!: number;
-  @Field('leyyo.core.PlainText') priceEur!: string;
+  @Field('leyyo.core.Integer')
+  minutes!: number;
+
+  @Field('leyyo.core.PlainText')
+  priceEur!: string;
 }`,
         result:
           "`leyyo.grpc.field-type` on `priceEur` (`double` in the `.proto`), `leyyo.grpc.field` on the class (`currency` is missing), with a quick fix that adds `@Field('leyyo.core.PlainText') currency!: string;`.",

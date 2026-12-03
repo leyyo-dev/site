@@ -38,11 +38,15 @@ import { OnMessage, WsController, wsServer } from '@leyyo/websocket';
 import { WebSocket, WsLibProvider } from '@leyyo/websocket-ws';
 
 class BikeId {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.Integer') batteryPercent!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  batteryPercent!: number;
 }
 
 @WsController()
@@ -349,16 +353,25 @@ type RentalSocketContract = WsContract<
 
 // packages/rentals-contracts/src/rental-socket.api.ts: backends only; the DTOs implement the interfaces above
 class RentalRefDto implements RentalRef {
-  @Field('leyyo.core.PlainText') rentalId!: string;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
 }
 class RentalDto implements Rental {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') status!: string;
-  @Field('leyyo.core.Integer') priceCents!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  status!: string;
+
+  @Field('leyyo.core.Integer')
+  priceCents!: number;
 }
 class RentalChangedDto implements RentalChanged {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.Integer') revision!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  revision!: number;
 }
 
 @WsApi<RentalSocketContract>({ types: RentalSocketTypeItems, sends: { 'rentals.changed': RentalChangedDto } })
@@ -445,11 +458,15 @@ type RentalSocketType = (typeof ITEMS)[number];
 const RentalSocketTypeItems: readonly [RentalSocketType, ...RentalSocketType[]] = ITEMS;
 
 class RentalRefDto {
-  @Field('leyyo.core.PlainText') rentalId!: string;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
 }
 class RentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') status!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  status!: string;
 }
 
 @WsApi({ types: RentalSocketTypeItems })
@@ -828,12 +845,19 @@ class RentalSocket {
 }
 
 class RentalRef {
-  @Path() @Field('leyyo.core.PlainText') rentalId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
 }
 class RentalView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.PlainText') riderId!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.PlainText')
+  riderId!: string;
 }
 
 @Controller({ path: '/rentals' })
@@ -1417,11 +1441,20 @@ const FQN = defineNamespace('velo.rentals');
 const RIDER = token<string>(FQN.of('Rider'));
 
 class CallView {
-  @Field('leyyo.core.PlainText | undefined') correlationId?: string;
-  @Field('leyyo.core.PlainText') rider!: string;
-  @Field('leyyo.core.PlainText') path!: string;
-  @Field('leyyo.core.PlainText') event!: string;
-  @Field('leyyo.core.PlainText | undefined') userAgent?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  correlationId?: string;
+
+  @Field('leyyo.core.PlainText')
+  rider!: string;
+
+  @Field('leyyo.core.PlainText')
+  path!: string;
+
+  @Field('leyyo.core.PlainText')
+  event!: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  userAgent?: string;
 }
 
 @WsController()
@@ -1715,7 +1748,8 @@ class ChannelProvider extends WsProvider<undefined> {
 }
 
 class BikeId {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @WsController()

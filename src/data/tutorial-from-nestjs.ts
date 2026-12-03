@@ -309,9 +309,12 @@ import { FQN } from '../namespace.ts';
 @Config(FQN, { prefix: 'SHOP' })
 export class ShopConfig {
   /** \`SHOP_API_KEY\`: the key a write sends. Required: without it the service does not start. */
-  @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  apiKey!: string;
   /** \`SHOP_CURRENCY\`. */
-  @Field('leyyo.core.PlainText') currency = 'EUR';
+  @Field('leyyo.core.PlainText')
+  currency = 'EUR';
 }
 `;
 

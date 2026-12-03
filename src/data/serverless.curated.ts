@@ -20,18 +20,25 @@ const stationsOf = (): string => `const FQN = defineNamespace('velo.partners');
 
 @Fqn(FQN.of('StationId'))
 class StationIdDto {
-  @Path() @Field('leyyo.core.Integer') stationId!: number;
+  @Path()
+  @Field('leyyo.core.Integer')
+  stationId!: number;
 }
 @Fqn(FQN.of('Station'))
 class StationDto {
-  @Field('leyyo.core.Integer') id!: number;
-  @Field('leyyo.core.Integer') freeBikes!: number;
+  @Field('leyyo.core.Integer')
+  id!: number;
+
+  @Field('leyyo.core.Integer')
+  freeBikes!: number;
 }
 
 @Controller({ path: '/stations' })
 @Public() // open on purpose here; a route without security is closed in production
 class StationController {
-  @Get('/:stationId') @Input(StationIdDto) @Output(StationDto)
+  @Get('/:stationId')
+  @Input(StationIdDto)
+  @Output(StationDto)
   one(input: StationIdDto): StationDto {
     return Object.assign(new StationDto(), { id: input.stationId, freeBikes: 7 });
   }
@@ -252,14 +259,18 @@ const FQN = defineNamespace('velo.partners');
 
 @Fqn(FQN.of('Call'))
 class CallDto {
-  @Field('leyyo.core.PlainText') invocation!: string;
-  @Field('boolean') isColdStart!: boolean;
+  @Field('leyyo.core.PlainText')
+  invocation!: string;
+
+  @Field('boolean')
+  isColdStart!: boolean;
 }
 
 @Controller({ path: '/calls' })
 @Public() // open on purpose here
 class CallController {
-  @Get() @Output(CallDto)
+  @Get()
+  @Output(CallDto)
   one(): CallDto {
     return Object.assign(new CallDto(), { invocation: faasCall.invocationId, isColdStart: faasCall.isColdStart });
   }

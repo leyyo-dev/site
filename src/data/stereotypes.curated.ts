@@ -111,7 +111,8 @@ class DockFullError extends ConflictError {}
 // src/config/rentals.config.ts
 @Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
-  @Field('leyyo.core.Integer') maxHours = 48;
+  @Field('leyyo.core.Integer')
+  maxHours = 48;
 }
 
 // What each class is, asked one by one
@@ -131,7 +132,8 @@ out('RentalsConfig', stereotypes.of(RentalsConfig)); // a config, not a dto`,
 import { Field, isDto, PartialType, stereotypes } from '@leyyo/core';
 
 class NewRentalDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class RentalPatchDto extends PartialType(NewRentalDto) {}
 

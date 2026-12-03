@@ -175,24 +175,29 @@ import { testTool } from '@leyyo/core/testing';
 // the key of the developer error a definition throws
 const keyOf = (define: () => unknown): string => testTool.codeOf(define) ?? 'no error';
 out('since v2', keyOf(() => {
-  @Deprecated({ since: 'v2', removeIn: '3.0' }) class A {}
+  @Deprecated({ since: 'v2', removeIn: '3.0' })
+  class A {}
   return A;
 }));
 out('3.0 removed in 3.0.0', keyOf(() => {
-  @Deprecated({ since: '3.0', removeIn: '3.0.0' }) class B {}
+  @Deprecated({ since: '3.0', removeIn: '3.0.0' })
+  class B {}
   return B;
 }));
 out('2.10 removed in 2.9', keyOf(() => {
-  @Deprecated({ since: '2.10', removeIn: '2.9' }) class C {}
+  @Deprecated({ since: '2.10', removeIn: '2.9' })
+  class C {}
   return C;
 }));
 out('a blank use', keyOf(() => {
-  @Deprecated({ since: '2.0', removeIn: '3.0', use: ' ' }) class D {}
+  @Deprecated({ since: '2.0', removeIn: '3.0', use: ' ' })
+  class D {}
   return D;
 }));
 out('a private member', keyOf(() => {
   class E {
-    @Deprecated({ since: '2.0', removeIn: '3.0' }) #run(): number {
+    @Deprecated({ since: '2.0', removeIn: '3.0' })
+    #run(): number {
       return 1;
     }
     go(): number {
@@ -203,16 +208,19 @@ out('a private member', keyOf(() => {
 }));
 for (const day of ['2026-1-01', '01.12.2026', '2026-02-30', '2026-13-01']) {
   out(\`deprecatedAt \${day}\`, keyOf(() => {
-    @Deprecated({ since: '2.0', removeIn: '3.0', deprecatedAt: day }) class F {}
+    @Deprecated({ since: '2.0', removeIn: '3.0', deprecatedAt: day })
+    class F {}
     return F;
   }));
 }
 out('a sunset on deprecatedAt', keyOf(() => {
-  @Deprecated({ since: '2.0', removeIn: '3.0', deprecatedAt: '2026-12-01', sunset: '2026-12-01' }) class G {}
+  @Deprecated({ since: '2.0', removeIn: '3.0', deprecatedAt: '2026-12-01', sunset: '2026-12-01' })
+  class G {}
   return G;
 }));
 out('29 February 2024, then 1 March', keyOf(() => {
-  @Deprecated({ since: '2.0', removeIn: '3.0', deprecatedAt: '2024-02-29', sunset: '2024-03-01' }) class H {}
+  @Deprecated({ since: '2.0', removeIn: '3.0', deprecatedAt: '2024-02-29', sunset: '2024-03-01' })
+  class H {}
   return H;
 }));`,
       },
@@ -266,7 +274,8 @@ class LockedError extends BaseError {}
 @Fqn('velo.pricing.QuoteInput')
 @Dto()
 class QuoteInput {
-  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.PlainText')
+  name!: string;
   @Deprecated({ since: '2.4', removeIn: '3.0', use: 'name' })
   @Field('leyyo.core.PlainText | undefined')
   title: string | undefined;
@@ -330,8 +339,11 @@ defineEnum(NoticeChannel, 'velo.rentals.NoticeChannel', { deprecated: { fax: { s
 
 @Dto()
 class HoldInput {
-  @Field('velo.rentals.RentalHold') status!: RentalHold;
-  @Field('velo.rentals.NoticeChannel | undefined') channel: NoticeChannel | undefined;
+  @Field('velo.rentals.RentalHold')
+  status!: RentalHold;
+
+  @Field('velo.rentals.NoticeChannel | undefined')
+  channel: NoticeChannel | undefined;
 }
 
 out('legacy-hold', parseInput({ status: 'legacy-hold' }, HoldInput));
@@ -375,7 +387,8 @@ import { testTool } from '@leyyo/core/testing';
 const lines = logger.$testCapture(); // hide
 @Config('velo.mail.MailConfig', { prefix: 'MAIL' })
 class MailConfig {
-  @Field('leyyo.core.PlainText | undefined') host: string | undefined;
+  @Field('leyyo.core.PlainText | undefined')
+  host: string | undefined;
 
   /** @deprecated Use host; removed in 3.0. */
   @Deprecated({ since: '2.4', removeIn: '3.0', use: 'host' })
@@ -516,7 +529,9 @@ const FQN = defineNamespace('velo.rentals');
 class RentalLockedError extends ConflictError {}
 
 class RentalIdDto {
-  @Path() @Field('leyyo.core.Integer') rentalId!: number;
+  @Path()
+  @Field('leyyo.core.Integer')
+  rentalId!: number;
 }
 
 @Fqn('velo.rentals.RentalsV1Controller')
@@ -604,13 +619,17 @@ defineLiteral(RentalHoldItems, 'velo.rentals.RentalHold', {
 @Fqn('velo.rentals.LegacyRental')
 @Deprecated({ since: '2.4', removeIn: '3.0', use: 'velo.rentals.Rental' })
 class LegacyRentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 
 @Fqn('velo.rentals.Rental')
 class RentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('velo.rentals.RentalHold') hold!: RentalHold;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('velo.rentals.RentalHold')
+  hold!: RentalHold;
   /** @deprecated Use address; removed in 3.0. */
   @Deprecated({ since: '2.4', removeIn: '3.0', use: 'address' })
   @Field('leyyo.core.PlainText | undefined')
@@ -662,7 +681,8 @@ import { AsyncApiProvider } from '@leyyo/doc-asyncapi';
 
 @Fqn('velo.billing.RentalCreated')
 class RentalCreatedDto {
-  @Field('leyyo.core.PlainText') rentalId!: string;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
 }
 
 @Fqn('velo.billing.BillingListener')

@@ -38,32 +38,45 @@ const journal: string[] = [];
 
 @Injectable()
 class Database {
-  @OnBootstrap() connect() {
+  @OnBootstrap()
+  connect() {
     journal.push('Database: connected');
   }
-  @OnShutdown() close() {
+
+  @OnShutdown()
+  close() {
     journal.push('Database: closed');
   }
 }
 
 @Injectable()
 class RentalRepo {
-  @Inject(Database) accessor db!: Database; // so it opens after the database and closes before it
-  @OnBootstrap() warm() {
+  @Inject(Database)
+  accessor db!: Database; // so it opens after the database and closes before it
+
+  @OnBootstrap()
+  warm() {
     journal.push('RentalRepo: cache warmed');
   }
-  @OnShutdown() flush() {
+
+  @OnShutdown()
+  flush() {
     journal.push('RentalRepo: cache flushed');
   }
 }
 
 @Injectable()
 class ReturnConsumer {
-  @Inject(RentalRepo) accessor rentals!: RentalRepo;
-  @OnReady() subscribe() {
+  @Inject(RentalRepo)
+  accessor rentals!: RentalRepo;
+
+  @OnReady()
+  subscribe() {
     journal.push('ReturnConsumer: listening');
   }
-  @OnDrain() pause() {
+
+  @OnDrain()
+  pause() {
     journal.push('ReturnConsumer: takes nothing new');
   }
 }
@@ -104,17 +117,21 @@ const journal: string[] = [];
 
 @Injectable()
 class Database {
-  @OnBootstrap() connect() {
+  @OnBootstrap()
+  connect() {
     journal.push('database connected');
   }
-  @OnShutdown() close() {
+
+  @OnShutdown()
+  close() {
     journal.push('database closed');
   }
 }
 
 @Injectable()
 class SearchIndex {
-  @OnBootstrap({ timeoutMs: 30 }) async connect() {
+  @OnBootstrap({ timeoutMs: 30 })
+  async connect() {
     await new Promise((resolve) => setTimeout(resolve, 500)); // the cluster, not answering
   }
 }
@@ -146,17 +163,21 @@ const journal: string[] = [];
 
 @Injectable()
 class Database {
-  @OnBootstrap() connect() {
+  @OnBootstrap()
+  connect() {
     journal.push('database connected');
   }
-  @OnShutdown() close() {
+
+  @OnShutdown()
+  close() {
     journal.push('database closed');
   }
 }
 
 @Injectable()
 class PriceCache {
-  @OnShutdown() close() {
+  @OnShutdown()
+  close() {
     throw new ServiceUnavailableError('The cache did not answer');
   }
 }
@@ -201,29 +222,40 @@ const journal: string[] = [];
 
 @Injectable()
 class Cache {
-  @OnBootstrap() open() {
+  @OnBootstrap()
+  open() {
     journal.push('cache opened');
   }
-  @OnShutdown() close() {
+
+  @OnShutdown()
+  close() {
     journal.push('cache closed');
   }
 }
 
 @Injectable()
 class Payments {
-  @Inject(Cache) accessor cache!: Cache;
-  @OnBootstrap() connect() {
+  @Inject(Cache)
+  accessor cache!: Cache;
+
+  @OnBootstrap()
+  connect() {
     throw new ServiceUnavailableError('The payment provider did not answer');
   }
 }
 
 @Injectable()
 class Search {
-  @Inject(Payments) accessor payments!: Payments;
-  @OnBootstrap() open() {
+  @Inject(Payments)
+  accessor payments!: Payments;
+
+  @OnBootstrap()
+  open() {
     journal.push('search opened'); // never runs
   }
-  @OnShutdown() close() {
+
+  @OnShutdown()
+  close() {
     journal.push('search closed'); // so never runs either
   }
 }
@@ -263,13 +295,15 @@ const journal: string[] = [];
 
 @Injectable()
 class HttpServer {
-  @OnReady() listen() {
+  @OnReady()
+  listen() {
     journal.push('HttpServer: listening');
   }
 }
 @Injectable()
 class AdminRoutes {
-  @OnReady({ before: [HttpServer] }) add() {
+  @OnReady({ before: [HttpServer] })
+  add() {
     journal.push('AdminRoutes: routes added');
   }
 }
@@ -309,17 +343,21 @@ const journal: string[] = [];
 
 @Injectable()
 class SearchIndex {
-  @OnBootstrap() connect() {
+  @OnBootstrap()
+  connect() {
     journal.push('SearchIndex: connected');
   }
-  @OnShutdown() close() {
+
+  @OnShutdown()
+  close() {
     journal.push('SearchIndex: closed');
   }
 }
 
 @Injectable()
 class RentalApi {
-  @OnReady() listen() {
+  @OnReady()
+  listen() {
     journal.push('RentalApi: listening'); // never in a task run
   }
 }
@@ -444,7 +482,8 @@ lifecycleExtensions.add({
 @Nightly()
 @Injectable()
 class StockReport {
-  @OnShutdown() close() {
+  @OnShutdown()
+  close() {
     journal.push('StockReport: closed');
   }
 }

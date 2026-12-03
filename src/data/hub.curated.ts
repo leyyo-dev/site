@@ -218,7 +218,7 @@ hub.use(brokerHookTransport(brokers.get('bus')));
 
 // config from the config server, polled over HTTP. It is Velo's own, so the client says internal:
 // a client with no token counts as a third party's, and a refusal would come back as a bare status
-const configServer = new HttpClient({ baseUrl: 'http://config.velo.internal', audience: 'internal' });
+const configServer = new HttpClient({ baseUrl: 'https://config.velo.internal', audience: 'internal' });
 hub.use(httpHookTransport(configServer, { pollMs: 5000 }), { areas: ['config'] });`,
       },
     ],

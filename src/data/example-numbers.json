@@ -58,7 +58,7 @@
       }
     },
     "brokers": {
-      "next": 25,
+      "next": 26,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -83,7 +83,8 @@
         "brokers-lazy-record": { "n": 21 },
         "brokers-tracing": { "n": 22 },
         "brokers-push": { "n": 23 },
-        "brokers-connection-scope": { "n": 24 }
+        "brokers-connection-scope": { "n": 24 },
+        "brokers-lazy-isolated": { "n": 25 }
       }
     },
     "bucket": {
@@ -1126,7 +1127,7 @@
       }
     },
     "mqtt": {
-      "next": 17,
+      "next": 18,
       "examples": {
         "mqtt-connect": { "n": 1 },
         "mqtt-subscribers": { "n": 2 },
@@ -1143,7 +1144,8 @@
         "mqtt-lazy-subscriber": { "n": 13 },
         "mqtt-lazy-record": { "n": 14 },
         "mqtt-connection-scope": { "n": 15 },
-        "mqtt-persistent-held-back": { "n": 16 }
+        "mqtt-persistent-held-back": { "n": 16 },
+        "mqtt-lazy-isolated": { "n": 17 }
       }
     },
     "newsql": {
@@ -1269,7 +1271,7 @@
       }
     },
     "providers": {
-      "next": 10,
+      "next": 15,
       "examples": {
         "providers-areas": { "n": 1 },
         "providers-native": { "n": 2 },
@@ -1279,11 +1281,16 @@
         "providers-refused": { "n": 6 },
         "providers-own-area": { "n": 7 },
         "providers-own-connection": { "n": 8 },
-        "providers-own-pool": { "n": 9 }
+        "providers-own-pool": { "n": 9 },
+        "providers-transport-refused": { "n": 10 },
+        "providers-transport-reason": { "n": 11 },
+        "providers-transport-no-reason": { "n": 12 },
+        "providers-transport-trusted": { "n": 13 },
+        "providers-own-transport": { "n": 14 }
       }
     },
     "pubsub": {
-      "next": 17,
+      "next": 18,
       "examples": {
         "pubsub-connect": { "n": 1 },
         "pubsub-subscribers": { "n": 2 },
@@ -1300,11 +1307,12 @@
         "pubsub-checks-channel": { "n": 13, "gone": true },
         "pubsub-lazy-subscriber": { "n": 14 },
         "pubsub-lazy-record": { "n": 15 },
-        "pubsub-connection-scope": { "n": 16 }
+        "pubsub-connection-scope": { "n": 16 },
+        "pubsub-lazy-isolated": { "n": 17 }
       }
     },
     "queues": {
-      "next": 25,
+      "next": 26,
       "examples": {
         "queues-connect": { "n": 1 },
         "queues-workers": { "n": 2 },
@@ -1329,7 +1337,8 @@
         "queues-lazy-worker": { "n": 21 },
         "queues-lazy-record": { "n": 22 },
         "queues-push": { "n": 23 },
-        "queues-connection-scope": { "n": 24 }
+        "queues-connection-scope": { "n": 24 },
+        "queues-failed-isolated": { "n": 25 }
       }
     },
     "refs": {
@@ -1471,7 +1480,7 @@
       }
     },
     "scheduler": {
-      "next": 34,
+      "next": 35,
       "examples": {
         "scheduler-job": { "n": 1 },
         "scheduler-timing": { "n": 2 },
@@ -1505,7 +1514,8 @@
         "scheduler-records": { "n": 30 },
         "scheduler-records-not-found": { "n": 31 },
         "scheduler-records-plan": { "n": 32 },
-        "scheduler-records-test": { "n": 33 }
+        "scheduler-records-test": { "n": 33 },
+        "scheduler-records-no-lock-store": { "n": 34 }
       }
     },
     "search": {

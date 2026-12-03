@@ -56,7 +56,7 @@ CacheRedis.create('sessions').configure(CACHE_REDIS_CONFIG).optional().attach();
 <StarlightPage
   frontmatter={{
     title: 'Providers and connections',
-    description: `How a ${line.label} service picks its technologies (providers by area), opens its data sources as required or optional connections, tells a server that can not be reached, and how a package adds an area or a connection of its own.`,
+    description: `How a ${line.label} service picks its technologies (providers by area), opens its data sources as required or optional connections, refuses a connection that would leave the machine without verified TLS, tells a server that can not be reached, and how a package adds an area or a connection of its own.`,
   }}
   headings={partHeadings(PROVIDERS_SECTIONS)}
 >
@@ -103,6 +103,18 @@ CacheRedis.create('sessions').configure(CACHE_REDIS_CONFIG).optional().attach();
         </tbody>
       </table>
     </div>
+
+    <h3 id="what-leaves-the-machine">What leaves the machine</h3>
+    <p>
+      A connection to <code>localhost</code> goes as it is. Anything that leaves the machine goes
+      over TLS with the server's certificate verified, on a laptop and in production alike:
+      <code>https://</code>, not <code>http://</code>. A plain address elsewhere is refused before
+      the connection opens, with an error that names the fix, so a password or a token never crosses
+      a network in plain text because someone forgot a setting.{' '}
+      <a href="#transport">No connection leaves the machine without verified TLS</a> has the rule,
+      and <a href="#transport-exceptions">When something else protects the path</a>
+      the two ways out.
+    </p>
 
     <h3 id="the-path-of-an-attach">The path of an attach</h3>
     <ol class="ly-flow">

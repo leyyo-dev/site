@@ -72,7 +72,8 @@ const memory = EmailMemory.create().configure({ from: 'Velo <noreply@velo.exampl
 class RentalMailer {
   // the main connection, whatever main.ts attached (EmailResend.configure(EMAIL_RESEND_CONFIG).attach() in production);
   // an accessor, since standard decorators can't decorate constructor parameters
-  @InjectEmail() accessor email!: EmailBase;
+  @InjectEmail()
+  accessor email!: EmailBase;
 
   ready(rental: { id: string; email: string; name: string }) {
     return this.email.send({

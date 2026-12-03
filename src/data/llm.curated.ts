@@ -39,7 +39,8 @@ import { testKit } from '@leyyo/test'; // hide
 // src/support/support.service.ts
 @Injectable()
 class SupportService {
-  @InjectLlm() accessor llm!: LlmBase; // main.ts: LlmOpenai.configure(LLM_OPENAI_CONFIG).attach()
+  @InjectLlm()
+  accessor llm!: LlmBase; // main.ts: LlmOpenai.configure(LLM_OPENAI_CONFIG).attach()
 
   ask(messages: LlmMessage[]) {
     return this.llm.chat({
@@ -643,7 +644,8 @@ import { testKit } from '@leyyo/test';
 
 @Injectable()
 class RentalSummary {
-  @InjectLlm('summary') accessor llm!: LlmBase;
+  @InjectLlm('summary')
+  accessor llm!: LlmBase;
 
   async of(notes: string): Promise<string> {
     const answer = await this.llm.chat({ system: 'Summarize the rental in five words.', messages: [{ role: 'user', content: notes }], maxTokens: 5, temperature: 0 });

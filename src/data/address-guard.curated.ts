@@ -29,7 +29,7 @@ export const ADDRESS_GUARD_SECTIONS: readonly PiiSink[] = [
         id: 'address-guard-guard',
         title: 'Import rides from a link without handing out the pod’s keys',
         intro:
-          'Riders moving from another app paste the link to their CSV export, and Velo fetches it. In the security review someone asked the obvious question: what if the link is `http://169.254.169.254/latest/meta-data`? On a cloud pod that address answers with the pod’s credentials. The import client now carries the guard. A stand-in receiver answers every allowed call here (hidden), so nothing leaves the machine.',
+          'Riders moving from another app paste the link to their CSV export, and Velo fetches it. In the security review someone asked the obvious question: what if the link is `https://169.254.169.254/latest/meta-data`? On a cloud pod that address answers with the pod’s credentials. The import client now carries the guard. A stand-in receiver answers every allowed call here (hidden), so nothing leaves the machine.',
         kind: 'run',
         logs: false,
         code: `// src/imports/ride-import.service.ts
@@ -51,7 +51,7 @@ async function fetchExport(url: string): Promise<number> {
 }
 
 try {
-  await fetchExport('http://169.254.169.254/latest/meta-data');
+  await fetchExport('https://169.254.169.254/latest/meta-data');
 } catch (e) {
   if (!(e instanceof HttpClientAddressRefusedError)) throw e;
   out('e.message', e.message); // a 403 for the rider; nothing was sent
@@ -176,11 +176,11 @@ async function notify(url: string): Promise<number> {
   return reply.status;
 }
 
-const mock = await notify('http://10.0.4.17:8080/hooks');
+const mock = await notify('https://10.0.4.17:8080/hooks');
 out('mock', mock);
 
 try {
-  await notify('http://10.0.4.18:8080/hooks'); // the database next door
+  await notify('https://10.0.4.18:8080/hooks'); // the database next door
 } catch (e) {
   out('(e as Error).message', (e as Error).message);
 }`,

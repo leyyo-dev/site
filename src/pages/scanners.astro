@@ -109,8 +109,10 @@ const KEY_TABLES: readonly {
   <PartedSections sections={SCANNERS_SECTIONS} outputs={outputs} page="scanners" natural>
     <p>
       A virus scanner is one more <a href="/data-sources/#names">data source</a>: a named
-      connection, set up the same way for every driver, opened at the start and closed at the end,
-      injected into services, with a health check, metrics and hooks. It has two operations:
+      connection, set up the same way for every driver, opened on its first scan (at the start when
+      it is
+      <code>eager</code>) and closed at the end, injected into services, with a health check,
+      metrics and hooks. It has two operations:
       <code>scan</code>, on bytes or a stream that a scanner like ClamAV reads, and
       <code>scanObject</code>, the verdict a scanning service of a cloud (GuardDuty, Defender) has
       for an object in its own storage, which may still be <code>pending</code>; the same services

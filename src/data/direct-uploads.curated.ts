@@ -52,13 +52,22 @@ const VIDEO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 
 // checked before the link is signed, and again on the object
 class VideoStart {
-  @Field('leyyo.core.PlainText') @IsFileName() name!: string;
-  @Field('leyyo.core.PlainText') @MediaTypeIn({ allow: ['video/*', 'image/png'] }) mediaType!: string;
-  @Field('leyyo.core.Integer') sizeBytes!: number;
+  @Field('leyyo.core.PlainText')
+  @IsFileName()
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @MediaTypeIn({ allow: ['video/*', 'image/png'] })
+  mediaType!: string;
+
+  @Field('leyyo.core.Integer')
+  sizeBytes!: number;
 }
 // checked on the first bytes of the object: the declaration may lie
 class VideoContent {
-  @Field('leyyo.core.PlainText') @MediaTypeIn({ allow: ['video/mp4', 'image/png'] }) mediaType!: string;
+  @Field('leyyo.core.PlainText')
+  @MediaTypeIn({ allow: ['video/mp4', 'image/png'] })
+  mediaType!: string;
 }
 
 @Controller({ path: '/repairs/rv-77/videos' })

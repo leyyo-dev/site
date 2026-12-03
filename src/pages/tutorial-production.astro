@@ -41,7 +41,7 @@ const shell = (id: string, index = 0): string => {
 const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
 
 /** The exporter of the traces, started as the pod starts it (not run here: no Collector). */
-const OTEL_START = `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 \\
+const OTEL_START = `OTEL_EXPORTER_OTLP_ENDPOINT=https://otel-collector:4318 \\
   node --import @leyyo/app-otel/register dist/main.js`;
 
 /** The three limits of the stop, for a service with a scheduler on its defaults. */
@@ -59,7 +59,7 @@ LIFECYCLE_STOP_TIMEOUT_MS=65000
 # the probes and the metrics
 INFRA_METRICS_TOKEN=<secret>
 # the traces
-OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+OTEL_EXPORTER_OTLP_ENDPOINT=https://otel-collector:4318
 # the logs: no LOG_FORMAT (a server writes JSON); levels per logger if needed
 LOG_LEVELS_RULES=
 HUB_LOGGER_CAN_SET_LEVELS=true

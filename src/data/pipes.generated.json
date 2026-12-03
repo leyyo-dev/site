@@ -6,7 +6,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Trim",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Trim } from '@leyyo/rule-pipe';\n\nclass BrandDto {\n  @Field('string') @Trim() name!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Trim } from '@leyyo/rule-pipe';\n\nclass BrandDto {\n  @Field('string')\n  @Trim()\n  name!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  name: string & leyyo.Trim;\n}"
@@ -27,7 +27,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Lowercase",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Lowercase } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string') @Lowercase() domain!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Lowercase } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string')\n  @Lowercase()\n  domain!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  domain: string & leyyo.Lowercase;\n}"
@@ -48,7 +48,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Uppercase",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Uppercase } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string') @Uppercase() currency!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Uppercase } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string')\n  @Uppercase()\n  currency!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  currency: string & leyyo.Uppercase;\n}"
@@ -69,7 +69,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Replace",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Replace } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('string') @Replace({ search: '-', replacement: '' }) frameNumber!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Replace } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('string')\n  @Replace({ search: '-', replacement: '' })\n  frameNumber!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  frameNumber: string & leyyo.Replace<{ search: '-'; replacement: '' }>;\n}"
@@ -90,7 +90,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Extract",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Extract } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string') @Extract({ start: '[', end: ']' }) couponCode!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Extract } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string')\n  @Extract({ start: '[', end: ']' })\n  couponCode!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  couponCode: string & leyyo.Extract<{ start: '['; end: ']' }>;\n}"
@@ -111,7 +111,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Substring",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Substring } from '@leyyo/rule-pipe';\n\nclass BranchDto {\n  @Field('string') @Substring({ start: 0, end: 5 }) postalCode!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Substring } from '@leyyo/rule-pipe';\n\nclass BranchDto {\n  @Field('string')\n  @Substring({ start: 0, end: 5 })\n  postalCode!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  postalCode: string & leyyo.Substring<{ start: 0; end: 5 }>;\n}"
@@ -132,7 +132,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.CropLength",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { CropLength } from '@leyyo/rule-pipe';\n\nclass BrandDto {\n  @Field('string') @CropLength(20) slogan!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropLength } from '@leyyo/rule-pipe';\n\nclass BrandDto {\n  @Field('string')\n  @CropLength(20)\n  slogan!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  slogan: string & leyyo.CropLength<20>;\n}"
@@ -153,7 +153,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.PadStart",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { PadStart } from '@leyyo/rule-pipe';\n\nclass BranchDto {\n  @Field('string') @PadStart({ length: 4, fill: '0' }) code!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { PadStart } from '@leyyo/rule-pipe';\n\nclass BranchDto {\n  @Field('string')\n  @PadStart({ length: 4, fill: '0' })\n  code!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  code: string & leyyo.PadStart<{ length: 4; fill: '0' }>;\n}"
@@ -174,7 +174,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.PadEnd",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { PadEnd } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string') @PadEnd({ length: 6, fill: '.' }) bayLabel!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { PadEnd } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string')\n  @PadEnd({ length: 6, fill: '.' })\n  bayLabel!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  bayLabel: string & leyyo.PadEnd<{ length: 6; fill: '.' }>;\n}"
@@ -195,7 +195,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.AppendStart",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { AppendStart } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string') @AppendStart('https://') website!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AppendStart } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string')\n  @AppendStart('https://')\n  website!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  website: string & leyyo.AppendStart<'https://'>;\n}"
@@ -216,7 +216,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.AppendEnd",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { AppendEnd } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string') @AppendEnd('/') ftpPath!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AppendEnd } from '@leyyo/rule-pipe';\n\nclass SupplierDto {\n  @Field('string')\n  @AppendEnd('/')\n  ftpPath!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  ftpPath: string & leyyo.AppendEnd<'/'>;\n}"
@@ -237,7 +237,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.RemoveTabs",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveTabs } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string') @RemoveTabs() issue!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveTabs } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string')\n  @RemoveTabs()\n  issue!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  issue: string & leyyo.RemoveTabs;\n}"
@@ -258,7 +258,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.StripEmptyLines",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { StripEmptyLines } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string') @StripEmptyLines() notes!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { StripEmptyLines } from '@leyyo/rule-pipe';\n\nclass RepairTicketDto {\n  @Field('string')\n  @StripEmptyLines()\n  notes!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  notes: string & leyyo.StripEmptyLines;\n}"
@@ -279,7 +279,7 @@
       "package": "@leyyo/text-case",
       "mode": "beforeValidate",
       "tag": "leyyo.ToCase",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { ToCase } from '@leyyo/text-case';\n\nclass BikeModelDto {\n  @Field('string') @ToCase('kebab') code!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToCase } from '@leyyo/text-case';\n\nclass BikeModelDto {\n  @Field('string')\n  @ToCase('kebab')\n  code!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  code: string & leyyo.ToCase<'kebab'>;\n}"
@@ -300,7 +300,7 @@
       "package": "@leyyo/text-slug",
       "mode": "beforeValidate",
       "tag": "leyyo.ToSlug",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { ToSlug } from '@leyyo/text-slug';\n\nclass BikeModelDto {\n  @Field('string') @ToSlug() slug!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToSlug } from '@leyyo/text-slug';\n\nclass BikeModelDto {\n  @Field('string')\n  @ToSlug()\n  slug!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  slug: string & leyyo.ToSlug;\n}"
@@ -321,7 +321,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.CropMin",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { CropMin } from '@leyyo/rule-pipe';\n\nclass OrderLineDto {\n  @Field('number') @CropMin(0) discount!: number;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropMin } from '@leyyo/rule-pipe';\n\nclass OrderLineDto {\n  @Field('number')\n  @CropMin(0)\n  discount!: number;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderLineDto {\n  discount: number & leyyo.CropMin<0>;\n}"
@@ -342,7 +342,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.CropMax",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { CropMax } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number') @CropMax(100) batteryPercent!: number;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropMax } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number')\n  @CropMax(100)\n  batteryPercent!: number;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  batteryPercent: number & leyyo.CropMax<100>;\n}"
@@ -363,7 +363,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Floor",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Floor } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number') @Floor() minutes!: number;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Floor } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number')\n  @Floor()\n  minutes!: number;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  minutes: number & leyyo.Floor;\n}"
@@ -384,7 +384,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Round",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Round } from '@leyyo/rule-pipe';\n\nclass ReviewDto {\n  @Field('number') @Round() rating!: number;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Round } from '@leyyo/rule-pipe';\n\nclass ReviewDto {\n  @Field('number')\n  @Round()\n  rating!: number;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  rating: number & leyyo.Round;\n}"
@@ -405,7 +405,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Trunc",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Trunc } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('number') @Trunc() batteryWh!: number;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Trunc } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('number')\n  @Trunc()\n  batteryWh!: number;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  batteryWh: number & leyyo.Trunc;\n}"
@@ -426,7 +426,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Multiply",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Multiply } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number') @Multiply(1000) holdMs!: number;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Multiply } from '@leyyo/rule-pipe';\n\nclass RentalDto {\n  @Field('number')\n  @Multiply(1000)\n  holdMs!: number;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  holdMs: number & leyyo.Multiply<1000>;\n}"
@@ -447,7 +447,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Divide",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Divide } from '@leyyo/rule-pipe';\n\nclass OrderLineDto {\n  @Field('number') @Divide(100) price!: number;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Divide } from '@leyyo/rule-pipe';\n\nclass OrderLineDto {\n  @Field('number')\n  @Divide(100)\n  price!: number;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderLineDto {\n  price: number & leyyo.Divide<100>;\n}"
@@ -468,7 +468,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeCast",
       "tag": "leyyo.Split",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Split } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]') @Split(',') sizes!: string[];\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Split } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]')\n  @Split(',')\n  sizes!: string[];\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Split<','>;\n}"
@@ -489,7 +489,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Unique",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Unique } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]') @Unique() sizes!: string[];\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Unique } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]')\n  @Unique()\n  sizes!: string[];\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Unique;\n}"
@@ -510,7 +510,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.Sort",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Sort } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]') @Sort() sizes!: string[];\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Sort } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]')\n  @Sort()\n  sizes!: string[];\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Sort;\n}"
@@ -531,7 +531,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.CropSize",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { CropSize } from '@leyyo/rule-pipe';\n\nclass ReviewDto {\n  @Field('string[]') @CropSize(2) photos!: string[];\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CropSize } from '@leyyo/rule-pipe';\n\nclass ReviewDto {\n  @Field('string[]')\n  @CropSize(2)\n  photos!: string[];\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  photos: string[] & leyyo.CropSize<2>;\n}"
@@ -552,7 +552,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.RemoveItems",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveItems } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string[]') @RemoveItems(['']) tags!: string[];\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveItems } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string[]')\n  @RemoveItems([''])\n  tags!: string[];\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  tags: string[] & leyyo.RemoveItems<['']>;\n}"
@@ -573,7 +573,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.AddItems",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { AddItems } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('string[]') @AddItems(['bell']) features!: string[];\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AddItems } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('string[]')\n  @AddItems(['bell'])\n  features!: string[];\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  features: string[] & leyyo.AddItems<['bell']>;\n}"
@@ -594,7 +594,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.RemoveKeys",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveKeys } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('Record<string, string>') @RemoveKeys(['internalNote']) specs!: Record<string, string>;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { RemoveKeys } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('Record<string, string>')\n  @RemoveKeys(['internalNote'])\n  specs!: Record<string, string>;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  specs: Record<string, string> & leyyo.RemoveKeys<['internalNote']>;\n}"
@@ -615,7 +615,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.AddKeys",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { AddKeys } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('Record<string, string>') @AddKeys({ source: 'web' }) meta!: Record<string, string>;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { AddKeys } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('Record<string, string>')\n  @AddKeys({ source: 'web' })\n  meta!: Record<string, string>;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  meta: Record<string, string> & leyyo.AddKeys<{ source: 'web' }>;\n}"
@@ -636,7 +636,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
       "tag": "leyyo.SortedKeys",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { SortedKeys } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('Record<string, string>') @SortedKeys() specs!: Record<string, string>;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { SortedKeys } from '@leyyo/rule-pipe';\n\nclass BikeDto {\n  @Field('Record<string, string>')\n  @SortedKeys()\n  specs!: Record<string, string>;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  specs: Record<string, string> & leyyo.SortedKeys;\n}"
@@ -657,7 +657,7 @@
       "package": "@leyyo/core",
       "mode": "beforeValidate",
       "tag": "leyyo.ToEmail",
-      "decorator": "import { Field, ToEmail } from '@leyyo/core';\n\nclass PersonDto {\n  @Field('string') @ToEmail() email!: string;\n}",
+      "decorator": "import { Field, ToEmail } from '@leyyo/core';\n\nclass PersonDto {\n  @Field('string')\n  @ToEmail()\n  email!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  email: string & leyyo.ToEmail;\n}"
@@ -678,7 +678,7 @@
       "package": "@leyyo/rule-validator",
       "mode": "beforeValidate",
       "tag": "leyyo.ToIban",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { ToIban } from '@leyyo/rule-validator';\n\nclass SupplierDto {\n  @Field('string') @ToIban() iban!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToIban } from '@leyyo/rule-validator';\n\nclass SupplierDto {\n  @Field('string')\n  @ToIban()\n  iban!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  iban: string & leyyo.ToIban;\n}"
@@ -699,7 +699,7 @@
       "package": "@leyyo/rule-validator",
       "mode": "beforeValidate",
       "tag": "leyyo.ToIsoDate",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { ToIsoDate } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string') @ToIsoDate() birthDate!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToIsoDate } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string')\n  @ToIsoDate()\n  birthDate!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  birthDate: string & leyyo.ToIsoDate;\n}"
@@ -720,7 +720,7 @@
       "package": "@leyyo/rule-validator",
       "mode": "beforeValidate",
       "tag": "leyyo.ToPhoneNumber",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { ToPhoneNumber } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string') @ToPhoneNumber() phone!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToPhoneNumber } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string')\n  @ToPhoneNumber()\n  phone!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  phone: string & leyyo.ToPhoneNumber;\n}"
@@ -741,7 +741,7 @@
       "package": "@leyyo/rule-validator",
       "mode": "beforeValidate",
       "tag": "leyyo.ToUuid",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { ToUuid } from '@leyyo/rule-validator';\n\nclass OrderDto {\n  @Field('string') @ToUuid() id!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToUuid } from '@leyyo/rule-validator';\n\nclass OrderDto {\n  @Field('string')\n  @ToUuid()\n  id!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  id: string & leyyo.ToUuid;\n}"
@@ -762,7 +762,7 @@
       "package": "@leyyo/rule-format",
       "mode": "beforeValidate",
       "tag": "leyyo.Escape",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Escape } from '@leyyo/rule-format';\n\nclass ReviewDto {\n  @Field('string') @Escape() title!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Escape } from '@leyyo/rule-format';\n\nclass ReviewDto {\n  @Field('string')\n  @Escape()\n  title!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  title: string & leyyo.Escape;\n}"
@@ -783,7 +783,7 @@
       "package": "@leyyo/rule-format",
       "mode": "beforeValidate",
       "tag": "leyyo.Unescape",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Unescape } from '@leyyo/rule-format';\n\nclass ReviewDto {\n  @Field('string') @Unescape() title!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Unescape } from '@leyyo/rule-format';\n\nclass ReviewDto {\n  @Field('string')\n  @Unescape()\n  title!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  title: string & leyyo.Unescape;\n}"
@@ -804,7 +804,7 @@
       "package": "@leyyo/rule-format",
       "mode": "beforeValidate",
       "tag": "leyyo.StripLow",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { StripLow } from '@leyyo/rule-format';\n\nclass RepairTicketDto {\n  @Field('string') @StripLow({ keepNewLines: true }) issue!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { StripLow } from '@leyyo/rule-format';\n\nclass RepairTicketDto {\n  @Field('string')\n  @StripLow({ keepNewLines: true })\n  issue!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  issue: string & leyyo.StripLow<{ keepNewLines: true }>;\n}"
@@ -825,7 +825,7 @@
       "package": "@leyyo/rule-sanitize",
       "mode": "beforeValidate",
       "tag": "leyyo.SanitizeHtml",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { SanitizeHtml } from '@leyyo/rule-sanitize';\n\nclass ReviewDto {\n  @Field('string') @SanitizeHtml({ allowedTags: ['b', 'i'] }) text!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { SanitizeHtml } from '@leyyo/rule-sanitize';\n\nclass ReviewDto {\n  @Field('string')\n  @SanitizeHtml({ allowedTags: ['b', 'i'] })\n  text!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  text: string & leyyo.SanitizeHtml<{ allowedTags: ['b', 'i'] }>;\n}"
@@ -846,7 +846,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeCast",
       "tag": "leyyo.Default",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Default } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string') @Default('standard') delivery!: string;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Default } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('string')\n  @Default('standard')\n  delivery!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  delivery: string & leyyo.Default<'standard'>;\n}"
@@ -867,7 +867,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "beforeCast",
       "tag": "leyyo.FromJsonString",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { FromJsonString } from '@leyyo/rule-pipe';\n\nclass OrderSearchDto {\n  @Field('Record<string, string>') @FromJsonString() filter!: Record<string, string>;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { FromJsonString } from '@leyyo/rule-pipe';\n\nclass OrderSearchDto {\n  @Field('Record<string, string>')\n  @FromJsonString()\n  filter!: Record<string, string>;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderSearchDto {\n  filter: Record<string, string> & leyyo.FromJsonString;\n}"
@@ -888,7 +888,7 @@
       "package": "@leyyo/rule-pipe",
       "mode": "response",
       "tag": "leyyo.ToJsonString",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { ToJsonString } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('Record<string, string>') @ToJsonString() meta!: Record<string, string>;\n}",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { ToJsonString } from '@leyyo/rule-pipe';\n\nclass OrderDto {\n  @Field('Record<string, string>')\n  @ToJsonString()\n  meta!: Record<string, string>;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  meta: Record<string, string> & leyyo.ToJsonString;\n}"
@@ -909,7 +909,7 @@
       "package": "@leyyo/core",
       "mode": "log",
       "tag": "leyyo.Pii",
-      "decorator": "import { Field, Pii } from '@leyyo/core';\n\nclass PersonDto {\n  @Field('string') @Pii({ mask: 'partial' }) phone!: string;\n}",
+      "decorator": "import { Field, Pii } from '@leyyo/core';\n\nclass PersonDto {\n  @Field('string')\n  @Pii({ mask: 'partial' })\n  phone!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  phone: string & leyyo.Pii<{ mask: 'partial' }>;\n}"
@@ -935,7 +935,7 @@
       "package": "@leyyo/core",
       "mode": "log",
       "tag": "leyyo.Secret",
-      "decorator": "import { Field, Secret } from '@leyyo/core';\n\nclass SupplierAccountDto {\n  @Field('string') @Secret() apiKey!: string;\n}",
+      "decorator": "import { Field, Secret } from '@leyyo/core';\n\nclass SupplierAccountDto {\n  @Field('string')\n  @Secret()\n  apiKey!: string;\n}",
       "interface": {
         "form": "tag",
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface SupplierAccountDto {\n  apiKey: string & leyyo.Secret;\n}"

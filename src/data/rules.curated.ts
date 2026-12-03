@@ -42,8 +42,13 @@ const FrameSize = defineValidator<{ min: number; max: number }>({
 
 // src/fleet/bike.dto.ts
 class BikeDto {
-  @Field('leyyo.core.Integer') @FrameSize({ min: 44, max: 62 }) frameCm!: number;
-  @Field('List<leyyo.core.Integer>') @FrameSize.items({ min: 44, max: 62 }) sizesInStock!: number[];
+  @Field('leyyo.core.Integer')
+  @FrameSize({ min: 44, max: 62 })
+  frameCm!: number;
+
+  @Field('List<leyyo.core.Integer>')
+  @FrameSize.items({ min: 44, max: 62 })
+  sizesInStock!: number[];
 }
 
 try {
@@ -118,9 +123,17 @@ const NotInLogs = definePipe({ fqn: FQN.of('NotInLogs'), mode: 'log', transform:
 
 // src/rentals/rental.dto.ts
 class RentalDto {
-  @Field('leyyo.core.PlainText') @ToPlate() plate!: string;
-  @Field('number') @ToCents() total!: number;
-  @Field('leyyo.core.PlainText | undefined') @NotInLogs() note?: string; // riders write anything here
+  @Field('leyyo.core.PlainText')
+  @ToPlate()
+  plate!: string;
+
+  @Field('number')
+  @ToCents()
+  total!: number;
+
+  @Field('leyyo.core.PlainText | undefined')
+  @NotInLogs()
+  note?: string; // riders write anything here
 }
 
 const rental = parseInput<RentalDto>({ plate: '35 vl-1042', total: 0, note: 'Rider said the lock code is 4711' }, RentalDto);
@@ -166,7 +179,8 @@ const frameNo = defineFormat<string>({ validator: IsFrameNo, pipe: ToFrameNo });
 
 // src/reports/report.dto.ts: what a rider sends
 class DamageReportDto {
-  @Field('velo.shop.FrameNo') frameNo!: string;
+  @Field('velo.shop.FrameNo')
+  frameNo!: string;
 }
 const report = parseInput<DamageReportDto>({ frameNo: ' wb1042337 ' }, DamageReportDto);
 out('report.frameNo', report.frameNo);
@@ -204,7 +218,10 @@ const FQN = defineNamespace('velo.shop');
 const Step = defineGroup(FQN.of('Step'), 'create', 'update'); // a handler naming another step fails the start
 
 class RiderDto {
-  @Field('leyyo.core.PlainText | undefined') @Groups(Step, 'create') @MinLength(3) name?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  @Groups(Step, 'create')
+  @MinLength(3)
+  name?: string;
 }
 
 const edited = parseInput<RiderDto>({ name: 'Al' }, RiderDto, { groups: ['update'] });
@@ -228,7 +245,8 @@ import { Field, parseInput, ValidateIf, ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class SignUpDto {
-  @Field("'person' | 'company'") kind!: 'person' | 'company';
+  @Field("'person' | 'company'")
+  kind!: 'person' | 'company';
   @Field('leyyo.core.PlainText | undefined')
   @ValidateIf((input) => input['kind'] === 'company')
   @MinLength(10)
@@ -280,10 +298,17 @@ const ReturnAfterPickUp = defineValidator({
 @RequiresAny(['email', 'phone'])
 @ReturnAfterPickUp()
 class BookingDto {
-  @Field('leyyo.core.Email | undefined') email?: string;
-  @Field('leyyo.core.PlainText | undefined') phone?: string;
-  @Field('date') pickUpAt!: Date;
-  @Field('date') returnAt!: Date;
+  @Field('leyyo.core.Email | undefined')
+  email?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  phone?: string;
+
+  @Field('date')
+  pickUpAt!: Date;
+
+  @Field('date')
+  returnAt!: Date;
 }
 // compiled-end
 
@@ -344,7 +369,9 @@ import { Max } from '@leyyo/rule-validator';
 const rentalSettings = { maxHours: 48 }; // the settings section of rentals
 
 class RentalDto {
-  @Field('leyyo.core.Integer') @Max(dynamic(() => rentalSettings.maxHours)) hours!: number;
+  @Field('leyyo.core.Integer')
+  @Max(dynamic(() => rentalSettings.maxHours))
+  hours!: number;
 }
 
 try {
@@ -394,7 +421,8 @@ class ValueTakenError extends ConflictError {}
 // src/riders/sign-up.service.ts
 @Injectable()
 class SignUpService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async signUp(email: string, name: string): Promise<void> {
     try {
@@ -412,16 +440,25 @@ class SignUpService {
 
 // src/riders/sign-ups.controller.ts
 class SignUpDto {
-  @Body() @Field('leyyo.core.Email') email!: string;
-  @Body() @Field('leyyo.core.PlainText') name!: string;
+  @Body()
+  @Field('leyyo.core.Email')
+  email!: string;
+
+  @Body()
+  @Field('leyyo.core.PlainText')
+  name!: string;
 }
 
 @Controller({ path: '/sign-ups' })
 @Public()
 class SignUpsController {
-  @Inject(SignUpService) accessor signUps!: SignUpService;
+  @Inject(SignUpService)
+  accessor signUps!: SignUpService;
 
-  @Post() @Input(SignUpDto) @Output('undefined') @Status(201) // a new rider, nothing to answer
+  @Post()
+  @Input(SignUpDto)
+  @Output('undefined')
+  @Status(201) // a new rider, nothing to answer
   async create(input: SignUpDto): Promise<void> {
     await this.signUps.signUp(input.email, input.name);
   }

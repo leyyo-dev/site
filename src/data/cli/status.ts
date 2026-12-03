@@ -25,7 +25,7 @@ export const COMMAND: CliCommand = {
       id: 'cli-status-dirty',
       title: 'After an edit',
       intro: 'A changed file shows as `dirty`; nothing is committed or staged for you.',
-      prepare: ['echo "Rental rules of velo." >> docs/notes.md'],
+      prepare: ['mkdir -p docs && echo "Rental rules of velo." >> docs/notes.md'],
       commands: ['leyyo status'],
     },
   ],

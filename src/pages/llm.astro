@@ -129,6 +129,9 @@ const FIELD_NOTES: Readonly<Record<string, string>> = {
   impersonateServiceAccount: 'a service account to impersonate',
   isVertex: 'Vertex AI instead of the Gemini API',
   location: 'the location of Vertex AI; `global` when missing',
+  'insecure.reason':
+    'the reason a plain `http://` address off the machine is allowed, an exception from the transport policy',
+  insecure: 'the group of that exception; its reason is the key above',
 };
 const own = configs.flatMap((c) =>
   c.fields

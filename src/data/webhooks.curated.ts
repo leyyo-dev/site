@@ -636,10 +636,17 @@ const FQN = defineNamespace('velo.billing');
 
 @Entity(FQN)
 class Invoice {
-  @Field('string') id!: string;
-  @Field('string') org!: string;
-  @Field('string') status!: string;
-  @Field('number') amountEur!: number;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  org!: string;
+
+  @Field('string')
+  status!: string;
+
+  @Field('number')
+  amountEur!: number;
 }
 class InvoiceRepo extends Repo {
   constructor() {

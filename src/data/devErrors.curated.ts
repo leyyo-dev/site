@@ -71,7 +71,8 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class PriceView {
-  @Field('leyyo.core.Integer') totalEur!: number;
+  @Field('leyyo.core.Integer')
+  totalEur!: number;
 }
 @Controller({ path: '/prices' })
 @Public()
@@ -116,13 +117,15 @@ const lines = logger.$testCapture(); // hide
 // src/fees/fee.service.ts
 @Injectable()
 class FeeService {
-  @Overridable() lateFee(minutes: number): number {
+  @Overridable()
+  lateFee(minutes: number): number {
     return minutes > 15 ? 5 : 0;
   }
 }
 @Injectable()
 class DepositService {
-  @Overridable() deposit(): number {
+  @Overridable()
+  deposit(): number {
     return 50;
   }
 }
@@ -299,7 +302,8 @@ const Nightly = nightlyDef.factory(() => nightlyDef.decorate());
 
 const loadReport = () => {
   class Report {
-    @Nightly() run() {}
+    @Nightly()
+    run() {}
   }
   registry.link(Report);
   registry.check();

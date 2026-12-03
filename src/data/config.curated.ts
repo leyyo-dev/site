@@ -39,10 +39,19 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
-  @Field('leyyo.core.Integer') @Max(168) maxHours = 48;
-  @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
-  @Field('List<leyyo.core.PlainText>') cities: string[] = ['izmir'];
-  @Field('leyyo.core.PlainText') @Alias('TZ') timeZone = 'UTC'; // the pods already set TZ
+  @Field('leyyo.core.Integer')
+  @Max(168)
+  maxHours = 48;
+
+  @Field("'EUR' | 'TRY'")
+  currency: 'EUR' | 'TRY' = 'EUR';
+
+  @Field('List<leyyo.core.PlainText>')
+  cities: string[] = ['izmir'];
+
+  @Field('leyyo.core.PlainText')
+  @Alias('TZ')
+  timeZone = 'UTC'; // the pods already set TZ
 }
 
 // src/main.ts: the Istanbul deployment's variables
@@ -87,9 +96,17 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'PRICING', path: 'velo.pricing', keyCase: 'kebab' })
 class PricingConfig {
-  @Field('leyyo.core.Integer') @ConfigKey() vatRate = 18;
-  @Field('leyyo.core.Integer') @ConfigKey('deposit') depositEur = 50;
-  @Field('leyyo.core.Integer') @ConfigKey() lateFeeEur = 5;
+  @Field('leyyo.core.Integer')
+  @ConfigKey()
+  vatRate = 18;
+
+  @Field('leyyo.core.Integer')
+  @ConfigKey('deposit')
+  depositEur = 50;
+
+  @Field('leyyo.core.Integer')
+  @ConfigKey()
+  lateFeeEur = 5;
 }
 
 // src/main.ts
@@ -122,8 +139,11 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'FLEET' })
 class FleetConfig {
-  @Field('leyyo.core.Integer') maxBikesPerRider = 1;
-  @Field('leyyo.core.PlainText') city = 'izmir';
+  @Field('leyyo.core.Integer')
+  maxBikesPerRider = 1;
+
+  @Field('leyyo.core.PlainText')
+  city = 'izmir';
 }
 
 config.$testReset(); // hide
@@ -213,8 +233,11 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'STORE' })
 class StoreConfig {
-  @Field('leyyo.core.PlainText') host = 'localhost';
-  @Field('leyyo.core.Integer') poolSize = 10;
+  @Field('leyyo.core.PlainText')
+  host = 'localhost';
+
+  @Field('leyyo.core.Integer')
+  poolSize = 10;
 }
 
 // src/store/archive-store.config.ts
@@ -241,7 +264,8 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'CACHE', switchable: true })
 class CacheConfig {
-  @Field('leyyo.core.PlainText') url = 'redis://localhost';
+  @Field('leyyo.core.PlainText')
+  url = 'redis://localhost';
 }
 
 // src/main.ts: the pilot town's variables
@@ -275,9 +299,16 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'PAYMENTS', onDemand: true })
 class PaymentsConfig {
-  @Field('leyyo.core.PlainText') @Secret() apiKey!: string;
-  @Field('leyyo.core.PlainText') merchant = 'velo';
-  @Field('leyyo.core.PlainText | undefined') @ClearEnv() webhookUrl?: string; // no child process inherits it
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  apiKey!: string;
+
+  @Field('leyyo.core.PlainText')
+  merchant = 'velo';
+
+  @Field('leyyo.core.PlainText | undefined')
+  @ClearEnv()
+  webhookUrl?: string; // no child process inherits it
 }
 
 // src/main.ts: a new city, no key yet
@@ -405,7 +436,9 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'ORDERS', path: 'velo.orders' })
 class OrdersConfig {
-  @Field('leyyo.core.Integer') @ConfigKey() pageSize = 20;
+  @Field('leyyo.core.Integer')
+  @ConfigKey()
+  pageSize = 20;
 }
 config.onChange(OrdersConfig, 'pageSize'); // may change while running
 
@@ -447,9 +480,15 @@ const FQN = defineNamespace('velo.shop');
 
 @Config(FQN, { prefix: 'ORDERS_DB' })
 class OrdersDbConfig {
-  @Field('leyyo.core.PlainText') host!: string;
-  @Field('leyyo.core.PlainText') @Secret() password!: string;
-  @Field('leyyo.core.Integer') poolMax = 10;
+  @Field('leyyo.core.PlainText')
+  host!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  password!: string;
+
+  @Field('leyyo.core.Integer')
+  poolMax = 10;
 }
 
 // src/config/secret-files.source.ts

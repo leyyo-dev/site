@@ -32,12 +32,23 @@ export const TYPES_SECTIONS: readonly PiiSink[] = [
 import { Field, parseInput, ValidationError } from '@leyyo/core';
 
 class RentalPlan {
-  @Field("'hourly' | 'daily'") kind!: 'hourly' | 'daily';
-  @Field('leyyo.core.Integer | null') maxHours!: number | null; // null: no limit
-  @Field('List<leyyo.core.PlainText>') extras!: string[];
-  @Field('Map<leyyo.core.PlainText, leyyo.core.Integer>') stock!: Map<string, number>;
-  @Field('[leyyo.core.Integer, leyyo.core.Integer]') openHours!: [number, number]; // from, to
-  @Field("leyyo.core.PlainText | ''") note!: string; // may be left empty
+  @Field("'hourly' | 'daily'")
+  kind!: 'hourly' | 'daily';
+
+  @Field('leyyo.core.Integer | null')
+  maxHours!: number | null; // null: no limit
+
+  @Field('List<leyyo.core.PlainText>')
+  extras!: string[];
+
+  @Field('Map<leyyo.core.PlainText, leyyo.core.Integer>')
+  stock!: Map<string, number>;
+
+  @Field('[leyyo.core.Integer, leyyo.core.Integer]')
+  openHours!: [number, number]; // from, to
+
+  @Field("leyyo.core.PlainText | ''")
+  note!: string; // may be left empty
 }
 // compiled-end
 
@@ -111,13 +122,18 @@ import { Dto, Field, generic, parseInput, ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class BikeDto {
-  @Field('leyyo.core.PlainText') @MinLength(3) model!: string;
+  @Field('leyyo.core.PlainText')
+  @MinLength(3)
+  model!: string;
 }
 
 @Dto({ params: ['T'] }) // the parameter's name, kept for the cast
 class PageDto<T> {
-  @Field('T[]') items!: T[];
-  @Field('leyyo.core.Integer') total = 0;
+  @Field('T[]')
+  items!: T[];
+
+  @Field('leyyo.core.Integer')
+  total = 0;
 }
 
 @Dto({ bind: { T: BikeDto } })
@@ -186,18 +202,25 @@ const FQN = defineNamespace('velo.shop');
 
 @Fqn(FQN) // the union below finds the class by this name
 class CityBike {
-  @Field("'city'") type = 'city' as const;
-  @Field('leyyo.core.Integer') gears!: number;
+  @Field("'city'")
+  type = 'city' as const;
+
+  @Field('leyyo.core.Integer')
+  gears!: number;
 }
 
 @Fqn(FQN)
 class CargoBike {
-  @Field("'cargo'") type = 'cargo' as const;
-  @Field('leyyo.core.Integer') loadKg!: number;
+  @Field("'cargo'")
+  type = 'cargo' as const;
+
+  @Field('leyyo.core.Integer')
+  loadKg!: number;
 }
 
 class RentalRequest {
-  @Field('velo.shop.CityBike | velo.shop.CargoBike') bike!: CityBike | CargoBike;
+  @Field('velo.shop.CityBike | velo.shop.CargoBike')
+  bike!: CityBike | CargoBike;
 }
 // compiled-end
 
@@ -263,7 +286,8 @@ import { Field } from '@leyyo/core';
 
 try { // hide
 class OpeningHoursDto {
-  @Field('List<leyyo.core.Integer') hours!: number[];
+  @Field('List<leyyo.core.Integer')
+  hours!: number[];
 }
 } catch (e) { out('the start stops with', (e as Error).message); } // hide`,
       },
@@ -278,7 +302,8 @@ class OpeningHoursDto {
 import { DeveloperError, Field, parseInput } from '@leyyo/core';
 
 class ReturnDto {
-  @Field('velo.shop.FrameSise') frame!: string; // FrameSize, with a typo
+  @Field('velo.shop.FrameSise')
+  frame!: string; // FrameSize, with a typo
 }
 
 try { // hide
@@ -367,8 +392,11 @@ defineType({
 // src/fleet/bike.dto.ts
 @Fqn(FQN)
 class BikeDto {
-  @Field('velo.shop.FrameNumber') frame!: string;
-  @Field('List<velo.shop.FrameNumber>') spares!: string[];
+  @Field('velo.shop.FrameNumber')
+  frame!: string;
+
+  @Field('List<velo.shop.FrameNumber>')
+  spares!: string[];
 }
 
 const log = logger.named('velo.fleet');

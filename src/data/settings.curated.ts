@@ -38,10 +38,18 @@ const FQN = defineNamespace('velo.shop');
 
 @Settings(FQN) // found by its full name: velo.shop.ReturnSettings
 class ReturnSettings {
-  @Field('leyyo.core.Integer') @Min(0) graceMinutes = 15;
-  @Field('leyyo.core.Integer') lateFeeEur = 5;
-  @Field('List<leyyo.core.Integer>') remindBeforeMinutes = [60, 15];
-  @Field('Record<leyyo.core.PlainText, leyyo.core.Integer>') fees: Record<string, number> = {
+  @Field('leyyo.core.Integer')
+  @Min(0)
+  graceMinutes = 15;
+
+  @Field('leyyo.core.Integer')
+  lateFeeEur = 5;
+
+  @Field('List<leyyo.core.Integer>')
+  remindBeforeMinutes = [60, 15];
+
+  @Field('Record<leyyo.core.PlainText, leyyo.core.Integer>')
+  fees: Record<string, number> = {
     hour: 5,
     day: 30,
   };
@@ -83,7 +91,8 @@ const FQN = defineNamespace('velo.shop');
 
 @Settings(FQN)
 class CartSettings {
-  @Field('leyyo.core.Integer') maxBikes = 3;
+  @Field('leyyo.core.Integer')
+  maxBikes = 3;
 }
 
 settings.onChange(CartSettings, 'maxBikes'); // ops may change it while we run; nothing else to do
@@ -124,9 +133,16 @@ const FQN = defineNamespace('velo.shop');
 
 @Settings(FQN)
 class DepositSettings {
-  @Field('leyyo.core.Integer') @Min(0) graceMinutes = 15;
-  @Field('leyyo.core.Integer') lateFeeEur = 5;
-  @Field('leyyo.core.PlainText') @Sealed() currency = 'EUR';
+  @Field('leyyo.core.Integer')
+  @Min(0)
+  graceMinutes = 15;
+
+  @Field('leyyo.core.Integer')
+  lateFeeEur = 5;
+
+  @Field('leyyo.core.PlainText')
+  @Sealed()
+  currency = 'EUR';
 }
 
 // src/deposits/deposit-rules.ts
@@ -240,8 +256,11 @@ const FQN = defineNamespace('velo.shop');
 
 @Settings(FQN)
 class OpeningSettings {
-  @Field('leyyo.core.Integer') openingHour = 9;
-  @Field('leyyo.core.Integer') closingHour = 19;
+  @Field('leyyo.core.Integer')
+  openingHour = 9;
+
+  @Field('leyyo.core.Integer')
+  closingHour = 19;
 }
 
 // src/main.ts
@@ -311,7 +330,8 @@ const FQN = defineNamespace('velo.shop');
 
 @Settings(FQN)
 class PickUpSettings {
-  @Field('leyyo.core.Integer') openingHour!: number; // to be decided
+  @Field('leyyo.core.Integer')
+  openingHour!: number; // to be decided
 }
 
 // src/main.ts

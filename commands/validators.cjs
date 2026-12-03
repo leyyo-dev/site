@@ -130,16 +130,22 @@ function plan(v, curated, tag, format) {
 function classOf(p, id, v) {
   const call = p.call.replace(`@${v.name}(`, `@${id}(`);
   if (p.kind === 'class') {
-    const fields = p.names.map((n) => `  @Field('string | undefined') ${n}?: string;`);
+    // every decorator on its own line, above its member (the user, 2026-12-03)
+    const fields = p.names.flatMap((n, i) => [
+      ...(i === 0 ? [] : ['']),
+      `  @Field('string | undefined')`,
+      `  ${n}?: string;`,
+    ]);
     return [call, `class ${p.dto.name} {`, ...fields, '}'].join('\n');
   }
   const lines = [];
   if (p.format?.isBranded && p.formatType !== undefined) {
-    const extra = p.formatType.includes('<') ? ` ${call}` : '';
-    lines.push(`  @Field('${v.fqn}')${extra} ${p.field}!: ${p.fieldTs};`);
-    lines.push(`  @Field('${p.fieldType}') ${call} ${p.field}AsSent!: ${p.fieldTs};`);
+    lines.push(`  @Field('${v.fqn}')`);
+    if (p.formatType.includes('<')) lines.push(`  ${call}`);
+    lines.push(`  ${p.field}!: ${p.fieldTs};`, '');
+    lines.push(`  @Field('${p.fieldType}')`, `  ${call}`, `  ${p.field}AsSent!: ${p.fieldTs};`);
   } else {
-    lines.push(`  @Field('${p.fieldType}') ${call} ${p.field}!: ${p.fieldTs};`);
+    lines.push(`  @Field('${p.fieldType}')`, `  ${call}`, `  ${p.field}!: ${p.fieldTs};`);
   }
   return [`class ${p.dto.name} {`, ...lines, '}'].join('\n');
 }

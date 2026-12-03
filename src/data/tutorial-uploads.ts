@@ -308,8 +308,11 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 /** What the rider's app sends to report a damaged bike: a multipart form. */
 @Fqn(FQN)
 export class DamageReportForm {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.PlainText | undefined') note?: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  note?: string;
   /** At most 2 MB, of a type the field takes: 413 and 422 before the handler runs. */
   @Upload({ maxSizeBytes: 2_000_000, types: PHOTO_TYPES })
   @Field('leyyo.http.HttpFile')
@@ -319,16 +322,26 @@ export class DamageReportForm {
 /** What the bytes of a photo must be, whatever the client said they are. */
 @Fqn(FQN)
 export class DamagePhotoContent {
-  @Field('string') @MediaTypeIn({ allow: PHOTO_TYPES }) mediaType!: string;
-  @Field('number') sizeBytes!: number;
-  @Field('number | undefined') width?: number;
-  @Field('number | undefined') height?: number;
+  @Field('string')
+  @MediaTypeIn({ allow: PHOTO_TYPES })
+  mediaType!: string;
+
+  @Field('number')
+  sizeBytes!: number;
+
+  @Field('number | undefined')
+  width?: number;
+
+  @Field('number | undefined')
+  height?: number;
 }
 
 /** A damage report by its id: \`GET /damage-reports/:id\`. */
 @Fqn(FQN)
 export class DamageReportRef {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 
 /** A damage report as the rider and the desk read it: the bike and the photo as their lookups. */
@@ -460,11 +473,15 @@ export class DamageReport {
   /** Counted: 1, 2, 3, ... */
   id!: PlainText;
   /** The bike, stored as its ref and shown as its lookup. */
-  @Field('object') @Relation(() => Bike) bike!: BaseRef;
+  @Field('object')
+  @Relation(() => Bike)
+  bike!: BaseRef;
   /** What the rider says happened. */
   note?: PlainText<{ max: 500 }>;
   /** The photo, kept by the file hook: only its id is stored, a read shows its lookup. */
-  @Field('object') @FileRelation() photo!: FileRef;
+  @Field('object')
+  @FileRelation()
+  photo!: FileRef;
 }
 `;
 
@@ -575,7 +592,8 @@ import { FQN } from './namespace.ts';
 @Fqn(FQN)
 @Public()
 export class FilesController {
-  @InjectBucket(BucketFs, 'files') accessor files!: BucketFs;
+  @InjectBucket(BucketFs, 'files')
+  accessor files!: BucketFs;
 
   /** The file of a signed link; 403 for a link that was changed or expired. */
   @Get('/:id')
@@ -623,16 +641,27 @@ import { FQN } from './namespace.ts';
 /** What the desk declares when a contract starts: checked before a byte is sent. */
 @Fqn(FQN)
 export class ContractStart {
-  @Field('string') @IsFileName() name!: string;
-  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('number') sizeBytes!: number;
+  @Field('string')
+  @IsFileName()
+  name!: string;
+
+  @Field('string')
+  @MediaTypeIn({ allow: ['application/pdf'] })
+  mediaType!: string;
+
+  @Field('number')
+  sizeBytes!: number;
 }
 
 /** What the bytes of a contract must be, once they are all there. */
 @Fqn(FQN)
 export class ContractContent {
-  @Field('string') @MediaTypeIn({ allow: ['application/pdf'] }) mediaType!: string;
-  @Field('number') sizeBytes!: number;
+  @Field('string')
+  @MediaTypeIn({ allow: ['application/pdf'] })
+  mediaType!: string;
+
+  @Field('number')
+  sizeBytes!: number;
 }
 
 /** Rental contracts, filed by the desk (\`contract:file\`) in chunks: \`/contracts\` (tus). */

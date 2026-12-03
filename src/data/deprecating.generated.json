@@ -205,7 +205,7 @@
       },
       {
         "label": "printed",
-        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json\",\n  \"src/rental.service.ts:12 warning: velo.rentals.RentalService.cancel has the JSDoc @deprecated tag but no @Deprecated of @leyyo/core, so nothing warns at run time, a route sends no headers and the manifest has no versions; add @Deprecated({ since, removeIn, use }).\",\n  \"src/rental.service.ts:9 warning: velo.rentals.RentalService.update has @Deprecated but no JSDoc @deprecated tag, so the editor does not strike its uses through; add \\\"@deprecated Since 2.4, removed in 3.0: use RentalService.start.\\\" to its JSDoc.\"\n]"
+        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json\",\n  \"package.json warning: @velo/rentals has no type keyword (x-be-component, x-js-component, x-nj-component, x-ng-component, x-bare-app, x-nest-app, x-ng-app, x-monorepo), so dist/llms.md is written in the detailed form of a library; add its type to the keywords.\",\n  \"src/rental.service.ts:12 warning: velo.rentals.RentalService.cancel has the JSDoc @deprecated tag but no @Deprecated of @leyyo/core, so nothing warns at run time, a route sends no headers and the manifest has no versions; add @Deprecated({ since, removeIn, use }).\",\n  \"src/rental.service.ts:9 warning: velo.rentals.RentalService.update has @Deprecated but no JSDoc @deprecated tag, so the editor does not strike its uses through; add \\\"@deprecated Since 2.4, removed in 3.0: use RentalService.start.\\\" to its JSDoc.\"\n]"
       },
       {
         "label": "deprecations",
@@ -223,7 +223,7 @@
     "deprecating-ledger": [
       {
         "label": "2.4.0 printed",
-        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json\"\n]"
+        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json\",\n  \"package.json warning: @velo/rentals has no type keyword (x-be-component, x-js-component, x-nj-component, x-ng-component, x-bare-app, x-nest-app, x-ng-app, x-monorepo), so dist/llms.md is written in the detailed form of a library; add its type to the keywords.\"\n]"
       },
       {
         "label": "2.4.0 ledger",
@@ -231,7 +231,7 @@
       },
       {
         "label": "2.5.0 printed",
-        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json (removed now: velo.rentals.RentalHold#legacy-hold, velo.rentals.RentalService.create, velo.rentals.RentalService.update)\",\n  \"leyyo.removed.json warning: velo.rentals.RentalHold#legacy-hold is removed in 2.5.0, before 3.0 that its @Deprecated promised; its users get no warning period. Keep it until 3.0, or move removeIn if the earlier removal is meant.\",\n  \"leyyo.removed.json warning: velo.rentals.RentalService.create is removed in 2.5.0, before 3.0 that its @Deprecated promised; its users get no warning period. Keep it until 3.0, or move removeIn if the earlier removal is meant.\"\n]"
+        "code": "[\n  \"manifest written: dist/leyyo.manifest.json\",\n  \"removed ledger written: leyyo.removed.json (removed now: velo.rentals.RentalHold#legacy-hold, velo.rentals.RentalService.create, velo.rentals.RentalService.update)\",\n  \"package.json warning: @velo/rentals has no type keyword (x-be-component, x-js-component, x-nj-component, x-ng-component, x-bare-app, x-nest-app, x-ng-app, x-monorepo), so dist/llms.md is written in the detailed form of a library; add its type to the keywords.\",\n  \"leyyo.removed.json warning: velo.rentals.RentalHold#legacy-hold is removed in 2.5.0, before 3.0 that its @Deprecated promised; its users get no warning period. Keep it until 3.0, or move removeIn if the earlier removal is meant.\",\n  \"leyyo.removed.json warning: velo.rentals.RentalService.create is removed in 2.5.0, before 3.0 that its @Deprecated promised; its users get no warning period. Keep it until 3.0, or move removeIn if the earlier removal is meant.\"\n]"
       },
       {
         "label": "2.5.0 ledger",

@@ -77,6 +77,9 @@ const ENV_NOTES: Readonly<Record<string, string>> = {
   OTEL_EXPORTER_OTLP_TRACES_TIMEOUT: 'The same, for the traces only.',
   OTEL_TRACES_SAMPLER: '`always_on`, `always_off`, `traceidratio`, `parentbased_*`.',
   OTEL_TRACES_SAMPLER_ARG: 'The ratio of the `traceidratio` samplers.',
+  OTEL_INSECURE_REASON:
+    'A Leyyo key: the reason a plain `http://` Collector off the machine is allowed, an exception from the transport policy.',
+  OTEL_INSECURE: 'The group of the exception; its reason is `OTEL_INSECURE_REASON`.',
 };
 const envRows = catalogs.configs
   .filter((c) => c.name === 'InfraConfig' || c.name === 'OtelConfig')

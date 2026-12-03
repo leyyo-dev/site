@@ -38,26 +38,39 @@ const FQN = defineNamespace('velo.rentals');
 
 @Fqn(FQN.of('Rental'))
 class RentalDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') bike!: string;
-  @Field('leyyo.core.Integer') minutes!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  bike!: string;
+
+  @Field('leyyo.core.Integer')
+  minutes!: number;
 }
 @Fqn(FQN.of('RentalId'))
 class RentalIdDto {
-  @Path() @Field('leyyo.core.PlainText') rentalId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
 }
 @Fqn(FQN.of('NewRental'))
 class NewRentalDto {
-  @Field('leyyo.core.PlainText') bike!: string;
+  @Field('leyyo.core.PlainText')
+  bike!: string;
 }
 
 @HttpApi('/rentals')
 class RentalApi {
-  @Get('/:rentalId') @Input(RentalIdDto) @Output(RentalDto)
+  @Get('/:rentalId')
+  @Input(RentalIdDto)
+  @Output(RentalDto)
   one(input: RentalIdDto): Promise<RentalDto> {
     return contract(input);
   }
-  @Post() @Input(NewRentalDto) @Output(RentalDto)
+
+  @Post()
+  @Input(NewRentalDto)
+  @Output(RentalDto)
   start(input: NewRentalDto): Promise<RentalDto> {
     return contract(input);
   }
@@ -103,13 +116,17 @@ const FQN = defineNamespace('velo.rentals');
 
 @Fqn(FQN.of('RentalStarted'))
 class RentalStartedDto {
-  @Field('leyyo.core.PlainText') rentalId!: string;
-  @Field('leyyo.core.PlainText') bike!: string;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
+
+  @Field('leyyo.core.PlainText')
+  bike!: string;
 }
 
 @Producer()
 class RentalEventsProducer {
-  @Publish('rentals.rental-started', { dataVersion: 1 }) @Input(RentalStartedDto)
+  @Publish('rentals.rental-started', { dataVersion: 1 })
+  @Input(RentalStartedDto)
   started(data: RentalStartedDto, options?: ProduceOptions): Promise<void> {
     return published(data, options);
   }
@@ -117,7 +134,8 @@ class RentalEventsProducer {
 // src/billing/invoice.listener.ts
 @Listener({ purpose: 'billing' })
 class InvoiceListener {
-  @OnEvent('rentals.rental-started') @Input(RentalStartedDto)
+  @OnEvent('rentals.rental-started')
+  @Input(RentalStartedDto)
   async started(data: RentalStartedDto): Promise<void> {}
 }
 
@@ -208,12 +226,14 @@ const FQN = defineNamespace('velo.rentals');
 
 @Fqn(FQN.of('Health'))
 class HealthDto {
-  @Field('leyyo.core.PlainText') status!: string;
+  @Field('leyyo.core.PlainText')
+  status!: string;
 }
 // src/status/status.controller.ts
 @Controller({ path: '/status' })
 class StatusController {
-  @Get() @Output(HealthDto)
+  @Get()
+  @Output(HealthDto)
   status(): HealthDto {
     return Object.assign(new HealthDto(), { status: 'up' });
   }
@@ -268,19 +288,33 @@ const FQN = defineNamespace('velo.fleet');
 @Fqn(FQN.of('Bike'))
 @Description('A bike of the fleet')
 class BikeDto {
-  @Example('b-17') @Field('leyyo.core.PlainText') id!: string;
-  @Description('Where it was last locked') @Example('Kadıköy pier') @Field('leyyo.core.PlainText') station!: string;
-  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'station' }) @Field('leyyo.core.PlainText | undefined') dock?: string; // deprecated: true; warns on an input that carries it
+  @Example('b-17')
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Description('Where it was last locked')
+  @Example('Kadıköy pier')
+  @Field('leyyo.core.PlainText')
+  station!: string;
+
+  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'station' })
+  @Field('leyyo.core.PlainText | undefined')
+  dock?: string; // deprecated: true; warns on an input that carries it
 }
 @Fqn(FQN.of('BikeId'))
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 // src/fleet/bike.api.ts
 @HttpApi('/bikes')
 @Tag('fleet')
 class BikeApi {
-  @Get('/:bikeId') @Summary('One bike') @Input(BikeIdDto) @Output(BikeDto)
+  @Get('/:bikeId')
+  @Summary('One bike')
+  @Input(BikeIdDto)
+  @Output(BikeDto)
   one(input: BikeIdDto): Promise<BikeDto> {
     return contract(input);
   }
@@ -312,7 +346,9 @@ const FQN = defineNamespace('velo.fleet');
 
 @Fqn(FQN.of('BikeV1Id'))
 class BikeV1IdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @Controller({ path: '/v1/bikes' })
@@ -359,12 +395,31 @@ const FQN = defineNamespace('velo.accounts');
 
 @Fqn(FQN.of('SignUp'))
 class SignUpDto {
-  @Pii() @Field('leyyo.core.Email') email!: string;
-  @MinLength(2) @Field('leyyo.core.PlainText') name!: string;
-  @Min(16) @Max(99) @Field('leyyo.core.Integer') age!: number;
-  @MinLength.items(2) @Field('leyyo.core.PlainText[]') cities!: string[];
-  @MaxWords(30) @Field('leyyo.core.PlainText | undefined') about?: string;
-  @Secret() @MinLength(12) @Field('leyyo.core.PlainText') password!: string;
+  @Pii()
+  @Field('leyyo.core.Email')
+  email!: string;
+
+  @MinLength(2)
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Min(16)
+  @Max(99)
+  @Field('leyyo.core.Integer')
+  age!: number;
+
+  @MinLength.items(2)
+  @Field('leyyo.core.PlainText[]')
+  cities!: string[];
+
+  @MaxWords(30)
+  @Field('leyyo.core.PlainText | undefined')
+  about?: string;
+
+  @Secret()
+  @MinLength(12)
+  @Field('leyyo.core.PlainText')
+  password!: string;
 }
 
 // scripts/print-sign-up-schema.ts
@@ -398,29 +453,42 @@ const FQN = defineNamespace('velo.rentals');
 
 @Fqn(FQN.of('RentalRow'))
 class RentalRowDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.Integer') minutes!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  minutes!: number;
 }
 @Fqn(FQN.of('Slice'))
 @Dto({ params: ['T'] })
 class SliceDto<T> {
-  @Field('T[]') items!: T[];
-  @Field('leyyo.core.PlainText | undefined') next?: string;
+  @Field('T[]')
+  items!: T[];
+
+  @Field('leyyo.core.PlainText | undefined')
+  next?: string;
 }
 @Fqn(FQN.of('RentalPage'))
 class RentalPageQuery extends PageQuery {}
 
 @HttpApi('/rentals')
 class RentalListApi {
-  @Get() @Input(RentalPageQuery) @Output(HttpList.type(RentalRowDto))
+  @Get()
+  @Input(RentalPageQuery)
+  @Output(HttpList.type(RentalRowDto))
   list(input: RentalPageQuery): Promise<HttpList<RentalRowDto>> {
     return contract(input);
   }
-  @Get('/open') @Input(RentalPageQuery) @Output(HttpList.type(RentalRowDto))
+
+  @Get('/open')
+  @Input(RentalPageQuery)
+  @Output(HttpList.type(RentalRowDto))
   open(input: RentalPageQuery): Promise<HttpList<RentalRowDto>> {
     return contract(input);
   }
-  @Get('/feed') @Output('velo.rentals.Slice<velo.rentals.RentalRow>')
+
+  @Get('/feed')
+  @Output('velo.rentals.Slice<velo.rentals.RentalRow>')
   feed(): Promise<SliceDto<RentalRowDto>> {
     return contract();
   }
@@ -462,9 +530,17 @@ const FQN = defineNamespace('velo.rentals');
 
 @Fqn(FQN.of('Booking'))
 class BookingDto {
-  @Field('leyyo.core.Email') email!: string;
-  @Min(1) @Max(12) @Field('leyyo.core.Integer') hours!: number;
-  @Example('b-17') @Field('leyyo.core.PlainText') bike!: string;
+  @Field('leyyo.core.Email')
+  email!: string;
+
+  @Min(1)
+  @Max(12)
+  @Field('leyyo.core.Integer')
+  hours!: number;
+
+  @Example('b-17')
+  @Field('leyyo.core.PlainText')
+  bike!: string;
 }
 
 const booking = sampleOf(BookingDto);
@@ -506,16 +582,24 @@ class RentalMissingError extends NotFoundError {}
 
 @Fqn(FQN.of('ExtendRental'))
 class ExtendRentalDto {
-  @Path() @Field('leyyo.core.PlainText') rentalId!: string;
-  @Field('leyyo.core.Integer') hours!: number;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
+
+  @Field('leyyo.core.Integer')
+  hours!: number;
 }
 @Fqn(FQN.of('RentalTime'))
 class RentalTimeDto {
-  @Field('leyyo.core.Integer') hours!: number;
+  @Field('leyyo.core.Integer')
+  hours!: number;
 }
 @HttpApi('/rentals')
 class RentalTimeApi {
-  @Post('/:rentalId/extend') @Input(ExtendRentalDto) @Output(RentalTimeDto) @Throws(BikeTakenError, RentalClosedError, RentalMissingError)
+  @Post('/:rentalId/extend')
+  @Input(ExtendRentalDto)
+  @Output(RentalTimeDto)
+  @Throws(BikeTakenError, RentalClosedError, RentalMissingError)
   extend(input: ExtendRentalDto): Promise<RentalTimeDto> {
     return contract(input);
   }

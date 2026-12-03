@@ -79,11 +79,20 @@ const BikeStateItems: readonly [BikeState, ...BikeState[]] = ITEMS;${
 /** The rental bike as an entity, with the repository that lets only the machine move its state. */
 const rentalBikeOf = (): string => `@Entity(FQN)
 class RentalBike {
-  @Field('string') id!: string;
-  @Field(FQN.of('BikeState')) state!: BikeState;
-  @Field('leyyo.core.Integer') batteryPercent!: number;
-  @Field('string | undefined') customer?: string;
-  @Field('boolean | undefined') isLapsed?: boolean;
+  @Field('string')
+  id!: string;
+
+  @Field(FQN.of('BikeState'))
+  state!: BikeState;
+
+  @Field('leyyo.core.Integer')
+  batteryPercent!: number;
+
+  @Field('string | undefined')
+  customer?: string;
+
+  @Field('boolean | undefined')
+  isLapsed?: boolean;
 }
 
 class RentalBikeRepo extends Repo<RentalBike> {
@@ -409,9 +418,14 @@ defineLiteral([...BikeStateItems], FQN.of('BikeState'));
 
 @Entity(FQN)
 class Bike {
-  @Field('string') id!: string;
-  @Field(FQN.of('BikeState')) state!: BikeState;
-  @Field('leyyo.core.Integer') batteryPercent!: number;
+  @Field('string')
+  id!: string;
+
+  @Field(FQN.of('BikeState'))
+  state!: BikeState;
+
+  @Field('leyyo.core.Integer')
+  batteryPercent!: number;
 }
 class BikeRepo extends Repo<Bike> {
   constructor() {
@@ -519,9 +533,14 @@ const TicketStateItems: readonly [TicketState, ...TicketState[]] = ITEMS;
 
 @Entity(FQN)
 class Ticket {
-  @Field('string') id!: string;
-  @Field('string') state!: TicketState;
-  @Field('string') bike!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  state!: TicketState;
+
+  @Field('string')
+  bike!: string;
 }
 class TicketRepo extends Repo<Ticket> {
   constructor() {
@@ -830,8 +849,11 @@ type HoldState = 'free' | 'held';
 
 @Entity(FQN, { isolation: ['tenant'] }) // every company sees only its own holds
 class Hold {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') state!: HoldState;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  state!: HoldState;
 }
 
 class HoldRepo extends Repo<Hold> {
@@ -943,17 +965,25 @@ import { OpenApiProvider } from '@leyyo/doc-openapi';
 ${hiddenMachineOf('velo.partners')}
 @Fqn('velo.partners.Bike')
 class BikeDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @IsState(() => bikeMachine) @Field('leyyo.core.PlainText') state!: BikeState;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @IsState(() => bikeMachine)
+  @Field('leyyo.core.PlainText')
+  state!: BikeState;
 }
 @Fqn('velo.partners.BikeId')
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @HttpApi('/bikes')
 class BikeApi {
-  @Get('/:bikeId') @Input(BikeIdDto) @Output(BikeDto)
+  @Get('/:bikeId')
+  @Input(BikeIdDto)
+  @Output(BikeDto)
   one(input: BikeIdDto): Promise<BikeDto> {
     return contract(input);
   }

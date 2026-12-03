@@ -131,7 +131,8 @@ defineLiteral(BikeKindItems, FQN.of('BikeKind'), { alt: { 'e-bike': 'electric' }
 
 // src/fleet/bike.dto.ts
 class BikeDto {
-  @Field('velo.shop.BikeKind') kind!: BikeKind;
+  @Field('velo.shop.BikeKind')
+  kind!: BikeKind;
 }
 
 const cargo = parseInput<BikeDto>({ kind: 'CARGO' }, BikeDto);
@@ -174,7 +175,8 @@ const ShopCityItems: readonly [ShopCity, ...ShopCity[]] = ITEMS;
 defineLiteral(ShopCityItems, FQN.of('ShopCity'));
 
 class BranchSearchDto {
-  @Field('velo.shop.ShopCity') city!: ShopCity;
+  @Field('velo.shop.ShopCity')
+  city!: ShopCity;
 }
 
 try {
@@ -318,7 +320,8 @@ try {
 import { Field, parseInput, ValidationError } from '@leyyo/core';
 
 class ProfileDto {
-  @Field('leyyo.core.LanguageCode') language!: string;
+  @Field('leyyo.core.LanguageCode')
+  language!: string;
 }
 
 const profile = parseInput<ProfileDto>({ language: 'TR' }, ProfileDto);
@@ -378,7 +381,8 @@ defineEnum(PaymentStatus, FQN.of('PaymentStatus'), { alt: { settled: PaymentStat
 
 // src/payments/payment-webhook.dto.ts
 class PaymentWebhookDto {
-  @Field('velo.shop.PaymentStatus') status!: PaymentStatus;
+  @Field('velo.shop.PaymentStatus')
+  status!: PaymentStatus;
 }
 
 const loud = parseInput<PaymentWebhookDto>({ status: 'PAID' }, PaymentWebhookDto);

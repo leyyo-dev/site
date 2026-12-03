@@ -2014,6 +2014,19 @@
       ]
     },
     {
+      "name": "StoreRegexLimitError",
+      "fqn": "leyyo.entity.StoreRegexLimitError",
+      "package": "@leyyo/entity",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "Entity store {{store}} stopped a regular expression at its limit ({{op}})",
+      "params": [
+        "store",
+        "op"
+      ]
+    },
+    {
       "name": "StoreUnavailableError",
       "fqn": "leyyo.entity.StoreUnavailableError",
       "package": "@leyyo/entity",
@@ -2989,6 +3002,18 @@
       "params": [
         "method",
         "url"
+      ]
+    },
+    {
+      "name": "HttpClientInsecureAddressError",
+      "fqn": "leyyo.http.HttpClientInsecureAddressError",
+      "package": "@leyyo/http",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "{{host}} is not reached over https",
+      "params": [
+        "host"
       ]
     },
     {
@@ -4085,11 +4110,10 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Run {{runId}} of {{job}} wrote no heartbeat for {{sinceMs}} ms and may have lost its lease",
+      "message": "Run {{runId}} of {{job}} may have lost its lease",
       "params": [
         "runId",
-        "job",
-        "sinceMs"
+        "job"
       ]
     },
     {
@@ -4827,8 +4851,8 @@
       "name": "SmsUncertainSendError",
       "fqn": "leyyo.sms.SmsUncertainSendError",
       "package": "@leyyo/sms",
-      "parent": "ConflictError",
-      "status": 409,
+      "parent": "UnprocessableContentError",
+      "status": 422,
       "isInherited": true,
       "message": "A scheduled SMS on connection {{connection}} may have gone; it is not sent again",
       "params": [
@@ -5855,6 +5879,13 @@
           "isSecret": true
         },
         {
+          "name": "insecure.reason",
+          "env": "OTEL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "exporterOtlpTimeout",
           "env": "OTEL_EXPORTER_OTLP_TIMEOUT",
           "type": "number",
@@ -5882,6 +5913,13 @@
           "env": "OTEL_TRACES_SAMPLER_ARG",
           "type": "number",
           "initial": "1",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "OTEL_INSECURE",
+          "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
         }
@@ -6879,6 +6917,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_AWS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "region",
           "env": "BUCKET_AWS_REGION",
           "type": "leyyo.core.PlainText | undefined",
@@ -7014,6 +7059,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_AZURE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "tenantId",
           "env": "BUCKET_AZURE_TENANT_ID",
           "type": "leyyo.core.PlainText | undefined",
@@ -7142,6 +7194,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_B2_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "endpoint",
           "env": "BUCKET_B2_ENDPOINT",
           "type": "leyyo.core.PlainText | undefined",
@@ -7235,6 +7294,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_CEPH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "endpoint",
           "env": "BUCKET_CEPH_ENDPOINT",
           "type": "leyyo.core.PlainText | undefined",
@@ -7324,6 +7390,13 @@
           "name": "downloadIdleTimeoutMs",
           "env": "BUCKET_FS_DOWNLOAD_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BUCKET_FS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -7449,6 +7522,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_GARAGE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "endpoint",
           "env": "BUCKET_GARAGE_ENDPOINT",
           "type": "leyyo.core.PlainText | undefined",
@@ -7542,6 +7622,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_GCS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "projectId",
           "env": "BUCKET_GCS_PROJECT_ID",
           "type": "leyyo.core.PlainText | undefined",
@@ -7624,6 +7711,13 @@
           "name": "downloadIdleTimeoutMs",
           "env": "BUCKET_MINIO_DOWNLOAD_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BUCKET_MINIO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -7721,6 +7815,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_R2_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "endpoint",
           "env": "BUCKET_R2_ENDPOINT",
           "type": "leyyo.core.PlainText | undefined",
@@ -7810,6 +7911,13 @@
           "name": "downloadIdleTimeoutMs",
           "env": "BUCKET_S3_DOWNLOAD_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BUCKET_S3_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -7907,6 +8015,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_SEAWEEDFS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "endpoint",
           "env": "BUCKET_SEAWEEDFS_ENDPOINT",
           "type": "leyyo.core.PlainText | undefined",
@@ -7996,6 +8111,13 @@
           "name": "downloadIdleTimeoutMs",
           "env": "BUCKET_SPACES_DOWNLOAD_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BUCKET_SPACES_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -8093,6 +8215,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "BUCKET_WASABI_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "endpoint",
           "env": "BUCKET_WASABI_ENDPOINT",
           "type": "leyyo.core.PlainText | undefined",
@@ -8124,6 +8253,21 @@
           "name": "forcePathStyle",
           "env": "BUCKET_WASABI_FORCE_PATH_STYLE",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "BuildConfig",
+      "fqn": "leyyo.build.BuildConfig",
+      "package": "@leyyo/build",
+      "prefix": "LEYYO_BUILD",
+      "fields": [
+        {
+          "name": "todoFile",
+          "env": "LEYYO_BUILD_TODO_FILE",
+          "type": "string | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -8179,6 +8323,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "CACHE_IOREDIS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "CACHE_IOREDIS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -8217,6 +8375,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "CACHE_MEMCACHED_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "CACHE_MEMCACHED_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -8254,6 +8426,20 @@
           "env": "CACHE_REDIS_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "CACHE_REDIS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "CACHE_REDIS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -8905,6 +9091,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "COLUMNAR_BIGQUERY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "queryTimeoutMs",
           "env": "COLUMNAR_BIGQUERY_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -8916,6 +9109,13 @@
           "env": "COLUMNAR_BIGQUERY_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "COLUMNAR_BIGQUERY_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -8956,6 +9156,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "COLUMNAR_CLICKHOUSE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "queryTimeoutMs",
           "env": "COLUMNAR_CLICKHOUSE_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -8974,6 +9181,13 @@
           "env": "COLUMNAR_CLICKHOUSE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "COLUMNAR_CLICKHOUSE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -9072,6 +9286,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "COLUMNAR_DRUID_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "queryTimeoutMs",
           "env": "COLUMNAR_DRUID_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -9097,6 +9318,13 @@
           "env": "COLUMNAR_DRUID_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "COLUMNAR_DRUID_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -9206,6 +9434,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "COLUMNAR_PINOT_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "queryTimeoutMs",
           "env": "COLUMNAR_PINOT_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -9224,6 +9459,13 @@
           "env": "COLUMNAR_PINOT_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "COLUMNAR_PINOT_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -9348,6 +9590,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "COLUMNAR_REDSHIFT_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "workgroupName",
           "env": "COLUMNAR_REDSHIFT_WORKGROUP_NAME",
           "type": "leyyo.core.PlainText | undefined",
@@ -9415,6 +9664,13 @@
           "env": "COLUMNAR_REDSHIFT_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "COLUMNAR_REDSHIFT_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -9878,6 +10134,29 @@
       ]
     },
     {
+      "name": "TransportConfig",
+      "fqn": "leyyo.core.TransportConfig",
+      "package": "@leyyo/core",
+      "prefix": "TRANSPORT",
+      "fields": [
+        {
+          "name": "trustedHosts",
+          "env": "TRANSPORT_TRUSTED_HOSTS",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "trustedReason",
+          "env": "TRANSPORT_TRUSTED_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "DelayedSchemaConfig",
       "fqn": "leyyo.delayed.DelayedSchemaConfig",
       "package": "@leyyo/delayed",
@@ -10034,6 +10313,20 @@
           "initial": "DOCUMENT_COSMOS_DEFAULT_REQUEST_TIMEOUT_MS",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "DOCUMENT_COSMOS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "DOCUMENT_COSMOS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -10107,6 +10400,20 @@
           "env": "DOCUMENT_COUCHBASE_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer",
           "initial": "DOCUMENT_COUCHBASE_DEFAULT_QUERY_TIMEOUT_MS",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "DOCUMENT_COUCHBASE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "DOCUMENT_COUCHBASE_INSECURE",
+          "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
         }
@@ -10225,6 +10532,20 @@
           "initial": "DOCUMENT_DYNAMODB_DEFAULT_REQUEST_TIMEOUT_MS",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "DOCUMENT_DYNAMODB_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "DOCUMENT_DYNAMODB_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -10297,6 +10618,20 @@
           "env": "DOCUMENT_FIRESTORE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "DOCUMENT_FIRESTORE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "DOCUMENT_FIRESTORE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -10403,6 +10738,20 @@
           "env": "DOCUMENT_MONGODB_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "DOCUMENT_MONGODB_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "DOCUMENT_MONGODB_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -10540,6 +10889,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_ACS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_ACS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -10618,6 +10981,20 @@
           "env": "EMAIL_ALIBABA_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_ALIBABA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_ALIBABA_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -10726,6 +11103,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_AZURE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_AZURE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -10777,6 +11168,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_BREVO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_BREVO_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -10827,6 +11232,20 @@
           "env": "EMAIL_CLOUDFLARE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_CLOUDFLARE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_CLOUDFLARE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -10893,6 +11312,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_GMAIL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_GMAIL_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -10943,6 +11376,20 @@
           "env": "EMAIL_MAILGUN_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_MAILGUN_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_MAILGUN_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -11002,6 +11449,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_MAILJET_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_MAILJET_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -11052,6 +11513,20 @@
           "env": "EMAIL_MAILTRAP_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_MAILTRAP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_MAILTRAP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -11139,6 +11614,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_ORACLE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_ORACLE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -11197,6 +11686,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_POSTMARK_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_POSTMARK_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -11240,6 +11743,20 @@
           "env": "EMAIL_RESEND_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_RESEND_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_RESEND_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -11299,6 +11816,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_SCALEWAY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_SCALEWAY_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -11349,6 +11880,20 @@
           "env": "EMAIL_SENDGRID_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_SENDGRID_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_SENDGRID_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -11464,6 +12009,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_SES_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_SES_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -11517,6 +12076,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "EMAIL_SMTP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "from",
           "env": "EMAIL_SMTP_FROM",
           "type": "leyyo.core.PlainText | undefined",
@@ -11549,6 +12115,13 @@
           "env": "EMAIL_SMTP_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_SMTP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -11593,6 +12166,20 @@
           "env": "EMAIL_SPARKPOST_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_SPARKPOST_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_SPARKPOST_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -11666,6 +12253,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_TENCENT_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_TENCENT_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -11737,6 +12338,20 @@
           "env": "EMAIL_YANDEX_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "EMAIL_YANDEX_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "EMAIL_YANDEX_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -11885,6 +12500,13 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "GRAPHDB_ARANGO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -11942,6 +12564,20 @@
           "env": "GRAPHDB_ARCADE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "GRAPHDB_ARCADE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "GRAPHDB_ARCADE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -12013,6 +12649,13 @@
           "name": "eager",
           "env": "GRAPHDB_DGRAPH_EAGER",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "GRAPHDB_DGRAPH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -12110,6 +12753,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "GRAPHDB_GREMLIN_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "traversalSource",
           "env": "GRAPHDB_GREMLIN_TRAVERSAL_SOURCE",
           "type": "leyyo.core.PlainText | undefined",
@@ -12193,6 +12843,13 @@
           "name": "eager",
           "env": "GRAPHDB_MEMGRAPH_EAGER",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "GRAPHDB_MEMGRAPH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -12299,6 +12956,13 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "GRAPHDB_NEO4J_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -12398,6 +13062,20 @@
           "env": "GRAPHDB_NEPTUNE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "GRAPHDB_NEPTUNE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "GRAPHDB_NEPTUNE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -12659,6 +13337,21 @@
       ]
     },
     {
+      "name": "LegacyConfig",
+      "fqn": "leyyo.legacy.LegacyConfig",
+      "package": "@leyyo/legacy",
+      "prefix": "LEGACY",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "LEGACY_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "LegacyFtpConfig",
       "fqn": "leyyo.legacy.ftp.LegacyFtpConfig",
       "package": "@leyyo/legacy-ftp",
@@ -12725,6 +13418,13 @@
           "name": "downloadIdleTimeoutMs",
           "env": "LEGACY_FTP_DOWNLOAD_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "LEGACY_FTP_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -12806,6 +13506,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "LEGACY_IMAP_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -12862,6 +13569,13 @@
           "name": "timeoutMs",
           "env": "LEGACY_LDAP_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "LEGACY_LDAP_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -12960,6 +13674,13 @@
           "isSecret": false
         },
         {
+          "name": "eager",
+          "env": "LEGACY_SFTP_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "root",
           "env": "LEGACY_SFTP_ROOT",
           "type": "leyyo.core.PlainText | undefined",
@@ -13044,6 +13765,13 @@
           "name": "maxResponseBytes",
           "env": "LEGACY_SOAP_MAX_RESPONSE_BYTES",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "LEGACY_SOAP_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -13140,6 +13868,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "LEGACY_SSH_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -13222,6 +13957,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "LLM_ANTHROPIC_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "apiKey",
           "env": "LLM_ANTHROPIC_API_KEY",
           "type": "leyyo.core.PlainText | undefined",
@@ -13297,6 +14039,13 @@
           "name": "eager",
           "env": "LLM_AZURE_OPENAI_EAGER",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LLM_AZURE_OPENAI_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -13404,6 +14153,13 @@
           "name": "eager",
           "env": "LLM_BEDROCK_EAGER",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LLM_BEDROCK_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -13550,6 +14306,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "LLM_GOOGLE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "projectId",
           "env": "LLM_GOOGLE_PROJECT_ID",
           "type": "leyyo.core.PlainText | undefined",
@@ -13671,6 +14434,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "LLM_MISTRAL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "apiKey",
           "env": "LLM_MISTRAL_API_KEY",
           "type": "leyyo.core.PlainText | undefined",
@@ -13750,6 +14520,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "LLM_OLLAMA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "baseUrl",
           "env": "LLM_OLLAMA_BASE_URL",
           "type": "leyyo.core.PlainText | undefined",
@@ -13825,6 +14602,13 @@
           "name": "eager",
           "env": "LLM_OPENAI_EAGER",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LLM_OPENAI_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -13939,6 +14723,13 @@
           "name": "eager",
           "env": "LLM_QWEN_EAGER",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LLM_QWEN_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -14488,6 +15279,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "NEWSQL_COCKROACHDB_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "NEWSQL_COCKROACHDB_EAGER",
           "type": "boolean | undefined",
@@ -14570,6 +15368,20 @@
           "env": "NEWSQL_SPANNER_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "NEWSQL_SPANNER_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "NEWSQL_SPANNER_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -14669,6 +15481,13 @@
           "name": "ssl",
           "env": "NEWSQL_TIDB_SSL",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "NEWSQL_TIDB_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -14787,6 +15606,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "NEWSQL_YUGABYTEDB_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "NEWSQL_YUGABYTEDB_EAGER",
           "type": "boolean | undefined",
@@ -14879,6 +15705,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_ADYEN_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_ADYEN_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -14936,6 +15776,20 @@
           "env": "PAYMENT_AMAZONPAY_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_AMAZONPAY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_AMAZONPAY_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -15002,6 +15856,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_BRAINTREE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_BRAINTREE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15067,6 +15935,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_CHECKOUTCOM_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_CHECKOUTCOM_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15117,6 +15999,20 @@
           "env": "PAYMENT_CRAFTGATE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_CRAFTGATE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_CRAFTGATE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -15176,6 +16072,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_IYZICO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_IYZICO_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15227,6 +16137,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_MERCADOPAGO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_MERCADOPAGO_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15277,6 +16201,20 @@
           "env": "PAYMENT_MOLLIE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_MOLLIE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_MOLLIE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -15350,6 +16288,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_PADDLE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_PADDLE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15407,6 +16359,20 @@
           "env": "PAYMENT_PAYPAL_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_PAYPAL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_PAYPAL_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -15480,6 +16446,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_PAYTR_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_PAYTR_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15530,6 +16510,20 @@
           "env": "PAYMENT_RAZORPAY_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_RAZORPAY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_RAZORPAY_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -15603,6 +16597,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_SQUARE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_SQUARE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15660,6 +16668,20 @@
           "env": "PAYMENT_STRIPE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_STRIPE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_STRIPE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -15753,6 +16775,20 @@
           "env": "PAYMENT_WECHATPAY_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYMENT_WECHATPAY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYMENT_WECHATPAY_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -16029,6 +17065,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "PUBSUB_POSTGRES_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "channelPrefix",
           "env": "PUBSUB_POSTGRES_CHANNEL_PREFIX",
           "type": "leyyo.core.PlainText | undefined",
@@ -16129,6 +17172,13 @@
           "type": "leyyo.core.Integer",
           "initial": "2000",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PUBSUB_REDIS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -16406,6 +17456,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "QUEUE_BULLMQ_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "keyPrefix",
           "env": "QUEUE_BULLMQ_KEY_PREFIX",
           "type": "leyyo.core.PlainText | undefined",
@@ -16631,6 +17688,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "QUEUE_PGBOSS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "schema",
           "env": "QUEUE_PGBOSS_SCHEMA",
           "type": "leyyo.core.PlainText | undefined",
@@ -16846,6 +17910,21 @@
       ]
     },
     {
+      "name": "ScannerConfig",
+      "fqn": "leyyo.scanner.ScannerConfig",
+      "package": "@leyyo/scanner",
+      "prefix": "SCANNER",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "SCANNER_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "ScannerAwsConfig",
       "fqn": "leyyo.scanner.aws.ScannerAwsConfig",
       "package": "@leyyo/scanner-aws",
@@ -16942,6 +18021,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SCANNER_AWS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -17035,6 +18121,13 @@
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SCANNER_AZURE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -17070,6 +18163,13 @@
           "name": "chunkBytes",
           "env": "SCANNER_CLAMAV_CHUNK_BYTES",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SCANNER_CLAMAV_EAGER",
+          "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -17272,6 +18372,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_AZURE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SEARCH_AZURE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -17340,6 +18454,13 @@
           "type": "leyyo.core.Integer",
           "initial": "300000",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_COUCHBASE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -17420,6 +18541,20 @@
           "env": "SEARCH_ELASTIC_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_ELASTIC_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SEARCH_ELASTIC_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -17595,6 +18730,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_MANTICORE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SEARCH_MANTICORE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -17631,6 +18780,20 @@
           "env": "SEARCH_MEILI_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_MEILI_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SEARCH_MEILI_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -17778,6 +18941,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SEARCH_MONGO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "indexWaitMs",
           "env": "SEARCH_MONGO_INDEX_WAIT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -17848,6 +19018,20 @@
           "env": "SEARCH_OPEN_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_OPEN_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SEARCH_OPEN_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -17993,6 +19177,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SEARCH_POSTGRES_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "schema",
           "env": "SEARCH_POSTGRES_SCHEMA",
           "type": "leyyo.core.PlainText | undefined",
@@ -18051,6 +19242,13 @@
           "type": "leyyo.core.Integer",
           "initial": "2000",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_REDIS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -18125,6 +19323,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_SOLR_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SEARCH_SOLR_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -18161,6 +19373,20 @@
           "env": "SEARCH_TYPESENSE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SEARCH_TYPESENSE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SEARCH_TYPESENSE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -18256,30 +19482,6 @@
           "env": "SECURITY_API_KEY_QUERY",
           "type": "boolean",
           "initial": "false",
-          "isOptional": false,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "name": "BasicAuthConfig",
-      "fqn": "leyyo.security.BasicAuthConfig",
-      "package": "@leyyo/security-basic",
-      "prefix": "SECURITY_BASIC",
-      "fields": [
-        {
-          "name": "header",
-          "env": "SECURITY_BASIC_HEADER",
-          "type": "leyyo.core.PlainText",
-          "initial": "'Authorization'",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "realm",
-          "env": "SECURITY_BASIC_REALM",
-          "type": "leyyo.core.PlainText",
-          "initial": "'api'",
           "isOptional": false,
           "isSecret": false
         }
@@ -18718,6 +19920,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_ACS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_ACS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -18797,6 +20013,20 @@
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_ALIBABA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_ALIBABA_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -18953,6 +20183,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_AWS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_AWS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19010,6 +20254,20 @@
           "env": "SMS_CLICKSEND_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_CLICKSEND_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_CLICKSEND_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -19083,6 +20341,20 @@
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_HUAWEI_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_HUAWEI_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19155,6 +20427,20 @@
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_ILETIMERKEZI_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_ILETIMERKEZI_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19234,6 +20520,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_INFOBIP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_INFOBIP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19306,6 +20606,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_MOBILDEV_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_MOBILDEV_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19377,6 +20691,20 @@
           "env": "SMS_MUTLUCELL_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_MUTLUCELL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_MUTLUCELL_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -19456,6 +20784,20 @@
           "env": "SMS_NETGSM_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_NETGSM_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_NETGSM_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -19542,6 +20884,20 @@
           "env": "SMS_PLIVO_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_PLIVO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_PLIVO_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -19657,6 +21013,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_SINCH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_SINCH_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19750,6 +21120,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_TELNYX_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_TELNYX_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19828,6 +21212,20 @@
           "env": "SMS_TENCENT_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_TENCENT_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_TENCENT_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -19915,6 +21313,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_TWILIO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_TWILIO_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -19994,6 +21406,20 @@
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_VERIMOR_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_VERIMOR_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -20093,6 +21519,20 @@
           "env": "SMS_VONAGE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_VONAGE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_VONAGE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -20255,6 +21695,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SQL_MSSQL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "SQL_MSSQL_EAGER",
           "type": "boolean | undefined",
@@ -20265,6 +21712,13 @@
           "name": "pool",
           "env": "SQL_MSSQL_POOL",
           "type": "SqlPoolConfig",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SQL_MSSQL_INSECURE",
+          "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
         }
@@ -20381,6 +21835,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SQL_MYSQL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "SQL_MYSQL_EAGER",
           "type": "boolean | undefined",
@@ -20391,6 +21852,13 @@
           "name": "pool",
           "env": "SQL_MYSQL_POOL",
           "type": "SqlPoolConfig",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SQL_MYSQL_INSECURE",
+          "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
         }
@@ -20506,6 +21974,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SQL_ORACLE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "libDir",
           "env": "SQL_ORACLE_LIB_DIR",
           "type": "leyyo.core.PlainText | undefined",
@@ -20523,6 +21998,13 @@
           "name": "pool",
           "env": "SQL_ORACLE_POOL",
           "type": "SqlPoolConfig",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SQL_ORACLE_INSECURE",
+          "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
         }
@@ -20631,6 +22113,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SQL_POSTGRES_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "SQL_POSTGRES_EAGER",
           "type": "boolean | undefined",
@@ -20641,6 +22130,13 @@
           "name": "pool",
           "env": "SQL_POSTGRES_POOL",
           "type": "SqlPoolConfig",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SQL_POSTGRES_INSECURE",
+          "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
         }
@@ -20737,6 +22233,13 @@
           "isSecret": true
         },
         {
+          "name": "insecure.reason",
+          "env": "TIMESERIES_INFLUX_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "maxBatchPoints",
           "env": "TIMESERIES_INFLUX_MAX_BATCH_POINTS",
           "type": "leyyo.core.Integer | undefined",
@@ -20762,6 +22265,13 @@
           "env": "TIMESERIES_INFLUX_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "TIMESERIES_INFLUX_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -20861,6 +22371,13 @@
           "name": "queryTimeoutMs",
           "env": "TIMESERIES_MONGO_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "TIMESERIES_MONGO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -21013,6 +22530,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "TIMESERIES_POSTGRES_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeColumn",
           "env": "TIMESERIES_POSTGRES_TIME_COLUMN",
           "type": "leyyo.core.PlainText | undefined",
@@ -21100,6 +22624,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "TIMESERIES_QUEST_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "maxBatchPoints",
           "env": "TIMESERIES_QUEST_MAX_BATCH_POINTS",
           "type": "leyyo.core.Integer | undefined",
@@ -21125,6 +22656,13 @@
           "env": "TIMESERIES_QUEST_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "TIMESERIES_QUEST_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -21157,6 +22695,13 @@
           "type": "leyyo.core.Integer",
           "initial": "2000",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "TIMESERIES_REDIS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -21233,6 +22778,13 @@
           "isSecret": true
         },
         {
+          "name": "insecure.reason",
+          "env": "TIMESERIES_VICTORIA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "maxBatchPoints",
           "env": "TIMESERIES_VICTORIA_MAX_BATCH_POINTS",
           "type": "leyyo.core.Integer | undefined",
@@ -21251,6 +22803,13 @@
           "env": "TIMESERIES_VICTORIA_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "TIMESERIES_VICTORIA_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -21432,6 +22991,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_CHROMA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "VECTOR_CHROMA_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -21500,6 +23073,13 @@
           "type": "leyyo.core.Integer",
           "initial": "300000",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_COUCHBASE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -21604,6 +23184,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_LANCE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "VECTOR_LANCE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -21701,6 +23295,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_MILVUS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "VECTOR_MILVUS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -21767,6 +23375,13 @@
           "name": "queryTimeoutMs",
           "env": "VECTOR_MONGO_QUERY_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_MONGO_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -21956,6 +23571,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "VECTOR_POSTGRES_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "schema",
           "env": "VECTOR_POSTGRES_SCHEMA",
           "type": "leyyo.core.PlainText | undefined",
@@ -22013,6 +23635,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_QDRANT_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "VECTOR_QDRANT_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -22044,6 +23680,13 @@
           "type": "leyyo.core.Integer",
           "initial": "2000",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_REDIS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -22201,6 +23844,20 @@
           "env": "VECTOR_WEAVIATE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "VECTOR_WEAVIATE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "VECTOR_WEAVIATE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -22469,6 +24126,13 @@
           "isSecret": true
         },
         {
+          "name": "insecure.reason",
+          "env": "WIDECOLUMN_AZURE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeoutMs",
           "env": "WIDECOLUMN_AZURE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -22494,6 +24158,13 @@
           "env": "WIDECOLUMN_AZURE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "WIDECOLUMN_AZURE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -22548,6 +24219,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "WIDECOLUMN_BIGTABLE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeoutMs",
           "env": "WIDECOLUMN_BIGTABLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -22566,6 +24244,13 @@
           "env": "WIDECOLUMN_BIGTABLE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "WIDECOLUMN_BIGTABLE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -22613,6 +24298,20 @@
           "isSecret": true
         },
         {
+          "name": "ssl",
+          "env": "WIDECOLUMN_CASSANDRA_SSL",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "WIDECOLUMN_CASSANDRA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeoutMs",
           "env": "WIDECOLUMN_CASSANDRA_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -22631,6 +24330,13 @@
           "env": "WIDECOLUMN_CASSANDRA_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "WIDECOLUMN_CASSANDRA_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -22671,6 +24377,13 @@
           "isSecret": true
         },
         {
+          "name": "insecure.reason",
+          "env": "WIDECOLUMN_HBASE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeoutMs",
           "env": "WIDECOLUMN_HBASE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -22689,6 +24402,13 @@
           "env": "WIDECOLUMN_HBASE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "WIDECOLUMN_HBASE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -23884,6 +25604,17 @@
       "values": [
         "reader",
         "writer"
+      ]
+    },
+    {
+      "name": "TransportTls",
+      "fqn": "leyyo.core.TransportTls",
+      "package": "@leyyo/core",
+      "values": [
+        "none",
+        "opportunistic",
+        "verified",
+        "unverified"
       ]
     },
     {
@@ -25934,7 +27665,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 140,
+      "line": 157,
       "targets": [
         "class"
       ]
@@ -25979,7 +27710,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 148,
+      "line": 165,
       "targets": [
         "method"
       ]
@@ -26407,6 +28138,16 @@
       "prefix": "BUCKET_WASABI"
     },
     {
+      "fqn": "leyyo.build.BuildConfig",
+      "kind": "config",
+      "name": "BuildConfig",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "source": "workspaces/build/src/config/build.config.ts",
+      "line": 5,
+      "prefix": "LEYYO_BUILD"
+    },
+    {
       "fqn": "leyyo.bulk.BulkBodyInvalidError",
       "kind": "error",
       "name": "BulkBodyInvalidError",
@@ -26670,7 +28411,7 @@
       "package": "@leyyo/cache-ioredis",
       "repo": "cache-mono",
       "source": "workspaces/ioredis/src/config/ioredis.config.ts",
-      "line": 18,
+      "line": 32,
       "prefix": "CACHE_IOREDIS"
     },
     {
@@ -26680,7 +28421,7 @@
       "package": "@leyyo/cache-memcached",
       "repo": "cache-mono",
       "source": "workspaces/memcached/src/config/memcached.config.ts",
-      "line": 18,
+      "line": 31,
       "prefix": "CACHE_MEMCACHED"
     },
     {
@@ -26690,7 +28431,7 @@
       "package": "@leyyo/cache-redis",
       "repo": "cache-mono",
       "source": "workspaces/redis/src/config/redis.config.ts",
-      "line": 18,
+      "line": 32,
       "prefix": "CACHE_REDIS"
     },
     {
@@ -27119,6 +28860,17 @@
       ]
     },
     {
+      "fqn": "leyyo.caller.IdempotencyKey",
+      "kind": "validator",
+      "name": "IdempotencyKey",
+      "package": "@leyyo/caller-idempotency",
+      "repo": "caller-mono",
+      "source": "workspaces/idempotency/src/idempotency-key.ts",
+      "line": 20,
+      "message": "Must be an idempotency key: printable ASCII characters",
+      "params": []
+    },
+    {
       "fqn": "leyyo.caller.IdempotencyKeyInvalidError",
       "kind": "error",
       "name": "IdempotencyKeyInvalidError",
@@ -27185,7 +28937,10 @@
       "package": "@leyyo/caller-idempotency",
       "repo": "caller-mono",
       "source": "workspaces/idempotency/src/interceptor.ts",
-      "line": 5
+      "line": 5,
+      "contexts": [
+        "event"
+      ]
     },
     {
       "fqn": "leyyo.caller.IsCountry",
@@ -27481,7 +29236,7 @@
       "package": "@leyyo/columnar-bigquery",
       "repo": "columnar-mono",
       "source": "workspaces/bigquery/src/config/bigquery.config.ts",
-      "line": 32,
+      "line": 44,
       "parent": "gcpCredentials.fieldsOf(Object)",
       "prefix": "COLUMNAR_BIGQUERY"
     },
@@ -27492,7 +29247,7 @@
       "package": "@leyyo/columnar-clickhouse",
       "repo": "columnar-mono",
       "source": "workspaces/clickhouse/src/config/clickhouse.config.ts",
-      "line": 27,
+      "line": 40,
       "prefix": "COLUMNAR_CLICKHOUSE"
     },
     {
@@ -27648,7 +29403,7 @@
       "package": "@leyyo/columnar-druid",
       "repo": "columnar-mono",
       "source": "workspaces/druid/src/config/druid.config.ts",
-      "line": 47,
+      "line": 60,
       "prefix": "COLUMNAR_DRUID"
     },
     {
@@ -27700,7 +29455,7 @@
       "package": "@leyyo/columnar-pinot",
       "repo": "columnar-mono",
       "source": "workspaces/pinot/src/config/pinot.config.ts",
-      "line": 47,
+      "line": 60,
       "prefix": "COLUMNAR_PINOT"
     },
     {
@@ -27710,7 +29465,7 @@
       "package": "@leyyo/columnar-redshift",
       "repo": "columnar-mono",
       "source": "workspaces/redshift/src/config/redshift.config.ts",
-      "line": 60,
+      "line": 79,
       "parent": "awsCredentials.fieldsOf(Object)",
       "prefix": "COLUMNAR_REDSHIFT"
     },
@@ -27956,7 +29711,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 21,
+      "line": 22,
       "values": [
         "declared",
         "observed"
@@ -27969,7 +29724,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 22,
+      "line": 23,
       "values": [
         "server",
         "client"
@@ -28107,7 +29862,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 19,
+      "line": 20,
       "values": [
         "as-is",
         "kebab",
@@ -28163,7 +29918,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 27,
+      "line": 28,
       "values": [
         "inbound",
         "outbound",
@@ -28229,7 +29984,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 28,
+      "line": 30,
       "values": [
         "class",
         "method",
@@ -28311,7 +30066,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 20,
+      "line": 21,
       "values": [
         "production",
         "development",
@@ -28386,7 +30141,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 18,
+      "line": 19,
       "values": [
         "strip",
         "allow",
@@ -28721,7 +30476,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/isolated/isolated.ts",
-      "line": 37,
+      "line": 42,
       "targets": [
         "class"
       ]
@@ -28791,7 +30546,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 17,
+      "line": 18,
       "values": [
         "aa",
         "ab",
@@ -29078,7 +30833,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 25,
+      "line": 26,
       "values": [
         "json",
         "text"
@@ -29091,7 +30846,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 26,
+      "line": 27,
       "values": [
         "fatal",
         "error",
@@ -29164,7 +30919,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 23,
+      "line": 24,
       "values": [
         "declared",
         "observed",
@@ -29180,7 +30935,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/literals.ts",
-      "line": 24,
+      "line": 25,
       "values": [
         "reader",
         "writer"
@@ -29816,6 +31571,31 @@
       "params": []
     },
     {
+      "fqn": "leyyo.core.TransportConfig",
+      "kind": "config",
+      "name": "TransportConfig",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/config/transport.config.ts",
+      "line": 14,
+      "prefix": "TRANSPORT"
+    },
+    {
+      "fqn": "leyyo.core.TransportTls",
+      "kind": "literal",
+      "name": "TransportTls",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/literals.ts",
+      "line": 29,
+      "values": [
+        "none",
+        "opportunistic",
+        "verified",
+        "unverified"
+      ]
+    },
+    {
       "fqn": "leyyo.core.TypeCheckError",
       "kind": "error",
       "name": "TypeCheckError",
@@ -30350,7 +32130,7 @@
       "package": "@leyyo/document-cosmos",
       "repo": "document-mono",
       "source": "workspaces/cosmos/src/config/cosmos.config.ts",
-      "line": 46,
+      "line": 60,
       "parent": "azureCredentials.fieldsOf(Object)",
       "prefix": "DOCUMENT_COSMOS"
     },
@@ -30361,7 +32141,7 @@
       "package": "@leyyo/document-couchbase",
       "repo": "document-mono",
       "source": "workspaces/couchbase/src/config/couchbase.config.ts",
-      "line": 48,
+      "line": 61,
       "prefix": "DOCUMENT_COUCHBASE"
     },
     {
@@ -30720,7 +32500,7 @@
       "package": "@leyyo/document-dynamodb",
       "repo": "document-mono",
       "source": "workspaces/dynamodb/src/config/dynamodb.config.ts",
-      "line": 49,
+      "line": 62,
       "parent": "awsCredentials.fieldsOf(Object)",
       "prefix": "DOCUMENT_DYNAMODB"
     },
@@ -30731,7 +32511,7 @@
       "package": "@leyyo/document-firestore",
       "repo": "document-mono",
       "source": "workspaces/firestore/src/config/firestore.config.ts",
-      "line": 55,
+      "line": 68,
       "parent": "gcpCredentials.fieldsOf(Object)",
       "prefix": "DOCUMENT_FIRESTORE"
     },
@@ -30762,7 +32542,7 @@
       "package": "@leyyo/document-mongodb",
       "repo": "document-mono",
       "source": "workspaces/mongodb/src/config/mongodb.config.ts",
-      "line": 58,
+      "line": 72,
       "prefix": "DOCUMENT_MONGODB"
     },
     {
@@ -31078,7 +32858,7 @@
       "package": "@leyyo/email-smtp",
       "repo": "email-mono",
       "source": "workspaces/smtp/src/config/smtp.config.ts",
-      "line": 39,
+      "line": 57,
       "prefix": "EMAIL_SMTP"
     },
     {
@@ -31769,6 +33549,23 @@
       "params": [
         "key",
         "collection"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.StoreRegexLimitError",
+      "kind": "error",
+      "name": "StoreRegexLimitError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/store/errors/store-regex-limit.error.ts",
+      "line": 9,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "Entity store {{store}} stopped a regular expression at its limit ({{op}})",
+      "params": [
+        "store",
+        "op"
       ]
     },
     {
@@ -33431,7 +35228,7 @@
       "package": "@leyyo/graphdb-dgraph",
       "repo": "graphdb-mono",
       "source": "workspaces/dgraph/src/config/dgraph.config.ts",
-      "line": 26,
+      "line": 29,
       "parent": "GraphdbServerConfig",
       "prefix": "GRAPHDB_DGRAPH"
     },
@@ -33674,7 +35471,7 @@
       "package": "@leyyo/graphdb-neptune",
       "repo": "graphdb-mono",
       "source": "workspaces/neptune/src/config/neptune.config.ts",
-      "line": 41,
+      "line": 53,
       "parent": "awsCredentials.fieldsOf(Object)",
       "prefix": "GRAPHDB_NEPTUNE"
     },
@@ -34544,7 +36341,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 141,
+      "line": 147,
       "targets": [
         "class"
       ]
@@ -34786,6 +36583,22 @@
       "source": "workspaces/base/src/config/http-client-default.config.ts",
       "line": 15,
       "prefix": "HTTP_CLIENT"
+    },
+    {
+      "fqn": "leyyo.http.HttpClientInsecureAddressError",
+      "kind": "error",
+      "name": "HttpClientInsecureAddressError",
+      "package": "@leyyo/http",
+      "repo": "http-mono",
+      "source": "workspaces/base/src/errors/http-client-insecure-address.error.ts",
+      "line": 10,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "{{host}} is not reached over https",
+      "params": [
+        "host"
+      ]
     },
     {
       "fqn": "leyyo.http.HttpClientNetworkError",
@@ -36016,6 +37829,16 @@
       ]
     },
     {
+      "fqn": "leyyo.legacy.LegacyConfig",
+      "kind": "config",
+      "name": "LegacyConfig",
+      "package": "@leyyo/legacy",
+      "repo": "legacy-mono",
+      "source": "workspaces/base/src/config/legacy.config.ts",
+      "line": 11,
+      "prefix": "LEGACY"
+    },
+    {
       "fqn": "leyyo.legacy.LegacyConflictError",
       "kind": "error",
       "name": "LegacyConflictError",
@@ -36202,7 +38025,7 @@
       "package": "@leyyo/legacy-ssh",
       "repo": "legacy-mono",
       "source": "workspaces/ssh/src/config/ssh.config.ts",
-      "line": 103,
+      "line": 108,
       "parent": "LegacySshCommonConfig",
       "prefix": "LEGACY_SSH"
     },
@@ -36884,7 +38707,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 164,
+      "line": 175,
       "targets": [
         "class"
       ]
@@ -36947,7 +38770,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 172,
+      "line": 183,
       "targets": [
         "method"
       ]
@@ -36999,7 +38822,7 @@
       "package": "@leyyo/newsql-spanner",
       "repo": "newsql-mono",
       "source": "workspaces/spanner/src/config/spanner.config.ts",
-      "line": 56,
+      "line": 69,
       "parent": "gcpCredentials.fieldsOf(Object)",
       "prefix": "NEWSQL_SPANNER"
     },
@@ -38112,7 +39935,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 115,
+      "line": 132,
       "targets": [
         "method"
       ]
@@ -38265,7 +40088,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 107,
+      "line": 124,
       "targets": [
         "class"
       ]
@@ -38352,7 +40175,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 129,
+      "line": 151,
       "targets": [
         "method"
       ]
@@ -38540,7 +40363,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 121,
+      "line": 143,
       "targets": [
         "class"
       ]
@@ -40357,6 +42180,16 @@
       "params": []
     },
     {
+      "fqn": "leyyo.scanner.ScannerConfig",
+      "kind": "config",
+      "name": "ScannerConfig",
+      "package": "@leyyo/scanner",
+      "repo": "scanner-mono",
+      "source": "workspaces/base/src/config/scanner.config.ts",
+      "line": 11,
+      "prefix": "SCANNER"
+    },
+    {
       "fqn": "leyyo.scanner.ScannerQuotaError",
       "kind": "error",
       "name": "ScannerQuotaError",
@@ -40826,15 +42659,14 @@
       "package": "@leyyo/scheduler",
       "repo": "scheduler-mono",
       "source": "workspaces/base/src/run-lease-lost.error.ts",
-      "line": 8,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Run {{runId}} of {{job}} wrote no heartbeat for {{sinceMs}} ms and may have lost its lease",
+      "message": "Run {{runId}} of {{job}} may have lost its lease",
       "params": [
         "runId",
-        "job",
-        "sinceMs"
+        "job"
       ]
     },
     {
@@ -41006,7 +42838,7 @@
       "package": "@leyyo/search-azure",
       "repo": "search-mono",
       "source": "workspaces/azure/src/config/azure.config.ts",
-      "line": 41,
+      "line": 55,
       "parent": "azureCredentials.fieldsOf(Object)",
       "prefix": "SEARCH_AZURE"
     },
@@ -41028,7 +42860,7 @@
       "package": "@leyyo/search-elastic",
       "repo": "search-mono",
       "source": "workspaces/elastic/src/config/elastic.config.ts",
-      "line": 27,
+      "line": 40,
       "prefix": "SEARCH_ELASTIC"
     },
     {
@@ -41105,7 +42937,7 @@
       "package": "@leyyo/search-manticore",
       "repo": "search-mono",
       "source": "workspaces/manticore/src/config/manticore.config.ts",
-      "line": 27,
+      "line": 40,
       "prefix": "SEARCH_MANTICORE"
     },
     {
@@ -41115,7 +42947,7 @@
       "package": "@leyyo/search-meili",
       "repo": "search-mono",
       "source": "workspaces/meili/src/config/meili.config.ts",
-      "line": 23,
+      "line": 36,
       "prefix": "SEARCH_MEILI"
     },
     {
@@ -41166,7 +42998,7 @@
       "package": "@leyyo/search-open",
       "repo": "search-mono",
       "source": "workspaces/open/src/config/open.config.ts",
-      "line": 25,
+      "line": 38,
       "prefix": "SEARCH_OPEN"
     },
     {
@@ -41454,7 +43286,7 @@
       "package": "@leyyo/search-solr",
       "repo": "search-mono",
       "source": "workspaces/solr/src/config/solr.config.ts",
-      "line": 27,
+      "line": 40,
       "prefix": "SEARCH_SOLR"
     },
     {
@@ -41464,7 +43296,7 @@
       "package": "@leyyo/search-typesense",
       "repo": "search-mono",
       "source": "workspaces/typesense/src/config/typesense.config.ts",
-      "line": 23,
+      "line": 36,
       "prefix": "SEARCH_TYPESENSE"
     },
     {
@@ -41568,16 +43400,6 @@
       "parent": "ForbiddenError",
       "message": "Sign in again",
       "params": []
-    },
-    {
-      "fqn": "leyyo.security.BasicAuthConfig",
-      "kind": "config",
-      "name": "BasicAuthConfig",
-      "package": "@leyyo/security-basic",
-      "repo": "security-mono",
-      "source": "workspaces/basic/src/config/basic-auth.config.ts",
-      "line": 7,
-      "prefix": "SECURITY_BASIC"
     },
     {
       "fqn": "leyyo.security.Boundary",
@@ -41882,7 +43704,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/security.ts",
-      "line": 304,
+      "line": 306,
       "targets": [
         "class",
         "method"
@@ -42440,10 +44262,10 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/delayed/sms-uncertain-send.error.ts",
-      "line": 11,
-      "status": 409,
+      "line": 12,
+      "status": 422,
       "isInherited": true,
-      "parent": "ConflictError",
+      "parent": "UnprocessableContentError",
       "message": "A scheduled SMS on connection {{connection}} may have gone; it is not sent again",
       "params": [
         "connection"
@@ -42562,7 +44384,7 @@
       "package": "@leyyo/sql-mssql",
       "repo": "sql-mono",
       "source": "workspaces/mssql/src/config/mssql.config.ts",
-      "line": 30,
+      "line": 46,
       "prefix": "SQL_MSSQL"
     },
     {
@@ -42572,7 +44394,7 @@
       "package": "@leyyo/sql-mysql",
       "repo": "sql-mono",
       "source": "workspaces/mysql/src/config/mysql.config.ts",
-      "line": 28,
+      "line": 44,
       "prefix": "SQL_MYSQL"
     },
     {
@@ -42582,7 +44404,7 @@
       "package": "@leyyo/sql-oracle",
       "repo": "sql-mono",
       "source": "workspaces/oracle/src/config/oracle.config.ts",
-      "line": 32,
+      "line": 49,
       "prefix": "SQL_ORACLE"
     },
     {
@@ -42592,7 +44414,7 @@
       "package": "@leyyo/sql-postgres",
       "repo": "sql-mono",
       "source": "workspaces/postgres/src/config/postgres.config.ts",
-      "line": 15,
+      "line": 33,
       "prefix": "SQL_POSTGRES"
     },
     {
@@ -42948,7 +44770,7 @@
       "package": "@leyyo/timeseries-influx",
       "repo": "timeseries-mono",
       "source": "workspaces/influx/src/config/influx.config.ts",
-      "line": 25,
+      "line": 39,
       "prefix": "TIMESERIES_INFLUX"
     },
     {
@@ -43012,7 +44834,7 @@
       "package": "@leyyo/timeseries-quest",
       "repo": "timeseries-mono",
       "source": "workspaces/quest/src/config/quest.config.ts",
-      "line": 32,
+      "line": 52,
       "prefix": "TIMESERIES_QUEST"
     },
     {
@@ -43186,7 +45008,7 @@
       "package": "@leyyo/timeseries-victoria",
       "repo": "timeseries-mono",
       "source": "workspaces/victoria/src/config/victoria.config.ts",
-      "line": 43,
+      "line": 56,
       "prefix": "TIMESERIES_VICTORIA"
     },
     {
@@ -43337,7 +45159,7 @@
       "package": "@leyyo/vector-chroma",
       "repo": "vector-mono",
       "source": "workspaces/chroma/src/config/chroma.config.ts",
-      "line": 31,
+      "line": 45,
       "prefix": "VECTOR_CHROMA"
     },
     {
@@ -43380,7 +45202,7 @@
       "package": "@leyyo/vector-lance",
       "repo": "vector-mono",
       "source": "workspaces/lance/src/config/lance.config.ts",
-      "line": 26,
+      "line": 40,
       "prefix": "VECTOR_LANCE"
     },
     {
@@ -43410,7 +45232,7 @@
       "package": "@leyyo/vector-milvus",
       "repo": "vector-mono",
       "source": "workspaces/milvus/src/config/milvus.config.ts",
-      "line": 31,
+      "line": 48,
       "prefix": "VECTOR_MILVUS"
     },
     {
@@ -43452,7 +45274,7 @@
       "package": "@leyyo/vector-qdrant",
       "repo": "vector-mono",
       "source": "workspaces/qdrant/src/config/qdrant.config.ts",
-      "line": 23,
+      "line": 36,
       "prefix": "VECTOR_QDRANT"
     },
     {
@@ -43650,7 +45472,7 @@
       "package": "@leyyo/vector-weaviate",
       "repo": "vector-mono",
       "source": "workspaces/weaviate/src/config/weaviate.config.ts",
-      "line": 36,
+      "line": 53,
       "prefix": "VECTOR_WEAVIATE"
     },
     {
@@ -44437,7 +46259,7 @@
       "package": "@leyyo/widecolumn-azure",
       "repo": "widecolumn-mono",
       "source": "workspaces/azure/src/config/azure.config.ts",
-      "line": 48,
+      "line": 62,
       "parent": "azureCredentials.fieldsOf(Object)",
       "prefix": "WIDECOLUMN_AZURE"
     },
@@ -44448,7 +46270,7 @@
       "package": "@leyyo/widecolumn-bigtable",
       "repo": "widecolumn-mono",
       "source": "workspaces/bigtable/src/config/bigtable.config.ts",
-      "line": 30,
+      "line": 47,
       "parent": "gcpCredentials.fieldsOf(Object)",
       "prefix": "WIDECOLUMN_BIGTABLE"
     },
@@ -44459,7 +46281,7 @@
       "package": "@leyyo/widecolumn-cassandra",
       "repo": "widecolumn-mono",
       "source": "workspaces/cassandra/src/config/cassandra.config.ts",
-      "line": 35,
+      "line": 56,
       "prefix": "WIDECOLUMN_CASSANDRA"
     },
     {
@@ -44469,7 +46291,7 @@
       "package": "@leyyo/widecolumn-hbase",
       "repo": "widecolumn-mono",
       "source": "workspaces/hbase/src/config/hbase.config.ts",
-      "line": 42,
+      "line": 55,
       "prefix": "WIDECOLUMN_HBASE"
     },
     {

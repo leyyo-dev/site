@@ -47,8 +47,11 @@ class PriceList {
 
 @Injectable()
 class RentalService {
-  @Inject(BikeRepo) accessor bikes!: BikeRepo; // read on first use
-  @Inject(PriceList) accessor prices!: PriceList;
+  @Inject(BikeRepo)
+  accessor bikes!: BikeRepo; // read on first use
+
+  @Inject(PriceList)
+  accessor prices!: PriceList;
 
   quote(bikeId: string, hours: number) {
     const bike = this.bikes.find(bikeId);
@@ -99,8 +102,11 @@ class CardGateway extends PaymentGateway {
 
 @Injectable()
 class Checkout {
-  @Inject(PaymentGateway) accessor payments!: PaymentGateway;
-  @Inject(OPENING) accessor opening!: string;
+  @Inject(PaymentGateway)
+  accessor payments!: PaymentGateway;
+
+  @Inject(OPENING)
+  accessor opening!: string;
 }
 
 // src/main.ts
@@ -155,7 +161,8 @@ class Transaction {
 // src/rentals/rental.service.ts
 @Injectable()
 class RentalService {
-  @Inject(Transaction) accessor tx!: Transaction; // both reads in one call: the same transaction
+  @Inject(Transaction)
+  accessor tx!: Transaction; // both reads in one call: the same transaction
 
   book(bikeId: string) {
     this.tx.execute(\`insert rental of \${bikeId}\`);
@@ -195,7 +202,8 @@ import { Container, Inject, Injectable, lazyRef } from '@leyyo/core';
 
 @Injectable()
 class RentalDesk {
-  @Inject(lazyRef(() => InvoiceDesk)) accessor invoices!: InvoiceDesk; // InvoiceDesk is defined below
+  @Inject(lazyRef(() => InvoiceDesk))
+  accessor invoices!: InvoiceDesk; // InvoiceDesk is defined below
   returnBike(id: string) {
     return this.invoices.bill(id);
   }
@@ -206,7 +214,8 @@ class RentalDesk {
 
 @Injectable()
 class InvoiceDesk {
-  @Inject(RentalDesk) accessor rentals!: RentalDesk;
+  @Inject(RentalDesk)
+  accessor rentals!: RentalDesk;
   bill(id: string) {
     return \`invoice for \${this.rentals.hoursOf(id)} hours\`;
   }
@@ -242,7 +251,8 @@ const STOCK_URL = token<string>(FQN.of('StockUrl'));
 
 @Injectable({ eager: true }) // made at the start, not on first use
 class StockClient {
-  @Inject(STOCK_URL) accessor url!: string;
+  @Inject(STOCK_URL)
+  accessor url!: string;
 }
 
 // the start, as the lifecycle runs it

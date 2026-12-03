@@ -180,7 +180,9 @@ import type { FileRef } from '@leyyo/file-types';
 ${HARNESS}
 
 class RepairRef {
-  @Path() @Field('leyyo.core.PlainText') repairId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  repairId!: string;
 }
 
 @Controller({ path: '/repairs' })

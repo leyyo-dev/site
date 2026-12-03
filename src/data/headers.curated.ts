@@ -62,13 +62,26 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class TicketDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText | undefined') language?: string;
-  @Field('leyyo.core.PlainText | undefined') os?: string;
-  @Field('leyyo.core.PlainText | undefined') deviceType?: string;
-  @Field('leyyo.core.PlainText | undefined') appName?: string;
-  @Field('leyyo.core.PlainText | undefined') appVersion?: string;
-  @Field('leyyo.core.PlainText | undefined') originHost?: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  language?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  os?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  deviceType?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  appName?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  appVersion?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  originHost?: string;
 }
 
 @Controller({ path: '/tickets' })
@@ -126,8 +139,11 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class ReceiptDto {
-  @Field('leyyo.core.PlainText') rentalId!: string;
-  @Field('leyyo.core.PlainText | undefined') writtenIn?: string;
+  @Field('leyyo.core.PlainText')
+  rentalId!: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  writtenIn?: string;
 }
 
 @Controller({ path: '/receipts' })
@@ -167,8 +183,11 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class RideDto {
-  @Field('leyyo.core.PlainText') rideId!: string;
-  @Field('leyyo.core.PlainText') endedAt!: string;
+  @Field('leyyo.core.PlainText')
+  rideId!: string;
+
+  @Field('leyyo.core.PlainText')
+  endedAt!: string;
 }
 
 @Controller({ path: '/rides' })
@@ -221,15 +240,32 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class DeviceDto {
-  @Field('leyyo.core.PlainText | undefined') browser?: string;
-  @Field('leyyo.core.PlainText | undefined') browserVersion?: string;
-  @Field('leyyo.core.PlainText | undefined') os?: string;
-  @Field('leyyo.core.PlainText | undefined') osVersion?: string;
-  @Field('leyyo.core.PlainText | undefined') deviceType?: string;
-  @Field('leyyo.core.PlainText | undefined') deviceVendor?: string;
-  @Field('leyyo.core.PlainText | undefined') deviceModel?: string;
-  @Field('leyyo.core.PlainText | undefined') engine?: string;
-  @Field('leyyo.core.PlainText | undefined') cpu?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  browser?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  browserVersion?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  os?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  osVersion?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  deviceType?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  deviceVendor?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  deviceModel?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  engine?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  cpu?: string;
 }
 
 @Controller({ path: '/rentals' })
@@ -269,10 +305,17 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BugReportDto {
-  @Field('leyyo.core.PlainText | undefined') browser?: string;
-  @Field('leyyo.core.PlainText | undefined') browserVersion?: string;
-  @Field('leyyo.core.PlainText | undefined') os?: string;
-  @Field('leyyo.core.PlainText | undefined') deviceType?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  browser?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  browserVersion?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  os?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  deviceType?: string;
 }
 
 @Controller({ path: '/bug-reports' })
@@ -327,10 +370,17 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class AppStatusDto {
-  @Field('leyyo.core.PlainText | undefined') appName?: string;
-  @Field('leyyo.core.PlainText | undefined') appVersion?: string;
-  @Field('boolean | undefined') isKnownApp?: boolean;
-  @Field('boolean | undefined') isOutdatedApp?: boolean;
+  @Field('leyyo.core.PlainText | undefined')
+  appName?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  appVersion?: string;
+
+  @Field('boolean | undefined')
+  isKnownApp?: boolean;
+
+  @Field('boolean | undefined')
+  isOutdatedApp?: boolean;
 }
 
 @Controller({ path: '/app-status' })
@@ -381,7 +431,8 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class PriceListDto {
-  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.PlainText')
+  name!: string;
 }
 
 @Controller({ path: '/prices' })
@@ -435,9 +486,14 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class OrderDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText | undefined') originHost?: string;
-  @Field('leyyo.core.PlainText | undefined') originKind?: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  originHost?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  originKind?: string;
 }
 
 @Controller({ path: '/orders' })
@@ -534,11 +590,20 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class WhereDto {
-  @Field('leyyo.core.PlainText | undefined') ip?: string;
-  @Field('leyyo.core.PlainText | undefined') country?: string;
-  @Field('leyyo.core.PlainText | undefined') timeZone?: string;
-  @Field('boolean | undefined') isKnownIp?: boolean;
-  @Field('boolean | undefined') isVpn?: boolean;
+  @Field('leyyo.core.PlainText | undefined')
+  ip?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  country?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  timeZone?: string;
+
+  @Field('boolean | undefined')
+  isKnownIp?: boolean;
+
+  @Field('boolean | undefined')
+  isVpn?: boolean;
 }
 
 @Controller({ path: '/where' })
@@ -651,9 +716,17 @@ import { Field, parseInput, ValidationError } from '@leyyo/core';
 import { IsCountry, IsCurrency, IsTimeZone } from '@leyyo/caller-geo';
 
 class AddressDto {
-  @Field('leyyo.core.PlainText') @IsCountry() country!: string; // TR
-  @Field('leyyo.core.PlainText') @IsCurrency() currency!: string; // TRY
-  @Field('leyyo.core.PlainText') @IsTimeZone() timeZone!: string; // Europe/Istanbul
+  @Field('leyyo.core.PlainText')
+  @IsCountry()
+  country!: string; // TR
+
+  @Field('leyyo.core.PlainText')
+  @IsCurrency()
+  currency!: string; // TRY
+
+  @Field('leyyo.core.PlainText')
+  @IsTimeZone()
+  timeZone!: string; // Europe/Istanbul
 }
 
 try {
@@ -691,10 +764,17 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class PaidCallerDto {
-  @Field('leyyo.core.PlainText | undefined') language?: string;
-  @Field('leyyo.core.PlainText | undefined') appName?: string;
-  @Field('leyyo.core.PlainText | undefined') appVersion?: string;
-  @Field('leyyo.core.PlainText | undefined') originHost?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  language?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  appName?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  appVersion?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  originHost?: string;
 }
 
 @Controller({ path: '/payments/paid' })
@@ -764,7 +844,8 @@ const CallerTenant = tenantDef.factory(() => tenantDef.decorate());
 
 // src/shops/shop.controller.ts
 class ShopDto {
-  @Field('leyyo.core.PlainText | undefined') tenantId?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  tenantId?: string;
 }
 
 @Controller({ path: '/shop' })
@@ -904,15 +985,27 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class Forwarded {
-  @Field('leyyo.core.PlainText') caller!: string;
+  @Field('leyyo.core.PlainText')
+  caller!: string;
 }
 class OrdersCaller {
-  @Field('leyyo.core.PlainText | undefined') ip?: string;
-  @Field('leyyo.core.PlainText | undefined') language?: string;
-  @Field('leyyo.core.PlainText | undefined') browser?: string;
-  @Field('leyyo.core.PlainText | undefined') appName?: string;
-  @Field('boolean | undefined') isKnownApp?: boolean;
-  @Field('leyyo.core.PlainText | undefined') originKind?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  ip?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  language?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  browser?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  appName?: string;
+
+  @Field('boolean | undefined')
+  isKnownApp?: boolean;
+
+  @Field('leyyo.core.PlainText | undefined')
+  originKind?: string;
 }
 
 // The gateway: reads every header once
@@ -998,10 +1091,17 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class StockCaller {
-  @Field('leyyo.core.PlainText | undefined') ip?: string;
-  @Field('leyyo.core.PlainText | undefined') deviceType?: string;
-  @Field('leyyo.core.PlainText | undefined') browser?: string;
-  @Field('boolean | undefined') isVpn?: boolean;
+  @Field('leyyo.core.PlainText | undefined')
+  ip?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  deviceType?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  browser?: string;
+
+  @Field('boolean | undefined')
+  isVpn?: boolean;
 }
 
 @Controller({ path: '/stock' })

@@ -44,10 +44,20 @@
         "code": "\"leyyo.entity.store.not-found\""
       }
     ],
+    "scheduler-records-no-lock-store": [
+      {
+        "label": "error",
+        "code": "{\n  \"code\": \"leyyo.scheduler.overlap-without-lock-store\",\n  \"jobs\": [\n    \"velo.fleet.RebalanceScheduler\"\n  ],\n  \"store\": \"records:main\"\n}"
+      },
+      {
+        "label": "fix",
+        "code": "\"Attach one in the setup, before the scheduler starts: import { locks } from '@leyyo/lock'; then locks.use(recordsLockStore({ store: 'main' })) of @leyyo/lock-records (an entity store, the one of the scheduler's records does), or locks.use(cacheLockStore('main')) of @leyyo/lock-cache (Redis). Or let the jobs overlap: @Scheduler({ canOverlap: true }).\""
+      }
+    ],
     "scheduler-records-plan": [
       {
         "label": "plan",
-        "code": "[\n  \"collection leyyo_scheduler_runs, index ix_leyyo_scheduler_runs_job (job, startedMs), index ix_leyyo_scheduler_runs_planned (job, trigger, scheduledMs), index ix_leyyo_scheduler_runs_started (startedMs)\",\n  \"collection leyyo_scheduler_controls, index ix_leyyo_scheduler_controls_kept (keptMs)\"\n]"
+        "code": "[\n  \"collection leyyo_scheduler_runs, index ix_leyyo_scheduler_runs_job (job, startedMs, runId), index ix_leyyo_scheduler_runs_planned (job, trigger, scheduledMs), index ix_leyyo_scheduler_runs_started (startedMs)\",\n  \"collection leyyo_scheduler_controls, index ix_leyyo_scheduler_controls_kept (keptMs)\"\n]"
       }
     ],
     "scheduler-limits": [

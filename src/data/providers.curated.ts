@@ -1,6 +1,7 @@
 /**
  * The providers and connections page (`/providers/`), in four parts: attaching a provider
- * and reaching its library; required and optional connections (the Redis driver of
+ * and reaching its library, and the transport policy (no connection leaves the machine without
+ * verified TLS; its exceptions; a driver's own report); required and optional connections (the Redis driver of
  * leyyo/cache-mono against an address where nothing listens), the waits and network errors every
  * driver shares, and what is refused at once; an area and a connection of your own. Each example's code is shown as it is written here and run as it is by
  * `npm run examples:generate providers` (`commands/examples.cjs`); its outputs go into
@@ -74,6 +75,40 @@ out('provider.report()', provider.report());`,
       },
     ],
     nest: '`NestFactory.create(AppModule, new FastifyAdapter())`; `app.getHttpAdapter().getInstance()` gives Fastify. The HTTP client, the logger and the rest have no adapter of this kind.',
+  },
+  {
+    id: 'transport',
+    principles: ['secure-by-default', 'fail-fast'],
+    level: 'build',
+    label: 'No connection leaves the machine without verified TLS',
+    summary:
+      "A connection that leaves the machine goes over TLS with the server's certificate verified, in every environment: development, test, staging and production alike. One that would go in plain text (`http://`, `redis://`, a database without `ssl`), with TLS only when the server offers it (SMTP without required STARTTLS), or with TLS that takes any certificate (`rejectUnauthorized: false`) is refused before it opens, with the developer error `leyyo.core.transport.refused`: at the line that makes an HTTP or gRPC client, at `.attach()` of a connection given its options in code, at the start for one that reads its config. Loopback is exempt by itself: `localhost`, `127.0.0.0/8`, `::1` and a Unix socket never leave the machine, so a laptop and the containers it publishes on its own ports need no setting; a name that only looks local (`localhost.example`) is not loopback. The error names the kind and the name of the connection and its host and port (never a user, a password, a path or a query), says in its `hint` what could be read on the way and in its `fix` where to turn TLS on. The fix is almost always the address: `https://`, `rediss://`, `couchbases://`, `ssl: true`, and a private CA given to the driver's `ca` option. Why in every environment and not only in production: a default that differs per environment is found on the day of the first production deploy, and the staging that ran in plain text proved nothing about it. Why refused and not warned: a password, a token or a rider's data sent once in plain text can not be taken back. The HTTP clients (`HttpClient`, `@Remote` and everything that rides them: the e-mail, SMS, payment and LLM providers), the gRPC clients, the OTLP exporter of the traces, and the drivers of the SQL, document, cache, search, vector, graph, wide-column, time series and columnar stores and of object storage follow it; the next section has the ways out for a path that something else protects.\n\n**Which connections report today.** The HTTP client and everything that rides it (the email, SMS, payment, LLM and bucket providers over HTTP), the JWKS, gRPC, the OTLP exporter, and the Azure and GCP credentials; the caches (Redis, ioredis, Memcached); SQL (PostgreSQL, MySQL, SQL Server, Oracle) and Spanner; the document stores (MongoDB, Couchbase, Cosmos DB, DynamoDB, Firestore); the columnar stores (BigQuery, ClickHouse, Redshift); the graph stores (Neo4j, Dgraph, Gremlin); search (Elasticsearch, OpenSearch, Meilisearch, Typesense, Manticore, Azure); the vector stores (Chroma, LanceDB, Milvus, Qdrant, Weaviate); time series (InfluxDB, QuestDB); the wide-column stores (Azure Tables, Bigtable, Cassandra); and SMTP. A queue or a pub/sub on PostgreSQL or Redis (pg-boss, BullMQ, `@leyyo/pubsub-postgres`, `@leyyo/pubsub-redis`) reports through the driver it rides. Not yet: the brokers, MQTT, the queue and pub/sub drivers with a client of their own (AWS, GCP, NATS and the like), the legacy drivers (SSH, SFTP, FTP and the rest) and the scanners; they are the next group.",
+    examples: [
+      {
+        id: 'providers-transport-refused',
+        title: 'The stock service address that worked on a laptop',
+        intro:
+          'On a laptop the stock service was `http://localhost:8040` and nothing complained. The first deploy gave the client the address of the cluster, still `http://`, and the pod stopped at the line that makes the client: the token of every call would have crossed the network in plain text. The stock service has a certificate, so the fix was one letter.',
+        kind: 'run',
+        logs: false,
+        code: `// src/stock/stock.client.ts
+import { DeveloperError } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+
+const tokenProvider = () => 'eyJ-token'; // hide
+try {
+  new HttpClient({ baseUrl: 'http://stock.velo.internal:8040', tokenProvider });
+} catch (e) {
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
+  out('(e as DeveloperError).message', (e as DeveloperError).message);
+  out("(e as DeveloperError).params['fix']", (e as DeveloperError).params['fix']);
+}
+
+const stock = new HttpClient({ baseUrl: 'https://stock.velo.internal', tokenProvider }); // goes anywhere
+const local = new HttpClient({ baseUrl: 'http://localhost:8040', tokenProvider }); // never leaves the machine`,
+      },
+    ],
+    nest: 'Nothing built in: an `HttpService`, a TypeORM connection or a Redis client goes in plain text wherever its URL says so; TLS is an option of each library, set or forgotten per client.',
   },
   {
     id: 'connections',
@@ -165,6 +200,86 @@ if (networkErrors.isNetwork(fromDriver)) {
       },
     ],
     nest: 'Each client library has its own retry and its own error codes; telling "unreachable" apart from "refused" is code of your own per library.',
+  },
+  {
+    id: 'transport-exceptions',
+    principles: ['secure-by-default', 'defense-in-depth'],
+    level: 'scale',
+    label: 'When something else protects the path',
+    summary:
+      'Two cases need no TLS of their own: a network where something else encrypts (a service mesh doing mTLS between the pods) and a legacy server on a closed network that speaks none. Each is stated, with its reason, never switched off as a whole. **One connection** takes `insecure: { reason }` in its options (`HttpClient`, `@Remote`, a `GrpcClient`, `.configure({ ..., insecure })` of a driver) or `<PREFIX>_INSECURE_REASON` in its config (`CACHE_REDIS_INSECURE_REASON`, `OTEL_INSECURE_REASON`); an unset reason is no exception. **A whole network** is trusted once for the deployment: `TRANSPORT_TRUSTED_HOSTS`, patterns separated by `;`, with `TRANSPORT_TRUSTED_REASON`. A pattern is an exact host or a leading `*.` matched on whole labels: `*.svc` matches `stock.rental.svc`, never `evilsvc.com` or `svc` itself; no other wildcard, no regular expression and no IP range, so a pattern never matches more than its domain, and one of another form refuses the config at the load. It is empty by default, and a connection\'s own `insecure` wins over it. **The reason** is required in `staging` and `production`; a blank one passes only in `development` and `test`, and is refused elsewhere with `leyyo.core.transport.no-reason`. The environment is `DEPLOY_ENV`, else `NODE_ENV`, and a pod that states neither is `production`, so forgetting the variable never loosens anything. **Nothing passes unseen**: every exception is warned about once in every environment (`leyyo.core.transport.exception`; `leyyo.core.transport.trusted` once per pattern), kept in `transportPolicy.exceptions()` and listed by the health check `transport-exceptions`, which is not critical and answers `UP` with the kind, the name, the host and port, the protection, whether it carries credentials, the reason and the environment of each. **Two kinds of address take less**: the key set of the JWT verification (`SECURITY_JWT_JWKS_URL`) takes no exception at all, since a key set swapped on the way lets anyone sign tokens (`leyyo.security.jwt.insecure-jwks-url`; only an identity provider on loopback may be `http://`), and the token addresses of a cloud credentials file (`@leyyo/cloud-gcp`) take no `insecure` of their own, only the trusted network. Why a reason and not a flag: the list is read months later by someone who did not write it, and "mTLS by the mesh" can be checked while `insecure: true` can not.',
+    examples: [
+      {
+        id: 'providers-transport-reason',
+        title: 'The tariff server in the depot speaks no TLS',
+        intro:
+          'The tariff server is a ten-year-old box in the depot, reached over a closed line, and it will never get a certificate. Its client says so, with the reason, and from then on the health output lists it for whoever audits the service.',
+        kind: 'run',
+        logs: false,
+        code: `// src/tariffs/tariff.client.ts
+import { transportPolicy } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+
+transportPolicy.$testReset(); // hide
+const tariffs = new HttpClient({
+  baseUrl: 'http://tariffs.depot.velo.internal:8080',
+  insecure: { reason: 'closed line to the depot; the server speaks no TLS' },
+});
+
+// what the health check transport-exceptions lists
+out('transportPolicy.exceptions()', transportPolicy.exceptions());`,
+      },
+      {
+        id: 'providers-transport-no-reason',
+        title: 'A blank reason, and a pod that never said where it runs',
+        intro:
+          'A colleague silenced the error on his laptop with an empty reason, where `NODE_ENV=development` let it pass. The pod of the new region had neither `DEPLOY_ENV` nor `NODE_ENV`, so it counted as production, and production wants to know why.',
+        kind: 'run',
+        logs: false,
+        code: `// src/tariffs/tariff.client.ts
+import { DeveloperError } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+
+try {
+  new HttpClient({ baseUrl: 'http://tariffs.depot.velo.internal:8080', insecure: { reason: '' } });
+} catch (e) {
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
+  out('(e as DeveloperError).message', (e as DeveloperError).message);
+}`,
+      },
+      {
+        id: 'providers-transport-trusted',
+        title: 'Forty clients behind a mesh, trusted once',
+        intro:
+          'Inside the cluster Istio does mTLS between the pods, so the services call each other with `http://` and the sidecar encrypts. Forty clients with forty `insecure` lines would be noise; the deployment says it once. A host outside the pattern is still refused, also one that only ends in the same letters.',
+        kind: 'run',
+        logs: false,
+        code: `// deploy/rentals.deployment.yaml
+//   env:
+//     - { name: TRANSPORT_TRUSTED_HOSTS, value: '*.svc.cluster.local;*.svc' }
+//     - { name: TRANSPORT_TRUSTED_REASON, value: 'service mesh mTLS (Istio)' }
+
+// src/main.ts
+import { config, DeveloperError, transportPolicy } from '@leyyo/core';
+import { HttpClient } from '@leyyo/http';
+
+// hide-start
+transportPolicy.$testReset();
+config.load({ env: { TRANSPORT_TRUSTED_HOSTS: '*.svc.cluster.local;*.svc', TRANSPORT_TRUSTED_REASON: 'service mesh mTLS (Istio)' } });
+// hide-end
+const stock = new HttpClient({ baseUrl: 'http://stock.rental.svc.cluster.local:8040', audience: 'internal' });
+const pricing = new HttpClient({ baseUrl: 'http://pricing.rental.svc:8040', audience: 'internal' });
+
+out('transportPolicy.exceptions()', transportPolicy.exceptions().map((e) => \`\${e.address} by \${e.trustedHost}: \${e.reason}\`));
+
+try {
+  new HttpClient({ baseUrl: 'http://stock.evilsvc:8040' }); // not a label of the pattern
+} catch (e) {
+  out('(e as DeveloperError).code', (e as DeveloperError).code);
+}`,
+      },
+    ],
+    nest: 'Nothing to state: plain text inside the cluster is simply what the URLs say, and nobody has a list of the connections that rely on the mesh.',
   },
   {
     id: 'refused',
@@ -322,6 +437,59 @@ connections.stop('sms-gateway'); // at shutdown`,
       },
     ],
     nest: 'A client that may be down is wrapped by hand: a health indicator for Terminus, a retry of your own, and every call checks a flag of your own.',
+  },
+  {
+    id: 'own-transport',
+    principles: ['secure-by-default'],
+    level: 'extend',
+    label: 'A driver of your own reports its connection',
+    summary:
+      "The policy is one decision of the core, `transportPolicy`: a driver reports what it is about to open and the core decides, so no driver reads the environment for TLS and none has a default that differs per environment. `transportPolicy.check({ kind, name, address, tls, hasCredentials, insecure, setting })` is called before the connection opens, when its options are known (at `.attach()` for options given in code, when the config is read at the start otherwise) and after the driver's defaults and `.native(...)`, so what is reported is what will be opened. `tls` is one of `TransportTlsItems`: `verified` goes anywhere; `none`, `opportunistic` (an upgrade the server only offers, which anyone on the way can strip) and `unverified` (TLS that takes any certificate, an impostor's too) count as plain text. It answers `secure`, `loopback` or `exception`, or throws the developer error, which the driver lets out. `address` is a URL, `host[:port]`, `[v6]:port` or a socket path; `isLoopback(address)` and `hostOf(address)` read them the same way. `hasCredentials` adds the credentials to the hint, `setting` names where the developer fixes it (`SMS_GATEWAY_* or .configure({ ... })`), and `insecure` is the exception of the connection: in a config class it is a field of `TransportInsecureConfig`, which reads `<PREFIX>_INSECURE_REASON`. A report that is not one (an unknown `tls`, a `kind` that is not kebab-case, a blank address) is `leyyo.core.transport.invalid`, so a driver's mistake never passes as verified.",
+    examples: [
+      {
+        id: 'providers-own-transport',
+        title: 'The SMS gateway driver asks before it connects',
+        intro:
+          'Our SMS gateway driver sends an API key with every message. Before it opens the socket it reports the connection, so a gateway address without TLS is refused like any other, and the gateway of the test container on the laptop still works.',
+        kind: 'run',
+        logs: false,
+        code: `// an SMS gateway driver: src/gateway.host.ts
+import { DeveloperError, transportPolicy, type TransportInsecure, type TransportVerdict } from '@leyyo/core';
+
+interface GatewayOptions {
+  host: string;
+  port: number;
+  apiKey: string;
+  tls?: boolean;
+  insecure?: TransportInsecure;
+}
+
+function open(name: string, options: GatewayOptions): TransportVerdict {
+  const verdict = transportPolicy.check({
+    kind: 'sms-gateway',
+    name,
+    address: \`\${options.host}:\${options.port}\`,
+    tls: options.tls === true ? 'verified' : 'none',
+    hasCredentials: true, // the API key
+    insecure: options.insecure,
+    setting: 'SMS_GATEWAY_* or .configure({ ... })',
+  });
+  // ... open the socket
+  return verdict;
+}
+
+out('on the laptop', open('main', { host: '127.0.0.1', port: 2775, apiKey: 'k-1' }));
+out('with TLS', open('main', { host: 'gateway.sms.example', port: 3550, apiKey: 'k-1', tls: true }));
+
+try {
+  open('main', { host: 'gateway.sms.example', port: 2775, apiKey: 'k-1' });
+} catch (e) {
+  out('(e as DeveloperError).message', (e as DeveloperError).message);
+  out("(e as DeveloperError).params['hint']", (e as DeveloperError).params['hint']);
+}`,
+      },
+    ],
+    nest: 'A library opens what its options say; a rule for every client of the application is a review checklist, not code.',
   },
   {
     id: 'own-pool',

@@ -159,7 +159,8 @@ import { InjectSql, SqlDuplicateError, type SqlBase } from '@leyyo/sql';
 
 @Injectable()
 export class RiderService {
-  @InjectSql('accounts') accessor db!: SqlBase;
+  @InjectSql('accounts')
+  accessor db!: SqlBase;
 
   async signUp(id: string, name: string): Promise<'created' | 'taken'> {
     try {

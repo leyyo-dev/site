@@ -1,0 +1,90 @@
+---
+/**
+ * "CLI reference" (`/cli-reference/`): every command of the CLI with its usage lines and its
+ * options on one page, written as a help text: what a command or an option does stands in a `#`
+ * comment (the user, 2026-12-03). It is built from the command pages' own data
+ * (`src/data/cli/index.ts`), so it never says anything else than the page of a command.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { CLI_CATEGORIES, CLI_COMMANDS, cliHref } from '../data/cli/index';
+import type { CliCommand } from '../data/cli/types';
+
+/** The widest a comment line may be before it is wrapped. */
+const WIDTH = 92;
+
+/** A text of the data as plain words: the backticks of its `code` are left out. */
+const plain = (text: string): string => text.replace(/`/g, '');
+
+/** A text as `#` comment lines of at most `WIDTH` characters, each behind `indent`. */
+const comment = (text: string, indent = ''): string[] => {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of plain(text).split(/\s+/)) {
+    if (line !== '' && indent.length + 2 + line.length + 1 + word.length > WIDTH) {
+      lines.push(`${indent}# ${line}`);
+      line = word;
+    } else line = line === '' ? word : `${line} ${word}`;
+  }
+  if (line !== '') lines.push(`${indent}# ${line}`);
+  return lines;
+};
+
+/** A command as a help text: what it does, how it is written, then each option with its comment. */
+const helpOf = (command: CliCommand): string => {
+  const width = Math.min(28, Math.max(0, ...command.options.map((o) => o.name.length)));
+  const options = command.options.flatMap((o) => {
+    const name = `  ${o.name.padEnd(width)}`;
+    const [first = '', ...rest] = comment(o.does);
+    // a name longer than the column gets its comment on the lines below it
+    if (o.name.length > width) return [`  ${o.name}`, ...comment(o.does, ' '.repeat(width + 4))];
+    return [`${name}  ${first}`, ...rest.map((l) => `${' '.repeat(width + 4)}${l}`)];
+  });
+  return [
+    ...comment(command.summary),
+    ...command.usage,
+    ...(options.length > 0 ? ['', ...options] : []),
+  ].join('\n');
+};
+
+const groups = CLI_CATEGORIES.map((c) => ({
+  ...c,
+  commands: CLI_COMMANDS.filter((x) => x.category === c.id),
+})).filter((g) => g.commands.length > 0);
+const count = CLI_COMMANDS.length;
+const options = CLI_COMMANDS.reduce((n, c) => n + c.options.length, 0);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'CLI reference',
+    description: `Every command of the leyyo CLI on one page: ${count} commands with their usage lines and ${options} options, each explained in a comment.`,
+  }}
+  headings={groups.flatMap((g) => [
+    { depth: 2, slug: g.id, text: g.label },
+    ...g.commands.map((c) => ({ depth: 3, slug: c.name, text: c.title })),
+  ])}
+>
+  <p>
+    Every command of the CLI as its help would print it: the usage lines as you type them, and what
+    the command and each option does in a <code>#</code> comment. Square brackets are optional,
+    angle brackets stand for a value, and a bar separates alternatives. The title of a command leads
+    to its page, with what it does in full, its examples run for real and the developer errors it
+    throws; <a href="/cli/">the overview</a> has the installation and the cluster file.
+  </p>
+
+  {groups.map((g) => (
+    <section>
+      <h2 id={g.id}>{g.label}</h2>
+      <p>{g.about.charAt(0).toUpperCase() + g.about.slice(1)}.</p>
+      {g.commands.map((c) => (
+        <>
+          <h3 id={c.name}>
+            <a href={cliHref(c.name)}>{c.title}</a>
+          </h3>
+          <Code code={helpOf(c)} lang="bash" />
+        </>
+      ))}
+    </section>
+  ))}
+</StarlightPage>

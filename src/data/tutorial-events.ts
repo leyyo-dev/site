@@ -206,7 +206,8 @@ const COLUMNS =
 @Injectable()
 @Fqn(FQN)
 export class ReceiptService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   /** Writes a receipt once: an event that comes again leaves the first one as it is. */
   async insert(receipt: Receipt): Promise<void> {
@@ -250,7 +251,8 @@ import type { Receipt } from './receipts.dto.ts';
 @Fqn(FQN)
 @Public()
 export class ReceiptsController {
-  @Inject(ReceiptService) accessor receipts!: ReceiptService;
+  @Inject(ReceiptService)
+  accessor receipts!: ReceiptService;
 
   /** A page of the receipts. */
   @Get()
@@ -273,7 +275,8 @@ import { ReceiptService } from './receipt.service.ts';
 @Fqn(FQN)
 @Public()
 export class ReceiptListener {
-  @Inject(ReceiptService) accessor receipts!: ReceiptService;
+  @Inject(ReceiptService)
+  accessor receipts!: ReceiptService;
 
   /** A bike was rented: its receipt. */
   @OnEvent('rentals.bike-rented')
@@ -309,10 +312,17 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 @Fqn(FQN)
 @Public()
 export class RentalsController extends RentalsApi {
-  @Inject(BikeService) accessor bikes!: BikeService;
-  @Inject(RentalService) accessor rentals!: RentalService;
-  @Inject(RentalProducer) accessor events!: RentalProducer;
-  @InjectConfig(RentalsConfig) accessor config!: RentalsConfig;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
+
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
+
+  @Inject(RentalProducer)
+  accessor events!: RentalProducer;
+
+  @InjectConfig(RentalsConfig)
+  accessor config!: RentalsConfig;
 
   override async rent(input: NewRental): Promise<Rental> {
     if ((await this.bikes.find(input.bikeId)) === undefined) {
@@ -488,7 +498,8 @@ const COLUMNS =
 @Injectable()
 @Fqn(FQN)
 export class ReceiptService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   /** Writes a receipt once: an event that comes again leaves the first one as it is. */
   async insert(receipt: Receipt): Promise<void> {
@@ -549,9 +560,12 @@ ${withMail ? "import { ReceiptMailDispatcher } from './receipt-mail.dispatcher.t
 @Fqn(FQN)
 @Public()
 export class ReceiptListener {
-  @Inject(BillingService) accessor billing!: BillingService;
-  @Inject(ReceiptService) accessor receipts!: ReceiptService;
-${withMail ? '  @Inject(ReceiptMailDispatcher) accessor mails!: ReceiptMailDispatcher;\n' : ''}
+  @Inject(BillingService)
+  accessor billing!: BillingService;
+
+  @Inject(ReceiptService)
+  accessor receipts!: ReceiptService;
+${withMail ? '\n  @Inject(ReceiptMailDispatcher)\n  accessor mails!: ReceiptMailDispatcher;\n' : ''}
   /** A bike was rented: its receipt${withMail ? ', and its mail' : ''}. */
   @OnEvent('rentals.bike-rented')
   @Input('velo.rentals.BikeRented')
@@ -595,7 +609,8 @@ import { ReceiptService } from './receipt.service.ts';
 @Fqn(FQN)
 @Public()
 export class ReceiptCheckScheduler extends BaseScheduler<{ rentals: number; missing: number[] }> {
-  @Inject(ReceiptService) accessor receipts!: ReceiptService;
+  @Inject(ReceiptService)
+  accessor receipts!: ReceiptService;
 
   override async run(ctx: SchedulerContext): Promise<{ rentals: number; missing: number[] }> {
     const { rentals, missing } = await this.receipts.check();
@@ -615,7 +630,8 @@ import { FQN } from './namespace.ts';
 @Injectable()
 @Fqn(FQN)
 export class MailService {
-  @InjectLogger() accessor log!: Logger;
+  @InjectLogger()
+  accessor log!: Logger;
   private readonly seen = new Set<string>();
 
   send(to: string, subject: string): Promise<void> {
@@ -658,7 +674,8 @@ import type { ReceiptMail } from './receipts.dto.ts';
 @Fqn(FQN)
 @Public()
 export class ReceiptMailWorker {
-  @Inject(MailService) accessor mails!: MailService;
+  @Inject(MailService)
+  accessor mails!: MailService;
 
   /** Runs the jobs of \`mails.send-receipt\`. */
   @OnJob('mails.send-receipt', { concurrency: 2 })

@@ -19,7 +19,7 @@ export const SECURITY_SECTIONS: readonly PiiSink[] = [
     id: 'jwt',
     label: '@Authenticate with a JWT',
     summary:
-      'The application attaches one security provider at startup, `JwtSecurityProvider.create().jwt({ issuers, audiences }).attach()`; it answers every security decorator.\n\n**What a token writes.** `@Authenticate` on a controller or a route needs a verified credential; the `jwt` scheme of `@leyyo/security-jwt` reads `Authorization: Bearer`, checks the signature (a key set of the identity provider, or a secret for HS256), `exp`, `iss`, `aud` and `typ`, and writes who calls: `caller.userId` (`sub`), `caller.clientId` (`azp`, else `client_id`), `caller.sessionId` (`sid`), `caller.actorId` (`act.sub`, who acts for the user), the claims (`AUTH_CLAIMS`) and, when `SECURITY_JWT_GROUPS_CLAIM` names a claim, `GROUPS`. Every verified token writes all of them, and a claim the token lacks clears its field (since security-jwt 2.0.15). An HTTP call starts with none, so it shows where a second token is verified in the context of the first: a WebSocket connection that renews its token with another `auth` message (`/websocket/#authentication`). Why clear: before, a renewed token without `sid`, `act`, `azp` or the groups claim kept those of the token before it, so a group taken away, a session ended or an impersonation dropped by the renewal went on for as long as the connection lived. Issuers and audiences are required outside a local run, so a token made for another service never passes.\n\n**Every transport.** The scheme reads the credential from the caller’s request (`CALL_REQUEST` of `@leyyo/core`), so it is the same on every transport: the request of an HTTP or GraphQL call, the upgrade request of a WebSocket connection (verified again for each message), the metadata of a gRPC call, the headers of a broker message and the headers of a queue job (`@leyyo/queue` 2.0.59 or later), both verified when the message or the job is handled. A job with no token or with an expired one is refused and its worker never runs; a job with a valid token runs with `caller.userId` set to the token’s `sub` (/queues/#workers).\n\n**Header only, and failures.** A token is read only from the header, never from the query: the good token sent as `?--authorization=Bearer%20…` is 401 `UnauthorizedError`, as no token at all. Every failure is 401 with its own error, so a front end knows to refresh (`TokenExpiredError`) or to sign in again (`TokenInvalidError`: a token made for another audience, or signed with another secret), and with `WWW-Authenticate: Bearer`, so a client knows how to sign in (RFC 6750).\n\n**Keys, revocation and settings.** The key set of `SECURITY_JWT_JWKS_URL` is fetched with `HttpClient`, kept, fetched again for an unknown `kid` (a key rotation) and used stale while the identity provider is down; past that a token fails with `KeySetUnavailableError` (503, never the token’s fault). A provider built on it overrides `isSessionRevoked(sid)` and `isTokenRevoked(jti)` to refuse ended sessions and revoked tokens (`TokenRevokedError`, 401). `.jwt({ ... })` takes the settings of `JwtAuthConfig` in code (`JwtOptions`, over `SECURITY_JWT_*`; the setup collects `JwtSecuritySetupOptions`), and `provider.get(JwtSecurityProvider).verify(token)` verifies a token outside a call.',
+      'The application attaches one security provider at startup, `JwtSecurityProvider.create().jwt({ issuers, audiences }).attach()`; it answers every security decorator.\n\n**What a token writes.** `@Authenticate` on a controller or a route needs a verified credential; the `jwt` scheme of `@leyyo/security-jwt` reads `Authorization: Bearer`, checks the signature (a key set of the identity provider, or a secret for HS256), `exp`, `iss`, `aud` and `typ`, and writes who calls: `caller.userId` (`sub`), `caller.clientId` (`azp`, else `client_id`), `caller.sessionId` (`sid`), `caller.actorId` (`act.sub`, who acts for the user), the claims (`AUTH_CLAIMS`) and, when `SECURITY_JWT_GROUPS_CLAIM` names a claim, `GROUPS`. Every verified token writes all of them, and a claim the token lacks clears its field (since security-jwt 2.0.15). An HTTP call starts with none, so it shows where a second token is verified in the context of the first: a WebSocket connection that renews its token with another `auth` message (`/websocket/#authentication`). Why clear: before, a renewed token without `sid`, `act`, `azp` or the groups claim kept those of the token before it, so a group taken away, a session ended or an impersonation dropped by the renewal went on for as long as the connection lived. Issuers and audiences are required outside a local run, so a token made for another service never passes.\n\n**Every transport.** The scheme reads the credential from the caller’s request (`CALL_REQUEST` of `@leyyo/core`), so it is the same on every transport: the request of an HTTP or GraphQL call, the upgrade request of a WebSocket connection (verified again for each message), the metadata of a gRPC call, the headers of a broker message and the headers of a queue job (`@leyyo/queue` 2.0.59 or later), both verified when the message or the job is handled. A job with no token or with an expired one is refused and its worker never runs; a job with a valid token runs with `caller.userId` set to the token’s `sub` (/queues/#workers).\n\n**Header only, and failures.** A token is read only from the header, never from the query: the good token sent as `?--authorization=Bearer%20…` is 401 `UnauthorizedError`, as no token at all. Every failure is 401 with its own error, so a front end knows to refresh (`TokenExpiredError`) or to sign in again (`TokenInvalidError`: a token made for another audience, or signed with another secret), and with `WWW-Authenticate: Bearer`, so a client knows how to sign in (RFC 6750).\n\n**Keys, revocation and settings.** The key set of `SECURITY_JWT_JWKS_URL` is fetched with `HttpClient`, kept, fetched again for an unknown `kid` (a key rotation) and used stale while the identity provider is down; past that a token fails with `KeySetUnavailableError` (503, never the token’s fault). Its address is `https://`: an `http://` one off loopback fails the first verification with `leyyo.security.jwt.insecure-jwks-url`, and no exception lets it through (/providers/#transport-exceptions). A provider built on it overrides `isSessionRevoked(sid)` and `isTokenRevoked(jti)` to refuse ended sessions and revoked tokens (`TokenRevokedError`, 401). `.jwt({ ... })` takes the settings of `JwtAuthConfig` in code (`JwtOptions`, over `SECURITY_JWT_*`; the setup collects `JwtSecuritySetupOptions`), and `provider.get(JwtSecurityProvider).verify(token)` verifies a token outside a call.',
     examples: [
       {
         id: 'security-jwt',
@@ -43,8 +43,11 @@ JwtSecurityProvider.create()
   .attach();
 
 class CallerView {
-  @Field('leyyo.core.PlainText | undefined') userId?: string;
-  @Field('leyyo.core.PlainText | undefined') clientId?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  userId?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  clientId?: string;
 }
 
 @Controller({ path: '/rentals' })
@@ -130,7 +133,8 @@ PlainSecurityProvider.create()
 
 // src/returns/returns-desk.controller.ts
 class DeskView {
-  @Field('leyyo.core.PlainText') sub!: string;
+  @Field('leyyo.core.PlainText')
+  sub!: string;
 }
 
 @Controller({ path: '/returns' })
@@ -812,8 +816,11 @@ import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt
 import { testKit } from '@leyyo/test'; // hide
 
 class Trip {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') riderId!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  riderId!: string;
 }
 interface Rider extends PolicySubject {
   readonly userId: string;
@@ -848,7 +855,9 @@ const trips = [
   Object.assign(new Trip(), { id: 't-3', riderId: 'ada' }),
 ];
 class TripId {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 
 // src/trips/trip.controller.ts
@@ -923,15 +932,29 @@ import { jose, JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt
 import { testKit } from '@leyyo/test'; // hide
 
 class Task {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Owner() createdBy!: string;
-  @Field('leyyo.core.PlainText') @Parent() projectId!: string;
-  @Field('leyyo.core.PlainText') @Classification() level!: string;
-  @Field('leyyo.core.PlainText') @Boundary('location') branchId!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Owner()
+  createdBy!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Parent()
+  projectId!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Classification()
+  level!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Boundary('location')
+  branchId!: string;
 }
 @Contains(Task)
 class Project {
-  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 
 // src/security/workshop-record.provider.ts: what IAM knows of each caller, for the record rules
@@ -1079,8 +1102,12 @@ FleetSecurityProvider.create()
 
 // src/fleet/bike.view.ts
 class BikeView {
-  @Field('leyyo.core.PlainText') model!: string;
-  @Field('leyyo.core.Integer') @CanView({ permission: ['bike:see-income'] }) incomeEur!: number;
+  @Field('leyyo.core.PlainText')
+  model!: string;
+
+  @Field('leyyo.core.Integer')
+  @CanView({ permission: ['bike:see-income'] })
+  incomeEur!: number;
 }
 
 // src/fleet/bike.controller.ts
@@ -1157,13 +1184,27 @@ GarageSecurityProvider.create()
 
 // src/garage/mechanic.ts
 class Mechanic {
-  @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.Integer') @CanView({ role: ['finance'] }) @CanUpdate({ role: ['finance'] }) @DenyClear({ role: ['finance'] }) payEur!: number;
-  @Field('leyyo.core.PlainText') @DenyView({ group: ['contractors'] }) note!: string;
-  @Field('leyyo.core.PlainText') @Facet('roster') shift!: string;
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Field('leyyo.core.Integer')
+  @CanView({ role: ['finance'] })
+  @CanUpdate({ role: ['finance'] })
+  @DenyClear({ role: ['finance'] })
+  payEur!: number;
+
+  @Field('leyyo.core.PlainText')
+  @DenyView({ group: ['contractors'] })
+  note!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Facet('roster')
+  shift!: string;
 }
 class PayChange {
-  @Body() @Field('leyyo.core.Integer') payEur!: number;
+  @Body()
+  @Field('leyyo.core.Integer')
+  payEur!: number;
 }
 
 let mechanic = Object.assign(new Mechanic(), { name: 'Deniz', payEur: 2400, note: 'Prefers e-bikes', shift: 'mornings' });
@@ -1249,8 +1290,12 @@ RideSecurityProvider.create()
 
 // src/rides/ride.view.ts
 class RideView {
-  @Field('leyyo.core.PlainText') route!: string;
-  @Field('leyyo.core.PlainText') @DenyView({ group: ['contractors'] }) fleetNote!: string;
+  @Field('leyyo.core.PlainText')
+  route!: string;
+
+  @Field('leyyo.core.PlainText')
+  @DenyView({ group: ['contractors'] })
+  fleetNote!: string;
 }
 
 // src/rides/ride.controller.ts
@@ -1333,8 +1378,11 @@ JwtSecurityProvider.create()
 
 // src/partners/feed.controller.ts
 class FeedCaller {
-  @Field('leyyo.core.PlainText | undefined') clientId?: string;
-  @Field('leyyo.core.PlainText | undefined') userId?: string;
+  @Field('leyyo.core.PlainText | undefined')
+  clientId?: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  userId?: string;
 }
 
 @Controller({ path: '/feed' })

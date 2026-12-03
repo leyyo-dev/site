@@ -53,9 +53,15 @@ const FQN = defineNamespace('velo.fleet'); // the package's namespace: the class
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
-  @Field('leyyo.core.Integer') batteryPercent!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  frameNo!: string;
+
+  @Field('leyyo.core.Integer')
+  batteryPercent!: number;
 }
 
 // src/fleet/bike.repo.ts
@@ -106,7 +112,9 @@ const FQN = defineNamespace('velo.fleet');
 @Infer()
 export class Bike {
   id!: PlainText;
-  @Filterable() frameNo!: PlainText;
+
+  @Filterable()
+  frameNo!: PlainText;
   batteryPercent!: Integer<{ min: 0; max: 100 }>; // the rule lives in the type
 }
 
@@ -155,15 +163,30 @@ const CATALOG = defineNamespace('velo.catalog');
 
 @Entity(CATALOG, { mode: 'current' })
 class Country {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('unknown') @I18n() @InLookup('name') name!: Record<string, string>; // one text per language
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('unknown')
+  @I18n()
+  @InLookup('name')
+  name!: Record<string, string>; // one text per language
 }
 @Entity(CATALOG, { mode: 'current' })
 class Brand {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') title!: string;
-  @Field('leyyo.core.PlainText') @InLookup('icon') logo!: string;
-  @Field('object') @Relation(() => Country, { inRef: true }) country!: { id: string };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  title!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('icon')
+  logo!: string;
+
+  @Field('object')
+  @Relation(() => Country, { inRef: true })
+  country!: { id: string };
 }
 
 // src/fleet/bike.entity.ts
@@ -171,9 +194,15 @@ const FLEET = defineNamespace('velo.fleet');
 
 @Entity(FLEET, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') frameNo!: string;
-  @Field('object') @Relation(() => Brand, { mode: 'current' }) brand!: { id: string };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  frameNo!: string;
+
+  @Field('object')
+  @Relation(() => Brand, { mode: 'current' })
+  brand!: { id: string };
 }
 
 ${SETUP}
@@ -215,17 +244,29 @@ const SALES = defineNamespace('velo.sales');
 
 @Entity(SALES)
 export class Order {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Inverse(() => OrderLine, 'order') lines?: unknown; // the other side: no @Field, never stored
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Inverse(() => OrderLine, 'order')
+  lines?: unknown; // the other side: no @Field, never stored
 }
 
 // src/sales/order-line.entity.ts
 @Entity(SALES)
 export class OrderLine {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('object') @Relation(() => Order, { role: 'parent' }) order!: { id: string }; // cascade, current
-  @Field('object') @Relation(() => Product) product!: { id: string }; // a peer: kept when the product goes
-  @Field('number') quantity!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('object')
+  @Relation(() => Order, { role: 'parent' })
+  order!: { id: string }; // cascade, current
+
+  @Field('object')
+  @Relation(() => Product)
+  product!: { id: string }; // a peer: kept when the product goes
+
+  @Field('number')
+  quantity!: number;
 }`,
       },
     ],
@@ -264,9 +305,15 @@ const FLEET = defineNamespace('velo.fleet');
 
 @Entity(FLEET, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') frameNo!: string;
-  @Field('object | undefined') @FileRelation() cover?: FileRef; // only the id is stored
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  frameNo!: string;
+
+  @Field('object | undefined')
+  @FileRelation()
+  cover?: FileRef; // only the id is stored
 }
 
 // hide-start
@@ -306,7 +353,7 @@ out('side.exists', await files.exists(side.id));`,
     level: 'build',
     label: 'Lists with the filters of a caller',
     summary:
-      "`repo.list(request, window)` takes the `FilterRequest` of a caller as it is (`{ query, where, orderBy }`) and checks it first: a condition names a `@Filterable` field, a sort a `@Sortable` one, and each takes only the operators and values of its field’s `@Field` type (text, number, boolean, array, object). A literal or an enum type (`defineLiteral`, `defineEnum`) has the type of its values, so a literal of texts takes the operators of a text. A relation or an enum field is filtered as it is stored, its ref: the field is an `object` (an `array` for a list: `makers empty-array`), its `id` has the type of the target’s `id` (`maker.id eq 'm1'`; an enum’s is text), and the nested relations and enums of the ref follow (`maker.country.id`, `makers[].country.id`); a list needs `[]` in its path. Any mistake is `InvalidFilterError` (422) naming the problem; a field that is not filterable is `FilterFieldError`. The name of a sort key is checked like a filter’s (dotted letters, digits and `_`, at most 200 characters), so `title.x-y` is the same 422, never a 500 with the caller’s text in the log. `matches` takes a pattern with `*` and `?` of at most 100 characters, which every store runs without a regular expression. A regular expression (`/.../`) is taken only on a field of `@Filterable({ isRegex: true })`, and only from a subset that every engine matches in a time linear in the text: literal characters, `.`, `\\d` `\\w` `\\s` and their opposites, punctuation after a backslash, classes (`[a-z0-9_]`, `[^,;]`), one repeat after a character (`?`, `*`, `+`, `{n}`, `{n,}`, `{n,m}`, numbers up to 100), `^` first and `$` last. It has no groups, alternatives, backreferences, lookarounds, lazy or possessive repeats; at most one of `*`, `+` and `{n,}`, and only after a leading `^`; `?` and `{n,m}` vary in at most 16 ways together; a match takes at most 100 characters besides the `*`. So `/^AB-\\d{1,4}$/`, `/^al.*$/` and `/err/` pass, while `/(a+)+b/`, `/a*a*a*b/`, `/^(al|ga)/` (an `in` lists values) and `/a+b/` (the pattern `*a*b*`) are `InvalidFilterError` with the reason. The list says what is allowed, not what is dangerous: the check before it refused only a repeated group and let `/a*a*a*a*a*a*a*b/` through, minutes of a blocked event loop on a long text. In the process an accepted expression runs as a state machine, never on the engine of JavaScript. The window is corrected, never refused (`limit` 1–100, 20 when missing), and the answer is `{ items, pagination }` with the total. The operators are the ones of `httpListFilter`, so every list of a service takes the same. The filter is checked before it reaches a query because it comes from a browser: the old data layer put the field names of a filter straight into the statement.",
+      "`repo.list(request, window)` takes the `FilterRequest` of a caller as it is (`{ query, where, orderBy }`) and checks it first: a condition names a `@Filterable` field, a sort a `@Sortable` one, and each takes only the operators and values of its field’s `@Field` type (text, number, boolean, array, object). A literal or an enum type (`defineLiteral`, `defineEnum`) has the type of its values, so a literal of texts takes the operators of a text. A relation or an enum field is filtered as it is stored, its ref: the field is an `object` (an `array` for a list: `makers empty-array`), its `id` has the type of the target’s `id` (`maker.id eq 'm1'`; an enum’s is text), and the nested relations and enums of the ref follow (`maker.country.id`, `makers[].country.id`); a list needs `[]` in its path. Any mistake is `InvalidFilterError` (422) naming the problem; a field that is not filterable is `FilterFieldError`. The name of a sort key is checked like a filter’s (dotted letters, digits and `_`, at most 200 characters), so `title.x-y` is the same 422, never a 500 with the caller’s text in the log. `matches` takes a pattern with `*` and `?` of at most 100 characters, which every store runs without a regular expression. A regular expression (`/.../`) is taken only on a field of `@Filterable({ isRegex: true })`, and only from a subset that every engine matches in a time linear in the text: literal characters, `.`, `\\d` `\\w` `\\s` and their opposites, punctuation after a backslash, classes (`[a-z0-9_]`, `[^,;]`), one repeat after a character (`?`, `*`, `+`, `{n}`, `{n,}`, `{n,m}`, numbers up to 100), `^` first and `$` last. It has no groups, alternatives, backreferences, lookarounds, lazy or possessive repeats; at most one of `*`, `+` and `{n,}`, and only after a leading `^`; `?` and `{n,m}` vary in at most 16 ways together; a match takes at most 100 characters besides the `*`. So `/^AB-\\d{1,4}$/`, `/^al.*$/` and `/err/` pass, while `/(a+)+b/`, `/a*a*a*b/`, `/^(al|ga)/` (an `in` lists values) and `/a+b/` (the pattern `*a*b*`) are `InvalidFilterError` with the reason. The list says what is allowed, not what is dangerous: the check before it refused only a repeated group and let `/a*a*a*a*a*a*a*b/` through, minutes of a blocked event loop on a long text. In the process an accepted expression runs as a state machine, never on the engine of JavaScript. The subset is `linearPattern` of `@leyyo/document`, shared with the document stores, which is why `@leyyo/entity` needs `@leyyo/document` as a peer (it loads no driver). The window is corrected, never refused (`limit` 1–100, 20 when missing), and the answer is `{ items, pagination }` with the total. The operators are the ones of `httpListFilter`, so every list of a service takes the same. The filter is checked before it reaches a query because it comes from a browser: the old data layer put the field names of a filter straight into the statement.",
     examples: [
       {
         id: 'entity-lists',
@@ -324,9 +371,18 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() @Sortable() frameNo!: string;
-  @Field('leyyo.core.Integer') @Filterable() @Sortable() batteryPercent!: number; // callers may filter and sort by it
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  @Sortable()
+  frameNo!: string;
+
+  @Field('leyyo.core.Integer')
+  @Filterable()
+  @Sortable()
+  batteryPercent!: number; // callers may filter and sort by it
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -377,8 +433,12 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable({ isRegex: true }) frameNo!: string; // callers may send /.../ here
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable({ isRegex: true })
+  frameNo!: string; // callers may send /.../ here
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -435,9 +495,16 @@ const FQN = defineNamespace('velo.rentals');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Rental {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Immutable() bikeNo!: string; // set once, at the insert
-  @Field('leyyo.core.PlainText') @DateParts() startsAt!: string; // a report groups by month without date functions
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Immutable()
+  bikeNo!: string; // set once, at the insert
+
+  @Field('leyyo.core.PlainText')
+  @DateParts()
+  startsAt!: string; // a report groups by month without date functions
   @Field('leyyo.core.PlainText')
   @Derived((d) => \`\${String(d['bikeNo']).toLowerCase()}-\${String(d['startsAt']).slice(0, 10)}\`, { from: ['bikeNo', 'startsAt'], when: 'insert' })
   slug!: string; // made once: a link in an e-mail keeps working
@@ -494,8 +561,12 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  frameNo!: string;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -626,11 +697,22 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InList() frameNo!: string; // a column of the list
-  @Field('leyyo.core.Integer') @InList() batteryPercent!: number; // a column of the list
-  @Field('leyyo.core.PlainText') notes!: string;
-  @Field('object') dock!: { city: string; slot: number };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InList()
+  frameNo!: string; // a column of the list
+
+  @Field('leyyo.core.Integer')
+  @InList()
+  batteryPercent!: number; // a column of the list
+
+  @Field('leyyo.core.PlainText')
+  notes!: string;
+
+  @Field('object')
+  dock!: { city: string; slot: number };
 }
 
 // src/fleet/bike.api.ts
@@ -683,11 +765,22 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InList() frameNo!: string; // a column of the list
-  @Field('leyyo.core.Integer') @InList() batteryPercent!: number; // a column of the list
-  @Field('leyyo.core.PlainText') notes!: string;
-  @Field('object') dock!: { city: string; slot: number };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InList()
+  frameNo!: string; // a column of the list
+
+  @Field('leyyo.core.Integer')
+  @InList()
+  batteryPercent!: number; // a column of the list
+
+  @Field('leyyo.core.PlainText')
+  notes!: string;
+
+  @Field('object')
+  dock!: { city: string; slot: number };
 }
 
 // src/fleet/bike.api.ts
@@ -746,8 +839,12 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() frameNo!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  frameNo!: string;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -790,8 +887,12 @@ const FQN = defineNamespace('velo.rentals');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Rental {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() status!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  status!: string;
 }
 
 class RentalRepo extends Repo<Rental> {
@@ -849,8 +950,11 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') frameNo!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  frameNo!: string;
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -903,8 +1007,12 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Unique({ isCode: true }) frameNo!: string; // a code: callers may send it instead of the id
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Unique({ isCode: true })
+  frameNo!: string; // a code: callers may send it instead of the id
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -960,10 +1068,17 @@ class OutOfStockError extends UnprocessableContentError {}
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Order {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText | undefined') couponCode?: string;
-  @Field('leyyo.core.Integer') helmets!: number;
-  @Field('leyyo.core.Integer') bikes!: number;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  couponCode?: string;
+
+  @Field('leyyo.core.Integer')
+  helmets!: number;
+
+  @Field('leyyo.core.Integer')
+  bikes!: number;
 }
 
 const coupons = { isValid: async (code: string) => code === 'WELCOME' }; // hide
@@ -1023,9 +1138,15 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') frameNo!: string;
-  @Field('leyyo.core.PlainText') @InHistory() status!: string; // its before and after travel with the event
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  frameNo!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InHistory()
+  status!: string; // its before and after travel with the event
 }
 
 class BikeRepo extends Repo<Bike> {
@@ -1072,8 +1193,11 @@ const FQN = defineNamespace('velo.rentals');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Rental {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 class RentalRepo extends Repo<Rental> {
@@ -1197,8 +1321,12 @@ const FQN = defineNamespace('velo.fleet');
   },
 })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('object') @Relation(() => Brand) brand!: { id: string };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('object')
+  @Relation(() => Brand)
+  brand!: { id: string };
 }
 
 // main.ts: the worker upgrades what is stored, one pod per entity
@@ -1259,9 +1387,17 @@ const FQN = defineNamespace('velo.billing');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Customer {
-  @Field('leyyo.core.PlainText') @Filterable() name!: string;
-  @Field('leyyo.core.PlainText') @Encrypted() iban!: string;
-  @Field('leyyo.core.PlainText') @Owner() owner!: string;
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Encrypted()
+  iban!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Owner()
+  owner!: string;
 }
 
 // src/main.ts
@@ -1297,9 +1433,15 @@ const FQN = defineNamespace('velo.docs');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Folder {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() name!: string;
-  @Field('leyyo.core.PlainText') owner!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  owner!: string;
   declare readonly _auth: { lineage: string[]; denyTokens: string[] }; // kept by the ACL; the _ keeps callers out
 }
 
@@ -1355,8 +1497,11 @@ const FQN = defineNamespace('velo.docs');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Folder {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  name!: string;
 }
 
 class FolderRepo extends Repo<Folder> {
@@ -1400,10 +1545,17 @@ const FQN = defineNamespace('velo.rentals');
 
 @Entity(FQN, { isolation: ['tenant'], actions: ['extend', 'share'] }) // verbs without a route of their own
 class Rental {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') bikeNo!: string;
-  @Field('leyyo.core.PlainText') branch!: string;
-  @Field('leyyo.core.PlainText') status!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  bikeNo!: string;
+
+  @Field('leyyo.core.PlainText')
+  branch!: string;
+
+  @Field('leyyo.core.PlainText')
+  status!: string;
 }
 
 class RentalRepo extends Repo<Rental> {
@@ -1464,9 +1616,14 @@ const FQN = defineNamespace('velo.rentals');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Customer {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.PlainText') phone!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  phone!: string;
 }
 
 class CustomerRepo extends Repo<Customer> {
@@ -1524,8 +1681,13 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Bike {
-  @Field('leyyo.core.PlainText') @Search('high') name!: string;
-  @Field('leyyo.core.PlainText') @Search('middle') frameNo!: string;
+  @Field('leyyo.core.PlainText')
+  @Search('high')
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Search('middle')
+  frameNo!: string;
 }
 
 // src/main.ts
@@ -1549,18 +1711,38 @@ const FQN = defineNamespace('velo.members');
 // src/members/emergency-contact.dto.ts
 @Fqn(FQN)
 class EmergencyContact {
-  @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.PlainText') @Pii() phone!: string;
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Pii()
+  phone!: string;
 }
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Member {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Search('high') name!: string;
-  @Field('leyyo.core.PlainText') @Pii() email!: string;
-  @Field('leyyo.core.PlainText') @Pii() @Search('middle') nickname!: string;
-  @Field('leyyo.core.PlainText') @Secret() lockPin!: string;
-  @Field('velo.members.EmergencyContact') emergency!: EmergencyContact;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Search('high')
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Pii()
+  email!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Pii()
+  @Search('middle')
+  nickname!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  lockPin!: string;
+
+  @Field('velo.members.EmergencyContact')
+  emergency!: EmergencyContact;
 }
 
 class MemberRepo extends Repo<Member> {
@@ -1602,9 +1784,17 @@ const FQN = defineNamespace('velo.workshop');
 
 @Entity(FQN, { isolation: ['tenant'] })
 class Mechanic {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Search('high') name!: string;
-  @Field('leyyo.core.PlainText') @Search('middle') @CanView({ role: ['hr'] }) payBand!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Search('high')
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Search('middle')
+  @CanView({ role: ['hr'] })
+  payBand!: string;
 }
 
 class MechanicRepo extends Repo<Mechanic> {

@@ -50,7 +50,8 @@ izmir.error('rental not closed', new NotFoundError('No rental r-9'), { rentalId:
 import { InjectLogger, type Logger } from '@leyyo/core';
 
 class ReturnService {
-  @InjectLogger() accessor log!: Logger; // made on first read, named after this.constructor
+  @InjectLogger()
+  accessor log!: Logger; // made on first read, named after this.constructor
 
   close(rentalId: string): void {
     this.log.info('rental closed', { rentalId });
@@ -268,7 +269,8 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class BookDto {
-  @Field('leyyo.core.PlainText') bikeId!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @Controller({ path: '/rentals' })
@@ -336,14 +338,19 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 
 class BikeIdDto {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 class StockDto {
-  @Field('leyyo.core.Integer') inStock!: number;
+  @Field('leyyo.core.Integer')
+  inStock!: number;
 }
 @HttpApi('/stock')
 class StockApi {
-  @Get('/:bikeId') @Input(BikeIdDto) @Output(StockDto)
+  @Get('/:bikeId')
+  @Input(BikeIdDto)
+  @Output(StockDto)
   count(input: BikeIdDto): Promise<StockDto> {
     return contract(input);
   }
@@ -360,13 +367,14 @@ class StockController extends StockApi {
 }
 
 // shop-service/src/bookings.controller.ts
-@Remote({ baseUrl: 'http://stock/shop-api', timeoutMs: 1000 })
+@Remote({ baseUrl: 'https://stock/shop-api', timeoutMs: 1000 })
 class StockRemote extends StockApi {}
 
 @Controller({ path: '/bookings' })
 @Public()
 class BookingsController {
-  @Inject(StockRemote) accessor stock!: StockRemote;
+  @Inject(StockRemote)
+  accessor stock!: StockRemote;
 
   @Post()
   async book(): Promise<void> {
@@ -554,14 +562,18 @@ import { testTool } from '@leyyo/core/testing'; // hide
 // src/fleet/fleet-db.config.ts
 @Config('velo.fleet.FleetDbConfig', { prefix: 'FLEET_DB', onDemand: true }) // built on its first read
 class FleetDbConfig {
-  @Field('leyyo.core.PlainText') host = 'localhost';
-  @Field('leyyo.core.Integer') port = 5432;
+  @Field('leyyo.core.PlainText')
+  host = 'localhost';
+
+  @Field('leyyo.core.Integer')
+  port = 5432;
 }
 
 // src/fleet/fleet.ts: the section is read in a hook, so its error comes wrapped in the hook's
 @Injectable()
 class Fleet {
-  @OnBootstrap() open(): void {
+  @OnBootstrap()
+  open(): void {
     config.get(FleetDbConfig);
   }
 }
@@ -600,13 +612,15 @@ import { Container, Lifecycle, logger, Registry } from '@leyyo/core'; // hide
 
 @Injectable()
 class MailService {
-  @Overridable() send(to: string) {
+  @Overridable()
+  send(to: string) {
     return \`sent to \${to}\`;
   }
 }
 @Injectable()
 class SmsService {
-  @Overridable() send(to: string) {
+  @Overridable()
+  send(to: string) {
     return \`texted \${to}\`;
   }
 }

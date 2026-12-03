@@ -287,7 +287,8 @@ interface Suggestion {
 
 @Injectable()
 export class RiderSuggestions {
-  @InjectGraph('social') accessor social!: GraphdbBase;
+  @InjectGraph('social')
+  accessor social!: GraphdbBase;
 
   async of(riderId: string, limit = 5): Promise<Suggestion[]> {
     const { rows } = await this.social.execute<Suggestion>(

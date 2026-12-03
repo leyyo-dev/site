@@ -39,10 +39,13 @@ const reportsUnit = defineUnit(FQN.of('ReportsUnit'), {
       @Fqn(FQN)
       @Injectable()
       class ReportService {
-        @OnBootstrap() open() {
+        @OnBootstrap()
+        open() {
           logger.info('template cache opened');
         }
-        @OnShutdown() close() {
+
+        @OnShutdown()
+        close() {
           logger.info('template cache closed');
         }
         build(month: string) {
@@ -110,7 +113,8 @@ defineUnit(FQN.of('PricingUnit'), {
       @Fqn(FQN)
       @Injectable()
       class PriceService {
-        @Inject(RATES) accessor rates!: Record<string, number>;
+        @Inject(RATES)
+        accessor rates!: Record<string, number>;
         inLira(euros: number) {
           return euros * this.rates['TRY'];
         }

@@ -373,6 +373,21 @@
       }
     },
     {
+      "key": "leyyo.security.BasicAuthConfig",
+      "package": "@leyyo/security-basic",
+      "removedIn": "2.0.11",
+      "last": {
+        "fqn": "leyyo.security.BasicAuthConfig",
+        "kind": "config",
+        "name": "BasicAuthConfig",
+        "package": "@leyyo/security-basic",
+        "repo": "security-mono",
+        "source": "workspaces/basic/src/config/basic-auth.config.ts",
+        "line": 7,
+        "prefix": "SECURITY_BASIC"
+      }
+    },
+    {
       "key": "leyyo.webhook.http.WebhookApi",
       "package": "@leyyo/webhook-http",
       "removedIn": "0.1.2",
@@ -586,7 +601,52 @@
       }
     }
   ],
-  "envKeys": [],
+  "envKeys": [
+    {
+      "key": "SECURITY_BASIC_HEADER",
+      "package": "@leyyo/security-basic",
+      "removedIn": "2.0.11",
+      "last": {
+        "key": "SECURITY_BASIC_HEADER",
+        "field": {
+          "name": "header",
+          "env": "SECURITY_BASIC_HEADER",
+          "type": "leyyo.core.PlainText",
+          "initial": "'Authorization'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        "section": {
+          "name": "BasicAuthConfig",
+          "fqn": "leyyo.security.BasicAuthConfig",
+          "package": "@leyyo/security-basic",
+          "prefix": "SECURITY_BASIC"
+        }
+      }
+    },
+    {
+      "key": "SECURITY_BASIC_REALM",
+      "package": "@leyyo/security-basic",
+      "removedIn": "2.0.11",
+      "last": {
+        "key": "SECURITY_BASIC_REALM",
+        "field": {
+          "name": "realm",
+          "env": "SECURITY_BASIC_REALM",
+          "type": "leyyo.core.PlainText",
+          "initial": "'api'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        "section": {
+          "name": "BasicAuthConfig",
+          "fqn": "leyyo.security.BasicAuthConfig",
+          "package": "@leyyo/security-basic",
+          "prefix": "SECURITY_BASIC"
+        }
+      }
+    }
+  ],
   "errorKeys": [
     {
       "key": "leyyo.bucket.ffprobe-missing",
@@ -1030,6 +1090,48 @@
         "tests": [],
         "example": null,
         "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.email.acs.insecure-endpoint",
+      "package": "@leyyo/email-acs",
+      "removedIn": "0.1.17",
+      "last": {
+        "key": "leyyo.email.acs.insecure-endpoint",
+        "kind": "error",
+        "message": "The endpoint of an ACS e-mail connection is https",
+        "hint": "The access key signs every request and Entra ID gives a token; neither goes over plain HTTP, but to this machine (a test server).",
+        "fix": "Give the endpoint of the resource as the portal shows it: https://<resource>.communication.azure.com/.",
+        "packages": [
+          "@leyyo/email-acs"
+        ],
+        "sites": [
+          {
+            "repo": "email-mono",
+            "file": "workspaces/acs/src/acs.ts",
+            "line": 378,
+            "message": "The endpoint of an ACS e-mail connection is https"
+          }
+        ],
+        "tests": [
+          {
+            "id": "email-t36",
+            "name": "plain http to another host is a developer error",
+            "package": "@leyyo/email-acs",
+            "repo": "email-mono",
+            "file": "workspaces/acs/test/acs.test.ts",
+            "line": 357
+          }
+        ],
+        "example": "test('[email-t36] plain http to another host is a developer error', async () => {\n  attachFetch();\n  const email = EmailAcs.named('insecure')\n    .configure({\n      connectionString: connectionStringOf('http://velo.communication.azure.example'),\n      from: 'noreply@velo.example',\n    })\n    .attach();\n  const e = await testTool.rejectionOf(email.connect());\n  assert.equal(\n    e instanceof DeveloperError ? e.code : undefined,\n    'leyyo.email.acs.insecure-endpoint',\n  );\n});",
+        "mistakes": [
+          {
+            "repo": "email-mono",
+            "title": "A wrong key found at the start, not at the first receipt (2026-11-21)",
+            "id": "email-d239",
+            "text": null
+          }
+        ]
       }
     },
     {
@@ -2187,6 +2289,48 @@
         "tests": [],
         "example": null,
         "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.sms.acs.insecure-endpoint",
+      "package": "@leyyo/sms-acs",
+      "removedIn": "0.1.15",
+      "last": {
+        "key": "leyyo.sms.acs.insecure-endpoint",
+        "kind": "error",
+        "message": "The endpoint of an ACS SMS connection is https, but on this machine",
+        "hint": "The access key signs every request and Entra ID gives a bearer token; over plain http both could be read on the way.",
+        "fix": "Give the https endpoint of the resource: https://<resource>.communication.azure.com.",
+        "packages": [
+          "@leyyo/sms-acs"
+        ],
+        "sites": [
+          {
+            "repo": "sms-mono",
+            "file": "workspaces/acs/src/acs.ts",
+            "line": 390,
+            "message": "The endpoint of an ACS SMS connection is https, but on this machine"
+          }
+        ],
+        "tests": [
+          {
+            "id": "sms-t46",
+            "name": "an http endpoint that is not this machine is a developer error",
+            "package": "@leyyo/sms-acs",
+            "repo": "sms-mono",
+            "file": "workspaces/acs/test/acs.test.ts",
+            "line": 325
+          }
+        ],
+        "example": "  test('[sms-t46] an http endpoint that is not this machine is a developer error', async () => {\n    attachFetch();\n    const plain = SmsAcs.named('plain')\n      .configure({ connectionString: connectionStringOf('http://acs.example.com'), from: 'Velo' })\n      .attach();\n    const refused = await testTool.rejectionOf(plain.connect());\n    assert.equal(\n      refused instanceof DeveloperError ? refused.code : undefined,\n      'leyyo.sms.acs.insecure-endpoint',\n    );\n  });\n});\n\ndescribe('package', () => {",
+        "mistakes": [
+          {
+            "repo": "sms-mono",
+            "title": "Cloud APIs that sign every request, without the vendor's SDK (2026-11-22)",
+            "id": "sms-d271",
+            "text": null
+          }
+        ]
       }
     },
     {

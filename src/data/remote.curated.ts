@@ -39,7 +39,7 @@ fake.replies = [FakeHttpClientProvider.reply(200, [{ id: 'b-17', model: 'Trail B
 const outgoing = fake.sent; // hide
 // One client per service it calls, made once and kept
 const catalog = new HttpClient({
-  baseUrl: 'http://catalog.velo.internal/catalog-api',
+  baseUrl: 'https://catalog.velo.internal/catalog-api',
   tokenProvider: () => 'eyJ-service-token', // asked at every request, so a renewed token is used at once
 });
 
@@ -92,7 +92,7 @@ fake.replies = [
 // hide-end
 // src/shop/rental-button.service.ts
 // Velo's own service: internal, so its errors come back as their class (a tokenProvider says it too)
-const rentals = new HttpClient({ baseUrl: 'http://rentals.velo.internal/rentals-api', audience: 'internal' });
+const rentals = new HttpClient({ baseUrl: 'https://rentals.velo.internal/rentals-api', audience: 'internal' });
 
 try {
   await rentals.post('/rentals', { bikeId: 'b-17' });
@@ -131,12 +131,20 @@ import { Remote } from '@leyyo/http';
 import { FakeHttpClientProvider } from '@leyyo/http/testing'; // hide
 
 class BikeQuery {
-  @Path() @Field('leyyo.core.PlainText') bikeId!: string;
-  @Query() @Field("'EUR' | 'TRY' | undefined") currency?: 'EUR' | 'TRY';
+  @Path()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Query()
+  @Field("'EUR' | 'TRY' | undefined")
+  currency?: 'EUR' | 'TRY';
 }
 class BikeDto {
-  @Field('leyyo.core.PlainText') model!: string;
-  @Field('date') since!: Date;
+  @Field('leyyo.core.PlainText')
+  model!: string;
+
+  @Field('date')
+  since!: Date;
 }
 
 @HttpApi('/bikes')
@@ -150,7 +158,7 @@ class BikeApi {
 }
 
 // src/shop/bike.remote.ts, in the shop
-@Remote({ baseUrl: 'http://rentals.velo.internal/rentals-api', timeoutMs: 1000 })
+@Remote({ baseUrl: 'https://rentals.velo.internal/rentals-api', timeoutMs: 1000 })
 class BikeRemote extends BikeApi {}
 
 // hide-start
@@ -192,7 +200,7 @@ fake.sent.length = 0;
 const reply = FakeHttpClientProvider.reply;
 fake.replies = [reply(503), reply(503), reply(200, { bikeId: 'b-17', inStock: 4 })];
 // hide-end
-const stock = new HttpClient({ baseUrl: 'http://stock.velo.internal', timeoutMs: 1000, retry: { times: 2, delayMs: 1 } });
+const stock = new HttpClient({ baseUrl: 'https://stock.velo.internal', timeoutMs: 1000, retry: { times: 2, delayMs: 1 } });
 
 const answer = await stock.get('/bikes/b-17/stock'); // the third try gets through
 out('answer.body', answer.body);
@@ -223,7 +231,7 @@ fake.replies = [];
 fake.answer = () => FakeHttpClientProvider.reply(503);
 // hide-end
 const pricing = new HttpClient({
-  baseUrl: 'http://pricing.velo.internal',
+  baseUrl: 'https://pricing.velo.internal',
   name: 'pricing',
   timeoutMs: 1000,
   // Open when half of the last four calls failed; try again after 30 seconds
@@ -249,7 +257,7 @@ fake.answer = () => FakeHttpClientProvider.reply(200); // hide`,
     level: 'scale',
     label: 'What a client refuses to do',
     summary:
-      'Some defaults keep a service safe from the services it calls. Redirects are never followed, by any provider: a 3xx is the answer and one request is sent, so the token, the correlation id and the context never reach a host the caller did not name. An answer is read up to `maxResponseBytes` (10 MiB by default), so one huge body can not fill the memory; past it the call fails with `HttpClientResponseTooLargeError` (502). Every request has a time limit, of the request, the client, the provider or `HTTP_CLIENT_TIMEOUT_MS`; with none at all the request is a developer error, never a wait for ever. A `baseUrl` with credentials in it is refused (`leyyo.http.client.credentials-in-base-url`), since the address goes into errors, logs and metrics. Why a redirect is never followed: the token, the correlation id and the baggage would go along to another host; a caller that wants to follow one checks the target and sends it with a client of its own. A path never leaves `baseUrl` either: a `.` or `..` segment (also written `%2e%2e`, or after a `\\`), a raw `?` or `#`, or a path that resolves outside the base path is `BadRequestError` (400) with nothing sent, so an id like `../../iam-api/admin` never reaches another service behind the gateway with this service’s token. A value from a caller goes into the path encoded (`encodeURIComponent`) and a query through `query`; a `@Remote` encodes its path values itself. And a header that cannot be sent is the same 400 on every provider: a value with a line break (CR, LF), a NUL or a character past Latin-1, or a name that is not a token (RFC 9110), checked once every header is in and before the circuit and the retry. Why before them: axios used to clean such a value silently, and the other libraries failed with a network error that was tried again and counted, so three such requests opened the circuit for everyone. Neither refusal is tried again or counted by the circuit, and the value itself never goes into the error. A request the library itself still refuses to build is `HttpClientRequestInvalidError` (500), a mistake on this side, never tried again.',
+      'Some defaults keep a service safe from the services it calls. Redirects are never followed, by any provider: a 3xx is the answer and one request is sent, so the token, the correlation id and the context never reach a host the caller did not name. An answer is read up to `maxResponseBytes` (10 MiB by default), so one huge body can not fill the memory; past it the call fails with `HttpClientResponseTooLargeError` (502). Every request has a time limit, of the request, the client, the provider or `HTTP_CLIENT_TIMEOUT_MS`; with none at all the request is a developer error, never a wait for ever. A `baseUrl` with credentials in it is refused (`leyyo.http.client.credentials-in-base-url`), since the address goes into errors, logs and metrics. An `http://` `baseUrl` off loopback is refused when the client is made, in every environment (`leyyo.core.transport.refused`): the token and the body would cross the network in plain text. `localhost`, `127.0.0.1` and `::1` go as they are; a service behind a mesh that does mTLS states it, per client with `insecure: { reason }` (also on `@Remote`) or once for the deployment; the transport policy has the rule (/providers/#transport). Why a redirect is never followed: the token, the correlation id and the baggage would go along to another host; a caller that wants to follow one checks the target and sends it with a client of its own. A path never leaves `baseUrl` either: a `.` or `..` segment (also written `%2e%2e`, or after a `\\`), a raw `?` or `#`, or a path that resolves outside the base path is `BadRequestError` (400) with nothing sent, so an id like `../../iam-api/admin` never reaches another service behind the gateway with this service’s token. A value from a caller goes into the path encoded (`encodeURIComponent`) and a query through `query`; a `@Remote` encodes its path values itself. And a header that cannot be sent is the same 400 on every provider: a value with a line break (CR, LF), a NUL or a character past Latin-1, or a name that is not a token (RFC 9110), checked once every header is in and before the circuit and the retry. Why before them: axios used to clean such a value silently, and the other libraries failed with a network error that was tried again and counted, so three such requests opened the circuit for everyone. Neither refusal is tried again or counted by the circuit, and the value itself never goes into the error. A request the library itself still refuses to build is `HttpClientRequestInvalidError` (500), a mistake on this side, never tried again.',
     examples: [
       {
         id: 'remote-limits',
@@ -271,7 +279,7 @@ fake.replies = [
   FakeHttpClientProvider.reply(200, { rows: 'x'.repeat(5000) }),
 ];
 // hide-end
-const catalog = new HttpClient({ baseUrl: 'http://catalog.velo.internal', timeoutMs: 1000, tokenProvider: () => 'eyJ-token', maxResponseBytes: 1024 });
+const catalog = new HttpClient({ baseUrl: 'https://catalog.velo.internal', timeoutMs: 1000, tokenProvider: () => 'eyJ-token', maxResponseBytes: 1024 });
 
 const moved = await catalog.get('/bikes');
 out('moved.status', moved.status); // yours to decide; nothing was sent to elsewhere.example
@@ -283,7 +291,7 @@ try {
 }
 
 try {
-  new HttpClient({ baseUrl: 'http://velo:hunter2@catalog.velo.internal', timeoutMs: 1000 });
+  new HttpClient({ baseUrl: 'https://velo:hunter2@catalog.velo.internal', timeoutMs: 1000 });
 } catch (e) {
   out('credentials', (e as Error).message); // use basicAuth instead
 }`,
@@ -307,7 +315,7 @@ fake.replies = [FakeHttpClientProvider.reply(200, { id: 'r/9', bikeId: 'b-17' })
 const outgoing = fake.sent;
 // hide-end
 const rentals = new HttpClient({
-  baseUrl: 'http://gateway.velo.internal/rentals-api',
+  baseUrl: 'https://gateway.velo.internal/rentals-api',
   timeoutMs: 1000,
   tokenProvider: () => 'eyJ-shop-token',
 });
@@ -343,7 +351,7 @@ fake.replies = [];
 fake.answer = () => FakeHttpClientProvider.reply(200, { bikeId: 'b-17', inStock: 4 });
 // hide-end
 const stock = new HttpClient({
-  baseUrl: 'http://stock.velo.internal',
+  baseUrl: 'https://stock.velo.internal',
   name: 'stock-of-devices',
   timeoutMs: 1000,
   tokenProvider: () => 'eyJ-shop-token',
@@ -394,7 +402,7 @@ fake.replies = [FakeHttpClientProvider.reply(200, [])];
 const outgoing = fake.sent;
 // hide-end
 const druid = new HttpClient({
-  baseUrl: 'http://druid.analytics.example',
+  baseUrl: 'https://druid.analytics.example',
   timeoutMs: 1000,
   basicAuth: () => ({ user: 'velo', password: 'from-a-secret' }), // read at every request: a rotated secret just works
 }); // no tokenProvider, no service: external, so nothing of Velo's call context leaves
@@ -479,7 +487,7 @@ const outgoing = fake.sent;
 // hide-end
 const idp = { tokenUrl: 'https://id.velo.example/oauth2/token', clientId: 'rentals', clientSecret: 'from-a-secret' };
 const stock = new HttpClient({
-  baseUrl: 'http://stock.velo.internal',
+  baseUrl: 'https://stock.velo.internal',
   timeoutMs: 1000,
   tokenProvider: oidcTokenExchange({
     ...idp,
@@ -599,7 +607,7 @@ fake.answer = () => new Promise((resolve) => setTimeout(() => resolve(reply(200,
 // hide-end
 const stock = new HttpClient({
   name: 'stock', // the remote label of its metrics; never the address
-  baseUrl: 'http://stock.velo.internal',
+  baseUrl: 'https://stock.velo.internal',
   timeoutMs: 1000,
   durationThreshold: { warnMs: 20, errorMs: 2000 },
 });
@@ -680,8 +688,11 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class OrderView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') status!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  status!: string;
 }
 
 @Controller({ path: '/orders' })
@@ -708,7 +719,7 @@ const app = await testKit.app({
 });
 // hide-end
 // src/orders-page/order-page.client.ts: any HTTP client, the shapes from @leyyo/app-types
-const orders = new HttpClient({ baseUrl: 'http://orders/orders-api', timeoutMs: 1000 });
+const orders = new HttpClient({ baseUrl: 'https://orders/orders-api', timeoutMs: 1000 });
 const body: BulkRequestBody = {
   order: { method: 'GET', path: '/orders/o-7' },
   close: { method: 'POST', path: '/orders/o-7/close' },
@@ -738,8 +749,11 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class BikeView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText | undefined') cookie?: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText | undefined')
+  cookie?: string;
 }
 
 @Controller({ path: '/bikes' })
@@ -825,7 +839,7 @@ provider.$testClear('http-client'); // hide
 // src/main.ts of the demo build
 RecordedProvider.create().client({ timeoutMs: 1000 }).attach();
 
-const catalog = new HttpClient({ baseUrl: 'http://catalog.velo.internal' });
+const catalog = new HttpClient({ baseUrl: 'https://catalog.velo.internal' });
 const bikes = await catalog.get('/bikes');
 out('bikes.body', bikes.body);
 

@@ -35,11 +35,20 @@ import { FQN } from './namespace.ts';
 @Fqn(FQN)
 @Dto()
 export class BikeDto {
-  @Field() id!: string;
-  @Field() kind!: BikeKind;
-  @Field() wheels!: number;
-  @Field() tags?: string[];
-  @Field('boolean') name!: string;
+  @Field()
+  id!: string;
+
+  @Field()
+  kind!: BikeKind;
+
+  @Field()
+  wheels!: number;
+
+  @Field()
+  tags?: string[];
+
+  @Field('boolean')
+  name!: string;
 }
 TS`,
       ],

@@ -309,7 +309,7 @@ rmSync(root, { recursive: true });
     level: 'scale',
     label: 'In Kubernetes',
     summary:
-      'The three probes map one to one: `livenessProbe` on `/infra/live` (never a dependency, so a database that is down does not restart every pod), `startupProbe` on `/infra/startup`, `readinessProbe` on `/infra/ready`, with a timeout above `INFRA_CHECK_TIMEOUT_MS`. Prometheus, or the `prometheus` receiver of an OpenTelemetry Collector, scrapes `/infra/metrics` with the token; traces go to the Collector over OTLP, with the process started through the register entry of `@leyyo/app-otel` so the libraries are instrumented before they load. None of these paths is exposed through the public gateway.',
+      'The three probes map one to one: `livenessProbe` on `/infra/live` (never a dependency, so a database that is down does not restart every pod), `startupProbe` on `/infra/startup`, `readinessProbe` on `/infra/ready`, with a timeout above `INFRA_CHECK_TIMEOUT_MS`. Prometheus, or the `prometheus` receiver of an OpenTelemetry Collector, scrapes `/infra/metrics` with the token; traces go to the Collector over OTLP, with the process started through the register entry of `@leyyo/app-otel` so the libraries are instrumented before they load. A Collector on another host is addressed with `https://`: a plain `http://` endpoint off loopback is refused at the start (`leyyo.core.transport.refused`), since the spans and the headers (a vendor’s API key) would cross the network in plain text. The default, `http://localhost:4318` (a Collector or an agent on the same machine), needs nothing, and a Collector behind a mesh that does mTLS is stated with `OTEL_INSECURE_REASON` or the trusted network of the deployment (/providers/#transport-exceptions). None of these paths is exposed through the public gateway.',
     examples: [
       {
         id: 'observability-kubernetes',
@@ -326,7 +326,7 @@ containers:
     command: ['node', '--import', '@leyyo/app-otel/register', 'dist/main.js']
     env:
       - { name: DEPLOY_ENV, value: production }   # a pod without it fails its start
-      - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: 'http://otel-collector:4318' }
+      - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: 'https://otel-collector.observability.svc:4318' }
       - { name: INFRA_METRICS_TOKEN, valueFrom: { secretKeyRef: { name: rentals-metrics, key: token } } }
       - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
       - { name: NODE_NAME, valueFrom: { fieldRef: { fieldPath: spec.nodeName } } }
@@ -369,7 +369,7 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 const fake = FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach(); // hide
-const stock = new HttpClient({ baseUrl: 'http://stock.velo.internal', audience: 'internal' }); // Velo's own: it gets the trace
+const stock = new HttpClient({ baseUrl: 'https://stock.velo.internal', audience: 'internal' }); // Velo's own: it gets the trace
 
 @Controller({ path: '/rentals' })
 @Public()

@@ -1396,6 +1396,12 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the same record layer under the scheduler and the locks, by name of the entity store',
   },
   {
+    a: '/scheduler/#stores',
+    b: '/locks/#why',
+    about:
+      'a job that cannot overlap holds a lock while it runs, in the lock store the service attaches',
+  },
+  {
     a: '/scheduler/#store-clock',
     b: '/webhook-stores/#clock',
     about: 'the clock of the entity store, for heartbeats, due times and leases alike',
@@ -1828,6 +1834,82 @@ export const RELATIONS: readonly Relation[] = [
     a: '/providers/#connections',
     b: '/health-metrics-traces/#health',
     about: 'connections in the readiness report',
+  },
+  {
+    a: '/providers/#transport-exceptions',
+    b: '/health-metrics-traces/#kubernetes',
+    about: 'a remote Collector over `https://`, and the exceptions the health output lists',
+  },
+  {
+    a: '/providers/#transport-exceptions',
+    b: '/iam/#jwt',
+    about: 'the key set of the JWT verification takes no exception: `https://` or loopback',
+  },
+  {
+    a: '/providers/#transport',
+    b: '/remote-client/#limits',
+    about: 'an `http://` address off loopback is refused when the client is made',
+  },
+  {
+    a: '/providers/#transport',
+    b: '/grpc/#tls',
+    about: 'a gRPC client off loopback needs TLS',
+  },
+  {
+    a: '/providers/#transport-exceptions',
+    b: '/grpc/#tls',
+    about: 'plaintext gRPC behind a mesh, stated once for the deployment',
+  },
+  {
+    a: '/providers/#transport',
+    b: '/data-sources/#choosing',
+    about: 'off loopback every driver connects with verified TLS',
+  },
+  {
+    a: '/providers/#transport',
+    b: '/sql/#named',
+    about: 'the PostgreSQL driver checks the host pg really reaches',
+  },
+  {
+    a: '/providers/#transport-exceptions',
+    b: '/queues/#drivers',
+    about: 'an exception stated on a pg-boss queue goes to its PostgreSQL connection',
+  },
+  {
+    a: '/providers/#transport-exceptions',
+    b: '/pubsub/#drivers',
+    about: 'an exception stated on a PostgreSQL pub/sub connection goes to its pool',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/queues/#retries',
+    about: 'the failed jobs of a queue, read and tried again from an isolated worker',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/queues/#lazy-workers',
+    about: 'a `@Lazy() @Isolated()` worker runs each job in a worker thread of its own',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/mqtt/#lazy-subscribers',
+    about: 'a `@Lazy() @Isolated()` subscriber handles each message in a worker thread of its own',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/brokers/#lazy-listeners',
+    about: 'a `@Lazy() @Isolated()` listener runs each message in a worker thread of its own',
+  },
+  {
+    a: '/isolated-workers/#relay',
+    b: '/pubsub/#lazy-subscribers',
+    about:
+      'a `@Lazy() @Isolated()` pub/sub subscriber handles each message in a worker thread of its own',
+  },
+  {
+    a: '/isolated-workers/#logs',
+    b: '/mqtt/#lazy-subscribers',
+    about: 'the topic of a message stays masked in the lines of a worker',
   },
   {
     a: '/providers/#providers',

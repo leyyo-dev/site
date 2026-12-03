@@ -560,8 +560,13 @@ import type { OrderStatus } from './order-status.ts';
 @Infer()
 export class Order {
   id!: string;
-  @Filterable() status!: OrderStatus;
-  @Filterable() @Sortable() total!: Integer;
+
+  @Filterable()
+  status!: OrderStatus;
+
+  @Filterable()
+  @Sortable()
+  total!: Integer;
 }`,
         },
         {
@@ -676,10 +681,17 @@ type Mutation {
           lang: 'ts',
           code: `@Entity()
 export class Order {
-  @PrimaryGeneratedColumn('uuid') id: string;
-  @Column() status: string;
-  @Column('int') total: number;
-  @Column() note: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  status: string;
+
+  @Column('int')
+  total: number;
+
+  @Column()
+  note: string;
 }`,
         },
         {
@@ -845,7 +857,8 @@ export class AppModule {}`,
           code: `@Injectable()
 export class OrderRepo {
   constructor(
-    @Inject(KNEX) private db: Knex,
+    @Inject(KNEX)
+    private db: Knex,
     private s3: S3Client,
   ) {}
 }`,
@@ -871,8 +884,11 @@ export class OrderRepo {
           lang: 'ts',
           code: `@Injectable()
 export class OrderRepo {
-  @Inject(KNEX) accessor db!: Knex;
-  @Inject(S3Client) accessor s3!: S3Client;
+  @Inject(KNEX)
+  accessor db!: Knex;
+
+  @Inject(S3Client)
+  accessor s3!: S3Client;
 }`,
         },
       ],
@@ -944,7 +960,8 @@ export class PaymentService {
           lang: 'ts',
           code: `@Injectable()
 export class PaymentService {
-  @Inject(lazyRef(() => OrderService)) accessor orders!: OrderService;
+  @Inject(lazyRef(() => OrderService))
+  accessor orders!: OrderService;
 }`,
         },
       ],
@@ -1613,7 +1630,8 @@ export class AppModule {}`,
           lang: 'ts',
           code: `@Injectable()
 export class PriceService {
-  @Overridable() calculate(order: Order) { ... }
+  @Overridable()
+  calculate(order: Order) { ... }
   round(value: number) { ... }
 }`,
         },
@@ -1825,8 +1843,15 @@ book(@Body() booking: Booking) {} // an interface is Object at run time: the pip
           file: 'booking.dto.ts',
           lang: 'ts',
           code: `export class BookingDto {
-  @IsString() @MinLength(2) bikeId: string;
-  @Type(() => Number) @IsInt() @Min(1) @Max(72) hours: number;
+  @IsString()
+  @MinLength(2)
+  bikeId: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(72)
+  hours: number;
 }`,
         },
       ],
@@ -2106,9 +2131,14 @@ export const encrypted: ValueTransformer = {
           lang: 'ts',
           code: `@Entity()
 export class Supplier {
-  @PrimaryColumn() id: string;
-  @Column() tenantId: string;
-  @Column({ type: 'text', transformer: encrypted }) iban: string;
+  @PrimaryColumn()
+  id: string;
+
+  @Column()
+  tenantId: string;
+
+  @Column({ type: 'text', transformer: encrypted })
+  iban: string;
 }`,
         },
         {
@@ -2274,7 +2304,8 @@ export class TenantConnectionInterceptor implements NestInterceptor {
           lang: 'ts',
           code: `@Injectable() // a singleton
 export class OrderRepository {
-  @Inject(TenantConnection) accessor db!: TenantConnection;
+  @Inject(TenantConnection)
+  accessor db!: TenantConnection;
 }`,
         },
       ],
@@ -3166,8 +3197,11 @@ For more common dependency resolution issues, see: https://docs.nestjs.com/faq/c
           code: `// StockService is not @Injectable
 @Injectable()
 export class OrderService {
-  @Inject(PaymentService) accessor payments!: PaymentService;
-  @Inject(StockService) accessor stock!: StockService;
+  @Inject(PaymentService)
+  accessor payments!: PaymentService;
+
+  @Inject(StockService)
+  accessor stock!: StockService;
 }`,
         },
         {
@@ -3580,7 +3614,7 @@ again: outcome "kept", deliveries 0`,
         {
           file: 'answers',
           lang: 'text',
-          code: `http://169.254.169.254/latest/meta-data
+          code: `https://169.254.169.254/latest/meta-data
   403 HttpClientAddressRefusedError: 169.254.169.254 is not a public address (169.254.169.254)
 https://8.8.8.8/rides.csv
   200`,

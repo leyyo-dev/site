@@ -874,9 +874,14 @@ ${settleOf()} // hide
 
 @Entity(FQN)
 class Invoice {
-  @Field('string') id!: string;
-  @Field('string') status!: string;
-  @Field('leyyo.core.Integer') totalEur!: number;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  status!: string;
+
+  @Field('leyyo.core.Integer')
+  totalEur!: number;
 }
 class InvoiceRepo extends Repo<Invoice> {
   constructor() {
@@ -1025,8 +1030,11 @@ ${clockOf()}
 
 @Entity(FQN)
 class Contract {
-  @Field('string') id!: string;
-  @Field('string') holder!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  holder!: string;
 }
 class ContractRepo extends Repo<Contract> {
   constructor() {
@@ -1336,8 +1344,11 @@ defineLiteral([...LendStateItems], FQN.of('LendState'));
 
 @Entity(FQN)
 class LentBike {
-  @Field('string') id!: string;
-  @Field(FQN.of('LendState')) state!: LendState;
+  @Field('string')
+  id!: string;
+
+  @Field(FQN.of('LendState'))
+  state!: LendState;
 }
 class LentBikeRepo extends Repo<LentBike> {
   constructor() {

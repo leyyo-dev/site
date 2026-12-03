@@ -31,10 +31,13 @@ import { Container, Inject, Injectable, Overridable, Overrider, overridesOf } fr
 
 @Injectable()
 class PriceService {
-  @Overridable() hourly(model: string) {
+  @Overridable()
+  hourly(model: string) {
     return model.startsWith('Trail') ? 9 : 6;
   }
-  @Overridable() accessor currency = 'EUR';
+
+  @Overridable()
+  accessor currency = 'EUR';
   round(value: number) {
     return Math.round(value * 100) / 100;
   }
@@ -43,7 +46,8 @@ class PriceService {
 // node_modules/@acme/shop/checkout.ts
 @Injectable()
 class Checkout {
-  @Inject(PriceService) accessor prices!: PriceService;
+  @Inject(PriceService)
+  accessor prices!: PriceService;
   quote(model: string, hours: number) {
     return \`\${this.prices.round(this.prices.hourly(model) * hours)} \${this.prices.currency}\`;
   }
@@ -84,7 +88,8 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Scheduler({ pattern: '0 4 * * *', description: 'Drops the abandoned reservations' })
 class CleanupScheduler extends BaseScheduler<{ dropped: number; by: string }> {
-  @Overridable() override run(): Promise<{ dropped: number; by: string }> {
+  @Overridable()
+  override run(): Promise<{ dropped: number; by: string }> {
     return Promise.resolve({ dropped: 7, by: 'the package' });
   }
 }
@@ -136,7 +141,8 @@ await app.stop(); // hide`,
 import { DeveloperError, Overridable, Overrider } from '@leyyo/core';
 
 class BookingRules {
-  @Overridable() maxHours() {
+  @Overridable()
+  maxHours() {
     return 48;
   }
   deposit() {
@@ -177,7 +183,8 @@ import { Container, Injectable, Lifecycle, logger, Overridable, Overrider, Regis
 
 @Injectable()
 class StockService {
-  @Overridable() reserve(bikeId: string) {
+  @Overridable()
+  reserve(bikeId: string) {
     return \`\${bikeId} reserved\`;
   }
 }
@@ -232,8 +239,11 @@ const ArchiveStore = fork(BikeStore, 'velo.shop.ArchiveStore');
 // src/fleet/retirement.service.ts
 @Injectable()
 class Retirement {
-  @Inject(BikeStore) accessor live!: BikeStore;
-  @Inject(ArchiveStore) accessor archive!: BikeStore;
+  @Inject(BikeStore)
+  accessor live!: BikeStore;
+
+  @Inject(ArchiveStore)
+  accessor archive!: BikeStore;
   retire(id: string) {
     this.live.ids.splice(this.live.ids.indexOf(id), 1);
     this.archive.ids.push(id);

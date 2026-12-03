@@ -33,7 +33,7 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/scheduler',
-    what: '`@Scheduler`, `BaseScheduler`, the engine `scheduler`, `SchedulerHost`, the store, hook, extension and command contracts, the memory store, `SchedulerConfig`, `schedulerMetrics`, `cronCall`',
+    what: '`@Scheduler`, `BaseScheduler`, the engine `scheduler`, `SchedulerHost`, the store, hook, extension and command contracts, the memory store, `SchedulerConfig`, `schedulerMetrics`, `cronCall`; `@leyyo/lock` is its peer, for the overlap lock on a store without a check of its own',
   },
   {
     pkg: '@leyyo/scheduler/testing',
@@ -57,7 +57,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/scheduler-records',
-    what: '`recordsSchedulerStore({ store })`: the store on the system records of `@leyyo/entity-records`, on any entity store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB); experimental',
+    what: '`recordsSchedulerStore({ store })`: the store on the system records of `@leyyo/entity-records`, on any entity store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB); the jobs that cannot overlap hold a lock of `@leyyo/lock` in the lock store the application attaches; experimental',
   },
   {
     pkg: '@leyyo/scheduler-broker',
@@ -78,7 +78,7 @@ const PLUGS = [
   },
   {
     plugged: 'a store',
-    adds: 'one run per scheduled time across pods, a shared and durable history, durable controls, at least once and missed times',
+    adds: 'one run per scheduled time across pods, a shared and durable history, durable controls, at least once and missed times; with a lock store of `@leyyo/lock` beside it, no two runs of a job at once across pods',
     without: 'every pod runs every job; history and controls in the pod only, lost on restart',
   },
   {
@@ -120,6 +120,10 @@ const DEV_ERRORS = [
   {
     key: 'run-once-not-supported',
     when: "`misfirePolicy: 'run-once'` with a provider without `lastDue` (the CronJob provider)",
+  },
+  {
+    key: 'overlap-without-lock-store',
+    when: 'a job that cannot overlap on a store without an overlap check (the records store) and no lock store attached (`locks.use(...)`), at start',
   },
   { key: 'plug-not-found', when: 'a plug named by a name with nothing behind it' },
   { key: 'plug-wrong-kind', when: 'a plug given as a token or an object of another kind' },

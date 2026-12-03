@@ -269,7 +269,8 @@ import type { Bike } from './rentals.dto.ts';
 @Authenticate()
 @LoadPermissions()
 export class BikesController {
-  @Inject(BikeService) accessor bikes!: BikeService;
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
 
   /** Adds a bike to the fleet. */
   @Post()
@@ -303,7 +304,8 @@ import type { Receipt } from './receipts.dto.ts';
 @Authenticate()
 @LoadPermissions()
 export class ReceiptsController {
-  @Inject(ReceiptService) accessor receipts!: ReceiptService;
+  @Inject(ReceiptService)
+  accessor receipts!: ReceiptService;
 
   /** A page of the receipts. */
   @Get()
@@ -373,11 +375,18 @@ import type { NewRental, Rental } from './rentals.dto.ts';
 @Fqn(FQN)
 ${isPermissions ? "@Resource('rental')\n" : ''}@Authenticate()
 ${isPermissions ? '@LoadPermissions()\n' : ''}export class RentalsController extends RentalsApi {
-  @Inject(BikeService) accessor bikes!: BikeService;
-  @Inject(RentalService) accessor rentals!: RentalService;
-  @Inject(RentalProducer) accessor events!: RentalProducer;
-  @InjectConfig(RentalsConfig) accessor config!: RentalsConfig;
-${isPii ? '  @InjectLogger() accessor log!: Logger;\n' : ''}
+  @Inject(BikeService)
+  accessor bikes!: BikeService;
+
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
+
+  @Inject(RentalProducer)
+  accessor events!: RentalProducer;
+
+  @InjectConfig(RentalsConfig)
+  accessor config!: RentalsConfig;
+${isPii ? '\n  @InjectLogger()\n  accessor log!: Logger;\n' : ''}
 ${isPermissions ? "  @HasPermission('create')\n" : ''}${isClaims ? "  @RequireClaim('email')\n" : ''}  override async rent(input: NewRental): Promise<Rental> {
     if ((await this.bikes.find(input.bikeId)) === undefined) {
       throw new NotFoundError({ entity: 'bike', id: input.bikeId });
@@ -559,7 +568,8 @@ const COLUMNS = 'id, bike_id AS bikeId, rider, hours, total_eur AS totalEur';
 @Injectable()
 @Fqn(FQN)
 export class RentalService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async insert(rental: Omit<Rental, 'id'>): Promise<Rental> {
     const { rows } = await this.db.execute<Rental>(
@@ -594,7 +604,8 @@ type RentalRow = Omit<Rental, 'phone'> & { phone: string | null };
 @Injectable()
 @Fqn(FQN)
 export class RentalService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
   /** Only a protector of this purpose reads a stored phone. */
   private readonly phones = dataProtection.forPurpose('velo.rentals.rider-phone');
 
@@ -895,7 +906,7 @@ describe('rentals, called through the contract', () => {
     config: {
       SQL_SQLITE_FILE: ':memory:',
       SQL_MIGRATE_ON_START: 'true',
-      RENTALS_REMOTE_BASE_URL: 'http://rentals.velo.test',
+      RENTALS_REMOTE_BASE_URL: 'https://rentals.velo.test',
       ...SECURITY_CONFIG,
     },
     setup: () => {

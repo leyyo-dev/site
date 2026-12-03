@@ -52,20 +52,36 @@ const meta = (fields: Record<string, string>) => Object.entries(fields).map(([k,
 
 // checked at the creation, before a byte is sent
 class FrameStart {
-  @Field('leyyo.core.PlainText') @IsFileName() name!: string;
-  @Field('leyyo.core.PlainText') @MediaTypeIn({ allow: ['image/*'] }) mediaType!: string;
-  @Field('leyyo.core.Integer') sizeBytes!: number;
+  @Field('leyyo.core.PlainText')
+  @IsFileName()
+  name!: string;
+
+  @Field('leyyo.core.PlainText')
+  @MediaTypeIn({ allow: ['image/*'] })
+  mediaType!: string;
+
+  @Field('leyyo.core.Integer')
+  sizeBytes!: number;
 }
 // checked on the finished bytes: the declaration may lie
 class FrameContent {
-  @Field('leyyo.core.PlainText') @MediaTypeIn({ allow: ['image/png', 'image/jpeg'] }) mediaType!: string;
-  @Field('leyyo.core.Integer') sizeBytes!: number;
+  @Field('leyyo.core.PlainText')
+  @MediaTypeIn({ allow: ['image/png', 'image/jpeg'] })
+  mediaType!: string;
+
+  @Field('leyyo.core.Integer')
+  sizeBytes!: number;
 }
 // the answer of the last PATCH; the other steps answer with headers only
 class FramePhotoDto {
-  @Field('leyyo.core.PlainText') key!: string;
-  @Field('leyyo.core.PlainText') mediaType!: string;
-  @Field('leyyo.core.Integer') sizeBytes!: number;
+  @Field('leyyo.core.PlainText')
+  key!: string;
+
+  @Field('leyyo.core.PlainText')
+  mediaType!: string;
+
+  @Field('leyyo.core.Integer')
+  sizeBytes!: number;
 }
 
 @Controller({ path: '/bikes' })

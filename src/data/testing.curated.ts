@@ -39,7 +39,8 @@ const FQN = defineNamespace('velo.shop');
 // src/config/rentals.config.ts
 @Config(FQN, { prefix: 'RENTALS' })
 class RentalsConfig {
-  @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
+  @Field("'EUR' | 'TRY'")
+  currency: 'EUR' | 'TRY' = 'EUR';
 }
 
 // src/rentals/rental.repo.ts
@@ -57,18 +58,23 @@ class RentalRepo {
 
 // src/rentals/rental.dto.ts
 class RentalIdDto {
-  @Field('leyyo.core.PlainText') id!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 class RentalView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') total!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  total!: string;
 }
 
 // src/rentals/rentals.controller.ts
 @Controller({ path: '/rentals' })
 @Public()
 class RentalsController {
-  @Inject(RentalRepo) accessor repo!: RentalRepo;
+  @Inject(RentalRepo)
+  accessor repo!: RentalRepo;
   @Get('/:id')
   @Input(RentalIdDto)
   @Output(RentalView)
@@ -205,7 +211,8 @@ const FQN = defineNamespace('velo.shop');
 // src/fees/fee.settings.ts
 @Settings(FQN)
 class FeeSettings {
-  @Field('leyyo.core.Integer') lateFeeEur = 5;
+  @Field('leyyo.core.Integer')
+  lateFeeEur = 5;
 }
 
 // src/fees/fee.context.ts
@@ -213,10 +220,12 @@ const shopCtx = defineAslRules<{ tenantId: string }>(FQN.of('FeeCtx'), { tenantI
 
 // src/fees/fee.dto.ts
 class LateDto {
-  @Field('leyyo.core.Integer') minutes!: number;
+  @Field('leyyo.core.Integer')
+  minutes!: number;
 }
 class FeeView {
-  @Field('leyyo.core.Integer') fee!: number;
+  @Field('leyyo.core.Integer')
+  fee!: number;
 }
 
 // src/fees/fee.controller.ts

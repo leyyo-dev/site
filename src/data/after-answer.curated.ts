@@ -293,7 +293,8 @@ const journal: string[] = [];
 // src/audit/audit.store.ts
 @Injectable()
 class AuditStore {
-  @OnShutdown() close(): void {
+  @OnShutdown()
+  close(): void {
     journal.push(\`store closed, pending \${String(backgroundWork.pending)}\`);
   }
 }

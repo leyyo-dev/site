@@ -203,7 +203,8 @@ import { testKit } from '@leyyo/test'; // hide
 // src/bikes/similar-bikes.service.ts
 @Injectable()
 class SimilarBikes {
-  @InjectVector() accessor store!: VectorBase; // Qdrant in production, memory in the tests
+  @InjectVector()
+  accessor store!: VectorBase; // Qdrant in production, memory in the tests
 
   async remember(bikeId: string, looks: number[]): Promise<number> {
     await this.store.upsert('bikes', [{ id: bikeId, vector: looks, metadata: {} }]);
@@ -234,7 +235,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Choosing a driver',
     summary:
-      'The contract makes a driver a line of `main.ts`: the repositories, the errors they catch, the health check and the metrics stay the same when SQLite in the tests becomes PostgreSQL in production, or Redis becomes Valkey. Why one API per kind of store and not one API for every database: a SQL database, a vector store and a time series database answer different questions, and a single API would offer only what they all share. So each kind has its own calls, and inside a kind the drivers agree. Where it stops: a driver never hides what its database is. The statements are written in the database’s own dialect (`$1` on PostgreSQL, `?` on SQLite), features only one database has go through its own client (`native`), and what a driver cannot do is listed on its area’s page and in the `gaps` of its suite, not papered over. Which area fits a kind of data, and which driver fits a server, is a question of its own: the decision guide compares the areas, and each area page lists its drivers with what they can and cannot do.',
+      'The contract makes a driver a line of `main.ts`: the repositories, the errors they catch, the health check and the metrics stay the same when SQLite in the tests becomes PostgreSQL in production, or Redis becomes Valkey. The move from a laptop to a server brings one rule with it: off loopback every driver connects with TLS and the server’s certificate verified, in every environment, so a plain `redis://`, `mongodb://` or `http://` address of another host, a database with `ssl: false` or a `rejectUnauthorized: false` is refused before the connection opens (`leyyo.core.transport.refused`), while `localhost` and `127.0.0.1` go as they are; the transport policy has the rule and its exceptions (/providers/#transport). Why one API per kind of store and not one API for every database: a SQL database, a vector store and a time series database answer different questions, and a single API would offer only what they all share. So each kind has its own calls, and inside a kind the drivers agree. Where it stops: a driver never hides what its database is. The statements are written in the database’s own dialect (`$1` on PostgreSQL, `?` on SQLite), features only one database has go through its own client (`native`), and what a driver cannot do is listed on its area’s page and in the `gaps` of its suite, not papered over. Which area fits a kind of data, and which driver fits a server, is a question of its own: the decision guide compares the areas, and each area page lists its drivers with what they can and cannot do.',
     examples: [
       {
         id: 'data-sources-choosing',
@@ -257,7 +258,8 @@ SqlPostgres.configure(SQL_POSTGRES_CONFIG);
 // src/fleet/bike.repo.ts: the same in all three
 @Injectable()
 class BikeRepo {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 }`,
       },
     ],

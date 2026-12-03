@@ -113,11 +113,16 @@ import { testKit } from '@leyyo/test'; // hide
 
 // src/bikes/bikes.controller.ts
 class BikeId {
-  @Path() @Field('leyyo.core.PlainText') id!: string; // was @Param('id')
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string; // was @Param('id')
 }
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') model!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  model!: string;
 }
 const bikes = new Map([['b-17', Object.assign(new Bike(), { id: 'b-17', model: 'Trail Blazer' })]]); // BikesService, for now
 
@@ -183,12 +188,23 @@ import { testKit } from '@leyyo/test'; // hide
 
 // src/rentals/rentals.controller.ts
 class CreateRental { // was CreateRentalDto
-  @Body() @Field('leyyo.core.PlainText') bikeId!: string;
-  @Body() @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number; // the type casts "3" to 3
+
+  @Body()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Body()
+  @Field('leyyo.core.Integer')
+  @Min(1)
+  @Max(72)
+  hours!: number; // the type casts "3" to 3
 }
 class Rental {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.Integer') hours!: number;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.Integer')
+  hours!: number;
 }
 
 @Controller({ path: '/rentals' })
@@ -248,11 +264,17 @@ import { testKit } from '@leyyo/test'; // hide
 
 // src/users/users.controller.ts
 class UserId {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 class UserView { // what may leave the service, and nothing else
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') name!: string;
+
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  name!: string;
 }
 const store: Record<string, object> = {
   'u-1': { id: 'u-1', name: 'Ada', passwordHash: '$argon2id$v=19$m=65536...', internalScore: 0.82 },
@@ -320,7 +342,8 @@ class PriceService {
 // src/quotes/quote.service.ts
 @Injectable()
 class QuoteService {
-  @Inject(PriceService) accessor prices!: PriceService; // was a constructor parameter
+  @Inject(PriceService)
+  accessor prices!: PriceService; // was a constructor parameter
 
   quote(model: string, hours: number): number {
     return this.prices.hourly(model) * hours;
@@ -451,7 +474,9 @@ class BikeTakenError extends ConflictError {}
 
 // src/bookings/bookings.controller.ts
 class Booking {
-  @Body() @Field('leyyo.core.PlainText') bikeId!: string;
+  @Body()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
 }
 
 @Controller({ path: '/bookings' })
@@ -511,8 +536,12 @@ const FQN = defineNamespace('velo.shop');
 // src/rentals/rentals.config.ts
 @Config(FQN, { prefix: 'RENTALS' }) // RENTALS_MAX_HOURS, RENTALS_CURRENCY
 class RentalsConfig {
-  @Field('leyyo.core.Integer') @Max(168) maxHours = 48;
-  @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
+  @Field('leyyo.core.Integer')
+  @Max(168)
+  maxHours = 48;
+
+  @Field("'EUR' | 'TRY'")
+  currency: 'EUR' | 'TRY' = 'EUR';
 }
 
 // the pod's environment: RENTALS_MAX_HOURS=72, RENTALS_CURRENCY=TRY
@@ -576,13 +605,16 @@ class PriceList {
 }
 // src/quotes/quotes.controller.ts
 class QuoteRequest {
-  @Path() @Field('leyyo.core.PlainText') model!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  model!: string;
 }
 
 @Controller({ path: '/quotes' })
 @Public()
 class QuotesController {
-  @Inject(PriceList) accessor prices!: PriceList;
+  @Inject(PriceList)
+  accessor prices!: PriceList;
 
   @Get('/:model')
   @Input(QuoteRequest)

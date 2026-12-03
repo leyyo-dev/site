@@ -433,7 +433,8 @@ import { testKit } from '@leyyo/test'; // hide
 // src/catalog/bike-search.service.ts
 @Injectable()
 class BikeSearch {
-  @InjectSearch('catalog') accessor catalog!: SearchBase; // SearchElastic.named('catalog') in production
+  @InjectSearch('catalog')
+  accessor catalog!: SearchBase; // SearchElastic.named('catalog') in production
 
   async load(): Promise<void> {
     await this.catalog.ensureIndex('bikes', { fields: { model: 'text', hourlyEur: 'number' } });

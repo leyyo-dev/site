@@ -108,9 +108,18 @@ import { IsCase, ToCase } from '@leyyo/text-case';
 import { IsSlug, ToSlug } from '@leyyo/text-slug';
 
 class BikeModelDto {
-  @Field('leyyo.core.PlainText') @ToSlug() @IsSlug() slug!: string;
-  @Field('leyyo.core.PlainText') @ToCase('kebab') code!: string; // turned
-  @Field('leyyo.core.PlainText') @IsCase('dash') family!: string; // only checked
+  @Field('leyyo.core.PlainText')
+  @ToSlug()
+  @IsSlug()
+  slug!: string;
+
+  @Field('leyyo.core.PlainText')
+  @ToCase('kebab')
+  code!: string; // turned
+
+  @Field('leyyo.core.PlainText')
+  @IsCase('dash')
+  family!: string; // only checked
 }
 
 const model = parseInput<BikeModelDto>({ slug: 'Trail Blazer Pro', code: 'TrailBlazer_PRO', family: 'mountain-bikes' }, BikeModelDto);

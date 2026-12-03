@@ -137,7 +137,8 @@ import { testKit } from '@leyyo/test'; // hide
 // src/reports/shop.report.ts
 @Injectable()
 class ShopReport {
-  @InjectColumnar() accessor db!: ColumnarBase;
+  @InjectColumnar()
+  accessor db!: ColumnarBase;
 
   async rentalsOf(shop: string) {
     // $shop on DuckDB, {shop:String} on ClickHouse, @shop on BigQuery: the database's own way
@@ -229,7 +230,8 @@ interface RentalEvent {
 // src/reports/daily-shop.report.ts
 @Injectable()
 class DailyShopReport {
-  @InjectColumnar('events') accessor events!: ColumnarBase; // the warehouse, not the rentals database
+  @InjectColumnar('events')
+  accessor events!: ColumnarBase; // the warehouse, not the rentals database
 
   async record(rows: RentalEvent[]): Promise<void> {
     await this.events.insert('rentals', rows);

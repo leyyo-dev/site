@@ -39,7 +39,8 @@ const memory = PaymentMemory.create().configure({}).attach(); // hide
 // src/orders/order-payments.service.ts
 @Injectable()
 class OrderPayments {
-  @InjectPayment() accessor payment!: PaymentBase; // main.ts: PaymentStripe.configure(PAYMENT_STRIPE_CONFIG).attach()
+  @InjectPayment()
+  accessor payment!: PaymentBase; // main.ts: PaymentStripe.configure(PAYMENT_STRIPE_CONFIG).attach()
 
   pay(order: { number: string; totalMinor: number }) {
     return this.payment.checkout({
@@ -321,7 +322,9 @@ const markPaid = (events: readonly PaymentEvent[]) => {
 class PaymentNotificationApi {
   @Post('/notifications')
   @PaymentWebhook() // the main connection
-  @Input('unknown') @Output('undefined') @Status(204)
+  @Input('unknown')
+  @Output('undefined')
+  @Status(204)
   main(_input: unknown, ctx?: HandlerContext): Promise<void> {
     markPaid(ctx?.get(PAYMENT_EVENTS) ?? []);
     return Promise.resolve();
@@ -329,7 +332,9 @@ class PaymentNotificationApi {
 
   @Post('/paytr/notifications')
   @PaymentWebhook('paytr')
-  @Input('unknown') @Output('string') @Status(200)
+  @Input('unknown')
+  @Output('string')
+  @Status(200)
   paytr(_input: unknown, ctx?: HandlerContext): Promise<string> {
     markPaid(ctx?.get(PAYMENT_EVENTS) ?? []);
     return Promise.resolve(''); // PayTR gets its OK whatever this is

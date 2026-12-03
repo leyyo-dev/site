@@ -38,10 +38,18 @@ import { testKit } from '@leyyo/test'; // hide
 // src/fleet/bike.ts: the DTO of the API and the entity, one class
 @TypeormEntity('bikes')
 class Bike {
-  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
-  @Field('string') model!: string;
-  @Field("'city' | 'mtb' | 'e-bike'") kind!: 'city' | 'mtb' | 'e-bike';
-  @Field('number') hourlyEur!: number;
+  @Field('leyyo.core.Integer')
+  @PrimaryKey({ generated: 'increment' })
+  id!: number;
+
+  @Field('string')
+  model!: string;
+
+  @Field("'city' | 'mtb' | 'e-bike'")
+  kind!: 'city' | 'mtb' | 'e-bike';
+
+  @Field('number')
+  hourlyEur!: number;
 }
 
 // src/main.ts
@@ -90,12 +98,26 @@ import { testKit } from '@leyyo/test'; // hide
 // src/shops/rental-shop.ts
 @TypeormEntity() // the table: rental_shop, the class name in snake_case
 class RentalShop {
-  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
-  @Field('string') @MaxLength(40) @Index({ isUnique: true }) name!: string; // varchar(40), unique
-  @Field("'open' | 'closed'") state!: 'open' | 'closed'; // an enum
-  @Field('leyyo.core.Integer | undefined') docks?: number; // nullable
-  @Field('List<string>') tags!: string[]; // JSON
-  @Field('date') openedAt!: Date;
+  @Field('leyyo.core.Integer')
+  @PrimaryKey({ generated: 'increment' })
+  id!: number;
+
+  @Field('string')
+  @MaxLength(40)
+  @Index({ isUnique: true })
+  name!: string; // varchar(40), unique
+
+  @Field("'open' | 'closed'")
+  state!: 'open' | 'closed'; // an enum
+
+  @Field('leyyo.core.Integer | undefined')
+  docks?: number; // nullable
+
+  @Field('List<string>')
+  tags!: string[]; // JSON
+
+  @Field('date')
+  openedAt!: Date;
 }
 // hide-start
 const app = await testKit.app({
@@ -194,18 +216,33 @@ import { testKit } from '@leyyo/test'; // hide
 // src/shops/shop.ts
 @SequelizeModel('shops')
 class Shop {
-  @Field('leyyo.core.Integer') @Key({ generated: 'increment' }) id!: number;
-  @Field('string') name!: string;
+  @Field('leyyo.core.Integer')
+  @Key({ generated: 'increment' })
+  id!: number;
+
+  @Field('string')
+  name!: string;
 }
 
 // src/fleet/bike.ts
 @SequelizeModel('bikes')
 class Bike {
-  @Field('leyyo.core.Integer') @Key({ generated: 'increment' }) id!: number;
-  @Field('string') model!: string;
-  @Field('number') hourlyEur!: number;
-  @Field('leyyo.core.Integer | undefined') shopId?: number;
-  @Field('unknown | undefined') @BelongsTo(() => Shop, { foreignKey: 'shopId' }) shop?: unknown;
+  @Field('leyyo.core.Integer')
+  @Key({ generated: 'increment' })
+  id!: number;
+
+  @Field('string')
+  model!: string;
+
+  @Field('number')
+  hourlyEur!: number;
+
+  @Field('leyyo.core.Integer | undefined')
+  shopId?: number;
+
+  @Field('unknown | undefined')
+  @BelongsTo(() => Shop, { foreignKey: 'shopId' })
+  shop?: unknown;
 }
 
 // src/main.ts
@@ -252,9 +289,18 @@ import { testKit } from '@leyyo/test'; // hide
 // src/fleet/bike.ts
 @TypeormEntity('bikes')
 class Bike {
-  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
-  @Field('string') @InLookup() @Search('high') model!: string; // the name of a lookup, searched first
-  @Field("'city' | 'mtb' | 'e-bike'") @Search('middle') kind!: 'city' | 'mtb' | 'e-bike';
+  @Field('leyyo.core.Integer')
+  @PrimaryKey({ generated: 'increment' })
+  id!: number;
+
+  @Field('string')
+  @InLookup()
+  @Search('high')
+  model!: string; // the name of a lookup, searched first
+
+  @Field("'city' | 'mtb' | 'e-bike'")
+  @Search('middle')
+  kind!: 'city' | 'mtb' | 'e-bike';
 }
 
 // src/main.ts: the adapter's host starts after SearchHost, so its index is made once the engine is open
@@ -305,8 +351,13 @@ import { testKit } from '@leyyo/test'; // hide
 // src/shops/shop.ts
 @TypeormEntity('shops')
 class Shop {
-  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
-  @Field('string') @Index({ isUnique: true }) name!: string;
+  @Field('leyyo.core.Integer')
+  @PrimaryKey({ generated: 'increment' })
+  id!: number;
+
+  @Field('string')
+  @Index({ isUnique: true })
+  name!: string;
 }
 // hide-start
 const app = await testKit.app({
@@ -366,8 +417,11 @@ import { InjectPrisma, type OrmPrisma } from '@leyyo/orm-prisma';
 
 @Injectable()
 export class NoteService {
-  @InjectPrisma() accessor prisma!: OrmPrisma<PrismaClient>; // native is Prisma's typed client
-  @InjectMongoose('content') accessor content!: OrmMongoose;
+  @InjectPrisma()
+  accessor prisma!: OrmPrisma<PrismaClient>; // native is Prisma's typed client
+
+  @InjectMongoose('content')
+  accessor content!: OrmMongoose;
 
   find(id: number) {
     return this.prisma.native.note.findUnique({ where: { id } });
@@ -424,8 +478,14 @@ OrmTypeorm.create('reports')
         code: `// src/fleet/bike.ts, before: on the TypeORM adapter
 @TypeormEntity('bikes')
 class Bike {
-  @Field('leyyo.core.Integer') @PrimaryKey({ generated: 'increment' }) id!: number;
-  @Field('string') @InLookup() @Search('high') model!: string;
+  @Field('leyyo.core.Integer')
+  @PrimaryKey({ generated: 'increment' })
+  id!: number;
+
+  @Field('string')
+  @InLookup()
+  @Search('high')
+  model!: string;
 }
 typeorms.get().repository(Bike).find({ where: { model: 'Volt' } });
 
@@ -434,8 +494,13 @@ const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN)
 class Bike {
-  @Field('string') id!: string;
-  @Field('string') @InLookup() @Search('high') model!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  @InLookup()
+  @Search('high')
+  model!: string;
 }
 // list, lookups, search, trash, history and the list endpoints from this one declaration`,
       },
@@ -463,12 +528,26 @@ import { Max, MaxLength, Min } from '@leyyo/rule-validator';
 
 // src/rentals/rental.ts
 class Rental {
-  @Field('string') @MaxLength(36) id!: string;
-  @Field('leyyo.core.Integer') @Min(1) @Max(12) hours!: number;
-  @Field("'open' | 'closed'") state!: 'open' | 'closed';
-  @Field('date | null') endedAt!: Date | null;
-  @Field('List<string>') stops!: string[];
-  @Field('text') note!: string; // not a type name of the platform
+  @Field('string')
+  @MaxLength(36)
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  @Min(1)
+  @Max(12)
+  hours!: number;
+
+  @Field("'open' | 'closed'")
+  state!: 'open' | 'closed';
+
+  @Field('date | null')
+  endedAt!: Date | null;
+
+  @Field('List<string>')
+  stops!: string[];
+
+  @Field('text')
+  note!: string; // not a type name of the platform
 }
 
 // src/objection/schema.ts: where the adapter builds its schema

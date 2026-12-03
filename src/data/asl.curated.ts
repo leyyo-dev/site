@@ -349,7 +349,8 @@ class Connection implements CallScoped {
 // src/rentals/rentals.service.ts
 @Injectable()
 class Rentals {
-  @Inject(Connection) accessor db!: Connection; // the connection of the current call, read each time
+  @Inject(Connection)
+  accessor db!: Connection; // the connection of the current call, read each time
 
   book(bikeId: string) {
     this.db.write(\`insert rental of \${bikeId}\`);
@@ -408,8 +409,11 @@ class AuditTrail implements CallScoped {
 
 @Injectable()
 class Rentals {
-  @Inject(Connection) accessor db!: Connection;
-  @Inject(AuditTrail) accessor audit!: AuditTrail;
+  @Inject(Connection)
+  accessor db!: Connection;
+
+  @Inject(AuditTrail)
+  accessor audit!: AuditTrail;
 
   book(bikeId: string) {
     this.db.write(\`insert rental of \${bikeId}\`); // made first, completes first

@@ -22,9 +22,14 @@ import type { PiiSink } from './pii.curated.ts';
 /** The entity and the repository of an outbox example, named per example (FQNs are process-wide). */
 const entityOf = (name: string): string => `@Entity(FQN)
 class ${name} {
-  @Field('string') id!: string;
-  @Field('string') bike!: string;
-  @Field('string') status!: string;
+  @Field('string')
+  id!: string;
+
+  @Field('string')
+  bike!: string;
+
+  @Field('string')
+  status!: string;
 }
 class ${name}Repo extends Repo {
   constructor() {
@@ -46,25 +51,34 @@ const commandsOf = (saga: string): string => `const FQN = defineNamespace('velo.
 // The commands of the fleet, payment and lock services (in the app, from their types packages)
 @Command()
 class ReserveBike extends CommandDto<string> {
-  @Field('string') bike!: string;
-  @Field('string') key!: string;
+  @Field('string')
+  bike!: string;
+
+  @Field('string')
+  key!: string;
 }
 @Command()
 class ReleaseBike extends CommandDto {
-  @Field('string') reservation!: string;
+  @Field('string')
+  reservation!: string;
 }
 @Command()
 class ChargeCard extends CommandDto<string> {
-  @Field('number') amount!: number;
-  @Field('string') key!: string;
+  @Field('number')
+  amount!: number;
+
+  @Field('string')
+  key!: string;
 }
 @Command()
 class RefundCard extends CommandDto {
-  @Field('string') payment!: string;
+  @Field('string')
+  payment!: string;
 }
 @Command()
 class UnlockBike extends CommandDto {
-  @Field('string') bike!: string;
+  @Field('string')
+  bike!: string;
 }
 
 // hide-start
@@ -151,15 +165,18 @@ const DAY = 86_400_000;
 
 @Command()
 class HoldBike extends CommandDto<string> {
-  @Field('string') bike!: string;
+  @Field('string')
+  bike!: string;
 }
 @Command()
 class FreeBike extends CommandDto {
-  @Field('string') hold!: string;
+  @Field('string')
+  hold!: string;
 }
 @Command()
 class OpenLock extends CommandDto {
-  @Field('string') bike!: string;
+  @Field('string')
+  bike!: string;
 }
 // hide-start
 const sent: string[] = [];
@@ -216,24 +233,31 @@ const DAY = 86_400_000;
 
 @Command()
 class HoldBike extends CommandDto<string> {
-  @Field('string') bike!: string;
+  @Field('string')
+  bike!: string;
 }
 @Command()
 class FreeBike extends CommandDto {
-  @Field('string') hold!: string;
+  @Field('string')
+  hold!: string;
 }
 @Command()
 class ChargeCard extends CommandDto<string> {
-  @Field('number') amount!: number;
-  @Field('string') key!: string;
+  @Field('number')
+  amount!: number;
+
+  @Field('string')
+  key!: string;
 }
 @Command()
 class RefundCard extends CommandDto {
-  @Field('string') payment!: string;
+  @Field('string')
+  payment!: string;
 }
 @Command()
 class OpenLock extends CommandDto {
-  @Field('string') bike!: string;
+  @Field('string')
+  bike!: string;
 }
 // hide-start
 const sent: string[] = [];
@@ -652,8 +676,11 @@ const FQN = defineNamespace('velo.rental');
 
 @Command()
 class ChargeCard extends CommandDto<string> {
-  @Field('number') amount!: number;
-  @Field('string') key!: string;
+  @Field('number')
+  amount!: number;
+
+  @Field('string')
+  key!: string;
 }
 
 // The payment service's side: one charge per key, however often it is asked

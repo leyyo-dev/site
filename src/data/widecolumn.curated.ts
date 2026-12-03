@@ -249,7 +249,8 @@ const reversed = (iso: string) => String(9999999999999 - Date.parse(iso)).padSta
 
 @Injectable()
 class Telemetry {
-  @InjectWidecolumn('telemetry') accessor db!: WidecolumnBase;
+  @InjectWidecolumn('telemetry')
+  accessor db!: WidecolumnBase;
 
   async record(bikeId: string, at: string, battery: number, lat: number, lng: number): Promise<void> {
     await this.db.put('readings', \`\${bikeId}#\${reversed(at)}\`, { r: { at, battery: String(battery), pos: \`\${lat},\${lng}\` } });

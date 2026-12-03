@@ -35,14 +35,18 @@ const sendEmailOf = (): string => `const FQN = defineNamespace('velo.notify');
 @Dto()
 @Fqn(FQN)
 class SendEmailInput {
-  @Field('leyyo.core.Email') to!: string;
-  @Field('leyyo.core.PlainText') subject!: string;
+  @Field('leyyo.core.Email')
+  to!: string;
+
+  @Field('leyyo.core.PlainText')
+  subject!: string;
 }
 
 @Dto()
 @Fqn(FQN)
 class SendEmailOutput {
-  @Field('leyyo.core.PlainText') messageId!: string;
+  @Field('leyyo.core.PlainText')
+  messageId!: string;
 }
 
 const sent: { to: string; secrets: string[] }[] = []; // what the mail service got

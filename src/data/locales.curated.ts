@@ -124,7 +124,8 @@ locales.attach(); // before the server starts
 const NAMES: Record<string, string> = { en: 'Kadıköy Pier', tr: 'Kadıköy İskelesi', 'zh-Hant': '卡德柯伊碼頭' };
 
 class StationDto {
-  @Field('leyyo.core.PlainText') name!: string;
+  @Field('leyyo.core.PlainText')
+  name!: string;
 }
 
 @Controller({ path: '/stations' })

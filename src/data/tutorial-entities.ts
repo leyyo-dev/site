@@ -204,9 +204,13 @@ export class Brand {
   /** Given by the desk: \`corvelli\`. */
   id!: PlainText<{ min: 2; max: 30 }>;
   /** What a lookup of a brand calls its name. */
-  @InLookup('name') name!: PlainText<{ max: 60 }>;
+  @InLookup('name')
+  name!: PlainText<{ max: 60 }>;
   /** inRef: a bike that stores its brand stores the brand's country with it. */
-  @Field('object') @Enum(BrandCountryItems, { inRef: true }) @Filterable() country!: BaseRef;
+  @Field('object')
+  @Enum(BrandCountryItems, { inRef: true })
+  @Filterable()
+  country!: BaseRef;
 }
 
 /** What another record stores of a brand: its id and its country's. */
@@ -251,12 +255,19 @@ export class Bike {
   /** Given, as the rentals know it: \`b-17\`. */
   id!: PlainText<{ min: 3; max: 20 }>;
   /** What a lookup of a bike calls its name. */
-  @InLookup('name') model!: PlainText<{ max: 60 }>;
-  @Filterable() kind!: BikeKind;
+  @InLookup('name')
+  model!: PlainText<{ max: 60 }>;
+
+  @Filterable()
+  kind!: BikeKind;
   /** Stored as the brand's ref: its id and its country's. */
-  @Field('object | undefined') @Relation(() => Brand) @Filterable() brand?: BrandRef;
+  @Field('object | undefined')
+  @Relation(() => Brand)
+  @Filterable()
+  brand?: BrandRef;
   /** In the workshop: not rented. Its before and after travel with \`record-updated\`. */
-  @InHistory() isInRepair?: boolean;
+  @InHistory()
+  isInRepair?: boolean;
 }
 `;
 
@@ -508,7 +519,7 @@ const RENTALS_CONTROLLER_REPO = swap('src/rentals.controller.ts', [
     "import { BikeService } from './bike.service.ts';\n",
     "import { bikeRepo } from './bike.repo.ts';\n",
   ],
-  ['  @Inject(BikeService) accessor bikes!: BikeService;\n', ''],
+  ['  @Inject(BikeService)\n  accessor bikes!: BikeService;\n\n', ''],
   [
     '    if ((await this.bikes.find(input.bikeId)) === undefined) {\n',
     '    if ((await bikeRepo.find(input.bikeId)) === undefined) {\n',
@@ -635,8 +646,11 @@ import { RentalService } from './rental.service.ts';
 @Fqn(FQN)
 @Public()
 export class FleetListener {
-  @Inject(RentalService) accessor rentals!: RentalService;
-  @InjectLogger() accessor log!: Logger;
+  @Inject(RentalService)
+  accessor rentals!: RentalService;
+
+  @InjectLogger()
+  accessor log!: Logger;
 
   /** A bike went to the workshop: if a rider has it out, the desk calls them. */
   @OnEvent('velo.rentals.bike.record-updated')

@@ -39,8 +39,11 @@ const FQN = defineNamespace('velo.pricing');
 
 @Config(FQN, { prefix: 'PRICING' })
 class PricingConfig {
-  @Field('leyyo.core.Integer') hourlyEur = 4;
-  @Field('leyyo.core.PlainText') city = 'izmir';
+  @Field('leyyo.core.Integer')
+  hourlyEur = 4;
+
+  @Field('leyyo.core.PlainText')
+  city = 'izmir';
 }
 
 // the bundled files: in a real build the module of leyyo-build assets src/gen/assets.ts --module

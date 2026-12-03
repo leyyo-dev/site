@@ -608,7 +608,7 @@ import { defineNamespace, Fqn, logger } from '@leyyo/core';
 import { RemoteService, remoteServices } from '@leyyo/util-remote';
 
 const FQN = defineNamespace('velo.stock');
-const config = { stockUrl: 'http://stock-service:8040/stock-service' }; // loaded at start
+const config = { stockUrl: 'https://stock-service:8040/stock-service' }; // loaded at start
 
 @Fqn(FQN)
 @RemoteService({

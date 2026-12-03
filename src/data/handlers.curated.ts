@@ -37,14 +37,24 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class NewRentalDto {
-  @Field('leyyo.core.PlainText') @MinLength(3) bikeId!: string;
-  @Field('leyyo.core.Integer') hours!: number; // "3" arrives, 3 is read
+  @Field('leyyo.core.PlainText')
+  @MinLength(3)
+  bikeId!: string;
+
+  @Field('leyyo.core.Integer')
+  hours!: number; // "3" arrives, 3 is read
 }
 
 class RentalView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.Integer') totalEur!: number;
-  @Field('leyyo.core.PlainText') @Exclude() deskNote!: string; // for the staff only
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.Integer')
+  totalEur!: number;
+
+  @Field('leyyo.core.PlainText')
+  @Exclude()
+  deskNote!: string; // for the staff only
 }
 
 @Controller({ path: '/rentals' })
@@ -150,7 +160,8 @@ traceDef.setCallback(async (_ctx, _options, call) => {
 });
 
 class BookDto {
-  @Field('leyyo.core.Integer') hours!: number;
+  @Field('leyyo.core.Integer')
+  hours!: number;
 }
 
 // src/shop/book.controller.ts
@@ -262,8 +273,11 @@ import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
 class ReturnView {
-  @Field('leyyo.core.PlainText') bikeId!: string;
-  @Field('leyyo.core.PlainText') dock!: string;
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Field('leyyo.core.PlainText')
+  dock!: string;
 }
 
 @Controller({ path: '/returns' })
@@ -319,11 +333,16 @@ const keywordDef = defineEndpoint<string>({ fqn: FQN.of('OnKeyword'), context: '
 const OnKeyword = keywordDef.factory((keyword: string) => keywordDef.decorate(keyword));
 
 class TextDto {
-  @Field('leyyo.core.PlainText') from!: string;
-  @Field('leyyo.core.PlainText') @MinLength(2) body!: string;
+  @Field('leyyo.core.PlainText')
+  from!: string;
+
+  @Field('leyyo.core.PlainText')
+  @MinLength(2)
+  body!: string;
 }
 class ReplyDto {
-  @Field('leyyo.core.PlainText') text!: string;
+  @Field('leyyo.core.PlainText')
+  text!: string;
 }
 
 // src/sms/rental.texts.ts
@@ -423,8 +442,12 @@ const methodDef = defineEndpoint<string>({ fqn: FQN.of('RpcMethod'), context: 'v
 const RpcMethod = methodDef.factory((name: string) => methodDef.decorate(name));
 
 class ReadingDto {
-  @Field('leyyo.core.PlainText') @MinLength(2) bikeId!: string;
-  @Field('leyyo.core.Integer') km!: number;
+  @Field('leyyo.core.PlainText')
+  @MinLength(2)
+  bikeId!: string;
+
+  @Field('leyyo.core.Integer')
+  km!: number;
 }
 
 @RpcService()

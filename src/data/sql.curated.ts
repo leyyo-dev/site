@@ -37,7 +37,8 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class BikeRepo {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async add(id: string, model: string, hourlyEur: number): Promise<number> {
     // Values travel as parameters, so a model called "O'Neill" is just a name
@@ -77,7 +78,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Connections by name, from the environment',
     summary:
-      "A driver reads its keys from the environment when it is given its config instead of options: `SqlPostgres.create().configure(SQL_POSTGRES_CONFIG)` reads `SQL_POSTGRES_HOST`, `SQL_POSTGRES_PASSWORD`, ... at the start, checked and masked like every config. A second connection has a name, `create('reports')`, and reads its own keys (`SQL_POSTGRES_REPORTS_*`) from a copy of the driver’s config, with no config written by the application. A class asks for it by name (`@InjectSql('reports')`), or by the driver’s class (`@InjectSql(SqlPostgres)`, `@InjectSql(SqlPostgres, 'reports')`) when it needs the driver’s typed client (`native`); `sqls.get(name)` finds the same connection anywhere, outside a class too (`sqls.get()` is `main`), and `sqls.list()` lists them. `config.report()` tells where every key came from. A database is not a provider of the platform, chosen once per service: a service may hold several of a kind, each with its own connections, so they live in a pool by name and are injected by name.",
+      "A driver reads its keys from the environment when it is given its config instead of options: `SqlPostgres.create().configure(SQL_POSTGRES_CONFIG)` reads `SQL_POSTGRES_HOST`, `SQL_POSTGRES_PASSWORD`, ... at the start, checked and masked like every config. A second connection has a name, `create('reports')`, and reads its own keys (`SQL_POSTGRES_REPORTS_*`) from a copy of the driver’s config, with no config written by the application. A class asks for it by name (`@InjectSql('reports')`), or by the driver’s class (`@InjectSql(SqlPostgres)`, `@InjectSql(SqlPostgres, 'reports')`) when it needs the driver’s typed client (`native`); `sqls.get(name)` finds the same connection anywhere, outside a class too (`sqls.get()` is `main`), and `sqls.list()` lists them. `config.report()` tells where every key came from. A database is not a provider of the platform, chosen once per service: a service may hold several of a kind, each with its own connections, so they live in a pool by name and are injected by name.\n\n**The host that is checked.** Off loopback a connection goes over TLS with the server’s certificate verified (the transport policy, /providers/#transport), and the PostgreSQL driver checks the server pg really reaches, not only the `host` key. A `connectionString` given in `.native(...)` wins over `host` and `port`, as it does in pg, so its host and port are the ones checked and the ones the refusal and the list of exceptions name (its `host` and `port` query parameters and a socket folder are read as pg reads them); a `host` of `127.0.0.1` with `ssl: false` beside a connection string to `db.internal` is refused all the same. An empty host is `localhost`, given to pg as such and checked as loopback, so it never falls to `PGHOST` behind the config, and a connection string without a host is refused (`leyyo.core.transport.invalid`), since pg would take `PGHOST` there. Why: a check of an address the driver never dials proves nothing.",
     examples: [
       {
         id: 'sql-named',
@@ -94,8 +95,11 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class ReportService {
-  @InjectSql('reports') accessor reports!: SqlBase; // the replica, never the checkout's database
-  @InjectSql(SqlSqlite) accessor shop!: SqlSqlite; // by the driver's class: its native client is typed
+  @InjectSql('reports')
+  accessor reports!: SqlBase; // the replica, never the checkout's database
+
+  @InjectSql(SqlSqlite)
+  accessor shop!: SqlSqlite; // by the driver's class: its native client is typed
 }
 
 // src/main.ts: no options in the code, each connection reads its keys from the environment
@@ -142,7 +146,8 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class StockRepo {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async takeOut(bikeId: string): Promise<void> {
     // Only a bike still in stock moves; the second rider finds none
@@ -154,8 +159,11 @@ class StockRepo {
 // src/rentals/rental.service.ts
 @Injectable()
 class RentalService {
-  @InjectSql() accessor db!: SqlBase;
-  @Inject(StockRepo) accessor stock!: StockRepo;
+  @InjectSql()
+  accessor db!: SqlBase;
+
+  @Inject(StockRepo)
+  accessor stock!: StockRepo;
 
   @Transactional() // the repository's statement joins it without being told
   async rent(rentalId: string, bikeId: string): Promise<void> {
@@ -213,7 +221,8 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class SignupService {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async signUp(email: string, name: string): Promise<string> {
     try {
@@ -326,7 +335,8 @@ type Row = [id: string, minutesLate: number];
 
 @Injectable()
 class BookingImport {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async run(rows: Row[]) {
     return this.db.batch('INSERT INTO rentals (id, minutes_late) VALUES (?, ?)', rows);
@@ -372,7 +382,8 @@ import { testKit } from '@leyyo/test'; // hide
 
 @Injectable()
 class LateReturnsExport {
-  @InjectSql() accessor db!: SqlBase;
+  @InjectSql()
+  accessor db!: SqlBase;
 
   async *csv(): AsyncGenerator<string> {
     yield 'rental,minutes_late';
@@ -523,9 +534,18 @@ await app.stop(); // hide`,
         code: `// packages/sql-acme/src/sql-acme.ts
 @Config(SQL_ACME_CONFIG, { prefix: 'SQL_ACME', onDemand: true })
 export class SqlAcmeConfig implements SqlAcmeOptions {
-  @Field('leyyo.core.PlainText') @Alias('ACME_HOST') @Sealed() host!: string;
-  @Field('leyyo.core.PlainText') @Secret() @Sealed() password!: string; // goes out only as a digest
-  @Field(SqlPoolConfig) pool = new SqlPoolConfig();
+  @Field('leyyo.core.PlainText')
+  @Alias('ACME_HOST')
+  @Sealed()
+  host!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  @Sealed()
+  password!: string; // goes out only as a digest
+
+  @Field(SqlPoolConfig)
+  pool = new SqlPoolConfig();
 }
 
 export class SqlAcme extends SqlBase<AcmePool, SqlAcmeOptions> {

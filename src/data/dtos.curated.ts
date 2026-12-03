@@ -36,15 +36,28 @@ const FQN = defineNamespace('velo.shop');
 
 @Fqn(FQN.of('RentalLine')) // the name a type expression finds it by
 export class LineDto {
-  @Field('leyyo.core.PlainText') @MinLength(2) bikeId!: string;
-  @Field('leyyo.core.Integer') @Min(1) @Max(72) hours!: number; // three days at most
+  @Field('leyyo.core.PlainText')
+  @MinLength(2)
+  bikeId!: string;
+
+  @Field('leyyo.core.Integer')
+  @Min(1)
+  @Max(72)
+  hours!: number; // three days at most
 }
 
 export class RentalDto {
-  @Field('date') startsAt!: Date;
-  @Field('List<velo.shop.RentalLine>') lines!: LineDto[];
-  @Field('leyyo.core.PlainText | undefined') note?: string;
-  @Field("'EUR' | 'TRY'") currency: 'EUR' | 'TRY' = 'EUR';
+  @Field('date')
+  startsAt!: Date;
+
+  @Field('List<velo.shop.RentalLine>')
+  lines!: LineDto[];
+
+  @Field('leyyo.core.PlainText | undefined')
+  note?: string;
+
+  @Field("'EUR' | 'TRY'")
+  currency: 'EUR' | 'TRY' = 'EUR';
 }
 // compiled-end
 
@@ -149,10 +162,19 @@ const FQN = defineNamespace('velo.shop');
 const BikeViews = defineView(FQN.of('BikeViews'), 'public', 'staff');
 
 class BikeView {
-  @Field('leyyo.core.PlainText') model!: string;
-  @Field('leyyo.core.Integer') hourlyEur!: number;
-  @Field('leyyo.core.Integer') @Expose(BikeViews, 'staff') kmSinceService!: number;
-  @Field('leyyo.core.PlainText') @Expose(BikeViews, 'staff') lastRider!: string;
+  @Field('leyyo.core.PlainText')
+  model!: string;
+
+  @Field('leyyo.core.Integer')
+  hourlyEur!: number;
+
+  @Field('leyyo.core.Integer')
+  @Expose(BikeViews, 'staff')
+  kmSinceService!: number;
+
+  @Field('leyyo.core.PlainText')
+  @Expose(BikeViews, 'staff')
+  lastRider!: string;
 }
 
 // src/security/staff-view.ts: staff get the staff view, everyone else the route's own
@@ -205,10 +227,20 @@ import { Default } from '@leyyo/rule-pipe';
 import { MinLength } from '@leyyo/rule-validator';
 
 class CreateRiderDto {
-  @Field('leyyo.core.PlainText') @MinLength(2) name!: string;
-  @Field('leyyo.core.Email') @Pii() email!: string;
-  @Field("'rider' | 'staff'") role: 'rider' | 'staff' = 'rider';
-  @Field('leyyo.core.Integer') @Default(2) maxBikes!: number; // raised by support for a family
+  @Field('leyyo.core.PlainText')
+  @MinLength(2)
+  name!: string;
+
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
+
+  @Field("'rider' | 'staff'")
+  role: 'rider' | 'staff' = 'rider';
+
+  @Field('leyyo.core.Integer')
+  @Default(2)
+  maxBikes!: number; // raised by support for a family
 }
 
 class SignUpDto extends OmitType(CreateRiderDto, ['role']) {} // nobody signs up as staff
@@ -233,9 +265,16 @@ import { Field, parseInput, PartialType, Pii, RequiredType, ValidationError } fr
 import { MinLength } from '@leyyo/rule-validator';
 
 class CreateRiderDto {
-  @Field('leyyo.core.PlainText') @MinLength(2) name!: string;
-  @Field('leyyo.core.Email') @Pii() email!: string;
-  @Field("'rider' | 'staff'") role: 'rider' | 'staff' = 'rider';
+  @Field('leyyo.core.PlainText')
+  @MinLength(2)
+  name!: string;
+
+  @Field('leyyo.core.Email')
+  @Pii()
+  email!: string;
+
+  @Field("'rider' | 'staff'")
+  role: 'rider' | 'staff' = 'rider';
 }
 class ReplaceRiderDto extends RequiredType(PartialType(CreateRiderDto)) {}
 
@@ -268,8 +307,12 @@ try {
 import { Field, parseInput, ServerSet } from '@leyyo/core';
 
 class ReviewDto {
-  @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string; // given by the database
-  @Field('leyyo.core.Integer') stars!: number;
+  @Field('leyyo.core.PlainText | undefined')
+  @ServerSet()
+  id?: string; // given by the database
+
+  @Field('leyyo.core.Integer')
+  stars!: number;
 }
 
 const review = parseInput({ id: 'rev-forged', stars: '5', isVerified: true }, ReviewDto);
@@ -287,7 +330,8 @@ import { Field, parseInput, Strict, ValidationError } from '@leyyo/core';
 
 @Strict() // the reject mode: an unknown field is an error at its path
 class PartnerReviewDto {
-  @Field('leyyo.core.Integer | undefined') stars?: number;
+  @Field('leyyo.core.Integer | undefined')
+  stars?: number;
 }
 
 try {
@@ -318,10 +362,19 @@ try {
 import { Exclude, Field, fieldsOf, ServerSet } from '@leyyo/core';
 
 class RiderDto {
-  @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string;
-  @Field('leyyo.core.PlainText') name!: string;
-  @Field('leyyo.core.Integer') rentals!: number;
-  @Field('leyyo.core.PlainText') @Exclude() passwordHash!: string;
+  @Field('leyyo.core.PlainText | undefined')
+  @ServerSet()
+  id?: string;
+
+  @Field('leyyo.core.PlainText')
+  name!: string;
+
+  @Field('leyyo.core.Integer')
+  rentals!: number;
+
+  @Field('leyyo.core.PlainText')
+  @Exclude()
+  passwordHash!: string;
 }
 
 function toCsvLines(riders: RiderDto[]): string[] {
@@ -346,8 +399,12 @@ out('lines', lines);`,
 import { Field, fieldsOf, formatType, ServerSet } from '@leyyo/core';
 
 class ReturnDto {
-  @Field('leyyo.core.PlainText | undefined') @ServerSet() id?: string;
-  @Field('leyyo.core.Integer') lateMinutes!: number;
+  @Field('leyyo.core.PlainText | undefined')
+  @ServerSet()
+  id?: string;
+
+  @Field('leyyo.core.Integer')
+  lateMinutes!: number;
 }
 
 const schema = Object.fromEntries(

@@ -48,13 +48,13 @@ const inline = (text: string) => partsOf(text);
   <PartedSections sections={LEGACY_SECTIONS} outputs={outputs} page="legacy-systems" natural>
     <p>
       <code>@leyyo/legacy</code> gives every legacy system one shape: a named connection set up with{' '}
-      <code>.configure(...)</code>, its keys read from the environment, opened at bootstrap and
-      closed at shutdown, in a pool and in DI, with a health check, metrics, hooks and the same
-      error classes. The systems share nothing else, so each driver has its own operations; the two
-      file transfer drivers share one interface, <code>LegacyFiles</code>. The connections follow
-      the pattern of every data source of the platform (
-      <a href="/providers/">Providers and connections</a>); a message that goes out by e-mail is the{' '}
-      <a href="/email/">e-mail area</a>, reading a mailbox is IMAP here.
+      <code>.configure(...)</code>, its keys read from the environment, opened on its first
+      operation (at bootstrap when it is <code>eager</code>) and closed at shutdown, in a pool and
+      in DI, with a health check, metrics, hooks and the same error classes. The systems share
+      nothing else, so each driver has its own operations; the two file transfer drivers share one
+      interface, <code>LegacyFiles</code>. The connections follow the pattern of every data source
+      of the platform (<a href="/providers/">Providers and connections</a>); a message that goes out
+      by e-mail is the <a href="/email/">e-mail area</a>, reading a mailbox is IMAP here.
     </p>
 
     <h3 id="the-packages">The packages</h3>
@@ -81,10 +81,11 @@ const inline = (text: string) => partsOf(text);
       </table>
     </div>
     <p class="ly-small">
-      Each driver package also has a <code>/testing</code> entry with its memory double, and
-      re-exports its library (<code>ssh2</code>, <code>basicFtp</code>, <code>ldapts</code>,{' '}
-      <code>soap</code>, <code>imapflow</code>), so an application never installs it. There is no
-      SMB driver: a Windows share is mounted by the platform and used as a folder.
+      Each driver package also has a <code>/testing</code> entry with its memory double, and an{' '}
+      <code>/sdk</code> entry that re-exports its library (<code>ssh2</code>, <code>basicFtp</code>,{' '}
+      <code>ldapts</code>, <code>soap</code>, <code>imapflow</code>), so an application never
+      installs it; the main entry loads no library until the connection opens. There is no SMB
+      driver: a Windows share is mounted by the platform and used as a folder.
     </p>
 
     <h3 id="the-setup">The setup, the same for every driver</h3>
@@ -102,7 +103,8 @@ const inline = (text: string) => partsOf(text);
               <code>.configure(value)</code>
             </td>
             <td>
-              the options (<code>{'{ host, user, password }'}</code>), or the config to read at
+              the options (<code>{'{ host, user, password }'}</code>, with <code>eager: true</code>{' '}
+              to open at bootstrap instead of on the first operation), or the config to read at
               bootstrap: its token (<code>LEGACY_SFTP_CONFIG</code>), its class, or an arrow
               returning it; required
             </td>
@@ -117,7 +119,10 @@ const inline = (text: string) => partsOf(text);
             <td>
               <code>.optional()</code>
             </td>
-            <td>the application starts without the connection</td>
+            <td>
+              the application runs without the connection: an eager one that cannot open does not
+              stop the start
+            </td>
           </tr>
           <tr>
             <td>

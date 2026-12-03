@@ -129,14 +129,14 @@
                   "name": "a collector that cannot be reached fails neither the start nor the stop; it is warned about once, a bug still fails",
                   "package": "@leyyo/app-otel",
                   "file": "workspaces/otel/test/otel.test.ts",
-                  "line": 243
+                  "line": 244
                 },
                 {
                   "id": "app-t166",
                   "name": "a collector that never answers holds the stop no longer than its time limit, a positive number",
                   "package": "@leyyo/app-otel",
                   "file": "workspaces/otel/test/otel.test.ts",
-                  "line": 284
+                  "line": 285
                 }
               ]
             }
@@ -1699,21 +1699,21 @@
                   "name": "a wrong config still stops the start of a broker that would open later",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 126
+                  "line": 131
                 },
                 {
                   "id": "broker-t321",
                   "name": "a listener on a driver that only publishes is a developer error at start",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 133
+                  "line": 138
                 },
                 {
                   "id": "broker-t322",
                   "name": "a broker with a listener opens at start, so does an eager one; BROKER_EAGER wins over the broker",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 157
+                  "line": 162
                 },
                 {
                   "id": "broker-t324",
@@ -1734,35 +1734,35 @@
                   "name": "a lazy broker opens on its first subscribe, ensureTopics and replay too",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 254
+                  "line": 259
                 },
                 {
                   "id": "broker-t331",
                   "name": "a required broker whose first open fails fails the call as unavailable; its next use opens it again",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 305
+                  "line": 310
                 },
                 {
                   "id": "broker-t332",
                   "name": "an optional broker whose first open fails is marked down, fails at once and is opened again in the background",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 336
+                  "line": 341
                 },
                 {
                   "id": "broker-t333",
                   "name": "a memory connection opens at start, so its native reads at once; eager: false or BROKER_EAGER=false leave it for its first use",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 376
+                  "line": 381
                 },
                 {
                   "id": "broker-t334",
                   "name": "the native store of a memory broker is a developer error while it is not open, before the first open and after the close",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 402
+                  "line": 407
                 }
               ]
             },
@@ -1870,7 +1870,7 @@
                   "name": "held-back listeners do not start at start, are logged once and wait in the health check until listeners.start; BROKER_LISTENERS=off wins",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/lazy.test.ts",
-                  "line": 190
+                  "line": 195
                 }
               ]
             }
@@ -2046,7 +2046,7 @@
                   "name": "a publish in an isolated worker goes out on the main thread connection with the call context; its error comes back",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/isolated.test.ts",
-                  "line": 32
+                  "line": 33
                 }
               ]
             }
@@ -3963,7 +3963,7 @@
                   "name": "an application whose src/leyyo.lazy.gen.ts is out of date gets a warning; --fix writes it with types.json",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 512
+                  "line": 551
                 },
                 {
                   "id": "cli-t560",
@@ -4005,7 +4005,7 @@
                 },
                 {
                   "id": "cli-t527",
-                  "name": "@Isolated() on a class of an area that does not run it in a worker, or on a job without @Lazy(), is a problem; the record is not marked",
+                  "name": "@Isolated() on a job or a queue worker without @Lazy() is a problem; a lazy listener of @Isolated() is marked isolated (common-1682)",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
                   "line": 763
@@ -4020,7 +4020,7 @@
           "title": "`leyyo convert nest` (built 2026-11-20, markers and records 2026-11-21; growing in todo [3])",
           "isPlanned": false,
           "line": 313,
-          "body": "**Situation.** A team with NestJS services wants to move to Leyyo without rewriting them by hand.\n\n**In NestJS.** No tool leaves Nest; frameworks rarely help users leave.\n\n**What Leyyo does.** A ts-morph codemod that turns a NestJS project into a Leyyo one. First\n`--dry-run`: the same report and record a real run writes, without writing anything. Every place\nis an item of `leyyo-convert.json` (the source of truth; `leyyo-convert.md` is generated from it)\nand a marker in the code with one prefix, so one search shows everything: `grep -rn\nleyyo-convert .`. Ten kinds: what converted (`replaced`, `new`, `moved`, `redundant`; notes that\n`leyyo convert clear` removes) and what is open (`manual`, `unsupported`, `unknown`: the original\ncode stays live in a `start` / `end` region and fails `tsc` once `@nestjs/*` is gone, so nothing\ngoes missing silently; `review` and `contract`: the new code in a region with the old one as\n`> was:`; `config`: env keys, packages, deploy). Mechanical parts: `@Injectable` and lifecycle\nhooks, controllers and route decorators, `@Exclude` / `@Expose`, constructor injection to\n`@Inject` accessors, `@Param` / `@Query` / `@Body` to one input DTO, class-validator to `@Field`\nand validators, the enums of `@IsEnum` registered, the exceptions to the core's error classes (own\nones renamed and moved with `git mv`), module files into the entry point, `main.ts`. Redundant\ncode (a `ValidationPipe` without options, `enableShutdownHooks`, `ConfigModule.forRoot()`,\n`ParseUUIDPipe`) is deleted and noted; with options that change behaviour it is a `review`.\nGuards, interceptors, pipes, string tokens, `@nestjs/config`, dynamic modules, exception filters\nand Jest tests are `manual`; sessions and host routing are what Leyyo lacks (`unsupported`).\n`leyyo doctor` (or `leyyo convert nest --check`) checks the markers against the record and\nreports the open work; the data layer is out of scope.\n\n**What it brings.** An expected 70-90% of a migration done mechanically, with an honest list of\nthe rest: what to tell the clients (contract), what the deploy needs (config), what Leyyo lacks\n(unsupported, for leyyo's todo) and what the codemod did not understand (unknown, for its next\nversion). Its first user is the move of the existing NestJS projects; every fix done by hand there\nbecomes a rule of the codemod.",
+          "body": "**Situation.** A team with NestJS services wants to move to Leyyo without rewriting them by hand.\n\n**In NestJS.** No tool leaves Nest; frameworks rarely help users leave.\n\n**What Leyyo does.** A ts-morph codemod that turns a NestJS project into a Leyyo one. First\n`--dry-run`: the same report and record a real run writes, without writing anything. Every place\nis an item of `leyyo-convert.json` (the source of truth; `leyyo-convert.md` is generated from it)\nand a marker in the code with one prefix, so one search shows everything: `grep -rn\nleyyo-convert .`. Ten kinds: what converted (`replaced`, `new`, `moved`, `redundant`; notes that\n`leyyo convert clear` removes) and what is open (`manual`, `unsupported`, `unknown`: the original\ncode stays live in a `start` / `end` region and fails `tsc` once `@nestjs/*` is gone, so nothing\ngoes missing silently; `review` and `contract`: the new code in a region with the old one as\n`> was:`; `config`: env keys, packages, deploy). Mechanical parts: `@Injectable` and lifecycle\nhooks, controllers and route decorators, `@Exclude` / `@Expose`, constructor injection to\n`@Inject` accessors, `@Param` / `@Query` / `@Body` to one input DTO, class-validator to `@Field`\nand validators, the enums of `@IsEnum` registered, the exceptions to the core's error classes (own\nones renamed and moved with `git mv`), module files into the entry point, `main.ts`. Redundant\ncode (a `ValidationPipe` without options, `enableShutdownHooks`, `ConfigModule.forRoot()`,\n`ParseUUIDPipe`) is deleted and noted; with options that change behaviour it is a `review`.\nGuards, interceptors, pipes and exception filters become checks and middleware (`pipeline.use`\nfor the global ones and `APP_*` providers, guards tagged `security`), string tokens become\n`token<T>(FQN.of(...))`, `@nestjs/config` reads become config sections, and the project gets the\ntoolchain of `leyyo new` (cli-539..cli-546, 2026-12-02); what cannot be followed is a `manual`\nregion, as are dynamic modules and Jest tests. Sessions and host routing are what Leyyo lacks\n(`unsupported`).\n`leyyo doctor` (or `leyyo convert nest --check`) checks the markers against the record and\nreports the open work; the data layer is out of scope.\n\n**What it brings.** An expected 70-90% of a migration done mechanically, with an honest list of\nthe rest: what to tell the clients (contract), what the deploy needs (config), what Leyyo lacks\n(unsupported, for leyyo's todo) and what the codemod did not understand (unknown, for its next\nversion). Its first user is the move of the existing NestJS projects; every fix done by hand there\nbecomes a rule of the codemod.",
           "labels": [
             {
               "id": "cli-u61",
@@ -4127,7 +4127,7 @@
           "slug": "cli-u487",
           "title": "The Live topics in `leyyo list sockets` (2026-11-26)",
           "isPlanned": false,
-          "line": 351,
+          "line": 355,
           "body": "**Situation.** A service turns on Live (`wsLive({ calls, events: { topics } })` of\n`@leyyo/websocket-live`): its socket now takes `http`, `subscribe` and `unsubscribe` and sends the\nrecord events of the declared topics. A front-end developer or a reviewer wants to see what the\nsocket speaks without starting the service or reading its setup.\n\n**In NestJS.** `@nestjs/websockets` has no listing; the gateways' `@SubscribeMessage` handlers are\nfound by searching the code, and what a gateway emits is not declared anywhere.\n\n**What Leyyo offers.** The static manifest reads every `wsLive(...)` call of the sources, and\n`leyyo list sockets` shows, next to the `@OnMessage` handlers, the reserved types each plug takes\n(`message`) and what it sends (`event`: `resync` and the topics with their permission and\nisolation). Options written as literals, also through a `const` that holds one, are read; what is\nnot a literal (a `let`, a function call, a spread of a call, a computed name) is listed as\n`(unknown)`.\n\n**What it brings.** One table of what the socket takes and sends, read from the code without\nrunning it; an honest `(unknown)` where the setup is computed, never a guessed topic.",
           "labels": [
             {
@@ -4165,7 +4165,7 @@
           "slug": "cli-u493",
           "title": "The manifest names every FQN and says what each entry does (2026-11-26)",
           "isPlanned": false,
-          "line": 373,
+          "line": 377,
           "body": "**Situation.** A package names the FQN of a config section with a constant, because the same\nstring is its token in `.configure(...)` (`@Config(BROKER_KAFKA_CONFIG, { prefix: 'BROKER_KAFKA'\n})`). The site and the listings read the manifest of `@leyyo/build`, not the running code: with\nthe constant unread, 183 of 250 config sections of the leyyo packages had no FQN there, and no\nentry had a sentence saying what it does, so a page of a decorator or a check showed only its kind\nand its package.\n\n**In NestJS.** There is no manifest; a provider token or a decorator is documented only where a\nperson writes it down again (a README, a compodoc page built from the sources).\n\n**What Leyyo offers.** The manifest follows a `const` of the package to the string or the\n`FQN.of('X')` it holds, in the same file or imported from another (renamed, through a barrel):\nall 250 config sections have their FQN now. Every entry carries `doc`, the first sentence of its\nJSDoc: of the class, of the definition's statement, else of its factory, the type of its literal\nor its enum (1455 of 1498 entries of the leyyo packages). A name imported from another package\n(`import { REMOTE_CONFIG } from '@acme/remote'`), a `let` or a parameter is not followed: the FQN\nstays missing rather than taken from a const of the same name elsewhere. An entry without a JSDoc\nhas no `doc`, and a Live plug in a list never borrows the JSDoc of the statement around it.\n\n**What it brings.** The site, `leyyo list` and an agent reading `llms.md` take the FQN and the\nsummary from the same file the build writes, without loading the package; the JSDoc written once\nin the code is the text of the page.",
           "labels": [
             {
@@ -4178,14 +4178,14 @@
                   "name": "a section names its FQN with a const of its file or of another file",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 399
+                  "line": 406
                 },
                 {
                   "id": "cli-t490",
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 440
+                  "line": 447
                 }
               ]
             },
@@ -4199,14 +4199,14 @@
                   "name": "every entry carries the first sentence of its JSDoc",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 467
+                  "line": 474
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 542
+                  "line": 549
                 }
               ]
             },
@@ -4220,14 +4220,14 @@
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 440
+                  "line": 447
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 542
+                  "line": 549
                 }
               ]
             }
@@ -4238,7 +4238,7 @@
           "slug": "cli-u539",
           "title": "The dev server never outlives `npm run dev`",
           "isPlanned": false,
-          "line": 404,
+          "line": 408,
           "body": "**Situation.** A developer or a coding agent stops `npm run dev` and starts it again. The tool that\nstops it may kill npm with `SIGKILL`, or kill its whole process group; a server left behind holds\nthe port, and the next start fails with \"address in use\".\n\n**In NestJS.** `nest start --watch` stops its child on a normal signal; nothing stops the child\nwhen the watcher itself is killed with `SIGKILL`, and the operating system leaves it running.\n\n**What Leyyo offers.** `leyyo gen --watch --run` runs the command in a process group led by a small\nguard that holds a pipe from the watch: when the watch dies in any way, the pipe closes and the\nguard kills the group. npm killed alone is seen by the watch within a second (its parent changed),\nand a normal stop sends `SIGTERM`, waits 5 s for the server to drain and then kills the group.\n\n**What it brings.**\n\n- Stopping and starting `npm run dev` always works, whatever stopped it.\n- No stray server processes to find and kill by hand.",
           "labels": [
             {
@@ -4262,7 +4262,7 @@
           "slug": "cli-u540",
           "title": "The records of `leyyo gen` say what the application casts",
           "isPlanned": false,
-          "line": 425,
+          "line": 429,
           "body": "**Situation.** An entity stores a relation as a ref (`@Field('object | undefined') brand?:\n...`), two files of a package each declare an interface `BikeRef`, and an options interface holds\n`pattern?: string | (() => string)` and `signal?: AbortSignal` next to its data fields.\n\n**In NestJS.** Types are erased; nothing records them, so nothing notices a mismatch, a name used\ntwice or a field that is no data.\n\n**What Leyyo offers.** `leyyo gen` records an explicit `@Field(...)` as written, as the core casts\nthe field at run time, also where the TypeScript type has no type expression. A second type under\na taken FQN (the same interface or alias name in another file, an `@Infer` class on the FQN of a\nshape or of another class) fails `leyyo gen` with both places named; the first type keeps its\nrecord. A field that may hold a function and a platform global are left out with a warning.\n\n**What it brings.**\n\n- The record matches what the application validates and casts, not what TypeScript sees.\n- Two types never merge silently into one record that describes neither.\n- Options interfaces can be recorded without being rewritten.",
           "labels": [
             {
@@ -4300,7 +4300,7 @@
           "slug": "cli-u545",
           "title": "Inline object types and tagged unions recorded without extra interfaces (2026-11-28)",
           "isPlanned": false,
-          "line": 448,
+          "line": 452,
           "body": "**Situation.** A list answer has `pagination: { limit: number; cursor?: { next: string } }`, and\nan event is `{ type: 'started' } | { type: 'in-progress'; percent: number }`. The shapes are\nwritten in place, as TypeScript code usually writes them; exporting an interface for each only so\nthat a tool can name it doubles the code.\n\n**In NestJS.** `@nestjs/swagger` cannot read an inline type: each nested object needs a DTO class\nwith `@ApiProperty({ type: ... })`, and a union needs `oneOf` with `getSchemaPath` by hand.\n\n**What Leyyo offers.** `leyyo gen` records an inline object type under the FQN of its path\n(`velo.sales.RunList.pagination`, `...pagination.cursor`) and the object types of a union under\nthe value of the literal field that tells them apart (`velo.sales.Notice.started`,\n`velo.sales.Notice.inProgress`). A shape it cannot name the same way on every run (no such field,\na value that is no FQN segment, a taken FQN, the owner's type parameters) fails `leyyo gen` with\nwhat to add.\n\n**What it brings.**\n\n- The types stay as they are written; the records, the casts and the clients get them all.\n- The names follow the source, so adding a member never renames another.\n- A shape without a stable name is found at build, with the fix, not a numbered guess.",
           "labels": [
             {
@@ -4331,7 +4331,7 @@
           "slug": "cli-u541",
           "title": "A Leyyo application on an edge runtime, with its files in the bundle",
           "isPlanned": false,
-          "line": 473,
+          "line": 477,
           "body": "**Situation.** A team deploys an API to Cloudflare Workers. The core and its packages read texts,\nsettings, `types.json`, migrations and `config/*.json` from shipped files, and the runtime has no\nfile system.\n\n**In NestJS.** NestJS is not built for edge runtimes; files are read with `fs`, so an edge deploy\nmeans removing every file read by hand.\n\n**What Leyyo offers.** `leyyo-build assets src/gen/assets.ts --module` writes every file the\napplication and its packages ship as one module, keyed as the core looks them up (`<package>/...`,\n`app/...`, `config/...`, `node_modules/<package>/package.json`), plus the files a package names in\n`leyyo.bundleFiles`. The entry starts with `packageAssets.useSource(new BundledAssetSource(files))`,\nand every read goes to the module. Text stays a string, binary files are base64; the module is the\nsame for the same files, and the command prints its size.\n\n**What it brings.**\n\n- One build step and one line in the entry; no code reads a file differently on the edge.\n- The printed size shows early how close the bundle is to the runtime's script limit.",
           "labels": [
             {
@@ -4362,7 +4362,7 @@
           "slug": "cli-u542",
           "title": "Every published package carries its coverage",
           "isPlanned": false,
-          "line": 496,
+          "line": 500,
           "body": "**Situation.** A user picking a package wants to see how well it is tested, for the version they\ninstall; the numbers sit in a CI run, if anywhere, and a monorepo measures all its workspaces in\none run.\n\n**In NestJS.** Coverage stays in CI artifacts or a third-party badge; the package carries nothing.\n\n**What Leyyo offers.** After the build, `leyyo-build coverage` writes `dist/leyyo.coverage.json`\nfrom Vitest's `json-summary`: the package's version and its lines, statements, functions and\nbranches, summed over its own files, so each workspace of a monorepo gets its own numbers. It\nfails without a usable summary instead of writing empty numbers.\n\n**What it brings.**\n\n- The coverage of a version is in the version itself; the site's package status reads it from\n  there.\n- Monorepos need no per-workspace coverage runs.",
           "labels": [
             {
@@ -4393,7 +4393,7 @@
           "slug": "cli-u549",
           "title": "One set of containers for `leyyo dev` and the test containers (2026-11-28)",
           "isPlanned": false,
-          "line": 517,
+          "line": 521,
           "body": "**Situation.** A developer runs leyyo's test containers (`test-containers/compose.yaml` of\nleyyo/docker-compose) for the tests of the drivers, and `leyyo dev` for a service that needs\nPostgres and Redis. Both want `ly-postgres` and `ly-redis`, on the same host ports, with the same\ndata.\n\n**In NestJS.** Nest has no local environment command; each project brings a `docker-compose.yml`\nof its own. Two compose projects that name the same container stop at the taken name, and one\nof them recreates the other's container when its config differs.\n\n**What Leyyo offers.** `leyyo dev` writes the compose file of its catalog and overrides to\n`~/.leyyo/dev/compose.yaml` and runs it in the compose project `leyyo-resources`, the project of\nleyyo's test containers, with services equal to theirs. Compose takes a container either file made\nas its own; `--no-recreate` keeps every existing container as it is; `leyyo dev --stop` stops the\nservice's running containers of the project and keeps their data.\n\n**What it brings.**\n\n- One `ly-postgres`, one set of data, whichever command started it first.\n- No name clash and no recreated container between the two.\n- `docker compose -p leyyo-resources ... ps` shows the containers of both in one list.\n\n\ndocker, used as it is and reported; remove it to let compose take it over\n\nand runs nothing; install the compose plugin (Docker Desktop and the docker packages ship it)\n\nthe container only after the container is removed, since `--no-recreate` never makes it again\n\nhealthy, since it sets itself up there",
           "labels": [
             {
@@ -4494,7 +4494,7 @@
           "slug": "cli-u561",
           "title": "Every published package says how stable it is (2026-11-28)",
           "isPlanned": false,
-          "line": 554,
+          "line": 558,
           "body": "**Situation.** A user picks between a Postgres driver and a Couchbase driver of the same area.\nBoth are on version 2.x; nothing tells them which one keeps its API and which may still change.\n\n**In NestJS.** The `@nestjs/*` packages share one major and promise semver as a whole; community\npackages say nothing, or a line in their README that nobody checks.\n\n**What Leyyo offers.** Every published leyyo library carries one keyword, `stable` or\n`experimental`, and the README line that says the same. `leyyo doctor` checks both; `--fix` sets\na missing keyword from the package's role in its sources: `experimental` for a driver (a\n`{Provider}{Driver}Setup` class or a `class X extends <Area>Provider`), unless it is one of the six\nstable drivers, `stable` for a base, a `-types` package, a `-testing` package (its shared suites\nare never a driver) or a single package. What it cannot tell\nit leaves to the developer, and a keyword already set is never overridden. A driver becomes stable\nonly by the user's word and a change to the list in the CLI.\n\n**What it brings.**\n\n- The npm page and the README say the promise of each package, in the same words everywhere.\n- No package is published without it; `doctor` fails until it is set.\n- A new driver starts experimental without anyone remembering to mark it.\n\n\nreported as \"set it by hand\", never guessed\n\nremoves it",
           "labels": [
             {
@@ -4507,7 +4507,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 651
+                  "line": 746
                 }
               ]
             },
@@ -4521,7 +4521,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 651
+                  "line": 746
                 }
               ]
             },
@@ -4535,7 +4535,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 651
+                  "line": 746
                 }
               ]
             }
@@ -4546,7 +4546,7 @@
           "slug": "cli-u564",
           "title": "Every release writes its changelog (2026-11-28)",
           "isPlanned": false,
-          "line": 585,
+          "line": 589,
           "body": "**Situation.** A user upgrades a package from 1.2.3 to 1.3.0 and wants to know what changed. The\ncommit messages are in git; the package carries nothing.\n\n**In NestJS.** Nest keeps a changelog through its release tooling (GitHub releases); an\napplication's own libraries need a tool of their own (`changesets`, `standard-version`) and its\nsetup.\n\n**What Leyyo offers.** `leyyo commit` adds `## <version> (YYYY-MM-DD)` with the commit message on\ntop of `CHANGELOG.md` of every published package whose version it raises, by the build number,\nby `bump` or by hand, and lists the file in `files` when the package has them. A new file starts\nwith `# Changelog`; the older sections and the text above them are never touched, and a version\nalready present is skipped. An unstaged edit in a file it would write stops the commit\n(`leyyo.cli.commit.unstaged`); a failed commit removes a changelog it created.\n\n**What it brings.**\n\n- The changelog is in the package, next to its README, without a second tool.\n- Edits by hand stay; the tool only adds on top.\n- A commit never overwrites work the developer has not staged.\n\n\nnone either\n\nremoved, from the index too",
           "labels": [
             {
@@ -4605,7 +4605,7 @@
           "slug": "cli-u567",
           "title": "Every published package can carry its SBOM (2026-11-28)",
           "isPlanned": false,
-          "line": 615,
+          "line": 619,
           "body": "**Situation.** A company's security team asks for the software bill of materials of every\npackage it installs, to match its dependencies against vulnerability feeds and license rules.\n\n**In NestJS.** Nest ships no SBOM; the application runs `npm sbom` or a scanner over its own\ntree.\n\n**What Leyyo offers.** `leyyo-build sbom` writes `dist/leyyo.sbom.json` in CycloneDX 1.6: the\npackage's `dependencies` and `optionalDependencies` and their trees, never its peers or dev\ndependencies, with a package URL, license, tarball hashes and URL for each component and the\ndependency graph. The versions come from the nearest `package-lock.json` (a monorepo's root lock,\nworkspaces followed through links) or from `node_modules`. There is no timestamp or serial, so\nthe same lockfile writes the same file; a missing name, version or dependency writes nothing and\nexits with 1.\n\n**What it brings.**\n\n- The SBOM of a version can travel inside the version, read by any CycloneDX tool.\n- Two versions' files compare line by line; a diff shows only real dependency changes.\n\n\nwritten, exit 1 (`sbom not written: ...`, run `npm install`)",
           "labels": [
             {
@@ -4643,7 +4643,7 @@
           "slug": "cli-u579",
           "title": "Every package lists what it deprecated, and the build keeps the two marks in line (2026-11-28)",
           "isPlanned": false,
-          "line": 641,
+          "line": 645,
           "body": "**Situation.** The orders package deprecates `OrderService.create` in 2.4 and removes it in 3.0,\nalong with a value of its `OrderStatus` literal and an old config key. Its users, their coding\nagents and the site need the list before they move to 3.0; and a developer who writes only the\ndecorator or only the JSDoc tag leaves the editor or the running code unaware.\n\n**In NestJS.** The JSDoc `@deprecated` tag is the only mark; the list comes from a search of the\nsources or the changelog, and nothing checks it against what the code does.\n\n**What Leyyo offers.** The manifest of every package has a `deprecations` list, read from the\nsources: the classes and public members with `@Deprecated` of `@leyyo/core` or the JSDoc tag, the\ndeprecated values of `defineLiteral` / `defineEnum` and the old keys of `@Alias(..., { deprecated\n})`, by FQN, with `since`, `removeIn`, `use`, `deprecatedAt` and `sunset`, and whether each has\nthe decorator and the tag. `leyyo-build manifest` warns, without failing, where only one of the\ntwo is written, with the exact tag text to add; `llms.md` gets a `## Deprecated` section.\n\n**What it brings.**\n\n- One list per version that ships with the package: tools, the site and agents read it without\n  running the code.\n- The editor's strike-through and the run-time warning never drift apart unnoticed.\n- An agent reading `llms.md` does not write new code on what is going away.\n\n\nprivate member, or `@Deprecated` of another package (`@leyyo/doc`), is not\n\nexits with 0 when some are",
           "labels": [
             {
@@ -4656,7 +4656,7 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 570
+                  "line": 577
                 },
                 {
                   "id": "cli-t571",
@@ -4684,7 +4684,7 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 570
+                  "line": 577
                 }
               ]
             },
@@ -4709,7 +4709,7 @@
           "slug": "cli-u582",
           "title": "Every package remembers which version removed a deprecated object (2026-11-28)",
           "isPlanned": false,
-          "line": 673,
+          "line": 677,
           "body": "**Situation.** The orders package deprecated `OrderService.create` in 2.4 with `removeIn: '3.0'`.\nIn 3.0 the method is gone, and the manifest of 3.0 no longer names it at all. A user moving from\n2.3 to 3.0 wants to know which version removed it and what replaces it; and a developer who\ndeletes it already in 2.5 breaks the promise of a warning period without noticing.\n\n**In NestJS.** Nothing records a removal: the changelog says it if someone wrote it, and nothing\nchecks that an object stayed until the version its `@deprecated` tag promised.\n\n**What Leyyo offers.** `leyyo-build manifest` keeps `leyyo.removed.json` at the root of the\npackage, committed (`dist/` is cleaned on every build). Each build replaces its `deprecated` with\nthe objects marked `@Deprecated` (or the `deprecated` of `defineLiteral` / `defineEnum` /\n`@Alias`) now; an object of the last `deprecated` that the package no longer defines moves to\n`removed` with the package's version as `removedIn`; one still defined but no longer deprecated\ndrops out. `removed` is never pruned by the tools. The file is sorted and has no timestamps; it is\ncopied to `dist/leyyo.removed.json` so it ships with the package. Removing an object before its\n`removeIn` prints `leyyo.removed.json warning: ...`; the build still passes.\n\n**What it brings.**\n\n- Users, their agents and the site read from the published package which version removed what,\n  and what to use instead, long after the object left the code.\n- A removal before the promised version is caught at build time, not by a user's broken upgrade.\n- A build without a change leaves the committed file as it is: no noise in the diff.\n\n\n\n`deprecated` without being recorded as removed\n\n`dist/`\n\n\n`dist/` files gets `dist/leyyo.removed.json` once; a package without `files` is not changed",
           "labels": [
             {
@@ -4838,7 +4838,7 @@
           "slug": "cli-u597",
           "title": "An application tells coding agents only what it is (2026-11-29)",
           "isPlanned": false,
-          "line": 714,
+          "line": 718,
           "body": "**Situation.** The orders service and its admin UI are applications: nothing installs them and no\none writes code against their exports. A detailed `llms.md` of their README, API and signatures\nonly fills the context of an agent that wanted to know what they are.\n\n**In NestJS.** Nothing writes documentation for agents; each project writes its `llms.txt` by hand,\nor has none.\n\n**What Leyyo offers.** `leyyo-build manifest` writes `dist/llms.md` by the type keyword of the\npackage.json (the leyyo `llm.1.1`–`llm.1.3`). A library (`x-be-component`, `x-js-component`,\n`x-nj-component`, `x-ng-component`) keeps the detailed form. An application (`x-bare-app`,\n`x-nest-app`, `x-ng-app`) or a monorepo root (`x-monorepo`) gets a short one: the name, the version\nand a one-paragraph definition, its package `description`, else the first paragraph of its README.\nA package with no type keyword gets the detailed form and a `package.json warning: ...` line; so\ndoes a short one that has neither a description nor a README paragraph. The build still passes.\n\n**What it brings.**\n\n- An agent reads a few lines about an application and the full reference only for the libraries\n  it codes against.\n- A package that forgot its type keyword is pointed out at every build, not missed.\n\n\nheading, a list, a fence or a comment is never taken as the definition\n\nform is the detailed one, with a warning; a short form without any definition holds only the name\nand the version, with a warning",
           "labels": [
             {
@@ -4904,7 +4904,7 @@
           "slug": "cli-u62",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 746,
+          "line": 750,
           "body": "- Builds are plain `npm run build` (tsc, then `leyyo-build manifest`), like `nest build`;\n  `leyyo minify` runs terser over `dist` with class and function names kept.\n- `leyyo start` and `nest start --watch` both run the application in development.\n- `--help` on every command prints its description and never runs it.",
           "labels": [
             {
@@ -5090,42 +5090,42 @@
                   "name": "adds the fields under the prefix of the config, the secrets as secrets",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 57
+                  "line": 58
                 },
                 {
                   "id": "cloud-t30",
                   "name": "a client secret, with the authority host",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 85
+                  "line": 86
                 },
                 {
                   "id": "cloud-t32",
                   "name": "a federated token file is the workload identity",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 116
+                  "line": 117
                 },
                 {
                   "id": "cloud-t33",
                   "name": "a user-assigned managed identity",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 124
+                  "line": 125
                 },
                 {
                   "id": "cloud-t34",
                   "name": "the default chain without a source, with the tenant and the client id",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 132
+                  "line": 133
                 },
                 {
                   "id": "cloud-t37",
                   "name": "keeps the token, shares one request, and asks again 5 minutes before it expires",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 170
+                  "line": 171
                 }
               ]
             },
@@ -5139,21 +5139,21 @@
                   "name": "builds nothing until the first token",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 77
+                  "line": 78
                 },
                 {
                   "id": "cloud-t31",
                   "name": "a client certificate with its password",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 98
+                  "line": 99
                 },
                 {
                   "id": "cloud-t38",
                   "name": "asks again once the refresh time of the token has come",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 192
+                  "line": 193
                 }
               ]
             },
@@ -5167,21 +5167,21 @@
                   "name": "refuses two sources",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 141
+                  "line": 142
                 },
                 {
                   "id": "cloud-t36",
                   "name": "refuses a secret or a certificate without the app, and a password without a certificate",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 155
+                  "line": 156
                 },
                 {
                   "id": "cloud-t39",
                   "name": "refuses no scope, and a credential that gives no token",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 211
+                  "line": 212
                 }
               ]
             }
@@ -5205,35 +5205,35 @@
                   "name": "adds the fields under the prefix of the config, the project also from GOOGLE_CLOUD_PROJECT",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 59
+                  "line": 60
                 },
                 {
                   "id": "cloud-t43",
                   "name": "ADC without a source, with the project and the cloud-platform scope",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 76
+                  "line": 77
                 },
                 {
                   "id": "cloud-t44",
                   "name": "the credentials of the JSON, with the scopes of the options",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 94
+                  "line": 95
                 },
                 {
                   "id": "cloud-t45",
                   "name": "acts as the service account, with the base credentials as the source",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 104
+                  "line": 105
                 },
                 {
                   "id": "cloud-t48",
                   "name": "acts for the user with the key of the service account",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 145
+                  "line": 146
                 }
               ]
             },
@@ -5247,7 +5247,7 @@
                   "name": "gives the access token of the auth, and refuses none",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 134
+                  "line": 135
                 }
               ]
             },
@@ -5261,14 +5261,14 @@
                   "name": "refuses a JSON that is not an object, without showing it",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 124
+                  "line": 125
                 },
                 {
                   "id": "cloud-t49",
                   "name": "refuses a subject with an impersonated service account",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 163
+                  "line": 164
                 }
               ]
             }
@@ -5306,7 +5306,7 @@
                   "name": "keeps the token, shares one request, and asks again 5 minutes before it expires",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 170
+                  "line": 171
                 }
               ]
             },
@@ -5320,7 +5320,7 @@
                   "name": "asks again once the refresh time of the token has come",
                   "package": "@leyyo/cloud-azure",
                   "file": "workspaces/azure/test/azure-credentials.test.ts",
-                  "line": 192
+                  "line": 193
                 }
               ]
             }
@@ -5417,7 +5417,7 @@
                   "name": "importing the package loads no google-auth-library; the first authOf does",
                   "package": "@leyyo/cloud-gcp",
                   "file": "workspaces/gcp/test/gcp-credentials.test.ts",
-                  "line": 87
+                  "line": 88
                 }
               ]
             }
@@ -5525,7 +5525,7 @@
           "title": "Migrations of an analytical database, one pod at a time (2026-11-20)",
           "isPlanned": true,
           "line": 254,
-          "body": "**Situation.** Velo's sales warehouse gets a new column for the region, a materialized view of the\nsales per region and a demo day for the test environment. Three pods start at once after a deploy;\neach would run the same `ALTER TABLE`.\n\n**In NestJS.** There is no migration tool for ClickHouse, BigQuery or Snowflake in the ecosystem;\nteams run hand-written scripts in CI, or a tool per database (dbt for models, golang-migrate for\nClickHouse) with its own lock and its own history table.\n\n**What Leyyo offers.** `@leyyo/columnar-migrate`, on the same engine as the SQL, document, wide\ncolumn and graph areas: SQL files per connection (`migrations/clickhouse/main/V002__region.sql`)\nand steps in code, run by version, once each, with a checksum per file. The history and the lease\nare two records of `@leyyo/columnar` (`setRecordIf`), written atomically by each driver in its own\nway (insert deduplication on ClickHouse, `MERGE` and counted `UPDATE`s elsewhere), so one pod\nmigrates and the others wait.\n\n```ts\n// leyyo migrate columnar --clickhouse   or   COLUMNAR_MIGRATE_ON_START=true\ncolumnarSeeds.define({\n  connection: 'main',\n  environments: ['test'],\n  version: 1,\n  name: 'demo-day',\n  run,\n});\n```\n\n**What it brings.**\n\n- One command and one history for every data source of a service.\n- No pod runs a step twice, also on databases without locks.\n\n**Why it is shaped this way.** The records live in the base so a lease of the application's own\n(a nightly rollup that one pod runs) uses them too; Druid and Pinot, which have no DML, refuse them\ninstead of pretending, since their tables come from ingestion specs deployed with the application.",
+          "body": "**Situation.** Velo's sales warehouse gets a new column for the region, a materialized view of the\nsales per region and a demo day for the test environment. Three pods start at once after a deploy;\neach would run the same `ALTER TABLE`.\n\n**In NestJS.** There is no migration tool for ClickHouse, BigQuery or Snowflake in the ecosystem;\nteams run hand-written scripts in CI, or a tool per database (dbt for models, golang-migrate for\nClickHouse) with its own lock and its own history table.\n\n**What Leyyo offers.** `@leyyo/columnar-migrate`, on the same engine as the SQL, document, wide\ncolumn and graph areas: SQL files per connection (`migrations/clickhouse/main/V002__region.sql`)\nand steps in code, run by version, once each, with a checksum per file. The history is a\nrecord of `@leyyo/columnar` (`setRecordIf`), written atomically by each driver in its own way\n(insert deduplication on ClickHouse, `MERGE` and counted `UPDATE`s elsewhere); the lock is\n`migrateLock` of `@leyyo/migrate` in the lock store of `@leyyo/lock` (2026-12-02), so one pod\nmigrates and the others wait.\n\n```ts\n// leyyo migrate columnar --clickhouse   or   COLUMNAR_MIGRATE_ON_START=true\ncolumnarSeeds.define({\n  connection: 'main',\n  environments: ['test'],\n  version: 1,\n  name: 'demo-day',\n  run,\n});\n```\n\n**What it brings.**\n\n- One command and one history for every data source of a service.\n- No pod runs a step twice, also on databases without locks.\n\n**Why it is shaped this way.** The records live in the base so a lease of the application's own\n(a nightly rollup that one pod runs) uses them too; Druid and Pinot, which have no DML, refuse them\ninstead of pretending, since their tables come from ingestion specs deployed with the application.",
           "labels": [{ "id": "columnar-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -5533,7 +5533,7 @@
           "slug": "columnar-u227",
           "title": "A columnar connection that opens on its first call (2026-11-27)",
           "isPlanned": false,
-          "line": 293,
+          "line": 294,
           "body": "**Situation.** A service attaches a ClickHouse connection for its event dashboards and a Snowflake\nwarehouse that only a monthly export reads. Its pods start often (autoscaling, deploys), and every\nstart loads `@clickhouse/client` and `snowflake-sdk`, logs in to Snowflake and runs a check on\nboth, though most pods never touch the warehouse before they are replaced. A CLI task of the same\nimage pays the same to run one statement.\n\n**In NestJS.** There is no official module: teams make each client in a provider factory, which\nruns when the module starts. The library is imported with the module, and whether the client\nconnects at start (Snowflake's `connect`, a check query) or on its first query depends on each\nclient and on the code around it.\n\n**What Leyyo offers.** A connection opens on its first `execute`, `insert`, `ping` or record; its\nconfig is still read and checked at start, with every other section, so a missing key stops the\nstart. The driver loads its library only when the connection opens, and keeps it out of its main\nentry (`@leyyo/columnar-snowflake/sdk`). `.configure({ eager: true })`,\n`COLUMNAR_SNOWFLAKE_EAGER` or `COLUMNAR_EAGER` opens it at bootstrap again where that matters\nmore. DuckDB in memory, the test database, still opens at start.\n\n```ts\nColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG); // checked at start, opened by its first call\nColumnarSnowflake.named('dwh').configure(COLUMNAR_SNOWFLAKE_CONFIG); // COLUMNAR_SNOWFLAKE_DWH_EAGER=true to open it at start\n\nawait columnars.get().execute('SELECT 1');\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` without a ping until the connection opens, so a connection nobody used\n  yet never takes a pod out of traffic, and on BigQuery runs no query job.\n- Concurrent first calls share one open.\n- A first open that fails costs one call: a required connection fails it and tries again on its\n  next; an optional one is marked down, fails its calls at once and is opened again in the\n  background.\n- The cost moves to the first call: it pays the connect and the load, and a wrong secret or an\n  unreachable server shows there, not at start. `COLUMNAR_EAGER=true` brings the start-time check\n  back without a code change.\n- Migrations and seeds at start open only the connections they have steps for.\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nonly: refused at attach, or at start when the options come from a config, never ignored.\n\nrequest and still opens on its first call; `eager` with it is refused\n(`leyyo.columnar.eager-request`), the option at attach, or `COLUMNAR_EAGER=true` at start.",
           "labels": [
             {
@@ -5567,7 +5567,7 @@
                   "name": "COLUMNAR_MIGRATE_ON_START opens the connections with steps; one without steps, or a start without it, leaves them idle",
                   "package": "@leyyo/columnar-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 274
+                  "line": 252
                 }
               ]
             },
@@ -8548,35 +8548,35 @@
                   "name": "runs a call in a worker with the caller context, the config, DTOs, log lines and metrics",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 53
+                  "line": 57
                 },
                 {
                   "id": "common-t1516",
                   "name": "an error of the worker is revived as its class, with its params and the stack of the worker",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 98
+                  "line": 102
                 },
                 {
                   "id": "common-t1517",
                   "name": "an abort and a deadline reach the signal of the worker and end the call",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 118
+                  "line": 122
                 },
                 {
                   "id": "common-t1518",
                   "name": "a change of the config on the main thread reaches the worker; the worker cannot change it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 143
+                  "line": 147
                 },
                 {
                   "id": "common-t1519",
                   "name": "refuses a class that is not @Isolated, a missing class and a relative URL",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 158
+                  "line": 162
                 }
               ]
             }
@@ -8607,7 +8607,7 @@
                   "name": "notices reach the caller, a module that does not export the class is refused, and the stop of the application terminates the workers",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 181
+                  "line": 185
                 }
               ]
             }
@@ -8631,7 +8631,7 @@
                   "name": "notices reach the caller, a module that does not export the class is refused, and the stop of the application terminates the workers",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated.test.ts",
-                  "line": 181
+                  "line": 185
                 }
               ]
             }
@@ -8655,21 +8655,21 @@
                   "name": "runs the calls of a worker on the main thread in their order and in the context of the call",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated-relay.test.ts",
-                  "line": 53
+                  "line": 54
                 },
                 {
                   "id": "common-t1532",
                   "name": "answers an error of the handler revived as its class, and refuses an unknown name, a call outside a worker and a second handler",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated-relay.test.ts",
-                  "line": 86
+                  "line": 87
                 },
                 {
                   "id": "common-t1533",
                   "name": "an abort of the call in the worker, or of the isolated call, aborts the handler on the main thread",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/isolated-relay.test.ts",
-                  "line": 117
+                  "line": 118
                 }
               ]
             }
@@ -8975,7 +8975,7 @@
                   "name": "outgoing headers and log lines carry the trace of the call",
                   "package": "@leyyo/app-otel",
                   "file": "workspaces/otel/test/otel.test.ts",
-                  "line": 158
+                  "line": 159
                 }
               ]
             },
@@ -9842,7 +9842,7 @@
                   "name": "runs the start script with the task and its arguments; without one it lists",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/start-add.test.ts",
-                  "line": 225
+                  "line": 260
                 },
                 {
                   "id": "broker-t131",
@@ -12058,7 +12058,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 651
+                  "line": 746
                 }
               ]
             }
@@ -12387,14 +12387,14 @@
                   "name": "a command goes through BullMQ and its result comes back on the reply queue",
                   "package": "@leyyo/cqrs-queue",
                   "file": "workspaces/queue/test/real-queues.test.ts",
-                  "line": 86
+                  "line": 87
                 },
                 {
                   "id": "cqrs-t65",
                   "name": "a command goes through SQS and its result comes back on the reply queue",
                   "package": "@leyyo/cqrs-queue",
                   "file": "workspaces/queue/test/real-queues.test.ts",
-                  "line": 96
+                  "line": 97
                 }
               ]
             }
@@ -13337,7 +13337,7 @@
           "title": "Migrations and seeds of a document store: `@leyyo/document-migrate` (2026-11-20)",
           "isPlanned": true,
           "line": 259,
-          "body": "**Situation.** Velo's product content lives in MongoDB. A new filter by category needs an index,\nand the test environment needs demo bikes. Both must ship with the code, run once, and run in one\nof the pods that start together.\n\n**In NestJS.** A separate tool (migrate-mongo, umzug) with its own history and CLI; many teams\ncall `createIndex` at startup in every pod.\n\n**What Leyyo offers.** `documentMigrations.define({ connection, version, name, up })` and\n`documentSeeds.define(...)` on the engine of `@leyyo/migrate`: the history in a\n`leyyo_migrations` collection of each store, one pod at a time through a lease document, `leyyo\nmigrate document --mongodb`, `DOCUMENT_MIGRATE_ON_START` (`leyyo start --migrate`). At start\nthey open only the stores they have steps for.\n\n**What it brings.**\n\n- The same rules as the SQL migrations: by version, once, a step gone is a warning.\n- The same API on MongoDB, Couchbase, Firestore, DynamoDB and Cosmos DB: the lease uses only an\n  insert that fails when the key is taken and a replace guarded by the CAS.\n- A pod that died while it held the lease does not block the next start: its lease runs out.\n\n**Why it is shaped this way.** Steps are TypeScript only (the user, 2026-11-20): an index or a\ncollection is one call of the store's API, and a common file format for five stores would be a\nlanguage of its own. A store has no transaction across collections and indexes, so steps are\nwritten to run again; changes of the shape of records stay lazy where they can (the `upgrades`\nof `@leyyo/entity`, on read).",
+          "body": "**Situation.** Velo's product content lives in MongoDB. A new filter by category needs an index,\nand the test environment needs demo bikes. Both must ship with the code, run once, and run in one\nof the pods that start together.\n\n**In NestJS.** A separate tool (migrate-mongo, umzug) with its own history and CLI; many teams\ncall `createIndex` at startup in every pod.\n\n**What Leyyo offers.** `documentMigrations.define({ connection, version, name, up })` and\n`documentSeeds.define(...)` on the engine of `@leyyo/migrate`: the history in a\n`leyyo_migrations` collection of each store, one pod at a time through `migrateLock` on `@leyyo/lock`, `leyyo\nmigrate document --mongodb`, `DOCUMENT_MIGRATE_ON_START` (`leyyo start --migrate`). At start\nthey open only the stores they have steps for.\n\n**What it brings.**\n\n- The same rules as the SQL migrations: by version, once, a step gone is a warning.\n- The same API on MongoDB, Couchbase, Firestore, DynamoDB and Cosmos DB: the lock lives in the lock\n  store of the application, judged by its clock and fenced (2026-12-02; a lease document before).\n- A pod that died while it held the lock does not block the next start: its lease runs out.\n\n**Why it is shaped this way.** Steps are TypeScript only (the user, 2026-11-20): an index or a\ncollection is one call of the store's API, and a common file format for five stores would be a\nlanguage of its own. A store has no transaction across collections and indexes, so steps are\nwritten to run again; changes of the shape of records stay lazy where they can (the `upgrades`\nof `@leyyo/entity`, on read).",
           "labels": [{ "id": "document-u17", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -13405,7 +13405,7 @@
                   "name": "with DOCUMENT_MIGRATE_ON_START and DOCUMENT_SEED_ON_START a store left for its first call opens at start when it has steps; one without stays idle",
                   "package": "@leyyo/document-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 156
+                  "line": 157
                 },
                 {
                   "id": "document-t211",
@@ -13712,7 +13712,7 @@
                   "name": "envelope, headers, bodies and attachments arrive; bcc only in the envelope",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 58
+                  "line": 59
                 }
               ]
             },
@@ -13740,7 +13740,7 @@
                   "name": "tagsHeader carries the tags; a wrong one stops the connect",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 98
+                  "line": 99
                 }
               ]
             }
@@ -13917,7 +13917,7 @@
                   "name": "a server that never answers the message fails the send with EmailTimeoutError",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 168
+                  "line": 169
                 }
               ]
             },
@@ -13983,14 +13983,14 @@
                   "name": "the right credentials open and send; ping verifies",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 117
+                  "line": 118
                 },
                 {
                   "id": "email-t198",
                   "name": "refused credentials stop the connect with EmailAuthenticationError",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 132
+                  "line": 133
                 },
                 {
                   "id": "email-t255",
@@ -14018,7 +14018,7 @@
                   "name": "a port nothing listens on fails the connect with EmailUnavailableError",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 185
+                  "line": 186
                 }
               ]
             },
@@ -14036,7 +14036,7 @@
                 },
                 {
                   "id": "email-t36",
-                  "name": "plain http to another host is a developer error",
+                  "name": "plain http to another host is refused at attach by the transport policy",
                   "package": "@leyyo/email-acs",
                   "file": "workspaces/acs/test/acs.test.ts",
                   "line": 357
@@ -14091,7 +14091,7 @@
                   "name": "a refused recipient: rejected alone, dropped from accepted with others",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 148
+                  "line": 149
                 },
                 {
                   "id": "email-t112",
@@ -14491,7 +14491,7 @@
                   "name": "the config reads EMAIL_SMTP_*; nodemailer is re-exported from /sdk",
                   "package": "@leyyo/email-smtp",
                   "file": "workspaces/smtp/test/smtp.test.ts",
-                  "line": 192
+                  "line": 193
                 },
                 {
                   "id": "email-t254",
@@ -19099,7 +19099,7 @@
           "title": "Locks across processes in the graph: `getRecord` and `setRecordIf` (2026-11-20)",
           "isPlanned": true,
           "line": 285,
-          "body": "**Situation.** Velo's recommendation graph recomputes \"bought together\" edges every night in one\nof its pods, and its migrations run in one pod at start. The lock must live in the graph database\nthe service already has, whichever it is.\n\n**In NestJS.** Nothing of its own: a Redis lock beside the database, or a hand-written query per\ndatabase that is easy to get wrong under concurrency (a `MATCH ... SET` without a lock in Neo4j\nloses updates).\n\n**What Leyyo offers.** `getRecord(key)` and `setRecordIf(key, expected, next)` on every graph\nconnection: a small keyed text written only while it holds the expected value, atomically, in each\ndatabase's own way (a unique constraint and the node's write lock in Cypher, a single-document\nupdate in AQL, an upsert block in Dgraph, `UPDATE ... WHERE` in ArcadeDB, a transaction in Gremlin).\n\n**What it brings.** One lock for seven databases, tested by one shared suite against their servers;\nthe lease of `@leyyo/graphdb-migrate` is built on it. A Gremlin Server without transactions refuses\nit plainly (`leyyo.graphdb.no-compare-and-set`) instead of pretending.",
+          "body": "**Situation.** Velo's recommendation graph recomputes \"bought together\" edges every night in one\nof its pods, and its migrations run in one pod at start. The lock must live in the graph database\nthe service already has, whichever it is.\n\n**In NestJS.** Nothing of its own: a Redis lock beside the database, or a hand-written query per\ndatabase that is easy to get wrong under concurrency (a `MATCH ... SET` without a lock in Neo4j\nloses updates).\n\n**What Leyyo offers.** `getRecord(key)` and `setRecordIf(key, expected, next)` on every graph\nconnection: a small keyed text written only while it holds the expected value, atomically, in each\ndatabase's own way (a unique constraint and the node's write lock in Cypher, a single-document\nupdate in AQL, an upsert block in Dgraph, `UPDATE ... WHERE` in ArcadeDB, a transaction in Gremlin).\n\n**What it brings.** One lock for seven databases, tested by one shared suite against their servers;\nthe history of `@leyyo/graphdb-migrate` is written with it. A Gremlin Server without transactions refuses\nit plainly (`leyyo.graphdb.no-compare-and-set`) instead of pretending.",
           "labels": [{ "id": "graphdb-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -19108,7 +19108,7 @@
           "title": "Migrations and seeds of a graph database: `@leyyo/graphdb-migrate` (2026-11-20)",
           "isPlanned": true,
           "line": 306,
-          "body": "**Situation.** The catalog graph needs a unique constraint on brands, an index on product names and\ndemo data in the test environment, shipped with the code and run once.\n\n**In NestJS.** neo4j-migrations (Java) or hand-written startup scripts; nothing for ArangoDB,\nDgraph or Gremlin.\n\n**What Leyyo offers.** `graphdbMigrations.define(...)` and files in the database's own language\n(`.cypher`, `.aql`, ArcadeDB `.sql`, `.dql`, `.gremlin`, checksummed), the history and the lease in\nrecords, `leyyo migrate graphdb --neo4j`, `GRAPHDB_MIGRATE_ON_START` (`leyyo start --migrate`).\nAt start they open only the connections they have steps for.\n\n**What it brings.** The rules of the SQL, document and wide column migrations, one engine\n(`@leyyo/migrate`); constraints and indexes shipped with the code on seven databases.\n\n**Why it is shaped this way.** Files in each database's own language (the user, 2026-11-20): a\ncommon format would be a language of its own. The lease needed an atomic write the base did not\nhave, so every driver got one in its own language.",
+          "body": "**Situation.** The catalog graph needs a unique constraint on brands, an index on product names and\ndemo data in the test environment, shipped with the code and run once.\n\n**In NestJS.** neo4j-migrations (Java) or hand-written startup scripts; nothing for ArangoDB,\nDgraph or Gremlin.\n\n**What Leyyo offers.** `graphdbMigrations.define(...)` and files in the database's own language\n(`.cypher`, `.aql`, ArcadeDB `.sql`, `.dql`, `.gremlin`, checksummed), the history in a record, the lock\non `@leyyo/lock` (`migrateLock`), `leyyo migrate graphdb --neo4j`, `GRAPHDB_MIGRATE_ON_START` (`leyyo start --migrate`).\nAt start they open only the connections they have steps for.\n\n**What it brings.** The rules of the SQL, document and wide column migrations, one engine\n(`@leyyo/migrate`); constraints and indexes shipped with the code on seven databases.\n\n**Why it is shaped this way.** Files in each database's own language (the user, 2026-11-20): a\ncommon format would be a language of its own. The history (and the lease it had until 2026-12-02) needed an\natomic write the base did not have, so every driver got one in its own language.",
           "labels": [{ "id": "graphdb-u20", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -19150,7 +19150,7 @@
                   "name": "GRAPHDB_MIGRATE_ON_START opens the connections with steps; one without steps, or a start without it, leaves them idle",
                   "package": "@leyyo/graphdb-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 224
+                  "line": 219
                 }
               ]
             },
@@ -19708,7 +19708,7 @@
                   "name": "an external client revives nothing; a refusal of the remote is a 502 unless passed on",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 299
+                  "line": 306
                 },
                 {
                   "id": "grpc-t165",
@@ -19758,14 +19758,14 @@
                   "name": "an external client sends no context; the flags still override the audience",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 247
+                  "line": 250
                 },
                 {
                   "id": "grpc-t161",
                   "name": "the audience is internal for a code-first contract, external otherwise; an unknown one is refused",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 279
+                  "line": 282
                 },
                 {
                   "id": "grpc-t164",
@@ -19786,7 +19786,7 @@
                   "name": "a metadata value gRPC cannot carry is a bad request, nothing sent and the value never in the error",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 350
+                  "line": 357
                 },
                 {
                   "id": "grpc-t166",
@@ -19967,7 +19967,7 @@
                   "name": "anything else a provider throws is a network error",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 150
+                  "line": 151
                 }
               ]
             },
@@ -20009,28 +20009,28 @@
                   "name": "a header value with CR, LF or past Latin-1, or a name that is not a token, is a bad request; nothing is sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 990
+                  "line": 996
                 },
                 {
                   "id": "http-t290",
                   "name": "bad header values never open the circuit and are never tried again",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1016
+                  "line": 1022
                 },
                 {
                   "id": "http-t291",
                   "name": "a value the signer gives is checked with the rest, before anything is sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1036
+                  "line": 1042
                 },
                 {
                   "id": "http-t292",
                   "name": "a library's refusal to build the request is HttpClientRequestInvalidError (500), never tried again and never counted by the circuit",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1046
+                  "line": 1052
                 },
                 {
                   "id": "http-t300",
@@ -20065,7 +20065,7 @@
                   "name": "a . or .. segment (also percent-encoded or after a backslash), a raw ? or # is a bad request; nothing is sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1082
+                  "line": 1088
                 },
                 {
                   "id": "http-t298",
@@ -20110,35 +20110,35 @@
                   "name": "the timeout of the request wins over the client and the provider",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 139
+                  "line": 140
                 },
                 {
                   "id": "http-t102",
                   "name": "maxResponseBytes of the request, the client or the provider limits the body; 10 MiB by default",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 536
+                  "line": 540
                 },
                 {
                   "id": "http-t104",
                   "name": "timeoutMs ends a try whose provider never answers; each try of a retry has its own",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 578
+                  "line": 582
                 },
                 {
                   "id": "http-t106",
                   "name": "streamIdleTimeoutMs of the request, the client or the provider limits the wait for a chunk; 0 waits",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 617
+                  "line": 621
                 },
                 {
                   "id": "http-t108",
                   "name": "HTTP_CLIENT_* are the defaults after the provider; a value in code wins, an invalid one fails the load",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 674
+                  "line": 680
                 }
               ]
             },
@@ -20152,21 +20152,21 @@
                   "name": "the deadline a provider sees as a cancel is a timeout; the caller's cancel stays a cancel",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 600
+                  "line": 604
                 },
                 {
                   "id": "http-t109",
                   "name": "timeoutMs and streamIdleTimeoutMs above the longest timer (2^31 - 1 ms) are refused",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 703
+                  "line": 709
                 },
                 {
                   "id": "http-t110",
                   "name": "a stream whose provider answers after timeoutMs is HttpClientTimeoutError; the late answer is closed",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 729
+                  "line": 735
                 }
               ]
             },
@@ -20180,21 +20180,21 @@
                   "name": "a request needs a provider and a timeout",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 106
+                  "line": 107
                 },
                 {
                   "id": "http-t103",
                   "name": "maxResponseBytes is a positive integer",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 567
+                  "line": 571
                 },
                 {
                   "id": "http-t107",
                   "name": "streamIdleTimeoutMs is an integer of milliseconds, 0 or more",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 650
+                  "line": 656
                 }
               ]
             }
@@ -20218,28 +20218,28 @@
                   "name": "the path is below baseUrl, never an address of its own",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 118
+                  "line": 119
                 },
                 {
                   "id": "http-t81",
                   "name": "the url of an error never carries the query, whatever the provider put",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 176
+                  "line": 177
                 },
                 {
                   "id": "http-t88",
                   "name": "basicAuth sends Authorization: Basic of user:password in UTF-8",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 284
+                  "line": 285
                 },
                 {
                   "id": "http-t89",
                   "name": "a function is read for every request; undefined sends none",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 296
+                  "line": 297
                 }
               ]
             },
@@ -20253,14 +20253,14 @@
                   "name": "baseUrl is an http(s) address without a query",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 55
+                  "line": 56
                 },
                 {
                   "id": "http-t90",
                   "name": "shouldSendToken: false leaves the credentials out",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 313
+                  "line": 314
                 }
               ]
             },
@@ -20274,21 +20274,21 @@
                   "name": "Authorization and Correlation-Id are never set by hand",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 82
+                  "line": 83
                 },
                 {
                   "id": "http-t75",
                   "name": "a baseUrl with credentials is refused, without showing them",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 91
+                  "line": 92
                 },
                 {
                   "id": "http-t91",
                   "name": "tokenProvider with basicAuth, or a user with a colon, is a developer error",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 328
+                  "line": 329
                 }
               ]
             }
@@ -20312,21 +20312,21 @@
                   "name": "goes under the name of CORRELATION_HEADER, which is then reserved",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 207
+                  "line": 208
                 },
                 {
                   "id": "http-t86",
                   "name": "the propagated fields go in the baggage header, after the request's own entries",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 255
+                  "line": 256
                 },
                 {
                   "id": "http-t87",
                   "name": "a client without the correlation id sends no baggage either, unless asked",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 267
+                  "line": 268
                 }
               ]
             },
@@ -20340,14 +20340,14 @@
                   "name": "CORRELATION=off sends none and frees the old name",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 226
+                  "line": 227
                 },
                 {
                   "id": "http-t85",
                   "name": "the name given in code wins over the environment",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 237
+                  "line": 238
                 }
               ]
             }
@@ -20371,28 +20371,28 @@
                   "name": "retry of the client tries GET, PUT, DELETE again on 502, 503, 504 and failures; POST goes once",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 385
+                  "line": 386
                 },
                 {
                   "id": "http-t94",
                   "name": "retry of the request wins over the client; false sends once",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 402
+                  "line": 403
                 },
                 {
                   "id": "http-t96",
                   "name": "Retry-After of the answer is waited instead of the delay; a longer one than maxDelayMs ends the tries",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 429
+                  "line": 430
                 },
                 {
                   "id": "http-t100",
                   "name": "the waits are fully jittered by default; jitter is checked with the client",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 490
+                  "line": 491
                 }
               ]
             },
@@ -20406,14 +20406,14 @@
                   "name": "other errors, a body that is a stream and a canceled wait are not tried again",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 444
+                  "line": 445
                 },
                 {
                   "id": "http-t98",
                   "name": "stream tries again until the headers came",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 470
+                  "line": 471
                 }
               ]
             },
@@ -20427,14 +20427,14 @@
                   "name": "a retry of POST or PATCH must name the method",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 414
+                  "line": 415
                 },
                 {
                   "id": "http-t99",
                   "name": "times are 1 to 10, delays positive integers, methods not empty",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 478
+                  "line": 479
                 }
               ]
             }
@@ -20458,7 +20458,7 @@
                   "name": "a circuit fails requests at once after too many server failures; a 4xx never counts",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 513
+                  "line": 517
                 }
               ]
             }
@@ -20482,7 +20482,7 @@
                   "name": "an unknown error status is a plain HttpError with that status",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 164
+                  "line": 165
                 },
                 {
                   "id": "http-t121",
@@ -20510,14 +20510,14 @@
                   "name": "keys that are names of every object (__proto__, constructor, prototype) in an error answer pollute nothing",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 765
+                  "line": 771
                 },
                 {
                   "id": "http-t278",
                   "name": "a known error is revived only with its own status; at another status it is the class of the status",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 784
+                  "line": 790
                 }
               ]
             },
@@ -20531,14 +20531,14 @@
                   "name": "an external client never revives the error a remote answered; it is the class of the status",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1177
+                  "line": 1189
                 },
                 {
                   "id": "http-t297",
                   "name": "a 401 or 403 of the remote is HttpClientUpstreamError (502) unless passed on; never tried again, never counted by the circuit",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1195
+                  "line": 1207
                 },
                 {
                   "id": "http-t299",
@@ -20573,14 +20573,14 @@
                   "name": "a client with service or tokenProvider is internal, any other external, unless audience says",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1124
+                  "line": 1130
                 },
                 {
                   "id": "http-t295",
                   "name": "an external client sends none of the context unless asked; an internal one sends it all",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1153
+                  "line": 1165
                 },
                 {
                   "id": "http-t304",
@@ -20959,14 +20959,14 @@
                   "name": "signer sees the method, the URL with its query, the headers and the encoded body; its headers are sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 861
+                  "line": 867
                 },
                 {
                   "id": "http-t114",
                   "name": "every try is signed again",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 887
+                  "line": 893
                 },
                 {
                   "id": "http-t229",
@@ -21015,7 +21015,7 @@
                   "name": "shouldSendToken: false leaves the signature out; a stream body is not given",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 904
+                  "line": 910
                 },
                 {
                   "id": "http-t231",
@@ -21043,7 +21043,7 @@
                   "name": "signer with tokenProvider, or a signer that gives the correlation header, is a developer error",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 923
+                  "line": 929
                 },
                 {
                   "id": "http-t216",
@@ -21161,7 +21161,7 @@
                   "name": "durationThreshold writes no log; the duration and its kind go to the headers and the error params",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 806
+                  "line": 812
                 }
               ]
             }
@@ -21380,7 +21380,7 @@
                   "name": "a bigint of a JSON body goes as its decimal text, a date as ISO 8601",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 189
+                  "line": 190
                 },
                 {
                   "id": "http-t171",
@@ -21415,7 +21415,7 @@
                   "name": "a provider that fails to close is a warning with its name; the shutdown hook still ends",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 836
+                  "line": 842
                 },
                 {
                   "id": "http-t119",
@@ -21568,7 +21568,7 @@
           "title": "Legacy systems as first-class connections (2026-11-08)",
           "isPlanned": true,
           "line": 8,
-          "body": "**Situation.** An enterprise service still picks up bank files from an SFTP server, runs a batch\nscript over SSH, checks users against Active Directory, calls a government SOAP service and reads\ninvoices from an IMAP mailbox. Each library opens, reconnects, times out and fails in its own way,\nand none of them shows up in health checks or metrics.\n\n**In NestJS.** There is no official module. Community packages cover some systems (`nest-sftp`,\n`nestjs-soap`), each with its own module and its own model; LDAP, SSH and IMAP are usually wired\nby hand around `ldapts`, `ssh2` or `imapflow`.\n\n**What Leyyo offers.** `@leyyo/legacy` and six drivers (`-ssh`, `-sftp`, `-ftp`, `-ldap`,\n`-soap`, `-imap`), set up and injected like every Leyyo data source: a named connection, opened\nat bootstrap and closed at shutdown, in the pool `legacies` and in DI.\n\n```ts\nLegacySftp.create('inbox').configure(LEGACY_SFTP_CONFIG).attach(); // LEGACY_SFTP_INBOX_*\nLegacyLdap.configure(LEGACY_LDAP_CONFIG); // `main`, LEGACY_LDAP_*\n\nclass BankImportService {\n  @InjectLegacy(LegacySftp, 'inbox') accessor inbox!: LegacySftp;\n}\n```\n\n**What it brings.**\n\n- Old systems get what new ones have: a health check, the metrics\n  `legacy_operations_total` and `legacy_operation_duration_seconds`, hooks on open and close,\n  config from the environment.\n- A dropped connection is made again by the next operation.\n- One team convention for six protocols.\n\n**Why it is shaped this way.** The base has no operations beyond `connect`, `close` and `ping`:\nthe systems have nothing in common to put there. A driver runs each operation through `run(op,\n...)`, which checks the connection, maps the errors and measures it with a fixed operation word,\nnever a path, a command or a filter.",
+          "body": "**Situation.** An enterprise service still picks up bank files from an SFTP server, runs a batch\nscript over SSH, checks users against Active Directory, calls a government SOAP service and reads\ninvoices from an IMAP mailbox. Each library opens, reconnects, times out and fails in its own way,\nand none of them shows up in health checks or metrics.\n\n**In NestJS.** There is no official module. Community packages cover some systems (`nest-sftp`,\n`nestjs-soap`), each with its own module and its own model; LDAP, SSH and IMAP are usually wired\nby hand around `ldapts`, `ssh2` or `imapflow`.\n\n**What Leyyo offers.** `@leyyo/legacy` and six drivers (`-ssh`, `-sftp`, `-ftp`, `-ldap`,\n`-soap`, `-imap`), set up and injected like every Leyyo data source: a named connection, opened\non its first operation (at bootstrap when it is eager) and closed at shutdown, in the pool\n`legacies` and in DI.\n\n```ts\nLegacySftp.create('inbox').configure(LEGACY_SFTP_CONFIG).attach(); // LEGACY_SFTP_INBOX_*\nLegacyLdap.configure(LEGACY_LDAP_CONFIG); // `main`, LEGACY_LDAP_*\n\nclass BankImportService {\n  @InjectLegacy(LegacySftp, 'inbox') accessor inbox!: LegacySftp;\n}\n```\n\n**What it brings.**\n\n- Old systems get what new ones have: a health check, the metrics\n  `legacy_operations_total` and `legacy_operation_duration_seconds`, hooks on open and close,\n  config from the environment.\n- A dropped connection is made again by the next operation.\n- One team convention for six protocols.\n\n**Why it is shaped this way.** The base has no operations beyond `connect`, `close` and `ping`:\nthe systems have nothing in common to put there. A driver runs each operation through `run(op,\n...)`, which checks the connection, maps the errors and measures it with a fixed operation word,\nnever a path, a command or a filter.",
           "labels": [{ "id": "legacy-u7", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -21576,7 +21576,7 @@
           "slug": "legacy-u8",
           "title": "One file interface for SFTP and FTP (2026-11-08)",
           "isPlanned": true,
-          "line": 47,
+          "line": 48,
           "body": "**Situation.** A partner moves its file drop from FTPS to SFTP. The import code was written\nagainst `basic-ftp` and has to be rewritten for `ssh2`.\n\n**In NestJS.** Two community or hand-written wrappers with different method names and different\nideas of a file entry.\n\n**What Leyyo offers.** Both drivers implement `LegacyFiles`: `list`, `stat`, `exists`, `read`,\n`readStream`, `write`, `rename`, `remove`, `mkdir`, `rmdir`, with the same `LegacyFileEntry`.\nPaths are POSIX paths relative to the connection's `root`.\n\n```ts\nfor (const entry of await files.list('incoming')) {\n  const body = await files.read(`incoming/${entry.name}`);\n  await files.write(`archive/${entry.name}`, body, { canOverwrite: false });\n  await files.remove(`incoming/${entry.name}`);\n}\n```\n\n**What it brings.**\n\n- Moving between FTP and SFTP is a change of setup, not of code.\n- `write` uploads into a temporary name (`.part`, `.tmp`) and renames it into place, so a reader\n  never sees half a file; a temporary file that could not be removed is cleaned after the next\n  connect.\n- `canOverwrite: false` turns an existing file into a `LegacyConflictError` instead of a silent\n  replace.",
           "labels": [{ "id": "legacy-u8", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21585,7 +21585,7 @@
           "slug": "legacy-u9",
           "title": "SSH with a pinned host key (2026-11-08)",
           "isPlanned": true,
-          "line": 78,
+          "line": 79,
           "body": "**Situation.** A service runs a script on a batch server over SSH. Most examples set the client\nto accept any host key, so anyone on the network path could pose as the server.\n\n**In NestJS.** `ssh2` or `node-ssh` by hand; checking the host key is left to the developer.\n\n**What Leyyo offers.** `LegacySsh` requires `hostFingerprint`, the SHA-256 fingerprint\n`ssh-keygen -l` prints; without it the connection does not open\n(`leyyo.legacy.ssh.missing-host-fingerprint`). `isHostKeyUnchecked` is allowed only on a developer\nmachine. `exec` gives the output and the exit code.\n\n```ts\nLegacySsh.create('batch')\n  .configure({ host: 'batch.local', user: 'deploy', privateKey, hostFingerprint: 'SHA256:...' })\n  .attach();\n\nconst { stdout, code } = await ssh.exec('ls -1 /data/out');\n```\n\n**What it brings.**\n\n- The safe setting is the only one that works in production.\n- Every command runs on a channel of its own and is bounded by `timeoutMs`; keepalives drop a\n  silent server.",
           "labels": [{ "id": "legacy-u9", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21594,7 +21594,7 @@
           "slug": "legacy-u10",
           "title": "LDAP: a service bind and user checks that do not disturb it (2026-11-08)",
           "isPlanned": true,
-          "line": 106,
+          "line": 107,
           "body": "**Situation.** An application searches the directory as a service account and checks users'\npasswords at login. Binding as the user on the shared client loses the service bind.\n\n**In NestJS.** `ldapts` or Passport's LDAP strategy, with the binds managed by hand.\n\n**What Leyyo offers.** `LegacyLdap` binds as `bindDn` when it opens and binds again after the\nserver dropped it; `authenticate(dn, password)` checks a password on a client of its own and\nanswers `true` or `false`. `search`, `findOne`, `add`, `modify`, `delete` and `compare` cover the\nrest; StartTLS is an option.\n\n```ts\nconst user = await ldap.findOne(`(uid=${uid})`, { attributes: ['mail', 'cn'] });\nconst isValid = user !== undefined && (await ldap.authenticate(user.dn, password));\n```\n\n**What it brings.**\n\n- The service connection keeps its bind; a wrong password is an answer, not an error.\n- An empty password is refused before it reaches the server, so it never counts as an anonymous\n  bind.",
           "labels": [{ "id": "legacy-u10", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21603,8 +21603,8 @@
           "slug": "legacy-u11",
           "title": "SOAP calls by operation name (2026-11-08)",
           "isPlanned": true,
-          "line": 131,
-          "body": "**Situation.** A service calls a government web service described by a WSDL. Faults, HTTP\nstatuses and WS-Security have to be handled, and the call has to be testable without the real\nservice.\n\n**In NestJS.** `nestjs-soap` registers a `soap` client as a provider; the faults and statuses are\nthe library's.\n\n**What Leyyo offers.** `LegacySoap` reads the WSDL at bootstrap, lists its `operations()` and\ncalls one by name with `call(operation, args)`. A client fault is a `LegacyRequestError`, a server\nfault a `LegacySystemError`, a status or a network error one of the other classes.\n\n**What it brings.**\n\n- Faults land in the same error classes as every other legacy system.\n- `timeoutMs` (60 s) bounds every call, and the WSDL read uses the same limit by default.",
+          "line": 132,
+          "body": "**Situation.** A service calls a government web service described by a WSDL. Faults, HTTP\nstatuses and WS-Security have to be handled, and the call has to be testable without the real\nservice.\n\n**In NestJS.** `nestjs-soap` registers a `soap` client as a provider; the faults and statuses are\nthe library's.\n\n**What Leyyo offers.** `LegacySoap` reads the WSDL when it opens, lists its `operations()` and\ncalls one by name with `call(operation, args)`. A client fault is a `LegacyRequestError`, a server\nfault a `LegacySystemError`, a status or a network error one of the other classes.\n\n**What it brings.**\n\n- Faults land in the same error classes as every other legacy system.\n- `timeoutMs` (60 s) bounds every call, and the WSDL read uses the same limit by default.",
           "labels": [{ "id": "legacy-u11", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -21612,7 +21612,7 @@
           "slug": "legacy-u12",
           "title": "A test double for every driver (2026-11-08)",
           "isPlanned": true,
-          "line": 151,
+          "line": 152,
           "body": "**Situation.** Tests of an import job need an SFTP server, an LDAP directory or a SOAP service.\nContainers for all of them on every laptop are slow, and some systems have no image.\n\n**In NestJS.** Teams mock the client.\n\n**What Leyyo offers.** Every driver ships a memory double in its `/testing` entry point\n(`LegacySshMemory`, `LegacySftpMemory`, `LegacySoapMemory`, ...), a subclass of the driver, so\nthe pool and `@InjectLegacy` give it; the base ships `LegacyFilesMemory`. The test says what each\ncall answers and reads what was asked.\n\n```ts\nconst kps = LegacySoapMemory.create().configure({ wsdlUrl: 'memory' }).attach();\nkps.answer('TCKimlikNoDogrula', () => ({ TCKimlikNoDogrulaResult: true }));\nkps.fault('Sorgula', { code: 'soap:Client', text: 'Invalid TCKN' }); // LegacyRequestError\n```\n\n**What it brings.**\n\n- Service tests run with no socket and no container.\n- The double maps faults and limits as the driver does, so error paths are tested too.",
           "labels": [{ "id": "legacy-u12", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21621,7 +21621,7 @@
           "slug": "legacy-u13",
           "title": "Waits that never last forever (2026-11-15)",
           "isPlanned": true,
-          "line": 176,
+          "line": 177,
           "body": "**Situation.** A legacy server goes silent mid-transfer. Without a limit, the job waits forever and\nholds a worker.\n\n**In NestJS.** Each library's default, some of which never time out.\n\n**What Leyyo offers.** Every wait has a generous default that only stops waiting on a silent\nsystem: SSH and SFTP 20 s to connect and 5 minutes per operation, LDAP 10 s and 30 s, SOAP 60 s,\nIMAP imapflow's own, FTP 30 s of silence. Each is an option with its unit in the name, and `0`\nturns it off.\n\n**What it brings.**\n\n- A silent system fails one operation with `LegacyTimeoutError`; it never hangs the service.\n- A busy or throttled answer is a `LegacyQuotaError` (429), never a 503, so it does not mark the\n  connection down; only `LegacyUnavailableError` does.",
           "labels": [{ "id": "legacy-u13", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -21630,7 +21630,7 @@
           "slug": "legacy-u14",
           "title": "Systems not yet tried on real servers (todo [2], `acc`)",
           "isPlanned": true,
-          "line": 196,
+          "line": 197,
           "body": "LDAP has run on lldap only, not on OpenLDAP or Active Directory, and StartTLS never on a server;\nIMAP's STARTTLS and XOAUTH2 and FTP's implicit FTPS have not run on a server; SOAP only on its\nin-process server. The drivers are built and tested in process; these runs wait for an account\nor a server.",
           "labels": [{ "id": "legacy-u14", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -22053,7 +22053,7 @@
           "title": "One migration engine for every data source (2026-11-20)",
           "isPlanned": true,
           "line": 8,
-          "body": "**Situation.** Velo keeps its orders in PostgreSQL and its catalog in MongoDB. Both need schema\nchanges shipped with the code: a column and an index here, a collection and an index there. The\nteam wants one way to write, order, run and check them, and one pod of many to apply them.\n\n**In NestJS.** TypeORM or Prisma migrations for SQL; for MongoDB a separate tool (migrate-mongo,\numzug) with its own history, its own CLI and its own lock (or none).\n\n**What Leyyo offers.** `@leyyo/migrate` is the engine: steps by version, files and code merged,\nthe history, checksums of files, selection by `--<tech> [name]`, the tasks `<area>.migrate` and\n`<area>.seed`, and a lease for stores without a lock. Each area adds only what is its own:\n`@leyyo/sql-migrate` (SQL files, the database's lock, transactions) and `@leyyo/document-migrate`\n(TypeScript steps, a lease document).\n\n**What it brings.**\n\n- `leyyo migrate`, `leyyo migrate document --mongodb`, `leyyo start --migrate`: one habit for every\n  store.\n- The same rules everywhere: forward only, a changed file stops the run, a step gone is a warning.\n- The seed hosts of the areas run after every other bootstrap hook, never after each other.\n\n**Why it is shaped this way.** A package of its own (the user, 2026-11-20), not in the core or in\nutil-mono: the areas build on it (sql with its NewSQL dialects, document, wide column, graph,\ncolumnar, search, vector, time series; all of them since 2026-11-20).",
+          "body": "**Situation.** Velo keeps its orders in PostgreSQL and its catalog in MongoDB. Both need schema\nchanges shipped with the code: a column and an index here, a collection and an index there. The\nteam wants one way to write, order, run and check them, and one pod of many to apply them.\n\n**In NestJS.** TypeORM or Prisma migrations for SQL; for MongoDB a separate tool (migrate-mongo,\numzug) with its own history, its own CLI and its own lock (or none).\n\n**What Leyyo offers.** `@leyyo/migrate` is the engine: steps by version, files and code merged,\nthe history, checksums of files, selection by `--<tech> [name]`, the tasks `<area>.migrate` and\n`<area>.seed`, and `migrateLock` on `@leyyo/lock` for stores without a lock (a lease record per\narea until 2026-12-02). Each area adds only what is its own: `@leyyo/sql-migrate` (SQL files, the\ndatabase's lock, transactions) and `@leyyo/document-migrate` (TypeScript steps, a history\ncollection).\n\n**What it brings.**\n\n- `leyyo migrate`, `leyyo migrate document --mongodb`, `leyyo start --migrate`: one habit for every\n  store.\n- The same rules everywhere: forward only, a changed file stops the run, a step gone is a warning.\n- The seed hosts of the areas run after every other bootstrap hook, never after each other.\n\n**Why it is shaped this way.** A package of its own (the user, 2026-11-20), not in the core or in\nutil-mono: the areas build on it (sql with its NewSQL dialects, document, wide column, graph,\ncolumnar, search, vector, time series; all of them since 2026-11-20).",
           "labels": [{ "id": "migrate-u2", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -22061,8 +22061,8 @@
           "slug": "migrate-u20",
           "title": "Migrations without a file system (2026-11-28)",
           "isPlanned": false,
-          "line": 36,
-          "body": "**Situation.** Velo runs part of its API on an edge runtime (Cloudflare Workers, Vercel Edge)\nwith no file system and no process id. Its migration and seed files still have to be found,\nchecked and recorded as on Node.js, and the lease of a store without a lock still has to tell two\nholders apart. Another team keeps its steps in a manifest generated at build time.\n\n**In NestJS.** TypeORM and Prisma read their migrations from the disk (a glob of files, a\n`migrations` folder); on a runtime without one the migrations are run from somewhere else, as a\nseparate job.\n\n**What Leyyo offers.** The file steps are read through a `StepSource` (`list`, `read`). The default,\n`assetStepSource`, reads the application's assets through the asset source of `@leyyo/core`: the\ndisk on Node.js, the bundled files (`app/migrations/...`, `app/seeds/...`) on an edge runtime.\n`stepFiles.useSource(...)` sets a source of the application's own. The owner of a lease is\n`<instance>:<uuid>`.\n\n```ts\npackageAssets.useSource(new BundledAssetSource(files)); // on the edge: the steps come with it\nstepFiles.useSource(manifestSource); // or a source of the application's own\n```\n\n**What it brings.**\n\n- The same steps, the same versions and the same checksums on Node.js and in a bundle; a byte\n  order mark is part of the text, so a step read from the disk keeps its checksum.\n- A source is two functions, so a manifest or a key-value store needs no file system.\n- A lease works on a runtime without a process id; two holders of one instance differ by their\n  UUID.\n\n**Why it is shaped this way.** A folder is given by its parts below the assets, never as a path,\nso a source without a file system can answer it; the bundle's keys are those of the asset source\nof `@leyyo/core`, so an application bundles its steps as it bundles its other assets.",
+          "line": 37,
+          "body": "**Situation.** Velo runs part of its API on an edge runtime (Cloudflare Workers, Vercel Edge)\nwith no file system and no process id. Its migration and seed files still have to be found,\nchecked and recorded as on Node.js. Another team keeps its steps in a manifest generated at build\ntime.\n\n**In NestJS.** TypeORM and Prisma read their migrations from the disk (a glob of files, a\n`migrations` folder); on a runtime without one the migrations are run from somewhere else, as a\nseparate job.\n\n**What Leyyo offers.** The file steps are read through a `StepSource` (`list`, `read`). The default,\n`assetStepSource`, reads the application's assets through the asset source of `@leyyo/core`: the\ndisk on Node.js, the bundled files (`app/migrations/...`, `app/seeds/...`) on an edge runtime.\n`stepFiles.useSource(...)` sets a source of the application's own. The lock of a store without one\nis `migrateLock` on `@leyyo/lock`, whose holders the lock store tells apart by their fence, with no\nprocess id.\n\n```ts\npackageAssets.useSource(new BundledAssetSource(files)); // on the edge: the steps come with it\nstepFiles.useSource(manifestSource); // or a source of the application's own\n```\n\n**What it brings.**\n\n- The same steps, the same versions and the same checksums on Node.js and in a bundle; a byte\n  order mark is part of the text, so a step read from the disk keeps its checksum.\n- A source is two functions, so a manifest or a key-value store needs no file system.\n\n**Why it is shaped this way.** A folder is given by its parts below the assets, never as a path,\nso a source without a file system can answer it; the bundle's keys are those of the asset source\nof `@leyyo/core`, so an application bundles its steps as it bundles its other assets.",
           "labels": [
             {
               "id": "migrate-u20",
@@ -22074,14 +22074,52 @@
                   "name": "steps come from the source set; on Node.js the disk by default, a bundle on an edge runtime",
                   "package": "@leyyo/migrate",
                   "file": "workspaces/base/test/migrate.test.ts",
-                  "line": 477
+                  "line": 342
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "migrate-u26",
+          "slug": "migrate-u26",
+          "title": "One lock store for the migrations of every area (2026-12-02)",
+          "isPlanned": false,
+          "line": 72,
+          "body": "**Situation.** Velo runs six pods that start together. Its catalog is in MongoDB, its rides in\nCassandra, its search in Elasticsearch: none has a lock that a migration run could hold, and the\npods' clocks drift by a few seconds.\n\n**In NestJS.** migrate-mongo and similar tools keep a lock document judged by the clock of the pod\nthat wrote it, or no lock at all; two pods with skewed clocks may both run a step.\n\n**What Leyyo offers.** `migrateLock.hold(work, { connection })` takes the lock\n`migrate:<tech>/<name>` in the lock store the application attaches to `@leyyo/lock`\n(`recordsLockStore` on an entity store, `cacheLockStore` on Redis), judged by that store's clock,\nrenewed while the steps run and fenced. Every area without a lock of its own uses it (the user,\n2026-12-02); an application that forgot the lock store stops before any step with\n`leyyo.migrate.no-lock-store`, whose fix names what to attach.\n\n```ts\nlocks.use(recordsLockStore({ store: 'main' })); // once at start; or cacheLockStore('main')\n```\n\n**What it brings.**\n\n- One pod runs the steps, whatever the pods' clocks say; a pod that died frees the lock when its\n  lease ends.\n- One lock for seven areas and Spanner, instead of a lease record written for each store.\n- A missing lock store is a clear developer error, not a run that silently has no lock.\n\n**Why it is shaped this way.** The lock decides only who runs the steps; the history stays on the\ndata source the steps change. The seven lease records each judged their time by the writing pod's\nclock and had no fence.",
+          "labels": [
+            {
+              "id": "migrate-u26",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "migrate-t22",
+                  "name": "of two pods that ask at once, one holds it; the other gets it once it is freed",
+                  "package": "@leyyo/migrate",
+                  "file": "workspaces/base/test/lock.test.ts",
+                  "line": 15
                 },
                 {
-                  "id": "migrate-t19",
-                  "name": "the owner of a lease is the instance and a UUID, without a process id",
+                  "id": "migrate-t23",
+                  "name": "a lease that ran out by the store clock and was taken stops the next step",
                   "package": "@leyyo/migrate",
-                  "file": "workspaces/base/test/migrate.test.ts",
-                  "line": 453
+                  "file": "workspaces/base/test/lock.test.ts",
+                  "line": 50
+                },
+                {
+                  "id": "migrate-t24",
+                  "name": "the lease is renewed while the steps run, so no other pod takes it",
+                  "package": "@leyyo/migrate",
+                  "file": "workspaces/base/test/lock.test.ts",
+                  "line": 71
+                },
+                {
+                  "id": "migrate-t25",
+                  "name": "without a lock store the run stops before any step, with a developer error that names what to attach",
+                  "package": "@leyyo/migrate",
+                  "file": "workspaces/base/test/lock.test.ts",
+                  "line": 89
                 }
               ]
             }
@@ -23512,7 +23550,7 @@
           "title": "Migrations of a distributed SQL database, one pod at a time (2026-11-20)",
           "isPlanned": true,
           "line": 118,
-          "body": "**Situation.** Velo's order service moves its ledger to CockroachDB and its catalog to Spanner,\nnext to a PostgreSQL connection it keeps. Each deploy brings new tables and indexes, and three\npods start at once.\n\n**In NestJS.** TypeORM's migrations run on CockroachDB with their own history table but no lock,\nso two pods may run the same step; Spanner has no TypeORM migrations, and teams run `gcloud\nspanner databases ddl update` from CI.\n\n**What Leyyo offers.** The NewSQL connections are SQL connections of `@leyyo/sql`, so\n`@leyyo/sql-migrate` runs their files (`migrations/cockroachdb/ledger/V001__accounts.sql`) and\nsteps in code with those of PostgreSQL, under one command (`leyyo migrate sql`). Each database\ngets its own lock: an advisory lock on CockroachDB and YugabyteDB, `GET_LOCK` on TiDB, a lease row\nwritten in short transactions on Spanner, whose transactions cannot stay open while schema changes\nrun.\n\n```ts\nmigrations.define({ connection: 'ledger', version: 3, name: 'fill-balances', up: fill });\n// leyyo migrate sql --cockroachdb ledger   or   SQL_MIGRATE_ON_START=true\n```\n\n**What it brings.**\n\n- One history and one command for every SQL connection, distributed or not.\n- No pod runs a step twice, also on Spanner, which has no lock.\n\n**Why it is shaped this way.** A package of its own would repeat the engine's selection and the\nSQL area's files for databases that already sit in the SQL pool; a dialect per database is what\nactually differs.",
+          "body": "**Situation.** Velo's order service moves its ledger to CockroachDB and its catalog to Spanner,\nnext to a PostgreSQL connection it keeps. Each deploy brings new tables and indexes, and three\npods start at once.\n\n**In NestJS.** TypeORM's migrations run on CockroachDB with their own history table but no lock,\nso two pods may run the same step; Spanner has no TypeORM migrations, and teams run `gcloud\nspanner databases ddl update` from CI.\n\n**What Leyyo offers.** The NewSQL connections are SQL connections of `@leyyo/sql`, so\n`@leyyo/sql-migrate` runs their files (`migrations/cockroachdb/ledger/V001__accounts.sql`) and\nsteps in code with those of PostgreSQL, under one command (`leyyo migrate sql`). Each database\ngets its own lock: an advisory lock on CockroachDB and YugabyteDB, `GET_LOCK` on TiDB, and on\nSpanner, whose transactions cannot stay open while schema changes run, the lock of `@leyyo/lock`\nin the lock store the service attaches (`locks.use(recordsLockStore({ store: 'main' }))`).\n\n```ts\nmigrations.define({ connection: 'ledger', version: 3, name: 'fill-balances', up: fill });\n// leyyo migrate sql --cockroachdb ledger   or   SQL_MIGRATE_ON_START=true\n```\n\n**What it brings.**\n\n- One history and one command for every SQL connection, distributed or not.\n- No pod runs a step twice, also on Spanner, which has no lock.\n\n**Why it is shaped this way.** A package of its own would repeat the engine's selection and the\nSQL area's files for databases that already sit in the SQL pool; a dialect per database is what\nactually differs.",
           "labels": [{ "id": "newsql-u12", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -25250,7 +25288,7 @@
                   "name": "an attached PostgreSQL connection is a `pubsub:postgres`",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 51
+                  "line": 62
                 }
               ]
             },
@@ -25372,7 +25410,7 @@
                   "name": "the config falls back to SQL_POSTGRES_*, except the secret password",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 59
+                  "line": 70
                 },
                 {
                   "id": "pubsub-t110",
@@ -25400,7 +25438,7 @@
                   "name": "a channel LISTENed while the client was taken again is LISTENed on the new client too",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 176
+                  "line": 187
                 },
                 {
                   "id": "pubsub-t45",
@@ -25438,7 +25476,7 @@
                   "name": "an attached PostgreSQL connection with the same parameters is shared",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 83
+                  "line": 94
                 },
                 {
                   "id": "pubsub-t74",
@@ -25452,7 +25490,7 @@
                   "name": "when a connection opens is no connection parameter: an eager root is shared all the same, as one that names the process scope",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 95
+                  "line": 106
                 }
               ]
             },
@@ -25487,7 +25525,7 @@
                   "name": "several matching connections stop the start",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 119
+                  "line": 130
                 }
               ]
             }
@@ -25824,7 +25862,7 @@
                   "name": "SQLSTATE 28000, 28P01 and 42501 are PubsubAuthenticationError and fail the call only",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 162
+                  "line": 173
                 }
               ]
             }
@@ -25883,7 +25921,7 @@
                   "name": "a limit of the server and a timed-out statement fail the call only, by SQLSTATE",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 147
+                  "line": 158
                 }
               ]
             }
@@ -26094,7 +26132,7 @@
                   "name": "the connection fields are sealed, so a change while running never touches them; tuning fields stay open",
                   "package": "@leyyo/pubsub-postgres",
                   "file": "workspaces/postgres/test/setup.test.ts",
-                  "line": 133
+                  "line": 144
                 }
               ]
             },
@@ -26194,7 +26232,7 @@
                   "name": "a publish in an isolated worker goes out on the main thread connection with the call context; its error comes back",
                   "package": "@leyyo/pubsub",
                   "file": "workspaces/base/test/isolated.test.ts",
-                  "line": 34
+                  "line": 46
                 }
               ]
             }
@@ -26575,14 +26613,14 @@
                   "name": "the config falls back to SQL_POSTGRES_*, except the secret password",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 41
+                  "line": 52
                 },
                 {
                   "id": "queue-t161",
                   "name": "an attached PostgreSQL connection with the same parameters is shared, also one that opens at start or names the process scope",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 141
+                  "line": 152
                 },
                 {
                   "id": "queue-t132",
@@ -26631,14 +26669,14 @@
                   "name": "a pg-boss that cannot start closes the database it opened; a shared one stays open",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 256
+                  "line": 267
                 },
                 {
                   "id": "queue-t166",
                   "name": "a send to a queue deleted after it was created creates it again and is sent once more",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 283
+                  "line": 294
                 },
                 {
                   "id": "queue-t138",
@@ -26659,7 +26697,7 @@
                   "name": "several matching connections stop the start",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 175
+                  "line": 186
                 },
                 {
                   "id": "queue-t137",
@@ -26902,14 +26940,14 @@
                   "name": "a running job expires a minute after its timeout and its grace",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 184
+                  "line": 195
                 },
                 {
                   "id": "queue-t164",
                   "name": "a timed-out job that still runs stays active with its slot, and is failed only when it ended",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 200
+                  "line": 211
                 }
               ]
             },
@@ -27184,14 +27222,14 @@
                   "name": "refused credentials or grants and timed-out statements do not mark the connection down",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 93
+                  "line": 104
                 },
                 {
                   "id": "queue-t160",
                   "name": "a limit of the server (too many connections, out of memory) is QueueQuotaError (429) and does not mark the connection down",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 125
+                  "line": 136
                 },
                 {
                   "id": "queue-t36",
@@ -27427,7 +27465,7 @@
                   "name": "the connection fields are sealed (dsr.9.1), the tuning ones are not",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 106
+                  "line": 117
                 },
                 {
                   "id": "queue-t134",
@@ -28046,7 +28084,7 @@
           "title": "A job in an isolated worker adds jobs on the main thread's connection",
           "isPlanned": false,
           "line": 734,
-          "body": "**Situation.** A nightly job runs in an isolated worker of `@leyyo/core` so that its heavy imports\nare freed after each run. At its end it must add a job that mails the report. A connection of its\nown in the worker would start on every run and add one more client to the server per worker alive.\n\n**In NestJS.** A `worker_threads` worker has none of the application's providers: the team creates a\nclient in the worker, or posts its own messages to the main thread and carries the correlation id\nand the trace by hand.\n\n**What Leyyo offers.** In an isolated worker the `@Enqueue` methods, `add`, `addMany` and `addFlow`\ngo to the main thread through `isolated.relay` of `@leyyo/core`, which adds the jobs on its open\nconnection of the same name, in the context of the worker's call: the job carries the worker's\ncorrelation id and propagated fields, and the headers, metrics and policies are the main thread's.\nThe worker gets the job ids; an error of the main thread (a reserved header) fails the worker's call\nas its own class. Nothing opens or subscribes in the worker.\n\n**What it brings.**\n\n- A class moves into a worker without changing how it adds.\n- One connection per pod, whatever runs in its workers.\n- About 30 µs a call, against the tens of milliseconds a worker costs anyway.",
+          "body": "**Situation.** A nightly job runs in an isolated worker of `@leyyo/core` so that its heavy imports\nare freed after each run. At its end it must add a job that mails the report. A connection of its\nown in the worker would start on every run and add one more client to the server per worker alive.\n\n**In NestJS.** A `worker_threads` worker has none of the application's providers: the team creates a\nclient in the worker, or posts its own messages to the main thread and carries the correlation id\nand the trace by hand.\n\n**What Leyyo offers.** In an isolated worker the `@Enqueue` methods, `add`, `addMany` and `addFlow`\ngo to the main thread through `isolated.relay` of `@leyyo/core`, which adds the jobs on its open\nconnection of the same name, in the context of the worker's call: the job carries the worker's\ncorrelation id and propagated fields, and the headers, metrics and policies are the main thread's.\nThe worker gets the job ids; an error of the main thread (a reserved header) fails the worker's call\nas its own class. Nothing opens or subscribes in the worker.\n\nThe calls on jobs go the same way (common-1683): `listFailed`, `retryFailed`, `removeFailed`,\n`findJob` and `cancel` in the worker are made on the main thread's connection of the same name,\nwhich checks them there and answers the page, the `JobInfo`, whether the job was cancelled, or its\nerror as its class. A worker that looks up a job it added, or a nightly job that retries the failed\nones of a queue, needs no connection of its own either. `queues.get('mails')` in the worker answers\na stub of the main thread's connection that opens nothing and relays these calls.\n\n**What it brings.**\n\n- A class moves into a worker without changing how it adds.\n- One connection per pod, whatever runs in its workers.\n- About 30 µs a call, against the tens of milliseconds a worker costs anyway.",
           "labels": [
             {
               "id": "queue-u246",
@@ -28059,6 +28097,34 @@
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/isolated.test.ts",
                   "line": 34
+                },
+                {
+                  "id": "queue-t261",
+                  "name": "listFailed in a worker reads the page of the main thread connection in the call context",
+                  "package": "@leyyo/queue",
+                  "file": "workspaces/base/test/isolated-relay.test.ts",
+                  "line": 114
+                },
+                {
+                  "id": "queue-t262",
+                  "name": "retryFailed in a worker retries on the main thread connection; its refusal comes back as its class",
+                  "package": "@leyyo/queue",
+                  "file": "workspaces/base/test/isolated-relay.test.ts",
+                  "line": 146
+                },
+                {
+                  "id": "queue-t263",
+                  "name": "findJob in a worker answers what the main thread connection knows, or undefined",
+                  "package": "@leyyo/queue",
+                  "file": "workspaces/base/test/isolated-relay.test.ts",
+                  "line": 172
+                },
+                {
+                  "id": "queue-t264",
+                  "name": "queues.get in a worker answers a stub of the main thread connection that opens nothing and relays its calls",
+                  "package": "@leyyo/queue",
+                  "file": "workspaces/base/test/isolated-relay.test.ts",
+                  "line": 196
                 }
               ]
             }
@@ -28069,7 +28135,7 @@
           "slug": "queue-u26",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 759,
+          "line": 766,
           "body": "- Retries with a fixed or doubling wait, delays, priorities and unique keys: `@nestjs/bullmq` has\n  them through BullMQ.\n- Job state and progress (`findJob`, `job.progress`) on drivers that keep them.\n- Prometheus metrics (`queue_jobs_added_total`, `queue_jobs_processed_total`,\n  `queue_job_duration_seconds`) and a health check per connection, with no code once\n  `@leyyo/app-infra` is imported (Nest: `@willsoto/nestjs-prometheus`, `@nestjs/terminus`).\n- Repeated jobs: BullMQ's `repeat` lives in the queue in Nest; in Leyyo they belong to the\n  scheduler (leyyo/scheduler-mono), so Nest is ahead for teams that want them in the queue.\n- A memory queue (`QueueMemory`) and a shared driver suite for tests.",
           "labels": [
             {
@@ -28388,7 +28454,7 @@
                   "name": "an object without the tag stays pending until waitMs ends",
                   "package": "@leyyo/scanner-aws",
                   "file": "workspaces/aws/test/server.test.ts",
-                  "line": 103
+                  "line": 104
                 },
                 {
                   "id": "scanner-t72",
@@ -28416,7 +28482,7 @@
                   "name": "a blob without the tag stays pending until waitMs ends",
                   "package": "@leyyo/scanner-azure",
                   "file": "workspaces/azure/test/server.test.ts",
-                  "line": 72
+                  "line": 73
                 }
               ]
             }
@@ -28534,7 +28600,7 @@
                   "name": "on ${name}: two pods that open at once create the collections and indexes quietly",
                   "package": "@leyyo/scheduler-records",
                   "file": "workspaces/records/test/scenarios.ts",
-                  "line": 254
+                  "line": 427
                 }
               ]
             }
@@ -28546,7 +28612,7 @@
           "title": "A job that must not overlap, across pods (2026-11-06)",
           "isPlanned": true,
           "line": 52,
-          "body": "**Situation.** A job sometimes runs longer than its interval. The next run starts on another pod\nwhile the first is still going, and both process the same records.\n\n**In NestJS.** `@nestjs/schedule` knows only its own process; a running flag in memory does not\nsee the other pods.\n\n**What Leyyo offers.** A job does not overlap unless it says `canOverlap: true`. With a store the\nclaim looks for a running run of the job with a fresh heartbeat on any pod and records the new run\nas `skipped` (`overlap`).\n\n**What it brings.**\n\n- No two runs of a job at once in the whole service, with a skipped record that says why.\n- The running run of a job is one record (`running:<job>`), taken by an insert or a write at the\n  revision read, so of two pods exactly one runs, on every entity store; a run is stuck by the\n  store's clock, not the pods'.",
+          "body": "**Situation.** A job sometimes runs longer than its interval. The next run starts on another pod\nwhile the first is still going, and both process the same records.\n\n**In NestJS.** `@nestjs/schedule` knows only its own process; a running flag in memory does not\nsee the other pods.\n\n**What Leyyo offers.** A job does not overlap unless it says `canOverlap: true`. With a shared\nstore a run of such a job holds the lock `scheduler:running:<job>` of `@leyyo/lock` while it runs\n(renewed every beat, lock-2, 2026-12-02); a run on any pod that does not get it is recorded\n`skipped` (`overlap`), and a run that loses it is aborted.\n\n**What it brings.**\n\n- No two runs of a job at once in the whole service, with a skipped record that says why.\n- The running run of a job is one lock with a fence, so of two pods exactly one runs, on every\n  entity store or on Redis; the lease is judged by the lock store's clock, not the pods'.",
           "labels": [{ "id": "scheduler-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -28737,7 +28803,7 @@
                   "name": "a lazy job: a time due twice runs once, and only its claim imports the job",
                   "package": "@leyyo/scheduler-records",
                   "file": "workspaces/records/test/scenarios.ts",
-                  "line": 181
+                  "line": 237
                 },
                 {
                   "id": "scheduler-t246",
@@ -28939,14 +29005,14 @@
                   "name": "runs each run in a worker with its cron context, progress and errors, never importing the class here",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/isolated.test.ts",
-                  "line": 81
+                  "line": 75
                 },
                 {
                   "id": "scheduler-t270",
                   "name": "a failure, the timeout and a module that does not export the class end the run through the scheduler; a stale record warns in the worker",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/isolated.test.ts",
-                  "line": 140
+                  "line": 134
                 }
               ]
             }
@@ -29189,7 +29255,7 @@
           "title": "Migrations of a search engine, one pod at a time or one job (2026-11-20)",
           "isPlanned": false,
           "line": 279,
-          "body": "**Situation.** Velo's catalog search gets a `brand` facet: a new index with the field, the\nproducts copied into it and the alias switched. Three pods start at once after the deploy.\n\n**In NestJS.** There is no migration tool for search indexes; teams write a script per change and\nrun it by hand or in CI, with no history of what ran where.\n\n**What Leyyo offers.** `@leyyo/search-migrate`, on the engine of the other areas: steps in code by\nversion, once each, with a history in the engine. Where the engine can write a document\nconditionally (Elasticsearch, OpenSearch, Solr, MongoDB, Couchbase, Redis, PostgreSQL) a lease\nrecord keeps the pods apart; where it cannot (Meilisearch, Typesense, Algolia, Azure AI Search,\nManticore) the migrations run only as a task of a deploy job, and a start that asks for them\nfails as a developer error.\n\n```ts\nsearchMigrations.define({ connection: 'main', version: 2, name: 'products-with-brand', up });\n// leyyo migrate search --elastic   or   SEARCH_MIGRATE_ON_START=true\n```\n\n**What it brings.**\n\n- A reindex runs once per deploy, recorded beside the indexes.\n- An engine that cannot lock says so instead of running a step twice.\n\n**Why it is shaped this way.** A lease kept in another data source would tie the search engine to\na SQL or Redis connection the application may not have; one process of a deploy job is the plain\nway to run once where the engine cannot help.",
+          "body": "**Situation.** Velo's catalog search gets a `brand` facet: a new index with the field, the\nproducts copied into it and the alias switched. Three pods start at once after the deploy.\n\n**In NestJS.** There is no migration tool for search indexes; teams write a script per change and\nrun it by hand or in CI, with no history of what ran where.\n\n**What Leyyo offers.** `@leyyo/search-migrate`, on the engine of the other areas: steps in code by\nversion, once each, with a history in the engine. Where the engine can write a document\nconditionally (Elasticsearch, OpenSearch, Solr, MongoDB, Couchbase, Redis, PostgreSQL) the history\nis a record and `migrateLock` of `@leyyo/lock` keeps the pods apart (a lease record until\n2026-12-02); where it cannot (Meilisearch, Typesense, Algolia, Azure AI Search,\nManticore) the migrations run only as a task of a deploy job, and a start that asks for them\nfails as a developer error.\n\n```ts\nsearchMigrations.define({ connection: 'main', version: 2, name: 'products-with-brand', up });\n// leyyo migrate search --elastic   or   SEARCH_MIGRATE_ON_START=true\n```\n\n**What it brings.**\n\n- A reindex runs once per deploy, recorded beside the indexes.\n- An engine that cannot lock says so instead of running a step twice.\n\n**Why it is shaped this way.** A lease kept in another data source would tie the search engine to\na SQL or Redis connection the application may not have; one process of a deploy job is the plain\nway to run once where the engine cannot help.",
           "labels": [
             {
               "id": "search-u26",
@@ -29201,21 +29267,21 @@
                   "name": "SEARCH_MIGRATE_ON_START opens every engine at start before it migrates; without it they stay idle",
                   "package": "@leyyo/search-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 203
+                  "line": 200
                 },
                 {
                   "id": "search-t370",
                   "name": "SEARCH_SEED_ON_START opens an engine on its first use by the seeds, not at start",
                   "package": "@leyyo/search-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 230
+                  "line": 227
                 },
                 {
                   "id": "search-t376",
                   "name": "SEARCH_SEED_ON_START records a seed in the engine's history; a second start skips it",
                   "package": "@leyyo/search-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 262
+                  "line": 259
                 }
               ]
             }
@@ -29226,8 +29292,8 @@
           "slug": "search-u368",
           "title": "Search engines that open on their first call (2026-11-27)",
           "isPlanned": false,
-          "line": 310,
-          "body": "**Situation.** One image runs web pods and worker pods. Only the workers index and search\nElasticsearch; the web pods import the same modules but never touch search. An engine opened at\nstart would make every web pod load the Elasticsearch client and connect, and a wrong secret would\nstop pods that never search.\n\n**In NestJS.** `ElasticsearchModule.register(...)` creates its client when the module is\ninstantiated, so every pod that imports the module loads the library and holds a client; deferring\nit means a provider of its own with a lazy getter, and the library is loaded by the import anyway.\n\n**What Leyyo offers.** An engine opens on its first call: the driver loads its library with\n`await import(...)` then, and concurrent first calls share one open. The config is still read and\nchecked at start. `eager` (`.configure({ eager: true })`, `SEARCH_{DRIVER}_EAGER`) opens an engine\nat bootstrap; `SEARCH_EAGER` decides for every engine of the process, either way. `SearchMemory`\nis eager by default; the in-process drivers (FlexSearch, Fuse.js, Orama, MiniSearch) are lazy like\nthe others.\n\n```ts\nimport { SEARCH_ELASTIC_CONFIG, SearchElastic } from '@leyyo/search-elastic'; // loads no library\nimport { elasticsearch } from '@leyyo/search-elastic/sdk'; // the library, only where needed\n\nSearchElastic.create('catalog').configure(SEARCH_ELASTIC_CONFIG).attach(); // opens on a search\n// SEARCH_EAGER=true   in a deployment that wants a wrong secret to stop the start\n```\n\n**What it brings.**\n\n- Web pods that never touch search never load the SDK nor connect; their start is shorter.\n- Readiness does not wait for an engine not yet used: its health check is `UP` and idle.\n- `SEARCH_EAGER=true` fails fast on a wrong secret or an unreachable server, where that matters\n  more than a fast start.\n- A wrong config is still a failed start, opened or not.\n- The records of an engine in the process (a migration's lease and history) open it on their first\n  use and are measured, as on an engine with a server.\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nrefused at attach, or at start when the options come from a config, never ignored.\n\nrequest, and an engine of that scope still opens on its first call.\n\n(`leyyo.search.eager-request`), the option at attach, or `SEARCH_EAGER=true` at start; never\nignored.",
+          "line": 311,
+          "body": "**Situation.** One image runs web pods and worker pods. Only the workers index and search\nElasticsearch; the web pods import the same modules but never touch search. An engine opened at\nstart would make every web pod load the Elasticsearch client and connect, and a wrong secret would\nstop pods that never search.\n\n**In NestJS.** `ElasticsearchModule.register(...)` creates its client when the module is\ninstantiated, so every pod that imports the module loads the library and holds a client; deferring\nit means a provider of its own with a lazy getter, and the library is loaded by the import anyway.\n\n**What Leyyo offers.** An engine opens on its first call: the driver loads its library with\n`await import(...)` then, and concurrent first calls share one open. The config is still read and\nchecked at start. `eager` (`.configure({ eager: true })`, `SEARCH_{DRIVER}_EAGER`) opens an engine\nat bootstrap; `SEARCH_EAGER` decides for every engine of the process, either way. `SearchMemory`\nis eager by default; the in-process drivers (FlexSearch, Fuse.js, Orama, MiniSearch) are lazy like\nthe others.\n\n```ts\nimport { SEARCH_ELASTIC_CONFIG, SearchElastic } from '@leyyo/search-elastic'; // loads no library\nimport { elasticsearch } from '@leyyo/search-elastic/sdk'; // the library, only where needed\n\nSearchElastic.create('catalog').configure(SEARCH_ELASTIC_CONFIG).attach(); // opens on a search\n// SEARCH_EAGER=true   in a deployment that wants a wrong secret to stop the start\n```\n\n**What it brings.**\n\n- Web pods that never touch search never load the SDK nor connect; their start is shorter.\n- Readiness does not wait for an engine not yet used: its health check is `UP` and idle.\n- `SEARCH_EAGER=true` fails fast on a wrong secret or an unreachable server, where that matters\n  more than a fast start.\n- A wrong config is still a failed start, opened or not.\n- The records of an engine in the process (a migration's history) open it on their first\n  use and are measured, as on an engine with a server.\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nrefused at attach, or at start when the options come from a config, never ignored.\n\nrequest, and an engine of that scope still opens on its first call.\n\n(`leyyo.search.eager-request`), the option at attach, or `SEARCH_EAGER=true` at start; never\nignored.",
           "labels": [
             {
               "id": "search-u368",
@@ -29274,7 +29340,7 @@
                   "name": "the records of an engine in the process open it on their first use; without a host they need no open",
                   "package": "@leyyo/search-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 293
+                  "line": 290
                 }
               ]
             },
@@ -29327,7 +29393,7 @@
           "slug": "search-u27",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 361,
+          "line": 362,
           "body": "- **The engine's own client.** `native` gives the library's client, as `@nestjs/elasticsearch`\n  gives `ElasticsearchService`.\n- **Several named engines.** Done in Nest with one module registration each; here by\n  `create(name)` and `@InjectSearch(name)`.",
           "labels": [{ "id": "search-u27", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -29364,7 +29430,7 @@
                   "name": "a gRPC call and a broker message are authenticated from their metadata and headers",
                   "package": "@leyyo/security-jwt",
                   "file": "workspaces/jwt/test/auth.test.ts",
-                  "line": 341
+                  "line": 358
                 },
                 {
                   "id": "security-t222",
@@ -29577,7 +29643,7 @@
                   "name": "the groups of the token are written only when their claim is named",
                   "package": "@leyyo/security-jwt",
                   "file": "workspaces/jwt/test/auth.test.ts",
-                  "line": 320
+                  "line": 337
                 }
               ]
             }
@@ -29633,7 +29699,7 @@
                   "name": "the jwt scheme asks with Bearer",
                   "package": "@leyyo/security-jwt",
                   "file": "workspaces/jwt/test/auth.test.ts",
-                  "line": 652
+                  "line": 669
                 }
               ]
             }
@@ -32675,7 +32741,7 @@
                 },
                 {
                   "id": "sms-t46",
-                  "name": "an http endpoint that is not this machine is a developer error",
+                  "name": "an http endpoint that is not this machine is refused at attach by the transport policy",
                   "package": "@leyyo/sms-acs",
                   "file": "workspaces/acs/test/acs.test.ts",
                   "line": 325
@@ -32986,7 +33052,7 @@
                   "name": "a taken key names the table and the columns Oracle 23ai tells, in the case the code writes them; declared fields win",
                   "package": "@leyyo/sql-oracle",
                   "file": "workspaces/oracle/test/oracle.test.ts",
-                  "line": 117
+                  "line": 152
                 },
                 {
                   "id": "sql-t288",
@@ -33592,7 +33658,7 @@
           "title": "Migrations of a time series database, one pod at a time or one job (2026-11-20)",
           "isPlanned": true,
           "line": 191,
-          "body": "**Situation.** The battery readings of Velo's rental e-bikes get an hourly downsampling rule and a\nretention of 90 days for the raw points. Three pods start at once after the deploy.\n\n**In NestJS.** Retention and downsampling rules are set by hand or by a script in CI; nothing\nrecords which database has which rule.\n\n**What Leyyo offers.** `@leyyo/timeseries-migrate`, on the engine of the other areas: steps in\ncode by version, once each, with a history in the database. PostgreSQL, MongoDB and Redis hold a\nlease record, so the pods may run them at start; InfluxDB 3 and QuestDB keep a plain history and\nrun them from a deploy task; VictoriaMetrics, whose retention is a server flag, refuses them.\n\n```ts\ntimeseriesMigrations.define({ connection: 'main', version: 2, name: 'battery-ttl', up });\n// leyyo migrate timeseries --quest   in the deploy job\n```\n\n**What it brings.**\n\n- A rule is made once per deploy, recorded beside the series.\n- A database that cannot keep a history says so instead of losing it to its retention.\n\n**Why it is shaped this way.** A history kept as points would expire with the retention and run\nevery step again; the plain records live in a store without one.",
+          "body": "**Situation.** The battery readings of Velo's rental e-bikes get an hourly downsampling rule and a\nretention of 90 days for the raw points. Three pods start at once after the deploy.\n\n**In NestJS.** Retention and downsampling rules are set by hand or by a script in CI; nothing\nrecords which database has which rule.\n\n**What Leyyo offers.** `@leyyo/timeseries-migrate`, on the engine of the other areas: steps in\ncode by version, once each, with a history in the database. PostgreSQL, MongoDB and Redis hold the\nhistory in a record and `migrateLock` of `@leyyo/lock` keeps the pods apart (a lease record until\n2026-12-02), so the pods may run them at start; InfluxDB 3 and QuestDB keep a plain history and\nrun them from a deploy task; VictoriaMetrics, whose retention is a server flag, refuses them.\n\n```ts\ntimeseriesMigrations.define({ connection: 'main', version: 2, name: 'battery-ttl', up });\n// leyyo migrate timeseries --quest   in the deploy job\n```\n\n**What it brings.**\n\n- A rule is made once per deploy, recorded beside the series.\n- A database that cannot keep a history says so instead of losing it to its retention.\n\n**Why it is shaped this way.** A history kept as points would expire with the retention and run\nevery step again; the plain records live in a store without one.",
           "labels": [{ "id": "timeseries-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -33600,7 +33666,7 @@
           "slug": "timeseries-u16",
           "title": "Range options: fill, several fields, limit (planned, todo [3])",
           "isPlanned": true,
-          "line": 219,
+          "line": 220,
           "body": "**Situation.** A chart wants empty buckets filled, or two fields of a measurement in one call.\n\n**What is planned.** `range` options to fill empty buckets (`fill`), read several fields at once\nand set a `limit`. Today `range` reads one field and gives only the buckets that have points.",
           "labels": [{ "id": "timeseries-u16", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -33609,7 +33675,7 @@
           "slug": "timeseries-u17",
           "title": "Retention and downsampling rules in the setup (planned, todo [4])",
           "isPlanned": true,
-          "line": 228,
+          "line": 229,
           "body": "**Situation.** Raw samples must be kept for a week and minute averages for a year. Redis has\n`RETENTION`, TimescaleDB its policies, each set its own way.\n\n**What is planned.** Retention and downsampling as setup options, if they are wanted in Leyyo\nrather than in migrations. Today they are set through `query` or `native`.",
           "labels": [{ "id": "timeseries-u17", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -33618,7 +33684,7 @@
           "slug": "timeseries-u164",
           "title": "A time series connection that opens on its first call (2026-11-27)",
           "isPlanned": false,
-          "line": 238,
+          "line": 239,
           "body": "**Situation.** A service attaches an InfluxDB connection for its device readings and a QuestDB\nconnection that only a nightly report reads. Its pods start often (autoscaling, deploys), and every\nstart loads `@influxdata/influxdb3-client`, `@questdb/nodejs-client` and `pg`, connects to both\nservers and pings them, though most pods never touch QuestDB before they are replaced. A CLI task\nof the same image pays the same to write one point.\n\n**In NestJS.** There is no official module: teams make each client in a provider factory, which\nruns when the module starts. The library is imported with the module, and whether the client\nconnects at start or on its first call depends on each client and on the code around it.\n\n**What Leyyo offers.** A connection opens on its first `write`, `query`, `range`, `ping` or\nrecord; its config is still read and checked at start, with every other section, so a missing key\nstops the start. The driver loads its library only when the connection opens, and keeps it out of\nits main entry (`@leyyo/timeseries-influx/sdk`, `@leyyo/timeseries-quest/sdk`).\n`.configure({ eager: true })`, `TIMESERIES_QUEST_EAGER` or `TIMESERIES_EAGER` opens it at\nbootstrap again where that matters more; the PostgreSQL, MongoDB and Redis drivers also read the\nkey of their root (`SQL_POSTGRES_EAGER`, ...). The memory database, the test database, still opens\nat start.\n\n```ts\nTimeseriesInflux.configure(TIMESERIES_INFLUX_CONFIG); // checked at start, opened by its first call\nTimeseriesQuest.named('reports').configure(TIMESERIES_QUEST_CONFIG); // TIMESERIES_QUEST_REPORTS_EAGER=true to open it at start\n\nawait timeseries.get().write([{ measurement: 'cpu', tags: { host: 'a' }, fields: { usage: 0.4 } }]);\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` without a ping until the connection opens, so a connection nobody used\n  yet never takes a pod out of traffic.\n- Concurrent first calls share one open.\n- A first open that fails costs one call: a required connection fails it and tries again on its\n  next; an optional one is marked down, fails its calls at once and is opened again in the\n  background.\n- The cost moves to the first call: it pays the connect and the load, and a wrong secret or an\n  unreachable server shows there, not at start. `TIMESERIES_EAGER=true` brings the start-time\n  check back without a code change.\n- Migrations and seeds at start open only the connections they have steps for.\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nonly: refused at attach, or at start when the options come from a config, never ignored.\n\nper request, and a connection of that scope still opens on its first call, also on a driver that is\neager by default.\n\n(`leyyo.timeseries.eager-request`), the option at attach, or `TIMESERIES_EAGER=true` at start; never\nignored.",
           "labels": [
             {
@@ -33645,7 +33711,7 @@
                   "name": "TIMESERIES_MIGRATE_ON_START opens the connections with steps; one without steps, or a start without it, leaves them idle",
                   "package": "@leyyo/timeseries-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 273
+                  "line": 270
                 },
                 {
                   "id": "timeseries-t163",
@@ -33917,7 +33983,7 @@
           "title": "Migrations of a vector store, one pod at a time or one job (2026-11-20)",
           "isPlanned": false,
           "line": 246,
-          "body": "**Situation.** Velo moves its product search to a larger embedding model: a new collection of\nthe new dimension, every product text embedded again into it, the old one dropped later. Three\npods start at once after the deploy.\n\n**In NestJS.** There is no migration tool for vector stores; teams run a re-embedding script by\nhand, with no record of which store has which collection.\n\n**What Leyyo offers.** `@leyyo/vector-migrate`, on the engine of the other areas: steps in code by\nversion, once each, with a history in the store. Where the store can write conditionally\n(PostgreSQL, SQLite, MongoDB, Couchbase, Redis) a lease marker keeps the pods apart; where it\ncannot (Pinecone, Qdrant, Milvus, Weaviate, Chroma, LanceDB, S3 Vectors) the migrations run only as\na task of a deploy job.\n\n```ts\nvectorMigrations.define({ connection: 'main', version: 2, name: 'products-large-model', up });\n// leyyo migrate vector --qdrant   in the deploy job\n```\n\n**What it brings.**\n\n- A costly re-embedding runs once per deploy, not once per pod.\n- A store that cannot lock says so instead of running a step twice.\n\n**Why it is shaped this way.** As in the search area: a lease kept in another data source would\ntie the store to a connection the application may not have.",
+          "body": "**Situation.** Velo moves its product search to a larger embedding model: a new collection of\nthe new dimension, every product text embedded again into it, the old one dropped later. Three\npods start at once after the deploy.\n\n**In NestJS.** There is no migration tool for vector stores; teams run a re-embedding script by\nhand, with no record of which store has which collection.\n\n**What Leyyo offers.** `@leyyo/vector-migrate`, on the engine of the other areas: steps in code by\nversion, once each, with a history in the store. Where the store can write conditionally\n(PostgreSQL, SQLite, MongoDB, Couchbase, Redis) the history is a marker and `migrateLock` of\n`@leyyo/lock` keeps the pods apart (a lease marker until 2026-12-02); where it\ncannot (Pinecone, Qdrant, Milvus, Weaviate, Chroma, LanceDB, S3 Vectors) the migrations run only as\na task of a deploy job.\n\n```ts\nvectorMigrations.define({ connection: 'main', version: 2, name: 'products-large-model', up });\n// leyyo migrate vector --qdrant   in the deploy job\n```\n\n**What it brings.**\n\n- A costly re-embedding runs once per deploy, not once per pod.\n- A store that cannot lock says so instead of running a step twice.\n\n**Why it is shaped this way.** As in the search area: a lease kept in another data source would\ntie the store to a connection the application may not have.",
           "labels": [
             {
               "id": "vector-u19",
@@ -33929,14 +33995,14 @@
                   "name": "VECTOR_MIGRATE_ON_START opens a store with migrations at start, also one left for its first call; a store without stays closed",
                   "package": "@leyyo/vector-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 171
+                  "line": 167
                 },
                 {
                   "id": "vector-t220",
                   "name": "VECTOR_SEED_ON_START opens a store on its first use by the seeds, not at start",
                   "package": "@leyyo/vector-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 197
+                  "line": 193
                 }
               ]
             }
@@ -33947,7 +34013,7 @@
           "slug": "vector-u219",
           "title": "Vector stores that open on their first call (2026-11-27)",
           "isPlanned": false,
-          "line": 276,
+          "line": 277,
           "body": "**Situation.** One image runs web pods and worker pods. Only the workers query Qdrant; the web pods\nimport the same modules but never touch the store. A store opened at start would make every web\npod load the Qdrant client and connect, and a wrong or rotated API key would stop pods that never\nneed it.\n\n**In NestJS.** There is no official vector module; a custom provider usually makes its client in\n`onModuleInit`, so every pod that imports the module loads the library and holds a client;\ndeferring it means a hand-written lazy getter with its own locking, and the library is loaded by\nthe import anyway.\n\n**What Leyyo offers.** A store opens on its first call: the driver loads its library with\n`await import(...)` then, and concurrent first calls share one open. The config is still read and\nchecked at start. `eager` (`.configure({ eager: true })`, `VECTOR_{DRIVER}_EAGER`) opens a store at\nbootstrap, and `VECTOR_EAGER` decides for every store of the process, either way:\n\n```ts\nimport { VECTOR_QDRANT_CONFIG, VectorQdrant } from '@leyyo/vector-qdrant'; // loads no library\nimport { qdrant } from '@leyyo/vector-qdrant/sdk'; // the client's library, only where needed\n\nVectorQdrant.create('docs').configure(VECTOR_QDRANT_CONFIG).attach(); // opens on its first query\n// VECTOR_EAGER=true   in a deployment that wants a wrong secret to stop the start\n```\n\n**What it brings.**\n\n- Pods that never use a store never load its SDK nor connect; their start is shorter.\n- Readiness does not wait for a store not yet used: its health check is `UP` and idle.\n- `VECTOR_EAGER=true` fails fast on a wrong secret or an unreachable server, where that matters\n  more than a fast start; `VECTOR_EAGER=false` leaves every store, the memory one too, for its\n  first call.\n- A wrong config is still a failed start, opened or not.\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nrefused at attach, or at start when the options come from a config, never ignored.\n\nrequest, and a store of that scope still opens on its first call.\n\n(`leyyo.vector.eager-request`), the option at attach, or `VECTOR_EAGER=true` at start; never\nignored.",
           "labels": [
             {
@@ -34034,7 +34100,7 @@
           "slug": "vector-u20",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 325,
+          "line": 326,
           "body": "- **The library's own client.** `native` gives the library's client, as a hand-written provider\n  would.\n- **Several named stores.** Done in Nest with one injection token each; here by\n  `create(name)` and `@InjectVector(name)`.",
           "labels": [{ "id": "vector-u20", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -34766,14 +34832,14 @@
                   "name": "a connection opens on its first call, at start with WIDECOLUMN_CASSANDRA_<NAME>_EAGER; the library is exported only from /sdk",
                   "package": "@leyyo/widecolumn-cassandra",
                   "file": "workspaces/cassandra/test/cassandra.test.ts",
-                  "line": 537
+                  "line": 545
                 },
                 {
                   "id": "widecolumn-t137",
                   "name": "WIDECOLUMN_MIGRATE_ON_START opens the connections that have steps; one without stays for its first call",
                   "package": "@leyyo/widecolumn-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 223
+                  "line": 222
                 }
               ]
             },
@@ -34845,7 +34911,7 @@
           "title": "Locks across processes: `putIf` and `deleteIf` (2026-11-20)",
           "isPlanned": true,
           "line": 288,
-          "body": "**Situation.** Velo's rental fleet runs its nightly battery report in one of five pods, and the\nmigrations of its Cassandra tables in one pod at start. Each needs a lock that two pods never both\ntake, on the database the fleet already has.\n\n**In NestJS.** Nothing of its own; a Redis lock (Redlock) beside the database, or the driver's own\nAPI per database (an LWT in Cassandra, `checkAndMutateRow` in Bigtable), written by hand.\n\n**What Leyyo offers.** `putIf(table, key, check, cells)` and `deleteIf(table, key, check)` on every\nwide column connection: write or delete only while one cell holds a value (or is missing),\natomically, with each database's own primitive: a lightweight transaction, `checkAndMutateRow`,\nHBase's check-and-put, an Azure ETag.\n\n**What it brings.** One code for a lock on four databases, tested by one shared suite; the lease of\n`@leyyo/widecolumn-migrate` is built on it.",
+          "body": "**Situation.** Velo's rental fleet runs its nightly battery report in one of five pods, and the\nmigrations of its Cassandra tables in one pod at start. Each needs a lock that two pods never both\ntake, on the database the fleet already has.\n\n**In NestJS.** Nothing of its own; a Redis lock (Redlock) beside the database, or the driver's own\nAPI per database (an LWT in Cassandra, `checkAndMutateRow` in Bigtable), written by hand.\n\n**What Leyyo offers.** `putIf(table, key, check, cells)` and `deleteIf(table, key, check)` on every\nwide column connection: write or delete only while one cell holds a value (or is missing),\natomically, with each database's own primitive: a lightweight transaction, `checkAndMutateRow`,\nHBase's check-and-put, an Azure ETag.\n\n**What it brings.** One code for a lock on four databases, tested by one shared suite; the history of\n`@leyyo/widecolumn-migrate` was guarded by a lease on it until 2026-12-02 (its lock is\n`@leyyo/lock` now).",
           "labels": [{ "id": "widecolumn-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -34853,8 +34919,8 @@
           "slug": "widecolumn-u20",
           "title": "Migrations and seeds of a wide column database: `@leyyo/widecolumn-migrate` (2026-11-20)",
           "isPlanned": true,
-          "line": 307,
-          "body": "**Situation.** The fleet's ride log lives in Cassandra: a table, a secondary index on the battery\nlevel, demo rides in the test environment. They must ship with the code and run once.\n\n**In NestJS.** cassandra-migrate or a hand-written runner; for Bigtable and HBase, scripts beside\nthe application.\n\n**What Leyyo offers.** `widecolumnMigrations.define(...)` on every database, CQL files on Cassandra\n(`migrations/cassandra/main/V001__rides.cql`, checksummed), the history in a `leyyo_migrations`\ntable, one pod at a time through a lease cell, `leyyo migrate widecolumn --cassandra`,\n`WIDECOLUMN_MIGRATE_ON_START` (`leyyo start --migrate`).\n\n**What it brings.** The rules of the SQL and document migrations, one engine (`@leyyo/migrate`);\ntables and Cassandra's indexes and views shipped with the code.\n\n**Why it is shaped this way.** CQL files only on Cassandra and steps in code everywhere (the user,\n2026-11-20): Bigtable, HBase and Azure Tables have no statement language and no secondary indexes.\nThe lease needed an atomic conditional write in the base API, so every driver got one natively.",
+          "line": 308,
+          "body": "**Situation.** The fleet's ride log lives in Cassandra: a table, a secondary index on the battery\nlevel, demo rides in the test environment. They must ship with the code and run once.\n\n**In NestJS.** cassandra-migrate or a hand-written runner; for Bigtable and HBase, scripts beside\nthe application.\n\n**What Leyyo offers.** `widecolumnMigrations.define(...)` on every database, CQL files on Cassandra\n(`migrations/cassandra/main/V001__rides.cql`, checksummed), the history in a `leyyo_migrations`\ntable, one pod at a time through `migrateLock` on `@leyyo/lock`, `leyyo migrate widecolumn --cassandra`,\n`WIDECOLUMN_MIGRATE_ON_START` (`leyyo start --migrate`).\n\n**What it brings.** The rules of the SQL and document migrations, one engine (`@leyyo/migrate`);\ntables and Cassandra's indexes and views shipped with the code.\n\n**Why it is shaped this way.** CQL files only on Cassandra and steps in code everywhere (the user,\n2026-11-20): Bigtable, HBase and Azure Tables have no statement language and no secondary indexes.\nThe lease it had until 2026-12-02 needed an atomic conditional write in the base API, so every\ndriver got one natively.",
           "labels": [{ "id": "widecolumn-u20", "kind": "use-case", "text": null, "tests": [] }]
         }
       ]

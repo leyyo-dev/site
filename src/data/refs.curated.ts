@@ -20,17 +20,31 @@ const CATALOG = defineNamespace('velo.catalog');
 
 @Entity(CATALOG, { mode: 'current' })
 class Country {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('unknown') @I18n() @InLookup('name') name!: Record<string, string>;
-  @Field('leyyo.core.PlainText') @InLookup('icon') flag!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('unknown')
+  @I18n()
+  @InLookup('name')
+  name!: Record<string, string>;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('icon')
+  flag!: string;
 }
 
 @Entity(CATALOG, { mode: 'current' })
 class Brand {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') title!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  title!: string;
   // inRef: whoever stores a brand stores its country's id with it
-  @Field('object') @Relation(() => Country, { inRef: true }) country!: { id: string };
+  @Field('object')
+  @Relation(() => Country, { inRef: true })
+  country!: { id: string };
 }
 
 // src/fleet/bike.entity.ts
@@ -38,10 +52,17 @@ const FLEET = defineNamespace('velo.fleet');
 
 @Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') frameNo!: string; // what a lookup of a bike calls its name
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  frameNo!: string; // what a lookup of a bike calls its name
   // the caller sends { id }; the brand's country comes along, since Brand marks it inRef
-  @Field('object') @Relation(() => Brand, { inRef: true }) @Filterable() brand!: { id: string };
+  @Field('object')
+  @Relation(() => Brand, { inRef: true })
+  @Filterable()
+  brand!: { id: string };
 }`;
 
 const REPOS = `// hide-start
@@ -76,43 +97,83 @@ const RENTALS = defineNamespace('velo.rentals');
 
 @Entity(CATALOG, { mode: 'current' })
 class BikeModel {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') name!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  name!: string;
 }
 
 @Entity(CATALOG, { mode: 'current' })
 class Accessory {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') name!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  name!: string;
 }
 
 @Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
 class Station {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') name!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  name!: string;
 }
 
 @Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') frameNo!: string;
-  @Field('object') @Relation(() => BikeModel, { inRef: true }) model!: { id: string };
-  @Field('object') @Relation(() => Station, { inRef: true }) station!: { id: string };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  frameNo!: string;
+
+  @Field('object')
+  @Relation(() => BikeModel, { inRef: true })
+  model!: { id: string };
+
+  @Field('object')
+  @Relation(() => Station, { inRef: true })
+  station!: { id: string };
 }
 
 @Entity(FLEET, { isolation: ['tenant'], mode: 'current' })
 class Rider {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') fullName!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  fullName!: string;
 }
 
 @Entity(RENTALS, { isolation: ['tenant'], mode: 'current' })
 class Rental {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @Filterable() status!: string;
-  @Field('object') @Relation(() => Bike) @Filterable() bike!: { id: string };
-  @Field('object') @Relation(() => Rider) rider!: { id: string };
-  @Field('object[]') @Relation(() => Accessory, { isMany: true }) extras!: { id: string }[];
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  status!: string;
+
+  @Field('object')
+  @Relation(() => Bike)
+  @Filterable()
+  bike!: { id: string };
+
+  @Field('object')
+  @Relation(() => Rider)
+  rider!: { id: string };
+
+  @Field('object[]')
+  @Relation(() => Accessory, { isMany: true })
+  extras!: { id: string }[];
 }`;
 
 const RENTAL_REPOS = `// hide-start
@@ -369,7 +430,10 @@ export interface BikeRef extends BaseRef<string> {
 }
 
 // src/fleet/bike.entity.ts
-@Field('object') @Relation(() => Brand, { inRef: true }) @Filterable() brand!: BrandRef;`,
+@Field('object')
+@Relation(() => Brand, { inRef: true })
+@Filterable()
+brand!: BrandRef;`,
       },
     ],
     nest: 'A DTO per shape, written by hand for every entity: `BrandSummaryDto`, `BrandIdDto`, and the same again in the front end.',
@@ -411,9 +475,16 @@ defineLiteral(BikeStatusItems, FLEET.of('BikeStatus'), {
 // src/fleet/bike.entity.ts
 @Entity(FLEET, { mode: 'current' })
 class Bike {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') @InLookup('name') frameNo!: string;
-  @Field('object') @Enum(BikeStatusItems) status!: { id: BikeStatus };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InLookup('name')
+  frameNo!: string;
+
+  @Field('object')
+  @Enum(BikeStatusItems)
+  status!: { id: BikeStatus };
 }
 
 await MemoryEntityStore.create().attach().connect(); // hide
@@ -559,8 +630,12 @@ const SALES = defineNamespace('velo.sales');
 
 @Entity(SALES, { isolation: ['tenant'], mode: 'historical' })
 class Sale {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('object') @Relation(() => Brand) brand!: { id: string };
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('object')
+  @Relation(() => Brand)
+  brand!: { id: string };
 }
 
 ${SETUP}
@@ -688,9 +763,16 @@ const FQN = defineNamespace('velo.orders');
 
 @Entity(FQN, { isolation: ['tenant'], mode: 'historical' })
 class OrderLine {
-  @Field('object') @Relation(() => BikeModel) model!: { id: string }; // an entity of the catalog
-  @Field('object') @Relation(() => Branch) branch!: { id: string };
-  @Field('leyyo.core.Integer') quantity!: number;
+  @Field('object')
+  @Relation(() => BikeModel)
+  model!: { id: string }; // an entity of the catalog
+
+  @Field('object')
+  @Relation(() => Branch)
+  branch!: { id: string };
+
+  @Field('leyyo.core.Integer')
+  quantity!: number;
 }
 
 // sales service, src/main.ts, once: models come through the catalog's remote

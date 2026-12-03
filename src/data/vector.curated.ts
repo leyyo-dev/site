@@ -249,7 +249,8 @@ const embed = async (text: string) => WORDS.map((w) => (text.toLowerCase().inclu
 // src/help/help-search.service.ts
 @Injectable()
 class HelpSearch {
-  @InjectVector('help') accessor help!: VectorBase; // VectorPostgres.named('help') in production
+  @InjectVector('help')
+  accessor help!: VectorBase; // VectorPostgres.named('help') in production
 
   async load(articles: Record<string, string>): Promise<void> {
     await this.help.createCollection('articles', { dimension: 7, fields: { title: 'string' } });

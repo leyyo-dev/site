@@ -98,16 +98,28 @@ export const fail = (): string => FQN.of('Other');`,
           'leyyo.env.missing: ORDERS_DB_PASSWORD is required, but set in none of .env, .env.example\nleyyo.env.missing: ORDERS_DB_POOL_MAX is required, but set in none of .env, .env.example',
         code: `// src/config/orders-db.config.ts
 class PoolDto {
-  @Field('leyyo.core.Integer') max!: number;
+  @Field('leyyo.core.Integer')
+  max!: number;
 }
 
 @Config(FQN, { prefix: 'ORDERS_DB' })
 export class OrdersDbConfig {
-  @Field('leyyo.core.PlainText') host!: string;
-  @Field('leyyo.core.PlainText') @Secret() password!: string;
-  @Field('leyyo.core.PlainText') @Alias('PGDATABASE') database!: string;
-  @Field('leyyo.core.PlainText') schema?: string;
-  @Field(PoolDto) pool!: PoolDto; // its max is ORDERS_DB_POOL_MAX
+  @Field('leyyo.core.PlainText')
+  host!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Secret()
+  password!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Alias('PGDATABASE')
+  database!: string;
+
+  @Field('leyyo.core.PlainText')
+  schema?: string;
+
+  @Field(PoolDto)
+  pool!: PoolDto; // its max is ORDERS_DB_POOL_MAX
 }
 
 // .env
@@ -168,11 +180,16 @@ export const orderCtx = defineAslRules<OrderFields>(FQN.of('OrderCtx'), {
         code: `// bikes-types/src/bike.api.ts
 @HttpApi('/bikes')
 export class BikeApi {
-  @Get('/:bikeId') @Input(BikeIdDto) @Output(BikeDto)
+  @Get('/:bikeId')
+  @Input(BikeIdDto)
+  @Output(BikeDto)
   one(input: BikeIdDto): Promise<BikeDto> {
     return contract(input);
   }
-  @Post('/:bikeId/rentals') @Input(BookDto) @Output(RentalDto)
+
+  @Post('/:bikeId/rentals')
+  @Input(BookDto)
+  @Output(RentalDto)
   book(input: BookDto): Promise<RentalDto> {
     return contract(input);
   }

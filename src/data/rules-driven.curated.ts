@@ -39,16 +39,25 @@ const AmountEur = Preset(Field('leyyo.core.Integer'), Min(0), Max(100_000));
 const PersonName = (max: number) => Preset(Field('leyyo.core.PlainText'), Trim(), MinLength(2), MaxLength(max), Pii());
 
 class BikeDto {
-  @Title model!: string;
-  @AmountEur hourlyEur!: number;
+  @Title
+  model!: string;
+
+  @AmountEur
+  hourlyEur!: number;
 }
 class ShopDto {
-  @Title name!: string;
-  @PersonName(60) manager!: string;
+  @Title
+  name!: string;
+
+  @PersonName(60)
+  manager!: string;
 }
 class ReviewDto {
-  @Title headline!: string;
-  @PersonName(40) author!: string;
+  @Title
+  headline!: string;
+
+  @PersonName(40)
+  author!: string;
 }
 
 const bike = parseInput<BikeDto>({ model: '  Trail Blazer  ', hourlyEur: '9' }, BikeDto); // trimmed, cast
@@ -93,7 +102,9 @@ import { testKit } from '@leyyo/test'; // hide
 const FQN = defineNamespace('velo.shop');
 
 class IdDto {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 // src/rules/crud.ts: written once
 const Crud = defineRule(FQN.of('Crud'), (o: { entity: string; dto: new () => object }, Base) => {
@@ -101,15 +112,25 @@ const Crud = defineRule(FQN.of('Crud'), (o: { entity: string; dto: new () => obj
   // repository of the entity instead (\`inject(...)\` in the class) and keeps nothing here.
   const store = new Map<string, object>();
   class CrudApi extends Base {
-    @Get() @Output(arrayType(toNode(o.dto))) list(): object[] {
+    @Get()
+    @Output(arrayType(toNode(o.dto)))
+    list(): object[] {
       return [...store.values()];
     }
-    @Get('/:id') @Input(IdDto) @Output(o.dto) one(input: IdDto): object {
+
+    @Get('/:id')
+    @Input(IdDto)
+    @Output(o.dto)
+    one(input: IdDto): object {
       const found = store.get(input.id);
       if (found === undefined) throw new NotFoundError({ entity: o.entity, id: input.id });
       return found;
     }
-    @Post() @Input(o.dto) @Output(o.dto) create(input: { id: string }): object {
+
+    @Post()
+    @Input(o.dto)
+    @Output(o.dto)
+    create(input: { id: string }): object {
       store.set(input.id, input);
       return input;
     }
@@ -118,12 +139,18 @@ const Crud = defineRule(FQN.of('Crud'), (o: { entity: string; dto: new () => obj
 });
 
 class BikeDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') model!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  model!: string;
 }
 class ShopDto {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('leyyo.core.PlainText') city!: string;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  city!: string;
 }
 
 // The controllers: one line each
@@ -172,29 +199,46 @@ import { testKit } from '@leyyo/test'; // hide
 const FQN = defineNamespace('velo.shop');
 
 class ParentDto {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 class NewCommentDto {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
-  @Body() @Field('leyyo.core.PlainText') @MinLength(3) text!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Body()
+  @Field('leyyo.core.PlainText')
+  @MinLength(3)
+  text!: string;
 }
 class CommentsView {
-  @Field('leyyo.core.PlainText') on!: string;
-  @Field('string[]') comments!: string[];
+  @Field('leyyo.core.PlainText')
+  on!: string;
+
+  @Field('string[]')
+  comments!: string[];
 }
 class CommentCountView {
-  @Field('leyyo.core.Integer') count!: number;
+  @Field('leyyo.core.Integer')
+  count!: number;
 }
 
 // src/rules/comments.ts: written once for the whole company
 const comments = new Map<string, string[]>();
 const Comments = defineRule(FQN.of('Comments'), (o: { entity: string }, Base) => {
   class CommentsApi extends Base {
-    @Get('/:id/comments') @Input(ParentDto) @Output(CommentsView)
+    @Get('/:id/comments')
+    @Input(ParentDto)
+    @Output(CommentsView)
     listComments(input: ParentDto): CommentsView {
       return { on: \`\${o.entity} \${input.id}\`, comments: comments.get(\`\${o.entity}:\${input.id}\`) ?? [] };
     }
-    @Post('/:id/comments') @Input(NewCommentDto) @Output(CommentCountView)
+
+    @Post('/:id/comments')
+    @Input(NewCommentDto)
+    @Output(CommentCountView)
     addComment(input: NewCommentDto): CommentCountView {
       const key = \`\${o.entity}:\${input.id}\`;
       comments.set(key, [...(comments.get(key) ?? []), input.text]);
@@ -258,23 +302,33 @@ const FQN = defineNamespace('velo.shop');
 
 const List = defineRule(FQN.of('List'), (o: { items: () => object[]; item: new () => object }, Base) => {
   class ListApi extends Base {
-    @Get() @Output(arrayType(toNode(o.item))) list(): unknown[] {
+    @Get()
+    @Output(arrayType(toNode(o.item)))
+    list(): unknown[] {
       return o.items();
     }
   }
   return ListApi;
 });
 class FleetBikeView {
-  @Field('leyyo.core.PlainText') id!: string;
-  @Field('boolean') inService!: boolean;
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('boolean')
+  inService!: boolean;
 }
 class ParentDto {
-  @Path() @Field('leyyo.core.PlainText') id!: string;
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
 }
 const notes = new Map<string, string[]>();
 const Notes = defineRule(FQN.of('Notes'), (o: { entity: string }, Base) => {
   class NotesApi extends Base {
-    @Get('/:id/notes') @Input(ParentDto) @Output('string[]') notes(input: ParentDto): string[] {
+    @Get('/:id/notes')
+    @Input(ParentDto)
+    @Output('string[]')
+    notes(input: ParentDto): string[] {
       return notes.get(\`\${o.entity}:\${input.id}\`) ?? [];
     }
   }
@@ -342,7 +396,8 @@ const Attachments = defineRule(FQN.of('Attachments'), (o: AttachmentOptions, Bas
     });
   }
   class AttachmentsApi extends Base {
-    @Get('/:id/attachments') attachments() {
+    @Get('/:id/attachments')
+    attachments() {
       return { entity: o.entity, maxSizeMb: o.maxSizeMb, types: o.types };
     }
   }

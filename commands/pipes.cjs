@@ -98,9 +98,14 @@ function plan(p, curated, tag) {
 /** The class of a card, as shown and as run (`id` is the decorator's name in the run). */
 function classOf(x, id, p) {
   const call = x.call.replace(`@${p.name}(`, `@${id}(`);
-  return [`class ${x.dto.name} {`, `  @Field(${quote(x.fieldType)}) ${call} ${x.field}!: ${x.fieldTs};`, '}'].join(
-    '\n',
-  );
+  // every decorator on its own line, above its member (the user, 2026-12-03)
+  return [
+    `class ${x.dto.name} {`,
+    `  @Field(${quote(x.fieldType)})`,
+    `  ${call}`,
+    `  ${x.field}!: ${x.fieldTs};`,
+    '}',
+  ].join('\n');
 }
 
 /** The decorator box: the imports and the class. */
