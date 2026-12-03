@@ -1,7 +1,7 @@
 {
   "app#1": {
     "source": "app-mono/workspaces/config/test/config-changes.test.ts",
-    "code": "@Config('velo.orders.Db', { prefix: 'DB', path: 'orders.db' })\nclass DbConfig {\n  @Field('leyyo.core.PlainText') @ConfigKey() @Sealed() host = 'db.local';\n  @Field('leyyo.core.Integer') @ConfigKey({ validate: (v) => Number(v) <= 100 }) poolSize = 10;\n}\n\n@Injectable()\nclass Pool {\n  @OnConfigChange(DbConfig, 'poolSize') resize(next: number, previous: number) {\n    resized.push([previous, next]);\n  }\n}"
+    "code": "@Config('velo.orders.Db', { prefix: 'DB', path: 'orders.db' })\nclass DbConfig {\n  @Field('leyyo.core.PlainText')\n  @ConfigKey()\n  @Sealed()\n  host = 'db.local';\n  @Field('leyyo.core.Integer')\n  @ConfigKey({ validate: (v) => Number(v) <= 100 })\n  poolSize = 10;\n}\n\n@Injectable()\nclass Pool {\n  @OnConfigChange(DbConfig, 'poolSize')\n  resize(next: number, previous: number) {\n    resized.push([previous, next]);\n  }\n}"
   },
   "cli#1": {
     "source": "cli-mono/workspaces/manifest/test/gen.test.ts",
@@ -21,15 +21,15 @@
   },
   "cli#5": {
     "source": "cli-mono/workspaces/base/test/convert.test.ts",
-    "code": "leyyo convert nest (dry run, nothing written): 37 new item(s), 17 open; 17 file(s) change\nFQN prefix: velo.rentals\nmoved: src/rentals/bike-taken.exception.ts -> src/rentals/bike-taken.error.ts\ndeleted: src/app.module.ts (its content moved to the entry point)\nNext: grep -rn \"leyyo-convert\" . ; leyyo doctor checks the markers; leyyo convert clear removes the notes once the work is done."
+    "code": "leyyo convert nest (dry run, nothing written): 40 new item(s), 18 open; 27 file(s) change\nFQN prefix: velo.rentals\nmoved: src/rentals/bike-taken.exception.ts -> src/rentals/bike-taken.error.ts\ndeleted: src/app.module.ts (its content moved to the entry point)\nNext: grep -rn \"leyyo-convert\" . ; leyyo doctor checks the markers; leyyo convert clear removes the notes once the work is done."
   },
   "cli#6": {
     "source": "cli-mono/workspaces/base/test/convert.test.ts",
-    "code": "- Open: 17 (manual 8, review 3, contract 2, config 2, unsupported 1, unknown 1)\n- Notes: 20 (replaced 7, new 7, moved 2, redundant 4)\n- Closed: 0"
+    "code": "- Open: 18 (manual 8, review 4, contract 2, config 2, unsupported 1, unknown 1)\n- Notes: 22 (replaced 7, new 9, moved 2, redundant 4)\n- Closed: 0"
   },
   "common#1": {
     "source": "common-mono/workspaces/core/test/di.test.ts",
-    "code": "const KNEX = token<Knex>('velo.orders.Knex');\n\ncontainer.provide(KNEX, {\n  useFactory: () => knex({ client: 'pg', connection: config.get(DbConfig).url }),\n});\ncontainer.provide(S3Client, { useValue: new S3Client({ region: 'eu-central-1' }) });\n\n@Injectable()\nclass KnexPool {\n  @Inject(KNEX) accessor db!: Knex;\n  @OnShutdown() close() {\n    return this.db.destroy();\n  }\n}"
+    "code": "const KNEX = token<Knex>('velo.orders.Knex');\n\ncontainer.provide(KNEX, {\n  useFactory: () => knex({ client: 'pg', connection: config.get(DbConfig).url }),\n});\ncontainer.provide(S3Client, { useValue: new S3Client({ region: 'eu-central-1' }) });\n\n@Injectable()\nclass KnexPool {\n  @Inject(KNEX)\n  accessor db!: Knex;\n  @OnShutdown()\n  close() {\n    return this.db.destroy();\n  }\n}"
   },
   "common#10": {
     "source": "common-mono/workspaces/core/test/fixtures/standard-decorators/order.service.ts",
@@ -49,7 +49,7 @@
   },
   "common#2": {
     "source": "common-mono/workspaces/core/test/fixtures/no-modules/order.service.ts",
-    "code": "@Injectable()\nexport class OrderService {\n  @Inject(PaymentService) accessor payments!: PaymentService;\n}"
+    "code": "@Injectable()\nexport class OrderService {\n  @Inject(PaymentService)\n  accessor payments!: PaymentService;\n}"
   },
   "common#3": {
     "source": "common-mono/workspaces/i18n/test/texts.test.ts",
@@ -65,7 +65,7 @@
   },
   "common#6": {
     "source": "common-mono/workspaces/core/test/rule.test.ts",
-    "code": "const Identified = defineRule('velo.Identified', (o: { prefix: string }, Base) => {\n  class IdentifiedDto extends Base {\n    @Field('leyyo.core.PlainText | undefined') @ServerSet() @StartsWith(o.prefix) id?: string;\n  }\n  return IdentifiedDto;\n});\n\nclass OrderDto extends rules(Identified({ prefix: 'ord_' }), Timestamped()) {\n  @Field('leyyo.core.Integer') total!: number;\n}\n\nrulesOf(OrderDto);\n// [{ fqn: 'velo.Identified', params: { prefix: 'ord_' } },\n//  { fqn: 'velo.Timestamped', params: undefined }]"
+    "code": "const Identified = defineRule('velo.Identified', (o: { prefix: string }, Base) => {\n  class IdentifiedDto extends Base {\n    @Field('leyyo.core.PlainText | undefined')\n    @ServerSet()\n    @StartsWith(o.prefix)\n    id?: string;\n  }\n  return IdentifiedDto;\n});\n\nclass OrderDto extends rules(Identified({ prefix: 'ord_' }), Timestamped()) {\n  @Field('leyyo.core.Integer')\n  total!: number;\n}\n\nrulesOf(OrderDto);\n// [{ fqn: 'velo.Identified', params: { prefix: 'ord_' } },\n//  { fqn: 'velo.Timestamped', params: undefined }]"
   },
   "common#7": {
     "source": "common-mono/workspaces/core/test/override.test.ts",
@@ -73,7 +73,7 @@
   },
   "common#8": {
     "source": "common-mono/workspaces/core/test/developer-warning.test.ts",
-    "code": "@Config(FQN.of('DbConfig'), { prefix: 'DB' })\n@Suppress('leyyo.core.config.unmatched', 'DB_LEGACY_URL is still set for the old release')\nclass DbConfig {\n  @Field('leyyo.core.PlainText') url = 'postgres://db.local/orders';\n}"
+    "code": "@Config(FQN.of('DbConfig'), { prefix: 'DB' })\n@Suppress('leyyo.core.config.unmatched', 'DB_LEGACY_URL is still set for the old release')\nclass DbConfig {\n  @Field('leyyo.core.PlainText')\n  url = 'postgres://db.local/orders';\n}"
   },
   "common#9": {
     "source": "common-mono/workspaces/core/test/registry.test.ts",
@@ -81,7 +81,7 @@
   },
   "doc#1": {
     "source": "doc-mono/workspaces/openapi/test/openapi.test.ts",
-    "code": "class PersonDto {\n  @Field('leyyo.core.Email') email!: string;\n  @Field('string') @Email() emailAsSent!: string;\n}"
+    "code": "class PersonDto {\n  @Field('leyyo.core.Email')\n  email!: string;\n  @Field('string')\n  @Email()\n  emailAsSent!: string;\n}"
   },
   "doc#2": {
     "source": "doc-mono/workspaces/openapi/test/openapi.test.ts",
@@ -93,7 +93,7 @@
   },
   "entity#1": {
     "source": "entity-mono/workspaces/http/test/api.test.ts",
-    "code": "@Entity('velo.orders.OrderLine', { mode: 'current' })\nclass OrderLine {\n  @Field('object') @Relation(() => BikeModel) model!: { id: string };\n  @Field('object') @Relation(() => Branch) branch!: { id: string };\n  @Field('leyyo.core.Integer') quantity!: number;\n}\n\n// main.ts, once: the catalog's own entity, through its @Remote\npairSources.remote(BikeModel, container.get(BikeModelRemote));"
+    "code": "@Entity('velo.orders.OrderLine', { mode: 'current' })\nclass OrderLine {\n  @Field('object')\n  @Relation(() => BikeModel)\n  model!: { id: string };\n  @Field('object')\n  @Relation(() => Branch)\n  branch!: { id: string };\n  @Field('leyyo.core.Integer')\n  quantity!: number;\n}\n\n// main.ts, once: the catalog's own entity, through its @Remote\nlookupSources.remote(BikeModel, container.get(BikeModelRemote));"
   },
   "entity#10": {
     "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
@@ -101,7 +101,7 @@
   },
   "entity#11": {
     "source": "entity-mono/workspaces/base/test/encrypted.test.ts",
-    "code": "@Entity('velo.purchasing.Supplier', { isolation: ['tenant'] })\nclass Supplier {\n  @Field('leyyo.core.PlainText') name!: string;\n  @Field('leyyo.core.PlainText') @Encrypted() iban!: string;\n}"
+    "code": "@Entity('velo.purchasing.Supplier', { isolation: ['tenant'] })\nclass Supplier {\n  @Field('leyyo.core.PlainText')\n  name!: string;\n  @Field('leyyo.core.PlainText')\n  @Encrypted()\n  iban!: string;\n}"
   },
   "entity#2": {
     "source": "entity-mono/workspaces/http/test/api.test.ts",
@@ -109,7 +109,7 @@
   },
   "entity#3": {
     "source": "entity-mono/workspaces/http/test/api.test.ts",
-    "code": "@Entity('velo.orders.Order')\nclass Order {\n  @Field('leyyo.core.PlainText') id!: string;\n  @Field('leyyo.core.PlainText') @Filterable() status!: string;\n  @Field('leyyo.core.Integer') @Filterable() @Sortable() total!: number;\n  @Field('leyyo.core.PlainText') note!: string;\n}\n\nclass OrderRepo extends Repo {\n  constructor() {\n    super(Order, { collection: 'orders' });\n  }\n}"
+    "code": "@Entity('velo.orders.Order')\nclass Order {\n  @Field('leyyo.core.PlainText')\n  id!: string;\n  @Field('leyyo.core.PlainText')\n  @Filterable()\n  status!: string;\n  @Field('leyyo.core.Integer')\n  @Filterable()\n  @Sortable()\n  total!: number;\n  @Field('leyyo.core.PlainText')\n  note!: string;\n}\n\nclass OrderRepo extends Repo {\n  constructor() {\n    super(Order, { collection: 'orders' });\n  }\n}"
   },
   "entity#4": {
     "source": "entity-mono/workspaces/http/test/api.test.ts",
@@ -129,7 +129,7 @@
   },
   "entity#8": {
     "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
-    "code": "@Entity('velo.workshop.RepairTicket')\nclass RepairTicket {\n  @Field('leyyo.core.PlainText') @Boundary('branch') branchId!: string;\n}"
+    "code": "@Entity('velo.workshop.RepairTicket')\nclass RepairTicket {\n  @Field('leyyo.core.PlainText')\n  @Boundary('branch')\n  branchId!: string;\n}"
   },
   "entity#9": {
     "source": "entity-mono/workspaces/http/test/record-rules.test.ts",
@@ -169,7 +169,7 @@
   },
   "rule#3": {
     "source": "rule-mono/workspaces/validator/test/validator.test.ts",
-    "code": "class BikeModelDto {\n  @Field('string') @MaxLength(200) name!: string;\n}"
+    "code": "class BikeModelDto {\n  @Field('string')\n  @MaxLength(200)\n  name!: string;\n}"
   },
   "scheduler#1": {
     "source": "scheduler-mono/workspaces/base/test/metrics.test.ts",
@@ -181,7 +181,7 @@
   },
   "server#2": {
     "source": "server-mono/workspaces/base/test/http.test.ts",
-    "code": "export class RentalDto {\n  @Body() @Field('leyyo.core.PlainText') modelId!: string;\n  @Body() @Field('number') @Integer({ min: 18 }) riderAge!: number;\n}"
+    "code": "export class RentalDto {\n  @Body()\n  @Field('leyyo.core.PlainText')\n  modelId!: string;\n  @Body()\n  @Field('number')\n  @Integer({ min: 18 })\n  riderAge!: number;\n}"
   },
   "server#3": {
     "source": "server-mono/workspaces/base/test/http.test.ts",
