@@ -686,11 +686,12 @@ code {
 .ly-hero-agents > * + * {
   margin-top: 0.6rem;
 }
+/* As large as the slogan beside it (Starlight's own size of the hero title), in the brand's blue. */
 .ly-hero-agents-title {
-  font-size: var(--sl-text-lg);
-  font-weight: 500;
+  font-size: clamp(var(--sl-text-3xl), calc(0.25rem + 5vw), var(--sl-text-6xl));
+  font-weight: 600;
   line-height: var(--sl-line-height-headings);
-  color: var(--sl-color-white);
+  color: var(--sl-color-accent);
 }
 .ly-hero-agents ul {
   margin: 0.75rem 0 0;
@@ -716,9 +717,14 @@ code {
 .ly-hero-agents-more:hover {
   text-decoration: underline;
 }
+/* The slogan and the card share the width: two equal columns, the card as wide as its own. */
 @media (min-width: 50rem) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+  }
   .hero > .hero-html {
     align-self: center;
+    width: 100%;
   }
 }
 .ly-foreword {
