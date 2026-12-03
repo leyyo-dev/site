@@ -493,7 +493,7 @@
       }
     },
     "entity": {
-      "next": 53,
+      "next": 54,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -546,7 +546,8 @@
         "entity-search-hidden": { "n": 49 },
         "entity-records-missing-collection": { "n": 50 },
         "entity-records-schema-plan": { "n": 51 },
-        "entity-memory-store": { "n": 52 }
+        "entity-memory-store": { "n": 52 },
+        "entity-views": { "n": 53 }
       }
     },
     "errors": {

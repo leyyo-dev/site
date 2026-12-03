@@ -154,6 +154,28 @@
         "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.entity.FilterFieldError\",\n  \"params\": {\n    \"entity\": \"velo.fleet.Bike\",\n    \"field\": \"_trashId\",\n    \"use\": \"select\"\n  }\n}"
       }
     ],
+    "entity-views": [
+      {
+        "label": "card",
+        "code": "[\n  {\n    \"id\": \"b-18\",\n    \"frameNo\": \"VX-1043\",\n    \"batteryPercent\": 12\n  },\n  {\n    \"id\": \"b-17\",\n    \"frameNo\": \"VX-1042\",\n    \"batteryPercent\": 64\n  },\n  {\n    \"id\": \"b-19\",\n    \"frameNo\": \"VX-1044\",\n    \"batteryPercent\": 91\n  }\n]"
+      },
+      {
+        "label": "card.applied",
+        "code": "\"view=card\""
+      },
+      {
+        "label": "table",
+        "code": "[\n  {\n    \"id\": \"b-17\",\n    \"frameNo\": \"VX-1042\",\n    \"batteryPercent\": 64,\n    \"model\": \"city\"\n  },\n  {\n    \"id\": \"b-18\",\n    \"frameNo\": \"VX-1043\",\n    \"batteryPercent\": 12,\n    \"model\": \"cargo\"\n  },\n  {\n    \"id\": \"b-19\",\n    \"frameNo\": \"VX-1044\",\n    \"batteryPercent\": 91,\n    \"model\": \"city\"\n  }\n]"
+      },
+      {
+        "label": "wide.applied",
+        "code": "\"not applied\""
+      },
+      {
+        "label": "wide.vary",
+        "code": "\"Prefer\""
+      }
+    ],
     "entity-isolation": [
       {
         "label": "frame numbers",

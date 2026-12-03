@@ -24832,6 +24832,27 @@
       ]
     },
     {
+      "name": "EntityViewSettings",
+      "fqn": "leyyo.entity.EntityViewSettings",
+      "package": "@leyyo/entity",
+      "fields": [
+        {
+          "name": "views",
+          "type": "unknown",
+          "initial": "{}",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "canChangeFromHub",
+          "type": "boolean",
+          "initial": "false",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "OutboxSettings",
       "fqn": "leyyo.entity.OutboxSettings",
       "package": "@leyyo/entity",
@@ -35636,6 +35657,28 @@
       "prefix": "ENTITY_SCHEMA"
     },
     {
+      "fqn": "leyyo.entity.EntityView",
+      "kind": "decorator",
+      "name": "EntityView",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/entity-view.ts",
+      "line": 39,
+      "targets": [
+        "class"
+      ],
+      "repeat": "multiple"
+    },
+    {
+      "fqn": "leyyo.entity.EntityViewSettings",
+      "kind": "settings",
+      "name": "EntityViewSettings",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/entity-view.settings.ts",
+      "line": 11
+    },
+    {
       "fqn": "leyyo.entity.ExchangeRateMissingError",
       "kind": "error",
       "name": "ExchangeRateMissingError",
@@ -46322,7 +46365,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/policy.ts",
-      "line": 99,
+      "line": 103,
       "targets": [
         "class"
       ]

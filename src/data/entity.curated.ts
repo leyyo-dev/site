@@ -829,6 +829,92 @@ await app.stop(); // hide`,
     nest: 'A DTO per shape (`BikeListItemDto`, `BikeDetailDto`), or a `select` built from a query parameter by hand and checked by nobody; asking for another column means a new DTO.',
   },
   {
+    id: 'views',
+    level: 'build',
+    label: 'A named view of a list, picked with the Prefer header',
+    summary:
+      'A view is a named set of fields and a default order of an entity’s list: `@EntityView(\'card\', { fields, orderBy })` on the entity class, chosen by the client with the header `Prefer: view=card` on the list and filter routes of `@leyyo/entity-http`. So a card list on a phone and a table on a desktop read the same route with different fields, without a route per screen. The answer says `Preference-Applied: view=card` when the view was applied, and every list answer carries `Vary: Prefer`. `orderBy` of the call wins over the view’s; `fields` of the call leaves the view out; an unknown view is a hint not taken (RFC 7240), so the list answers as without it; `GET /:id` takes no view. The fields and the sort keys of a view are checked when the class is defined: each must be a field of the entity or a system field (`leyyo.entity.view.unknown-field`), a name is lower-case kebab-case (`leyyo.entity.view.invalid-name`), and there is one view per name (`leyyo.entity.view.repeated`). A view changes without a deploy: `EntityViewSettings` overrides a view or adds one per entity FQN (`{ "leyyo.entity.EntityViewSettings": { "views": { "velo.fleet.Bike": { "card": { "fields": ["frameNo"] } } } } }`), and the hub over both; the later layer wins: the class, the settings, the hub. A view whose field a list cannot read or sort by (`@Sortable`) is skipped with a warning, and the last good one of its name stays. `entityViews.find(fqn, name)` gives the view in force and `entityViews.of(fqn)` every view of the entity.',
+    examples: [
+      {
+        id: 'entity-views',
+        title: 'A card list and a table from one route',
+        intro:
+          'The phone shows bikes as cards with the frame number and the battery, lowest battery first; the desktop table shows more. Both call `GET /bikes`; the phone adds `Prefer: view=card`. A view the entity does not have changes nothing. `http` stands for the front end’s HTTP client; hidden lines give the service a security provider and three bikes.',
+        kind: 'run',
+        logs: false,
+        code: `// src/fleet/bike.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { HttpApi } from '@leyyo/common-http';
+import { Entity, EntityView, InList, Repo, Sortable } from '@leyyo/entity';
+import { EntityApi, EntityController } from '@leyyo/entity-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+${HARNESS}
+import { PlainSecurityProvider } from '@leyyo/security'; // hide
+
+const FQN = defineNamespace('velo.fleet');
+
+@EntityView('card', { fields: ['frameNo', 'batteryPercent'], orderBy: [{ name: 'batteryPercent', direction: 'asc' }] })
+@Entity(FQN, { isolation: ['tenant'] })
+class Bike {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @InList()
+  frameNo!: string;
+
+  @Field('leyyo.core.Integer')
+  @InList()
+  @Sortable()
+  batteryPercent!: number;
+
+  @Field('leyyo.core.PlainText')
+  @InList()
+  model!: string;
+}
+
+// src/fleet/bike.api.ts
+@HttpApi('/bikes')
+class BikeApi extends EntityApi(Bike) {}
+
+@Controller()
+class BikeController extends EntityController(BikeApi, Bike) {}
+
+// hide-start
+PlainSecurityProvider.create()
+  .security({ defaultSchemes: ['service'], schemes: { service: { extract: () => undefined, verify: () => undefined } } })
+  .attach();
+// hide-end
+${SETUP}
+// hide-start
+const bikes = new (class extends Repo<Bike> { constructor() { super(Bike, { collection: 'bikes', ids: 'given' }); } })();
+await bikes.insert({ id: 'b-17', frameNo: 'VX-1042', batteryPercent: 64, model: 'city' });
+await bikes.insert({ id: 'b-18', frameNo: 'VX-1043', batteryPercent: 12, model: 'cargo' });
+await bikes.insert({ id: 'b-19', frameNo: 'VX-1044', batteryPercent: 91, model: 'city' });
+const app = await testKit.app({ classes: [BikeController, HttpServerHost], config: { DEPLOY_ENV: 'development' } });
+const http = { get: (path: string, headers: Record<string, string> = {}) => app.inject({ method: 'GET', path, headers }) };
+// hide-end
+
+// the phone: GET /bikes with Prefer: view=card
+const card = await http.get('/bikes', { Prefer: 'view=card' });
+out('card', (card.body as { items: unknown[] }).items);
+out('card.applied', card.headers['Preference-Applied']);
+
+// the desktop: GET /bikes
+const table = await http.get('/bikes');
+out('table', (table.body as { items: unknown[] }).items);
+
+// a view the entity does not have: a hint not taken
+const wide = await http.get('/bikes', { Prefer: 'view=wide' });
+out('wide.applied', wide.headers['Preference-Applied'] ?? 'not applied');
+out('wide.vary', wide.headers['Vary']);
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A route or a DTO per screen (`BikeCardDto`, `BikeRowDto`), or a `view` query parameter read by hand in each controller; changing the fields of a screen is a deploy.',
+  },
+  {
     id: 'isolation',
     level: 'scale',
     label: 'Isolation: one store, records that never mix',

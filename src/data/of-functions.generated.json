@@ -1386,8 +1386,9 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "signature": "(input: { ids: string[]; }) => Promise<{ readonly items: readonly DisplayLookup[]; }>",
+      "doc": "`POST .../lookups` with `{ ids }`.",
       "file": "workspaces/base/src/relations.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "lookupsOf",
@@ -1395,8 +1396,9 @@
       "package": "@leyyo/entity-graphql",
       "repo": "entity-mono",
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
+      "doc": "The display lookups of the given ids, in one call (`productLookupsOf(ids)`).",
       "file": "workspaces/graphql/src/entity-resolver.ts",
-      "line": 113
+      "line": 114
     },
     {
       "name": "lookupsOf",
@@ -1404,8 +1406,9 @@
       "package": "@leyyo/entity-http",
       "repo": "entity-mono",
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
+      "doc": "`POST /lookups` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 332
+      "line": 333
     },
     {
       "name": "lookupsOf",
@@ -1713,8 +1716,9 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "signature": "(record: T) => unknown",
+      "doc": "Reads the field's value from a record, for filtering and sorting it.",
       "file": "workspaces/http/src/list-filter.ts",
-      "line": 56
+      "line": 57
     },
     {
       "name": "of",
@@ -2372,8 +2376,9 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "signature": "(recordClass: AnyClass) => AnyClass",
+      "doc": "The policy class of a record class.",
       "file": "workspaces/base/src/policy.ts",
-      "line": 85
+      "line": 89
     },
     {
       "name": "portKindOf",
@@ -2541,8 +2546,9 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "signature": "(input: { ids: string[]; }) => Promise<{ readonly items: readonly EntityDocument[]; }>",
+      "doc": "`POST .../refs` with `{ ids }`.",
       "file": "workspaces/base/src/relations.ts",
-      "line": 58
+      "line": 60
     },
     {
       "name": "refsOf",
@@ -2550,8 +2556,9 @@
       "package": "@leyyo/entity-http",
       "repo": "entity-mono",
       "signature": "(input: IdsInput) => Promise<HttpList<EntityDocument>>",
+      "doc": "`POST /refs` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 334
+      "line": 336
     },
     {
       "name": "rejectionCodeOf",
