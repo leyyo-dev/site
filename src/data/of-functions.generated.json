@@ -1,0 +1,3297 @@
+{
+  "functions": [
+    {
+      "name": "actionOf",
+      "call": "recordAccess.actionOf",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(read: RecordRead) => string | undefined",
+      "doc": "The action of the active call for this kind of read (`@AuthorizeQuery`, `@AuthorizeRecord`).",
+      "file": "workspaces/base/src/record-access.ts",
+      "line": 87
+    },
+    {
+      "name": "addressOf",
+      "call": "DeveloperError.addressOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(key: string) => string | undefined",
+      "doc": "The page of a developer error or warning key on the leyyo site.",
+      "file": "workspaces/core/src/errors/base.error.ts",
+      "line": 597
+    },
+    {
+      "name": "addressOf",
+      "call": "LateSetupError.addressOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(key: string) => string | undefined",
+      "doc": "The page of a developer error or warning key on the leyyo site.",
+      "file": "workspaces/core/src/errors/base.error.ts",
+      "line": 597
+    },
+    {
+      "name": "afterOf",
+      "call": "bucketPager.afterOf",
+      "package": "@leyyo/bucket",
+      "repo": "bucket-mono",
+      "signature": "(request: BucketListRequest) => string | undefined",
+      "doc": "The token a page starts after.",
+      "file": "workspaces/base/src/pager.ts",
+      "line": 22
+    },
+    {
+      "name": "afterOf",
+      "call": "retryTool.afterOf",
+      "package": "@leyyo/util-retry",
+      "repo": "util-mono",
+      "signature": "(value: string | undefined) => number | undefined",
+      "doc": "The milliseconds of a `Retry-After` value (HTTP and the protocols that copy it).",
+      "file": "workspaces/retry/src/types.ts",
+      "line": 109
+    },
+    {
+      "name": "ancestorsOf",
+      "call": "recordTree.ancestorsOf",
+      "package": "@leyyo/security-entity",
+      "repo": "entity-mono",
+      "signature": "(cls: AnyClass) => readonly AnyClass[]",
+      "doc": "The classes that may hold a record of `cls` at some level above it.",
+      "file": "workspaces/security/src/record-tree.ts",
+      "line": 11
+    },
+    {
+      "name": "anyOf",
+      "call": "testMatch.anyOf",
+      "package": "@leyyo/core/testing",
+      "repo": "common-mono",
+      "signature": "(type: abstract new (...args: never[]) => unknown) => TestMatcher",
+      "doc": "A matcher of any value made by `type` (`instanceof`), or of that primitive type.",
+      "file": "workspaces/core/src/testing/test-match.ts",
+      "line": 39
+    },
+    {
+      "name": "attributeOf",
+      "call": "callAttributes.attributeOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(key: Token<unknown>) => string | undefined",
+      "doc": "The attribute of the field of `key`, if it names one.",
+      "file": "workspaces/core/src/asl/call-attributes.ts",
+      "line": 30
+    },
+    {
+      "name": "authOf",
+      "call": "gcpCredentials.authOf",
+      "package": "@leyyo/cloud-gcp",
+      "repo": "cloud-mono",
+      "signature": "(options: GcpCredentialsOptions) => Promise<GoogleAuth>",
+      "doc": "The `GoogleAuth` the options name, for the `authClient` of an SDK client.",
+      "file": "workspaces/gcp/src/types.ts",
+      "line": 84
+    },
+    {
+      "name": "bannerOf",
+      "call": "bannerOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(pkg: PackageFile) => string",
+      "doc": "The banner block of a package name (leyyo rule `ban`).",
+      "file": "workspaces/base/src/local/files.ts",
+      "line": 77
+    },
+    {
+      "name": "baseOf",
+      "call": "mediaTypes.baseOf",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "signature": "(mediaType: string) => string",
+      "doc": "The type without its parameters, in lower case.",
+      "file": "workspaces/base/src/media-types.ts",
+      "line": 78
+    },
+    {
+      "name": "baseUrlOf",
+      "call": "remoteServices.baseUrlOf",
+      "package": "@leyyo/util-remote",
+      "repo": "util-mono",
+      "signature": "(cls: AnyClass) => string | undefined",
+      "doc": "The HTTP address of the service, its function read now.",
+      "file": "workspaces/remote/src/types.ts",
+      "line": 68
+    },
+    {
+      "name": "bearerOf",
+      "call": "azureCredentials.bearerOf",
+      "package": "@leyyo/cloud-azure",
+      "repo": "cloud-mono",
+      "signature": "(credential: TokenCredential, scopes: string | readonly string[]) => AzureBearerProvider",
+      "doc": "The bearer token of REST calls for the scopes (e.g.",
+      "file": "workspaces/azure/src/types.ts",
+      "line": 103
+    },
+    {
+      "name": "bearerOf",
+      "call": "gcpCredentials.bearerOf",
+      "package": "@leyyo/cloud-gcp",
+      "repo": "cloud-mono",
+      "signature": "(auth: GoogleAuth) => GcpBearerProvider",
+      "doc": "The access token of REST calls, as `tokenProvider` of an `HttpClient`.",
+      "file": "workspaces/gcp/src/types.ts",
+      "line": 90
+    },
+    {
+      "name": "callOf",
+      "call": "openaiComputer.callOf",
+      "package": "@leyyo/llm-openai",
+      "repo": "llm-mono",
+      "signature": "(call: LlmToolCall) => OpenaiComputerCall | undefined",
+      "doc": "The computer call of a tool call.",
+      "file": "workspaces/openai/src/types.ts",
+      "line": 106
+    },
+    {
+      "name": "causeOf",
+      "call": "ormErrorMapper.causeOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(e: unknown) => unknown",
+      "doc": "The error of the database library an error of an ORM wraps.",
+      "file": "workspaces/base/src/error-mapper.ts",
+      "line": 51
+    },
+    {
+      "name": "chainOf",
+      "call": "packageGuard.chainOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(packageName: string) => ReadonlySet<string>",
+      "doc": "The chain of `packageName`.",
+      "file": "workspaces/core/src/registry/package-guard.ts",
+      "line": 139
+    },
+    {
+      "name": "chainOf",
+      "call": "PackageGuard#chainOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(packageName: string) => ReadonlySet<string>",
+      "doc": "The chain of `packageName`.",
+      "file": "workspaces/core/src/registry/package-guard.ts",
+      "line": 139
+    },
+    {
+      "name": "changesOf",
+      "call": "entityFiles.changesOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(def: EntityDefinition, before: EntityDocument | undefined, after: EntityDocument) => FileChange[]",
+      "doc": "The changes of a write by hook.",
+      "file": "workspaces/base/src/file-relations.ts",
+      "line": 69
+    },
+    {
+      "name": "checkOneOf",
+      "call": "checkOneOf",
+      "package": "@leyyo/rule",
+      "repo": "rule-mono",
+      "signature": "(rule: string, value: unknown, option: string, values: readonly unknown[]) => void",
+      "doc": "One of `values`, when given.",
+      "file": "workspaces/base/src/options.ts",
+      "line": 130
+    },
+    {
+      "name": "classFqnOf",
+      "call": "classFqnOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(given: string | Namespace, className: unknown, decorator: string) => string",
+      "doc": "The FQN a class decorator gives its class.",
+      "file": "workspaces/core/src/registry/fqn.ts",
+      "line": 252
+    },
+    {
+      "name": "classOf",
+      "call": "config.classOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
+      "doc": "The section class a reference names.",
+      "file": "workspaces/core/src/config/engine.ts",
+      "line": 603
+    },
+    {
+      "name": "classOf",
+      "call": "ConfigEngine#classOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
+      "doc": "The section class a reference names.",
+      "file": "workspaces/core/src/config/engine.ts",
+      "line": 603
+    },
+    {
+      "name": "classOf",
+      "call": "setupChecks.classOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(config: AnyClass | undefined, example: string) => string",
+      "doc": "The driver class a setup builds, for the examples of its errors.",
+      "file": "workspaces/core/src/provider/setup-checks.ts",
+      "line": 39
+    },
+    {
+      "name": "classOf",
+      "call": "redisErrors.classOf",
+      "package": "@leyyo/util-redis",
+      "repo": "util-mono",
+      "signature": "<C>(e: unknown, classes: RedisErrorClasses<C>) => C | undefined",
+      "doc": "The class of `classes` for the kind of `e`.",
+      "file": "workspaces/redis/src/types.ts",
+      "line": 31
+    },
+    {
+      "name": "classOfNode",
+      "call": "classOfNode",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: RefNode) => (abstract new (...args: never[]) => unknown) | undefined",
+      "doc": "The class a type node names (by FQN or by the synthetic name of `classNode`), or the class made for a shape of that FQN, if any.",
+      "file": "workspaces/core/src/types/type-registry.ts",
+      "line": 370
+    },
+    {
+      "name": "classRulesOf",
+      "call": "classRulesOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => readonly FieldValidator[]",
+      "doc": "The class-level rules of a DTO.",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 1042
+    },
+    {
+      "name": "codeOf",
+      "call": "networkErrors.codeOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(e: unknown) => string | undefined",
+      "doc": "The network code of an error.",
+      "file": "workspaces/core/src/provider/network-errors.ts",
+      "line": 41
+    },
+    {
+      "name": "codeOf",
+      "call": "testTool.codeOf",
+      "package": "@leyyo/core/testing",
+      "repo": "common-mono",
+      "signature": "(work: () => unknown) => string | undefined",
+      "doc": "The key (`code`) of the `DeveloperError` that `work` throws.",
+      "file": "workspaces/core/src/testing/test-tool.ts",
+      "line": 83
+    },
+    {
+      "name": "codeOf",
+      "call": "grpcStatus.codeOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(status: number) => number",
+      "doc": "The gRPC status code of an HTTP status.",
+      "file": "workspaces/base/src/wire/status.ts",
+      "line": 109
+    },
+    {
+      "name": "commentOf",
+      "call": "convertMarkers.commentOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(file: string) => string",
+      "doc": "The comment of a file.",
+      "file": "workspaces/base/src/convert/convert-record.ts",
+      "line": 113
+    },
+    {
+      "name": "configOptionsOf",
+      "call": "configOptionsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => ConfigOptions | undefined",
+      "doc": "Options of a config section, inherited ones included.",
+      "file": "workspaces/core/src/config/decorators.ts",
+      "line": 156
+    },
+    {
+      "name": "configTokenOf",
+      "call": "setupChecks.configTokenOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(className: string) => string",
+      "doc": "The FQN token of a driver's config, as its fix names it.",
+      "file": "workspaces/core/src/provider/setup-checks.ts",
+      "line": 43
+    },
+    {
+      "name": "conflictsOf",
+      "call": "registry.conflictsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
+      "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
+      "file": "workspaces/core/src/registry/registry.ts",
+      "line": 865
+    },
+    {
+      "name": "conflictsOf",
+      "call": "Registry#conflictsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
+      "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
+      "file": "workspaces/core/src/registry/registry.ts",
+      "line": 865
+    },
+    {
+      "name": "containerOf",
+      "call": "containerOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(instance: object) => Container",
+      "doc": "The container that created the instance.",
+      "file": "workspaces/core/src/di/container.ts",
+      "line": 1284
+    },
+    {
+      "name": "contentOf",
+      "call": "editorSyntax.contentOf",
+      "package": "@leyyo/core/editor",
+      "repo": "common-mono",
+      "signature": "(literal: ts.StringLiteralLike, sourceFile: ts.SourceFile) => EditorSpan",
+      "doc": "The span of the content of a string literal, without its quotes.",
+      "file": "workspaces/core/src/editor/syntax.ts",
+      "line": 17
+    },
+    {
+      "name": "coverOf",
+      "call": "ruleRelations.coverOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(rule: string) => CoverOf",
+      "doc": "What a rule covers, the rules equal to the covered ones included.",
+      "file": "workspaces/core/src/pipeline/rule-relations.ts",
+      "line": 42
+    },
+    {
+      "name": "credentialOf",
+      "call": "azureCredentials.credentialOf",
+      "package": "@leyyo/cloud-azure",
+      "repo": "cloud-mono",
+      "signature": "(options: AzureCredentialsOptions) => TokenCredential",
+      "doc": "A `TokenCredential` for an SDK client.",
+      "file": "workspaces/azure/src/types.ts",
+      "line": 96
+    },
+    {
+      "name": "dayOf",
+      "call": "datePartsTool.dayOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(value: unknown) => string | undefined",
+      "doc": "The UTC day of an ISO 8601 text or a `Date` as `yyyy-mm-dd`.",
+      "file": "workspaces/base/src/date-parts.ts",
+      "line": 16
+    },
+    {
+      "name": "declaredSourcesOf",
+      "call": "declaredSourcesOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => ReadonlyMap<string, FieldSource>",
+      "doc": "The sources the class's fields declare, by field.",
+      "file": "workspaces/http/src/source.ts",
+      "line": 174
+    },
+    {
+      "name": "decoratorsOf",
+      "call": "registry.decoratorsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
+      "doc": "Decorators effective on the class.",
+      "file": "workspaces/core/src/registry/registry.ts",
+      "line": 1077
+    },
+    {
+      "name": "decoratorsOf",
+      "call": "Registry#decoratorsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
+      "doc": "Decorators effective on the class.",
+      "file": "workspaces/core/src/registry/registry.ts",
+      "line": 1077
+    },
+    {
+      "name": "defaultSourceOf",
+      "call": "inputShapes.defaultSourceOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(method: HttpMethod) => HttpSource",
+      "doc": "Where the fields of a route's input go when nothing else says.",
+      "file": "workspaces/http/src/input-shape.ts",
+      "line": 37
+    },
+    {
+      "name": "delayOf",
+      "call": "retryTool.delayOf",
+      "package": "@leyyo/util-retry",
+      "repo": "util-mono",
+      "signature": "(options: RetryOptions, attempt: number, random?: () => number) => number",
+      "doc": "The wait before try `attempt + 1` after try `attempt` failed (1 for the first one), in whole milliseconds.",
+      "file": "workspaces/retry/src/types.ts",
+      "line": 102
+    },
+    {
+      "name": "descendantsOf",
+      "call": "recordTree.descendantsOf",
+      "package": "@leyyo/security-entity",
+      "repo": "entity-mono",
+      "signature": "(cls: AnyClass) => readonly AnyClass[]",
+      "doc": "The classes whose records may be below a record of `cls` at some level.",
+      "file": "workspaces/security/src/record-tree.ts",
+      "line": 13
+    },
+    {
+      "name": "devComposeOf",
+      "call": "devComposeOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(catalog: DevCatalog) => DevCompose",
+      "doc": "The compose file of a catalog.",
+      "file": "workspaces/base/src/local/dev-compose.ts",
+      "line": 62
+    },
+    {
+      "name": "dialectOf",
+      "call": "SqlKyselyTypeEntry#dialectOf",
+      "package": "@leyyo/sql-kysely",
+      "repo": "sql-mono",
+      "signature": "(database: SqlBase) => Dialect",
+      "doc": "The dialect over the connection's own client.",
+      "file": "workspaces/kysely/src/registry.ts",
+      "line": 45
+    },
+    {
+      "name": "discriminatorOf",
+      "call": "variants.discriminatorOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: TypeNode) => VariantDiscriminator | undefined",
+      "doc": "How a union picks its member (the union of a field's `node`, so a field's own discriminator counts).",
+      "file": "workspaces/core/src/pipeline/variants.ts",
+      "line": 60
+    },
+    {
+      "name": "docOf",
+      "call": "docOf",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "(cls: AnyClass, member?: string) => DocInfo",
+      "doc": "What the doc decorators say about a class (`member` left out) or one of its members.",
+      "file": "workspaces/base/src/decorators.ts",
+      "line": 134
+    },
+    {
+      "name": "duplicateOf",
+      "call": "packageGuard.duplicateOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(packageName: string, moduleUrl?: string) => DeveloperError",
+      "doc": "The error of a second copy of `packageName`, with the folders of both copies when they are known.",
+      "file": "workspaces/core/src/registry/package-guard.ts",
+      "line": 90
+    },
+    {
+      "name": "duplicateOf",
+      "call": "PackageGuard#duplicateOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(packageName: string, moduleUrl?: string) => DeveloperError",
+      "doc": "The error of a second copy of `packageName`, with the folders of both copies when they are known.",
+      "file": "workspaces/core/src/registry/package-guard.ts",
+      "line": 90
+    },
+    {
+      "name": "emptyNoteOf",
+      "call": "emptyNoteOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(word: string, listing: Listing, installed: ReadonlySet<string>) => string | undefined",
+      "doc": "Why a listing is empty, for a note beside it.",
+      "file": "workspaces/manifest/src/listing.ts",
+      "line": 81
+    },
+    {
+      "name": "endOf",
+      "call": "dateTool.endOf",
+      "package": "@leyyo/util-date",
+      "repo": "util-mono",
+      "signature": "(date: DateInput, unit: TimeUnit) => Date",
+      "doc": "The last millisecond of the unit that holds `date`.",
+      "file": "workspaces/date/src/types.ts",
+      "line": 41
+    },
+    {
+      "name": "endpointsOf",
+      "call": "WebhookStore#endpointsOf",
+      "package": "@leyyo/webhook",
+      "repo": "webhook-mono",
+      "signature": "(owner: string) => Promise<readonly WebhookEndpointRecord[]>",
+      "doc": "The endpoints of an owner that are not disabled.",
+      "file": "workspaces/base/src/store.ts",
+      "line": 130
+    },
+    {
+      "name": "engineOf",
+      "call": "templateCli.engineOf",
+      "package": "@leyyo/template",
+      "repo": "template-mono",
+      "signature": "(request: TemplateCliRequest, root: string, load?: TemplateCliLoader) => Promise<TemplateEngineClass>",
+      "doc": "The engine class of the project for the request.",
+      "file": "workspaces/base/src/template-cli.ts",
+      "line": 49
+    },
+    {
+      "name": "entryOf",
+      "call": "ormSqlType.entryOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "<E>(types: Readonly<Record<string, E>>, type: string, asker: OrmSqlTypeAsker) => E",
+      "doc": "The entry of a type.",
+      "file": "workspaces/base/src/sql-type.ts",
+      "line": 55
+    },
+    {
+      "name": "envOf",
+      "call": "cacheTool.envOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(env: Readonly<NodeJS.ProcessEnv>) => NodeJS.ProcessEnv",
+      "doc": "`env` with `NODE_COMPILE_CACHE` set to `compileCacheDir`, so the compile cache of every project grows in one place instead of the temp folder.",
+      "file": "workspaces/base/src/local/cache.ts",
+      "line": 56
+    },
+    {
+      "name": "envOf",
+      "call": "testTool.envOf",
+      "package": "@leyyo/core/testing",
+      "repo": "common-mono",
+      "signature": "(prefix: string, env?: Readonly<Record<string, string | undefined>>) => Readonly<Record<string, string>>",
+      "doc": "The non-empty variables that start with `<prefix>_`, keyed by the rest of the name in camelCase (`LLM_OPENAI_EMBEDDING_MODEL` -> `embeddingModel`).",
+      "file": "workspaces/core/src/testing/test-tool.ts",
+      "line": 127
+    },
+    {
+      "name": "errorClassOf",
+      "call": "bucketFsLocalFiles.errorClassOf",
+      "package": "@leyyo/bucket-fs",
+      "repo": "bucket-mono",
+      "signature": "(e: unknown) => BucketErrorClass | undefined",
+      "doc": "The error class of an error of the file system.",
+      "file": "workspaces/fs/src/files.ts",
+      "line": 75
+    },
+    {
+      "name": "errorClassOf",
+      "call": "graphHttp.errorClassOf",
+      "package": "@leyyo/graphdb",
+      "repo": "graphdb-mono",
+      "signature": "(e: unknown) => GraphErrorClass | undefined",
+      "doc": "The error class of `@leyyo/graphdb` for a failure of the `http-client` provider.",
+      "file": "workspaces/base/src/http.ts",
+      "line": 74
+    },
+    {
+      "name": "errorOf",
+      "call": "redisSingleServer.errorOf",
+      "package": "@leyyo/cache-redis",
+      "repo": "cache-mono",
+      "signature": "(user: SingleServerUser, kind: \"cluster\" | \"proxy\", shared?: string) => DeveloperError",
+      "doc": "The developer error for a driver that needs one server and got a cluster node or a proxy.",
+      "file": "workspaces/redis/src/single-server.ts",
+      "line": 48
+    },
+    {
+      "name": "errorOf",
+      "call": "testTool.errorOf",
+      "package": "@leyyo/core/testing",
+      "repo": "common-mono",
+      "signature": "(work: () => unknown) => unknown",
+      "doc": "What `work` throws, or `undefined` when it returns.",
+      "file": "workspaces/core/src/testing/test-tool.ts",
+      "line": 73
+    },
+    {
+      "name": "errorOf",
+      "call": "grpcStatus.errorOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(failure: GrpcFailure) => PublicError | undefined",
+      "doc": "The Leyyo error a failure carries, or `undefined` when it carries none (another server) or its `ErrorInfo` cannot be read (bytes or params that are broken).",
+      "file": "workspaces/base/src/wire/status.ts",
+      "line": 130
+    },
+    {
+      "name": "errorOf",
+      "call": "testKit.errorOf",
+      "package": "@leyyo/test",
+      "repo": "test-mono",
+      "signature": "(outcome: unknown) => BaseError | undefined",
+      "doc": "The error of an outcome (a call result, an HTTP reply, a thrown value), as its class.",
+      "file": "workspaces/base/src/test-kit.ts",
+      "line": 35
+    },
+    {
+      "name": "eventOf",
+      "call": "entityNames.eventOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(topic: string) => EntityEvent | undefined",
+      "doc": "The event of a topic made by `eventTopic`, read from its last segment.",
+      "file": "workspaces/base/src/entity-names.ts",
+      "line": 149
+    },
+    {
+      "name": "expectedOf",
+      "call": "packageStability.expectedOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(dir: string, folder: string, json: PackageJson) => Stability | undefined",
+      "doc": "The stability the package should get, when it is known from its role.",
+      "file": "workspaces/base/src/local/stability.ts",
+      "line": 73
+    },
+    {
+      "name": "extensionOf",
+      "call": "mediaTypes.extensionOf",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "signature": "(mediaType: string) => string | undefined",
+      "doc": "The extension a file of the type is named with, without the dot (`jpg` for `image/jpeg`).",
+      "file": "workspaces/base/src/media-types.ts",
+      "line": 83
+    },
+    {
+      "name": "extensionsOf",
+      "call": "mediaTypes.extensionsOf",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "signature": "(mediaType: string) => readonly string[]",
+      "doc": "Every extension of the type (`jpg`, `jpeg`).",
+      "file": "workspaces/base/src/media-types.ts",
+      "line": 85
+    },
+    {
+      "name": "extraModeOf",
+      "call": "extraModeOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => ExtraMode | undefined",
+      "doc": "What the DTO does with undeclared input fields by its own word (`@Dto({ extra })`, `@Strict`, `@AllowExtraProperties`, the marker of its record).",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 445
+    },
+    {
+      "name": "failureOf",
+      "call": "GraphHttpRequest#failureOf",
+      "package": "@leyyo/graphdb",
+      "repo": "graphdb-mono",
+      "signature": "(status: number, json: Record<string, unknown> | undefined, text: string) => unknown",
+      "doc": "The failure of an answer that is not ok, from its status and its JSON, or from its text when it is not JSON (`json` is then `undefined`).",
+      "file": "workspaces/base/src/http.ts",
+      "line": 39
+    },
+    {
+      "name": "failureOf",
+      "call": "grpcStatus.failureOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(error: PublicError, status: number, locale?: string) => GrpcFailure",
+      "doc": "The failure of an error answer.",
+      "file": "workspaces/base/src/wire/status.ts",
+      "line": 119
+    },
+    {
+      "name": "fieldOfInput",
+      "call": "WalkContext#fieldOfInput",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T>(field: string, run: () => T) => T",
+      "doc": "Runs the visit of a top-level field of the input, as JSON unless the field is one of `WalkOptions.json.except`.",
+      "file": "workspaces/core/src/types/walk.ts",
+      "line": 328
+    },
+    {
+      "name": "fieldsOf",
+      "call": "awsCredentials.fieldsOf",
+      "package": "@leyyo/cloud-aws",
+      "repo": "cloud-mono",
+      "signature": "<B extends AwsCredentialsBase>(base: B) => AwsCredentialsFieldsClass<B>",
+      "doc": "The base class with the credential fields (`AwsCredentialsFields`) as `@Field`s, read under the prefix of the `@Config` that extends it.",
+      "file": "workspaces/aws/src/types.ts",
+      "line": 97
+    },
+    {
+      "name": "fieldsOf",
+      "call": "azureCredentials.fieldsOf",
+      "package": "@leyyo/cloud-azure",
+      "repo": "cloud-mono",
+      "signature": "<B extends AzureCredentialsBase>(base: B) => AzureCredentialsFieldsClass<B>",
+      "doc": "The base class with the credential fields (`AzureCredentialsFields`) as `@Field`s, read under the prefix of the `@Config` that extends it.",
+      "file": "workspaces/azure/src/types.ts",
+      "line": 82
+    },
+    {
+      "name": "fieldsOf",
+      "call": "gcpCredentials.fieldsOf",
+      "package": "@leyyo/cloud-gcp",
+      "repo": "cloud-mono",
+      "signature": "<B extends GcpCredentialsBase>(base: B) => GcpCredentialsFieldsClass<B>",
+      "doc": "The base class with the credential fields (`GcpCredentialsFields`) as `@Field`s, read under the prefix of the `@Config` that extends it.",
+      "file": "workspaces/gcp/src/types.ts",
+      "line": 72
+    },
+    {
+      "name": "fieldsOf",
+      "call": "fieldsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => readonly FieldSpec[]",
+      "doc": "The fields of a DTO class with their types and rules, in declaration order.",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 1143
+    },
+    {
+      "name": "fieldsOf",
+      "call": "entityFiles.fieldsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(def: EntityDefinition) => readonly EntityField[]",
+      "doc": "The file fields of an entity.",
+      "file": "workspaces/base/src/file-relations.ts",
+      "line": 48
+    },
+    {
+      "name": "fieldsOfNode",
+      "call": "fieldsOfNode",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: TypeNode) => readonly FieldSpec[] | undefined",
+      "doc": "The fields of the DTO a type node names.",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 1010
+    },
+    {
+      "name": "fileOf",
+      "call": "veloLogos.fileOf",
+      "package": "@leyyo/test-velo",
+      "repo": "test-mono",
+      "signature": "(id: string) => URL",
+      "doc": "The SVG file of a logo.",
+      "file": "workspaces/velo/src/logos.ts",
+      "line": 12
+    },
+    {
+      "name": "filterOf",
+      "call": "TimeseriesRedis.filterOf",
+      "package": "@leyyo/timeseries-redis",
+      "repo": "timeseries-mono",
+      "signature": "(range: TimeseriesRange) => string[]",
+      "doc": "The `TS.MRANGE` filter of a range.",
+      "file": "workspaces/redis/src/redis.ts",
+      "line": 148
+    },
+    {
+      "name": "firstOfEqual",
+      "call": "firstOfEqual",
+      "package": "@leyyo/rule",
+      "repo": "rule-mono",
+      "signature": "(values: readonly unknown[]) => boolean[]",
+      "doc": "For each value, whether it is the first of the values equal to it (`isEqual`).",
+      "file": "workspaces/base/src/values.ts",
+      "line": 29
+    },
+    {
+      "name": "formatOf",
+      "call": "formatOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => FormatInfo | undefined",
+      "doc": "The format type of a name (`leyyo.core.Email`).",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 1448
+    },
+    {
+      "name": "formatPrimitiveOf",
+      "call": "formatPrimitiveOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => FormatPrimitive | undefined",
+      "doc": "The primitive a format type casts to (`leyyo.core.Integer` → `number`, `leyyo.core.Email` → `string`), by the validator of its FQN.",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 1439
+    },
+    {
+      "name": "formOf",
+      "call": "llmsDoc.formOf",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => LlmsForm",
+      "doc": "Which form `llms.md` of the package in `dir` takes, from the type keyword of its package.json.",
+      "file": "workspaces/build/src/llms.ts",
+      "line": 34
+    },
+    {
+      "name": "fqnEditorOf",
+      "call": "fqnEditorOf",
+      "package": "@leyyo/cli-ts",
+      "repo": "cli-mono",
+      "signature": "(engine: () => FqnEngine | undefined) => EditorEntry",
+      "doc": "The FQN features with the engine `engine` answers.",
+      "file": "workspaces/ts/src/fqn-editor.ts",
+      "line": 309
+    },
+    {
+      "name": "fqnOf",
+      "call": "editorSyntax.fqnOf",
+      "package": "@leyyo/core/editor",
+      "repo": "common-mono",
+      "signature": "(ts: TypeScript, node: ts.Node | undefined, prefix: string | undefined, className?: string) => string | undefined",
+      "doc": "The FQN an expression gives, as `leyyo g` writes them.",
+      "file": "workspaces/core/src/editor/syntax.ts",
+      "line": 30
+    },
+    {
+      "name": "genericsOf",
+      "call": "genericsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => DtoGenerics",
+      "doc": "The type parameters of a DTO class.",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 802
+    },
+    {
+      "name": "gitDirOf",
+      "call": "gitDirOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(root: string) => string | undefined",
+      "doc": "The git folder of `root` without running git.",
+      "file": "workspaces/base/src/local/git.ts",
+      "line": 52
+    },
+    {
+      "name": "graceOf",
+      "call": "timeLimits.graceOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(timeoutMs: number) => number",
+      "doc": "The grace of a handler that ran out of `timeoutMs` without `handlerGraceMs` of its own.",
+      "file": "workspaces/core/src/handler/time-limits.ts",
+      "line": 10
+    },
+    {
+      "name": "groupOf",
+      "call": "bucketPager.groupOf",
+      "package": "@leyyo/bucket",
+      "repo": "bucket-mono",
+      "signature": "(key: string, request: BucketListRequest) => string | undefined",
+      "doc": "The group of a key under the delimiter of the request, ending with it (`a/b/` of `a/b/c` under `/`), or `undefined` when the key has none past the prefix.",
+      "file": "workspaces/base/src/pager.ts",
+      "line": 17
+    },
+    {
+      "name": "grpcApiOf",
+      "call": "grpcApiOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(cls: AnyClass) => GrpcApiSpec | undefined",
+      "doc": "The contract of a class (its own `@GrpcApi` or the one it extends), when it has one.",
+      "file": "workspaces/base/src/contract/grpc-api.ts",
+      "line": 146
+    },
+    {
+      "name": "handoverOf",
+      "call": "IsolatedRunnerLeyyo#handoverOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => unknown",
+      "doc": "What the main thread handed this worker under `name`.",
+      "file": "workspaces/core/src/isolated/isolated.ts",
+      "line": 273
+    },
+    {
+      "name": "handshakeOf",
+      "call": "handshakeOf",
+      "package": "@leyyo/websocket",
+      "repo": "websocket-mono",
+      "signature": "(request: WsUpgradeRequest) => WsHandshake",
+      "doc": "The handshake of an upgrade request.",
+      "file": "workspaces/base/src/ws/provider.ts",
+      "line": 232
+    },
+    {
+      "name": "hashOf",
+      "call": "lazyRecords.hashOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(kind: string, data: unknown) => string",
+      "doc": "The hash of a declaration, as `leyyo gen` writes it into a record.",
+      "file": "workspaces/core/src/catalog/lazy-records.ts",
+      "line": 64
+    },
+    {
+      "name": "hashOf",
+      "call": "OrderBook#hashOf",
+      "package": "@leyyo/nest-vs-leyyo-shared",
+      "repo": "nest-vs-leyyo-mono",
+      "signature": "(password: string) => string",
+      "doc": "The hash of a password, as a sign-up keeps it.",
+      "file": "workspaces/shared/src/shop-data.ts",
+      "line": 100
+    },
+    {
+      "name": "hashOf",
+      "call": "ShopData#hashOf",
+      "package": "@leyyo/nest-vs-leyyo-shared",
+      "repo": "nest-vs-leyyo-mono",
+      "signature": "(password: string) => string",
+      "doc": "The hash of a password, as a sign-up keeps it.",
+      "file": "workspaces/shared/src/shop-data.ts",
+      "line": 100
+    },
+    {
+      "name": "heldOf",
+      "call": "unionMembers.heldOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: TypeNode, primitiveOf: (name: string) => string | undefined) => HeldMember | undefined",
+      "doc": "The first held member of any union in `node`, or `undefined`.",
+      "file": "workspaces/core/src/types/union-members.ts",
+      "line": 27
+    },
+    {
+      "name": "hookOf",
+      "call": "entityFiles.hookOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(name: string) => EntityFileHook | undefined",
+      "doc": "The hook of the name, when `@leyyo/file` is loaded and the application attached it.",
+      "file": "workspaces/base/src/file-relations.ts",
+      "line": 50
+    },
+    {
+      "name": "hostDataOf",
+      "call": "lazyRecords.hostDataOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass, decorators: LazyHostDecorators) => LazyHostData",
+      "doc": "The declaration of a loaded host class in the shape of its record (`LazyHostData`), in the order `leyyo gen` writes it, so `verify(fqn, lazyRecords.hostDataOf(cls, ...))` compares the two.",
+      "file": "workspaces/core/src/catalog/lazy-records.ts",
+      "line": 82
+    },
+    {
+      "name": "hostOf",
+      "call": "hostOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => DecoratorEntry | undefined",
+      "doc": "The host entry of a class, if it has one.",
+      "file": "workspaces/core/src/handler/endpoint.ts",
+      "line": 184
+    },
+    {
+      "name": "hostOf",
+      "call": "transportPolicy.hostOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(address: string) => string",
+      "doc": "The host of an address as `check` reads it.",
+      "file": "workspaces/core/src/infra/transport-policy.ts",
+      "line": 115
+    },
+    {
+      "name": "idTypeOf",
+      "call": "OrmListing.idTypeOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass, field: string) => OrmIdType",
+      "doc": "The id type of a field of a class by its `@Field`.",
+      "file": "workspaces/base/src/listing.ts",
+      "line": 145
+    },
+    {
+      "name": "idValueOf",
+      "call": "OrmListing.idValueOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(id: string, idType: OrmIdType | undefined) => unknown",
+      "doc": "An id as the database's key takes it.",
+      "file": "workspaces/base/src/listing.ts",
+      "line": 158
+    },
+    {
+      "name": "indexPathsOf",
+      "call": "EntityGraph#indexPathsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(owner: AnyClass) => string[]",
+      "doc": "The id paths of an owner that need an index, e.g.",
+      "file": "workspaces/base/src/graph.ts",
+      "line": 93
+    },
+    {
+      "name": "instanceOf",
+      "call": "AssertChain#instanceOf",
+      "package": "@leyyo/rule-assert",
+      "repo": "rule-mono",
+      "signature": "(options: readonly import(\"@leyyo/core\").AnyClass[]) => import(\"./chain.ts\").AssertChain<T>",
+      "doc": "`IsInstanceOf` of `@leyyo/rule-validator`.",
+      "file": "workspaces/assert/src/rules.ts",
+      "line": 296
+    },
+    {
+      "name": "invokerOf",
+      "call": "IsolatedRunnerLeyyo#invokerOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => IsolatedInvoker | undefined",
+      "doc": "The invoker of the name.",
+      "file": "workspaces/core/src/isolated/isolated.ts",
+      "line": 258
+    },
+    {
+      "name": "IsInstanceOf",
+      "call": "IsInstanceOf",
+      "package": "@leyyo/rule-validator",
+      "repo": "rule-mono",
+      "signature": "(options: readonly AnyClass[]) => import(\"@leyyo/core\").UniversalDecorator",
+      "doc": "An instance of one of `classes` (or of a subclass).",
+      "file": "workspaces/validator/src/list.ts",
+      "line": 237
+    },
+    {
+      "name": "itemOf",
+      "call": "CosmosCollection#itemOf",
+      "package": "@leyyo/document-cosmos",
+      "repo": "document-mono",
+      "signature": "(key: string, value: DocumentValue) => Item",
+      "doc": "The item of a document.",
+      "file": "workspaces/cosmos/src/cosmos.ts",
+      "line": 641
+    },
+    {
+      "name": "itemsOf",
+      "call": "limitWarnings.itemsOf",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(text: string, packageName: string) => readonly string[]",
+      "doc": "The ids of the open `hot` items of the to-do list `text` that name `packageName`.",
+      "file": "workspaces/build/src/limit-warnings.ts",
+      "line": 26
+    },
+    {
+      "name": "itemsOf",
+      "call": "entityFiles.itemsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(def: EntityDefinition, doc: EntityDocument) => EntityFileItem[]",
+      "doc": "The files of a record, each with its field and hook, in field order without repeats.",
+      "file": "workspaces/base/src/file-relations.ts",
+      "line": 64
+    },
+    {
+      "name": "keyIdOf",
+      "call": "hubSigning.keyIdOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(secret: string) => Promise<string>",
+      "doc": "The id of a key, as signatures carry it.",
+      "file": "workspaces/core/src/hook/hub-signing.ts",
+      "line": 174
+    },
+    {
+      "name": "keyOf",
+      "call": "CacheAsideLink#keyOf",
+      "package": "@leyyo/cache-aside",
+      "repo": "cache-mono",
+      "signature": "(value: T) => string",
+      "doc": "The key of a value.",
+      "file": "workspaces/aside/src/cache-aside.ts",
+      "line": 164
+    },
+    {
+      "name": "keyOf",
+      "call": "contractNames.keyOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: TypeNode) => string",
+      "doc": "The identity of a type expression in contracts.",
+      "file": "workspaces/core/src/types/contract-names.ts",
+      "line": 64
+    },
+    {
+      "name": "keyOf",
+      "call": "DerivationContext#keyOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The identity of a class in contracts (`contractNames.keyOfClass`).",
+      "file": "workspaces/core/src/types/derived-name.ts",
+      "line": 8
+    },
+    {
+      "name": "keyOf",
+      "call": "entityRunIsolation.keyOf",
+      "package": "@leyyo/flow-entity",
+      "repo": "flow-mono",
+      "signature": "(isolation: Readonly<Record<string, string>> | undefined) => string",
+      "doc": "The key of isolation values, as a task record keeps it.",
+      "file": "workspaces/entity/src/entity-run-isolation.ts",
+      "line": 37
+    },
+    {
+      "name": "keyOf",
+      "call": "TimeseriesRedis.keyOf",
+      "package": "@leyyo/timeseries-redis",
+      "repo": "timeseries-mono",
+      "signature": "(measurement: string, field: string, tags?: Readonly<Record<string, string>>) => string",
+      "doc": "The key of a field's series.",
+      "file": "workspaces/redis/src/redis.ts",
+      "line": 131
+    },
+    {
+      "name": "keyOfClass",
+      "call": "contractNames.keyOfClass",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The identity of a class in contracts (`keyOf` of its node).",
+      "file": "workspaces/core/src/types/contract-names.ts",
+      "line": 66
+    },
+    {
+      "name": "keysOf",
+      "call": "hubSigning.keysOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(own?: HubSigningKeys) => HubSigningKeys",
+      "doc": "The keys an area checks its downstream messages with.",
+      "file": "workspaces/core/src/hook/hub-signing.ts",
+      "line": 94
+    },
+    {
+      "name": "keywordsOf",
+      "call": "packageStability.keywordsOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(json: PackageJson) => Stability[]",
+      "doc": "The stability keywords the package carries (none, one, or both by mistake).",
+      "file": "workspaces/base/src/local/stability.ts",
+      "line": 63
+    },
+    {
+      "name": "kindOf",
+      "call": "redisSingleServer.kindOf",
+      "package": "@leyyo/cache-redis",
+      "repo": "cache-mono",
+      "signature": "(client: RedisClient) => Promise<RedisServerKind>",
+      "doc": "What the server of an open client is (`PING`, then `INFO cluster`).",
+      "file": "workspaces/redis/src/single-server.ts",
+      "line": 43
+    },
+    {
+      "name": "kindOf",
+      "call": "kindOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(value: unknown) => string",
+      "doc": "Kind of a value for messages.",
+      "file": "workspaces/core/src/types/walk.ts",
+      "line": 235
+    },
+    {
+      "name": "kindOf",
+      "call": "ormErrorMapper.kindOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(e: unknown) => OrmErrorKind | undefined",
+      "doc": "The kind an ORM gives an error itself (by its code or class name), if any.",
+      "file": "workspaces/base/src/error-mapper.ts",
+      "line": 46
+    },
+    {
+      "name": "labelOf",
+      "call": "contractNames.labelOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: TypeNode) => string",
+      "doc": "How an error names a type expression.",
+      "file": "workspaces/core/src/types/contract-names.ts",
+      "line": 71
+    },
+    {
+      "name": "languageOf",
+      "call": "errorTexts.languageOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(error: BaseError, language?: string) => string",
+      "doc": "The language the message of `error` is written in for `language` (the locale of the running call by default).",
+      "file": "workspaces/core/src/asl/language.ts",
+      "line": 178
+    },
+    {
+      "name": "languageOf",
+      "call": "languagePolicy.languageOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(tag: string) => string",
+      "doc": "The language subtag of an accepted tag.",
+      "file": "workspaces/core/src/asl/language-policy.ts",
+      "line": 22
+    },
+    {
+      "name": "lazyFqnOf",
+      "call": "lazyFqnOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(entry: LazyEntryLike) => string",
+      "doc": "The FQN a lazy declaration names.",
+      "file": "workspaces/core/src/handler/lazy-host.ts",
+      "line": 141
+    },
+    {
+      "name": "levelOf",
+      "call": "logger.levelOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => LogLevel",
+      "doc": "The level of a logger name.",
+      "file": "workspaces/core/src/log/logger.ts",
+      "line": 1030
+    },
+    {
+      "name": "levelOf",
+      "call": "LogRules#levelOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => LogLevel | undefined",
+      "doc": "The level of a logger name.",
+      "file": "workspaces/core/src/log/logger.ts",
+      "line": 50
+    },
+    {
+      "name": "levelOf",
+      "call": "RootLogger#levelOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => LogLevel",
+      "doc": "The level of a logger name.",
+      "file": "workspaces/core/src/log/logger.ts",
+      "line": 1030
+    },
+    {
+      "name": "lineOf",
+      "call": "packageStability.lineOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(stability: Stability) => string",
+      "doc": "The README line of a stability.",
+      "file": "workspaces/base/src/local/stability.ts",
+      "line": 77
+    },
+    {
+      "name": "linesOf",
+      "call": "TimeseriesVictoria.linesOf",
+      "package": "@leyyo/timeseries-victoria",
+      "repo": "timeseries-mono",
+      "signature": "(points: readonly TimeseriesStampedPoint[]) => string",
+      "doc": "The line protocol of points, one line each.",
+      "file": "workspaces/victoria/src/victoria.ts",
+      "line": 134
+    },
+    {
+      "name": "listOf",
+      "call": "listOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(word: string, manifests: readonly Manifest[]) => Listing | undefined",
+      "doc": "The listing of `word` (`errors`, `config`, `routes`...",
+      "file": "workspaces/manifest/src/listing.ts",
+      "line": 274
+    },
+    {
+      "name": "localeOf",
+      "call": "grpcStatus.localeOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(failure: GrpcFailure) => string | undefined",
+      "doc": "The locale of a failure's `google.rpc.LocalizedMessage`.",
+      "file": "workspaces/base/src/wire/status.ts",
+      "line": 124
+    },
+    {
+      "name": "lockOf",
+      "call": "packageNamespace.lockOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => NamespaceLock | undefined",
+      "doc": "The lock kept in the package.json of `dir`, or `undefined` without one.",
+      "file": "workspaces/manifest/src/package-namespace.ts",
+      "line": 21
+    },
+    {
+      "name": "lockOf",
+      "call": "namespaceTool.lockOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(root: string) => NamespaceLock | undefined",
+      "doc": "The lock in the manifest of the package at `root`, or `undefined` without one.",
+      "file": "workspaces/core/src/registry/namespace-tool.ts",
+      "line": 42
+    },
+    {
+      "name": "lookupOf",
+      "call": "addressGuard.lookupOf",
+      "package": "@leyyo/http",
+      "repo": "http-mono",
+      "signature": "(options: AddressGuardOptions) => LookupFunction",
+      "doc": "A `lookup` for `net.connect` (and the libraries that take one).",
+      "file": "workspaces/base/src/address-guard.ts",
+      "line": 72
+    },
+    {
+      "name": "lookupsOf",
+      "call": "LookupSource#lookupsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the live records of the ids, in their order.",
+      "file": "workspaces/base/src/relations.ts",
+      "line": 36
+    },
+    {
+      "name": "lookupsOf",
+      "call": "RemoteLookupSource#lookupsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(input: { ids: string[]; }) => Promise<{ readonly items: readonly DisplayLookup[]; }>",
+      "file": "workspaces/base/src/relations.ts",
+      "line": 57
+    },
+    {
+      "name": "lookupsOf",
+      "call": "EntityResolverShape#lookupsOf",
+      "package": "@leyyo/entity-graphql",
+      "repo": "entity-mono",
+      "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
+      "file": "workspaces/graphql/src/entity-resolver.ts",
+      "line": 113
+    },
+    {
+      "name": "lookupsOf",
+      "call": "EntityApiShape#lookupsOf",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
+      "file": "workspaces/http/src/api.ts",
+      "line": 332
+    },
+    {
+      "name": "lookupsOf",
+      "call": "OrmListing#lookupsOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the ids, in their order.",
+      "file": "workspaces/base/src/listing.ts",
+      "line": 267
+    },
+    {
+      "name": "lookupsOf",
+      "call": "OrmDrizzle#lookupsOf",
+      "package": "@leyyo/orm-drizzle",
+      "repo": "orm-mono",
+      "signature": "(key: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the ids of a table, in their order.",
+      "file": "workspaces/drizzle/src/drizzle.ts",
+      "line": 561
+    },
+    {
+      "name": "lookupsOf",
+      "call": "OrmMikroorm#lookupsOf",
+      "package": "@leyyo/orm-mikroorm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the ids of an entity, in their order.",
+      "file": "workspaces/mikroorm/src/mikroorm.ts",
+      "line": 602
+    },
+    {
+      "name": "lookupsOf",
+      "call": "OrmMongoose#lookupsOf",
+      "package": "@leyyo/orm-mongoose",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the ids of a model, in their order.",
+      "file": "workspaces/mongoose/src/mongoose.ts",
+      "line": 418
+    },
+    {
+      "name": "lookupsOf",
+      "call": "OrmPrisma#lookupsOf",
+      "package": "@leyyo/orm-prisma",
+      "repo": "orm-mono",
+      "signature": "(model: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the ids of a model, in their order.",
+      "file": "workspaces/prisma/src/prisma.ts",
+      "line": 706
+    },
+    {
+      "name": "lookupsOf",
+      "call": "OrmSequelize#lookupsOf",
+      "package": "@leyyo/orm-sequelize",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the ids of a model, in their order.",
+      "file": "workspaces/sequelize/src/sequelize.ts",
+      "line": 729
+    },
+    {
+      "name": "lookupsOf",
+      "call": "OrmTypeorm#lookupsOf",
+      "package": "@leyyo/orm-typeorm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
+      "doc": "The lookups of the ids of an entity, in their order.",
+      "file": "workspaces/typeorm/src/typeorm.ts",
+      "line": 767
+    },
+    {
+      "name": "mapErrorOf",
+      "call": "pipeline.mapErrorOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(thrown: unknown, ctx: HandlerContext, onFailure: (failure: unknown) => void) => unknown",
+      "doc": "The error to answer with.",
+      "file": "workspaces/core/src/handler/pipeline.ts",
+      "line": 74
+    },
+    {
+      "name": "mapErrorOf",
+      "call": "PipelineSettings#mapErrorOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(thrown: unknown, ctx: HandlerContext, onFailure: (failure: unknown) => void) => unknown",
+      "doc": "The error to answer with.",
+      "file": "workspaces/core/src/handler/pipeline.ts",
+      "line": 74
+    },
+    {
+      "name": "maxAgeOf",
+      "call": "BrokerNats.maxAgeOf",
+      "package": "@leyyo/broker-nats",
+      "repo": "broker-mono",
+      "signature": "(topic: string, own?: Pick<BrokerNatsOptions, \"streamMaxAgeMs\" | \"dlqMaxAgeMs\">) => number",
+      "doc": "How long the stream of a topic keeps a message, in milliseconds.",
+      "file": "workspaces/nats/src/nats.ts",
+      "line": 450
+    },
+    {
+      "name": "methodsOf",
+      "call": "HttpRouter#methodsOf",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "signature": "(path: string) => string[]",
+      "doc": "The methods with a route for `path`, in the order they were added.",
+      "file": "workspaces/base/src/server/router.ts",
+      "line": 153
+    },
+    {
+      "name": "mssqlOf",
+      "call": "ormSqlType.mssqlOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(settings: object, own?: { readonly trustServerCertificate?: unknown; }) => { readonly options: { readonly encrypt: boolean; readonly trustServerCertificate: boolean; }; readonly tls: TransportTls; }",
+      "doc": "The TLS options of SQL Server (tedious, the `mssql` library).",
+      "file": "workspaces/base/src/sql-type.ts",
+      "line": 105
+    },
+    {
+      "name": "nameOf",
+      "call": "contractNames.nameOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The name of a class in contracts.",
+      "file": "workspaces/core/src/types/contract-names.ts",
+      "line": 53
+    },
+    {
+      "name": "nameOf",
+      "call": "DerivationContext#nameOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The name of a class in contracts (`contractNames.nameOf`), e.g.",
+      "file": "workspaces/core/src/types/derived-name.ts",
+      "line": 6
+    },
+    {
+      "name": "nameOf",
+      "call": "headerAliases.nameOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(alias: string) => string | undefined",
+      "doc": "The plain name (lower case) an incoming header name stands for, or `undefined`.",
+      "file": "workspaces/core/src/asl/header-aliases.ts",
+      "line": 52
+    },
+    {
+      "name": "nameOf",
+      "call": "messagingPolicyTool.nameOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(target: MessagingTarget) => string",
+      "doc": "The name of a target given by its name or by its policy.",
+      "file": "workspaces/core/src/hook/messaging-policy.ts",
+      "line": 36
+    },
+    {
+      "name": "nameOf",
+      "call": "nameOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(target: Target) => string",
+      "doc": "Display name of a class, function or object.",
+      "file": "workspaces/core/src/registry/fqn.ts",
+      "line": 130
+    },
+    {
+      "name": "nameOf",
+      "call": "graphqlUnions.nameOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(members: readonly AnyClass[]) => string | undefined",
+      "doc": "The name given to the union of exactly these members.",
+      "file": "workspaces/base/src/graphql-unions.ts",
+      "line": 23
+    },
+    {
+      "name": "nameOf",
+      "call": "grpcStatus.nameOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(code: number) => string",
+      "doc": "The name of a gRPC status code, e.g.",
+      "file": "workspaces/base/src/wire/status.ts",
+      "line": 107
+    },
+    {
+      "name": "nameOf",
+      "call": "mongooseSchemas.nameOf",
+      "package": "@leyyo/orm-mongoose",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The name of the model of a class.",
+      "file": "workspaces/mongoose/src/schema.ts",
+      "line": 26
+    },
+    {
+      "name": "nameOf",
+      "call": "sequelizeModels.nameOf",
+      "package": "@leyyo/orm-sequelize",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The name of the model of a class.",
+      "file": "workspaces/sequelize/src/model.ts",
+      "line": 40
+    },
+    {
+      "name": "nameOf",
+      "call": "typeormSchemas.nameOf",
+      "package": "@leyyo/orm-typeorm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The name of the entity of a class.",
+      "file": "workspaces/typeorm/src/entity-schema.ts",
+      "line": 137
+    },
+    {
+      "name": "nameOfNode",
+      "call": "contractNames.nameOfNode",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: RefNode) => string",
+      "doc": "The name of a named type node in contracts.",
+      "file": "workspaces/core/src/types/contract-names.ts",
+      "line": 58
+    },
+    {
+      "name": "notInstanceOf",
+      "call": "AssertChain#notInstanceOf",
+      "package": "@leyyo/rule-assert",
+      "repo": "rule-mono",
+      "signature": "(options: readonly import(\"@leyyo/core\").AnyClass[]) => import(\"./chain.ts\").AssertChain<T>",
+      "doc": "`NotInstanceOf` of `@leyyo/rule-validator`.",
+      "file": "workspaces/assert/src/rules.ts",
+      "line": 326
+    },
+    {
+      "name": "NotInstanceOf",
+      "call": "NotInstanceOf",
+      "package": "@leyyo/rule-validator",
+      "repo": "rule-mono",
+      "signature": "(options: readonly AnyClass[]) => import(\"@leyyo/core\").UniversalDecorator",
+      "doc": "Not an instance of any of `classes` (or of their subclasses).",
+      "file": "workspaces/validator/src/list.ts",
+      "line": 248
+    },
+    {
+      "name": "of",
+      "call": "BucketReportedError.of",
+      "package": "@leyyo/bucket",
+      "repo": "bucket-mono",
+      "signature": "(kind: BucketErrorClass, message: string, cause: unknown) => BucketReportedError",
+      "doc": "A reported failure of `kind`, caused by `cause` (an error of the library or a lower layer).",
+      "file": "workspaces/base/src/bucket-reported.error.ts",
+      "line": 53
+    },
+    {
+      "name": "of",
+      "call": "deprecationWarnings.of",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(manifest: Manifest) => readonly string[]",
+      "doc": "One line per class or member where only one of the two is written.",
+      "file": "workspaces/build/src/deprecation-warnings.ts",
+      "line": 11
+    },
+    {
+      "name": "of",
+      "call": "limitWarnings.of",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(dir: string, todoFile: string | undefined) => readonly string[]",
+      "doc": "The warning lines for the package in `dir` against the to-do list in `todoFile`.",
+      "file": "workspaces/build/src/limit-warnings.ts",
+      "line": 18
+    },
+    {
+      "name": "of",
+      "call": "sessions.of",
+      "package": "@leyyo/caller-session",
+      "repo": "caller-mono",
+      "signature": "(ctx: HandlerContext) => Session",
+      "doc": "The session of the call of `ctx`.",
+      "file": "workspaces/session/src/sessions.ts",
+      "line": 174
+    },
+    {
+      "name": "of",
+      "call": "packageNamespace.of",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => NamespaceLock | undefined",
+      "doc": "The namespace of the package in `dir`.",
+      "file": "workspaces/manifest/src/package-namespace.ts",
+      "line": 19
+    },
+    {
+      "name": "of",
+      "call": "HttpFilterField#of",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(record: T) => unknown",
+      "file": "workspaces/http/src/list-filter.ts",
+      "line": 56
+    },
+    {
+      "name": "of",
+      "call": "HttpList.of",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "<T>(items: readonly T[], paging?: HttpPaging) => HttpList<T>",
+      "doc": "A list answer.",
+      "file": "workspaces/http/src/list.ts",
+      "line": 69
+    },
+    {
+      "name": "of",
+      "call": "inputShapes.of",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(route: HttpRoute, defaultSource?: HttpSource) => InputShape",
+      "doc": "The shape of the input of `route`.",
+      "file": "workspaces/http/src/input-shape.ts",
+      "line": 35
+    },
+    {
+      "name": "of",
+      "call": "mediaVersion.of",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(type: string, version: number) => string",
+      "doc": "A media type naming a version.",
+      "file": "workspaces/http/src/media-version.ts",
+      "line": 52
+    },
+    {
+      "name": "of",
+      "call": "ConfigLoadError.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
+      "doc": "Creates an error of this class holding `items`.",
+      "file": "workspaces/core/src/errors/multiple.error.ts",
+      "line": 23
+    },
+    {
+      "name": "of",
+      "call": "deprecations.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass, member?: string) => DeprecatedOptions | undefined",
+      "doc": "The deprecation of a class itself, or of a member of it (declared on it or a parent).",
+      "file": "workspaces/core/src/registry/deprecated.ts",
+      "line": 135
+    },
+    {
+      "name": "of",
+      "call": "errorHeaders.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(error: unknown) => Readonly<Record<string, string>> | undefined",
+      "doc": "The headers of `error`, merged with those of its causes (`cause`, the `$causes` of a `BaseError`.",
+      "file": "workspaces/core/src/errors/error-headers.ts",
+      "line": 21
+    },
+    {
+      "name": "of",
+      "call": "FormatTool#of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(value: unknown, options?: O) => T",
+      "doc": "Like `parse`, for values written in code (tests, constants).",
+      "file": "workspaces/core/src/pipeline/format.ts",
+      "line": 32
+    },
+    {
+      "name": "of",
+      "call": "inputWriteMarks.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(raw: unknown) => InputWrite | undefined",
+      "doc": "The mark of `raw`, when it has one.",
+      "file": "workspaces/core/src/pipeline/input.ts",
+      "line": 353
+    },
+    {
+      "name": "of",
+      "call": "jsonInput.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(raw: unknown) => { readonly except: ReadonlySet<string>; } | undefined",
+      "doc": "The mark of `raw`, when it has one.",
+      "file": "workspaces/core/src/pipeline/input.ts",
+      "line": 122
+    },
+    {
+      "name": "of",
+      "call": "lazyRecords.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(kind: string) => readonly LazyRecord[]",
+      "doc": "The records of an area (`scheduler`, ...), in the order they were registered.",
+      "file": "workspaces/core/src/catalog/lazy-records.ts",
+      "line": 60
+    },
+    {
+      "name": "of",
+      "call": "List.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T>(...items: T[]) => List<T>",
+      "doc": "Creates a list holding `items`.",
+      "file": "workspaces/core/src/types/list.ts",
+      "line": 18
+    },
+    {
+      "name": "of",
+      "call": "MultipleError.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
+      "doc": "Creates an error of this class holding `items`.",
+      "file": "workspaces/core/src/errors/multiple.error.ts",
+      "line": 23
+    },
+    {
+      "name": "of",
+      "call": "Namespace#of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(name: string) => FqnName",
+      "doc": "The FQN of a name in this namespace.",
+      "file": "workspaces/core/src/registry/fqn.ts",
+      "line": 193
+    },
+    {
+      "name": "of",
+      "call": "RuleViolationError.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(spec: { readonly fqn: string; readonly message: string; readonly variants?: Readonly<Record<string, string>>; }, path: string, params: ErrorParams) => RuleViolationError",
+      "doc": "The violation of a validator at `path`.",
+      "file": "workspaces/core/src/pipeline/rule-violation.error.ts",
+      "line": 19
+    },
+    {
+      "name": "of",
+      "call": "sourceSettings.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<O extends object, C extends object>(value: O | ConfigRef<C>, own: ConfigClass<C> | undefined, owner: SourceOwner, defaultName: string) => SourceSettings<O, C>",
+      "doc": "The settings of a value of `.configure(...)`.",
+      "file": "workspaces/core/src/config/source-settings.ts",
+      "line": 47
+    },
+    {
+      "name": "of",
+      "call": "stereotypes.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(target: StereotypeTarget) => StereotypeEntry | undefined",
+      "doc": "The role of `target` itself.",
+      "file": "workspaces/core/src/registry/stereotype.ts",
+      "line": 281
+    },
+    {
+      "name": "of",
+      "call": "Stereotypes#of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(target: StereotypeTarget) => StereotypeEntry | undefined",
+      "doc": "The role of `target` itself.",
+      "file": "workspaces/core/src/registry/stereotype.ts",
+      "line": 281
+    },
+    {
+      "name": "of",
+      "call": "TypeCheckError.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
+      "doc": "Creates an error of this class holding `items`.",
+      "file": "workspaces/core/src/errors/multiple.error.ts",
+      "line": 23
+    },
+    {
+      "name": "of",
+      "call": "ValidationError.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
+      "doc": "Creates an error of this class holding `items`.",
+      "file": "workspaces/core/src/errors/multiple.error.ts",
+      "line": 23
+    },
+    {
+      "name": "of",
+      "call": "valueDisplays.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(target: object | string) => ReadonlyMap<string, ValueDisplay> | undefined",
+      "doc": "The display fields of every value of a literal or an enum that has some, by the text of the value.",
+      "file": "workspaces/core/src/types/value-displays.ts",
+      "line": 54
+    },
+    {
+      "name": "of",
+      "call": "variants.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(type: VariantMember) => readonly VariantRule[]",
+      "doc": "The rules registered for a type.",
+      "file": "workspaces/core/src/pipeline/variants.ts",
+      "line": 54
+    },
+    {
+      "name": "of",
+      "call": "editorDefinitions.of",
+      "package": "@leyyo/core/editor",
+      "repo": "common-mono",
+      "signature": "(context: EditorContext) => Definitions",
+      "doc": "The definitions of every source file of the package of `context` (no tests).",
+      "file": "workspaces/core/src/editor/definitions.ts",
+      "line": 24
+    },
+    {
+      "name": "of",
+      "call": "recordTies.of",
+      "package": "@leyyo/delayed-entity",
+      "repo": "delayed-mono",
+      "signature": "(entity: AnyClass | string, id: string, options?: TieOptions) => RecordTie",
+      "doc": "A tie to a record.",
+      "file": "workspaces/entity/src/record-ties.ts",
+      "line": 46
+    },
+    {
+      "name": "of",
+      "call": "SampleBuilder#of",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "(schema: JsonSchema, place: string) => unknown",
+      "doc": "A sample of a schema the builder wrote (or a schema made of its parts, such as a request body).",
+      "file": "workspaces/base/src/sample.ts",
+      "line": 119
+    },
+    {
+      "name": "of",
+      "call": "SchemaBuilder#of",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "(type: TypeInput) => JsonSchema",
+      "doc": "The schema of a type.",
+      "file": "workspaces/base/src/schema.ts",
+      "line": 352
+    },
+    {
+      "name": "of",
+      "call": "datePartsTool.of",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(value: unknown) => DateDimension | undefined",
+      "doc": "The UTC parts of an ISO 8601 text or a `Date`.",
+      "file": "workspaces/base/src/date-parts.ts",
+      "line": 11
+    },
+    {
+      "name": "of",
+      "call": "entityMeta.of",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(cls: AnyClass) => EntityDefinition",
+      "doc": "The definition of an entity class.",
+      "file": "workspaces/base/src/meta.ts",
+      "line": 227
+    },
+    {
+      "name": "of",
+      "call": "entityViews.of",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(entity: string) => ReadonlyMap<string, EntityViewSpec>",
+      "doc": "Every view of the entity by name, the later layer winning.",
+      "file": "workspaces/base/src/entity-view.ts",
+      "line": 102
+    },
+    {
+      "name": "of",
+      "call": "repositories.of",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(cls: AnyClass) => Repo",
+      "doc": "The repository of the entity.",
+      "file": "workspaces/base/src/repositories.ts",
+      "line": 10
+    },
+    {
+      "name": "of",
+      "call": "clickhouseColumns.of",
+      "package": "@leyyo/entity-clickhouse",
+      "repo": "entity-mono",
+      "signature": "(definition: EntityDefinition, currencies?: readonly string[]) => ClickhouseColumn[]",
+      "doc": "The plain columns of the date parts and the exchange values of an entity, for `ClickhouseStoreCollection.ensureColumns`.",
+      "file": "workspaces/clickhouse/src/columns.ts",
+      "line": 31
+    },
+    {
+      "name": "of",
+      "call": "cosmosEntityPartitions.of",
+      "package": "@leyyo/entity-cosmos",
+      "repo": "entity-mono",
+      "signature": "(key: string) => string",
+      "doc": "The partition key value of a key, as `partitioner` gives it.",
+      "file": "workspaces/cosmos/src/cosmos.ts",
+      "line": 70
+    },
+    {
+      "name": "of",
+      "call": "lookupTypes.of",
+      "package": "@leyyo/entity-graphql",
+      "repo": "entity-mono",
+      "signature": "(entity: AnyClass) => DtoClass",
+      "doc": "The lookup type of an entity, made once.",
+      "file": "workspaces/graphql/src/lookup-types.ts",
+      "line": 26
+    },
+    {
+      "name": "of",
+      "call": "fileNames.of",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "signature": "(sources: FileNameSources) => string",
+      "doc": "The name of a download.",
+      "file": "workspaces/base/src/file-names.ts",
+      "line": 37
+    },
+    {
+      "name": "of",
+      "call": "graphqlErrors.of",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(result: HandlerResult & { readonly ok: false; }) => GraphQLError",
+      "doc": "A failed result as a GraphQL error.",
+      "file": "workspaces/base/src/graphql-errors.ts",
+      "line": 20
+    },
+    {
+      "name": "of",
+      "call": "graphqlLanguage.of",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(payload: GraphqlPayload, call: GraphqlCallLanguage) => string | undefined",
+      "doc": "The locale a payload names (`call.locale`), or `undefined`.",
+      "file": "workspaces/base/src/graphql-language.ts",
+      "line": 27
+    },
+    {
+      "name": "of",
+      "call": "textCatalogFiles.of",
+      "package": "@leyyo/i18n",
+      "repo": "i18n-mono",
+      "signature": "(catalog: TextCatalog) => TextCatalogFile",
+      "doc": "The file of a catalog.",
+      "file": "workspaces/base/src/text-catalog-files.ts",
+      "line": 40
+    },
+    {
+      "name": "of",
+      "call": "drizzleTables.of",
+      "package": "@leyyo/orm-drizzle",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass, type?: OrmDrizzleType) => Table",
+      "doc": "The table of a class on a database type.",
+      "file": "workspaces/drizzle/src/tables.ts",
+      "line": 223
+    },
+    {
+      "name": "of",
+      "call": "mikroormSchemas.of",
+      "package": "@leyyo/orm-mikroorm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => EntitySchema",
+      "doc": "The entity schema of a class.",
+      "file": "workspaces/mikroorm/src/entity-schema.ts",
+      "line": 36
+    },
+    {
+      "name": "of",
+      "call": "mongooseSchemas.of",
+      "package": "@leyyo/orm-mongoose",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => Schema",
+      "doc": "The schema of a model class.",
+      "file": "workspaces/mongoose/src/schema.ts",
+      "line": 24
+    },
+    {
+      "name": "of",
+      "call": "typeormSchemas.of",
+      "package": "@leyyo/orm-typeorm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass, dialect?: TypeormDialect) => EntitySchema",
+      "doc": "The entity schema of a class on a database (`postgres` by default), made of `options`.",
+      "file": "workspaces/typeorm/src/entity-schema.ts",
+      "line": 135
+    },
+    {
+      "name": "of",
+      "call": "claimTexts.of",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(value: unknown) => readonly string[]",
+      "doc": "The texts of a claim value.",
+      "file": "workspaces/base/src/claim-texts.ts",
+      "line": 7
+    },
+    {
+      "name": "of",
+      "call": "recordMarking.of",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(cls: AnyClass) => RecordMarkers",
+      "doc": "The markers of a record class, with those of its parents.",
+      "file": "workspaces/base/src/record-markers.ts",
+      "line": 32
+    },
+    {
+      "name": "of",
+      "call": "recordAcls.of",
+      "package": "@leyyo/security-entity",
+      "repo": "entity-mono",
+      "signature": "(repo: Repo, id: string) => Promise<RecordAcl | undefined>",
+      "doc": "The ACL of a record.",
+      "file": "workspaces/security/src/record-acls.ts",
+      "line": 146
+    },
+    {
+      "name": "of",
+      "call": "recordParents.of",
+      "package": "@leyyo/security-entity",
+      "repo": "entity-mono",
+      "signature": "(question: ParentQuestion) => Promise<ParentRecords | \"none\">",
+      "doc": "The parents for the caller.",
+      "file": "workspaces/security/src/record-parents.ts",
+      "line": 67
+    },
+    {
+      "name": "of",
+      "call": "recordRefs.of",
+      "package": "@leyyo/security-entity",
+      "repo": "entity-mono",
+      "signature": "(repo: Repo, id: string) => string",
+      "doc": "The name of a record.",
+      "file": "workspaces/security/src/record-refs.ts",
+      "line": 15
+    },
+    {
+      "name": "of",
+      "call": "httpBodyWriters.of",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "signature": "(route: HttpBodyWriterRoute) => HttpBodyWriter | undefined",
+      "doc": "The writer of a route, asked once when the server mounts it.",
+      "file": "workspaces/base/src/server/body-writer.ts",
+      "line": 56
+    },
+    {
+      "name": "of",
+      "call": "listLinks.of",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "signature": "(query: Readonly<Record<string, string | readonly string[]>>, body: unknown) => WebLink[]",
+      "doc": "The links of a list answer.",
+      "file": "workspaces/base/src/server/list-links.ts",
+      "line": 26
+    },
+    {
+      "name": "of",
+      "call": "smsSegmentTool.of",
+      "package": "@leyyo/sms",
+      "repo": "sms-mono",
+      "signature": "(text: string) => SmsSegments",
+      "doc": "The encoding a text needs and the parts it takes.",
+      "file": "workspaces/base/src/sms-segment.tool.ts",
+      "line": 34
+    },
+    {
+      "name": "of",
+      "call": "circuits.of",
+      "package": "@leyyo/util-circuit",
+      "repo": "util-mono",
+      "signature": "(name: string, options?: CircuitOptions) => Circuit",
+      "doc": "The circuit of `name`, made with `options` at its first use.",
+      "file": "workspaces/circuit/src/types.ts",
+      "line": 44
+    },
+    {
+      "name": "oneOf",
+      "call": "AssertChain#oneOf",
+      "package": "@leyyo/rule-assert",
+      "repo": "rule-mono",
+      "signature": "(...branches: readonly ((value: AssertChain) => unknown)[]) => AssertChain<T>",
+      "doc": "The value passes the steps of at least one of the branches (`oneOf((i) => i.integer(), (i) => i.uuid())`).",
+      "file": "workspaces/assert/src/chain.ts",
+      "line": 289
+    },
+    {
+      "name": "operationOf",
+      "call": "fieldAccess.operationOf",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(previous: unknown, next: unknown) => WriteOperation | undefined",
+      "doc": "The operation a change of a field is.",
+      "file": "workspaces/base/src/field-access.ts",
+      "line": 277
+    },
+    {
+      "name": "originOf",
+      "call": "originOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(element: { readonly extensions: Readonly<Record<string, unknown>>; }) => GraphqlOrigin | undefined",
+      "doc": "The origin of a type or field of a schema built by `schemaBuilder`, if it has one.",
+      "file": "workspaces/base/src/schema-builder.ts",
+      "line": 105
+    },
+    {
+      "name": "overridesOf",
+      "call": "overridesOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "() => readonly OverrideInfo[]",
+      "doc": "Every override so far.",
+      "file": "workspaces/core/src/di/override.ts",
+      "line": 69
+    },
+    {
+      "name": "ownerOf",
+      "call": "WebhookControllerOptions#ownerOf",
+      "package": "@leyyo/webhook-http",
+      "repo": "webhook-mono",
+      "signature": "(ctx: HandlerContext | undefined) => string | undefined | Promise<string | undefined>",
+      "doc": "Required.",
+      "file": "workspaces/http/src/controller.ts",
+      "line": 48
+    },
+    {
+      "name": "packageOf",
+      "call": "namespaceTool.packageOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(file: string) => PackageOfFile | undefined",
+      "doc": "The package of a file.",
+      "file": "workspaces/core/src/registry/namespace-tool.ts",
+      "line": 40
+    },
+    {
+      "name": "packageOf",
+      "call": "packageGuard.packageOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(file: string) => string | undefined",
+      "doc": "The package a source file belongs to.",
+      "file": "workspaces/core/src/registry/package-guard.ts",
+      "line": 119
+    },
+    {
+      "name": "packageOf",
+      "call": "PackageGuard#packageOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(file: string) => string | undefined",
+      "doc": "The package a source file belongs to.",
+      "file": "workspaces/core/src/registry/package-guard.ts",
+      "line": 119
+    },
+    {
+      "name": "parentOf",
+      "call": "graphqlEngine.parentOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(ctx: HandlerContext) => unknown",
+      "doc": "The parent object of a `@GraphqlField` call.",
+      "file": "workspaces/base/src/graphql-engine.ts",
+      "line": 178
+    },
+    {
+      "name": "parentsOf",
+      "call": "graphqlEngine.parentsOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(ctx: HandlerContext) => readonly unknown[] | undefined",
+      "doc": "The parents of a batch field call (`@GraphqlField({ isBatch.",
+      "file": "workspaces/base/src/graphql-engine.ts",
+      "line": 183
+    },
+    {
+      "name": "partitionOf",
+      "call": "DocumentCosmos#partitionOf",
+      "package": "@leyyo/document-cosmos",
+      "repo": "document-mono",
+      "signature": "(collection: string, key: string) => string",
+      "doc": "The partition key value of a document.",
+      "file": "workspaces/cosmos/src/cosmos.ts",
+      "line": 278
+    },
+    {
+      "name": "pathOf",
+      "call": "TestFolder#pathOf",
+      "package": "@leyyo/test",
+      "repo": "test-mono",
+      "signature": "(file: string) => string",
+      "doc": "The absolute path of `file` inside the folder.",
+      "file": "workspaces/base/src/test-folder.ts",
+      "line": 14
+    },
+    {
+      "name": "pauseOf",
+      "call": "messagingCommandTool.pauseOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(area: string, reader: MessagingReaderKey) => MessagingReaderCommand | undefined",
+      "doc": "The pause that holds the reader, when one does.",
+      "file": "workspaces/core/src/hook/messaging-commands.ts",
+      "line": 62
+    },
+    {
+      "name": "pcreOf",
+      "call": "linearPattern.pcreOf",
+      "package": "@leyyo/document",
+      "repo": "document-mono",
+      "signature": "(source: string) => string | undefined",
+      "doc": "The expression for the backtracking engines of the stores (PCRE of MongoDB and Cosmos DB), with the meaning `test` gives it.",
+      "file": "workspaces/base/src/linear-pattern.ts",
+      "line": 133
+    },
+    {
+      "name": "pluginOf",
+      "call": "pluginOf",
+      "package": "@leyyo/cli-ts",
+      "repo": "cli-mono",
+      "signature": "(typescript: TypeScript, info: PluginInfo, options?: PluginOptions) => ts.LanguageService",
+      "doc": "The language service of `info` with the Leyyo features on top.",
+      "file": "workspaces/ts/src/plugin.ts",
+      "line": 57
+    },
+    {
+      "name": "policyOf",
+      "call": "messagingPolicyTool.policyOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(target: MessagingTarget) => MessagingPolicy | undefined",
+      "doc": "The policy of a target, `undefined` for a plain name.",
+      "file": "workspaces/core/src/hook/messaging-policy.ts",
+      "line": 38
+    },
+    {
+      "name": "policyOf",
+      "call": "policy.policyOf",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(recordClass: AnyClass) => AnyClass",
+      "file": "workspaces/base/src/policy.ts",
+      "line": 85
+    },
+    {
+      "name": "portKindOf",
+      "call": "flowConnectors.portKindOf",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "signature": "(ref: string, port: string, nodePorts?: readonly { readonly name: string; readonly kind: string; }[]) => string",
+      "doc": "The kind of a port of a connector or of a node's own port.",
+      "file": "workspaces/engine/src/types.ts",
+      "line": 203
+    },
+    {
+      "name": "primaryOf",
+      "call": "mikroormSchemas.primaryOf",
+      "package": "@leyyo/orm-mikroorm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The field of the primary key of an entity class.",
+      "file": "workspaces/mikroorm/src/entity-schema.ts",
+      "line": 41
+    },
+    {
+      "name": "primaryOf",
+      "call": "sequelizeModels.primaryOf",
+      "package": "@leyyo/orm-sequelize",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The field of the primary key of a model class.",
+      "file": "workspaces/sequelize/src/model.ts",
+      "line": 45
+    },
+    {
+      "name": "primaryOf",
+      "call": "typeormSchemas.primaryOf",
+      "package": "@leyyo/orm-typeorm",
+      "repo": "orm-mono",
+      "signature": "(cls: AnyClass) => string",
+      "doc": "The field of the primary key of an entity class.",
+      "file": "workspaces/typeorm/src/entity-schema.ts",
+      "line": 142
+    },
+    {
+      "name": "problemOf",
+      "call": "linearPattern.problemOf",
+      "package": "@leyyo/document",
+      "repo": "document-mono",
+      "signature": "(source: string) => string | undefined",
+      "doc": "What keeps an expression (the text between the slashes) out of the subset, as a sentence for the caller.",
+      "file": "workspaces/base/src/linear-pattern.ts",
+      "line": 121
+    },
+    {
+      "name": "projectOf",
+      "call": "Cluster#projectOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(pwd: string) => Project",
+      "doc": "The project of a folder, or of the folder a path is in.",
+      "file": "workspaces/base/src/cluster.ts",
+      "line": 119
+    },
+    {
+      "name": "providerOf",
+      "call": "awsCredentials.providerOf",
+      "package": "@leyyo/cloud-aws",
+      "repo": "cloud-mono",
+      "signature": "(options: AwsCredentialsOptions) => AwsCredentialIdentityProvider",
+      "doc": "A provider of the credentials the options name, the SDK's default chain without a source.",
+      "file": "workspaces/aws/src/types.ts",
+      "line": 113
+    },
+    {
+      "name": "publicKeyOf",
+      "call": "webhookSignature.publicKeyOf",
+      "package": "@leyyo/webhook-signature",
+      "repo": "webhook-mono",
+      "signature": "(secretKey: string) => string",
+      "doc": "The public key (`whpk_`) of a secret key (`whsk_`).",
+      "file": "workspaces/signature/src/webhook-signature.ts",
+      "line": 98
+    },
+    {
+      "name": "queueNameOf",
+      "call": "BrokerAws.queueNameOf",
+      "package": "@leyyo/broker-aws",
+      "repo": "broker-mono",
+      "signature": "(group: string, isFifo?: boolean) => string",
+      "doc": "The SQS name of a group's queue.",
+      "file": "workspaces/aws/src/aws.ts",
+      "line": 222
+    },
+    {
+      "name": "rangesOf",
+      "call": "languageTags.rangesOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(header: string) => readonly LanguageRange[]",
+      "doc": "The entries of an `Accept-Language` value, best first (by `q`, then by order).",
+      "file": "workspaces/core/src/asl/language-tags.ts",
+      "line": 26
+    },
+    {
+      "name": "readmeOf",
+      "call": "packageStability.readmeOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => string[]",
+      "doc": "The stabilities the README lines of the package state, in their order.",
+      "file": "workspaces/base/src/local/stability.ts",
+      "line": 75
+    },
+    {
+      "name": "reasonOf",
+      "call": "suppressions.reasonOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(key: string, target: WarningTarget) => string | undefined",
+      "doc": "The reason a warning with `key` about `target` is silenced.",
+      "file": "workspaces/core/src/log/suppress.ts",
+      "line": 97
+    },
+    {
+      "name": "refOf",
+      "call": "recordTies.refOf",
+      "package": "@leyyo/delayed-entity",
+      "repo": "delayed-mono",
+      "signature": "(record: { readonly entity: string; readonly id: string; readonly isolation?: EntityIsolation; }) => string",
+      "doc": "The reference of a record, the same for a tie and for an event of the record (`{entity}|{isolation}|{id}`, the isolation values sorted by name).",
+      "file": "workspaces/entity/src/record-ties.ts",
+      "line": 62
+    },
+    {
+      "name": "refsOf",
+      "call": "BaseDelayedJob#refsOf",
+      "package": "@leyyo/delayed",
+      "repo": "delayed-mono",
+      "signature": "(_data: D) => readonly string[]",
+      "doc": "The references of the records the job is tied to, kept with the job so the jobs of a removed record can be cancelled at once (`delayedJobs.cancelByRef`).",
+      "file": "workspaces/base/src/job.ts",
+      "line": 135
+    },
+    {
+      "name": "refsOf",
+      "call": "EntityDelayedJob#refsOf",
+      "package": "@leyyo/delayed-entity",
+      "repo": "delayed-mono",
+      "signature": "(data: D) => readonly string[]",
+      "doc": "The references of its records, so `RecordRemovedCanceller` cancels it once one is removed.",
+      "file": "workspaces/entity/src/entity-delayed-job.ts",
+      "line": 18
+    },
+    {
+      "name": "refsOf",
+      "call": "LookupSource#refsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(ids: readonly string[]) => Promise<EntityDocument[]>",
+      "doc": "The refs of the live records of the ids, in their order.",
+      "file": "workspaces/base/src/relations.ts",
+      "line": 38
+    },
+    {
+      "name": "refsOf",
+      "call": "RemoteLookupSource#refsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(input: { ids: string[]; }) => Promise<{ readonly items: readonly EntityDocument[]; }>",
+      "file": "workspaces/base/src/relations.ts",
+      "line": 58
+    },
+    {
+      "name": "refsOf",
+      "call": "EntityApiShape#refsOf",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "signature": "(input: IdsInput) => Promise<HttpList<EntityDocument>>",
+      "file": "workspaces/http/src/api.ts",
+      "line": 334
+    },
+    {
+      "name": "rejectionCodeOf",
+      "call": "testTool.rejectionCodeOf",
+      "package": "@leyyo/core/testing",
+      "repo": "common-mono",
+      "signature": "(work: Promise<unknown> | (() => unknown)) => Promise<string | undefined>",
+      "doc": "`codeOf` of what a promise or `work` rejects with.",
+      "file": "workspaces/core/src/testing/test-tool.ts",
+      "line": 85
+    },
+    {
+      "name": "rejectionOf",
+      "call": "testTool.rejectionOf",
+      "package": "@leyyo/core/testing",
+      "repo": "common-mono",
+      "signature": "(work: Promise<unknown> | (() => unknown)) => Promise<unknown>",
+      "doc": "What a promise rejects with, or what `work` throws or its promise rejects with.",
+      "file": "workspaces/core/src/testing/test-tool.ts",
+      "line": 78
+    },
+    {
+      "name": "releaseAllOf",
+      "call": "entityFiles.releaseAllOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(def: EntityDefinition) => FileChange[]",
+      "doc": "The changes of a removed record.",
+      "file": "workspaces/base/src/file-relations.ts",
+      "line": 75
+    },
+    {
+      "name": "replyClassOf",
+      "call": "cacheRedisKit.replyClassOf",
+      "package": "@leyyo/cache",
+      "repo": "cache-mono",
+      "signature": "(message: string) => CacheErrorClass",
+      "doc": "The error class of an error reply of a Redis server, by its message.",
+      "file": "workspaces/base/src/redis-scripts.ts",
+      "line": 37
+    },
+    {
+      "name": "reportKeysOf",
+      "call": "hubSigning.reportKeysOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "() => HubSigningKeys",
+      "doc": "The keys of what services send up.",
+      "file": "workspaces/core/src/hook/hub-signing.ts",
+      "line": 143
+    },
+    {
+      "name": "resetFileOf",
+      "call": "resetFileOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(shell: Shell, root: string) => string | undefined",
+      "doc": "The path of `RESET_FILE` in the git folder of `root`.",
+      "file": "workspaces/base/src/local/git.ts",
+      "line": 71
+    },
+    {
+      "name": "resolverOf",
+      "call": "GraphqlExtensionTools#resolverOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(host: AnyClass, member: string) => GraphQLFieldResolver<unknown, unknown>",
+      "doc": "The resolve function of a method with an endpoint of the `graphql` context (a decorator made with `defineEndpoint({ context.",
+      "file": "workspaces/base/src/graphql-engine.ts",
+      "line": 87
+    },
+    {
+      "name": "resolversOf",
+      "call": "resolversOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(cls: AnyClass) => readonly GraphqlEndpoint[]",
+      "doc": "The resolver methods of a `@GraphqlResolver` class, in written order.",
+      "file": "workspaces/base/src/resolver.ts",
+      "line": 334
+    },
+    {
+      "name": "resolverTypeOf",
+      "call": "resolverTypeOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(cls: AnyClass) => AnyClass | undefined",
+      "doc": "The type of a `@GraphqlResolver(Type)` class, whose fields it resolves.",
+      "file": "workspaces/base/src/resolver.ts",
+      "line": 428
+    },
+    {
+      "name": "resultOf",
+      "call": "documentMetrics.resultOf",
+      "package": "@leyyo/document",
+      "repo": "document-mono",
+      "signature": "(e: unknown) => DocumentResult",
+      "doc": "The result an error of an operation counts as.",
+      "file": "workspaces/base/src/metrics.ts",
+      "line": 26
+    },
+    {
+      "name": "resultOf",
+      "call": "openaiComputer.resultOf",
+      "package": "@leyyo/llm-openai",
+      "repo": "llm-mono",
+      "signature": "(call: LlmToolCall, screenshot: LlmImagePart, acknowledged?: readonly OpenaiSafetyCheck[]) => LlmToolResultPart",
+      "doc": "The result of a computer call.",
+      "file": "workspaces/openai/src/types.ts",
+      "line": 112
+    },
+    {
+      "name": "routesOf",
+      "call": "routesOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass, basePath?: string) => readonly HttpRoute[]",
+      "doc": "The routes of an HTTP contract or controller class, in written order.",
+      "file": "workspaces/http/src/route.ts",
+      "line": 337
+    },
+    {
+      "name": "rpcsOf",
+      "call": "rpcsOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(cls: AnyClass) => readonly GrpcRpc[]",
+      "doc": "The methods of a gRPC contract (or of a controller extending it), in written order.",
+      "file": "workspaces/base/src/contract/grpc-api.ts",
+      "line": 161
+    },
+    {
+      "name": "ruleOf",
+      "call": "ruleOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(decorator: unknown) => RuleUse | undefined",
+      "doc": "What a decorator made by `defineValidator` or `definePipe` applies, e.g.",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 564
+    },
+    {
+      "name": "ruleOf",
+      "call": "errorWatchRegistry.ruleOf",
+      "package": "@leyyo/playbook-hook",
+      "repo": "playbook-mono",
+      "signature": "(service: string, name: string) => ErrorRule | undefined",
+      "doc": "The rule a raised error of a service follows.",
+      "file": "workspaces/hook/src/error-watch/error-watch-registry.ts",
+      "line": 316
+    },
+    {
+      "name": "rulesOf",
+      "call": "rulesOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: abstract new (...args: never[]) => unknown) => readonly RuleUseOf[]",
+      "doc": "The rules a class is built on, from the root.",
+      "file": "workspaces/core/src/registry/rule.ts",
+      "line": 126
+    },
+    {
+      "name": "rulesOf",
+      "call": "fieldAccess.rulesOf",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(cls: AnyClass) => ReadonlyMap<string, FieldRules>",
+      "doc": "The rules of every field of the class that has some, by field name.",
+      "file": "workspaces/base/src/field-access.ts",
+      "line": 263
+    },
+    {
+      "name": "sampleOf",
+      "call": "sampleOf",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "<T>(type: abstract new (...args: never[]) => T, options?: SampleOfOptions) => T | (type: TypeInput, options?: SampleOfOptions) => unknown",
+      "doc": "A sample value of a type, for tests and mock servers.",
+      "file": "workspaces/base/src/sample.ts",
+      "line": 479
+    },
+    {
+      "name": "samplesOf",
+      "call": "SchemaBuilder#samplesOf",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "(schema: JsonSchema) => readonly unknown[]",
+      "doc": "The sample values the types and validators gave for a schema this builder wrote (their `sample` property).",
+      "file": "workspaces/base/src/schema.ts",
+      "line": 347
+    },
+    {
+      "name": "schemaOf",
+      "call": "schemaOf",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "(type: TypeInput) => JsonSchema",
+      "doc": "The JSON Schema of a type, with the definitions of the classes it uses.",
+      "file": "workspaces/base/src/schema.ts",
+      "line": 849
+    },
+    {
+      "name": "schemaOf",
+      "call": "graphqlSdl.schemaOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(sdl: string) => GraphQLSchema",
+      "doc": "The schema an SDL describes, without checking it.",
+      "file": "workspaces/base/src/graphql-sdl.ts",
+      "line": 48
+    },
+    {
+      "name": "scopeNodeOf",
+      "call": "scopeNodeOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(node: TypeNode, scope: RuleScope) => TypeNode | undefined",
+      "doc": "The type a rule of `scope` sees in a field of type `node`.",
+      "file": "workspaces/core/src/pipeline/scope.ts",
+      "line": 35
+    },
+    {
+      "name": "sdkProviderOf",
+      "call": "awsCredentials.sdkProviderOf",
+      "package": "@leyyo/cloud-aws",
+      "repo": "cloud-mono",
+      "signature": "(options: AwsCredentialsOptions) => AwsCredentialIdentityProvider | undefined",
+      "doc": "The provider for an SDK client's `credentials`.",
+      "file": "workspaces/aws/src/types.ts",
+      "line": 119
+    },
+    {
+      "name": "selectOf",
+      "call": "Repo#selectOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
+      "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
+      "file": "workspaces/base/src/repo.ts",
+      "line": 1202
+    },
+    {
+      "name": "shapeClassOf",
+      "call": "shapeClassOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(fqn: string) => AnyClass | undefined",
+      "doc": "The class that stands for a shape.",
+      "file": "workspaces/core/src/pipeline/rules.ts",
+      "line": 947
+    },
+    {
+      "name": "signatureOf",
+      "call": "typeRecords.signatureOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: object, member: string) => HandlerSignature | undefined",
+      "doc": "The recorded signature of the method `member` of `cls`.",
+      "file": "workspaces/core/src/pipeline/type-records.ts",
+      "line": 75
+    },
+    {
+      "name": "signerOf",
+      "call": "awsCredentials.signerOf",
+      "package": "@leyyo/cloud-aws",
+      "repo": "cloud-mono",
+      "signature": "(options: AwsSignerOptions) => RequestSigner",
+      "doc": "A `signer` of `HttpClient` for AWS SigV4 on a provider.",
+      "file": "workspaces/aws/src/types.ts",
+      "line": 125
+    },
+    {
+      "name": "someOf",
+      "call": "testMatch.someOf",
+      "package": "@leyyo/core/testing",
+      "repo": "common-mono",
+      "signature": "(items: readonly unknown[]) => TestMatcher",
+      "doc": "A matcher of an array that has every one of `items`, in any order.",
+      "file": "workspaces/core/src/testing/test-match.ts",
+      "line": 47
+    },
+    {
+      "name": "sourcesOf",
+      "call": "sourcesOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(route: HttpRoute, cls: AnyClass) => FieldSource[]",
+      "doc": "The source of every field of a route's input, the same for the server (where it reads a field) and the client (where it writes it).",
+      "file": "workspaces/http/src/source.ts",
+      "line": 214
+    },
+    {
+      "name": "sqlClassesOf",
+      "call": "ormErrorMapper.sqlClassesOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(sql: object) => OrmErrorClasses",
+      "doc": "The classes of `@leyyo/sql`, from its exports (`import * as sql from '@leyyo/sql'`).",
+      "file": "workspaces/base/src/error-mapper.ts",
+      "line": 57
+    },
+    {
+      "name": "sslOf",
+      "call": "ormSqlType.sslOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(settings: object, own: unknown, values: { readonly on: unknown; readonly off: unknown; }) => { readonly options: { readonly ssl?: unknown; }; readonly tls: TransportTls; }",
+      "doc": "The `ssl` option of a library whose TLS is one option (pg, mysql2), as the SQL drivers of leyyo set it, with `own` the `ssl` of `.native(...)`.",
+      "file": "workspaces/base/src/sql-type.ts",
+      "line": 94
+    },
+    {
+      "name": "stagedFileOf",
+      "call": "stagedFileOf",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(root: string) => string | undefined",
+      "doc": "The path of `STAGED_FILE` in the git folder of `root`.",
+      "file": "workspaces/base/src/local/git.ts",
+      "line": 65
+    },
+    {
+      "name": "startOf",
+      "call": "dateTool.startOf",
+      "package": "@leyyo/util-date",
+      "repo": "util-mono",
+      "signature": "(date: DateInput, unit: TimeUnit) => Date",
+      "doc": "The first millisecond of the unit that holds `date`.",
+      "file": "workspaces/date/src/types.ts",
+      "line": 39
+    },
+    {
+      "name": "statementOf",
+      "call": "OrmMetricsImpl.statementOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(sql: string) => string",
+      "doc": "The statement label of a SQL query.",
+      "file": "workspaces/base/src/metrics.ts",
+      "line": 64
+    },
+    {
+      "name": "stateOf",
+      "call": "loggerRegistry.stateOf",
+      "package": "@leyyo/playbook-hook",
+      "repo": "playbook-mono",
+      "signature": "(service?: string) => { version: number; levels: Record<string, LogLevel>; }",
+      "doc": "The whole state of a service, the answer of `logger.levels`.",
+      "file": "workspaces/hook/src/logger/logger-registry.ts",
+      "line": 241
+    },
+    {
+      "name": "statusOf",
+      "call": "grpcHealth.statusOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(service: string, target: GrpcHealthTarget) => Promise<ServingStatus>",
+      "doc": "The status of a service.",
+      "file": "workspaces/base/src/server/health.ts",
+      "line": 35
+    },
+    {
+      "name": "statusOf",
+      "call": "grpcStatus.statusOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(code: number) => number",
+      "doc": "The HTTP status of a gRPC status code.",
+      "file": "workspaces/base/src/wire/status.ts",
+      "line": 111
+    },
+    {
+      "name": "storageOf",
+      "call": "uploadFiles.storageOf",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "signature": "(cls: AnyClass, member: string) => UploadStorageMode | undefined",
+      "doc": "The storage `@UploadStorage` gives a route.",
+      "file": "workspaces/base/src/server/upload-files.ts",
+      "line": 258
+    },
+    {
+      "name": "streamFormatOf",
+      "call": "streamFormatOf",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "signature": "(accept: string | undefined, contentType?: string) => Exclude<StreamFormat, \"multipart\" | \"bytes\">",
+      "doc": "The format of a stream.",
+      "file": "workspaces/base/src/server/stream.ts",
+      "line": 71
+    },
+    {
+      "name": "streamOf",
+      "call": "BrokerNats.streamOf",
+      "package": "@leyyo/broker-nats",
+      "repo": "broker-mono",
+      "signature": "(topic: string) => string",
+      "doc": "The stream of a topic.",
+      "file": "workspaces/nats/src/nats.ts",
+      "line": 180
+    },
+    {
+      "name": "stringOf",
+      "call": "editorSyntax.stringOf",
+      "package": "@leyyo/core/editor",
+      "repo": "common-mono",
+      "signature": "(ts: TypeScript, node: ts.Node | undefined) => string | undefined",
+      "doc": "The text of a string literal (or a template without expressions).",
+      "file": "workspaces/core/src/editor/syntax.ts",
+      "line": 25
+    },
+    {
+      "name": "stringOf",
+      "call": "timeseriesDriverTool.stringOf",
+      "package": "@leyyo/timeseries",
+      "repo": "timeseries-mono",
+      "signature": "(value: unknown) => string",
+      "doc": "The value when it is a text, else `''` (a tag of a grouped row).",
+      "file": "workspaces/base/src/driver-tool.ts",
+      "line": 9
+    },
+    {
+      "name": "subscriptionOf",
+      "call": "BrokerAzure.subscriptionOf",
+      "package": "@leyyo/broker-azure",
+      "repo": "broker-mono",
+      "signature": "(group: string) => string",
+      "doc": "The subscription of a group.",
+      "file": "workspaces/azure/src/azure.ts",
+      "line": 225
+    },
+    {
+      "name": "subscriptionOf",
+      "call": "BrokerGcp.subscriptionOf",
+      "package": "@leyyo/broker-gcp",
+      "repo": "broker-mono",
+      "signature": "(group: string, topic: string) => string",
+      "doc": "The subscription of a group on a topic.",
+      "file": "workspaces/gcp/src/gcp.ts",
+      "line": 168
+    },
+    {
+      "name": "subsOf",
+      "call": "stereotypes.subsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(kind: StereotypeKind) => readonly string[] | undefined",
+      "doc": "The defined sub-kinds of `kind`.",
+      "file": "workspaces/core/src/registry/stereotype.ts",
+      "line": 256
+    },
+    {
+      "name": "subsOf",
+      "call": "Stereotypes#subsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(kind: StereotypeKind) => readonly string[] | undefined",
+      "doc": "The defined sub-kinds of `kind`.",
+      "file": "workspaces/core/src/registry/stereotype.ts",
+      "line": 256
+    },
+    {
+      "name": "systemFieldsOf",
+      "call": "systemFieldsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(cls: AnyClass) => readonly string[]",
+      "doc": "The system fields `@Entity` declared on `cls`, for the input DTOs made from an entity class, which leave them out (the repository writes them).",
+      "file": "workspaces/base/src/decorators.ts",
+      "line": 399
+    },
+    {
+      "name": "tagOf",
+      "call": "replyFinisher.tagOf",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "signature": "(content: string | Uint8Array) => string",
+      "doc": "The entity tag of a body.",
+      "file": "workspaces/base/src/server/reply-finish.ts",
+      "line": 52
+    },
+    {
+      "name": "targetOf",
+      "call": "Unit#targetOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(fqn: string) => object",
+      "doc": "The target of one of the unit's entries, once the unit is loaded.",
+      "file": "workspaces/core/src/catalog/unit.ts",
+      "line": 145
+    },
+    {
+      "name": "textCacheOf",
+      "call": "textCacheOf",
+      "package": "@leyyo/i18n-cache",
+      "repo": "i18n-mono",
+      "signature": "(ref?: CacheBase | string) => TextSharedCache",
+      "doc": "The shared cache of the text client over a cache of `@leyyo/cache`.",
+      "file": "workspaces/cache/src/text-cache-of.ts",
+      "line": 49
+    },
+    {
+      "name": "textOf",
+      "call": "contractNames.textOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(type: TypeNode | string) => string",
+      "doc": "How a message or a param that can leave the process (a 422, a log) names a type expression, or a type's name as type nodes carry it.",
+      "file": "workspaces/core/src/types/contract-names.ts",
+      "line": 78
+    },
+    {
+      "name": "timeoutsOf",
+      "call": "ormSqlType.timeoutsOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "<S extends object>(settings: S) => Promise<S>",
+      "doc": "The settings of a SQL server (they have a `host`) with the default time limits of the SQL drivers (`SQL_TIMEOUT_DEFAULTS` of `@leyyo/sql`.",
+      "file": "workspaces/base/src/sql-type.ts",
+      "line": 74
+    },
+    {
+      "name": "timeZoneOf",
+      "call": "languageReader.timeZoneOf",
+      "package": "@leyyo/caller-language",
+      "repo": "caller-mono",
+      "signature": "(value: string | undefined) => string | undefined",
+      "doc": "The IANA time zone a caller stated (`Timezone.",
+      "file": "workspaces/language/src/language-reader.ts",
+      "line": 30
+    },
+    {
+      "name": "tlsOf",
+      "call": "ormSqlType.tlsOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(isOn: boolean, own?: unknown) => TransportTls",
+      "doc": "How a pool with TLS `isOn` is protected, when the library's own TLS options are `own` (the `ssl` of `.native(...)`).",
+      "file": "workspaces/base/src/sql-type.ts",
+      "line": 87
+    },
+    {
+      "name": "tokenOf",
+      "call": "JwtSecurityProvider#tokenOf",
+      "package": "@leyyo/security-jwt",
+      "repo": "security-mono",
+      "signature": "(header: string | undefined) => string | undefined",
+      "doc": "The token of an authorization header value (`Bearer <token>`), or `undefined`.",
+      "file": "workspaces/jwt/src/jwt-security-provider.ts",
+      "line": 239
+    },
+    {
+      "name": "topicNameOf",
+      "call": "BrokerAws.topicNameOf",
+      "package": "@leyyo/broker-aws",
+      "repo": "broker-mono",
+      "signature": "(topic: string, isFifo?: boolean) => string",
+      "doc": "The SNS name of a topic.",
+      "file": "workspaces/aws/src/aws.ts",
+      "line": 209
+    },
+    {
+      "name": "topicOf",
+      "call": "BrokerAws.topicOf",
+      "package": "@leyyo/broker-aws",
+      "repo": "broker-mono",
+      "signature": "(name: string) => string",
+      "doc": "The topic of an SNS name, the other way round.",
+      "file": "workspaces/aws/src/aws.ts",
+      "line": 214
+    },
+    {
+      "name": "transportOf",
+      "call": "hub.transportOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(area: string) => HookTransport | undefined",
+      "doc": "The transport an area uses.",
+      "file": "workspaces/core/src/hook/hub.ts",
+      "line": 124
+    },
+    {
+      "name": "typeOf",
+      "call": "mediaTypes.typeOf",
+      "package": "@leyyo/file",
+      "repo": "file-mono",
+      "signature": "(extension: string) => string | undefined",
+      "doc": "The type of an extension (`png`, `.PNG`), or `undefined` for one the table lacks.",
+      "file": "workspaces/base/src/media-types.ts",
+      "line": 87
+    },
+    {
+      "name": "typeOf",
+      "call": "graphqlScalars.typeOf",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "signature": "(scalar: string) => string | undefined",
+      "doc": "The type expression of a scalar.",
+      "file": "workspaces/base/src/graphql-scalars.ts",
+      "line": 16
+    },
+    {
+      "name": "unitOf",
+      "call": "catalog.unitOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(fqn: string) => Unit | undefined",
+      "doc": "The unit that holds the entry, without loading anything.",
+      "file": "workspaces/core/src/catalog/catalog.ts",
+      "line": 168
+    },
+    {
+      "name": "unitOf",
+      "call": "Catalog#unitOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(fqn: string) => Unit | undefined",
+      "doc": "The unit that holds the entry, without loading anything.",
+      "file": "workspaces/core/src/catalog/catalog.ts",
+      "line": 168
+    },
+    {
+      "name": "validationOf",
+      "call": "ScannerAzure.validationOf",
+      "package": "@leyyo/scanner-azure",
+      "repo": "scanner-mono",
+      "signature": "(body: unknown) => { validationResponse: string; } | undefined",
+      "doc": "The answer to Event Grid's subscription validation (`Microsoft.EventGrid.SubscriptionValidationEvent`, Event Grid schema).",
+      "file": "workspaces/azure/src/azure.ts",
+      "line": 124
+    },
+    {
+      "name": "valueOf",
+      "call": "httpPrefer.valueOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(name: string) => string | undefined",
+      "doc": "The value the client gave `name` (`minimal` of `return=minimal`), `''` without one.",
+      "file": "workspaces/http/src/http-prefer.ts",
+      "line": 45
+    },
+    {
+      "name": "verdictOf",
+      "call": "ScannerBase#verdictOf",
+      "package": "@leyyo/scanner",
+      "repo": "scanner-mono",
+      "signature": "(event: unknown) => ObjectVerdict | undefined",
+      "doc": "The verdict of a stored object in an event of the scanning service (GuardDuty's EventBridge event, Defender's Event Grid event), as the application's transport received it.",
+      "file": "workspaces/base/src/base.ts",
+      "line": 454
+    },
+    {
+      "name": "versionOf",
+      "call": "uuidTool.versionOf",
+      "package": "@leyyo/util-uuid",
+      "repo": "util-mono",
+      "signature": "(text: unknown) => number | undefined",
+      "doc": "The version of a UUID (`4`, `7`, ...).",
+      "file": "workspaces/uuid/src/types.ts",
+      "line": 20
+    },
+    {
+      "name": "viewerOf",
+      "call": "fieldGuard.viewerOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass, caller?: AccessCaller) => (field: string) => boolean",
+      "doc": "Whether the caller (the active call's when not given) may see each field of the class.",
+      "file": "workspaces/core/src/auth/auth.ts",
+      "line": 178
+    },
+    {
+      "name": "viewerOf",
+      "call": "FieldGuardHook#viewerOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: AnyClass, caller: AccessCaller) => (field: string) => boolean",
+      "doc": "Whether the caller may see each field of the class, the rules read once.",
+      "file": "workspaces/core/src/auth/auth.ts",
+      "line": 131
+    },
+    {
+      "name": "viewerOf",
+      "call": "fieldAccess.viewerOf",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(cls: AnyClass, caller?: AccessCaller) => (field: string) => boolean",
+      "doc": "Whether the caller may see each field of the class, the rules read once.",
+      "file": "workspaces/base/src/field-access.ts",
+      "line": 270
+    },
+    {
+      "name": "viewOf",
+      "call": "Repo#viewOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(doc: T) => Promise<EntityDocument>",
+      "doc": "One view with its refs filled.",
+      "file": "workspaces/base/src/repo.ts",
+      "line": 2878
+    },
+    {
+      "name": "viewOf",
+      "call": "grpcContract.viewOf",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "signature": "(cls: AnyClass) => GrpcContractView",
+      "doc": "The service of a contract at run time, with its numbers of `@GrpcApi`.",
+      "file": "workspaces/base/src/contract/grpc-contract.ts",
+      "line": 74
+    },
+    {
+      "name": "warningsOf",
+      "call": "llmsDoc.warningsOf",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => readonly string[]",
+      "doc": "The warnings of `leyyo-build manifest` on `llms.md` of the package in `dir`, one line each (`package.json warning.",
+      "file": "workspaces/build/src/llms.ts",
+      "line": 40
+    },
+    {
+      "name": "warningsOf",
+      "call": "removedLedger.warningsOf",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(removed: readonly RemovedLedgerRemoved[]) => readonly string[]",
+      "doc": "One warning per object of `removed` that went before its `removeIn`.",
+      "file": "workspaces/build/src/removed-ledger.ts",
+      "line": 63
+    },
+    {
+      "name": "watchOf",
+      "call": "errorWatchRegistry.watchOf",
+      "package": "@leyyo/playbook-hook",
+      "repo": "playbook-mono",
+      "signature": "(service?: string) => { version: number; on: string[]; off: string[]; }",
+      "doc": "The whole watch of a service, the answer of `errors.watched`.",
+      "file": "workspaces/hook/src/error-watch/error-watch-registry.ts",
+      "line": 338
+    }
+  ]
+}

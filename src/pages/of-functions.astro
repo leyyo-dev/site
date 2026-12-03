@@ -1,0 +1,154 @@
+---
+/**
+ * The `...Of` functions (`/of-functions/`): every function and method a package of the current
+ * line exports whose name is `of`, ends in `Of` or has `Of` before another word, side by side by
+ * name, since they are easy to confuse. The data is `src/data/of-functions.generated.json`,
+ * written by `npm run of-functions:generate` from the sources with the TypeScript checker; the
+ * signature is the checker's and the text the first sentence of the function's JSDoc.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import CatalogFilter from '../components/CatalogFilter.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/of-functions.generated.json';
+
+interface OfFunction {
+  readonly name: string;
+  readonly call: string;
+  readonly package: string;
+  readonly repo: string;
+  readonly signature: string;
+  readonly doc?: string;
+  readonly file: string;
+  readonly line: number;
+}
+
+const line = lineTool.current;
+const rows = generated.functions as readonly OfFunction[];
+const packages = [...new Set(rows.map((r) => r.package))].sort();
+const names = [...new Set(rows.map((r) => r.name))];
+const shared = names.filter((n) => rows.filter((r) => r.name === n).length > 1).length;
+const letters = [...new Set(names.map((n) => n.charAt(0).toLowerCase()))].sort();
+const groups = letters.map((letter) => ({
+  letter,
+  names: names
+    .filter((n) => n.charAt(0).toLowerCase() === letter)
+    .map((name) => ({ name, rows: rows.filter((r) => r.name === name) })),
+}));
+const hrefOf = (r: OfFunction): string =>
+  `https://github.com/leyyo-dev/${r.repo}/blob/main/${r.file}#L${r.line}`;
+const searchOf = (r: OfFunction): string =>
+  [r.call, r.package, r.signature, r.doc]
+    .filter((s) => s !== undefined)
+    .join(' ')
+    .toLowerCase();
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'The ...Of functions',
+    description: `Every function and method of ${line.label} whose name is of or ends in Of, side by side by name: its package, what it takes and returns, and what it is for.`,
+  }}
+  headings={groups.map((g) => ({
+    depth: 2,
+    slug: `letter-${g.letter}`,
+    text: g.letter.toUpperCase(),
+  }))}
+>
+  <p>
+    The <strong>{rows.length}</strong> functions and methods the packages of {line.label} export
+    whose name is <code>of</code>, ends in <code>Of</code> or has <code>Of</code> before another
+    word, under <strong>{names.length}</strong> names; {shared} of the names are used more than
+    once. They are listed by name, so the ones that look alike stand next to each other. A name with
+    a dot is a method of an exported instance (<code>fieldAccess.rulesOf</code>) or a static method
+    of a class (<code>MultipleError.of</code>); a name with <code>#</code> is a method of an object
+    of that class or interface. Each links to its source. The list is read from the sources: the
+    signature is the compiler’s, and the text is the first sentence of the function’s own comment.
+  </p>
+
+  <CatalogFilter
+    packages={packages}
+    noun="functions"
+    total={rows.length}
+    placeholder="fieldsOf, AnyClass, @leyyo/entity..."
+  />
+
+  {groups.map((g) => (
+    <section data-group>
+      <h2 id={`letter-${g.letter}`}>{g.letter.toUpperCase()}</h2>
+      {g.names.map((n) => (
+        <section data-group>
+          <h3 id={`name-${n.name}`}>
+            <code>{n.name}</code>
+            {n.rows.length > 1 && <span class="ly-osub"> {n.rows.length}</span>}
+          </h3>
+          <div class="ly-oscroll">
+            <table class="ly-otable">
+              <tbody>
+                {n.rows.map((r) => (
+                  <tr data-row data-package={r.package} data-search={searchOf(r)}>
+                    <td>
+                      <a href={hrefOf(r)}>
+                        <code>{r.call}</code>
+                      </a>
+                      <span class="ly-osub">{r.package}</span>
+                    </td>
+                    <td>
+                      <code class="ly-osig">{r.signature}</code>
+                      {r.doc !== undefined && (
+                        <span class="ly-odoc">
+                          {r.doc
+                            .split('`')
+                            .map((part, index) => (index % 2 === 1 ? <code>{part}</code> : part))}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  section[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .ly-oscroll {
+    overflow-x: auto;
+  }
+  .ly-otable {
+    font-size: var(--sl-text-sm);
+    width: 100%;
+  }
+  .ly-otable td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .ly-otable td:first-child {
+    width: 34%;
+  }
+  .ly-osub {
+    display: block;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  h3 .ly-osub {
+    display: inline;
+  }
+  .ly-osig {
+    display: block;
+  }
+  .ly-odoc {
+    display: block;
+    margin-top: 0.25rem;
+  }
+</style>
