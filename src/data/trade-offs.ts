@@ -46,7 +46,7 @@ export const TRADE_OFF_GROUPS: readonly TradeOffGroup[] = [
         nest: 'Dependencies are constructor parameters, resolved from the types TypeScript emits with `emitDecoratorMetadata`.',
         leyyo:
           'Dependencies are fields: `@Inject(PriceList) accessor prices!: PriceList`, read on first use. What is not a class is a typed `token<T>(fqn)`. A middleware callback asks the container: `container.get(token)`.',
-        why: 'Standard (TC39) decorators have no parameter decorators, and leyyo uses only standard decorators. Reading on first use also means a cycle of two classes needs no `forwardRef`.',
+        why: 'Standard (TC39) decorators have no parameter decorators, and leyyo uses only standard decorators. Reading on first use also means the container needs no `forwardRef` for a cycle; two files that import each other still need a `lazyRef`.',
         cost: 'A field per dependency instead of a parameter; a constructor is a little shorter to read.',
         instead:
           'Write the dependencies as fields; a test then sets one directly (`service.prices = fake`), with no container in the test.',

@@ -73,7 +73,7 @@ export const PROS_QUESTIONS: readonly ProsQuestion[] = [
   {
     question: 'Why can I not inject through the constructor?',
     answer:
-      'Standard (TC39) decorators have no parameter decorators, and leyyo uses only standard decorators. A dependency is a field, `@Inject(PriceList) accessor prices!: PriceList`, read on first use, so a cycle of two classes needs no `forwardRef` and a test can set the field directly.',
+      'Standard (TC39) decorators have no parameter decorators, and leyyo uses only standard decorators. A dependency is a field, `@Inject(PriceList) accessor prices!: PriceList`, read on first use, so a test can set the field directly; two classes in two files that inject each other still need a `lazyRef` for the import cycle.',
     tradeOff: 'constructor-injection',
   },
   {
@@ -324,8 +324,8 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
       },
       {
         id: 'no-forward-ref',
-        title: 'No `forwardRef` for a cycle',
-        text: 'A dependency is read on first use, so two classes that need each other work without `forwardRef`; `lazyRef(() => X)` is only for an import cycle.',
+        title: 'A cycle of two files is fixed with one call',
+        text: 'Two services that need each other run with one `lazyRef(() => X)` in one file (+2 −2 lines) against `forwardRef()` and a wrapper type on both sides on NestJS ES modules (+12 −4). The single call fixes one import order; one on both sides holds after a move, as NestJS’s fix does. Measured on the circular dependencies page, with the rows where NestJS is ahead.',
         nest: NONE,
         href: '/dependency-injection/#cycles',
       },

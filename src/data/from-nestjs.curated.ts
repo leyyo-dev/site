@@ -659,9 +659,9 @@ export const NEST_PITFALLS: readonly { readonly nest: string; readonly leyyo: st
       'Standard TC39 decorators, no `reflect-metadata`: any TypeScript build runs it, and the types come from `leyyo gen`.',
   },
   {
-    nest: '`forwardRef(() => X)` on both sides of a cycle, sensitive to the order of imports.',
+    nest: '`forwardRef(() => X)` on both sides of a cycle; an ES module build needs a wrapper type on both sides too.',
     leyyo:
-      'Accessors resolve lazily, so a cycle of classes just works; `lazyRef(() => X)` only for an import cycle.',
+      'Accessors resolve lazily, so the container needs nothing for a cycle; two files that import each other need `lazyRef(() => X)`, on both sides to hold in any import order (the measured circular dependencies page).',
   },
   {
     nest: 'Generics in OpenAPI by hand (`@ApiExtraModels`, `getSchemaPath`, `allOf`).',

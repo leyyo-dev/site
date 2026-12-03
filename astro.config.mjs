@@ -114,6 +114,7 @@ export default defineConfig({
             { label: 'Coming from NestJS', link: '/from-nestjs/' },
             { label: 'Measured against NestJS', link: '/measured-vs-nestjs/' },
             { label: 'Lazy loading, measured', link: '/measured-lazy-loading/' },
+            { label: 'Circular dependencies, measured', link: '/measured-cycles/' },
             { label: 'Install footprint', link: '/footprint/' },
             { label: 'Deliberate trade-offs', link: '/trade-offs/' },
             { label: 'Advantages and disadvantages', link: '/pros-and-cons/' },

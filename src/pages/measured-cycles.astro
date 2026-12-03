@@ -1,0 +1,324 @@
+---
+/**
+ * "Circular dependencies, measured against NestJS" (`/measured-cycles/`): six ways two parts of an
+ * application come to need each other, written on NestJS 12 and on Leyyo, started as they are
+ * first written and then with their fix. It is not a page of wins: every row is said as it came
+ * out, and the rows where NestJS is ahead or equal come before the ones where Leyyo is. The tables
+ * and the messages are the README's own (`src/data/measured-cycles.ts`); nothing here runs at
+ * build time.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import MeasuredTable from '../components/MeasuredTable.astro';
+import {
+  CYCLE_CASES,
+  CYCLE_CODE,
+  CYCLE_MOVED,
+  CYCLE_MSG_LEYYO_ANSWER,
+  CYCLE_MSG_LEYYO_CYCLE,
+  CYCLE_MSG_LEYYO_FACTORY,
+  CYCLE_MSG_LEYYO_IMPORT,
+  CYCLE_MSG_NEST_CJS,
+  CYCLE_MSG_NEST_EAGER,
+  CYCLE_MSG_NEST_IMPORT,
+  CYCLE_MSG_NEST_MODULE_CJS,
+  CYCLE_MSG_NEST_MODULE_ESM,
+  CYCLE_RESULTS,
+  MEASURED_CYCLES_DAY,
+} from '../data/measured-cycles';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Circular dependencies, measured against NestJS',
+    description:
+      'Six ways two parts of an application come to need each other, on NestJS 12 and on Leyyo: what each prints as first written, the fix, the lines it changes and whether it holds after a move. With the rows where NestJS is ahead or equal.',
+  }}
+  headings={[
+    { depth: 2, slug: 'glance', text: 'At a glance' },
+    { depth: 2, slug: 'how', text: 'How it was measured' },
+    { depth: 2, slug: 'cases', text: 'The cases' },
+    { depth: 2, slug: 'results', text: 'Results' },
+    { depth: 2, slug: 'messages', text: 'The messages, as shown' },
+    { depth: 2, slug: 'moved', text: 'After a move' },
+    { depth: 2, slug: 'nest-ahead', text: 'Where NestJS is ahead or equal' },
+    { depth: 2, slug: 'leyyo-weaker', text: 'Where Leyyo is weaker than expected' },
+    { depth: 2, slug: 'leyyo-ahead', text: 'Where Leyyo is ahead' },
+    { depth: 2, slug: 'code', text: 'The code on both sides' },
+    { depth: 2, slug: 'not-measured', text: 'Not measured' },
+  ]}
+>
+  <p>
+    Orders need payments for a receipt, payments need the order’s total. Two files that need each
+    other can stop a service from starting, and both frameworks have an answer for it:{' '}
+    <code>forwardRef()</code> on NestJS, <code>lazyRef()</code> on Leyyo. This page is what each did
+    when the cycle was written the way a developer writes it before knowing, and again with the fix.
+    It is not a page of wins.
+  </p>
+
+  <h2 id="glance">At a glance</h2>
+  <ul>
+    <li>
+      <strong>As first written, equal.</strong> Two services, a ring of three and an import cycle of
+      files all stop at the import with the <code>ReferenceError</code> of Node.js on both sides.
+      Neither framework says a word.
+    </li>
+    <li>
+      <strong>The fix is smaller on Leyyo.</strong> One <code>lazyRef</code> in one file (+2 −2). On
+      NestJS <code>forwardRef()</code> on both sides still stops an ES module application; with
+      <code>WrapperType&lt;T&gt;</code> on both it runs (2 files, +12 −4).
+    </li>
+    <li>
+      <strong>The smallest fix holds on NestJS, not on Leyyo.</strong> After a move that changes the
+      import order the single <code>lazyRef</code> breaks again; <code>lazyRef</code> on both sides
+      (+4 −4) holds, as NestJS’s both-sides fix does.
+    </li>
+    <li>
+      <strong>A cycle only the container sees: NestJS ahead.</strong> NestJS fails the start. Leyyo
+      starts and answers 500 to every request, with the whole chain in the log; it fails the start
+      only when the class is marked <code>eager</code>.
+    </li>
+    <li>
+      <strong>Async factories: equal.</strong> Both fail the start. Leyyo’s message names the chain
+      and the dep to drop, NestJS’s says factories cannot be circular.
+    </li>
+    <li>
+      <strong>Modules that import each other</strong> have no counterpart on Leyyo, which has no
+      modules. Built as CommonJS, NestJS reports several of these cycles itself; Leyyo has no such
+      build.
+    </li>
+  </ul>
+
+  <h2 id="how">How it was measured</h2>
+  <p>
+    Every variant is an entry point of its own, built with its application’s compiler settings and
+    started from <code>dist/</code> as a process of its own. The suite asserts what that process
+    printed, how it ended and what it answered to <code>GET /orders/:id/receipt</code>. No variant
+    fails to compile: <code>tsc</code> builds every one of them on both sides. It needs no
+    container.
+  </p>
+  <p>
+    Tested on {MEASURED_CYCLES_DAY}: Node.js 26.12.1, TypeScript 6.0.3; <code>@nestjs/core</code>{' '}
+    and
+    <code>@nestjs/common</code> 12.6.3 on Express, reflect-metadata 0.2.2; <code>@leyyo/core</code>
+    2.0.150, <code>@leyyo/server</code> 2.0.56 on <code>@leyyo/server-node</code> 2.0.19.
+  </p>
+  <p>
+    Both applications are ES modules, as the NestJS documentation says new projects are. Three of
+    NestJS’s own messages show only when a class is <code>undefined</code> instead of unreadable, so
+    the NestJS sources of cases 1, 3 and 4 are also built as CommonJS. Leyyo has no CommonJS build.
+  </p>
+
+  <h2 id="cases">The cases</h2>
+  <MeasuredTable table={CYCLE_CASES} wrap />
+  <p>
+    Case 5 on NestJS with classes in the constructors is case 1: on ES modules the import stops
+    before NestJS runs. To let NestJS’s container see a cycle, the services ask for each other by a
+    string token and an interface; the Leyyo side keeps the classes, since <code>inject()</code>{' '}
+    runs when an instance is constructed, after every file has loaded.
+  </p>
+
+  <h2 id="results">Results</h2>
+  <p>
+    “Import” is the moment Node.js loads the entry point’s files, before either framework runs any
+    of its code; “start” is <code>NestFactory.create</code> or <code>lifecycle.start()</code>.
+  </p>
+  <MeasuredTable table={CYCLE_RESULTS} wrap />
+  <p>
+    “Code lines changed” is <code>git diff --numstat</code> between the variant as first written and
+    its fix, blank lines and comments left out, as Prettier lays the code out (a NestJS constructor
+    with a decorated parameter takes four lines). “The type” is the{' '}
+    <code>WrapperType&lt;T&gt;</code>
+    of the NestJS application, one line of code in a file shared by all of its fixes.
+  </p>
+
+  <h2 id="messages">The messages, as shown</h2>
+  <p>Paths are shortened to the file; nothing else is changed.</p>
+
+  <h3 id="messages-import">Cases 1, 2 and 3 as first written, both sides</h3>
+  <p>Leyyo, case 1; the decorator argument is read while the class is defined:</p>
+  <Code code={CYCLE_MSG_LEYYO_IMPORT} lang="text" />
+  <p>
+    NestJS, case 1; the constructor’s types are read for <code>emitDecoratorMetadata</code> while
+    the class is defined:
+  </p>
+  <Code code={CYCLE_MSG_NEST_IMPORT} lang="text" />
+  <p>
+    Neither output has a line of its framework: no <code>leyyo.core.</code> key, no
+    <code>[Nest]</code> line. Which file is named follows from the import order, not from the code
+    that is wrong.
+  </p>
+  <p>
+    With <code>@Inject(forwardRef(() =&gt; OrdersService))</code> on both sides, as NestJS’s
+    “Circular dependency” page shows it, the output is the same <code>ReferenceError</code> at the
+    same <code>__metadata</code> line: <code>forwardRef()</code> delays the token, the emitted
+    metadata still reads the class. The type of the parameter has to stop naming the class too, with
+    the <code>WrapperType&lt;T&gt;</code> of the SWC recipe’s “Common pitfalls”.
+  </p>
+
+  <h3 id="messages-commonjs">Cases 1 and 3 on a CommonJS build of NestJS</h3>
+  <Code code={CYCLE_MSG_NEST_CJS} lang="text" wrap />
+  <p>
+    The log line says “circular import”; the solutions of the error speak of
+    <code>import type</code>, and <code>forwardRef</code> is in neither. On this build
+    <code>forwardRef()</code> on both sides is the whole fix of case 1.
+  </p>
+
+  <h3 id="messages-modules">Case 4 on NestJS</h3>
+  <p>ES modules:</p>
+  <Code code={CYCLE_MSG_NEST_MODULE_ESM} lang="text" />
+  <p>CommonJS:</p>
+  <Code code={CYCLE_MSG_NEST_MODULE_CJS} lang="text" wrap />
+  <p>
+    Leyyo has no modules, so there is nothing to write wrong: the same controller and the same two
+    services, with no declaration of who may use whom, answer.
+  </p>
+
+  <h3 id="messages-container">Case 5</h3>
+  <p>NestJS, at the start:</p>
+  <Code code={CYCLE_MSG_NEST_EAGER} lang="text" wrap />
+  <p>
+    Leyyo logs <code>application started</code> and listens. The first
+    <code>GET /orders/order-000001/receipt</code> is answered
+  </p>
+  <Code code={CYCLE_MSG_LEYYO_ANSWER} lang="json" />
+  <p>
+    and the log has one <code>error</code> line, <code>handler failed</code> at
+    <code>OrdersController.receipt</code>, whose error is (the stack left out):
+  </p>
+  <Code code={CYCLE_MSG_LEYYO_CYCLE} lang="json" wrap />
+  <p>
+    The second request gets the same 500 and a second such log line. With
+    <code>@Injectable(&#123; eager: true &#125;)</code> on <code>OrdersService</code> the same error
+    fails the start (<code>application start failed</code>, exit 1). The error has its own page:
+    <a href="/e-leyyo.core.di.cycle/">
+      <code>leyyo.core.di.cycle</code>
+    </a>
+    .
+  </p>
+
+  <h3 id="messages-factories">Case 6</h3>
+  <p>
+    NestJS: the message of case 5 with <code>inside "OrderLedger"</code>. Leyyo, at the start:
+  </p>
+  <Code code={CYCLE_MSG_LEYYO_FACTORY} lang="json" wrap />
+
+  <h2 id="moved">After a move</h2>
+  <p>
+    The cheapest change that can break a fix again is one that makes the other file of the cycle
+    load first: a new file that imports the payments before anything imports the orders. These entry
+    points do only that, with the sources unchanged.
+  </p>
+  <MeasuredTable table={CYCLE_MOVED} wrap />
+  <p>
+    A fix on one side is a fix for one load order. NestJS’s documentation asks for
+    <code>forwardRef()</code> on both sides, so its fix is the one that holds; Leyyo’s holds when
+    both accessors take a <code>lazyRef</code>.
+  </p>
+
+  <h2 id="nest-ahead">Where NestJS is ahead or equal</h2>
+  <ul>
+    <li>
+      <strong>Cases 1, 2 and 3 as first written: equal.</strong> Both stop at the import with the
+      same <code>ReferenceError</code> of Node.js, and neither framework adds a word.
+    </li>
+    <li>
+      <strong>Case 1 after a move: ahead.</strong> The fix NestJS documents is on both sides and
+      holds; the smallest Leyyo fix, one <code>lazyRef</code>, breaks again.
+    </li>
+    <li>
+      <strong>Case 5: ahead.</strong> NestJS creates every provider at the start, so the cycle fails
+      the start; Leyyo creates a service on first use, so its start succeeds and the first request
+      fails. Leyyo fails the start too once the class is marked <code>eager</code>.
+    </li>
+    <li>
+      <strong>Case 6: equal.</strong> Both fail the start with a message of their own; NestJS’s says
+      that factories cannot be circular, Leyyo’s names the chain and the dep to drop.
+    </li>
+    <li>
+      <strong>CommonJS builds: ahead of both ES module rows.</strong> There NestJS starts and
+      reports cases 1, 3 and 4 itself, case 4 with the module, the index, <code>forwardRef()</code>{' '}
+      and the scope. Leyyo has no such build to compare.
+    </li>
+  </ul>
+
+  <h2 id="leyyo-weaker">Where Leyyo is weaker than expected</h2>
+  <ul>
+    <li>
+      <strong>No Leyyo error for the most common cycle.</strong> <code>@Inject(Other)</code> on both
+      sides of two files (cases 1 to 3) ends in Node.js’s <code>ReferenceError</code>, with no
+      <code>leyyo.core.</code> key, no hint and no mention of <code>lazyRef</code>.
+    </li>
+    <li>
+      <strong>
+        One <code>lazyRef</code> is a fix for one import order.
+      </strong>
+    </li>
+    <li>
+      <strong>
+        A cycle through <code>inject()</code> is not refused at the start.
+      </strong>{' '}
+      The application starts and answers 500 from the first request on; the chain in the log is
+      right.
+    </li>
+  </ul>
+
+  <h2 id="leyyo-ahead">Where Leyyo is ahead</h2>
+  <ul>
+    <li>
+      The fix of cases 1 to 3 is one call in one file (+2 −2) against a decorator and a wrapper type
+      per side on NestJS (+6 −2 per side), and NestJS’s “Circular dependency” page alone does not
+      get an ES module application running.
+    </li>
+    <li>Case 4 cannot be written.</li>
+    <li>
+      The cycle errors of cases 5 and 6 name the whole chain and a fix with the classes of the
+      application in it; NestJS names one class and, for factories, no way out.
+    </li>
+  </ul>
+
+  <h2 id="code">The code on both sides</h2>
+  <p>
+    Files and lines of code (no blank lines, no comments) of a variant: its folder and its entry
+    point; for the NestJS fixes that use it, the wrapper type too. Shared by every variant and not
+    counted in the rows: the shop of Leyyo (6 files, 64 lines: the package guard, the HTTP server
+    setup, the config, the namespace, the DTOs, the data) and the data of NestJS (19 lines; its
+    bootstrap is shared with the other measurements).
+  </p>
+  <MeasuredTable table={CYCLE_CODE} wrap />
+  <p>
+    As first written NestJS is shorter in cases 1 to 3 (a constructor parameter is one line, an
+    accessor with its decorator two) and Leyyo in cases 4 and 5.
+  </p>
+
+  <h2 id="not-measured">Not measured</h2>
+  <ul>
+    <li>A rename. Only a move (another load order) was run; no variant here depends on a name.</li>
+    <li>
+      The fix by design on either side: a third class or file that both use, or the constant of case
+      3 in a file of its own.
+    </li>
+    <li>
+      <code>forwardRef()</code> on one side only, or on fewer than three sides of the ring, on
+      NestJS; a <code>lazyRef</code> in another file than the one that loads first on Leyyo.
+    </li>
+    <li>
+      The accessor of Leyyo’s case 5 fix in the other class (<code>PaymentsService</code>), which
+      the error does not name.
+    </li>
+    <li>The fixes of cases 3 and 4 on the CommonJS build.</li>
+    <li>
+      Request-scoped and transient providers, property injection, barrel files (
+      <code>index.ts</code>), which NestJS’s documentation names as a cause.
+    </li>
+    <li>
+      Other compilers and runners: SWC, <code>nest start</code>, a test runner that loads the
+      sources. Every variant was built with <code>tsc</code> and run with <code>node</code>.
+    </li>
+    <li>
+      Lint rules and tools that find import cycles before the code runs (
+      <code>import/no-cycle</code>, madge).
+    </li>
+    <li>How often each case shows up in real applications.</li>
+  </ul>
+</StarlightPage>

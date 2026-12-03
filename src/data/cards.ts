@@ -965,7 +965,8 @@ export class PaymentService {
 }`,
         },
       ],
-      result: 'No modules; accessors resolve on first read, one lazyRef closes the import cycle.',
+      result:
+        'No modules; accessors resolve on first read, one lazyRef closes the import cycle for this import order (one on both sides holds after a move).',
     },
   },
   {
