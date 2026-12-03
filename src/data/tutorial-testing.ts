@@ -168,7 +168,7 @@ import { MailService } from '../src/mail.service.ts';
 import { ReceiptMailDispatcher } from '../src/receipt-mail.dispatcher.ts';
 import { ReceiptMailWorker } from '../src/receipt-mail.worker.ts';
 
-describe('[9.1] ReceiptMailWorker', () => {
+describe('ReceiptMailWorker', () => {
   // The mail server is a mock; the queue is the memory queue: one retry, no wait.
   const mails = vitestKit.mockOf(MailService);
   const app = vitestKit.useTestApp({
@@ -181,11 +181,11 @@ describe('[9.1] ReceiptMailWorker', () => {
   const ada = 'ada@velo.example' as Email;
   const busy = new ServiceUnavailableError({ service: 'mail', reason: 'greylisted' });
 
-  test('[9.1.1] is a worker', () => {
+  test('[myapi-t9] is a worker', () => {
     assert.equal(stereotypes.of(ReceiptMailWorker)?.kind, 'worker');
   });
 
-  test('[9.1.2] a greylisted mail goes out on its second try', async () => {
+  test('[myapi-t10] a greylisted mail goes out on its second try', async () => {
     mails.send.mockRejectedValueOnce(busy);
     const mail = { rentalId: 1, to: ada, totalEur: 30 };
     const id = await app().get(ReceiptMailDispatcher).sendReceipt(mail);
@@ -198,7 +198,7 @@ describe('[9.1] ReceiptMailWorker', () => {
     assert.equal(queue().native.get(id)?.state, 'completed');
   });
 
-  test('[9.1.3] a mail server that never takes it fails the job after its retry', async () => {
+  test('[myapi-t11] a mail server that never takes it fails the job after its retry', async () => {
     mails.send.mockRejectedValue(busy);
     const mail = { rentalId: 2, to: ada, totalEur: 10 };
     const id = await app().get(ReceiptMailDispatcher).sendReceipt(mail);
