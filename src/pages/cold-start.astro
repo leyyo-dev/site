@@ -171,8 +171,9 @@ const MAPS = `node --enable-source-maps dist/main.js`;
     unknown to the other. The second copy fails before it defines anything, with the developer error{' '}
     <code>leyyo.core.package.duplicate</code>, also when both are the same version. It happens when
     a dependency asks for a range the application’s version is outside of, or with a linked package
-    in development; <code>npm ls @leyyo/core</code> shows both. The fix is one version for all,
-    which npm’s <code>overrides</code> state in the application’s package.json:
+    in development; <code>npm ls @leyyo/core</code> shows both, and the error names the folder the
+    second copy was loaded from where the runtime gives module addresses. The fix is one version for
+    all, which npm’s <code>overrides</code> state in the application’s package.json:
   </p>
   <Code code={OVERRIDES} lang="json" title="package.json" />
   <h3 id="source-maps">Stack traces through source maps</h3>
