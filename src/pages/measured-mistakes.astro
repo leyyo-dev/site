@@ -1,0 +1,85 @@
+---
+/**
+ * "Mistakes, measured against NestJS" (`/measured-mistakes/`): what a developer sees after ten
+ * everyday mistakes on NestJS 12 and on Leyyo, and after five at once. It is not a page of wins:
+ * the rows where NestJS is ahead or equal are said as plainly as the others. The texts, the tables
+ * and the messages are the README's own, copied by `node commands/measured-readme.cjs mistakes
+ * Mistakes` into `src/data/measured-mistakes.generated.json`; only the opening and "In short" are
+ * written here, from what the README says. Nothing runs at build time.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import MarkdownText from '../components/MarkdownText.astro';
+import MEASURED from '../data/measured-mistakes.generated.json';
+
+const sections = MEASURED.sections;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Mistakes, measured against NestJS',
+    description:
+      'What a developer sees after ten everyday mistakes on NestJS 12 and on Leyyo: when each shows, whether the output says where, why and how to fix it, what the client gets, and five mistakes at once. With the rows where NestJS is ahead or equal.',
+  }}
+  headings={[
+    { depth: 2, slug: 'short', text: 'In short' },
+    { depth: 2, slug: 'glance', text: 'At a glance' },
+    ...sections.map((s) => ({ depth: s.depth, slug: s.slug, text: s.title.replace(/`/g, '') })),
+  ]}
+>
+  <p>
+    A provider nobody registered, a decorator on the wrong target, a route declared twice, a
+    password in a log call: ten everyday mistakes, each written on NestJS 12 and on Leyyo and
+    started as a process of its own. This page is what each side printed, when, and what the client
+    got. It is not a page of wins.
+  </p>
+
+  <h2 id="short">In short</h2>
+  <ul>
+    <li>
+      <strong>Leyyo shows what NestJS never does</strong> in four of the ten: two sources on one
+      input (the import stops), a route declared twice (a warning at the start, the second closed),
+      a second copy of the framework (the import stops; NestJS answers 500 for the plugin’s 404) and
+      a field in the answer that its type does not declare (dropped with a warning; NestJS sends
+      it).
+    </li>
+    <li>
+      <strong>NestJS is ahead</strong> in three places: <code>@Get</code> on a class does not
+      compile, with the file and the line (Leyyo stops at the import); the log of a circular answer
+      names the circle and its path (Leyyo under <code>@Output</code> reports a type mismatch 21
+      levels deep); and with five mistakes at once NestJS runs after 3 starts against Leyyo’s 4, its
+      first start reporting 3 of them against 1. NestJS never reports the fifth.
+    </li>
+    <li>
+      <strong>Equal</strong>: a provider nobody registered, the environment keys (only Leyyo adds a
+      fix, Joi says most plainly what is wrong), an input field with no decorator (dropped on both;
+      Leyyo warns), the plain 500 the client gets, and a secret written inside a sentence, which
+      stays clear on every row.
+    </li>
+    <li>
+      <strong>A password as a field of a logged object</strong> is masked by Leyyo with nothing
+      configured; NestJS’s default logger and nestjs-pino print it, and nestjs-pino with
+      <code>redact</code> paths equals Leyyo.
+    </li>
+    <li>
+      <strong>
+        <code>.TODO.md</code>
+      </strong>
+      : Leyyo writes it for one of the ten mistakes, the route declared twice; the nine others leave
+      no file.
+    </li>
+  </ul>
+
+  <h2 id="glance">At a glance</h2>
+  <MarkdownText text={MEASURED.glance} />
+
+  {sections.map((s) => (
+    <>
+      {s.depth === 2 ? (
+        <h2 id={s.slug}>{s.title.replace(/`/g, '')}</h2>
+      ) : (
+        <h3 id={s.slug}>{s.title.replace(/`/g, '')}</h3>
+      )}
+      <MarkdownText text={s.text} />
+    </>
+  ))}
+</StarlightPage>
