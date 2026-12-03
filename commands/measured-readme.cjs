@@ -40,6 +40,11 @@ const TOPICS = {
   texts: "Texts in the caller's language",
   config: 'Config: a typed value with a default, and a secret added',
   testing: 'Testing: the unit test and the e2e test a team writes',
+  trace: 'A 500 in production',
+  'first-endpoint': 'Zero to the first endpoint',
+  ide: 'The IDE experience: what tsserver finds, renames, completes and underlines',
+  abort: 'The client leaves mid-request',
+  idempotency: 'Idempotency: the same POST twice',
 };
 const isCheck = process.argv.includes('--check');
 

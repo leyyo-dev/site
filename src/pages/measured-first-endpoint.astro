@@ -1,0 +1,15 @@
+---
+/**
+ * "Zero to the first endpoint, measured against NestJS" (`/measured-first-endpoint/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-first-endpoint.generated.json';
+---
+
+<MeasuredReadme
+  title="Zero to the first endpoint, measured against NestJS"
+  description="From an empty folder to an own endpoint that answers 200, on NestJS 12 and on Leyyo: nest new next to npm create @leyyo, what each writes and installs, the first 200, then GET /bikes added by the generator of each side."
+  workspace="first-endpoint"
+  data={MEASURED}
+/>

@@ -1,0 +1,15 @@
+---
+/**
+ * "The client leaves mid-request, measured against NestJS" (`/measured-abort/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-abort.generated.json';
+---
+
+<MeasuredReadme
+  title="The client leaves mid-request, measured against NestJS"
+  description="A client that closes its connection, or a call with a time limit, while the handler still works, on NestJS 12 and on Leyyo: whether the work is stopped, and what the developer writes for it."
+  workspace="abort"
+  data={MEASURED}
+/>

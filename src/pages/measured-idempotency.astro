@@ -1,0 +1,15 @@
+---
+/**
+ * "Idempotency: the same POST twice, measured against NestJS" (`/measured-idempotency/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-idempotency.generated.json';
+---
+
+<MeasuredReadme
+  title="Idempotency: the same POST twice, measured against NestJS"
+  description="The same POST sent again with an Idempotency-Key header after its answer was lost, on NestJS 12 and on Leyyo: one charge or two, and what the caller gets back."
+  workspace="idempotency"
+  data={MEASURED}
+/>
