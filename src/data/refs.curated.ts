@@ -748,7 +748,7 @@ out('createdBy', rows.map((row) => row['createdBy']));`,
     level: 'scale',
     label: 'Lookups and refs from another service',
     summary:
-      'A relation may point to an entity of another service: an order line of the sales service stores the bike model of the catalog service. Its lookup source is the catalog’s `@Remote` (`lookupSources.remote(BikeModel, remote)`): the ref is read through its `refsOf` route at the write, the lookups through `lookupsOf` at the read, one call per target for a whole list, and a code the caller sent instead of an id through `refsByCode`. The catalog serves those routes from `EntityApi`, only to a service’s machine token. Lookups are kept 5 minutes per pod, or shared by the pods through a cache, and cleared in every pod when a lookup changes (`RelationSettings`).',
+      'A relation may point to an entity of another service: an order line of the sales service stores the bike model of the catalog service. Its lookup source is the catalog’s `@Remote` (`lookupSources.remote(BikeModel, remote)`): the ref is read through its `refsOf` route at the write, the lookups through `lookupsOf` at the read, one call per target for a whole list, and a code the caller sent instead of an id through `refsByCode`. The catalog serves those routes from `EntityApi`, only to a service’s machine token. They are secured only when the API serves them, so a public entity API (`@Public()`, with routes that leave the ref routes out) needs no security provider. Lookups are kept 5 minutes per pod, or shared by the pods through a cache, and cleared in every pod when a lookup changes (`RelationSettings`).',
     examples: [
       {
         id: 'refs-remote',

@@ -86,8 +86,8 @@
     "/cli/": {
       "title": "Overview",
       "published": "2026-11-22",
-      "updated": "2026-11-25",
-      "at": 1795617129
+      "updated": "2026-12-04",
+      "at": 1796331727
     },
     "/cloud/": {
       "title": "Cloud credentials",
@@ -236,8 +236,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-03",
-      "at": 1796323341
+      "updated": "2026-12-04",
+      "at": 1796331727
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -356,8 +356,8 @@
     "/iam/": {
       "title": "Security",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796324365
+      "updated": "2026-12-04",
+      "at": 1796331727
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -465,7 +465,7 @@
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796331445
+      "at": 1796331506
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -549,7 +549,7 @@
       "title": "Measured: Log fields in Elasticsearch and Kibana",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796331445
+      "at": 1796331506
     },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
@@ -561,7 +561,7 @@
       "title": "Measured: Prometheus metrics out of the box",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796331445
+      "at": 1796331506
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
@@ -657,7 +657,7 @@
       "title": "Measured: A file upload",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796331445
+      "at": 1796331506
     },
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",
@@ -668,8 +668,8 @@
     "/migrate/": {
       "title": "Migrations and seeds",
       "published": "2026-11-22",
-      "updated": "2026-11-28",
-      "at": 1795825991
+      "updated": "2026-12-04",
+      "at": 1796331727
     },
     "/mqtt/": {
       "title": "MQTT",
@@ -758,8 +758,8 @@
     "/providers/": {
       "title": "Providers and connections",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796291150
+      "updated": "2026-12-04",
+      "at": 1796331727
     },
     "/pubsub/": {
       "title": "Pub/sub",
@@ -770,8 +770,8 @@
     "/queues/": {
       "title": "Job queues",
       "published": "2026-11-22",
-      "updated": "2026-12-02",
-      "at": 1796222063
+      "updated": "2026-12-04",
+      "at": 1796331727
     },
     "/reading-headers/": {
       "title": "Reading headers",
@@ -782,8 +782,8 @@
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
       "published": "2026-12-02",
-      "updated": "2026-12-02",
-      "at": 1796165042
+      "updated": "2026-12-04",
+      "at": 1796331727
     },
     "/remote-client/": {
       "title": "Remote client",

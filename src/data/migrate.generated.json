@@ -53,15 +53,15 @@
     "migrate-one-pod": [
       {
         "label": "running",
-        "code": "\"pod-a\""
+        "code": "{\n  \"pod\": \"pod-a\",\n  \"fence\": 1\n}"
       },
       {
         "label": "running",
-        "code": "\"pod-b\""
+        "code": "{\n  \"pod\": \"pod-b\",\n  \"fence\": 2\n}"
       },
       {
         "label": "running",
-        "code": "\"pod-c\""
+        "code": "{\n  \"pod\": \"pod-c\",\n  \"fence\": 3\n}"
       }
     ]
   }

@@ -267,52 +267,35 @@ await app.stop(); // hide`,
     id: 'one-pod',
     principles: ['single-source'],
     level: 'scale',
-    label: 'One pod at a time: locks and leases',
+    label: 'One pod at a time: the lock of a run',
     summary:
-      'Ten pods of a new version start together, and each would run the migrations. So a run holds a lock of its data source: the database’s own where it has one (`pg_advisory_xact_lock` on PostgreSQL, `sp_getapplock`, `GET_LOCK`, the file lock of SQLite), else a lease kept in the data source with its conditional write (a lease document, a cell written with `putIf`, a record written with `setRecordIf`), held by `<instance>:<uuid>` (`systemInfo.instance` of `@leyyo/core`, the pod’s name, and a new UUID for each hold, so no process id is needed and two holders of one instance differ). One pod applies the steps; the others wait, up to 5 minutes (`MigrateLockTimeoutError`), then find them applied. A lease is renewed a third of its time before it ends (60 s by default) and is taken over once its holder’s time is up, so a pod that died does not block the next deploy; a pod that could not renew in time stops before its next step (`MigrateLeaseLostError`). A pod that waits longer than its limit gets `MigrateLockTimeoutError`, naming the connection. Why a lock at all: two pods that both run `ALTER TABLE ... ADD COLUMN` fail at best and leave half a history at worst. Prisma Migrate takes a lock too (an advisory lock on PostgreSQL), and knex keeps a lock table; TypeORM’s `migrationsRun` takes none, so pods that start together run its migrations twice.',
+      "Ten pods of a new version start together, and each would run the migrations. So a run holds a lock of its data source: the database’s own where it has one (`pg_advisory_xact_lock` on PostgreSQL, `sp_getapplock`, `GET_LOCK`, the file lock of SQLite), else `migrateLock.hold(work, { connection })` on `@leyyo/lock`: the lock `migrate:<connection>` in the lock store the application attaches (`locks.use(recordsLockStore({ store: 'main' }))` of `@leyyo/lock-records`, or `@leyyo/lock-cache` on Redis), judged by that store’s clock, renewed every third of the lease (60 s by default) and freed at the end. One pod applies the steps; the others wait, up to 5 minutes (`MigrateLockTimeoutError`, naming the connection), then find them applied. `held.check()` before every step asks the lock store, and a lease that ran out or was taken fails it (`MigrateLeaseLostError`); `held.fence` rises with every holder, for a store that can refuse a lower one. An application whose migrations run on such a store attaches a lock store at start; without one the run (at start or as a task) stops before any step with the developer error `leyyo.migrate.no-lock-store`. Until 2026-12-02 each area kept a lease record of its own in the data source (`migrateLease` over a `LeaseStore`); it was removed, since each copy judged its lease by the clock of the pod that wrote it, so pods with skewed clocks could both hold one, and none had a fence. Why a lock at all: two pods that both run `ALTER TABLE ... ADD COLUMN` fail at best and leave half a history at worst. Prisma Migrate takes a lock too (an advisory lock on PostgreSQL), and knex keeps a lock table; TypeORM’s `migrationsRun` takes none, so pods that start together run its migrations twice.",
     examples: [
       {
         id: 'migrate-one-pod',
         title: 'Ten pods start; one migrates',
         intro:
-          'The first deploy with migrations at the start (`SQL_MIGRATE_ON_START`) scaled to ten pods, and the team held its breath. The pods took the lease one after the other, never two at once: the first ran the steps, and each one after it, holding the lease in its turn, found the steps applied and had nothing to do. A lease kept in memory stands in here for the data source’s conditional write, and the work only prints which pod holds the lease; three pods are enough to show it.',
+          'The first deploy with migrations at the start scaled to ten pods, and the team held its breath. The pods took the lock one after the other, never two at once: the first ran the steps, and each one after it, holding the lock in its turn, found the steps applied and had nothing to do. The memory lock store of the tests stands in here for the one production attaches (hidden), and the work only prints which pod holds the lock and its fence; three pods are enough to show it.',
         kind: 'run',
         logs: false,
-        code: `import { migrateLease, type LeaseStore } from '@leyyo/migrate';
+        code: `import { migrateLock } from '@leyyo/migrate';
+import { locks } from '@leyyo/lock'; // hide
+import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 
-// hide-start
-let holder: { owner: string; until: number } | undefined;
-const leases: LeaseStore = {
-  take: async (owner, until) => {
-    if (holder !== undefined && holder.until > Date.now()) return false;
-    holder = { owner, until };
-    return true;
-  },
-  renew: async (owner, until) => {
-    if (holder?.owner !== owner) return false;
-    holder = { owner, until };
-    return true;
-  },
-  release: async (owner) => {
-    if (holder?.owner === owner) holder = undefined;
-  },
-};
-const alive = setInterval(() => undefined, 1000);
-// hide-end
-// what each pod does at its start
+locks.use(memoryLockStore()); // hide
+// what each pod does at its start, on a store without a lock of its own
 async function startPod(name: string): Promise<void> {
-  await migrateLease.hold(
-    leases, // the database's lock where it has one; a lease written with its conditional write otherwise
-    async () => {
-      out('running', name);
+  await migrateLock.hold(
+    async (held) => {
+      out('running', { pod: name, fence: held.fence });
+      await held.check(); // before every step: is the lock still ours?
       await new Promise((resolve) => setTimeout(resolve, 30)); // the steps
     },
-    { connection: 'main', waitMs: 2000 }, // 5 minutes by default
+    { connection: 'mongodb/main', waitMs: 2000 }, // 5 minutes by default
   );
 }
 
-await Promise.all([startPod('pod-a'), startPod('pod-b'), startPod('pod-c')]);
-clearInterval(alive); // hide`,
+await Promise.all([startPod('pod-a'), startPod('pod-b'), startPod('pod-c')]);`,
       },
     ],
     nest: 'Prisma Migrate and knex take a lock; TypeORM’s `migrationsRun` takes none, so pods that start together run its migrations twice.',
@@ -323,7 +306,7 @@ clearInterval(alive); // hide`,
     level: 'scale',
     label: 'How a run is started',
     summary:
-      'Migrations run as a task of the application, `leyyo run sql.migrate` (`leyyo migrate sql`), in a job of the deploy before the new pods take traffic, or at the start of every pod (`SQL_MIGRATE_ON_START`, `leyyo start --migrate`), where the lock keeps them one at a time. `--postgres reports` picks connections, repeated (`main` without a name); without arguments every attached connection with steps runs. Seeds run the same way (`leyyo run sql.seed`, `SQL_SEED_ON_START`), after every other bootstrap hook. A data source that has no conditional write (Meilisearch, Typesense, Algolia, Azure AI Search, Manticore, Pinecone, Qdrant, Druid, Pinot, ...) cannot keep two pods apart, so its migrations run only from a task, one process, and are refused at the start. Why a task in a deploy job is the default advice: the new pods never take traffic before the schema is ready, and a failed migration stops the deploy instead of a crash-looping pod.',
+      "Migrations run as a task of the application, `leyyo run sql.migrate` (`leyyo migrate sql`), in a job of the deploy before the new pods take traffic, or at the start of every pod (`SQL_MIGRATE_ON_START`, `leyyo start --migrate`), where the lock keeps them one at a time. `--postgres reports` picks connections, repeated (`main` without a name); without arguments every attached connection with steps runs. The tasks and the start switches exist once the application imports the package; an application whose steps are SQL files only imports it for that, `import '@leyyo/sql-migrate'` in `src/main.ts`. A step that fails is logged as `Step failed` with its version, its name and its file, since the error of the database names no step; the error itself goes on as it is. Seeds run the same way (`leyyo run sql.seed`, `SQL_SEED_ON_START`), after every other bootstrap hook. A data source that has no conditional write (Meilisearch, Typesense, Algolia, Azure AI Search, Manticore, Pinecone, Qdrant, Druid, Pinot, ...) cannot keep two pods apart, so its migrations run only from a task, one process, and are refused at the start. Why a task in a deploy job is the default advice: the new pods never take traffic before the schema is ready, and a failed migration stops the deploy instead of a crash-looping pod.",
     examples: [
       {
         id: 'migrate-running',
@@ -381,18 +364,18 @@ vectorMigrations.define({ connection: 'docs', version: 2, name: 'large-model', u
     level: 'extend',
     label: 'An area of your own',
     summary:
-      'A data source of another kind gets its migrations by giving the engine what is its own: `createStepBooks(area)` for its books of migrations and seeds, a `MigrateArea` that lists its connections and makes a target for one, and a `MigrateTarget` that holds the lock while the engine works (its own, or `migrateLease.hold` over a `LeaseStore` written with the store’s conditional write), reads the history and applies a step. Its file steps are read through the step source of `stepFiles` (the assets by default, a source of the application’s own when it set one), so an area needs no file system of its own. `migrateRunner.defineTasks(area)` makes its `leyyo run <area>.migrate` and `.seed`, and `migrateHooks.seedHook(...)` runs its seeds after the other bootstrap hooks. The order, the checksums, the selection, the errors and the reports come from the engine.',
+      'A data source of another kind gets its migrations by giving the engine what is its own: `createStepBooks(area)` for its books of migrations and seeds, a `MigrateArea` that lists its connections and makes a target for one, and a `MigrateTarget` that holds the lock while the engine works (its own, or `migrateLock.hold` on the lock store the application attaches), reads the history and applies a step. Its file steps are read through the step source of `stepFiles` (the assets by default, a source of the application’s own when it set one), so an area needs no file system of its own. `migrateRunner.defineTasks(area)` makes its `leyyo run <area>.migrate` and `.seed`, and `migrateHooks.seedHook(...)` runs its seeds after the other bootstrap hooks. The order, the checksums, the selection, the errors and the reports come from the engine.',
     examples: [
       {
         id: 'migrate-own-area',
         title: 'Migrations for Acme, a store of another kind',
         intro:
-          'A partner’s store, Acme, has a pool of its own (`acmes`) and a conditional write. Its migrate package gives the engine only what is Acme’s: its connections, a lease written with that conditional write, and how a step and its history row are written. This is `@leyyo/document-migrate`, in short.',
+          'A partner’s store, Acme, has a pool of its own (`acmes`) and a conditional write. Its migrate package gives the engine only what is Acme’s: its connections, the lock of a run, and how a step and its history row are written. This is `@leyyo/document-migrate`, in short.',
         kind: 'code',
         code: `// src/acme-migrate/area.ts
-import { createStepBooks, migrateLease, migrateRunner, type MigrateArea, type MigrateTarget } from '@leyyo/migrate';
+import { createStepBooks, migrateLock, migrateRunner, type MigrateArea, type MigrateTarget } from '@leyyo/migrate';
 import { acmes, type AcmeStore } from '@acme/store';
-import { acmeLeaseStore, readHistory, writeHistory } from './history.ts';
+import { readHistory, writeHistory } from './history.ts';
 
 const books = createStepBooks<AcmeStore>('acme');
 export const acmeMigrations = books.migrations;
@@ -402,8 +385,8 @@ class AcmeMigrateTarget implements MigrateTarget<AcmeStore> {
   constructor(private readonly _store: AcmeStore) {}
 
   async hold<T>(work: (session) => Promise<T>): Promise<T> {
-    // One process at a time: a lease written with Acme's conditional write
-    return migrateLease.hold(acmeLeaseStore(this._store), () => work({
+    // One process at a time: the lock migrate:<connection> in the application's lock store
+    return migrateLock.hold(() => work({
       applied: () => readHistory(this._store), // rows of kind, version, name, checksum
       apply: async (step) => { await step.run?.(this._store); return writeHistory(this._store, step); },
     }), { connection: this._store.name });
