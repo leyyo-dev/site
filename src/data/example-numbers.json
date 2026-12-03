@@ -1570,13 +1570,14 @@
       }
     },
     "serverless": {
-      "next": 6,
+      "next": 7,
       "examples": {
         "serverless-lambda": { "n": 1 },
         "serverless-aws-shapes": { "n": 2 },
         "serverless-azure": { "n": 3 },
         "serverless-gcp": { "n": 4 },
-        "serverless-cold-start": { "n": 5 }
+        "serverless-cold-start": { "n": 5 },
+        "serverless-aws-sqs": { "n": 6 }
       }
     },
     "sessions": {

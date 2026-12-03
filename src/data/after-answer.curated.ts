@@ -207,8 +207,8 @@ export default {
   async fetch(request: Request, env: Record<string, string>, ctx: ExecutionContext): Promise<Response> {
     if (!config.isLoaded) {
       config.load({ env });
-      await lifecycle.start();
     }
+    await lifecycle.startOnce(); // every call waits for the one start
     ctx.waitUntil(backgroundWork.runDue());
     return asl.run('http', () => handle(request), { waitUntil: ctx.waitUntil.bind(ctx) });
   },

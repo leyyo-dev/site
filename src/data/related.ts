@@ -1084,6 +1084,11 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a function sends its answer whole: a stream is read to its end, an endless one is 504',
   },
   {
+    a: '/serverless-functions/#aws-sqs',
+    b: '/brokers/#push',
+    about: 'a Lambda triggered by an SQS queue hands its records to the pushed listeners',
+  },
+  {
     a: '/serverless-functions/#cold-start',
     b: '/http-server/#lazy-controllers',
     about: 'a @Lazy controller is imported by its first call, not by the cold start',

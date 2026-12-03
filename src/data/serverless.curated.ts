@@ -166,6 +166,35 @@ await lifecycle.stop(); // hide`,
     nest: 'The wrapper package guesses the event source; a new front end (a function URL, an ALB with multi-value headers) waits for the wrapper to learn it.',
   },
   {
+    id: 'aws-sqs',
+    level: 'scale',
+    label: 'Events that are not HTTP: a queue that triggers the function',
+    summary:
+      "The handler answers HTTP events itself and hands any other event to the first of its `triggers` whose `matches(event)` takes it; the trigger’s answer goes back to Lambda as it is, and an event no trigger takes fails the invocation with `leyyo.http.aws.unknown-event`. The messaging drivers give the triggers of their platform, so `@leyyo/server-aws` depends on none of them; a trigger is any object with `matches(event: unknown)` and `handle(event: unknown)` (`AwsLambdaTrigger`). `lambdaSqs` of `@leyyo/broker-aws` is the trigger of a function called by the SQS queue of a group: its messages go through the pushed listeners of `@leyyo/broker` (`listeners.useMode('push')`, before the start), so no consumer of the driver starts, and `lambdaSqs` reads the SNS envelope of each record and hands it to `listeners.deliver`. A function that takes only SQS events needs no server: `export const handler = lambdaSqs.handler();`, which starts the application on the first call.\n\n**The answer** is `{ batchItemFailures }`: turn on `ReportBatchItemFailures` on the event source mapping, so SQS deletes the messages handled (or moved to `<topic>.dlq`) and delivers the others again.\n\n**The order.** On a standard queue a run of records of one topic goes in one `deliver`; on a FIFO queue the records go one by one, and every record after one given back is given back untried, so a message group keeps its order.\n\n**Tries.** `single-try` by default: SQS’s `ApproximateReceiveCount` counts the tries, and once `retries + 1` are spent the message goes to `<topic>.dlq`. The wait before the next try is the queue’s visibility timeout; `retryDelayMs` of the outcome is not passed on, as a Lambda answer cannot set it per message. `retryMode: 'in-process'` tries in the invocation instead.\n\n**A body that is no SNS envelope** (raw message delivery, a message sent to the queue by hand) cannot name its topic: it is logged as a warning and given back, so the queue’s redrive policy ends it; give the queue one.\n\n**Options** (`SqsTriggerOptions`): `broker` (`main` when left out), `group` (when several pushed listeners read a topic), `retryMode`, and `settleMs`, how long the call waits for the work the listeners deferred before Lambda freezes the environment (2 seconds; `0` waits for nothing). The triggers of Azure Service Bus and of a Pub/Sub push subscription are not built yet.",
+    examples: [
+      {
+        id: 'serverless-aws-sqs',
+        title: 'One function for the HTTP calls and for the queue',
+        intro:
+          'The orders function answers its HTTP API and is also triggered by the SQS queue of its listeners. One handler takes both: the HTTP events itself, the SQS batches through the trigger of the broker driver.',
+        kind: 'code',
+        source:
+          'server-mono workspaces/aws/README.md "Events that are not HTTP" (test server-t473); broker-mono workspaces/aws/README.md "On AWS Lambda: the SQS trigger" (tests broker-t413, broker-t414)',
+        result:
+          'an HTTP event is answered as before; an SQS batch runs each record in the `@OnEvent` method of its topic and answers `{ batchItemFailures }` with the records to deliver again.',
+        code: `// src/index.ts: the entry module of the function
+import { listeners } from '@leyyo/broker';
+import { lambdaSqs } from '@leyyo/broker-aws';
+import { AwsLambdaProvider } from '@leyyo/server-aws';
+
+listeners.useMode('push'); // before the start
+AwsLambdaProvider.create().http({ contextPath: 'orders-api' }).attach();
+export const handler = AwsLambdaProvider.handler({ triggers: [lambdaSqs.trigger()] });`,
+      },
+    ],
+    nest: 'A second handler written by hand for the queue: it parses the SQS records and the SNS envelope itself, calls a service taken out of the application context, and builds `batchItemFailures` by hand.',
+  },
+  {
     id: 'azure',
     level: 'build',
     label: 'Azure Functions: one function for every route',
@@ -239,7 +268,7 @@ GoogleFunctionsProvider.register(); // 'leyyo-http'
     principles: ['12f-9'],
     label: 'The cold start: once, shared, and as small as the first call needs',
     summary:
-      'Attaching the provider starts nothing. The first call of a fresh instance starts the application (`startFunction()` of `@leyyo/server`: config, bootstrap, the routes); calls that arrive while it starts wait for the same start, and later calls find it running and go straight to their route. A start that fails is not kept: the call fails and the next one tries again, so one bad moment of a dependency does not leave a broken instance behind. Every call of a function writes two values into its context, named after the OpenTelemetry conventions: `faasCall.invocationId` (`faas.invocation_id`) and `faasCall.isColdStart` (`faas.coldstart`), true for the first call an instance answers, so a slow call in the logs or the traces says whether it paid for the start. What keeps the start short is what the platform does everywhere: a data source opens on its first statement, not at the start, unless it is marked eager, so a call that reads no database opens none (the SQL page has `eager`); a controller marked `@Lazy()` is not imported until a call asks for one of its routes (the lazy loading page); an optional connection never stops the start. The start itself is the same code as on a pod, so the config it checks and the developer errors it throws are the same too; a function that cannot start says why in its first log lines. A platform that runs an older Node.js than Leyyo needs is warned of once, at the first call (`leyyo.server.platform.node`, `nodeRuntime` of `@leyyo/server`), naming the platform and its version; nothing is stopped.',
+      'Attaching the provider starts nothing. The first call of a fresh instance starts the application (`startFunction()` of `@leyyo/server`: config, bootstrap, the routes); calls that arrive while it starts wait for the same start, and later calls find it running and go straight to their route. A start that fails is not kept: the call fails and the next one tries again, so one bad moment of a dependency does not leave a broken instance behind. Every call of a function writes two values into its context, named after the OpenTelemetry conventions: `faasCall.invocationId` (`faas.invocation_id`) and `faasCall.isColdStart` (`faas.coldstart`), true for the first call an instance answers, so a slow call in the logs or the traces says whether it paid for the start. What keeps the start short is what the platform does everywhere: a data source opens on its first statement, not at the start, unless it is marked eager, so a call that reads no database opens none (the SQL page has `eager`); a controller marked `@Lazy()` is not imported until a call asks for one of its routes (the lazy loading page); an optional connection never stops the start. The start itself is the same code as on a pod, so the config it checks and the developer errors it throws are the same too; a function that cannot start says why in its first log lines. An entry written by hand (the `fetch` or `scheduled` of an edge Worker) calls `lifecycle.startOnce()` of `@leyyo/core` on every invocation: it starts the application unless it started or is starting, the calls that come during the cold start wait for the same start, and a failed start answers its error to every later call. A platform that runs an older Node.js than Leyyo needs is warned of once, at the first call (`leyyo.server.platform.node`, `nodeRuntime` of `@leyyo/server`), naming the platform and its version; nothing is stopped.',
     examples: [
       {
         id: 'serverless-cold-start',
