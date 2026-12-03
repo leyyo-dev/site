@@ -30545,6 +30545,9 @@
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-reported.error.ts",
       "line": 38,
+      "constructors": [
+        "kind: BucketErrorClass, message?: string, params?: ErrorParams"
+      ],
       "parent": "BaseError",
       "message": "A bucket driver reported {{kind}}",
       "params": [
@@ -32325,6 +32328,9 @@
       "line": 56,
       "status": 422,
       "isInherited": false,
+      "constructors": [
+        "path: string, expected: string, actual: string, value: unknown, allowed: (string | number)[]"
+      ],
       "parent": "TypeMismatchError",
       "message": "Expected one of {{allowed}} at {{path}} ({{expected}})",
       "params": [
@@ -34134,6 +34140,9 @@
       "line": 11,
       "status": 422,
       "isInherited": false,
+      "constructors": [
+        "path: string, limit: number"
+      ],
       "parent": "TypeMismatchError",
       "message": "More than {{limit}} problems below {{path}}; the rest is not checked",
       "params": [
@@ -34206,6 +34215,9 @@
       "line": 10,
       "status": 422,
       "isInherited": false,
+      "constructors": [
+        "path: string, expected: string, actual: string, value: unknown, reason?: string, extra: ErrorParams = {}"
+      ],
       "parent": "BaseError",
       "message": "Expected {{expected}} at {{path}}, got {{actual}}",
       "params": [
@@ -34224,6 +34236,9 @@
       "line": 6,
       "status": 400,
       "isInherited": false,
+      "constructors": [
+        "expression: string, column: number, reason: string"
+      ],
       "parent": "BaseError",
       "message": "Invalid type expression at column {{column}}: {{reason}}",
       "params": [

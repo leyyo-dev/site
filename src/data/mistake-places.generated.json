@@ -452,7 +452,7 @@
           "entity-d523",
           "entity-d532"
         ],
-        "system-records": [
+        "define": [
           "entity-d525"
         ],
         "relations": [

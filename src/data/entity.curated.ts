@@ -93,6 +93,18 @@ const stored = await bikes.get(bike.id);
 out('stored.batteryPercent', stored.batteryPercent);`,
       },
       {
+        id: 'entity-memory-store',
+        title: 'A store in memory for tests and a first run',
+        intro:
+          'Before the first repository call an entity store has to be attached. For tests and a first run that is `MemoryEntityStore` of `@leyyo/entity/testing`: nothing to install or start, and every example of this page runs on it. It is the store to reach for where a first service would keep its records in a `Map` of its own (as the first tutorial does, before it has entities): the repositories stay as they are when a real store takes its place.',
+        kind: 'code',
+        result: 'the repositories of the service read and write in memory',
+        code: `// test/setup.ts
+import { MemoryEntityStore } from '@leyyo/entity/testing';
+
+await MemoryEntityStore.create().attach().connect();`,
+      },
+      {
         id: 'entity-define-infer',
         title: 'The same bike with its types from TypeScript (suggested)',
         intro:

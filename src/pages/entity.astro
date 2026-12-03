@@ -60,6 +60,43 @@ const PACKAGES = [
   },
 ];
 
+/** The everyday calls of a repository, and what each does for an id with no live record. */
+const METHODS = [
+  {
+    call: '`insert(input)`',
+    gives:
+      'writes a new record, with its id, system fields and unique keys; returns the stored record',
+    missing: 'not a question; `UniqueConflictError` when the id or a unique value is taken',
+  },
+  { call: '`get(id)`', gives: 'the live record', missing: 'throws `RecordNotFoundError`' },
+  { call: '`find(id)`', gives: 'the live record', missing: 'returns `undefined`' },
+  {
+    call: '`update(id, changes, { revision })`',
+    gives: 'changes fields of a live record; returns the stored record',
+    missing: 'throws `RecordNotFoundError`',
+  },
+  {
+    call: '`trash(id)`',
+    gives: 'moves a live record to the trash; returns the trash id, which `recover` takes',
+    missing: 'throws `RecordNotFoundError`',
+  },
+  {
+    call: '`recover(trashId)`',
+    gives: 'brings back what one `trash` call moved; returns how many came back',
+    missing: 'throws `RecordNotFoundError` for an unknown trash id',
+  },
+  {
+    call: '`remove(id)`',
+    gives: 'deletes a record for good, trashed or not',
+    missing: 'throws `RecordNotFoundError`',
+  },
+  {
+    call: '`list(request, window)`',
+    gives: 'a page of the live records that match the filter, `{ items, pagination }`',
+    missing: 'not a question; `InvalidFilterError` or `FilterFieldError` for a filter it refuses',
+  },
+];
+
 /** The words of the page. */
 const TERMS = [
   { term: 'Entity', means: 'the record as it is stored' },
@@ -143,6 +180,34 @@ const TERMS = [
         </tbody>
       </table>
     </div>
+    <Fragment slot="after-define">
+      <h4 id="repo-methods">The calls of a repository</h4>
+      <div class="ly-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Call</th>
+              <th>What it does</th>
+              <th>No live record of the id</th>
+            </tr>
+          </thead>
+          <tbody>
+            {METHODS.map((m) => (
+              <tr>
+                <td>{inline(m.call).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(m.gives).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                <td>{inline(m.missing).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A trashed record is not a live one, and a record the <a href="#isolation">isolation</a> or
+        the query filter of the call hides looks like a missing one: <code>get</code> fails with
+        <code>RecordNotFoundError</code> for it too.
+      </p>
+    </Fragment>
   </PartedSections>
 
   <p class="ly-note">

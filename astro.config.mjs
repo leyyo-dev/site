@@ -77,6 +77,7 @@ export default defineConfig({
       components: {
         Banner: './src/components/LaunchNotice.astro',
         Head: './src/components/Head.astro',
+        Hero: './src/components/Hero.astro',
       },
       customCss: [
         '@fontsource/jost/400.css',

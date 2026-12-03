@@ -50,6 +50,7 @@ const catalogOf: Record<string, { href: string; label: string }> = {
   settings: { href: '/environment-keys/#settings', label: 'Environment keys' },
 };
 const catalog = catalogOf[object.kind];
+const constructions = ref.constructionsOf(object);
 // Its deprecation, of its values and of its members (site-28), from the manifests' lists.
 const deprecation = dep.find(object.fqn);
 const deprecatedValues = dep.valuesOf(object.fqn);
@@ -192,6 +193,16 @@ const headings = [
         <dd class="ly-rchips">
           {object.params.map((p) => (
             <code>{p}</code>
+          ))}
+        </dd>
+      </>
+    )}
+    {constructions.length > 0 && (
+      <>
+        <dt>Created</dt>
+        <dd class="ly-rchips">
+          {constructions.map((c) => (
+            <code>{c}</code>
           ))}
         </dd>
       </>

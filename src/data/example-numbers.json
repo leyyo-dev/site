@@ -493,7 +493,7 @@
       }
     },
     "entity": {
-      "next": 52,
+      "next": 53,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -545,7 +545,8 @@
         "entity-lists-regex": { "n": 48 },
         "entity-search-hidden": { "n": 49 },
         "entity-records-missing-collection": { "n": 50 },
-        "entity-records-schema-plan": { "n": 51 }
+        "entity-records-schema-plan": { "n": 51 },
+        "entity-memory-store": { "n": 52 }
       }
     },
     "errors": {
@@ -863,7 +864,7 @@
       }
     },
     "http-api": {
-      "next": 25,
+      "next": 26,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -888,7 +889,8 @@
         "http-api-input-interface": { "n": 21 },
         "http-api-byte-stream": { "n": 22 },
         "http-api-lazy-controller": { "n": 23 },
-        "http-api-dispatch-max-bytes": { "n": 24 }
+        "http-api-dispatch-max-bytes": { "n": 24 },
+        "http-api-validation-400": { "n": 25 }
       }
     },
     "hub": {

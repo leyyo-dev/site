@@ -204,6 +204,20 @@
         "code": "\"Rental r-1042 is locked\""
       }
     ],
+    "http-api-validation-400": [
+      {
+        "label": "standard",
+        "code": "{\n  \"status\": 422,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"body.status\": 422\n}"
+      },
+      {
+        "label": "kiosk",
+        "code": "{\n  \"status\": 400,\n  \"name\": \"leyyo.core.ValidationError\",\n  \"body.status\": 400\n}"
+      },
+      {
+        "label": "a good input",
+        "code": "201"
+      }
+    ],
     "http-api-answers": [
       {
         "label": "created.status",

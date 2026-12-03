@@ -58,6 +58,8 @@ export interface RefObject {
   readonly parent?: string;
   readonly message?: string;
   readonly params?: readonly string[];
+  /** The constructors of an error that are not the two of `BaseError`, as parameter lists. */
+  readonly constructors?: readonly string[];
   readonly values?: readonly string[];
   readonly targets?: readonly string[];
   readonly contexts?: readonly string[];
@@ -136,6 +138,11 @@ export interface ReferenceTool {
   namespaceOf(fqn: string): string;
   /** The FQN of the parent class of an error, when it is an object of the catalog. */
   parentFqnOf(object: RefObject): string | undefined;
+  /**
+   * How an error is created, one call per line: its own constructors, else the two of `BaseError`
+   * with its params (`new RecordNotFoundError({ entity, id })`). Empty for other kinds.
+   */
+  constructionsOf(object: RefObject): readonly string[];
   /** `/o-<fqn>/`. */
   objectHref(fqn: string): string;
   /** `/n-<namespace>/`. */
@@ -249,6 +256,19 @@ class ReferenceToolImpl implements ReferenceTool {
     )?.fqn;
   }
 
+  constructionsOf(object: RefObject): readonly string[] {
+    if (object.kind !== 'error') return [];
+    const call = (args: string): string => `new ${object.name}(${args})`;
+    if (object.constructors !== undefined) return object.constructors.map(call);
+    const params =
+      object.params === undefined || object.params.length === 0
+        ? undefined
+        : `{ ${object.params.join(', ')} }`;
+    return params === undefined
+      ? [call(''), call('message'), call('message, params')]
+      : [call(params), call(`message, ${params}`)];
+  }
+
   objectHref(fqn: string): string {
     return `/o-${fqn}/`;
   }
@@ -329,6 +349,10 @@ class ReferenceToolImpl implements ReferenceTool {
     if (object.message !== undefined) out.push(`- Message: ${this.summaryOf(object)}`);
     if (object.params !== undefined && object.params.length > 0) {
       out.push(`- Params: ${object.params.map((p) => `\`${p}\``).join(', ')}`);
+    }
+    const constructions = this.constructionsOf(object);
+    if (constructions.length > 0) {
+      out.push(`- Created: ${constructions.map((c) => `\`${c}\``).join(', ')}`);
     }
     if (object.mode !== undefined) out.push(`- Mode: \`${object.mode}\``);
     for (const [label, list] of [

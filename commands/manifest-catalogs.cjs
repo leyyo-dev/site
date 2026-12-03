@@ -62,6 +62,58 @@ function statusOf(entry, pkg, errors, seen = new Set()) {
   return found === undefined ? undefined : { status: found.status, isInherited: true };
 }
 
+/** The parameter lists of the constructors a class declares itself, from its source; overloads first. */
+function ownConstructors(file, name) {
+  if (!fs.existsSync(file)) return [];
+  const text = fs.readFileSync(file, 'utf8');
+  const start = text.search(new RegExp(`class ${name}\\b`));
+  if (start < 0) return [];
+  const open = text.indexOf('{', start);
+  let depth = 0;
+  let end = open;
+  for (; end < text.length; end++) {
+    if (text[end] === '{') depth++;
+    else if (text[end] === '}' && --depth === 0) break;
+  }
+  const body = text.slice(open, end);
+  const found = [];
+  for (const m of body.matchAll(/^ {2}constructor\(/gm)) {
+    let i = m.index + m[0].length;
+    let level = 1;
+    const from = i;
+    for (; i < body.length && level > 0; i++) {
+      if (body[i] === '(') level++;
+      else if (body[i] === ')') level--;
+    }
+    const params = body
+      .slice(from, i - 1)
+      .replace(/\b(?:private|protected|public|readonly|override)\s+/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/,\s*$/, '')
+      .trim();
+    found.push({ params, isOverload: /^\s*;/.test(body.slice(i)) });
+  }
+  const overloads = found.filter((f) => f.isOverload);
+  return (overloads.length > 0 ? overloads : found).map((f) => f.params);
+}
+
+/**
+ * The constructors of an error that differ from the two of `BaseError` (`(params?)` and
+ * `(message?, params?)`): its own, or the nearest of its parents (site-47).
+ */
+function constructorsOf(entry, pkg, errors, folders, seen = new Set()) {
+  if (entry.name === 'BaseError' || seen.has(entry.name)) return undefined;
+  seen.add(entry.name);
+  const own = ownConstructors(path.join(folders.get(pkg) ?? '', entry.file), entry.name);
+  if (own.length > 0) return own;
+  if (entry.parent === undefined) return undefined;
+  const parent =
+    errors.find((e) => e.entry.name === entry.parent && e.pkg === pkg) ??
+    errors.find((e) => e.entry.name === entry.parent && e.pkg === '@leyyo/core') ??
+    errors.find((e) => e.entry.name === entry.parent);
+  return parent === undefined ? undefined : constructorsOf(parent.entry, parent.pkg, errors, folders);
+}
+
 /**
  * The environment key of a config field. A section without a prefix reads the field's own key
  * (`NODE_ENV`), as the config engine does; the manifest writes `_NODE_ENV` for it today
@@ -464,6 +516,7 @@ async function main(isCheck) {
     .filter((x) => x.fqn !== undefined)
     .map(({ pkg, repo, entry, fqn }) => {
       const status = entry.kind === 'error' ? statusOf(entry, pkg, errors) : undefined;
+      const constructors = entry.kind === 'error' ? constructorsOf(entry, pkg, errors, folders) : undefined;
       const extra = Object.fromEntries(OBJECT_FIELDS.filter((k) => entry[k] !== undefined).map((k) => [k, entry[k]]));
       const fields = ['config', 'settings'].includes(entry.kind) ? undefined : entry.fields;
       return {
@@ -475,6 +528,7 @@ async function main(isCheck) {
         source: sourceOf(pkg, repo, entry.file),
         line: entry.line,
         ...(status === undefined ? {} : status),
+        ...(constructors === undefined ? {} : { constructors }),
         ...extra,
         ...(fields === undefined ? {} : { fields }),
       };

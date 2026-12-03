@@ -649,7 +649,7 @@ for (const route of routesOf(BikeController)) {
     level: 'scale',
     label: 'Routes checked once, when the table is built',
     summary:
-      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `leyyo.core.InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same. Why a route without security is closed where the environment is production, staging or not stated: so a forgotten `@Authenticate` never ships an open route. Why a warning and not a failed start: a problem of one route never stops the service; that route is closed and the others serve.",
+      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `leyyo.core.InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same. Why a route without security is closed where the environment is production, staging or not stated: so a forgotten `@Authenticate` never ships an open route. The check is of HTTP routes only (`leyyo.server.route.unsecured` is a key of the server): a broker listener is not a route and is not closed for having no security decorator; `@Authenticate` on a listener method verifies a token the publisher sent with the message. Why a warning and not a failed start: a problem of one route never stops the service; that route is closed and the others serve.",
     examples: [
       {
         id: 'http-api-route-checks',
@@ -911,15 +911,80 @@ out('type', document.type);
 out('detail', document.detail);
 await app.stop(); // hide`,
       },
+      {
+        id: 'http-api-validation-400',
+        title: '422 or 400 for an input that does not pass',
+        intro:
+          'An input that does not pass its DTO answers 422 `leyyo.core.ValidationError`. A team whose clients expect 400 for it does not change the routes: one error filter maps the class to 400, here on a controller, and for the whole application with `httpErrorFilters.add(validationAs400)`. `request` stands for a client (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/errors/validation-as-400.filter.ts
+import { Field, Input, Output, ValidationError } from '@leyyo/core';
+import { Body, Post } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, ErrorFilter, HttpServerHost, type HttpErrorFilter } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+const validationAs400: HttpErrorFilter = ({ error, standard, body }) =>
+  error instanceof ValidationError ? { ...standard, status: 400, body: { ...body, status: 400 } } : undefined;
+
+// src/rentals/new-rental.dto.ts
+class NewRentalDto {
+  @Body()
+  @Field('leyyo.core.PlainText')
+  bikeId!: string;
+
+  @Body()
+  @Field('leyyo.core.Integer')
+  hours!: number;
+}
+
+// src/rentals/rental.controller.ts
+@Controller({ path: '/rentals' })
+@Public()
+class RentalController {
+  @Post()
+  @Input(NewRentalDto)
+  @Output('string')
+  open(input: NewRentalDto): string {
+    return input.bikeId;
+  }
+}
+
+// src/kiosk/kiosk-rental.controller.ts: the old kiosk expects 400
+@Controller({ path: '/kiosk/rentals' })
+@Public()
+@ErrorFilter(validationAs400)
+class KioskRentalController {
+  @Post()
+  @Input(NewRentalDto)
+  @Output('string')
+  open(input: NewRentalDto): string {
+    return input.bikeId;
+  }
+}
+// hide-start
+const app = await testKit.app({ classes: [RentalController, KioskRentalController, HttpServerHost] });
+const request = async (path: string, body: unknown) => {
+  const answer = await app.inject({ method: 'POST', path, body });
+  const error = answer.body as { name?: string; status?: number };
+  return { status: answer.status, name: error.name, 'body.status': error.status };
+};
+// hide-end
+out('standard', await request('/rentals', { bikeId: 'b-17', hours: 'two' }));
+out('kiosk', await request('/kiosk/rentals', { bikeId: 'b-17', hours: 'two' }));
+out('a good input', (await app.inject({ method: 'POST', path: '/kiosk/rentals', body: { bikeId: 'b-17', hours: 2 } })).status);
+await app.stop(); // hide`,
+      },
     ],
     nest: 'An exception filter (`@Catch`) per type or a global one; the body is `{ statusCode, message, error }` unless you write another.',
   },
   {
     id: 'answers',
     level: 'scale',
-    label: 'Redirects and downloads',
+    label: 'The status of an answer, redirects and downloads',
     summary:
-      'What a route answers besides JSON is said on the route. `@Redirect` sends the call elsewhere after the handler (303 after a `POST`, 302 after a `GET`; the answer has no body), only to a path of this site unless it says `isExternal`, so an address taken from the input never leads a user away. `@Download` names the file and its media type, from the result or fixed; the name goes into `Content-Disposition`, non-ASCII names too. Static files, compression, `ETag`, CORS and the security headers are options of the server (`.http({ ... })`), the same on every provider.',
+      'A successful call answers 200, a `POST` 201, and a handler that returns nothing 204 (a `DELETE` that returns nothing, too), unless `@Status` says otherwise. What a route answers besides JSON is said on the route. `@Redirect` sends the call elsewhere after the handler (303 after a `POST`, 302 after a `GET`; the answer has no body), only to a path of this site unless it says `isExternal`, so an address taken from the input never leads a user away. `@Download` names the file and its media type, from the result or fixed; the name goes into `Content-Disposition`, non-ASCII names too. Static files, compression, `ETag`, CORS and the security headers are options of the server (`.http({ ... })`), the same on every provider.',
     examples: [
       {
         id: 'http-api-answers',
