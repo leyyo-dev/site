@@ -44507,7 +44507,7 @@
       "package": "@leyyo/rule-sanitize",
       "repo": "rule-mono",
       "source": "workspaces/sanitize/src/sanitize-html.ts",
-      "line": 12,
+      "line": 57,
       "mode": "beforeValidate"
     },
     {

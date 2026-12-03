@@ -642,7 +642,7 @@ export const CURATED_PIPES: readonly CuratedPipe[] = [
     fqn: 'leyyo.rule.SanitizeHtml',
     family: 'sanitize',
     changes:
-      'HTML cleaned by an allow list (`sanitize-html`): tags and attributes not allowed removed, scripts and event handlers among them unless the options allow `script` or `onclick`, which then stay; without options no tag stays.',
+      'HTML cleaned by an allow list (`sanitize-html`): tags and attributes not allowed removed, scripts and event handlers always; without options no tag stays. Options that would let code through (a `script`, `style`, `iframe`, `frame`, `object`, `embed`, `base`, `meta` or `link` tag, an `on*` or `srcdoc` attribute, a `javascript` or `vbscript` link) are refused when the decorator is made, with the developer error `leyyo.rule.invalid-option`.',
     example: {
       dto: 'velo.catalog.Review',
       field: 'text',
