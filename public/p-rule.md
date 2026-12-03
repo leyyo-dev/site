@@ -74,8 +74,13 @@ import { Field } from '@leyyo/core';
 import { Lowercase, Split, Unique } from '@leyyo/rule-pipe';
 
 class SearchQuery {
-  @Field('leyyo.core.PlainText') @Lowercase('tr') term!: string;
-  @Field('leyyo.core.PlainText[]') @Split(',') @Unique() tags!: string[];
+  @Field('leyyo.core.PlainText')
+  @Lowercase('tr')
+  term!: string;
+  @Field('leyyo.core.PlainText[]')
+  @Split(',')
+  @Unique()
+  tags!: string[];
 }
 ```
 
@@ -107,8 +112,10 @@ service, outside the 400/422 of validation.
 ```ts
 @RequiresAny(['email', 'phone'])
 class Contact {
-  @Field('string | undefined') email?: string;
-  @Field('string | undefined') phone?: string;
+  @Field('string | undefined')
+  email?: string;
+  @Field('string | undefined')
+  phone?: string;
 }
 ```
 
@@ -321,7 +328,9 @@ and objects nested deeper than 32 levels with `UnsafeKeyError` (400).
 
 ```ts
 class CommentDto {
-  @SanitizeHtml() @Field('leyyo.core.PlainText') title!: string;
+  @SanitizeHtml()
+  @Field('leyyo.core.PlainText')
+  title!: string;
   @SanitizeHtml({ allowedTags: ['b', 'i', 'a'], allowedAttributes: { a: ['href'] } })
   @Field('leyyo.core.PlainText')
   body!: string;

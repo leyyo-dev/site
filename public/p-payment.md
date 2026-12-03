@@ -428,8 +428,10 @@ PaymentCraftgate.configure(PAYMENT_CRAFTGATE_CONFIG); // `main`, PAYMENT_CRAFTGA
 PaymentStripe.named('abroad').configure(PAYMENT_STRIPE_ABROAD_CONFIG); // PAYMENT_STRIPE_ABROAD_*
 
 class RentalPayments {
-  @InjectPayment() accessor local!: PaymentBase;
-  @InjectPayment('abroad') accessor abroad!: PaymentBase;
+  @InjectPayment()
+  accessor local!: PaymentBase;
+  @InjectPayment('abroad')
+  accessor abroad!: PaymentBase;
 }
 ```
 

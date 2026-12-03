@@ -370,7 +370,8 @@ EmailPostmark.configure(EMAIL_POSTMARK_CONFIG); // `main`, EMAIL_POSTMARK_*
 EmailSmtp.named('alerts').configure(EMAIL_SMTP_CONFIG).optional(); // EMAIL_SMTP_ALERTS_*
 
 class ReceiptService {
-  @InjectEmail() accessor email!: EmailBase;
+  @InjectEmail()
+  accessor email!: EmailBase;
 }
 ```
 

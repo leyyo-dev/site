@@ -247,7 +247,8 @@ LlmOpenai.create().configure(LLM_OPENAI_CONFIG).attach(); // `main`, from LLM_OP
 LlmOpenai.create('summary').configure({ apiKey, model: 'gpt-5-mini' }).optional().attach();
 
 class ReportService {
-  @InjectLlm('summary') accessor llm!: LlmBase;
+  @InjectLlm('summary')
+  accessor llm!: LlmBase;
 
   async summarize(text: string): Promise<string> {
     return (await this.llm.chat({ messages: [{ role: 'user', content: text }] })).text;

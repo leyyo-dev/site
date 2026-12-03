@@ -264,7 +264,8 @@ LegacySftp.create('inbox').configure(LEGACY_SFTP_CONFIG).attach(); // LEGACY_SFT
 LegacyLdap.configure(LEGACY_LDAP_CONFIG); // `main`, LEGACY_LDAP_*
 
 class BankImportService {
-  @InjectLegacy(LegacySftp, 'inbox') accessor inbox!: LegacySftp;
+  @InjectLegacy(LegacySftp, 'inbox')
+  accessor inbox!: LegacySftp;
 }
 ```
 

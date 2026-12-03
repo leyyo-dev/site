@@ -220,12 +220,17 @@ from a reference resolver on its `@GraphqlResolver(Type)`, the directives from t
 ```ts
 @GraphqlResolver(BikeDto)
 class BikeResolver {
-  @GraphqlReference() @Input(BikeKeyDto) @Output(BikeKeyDto) // @key(fields: "id")
+  @GraphqlReference()
+  @Input(BikeKeyDto)
+  @Output(BikeKeyDto) // @key(fields: "id")
   bike(input: BikeKeyDto): BikeKeyDto {
     return input;
   }
 
-  @GraphqlField() @GraphqlRequires('weightGrams') @Output('number') @NoInput()
+  @GraphqlField()
+  @GraphqlRequires('weightGrams')
+  @Output('number')
+  @NoInput()
   dayRate(_input: undefined, ctx: HandlerContext): number { ... }
 }
 ```

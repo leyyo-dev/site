@@ -72,7 +72,9 @@ and objects nested deeper than 32 levels with `UnsafeKeyError` (400).
 
 ```ts
 class CommentDto {
-  @SanitizeHtml() @Field('leyyo.core.PlainText') title!: string;
+  @SanitizeHtml()
+  @Field('leyyo.core.PlainText')
+  title!: string;
   @SanitizeHtml({ allowedTags: ['b', 'i', 'a'], allowedAttributes: { a: ['href'] } })
   @Field('leyyo.core.PlainText')
   body!: string;

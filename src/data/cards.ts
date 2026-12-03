@@ -3485,7 +3485,8 @@ export class StockCountScheduler extends BaseScheduler {
           lang: 'ts',
           code: `CronerProvider.create()
   .scheduler({ store: recordsSchedulerStore({ store: 'main', shouldCreateCollections: true }) })
-  .attach();`,
+  .attach();
+locks.use(recordsLockStore({ store: 'main' })); // a job that cannot overlap holds its lock here`,
         },
         {
           file: 'two replicas, samples-t18',

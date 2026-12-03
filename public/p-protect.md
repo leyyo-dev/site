@@ -250,7 +250,9 @@ cookieJar.setSigned(ctx, 'sid', sessionId);
 // A field stored encrypted, per tenant.
 @Entity('velo.billing.Customer', { isolation: ['tenant'] })
 class Customer {
-  @Field('leyyo.core.PlainText') @Encrypted() iban!: string;
+  @Field('leyyo.core.PlainText')
+  @Encrypted()
+  iban!: string;
 }
 
 // Any value of the application, with an end.

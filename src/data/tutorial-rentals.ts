@@ -99,13 +99,13 @@ import type { Bike } from './rentals.dto.ts';
 export class BikeService {
   private readonly bikes = new Map<string, Bike>();
 
-  async insert(bike: Bike): Promise<Bike> {
+  insert(bike: Bike): Promise<Bike> {
     this.bikes.set(bike.id, bike);
-    return bike;
+    return Promise.resolve(bike);
   }
 
-  async find(id: string): Promise<Bike | undefined> {
-    return this.bikes.get(id);
+  find(id: string): Promise<Bike | undefined> {
+    return Promise.resolve(this.bikes.get(id));
   }
 }
 `;
@@ -120,14 +120,14 @@ import type { Rental } from './rentals.dto.ts';
 export class RentalService {
   private readonly rentals: Rental[] = [];
 
-  async insert(rental: Omit<Rental, 'id'>): Promise<Rental> {
+  insert(rental: Omit<Rental, 'id'>): Promise<Rental> {
     const stored = { ...rental, id: this.rentals.length + 1 };
     this.rentals.push(stored);
-    return stored;
+    return Promise.resolve(stored);
   }
 
-  async findByBike(bikeId: string): Promise<Rental | undefined> {
-    return this.rentals.find((r) => r.bikeId === bikeId);
+  findByBike(bikeId: string): Promise<Rental | undefined> {
+    return Promise.resolve(this.rentals.find((r) => r.bikeId === bikeId));
   }
 }
 `;

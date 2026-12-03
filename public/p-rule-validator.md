@@ -216,8 +216,10 @@ service, outside the 400/422 of validation.
 ```ts
 @RequiresAny(['email', 'phone'])
 class Contact {
-  @Field('string | undefined') email?: string;
-  @Field('string | undefined') phone?: string;
+  @Field('string | undefined')
+  email?: string;
+  @Field('string | undefined')
+  phone?: string;
 }
 ```
 

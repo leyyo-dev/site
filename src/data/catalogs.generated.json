@@ -32408,7 +32408,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/common.config.ts",
-      "line": 36,
+      "line": 58,
       "prefix": ""
     },
     {

@@ -535,7 +535,8 @@ BucketMinio.create('avatars').configure(BUCKET_MINIO_CONFIG).attach(); // BUCKET
 
 @Injectable()
 class AvatarService {
-  @InjectBucket('avatars') accessor bucket!: BucketBase;
+  @InjectBucket('avatars')
+  accessor bucket!: BucketBase;
 
   async save(userId: string, image: Uint8Array): Promise<void> {
     await this.bucket.put(`users/${userId}.png`, image, { contentType: 'image/png' });
