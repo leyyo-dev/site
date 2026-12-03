@@ -201,12 +201,25 @@ function main() {
     '',
   ];
   const indexed = new Set();
+  // The topics measured against NestJS grow with every measurement, so they have a list of their
+  // own (`pages-measured.md`) and one line here; the overview (`/measured-vs-nestjs/`) stays.
+  const isMeasuredTopic = (href) => /^\/measured-[a-z-]+\/$/.test(href) && href !== '/measured-vs-nestjs/';
+  const measured = [];
   for (const section of sidebarOf()) {
     const lines = [];
     for (const link of section.links) {
       const page = byHref.get(link.href.split('#')[0]);
       if (page === undefined || indexed.has(page.href)) continue;
       indexed.add(page.href);
+      if (isMeasuredTopic(page.href)) {
+        if (measured.length === 0) {
+          lines.push(
+            `- [Topics measured against NestJS](${ORIGIN}/pages-measured.md): the list of the measured topics, one line each`,
+          );
+        }
+        measured.push(lineOf(link.label, page));
+        continue;
+      }
       lines.push(lineOf(link.label, page));
     }
     if (lines.length > 0) pageIndex.push(`## ${section.label}`, '', ...lines, '');
@@ -215,6 +228,16 @@ function main() {
   const others = rest.filter((p) => !p.href.startsWith('/u-'));
   if (others.length > 0) pageIndex.push('## Other pages', '', ...others.map((p) => lineOf(p.title, p)), '');
   fs.writeFileSync(path.join(DIST, 'pages.md'), `${pageIndex.join('\n')}\n`);
+  const measuredIndex = [
+    '# Topics measured against NestJS',
+    '',
+    `> The topics of ${ORIGIN} measured against NestJS, each the README of its measurement as it is. Each link is the page's Markdown twin. The other pages are in ${ORIGIN}/pages.md.`,
+    '',
+    ...measured,
+    '',
+  ];
+  fs.writeFileSync(path.join(DIST, 'pages-measured.md'), `${measuredIndex.join('\n')}\n`);
+  if (measuredIndex.join('\n').length > 40000) console.warn('llms: pages-measured.md is over 40000 characters: split it');
   // tools that fetch a page for a model cut it at about 40000 characters
   const pagesLength = pageIndex.join('\n').length;
   if (pagesLength > 40000) console.warn(`llms: pages.md is ${pagesLength} characters, over 40000: shorten the descriptions or split it`);
