@@ -3877,6 +3877,19 @@
           ]
         },
         {
+          "name": "@leyyo/server-fetch",
+          "description": "The fetch server of the Leyyo platform: a standard Request answered by the routes of @leyyo/server as a Response",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "server",
+            "fetch",
+            "web-standard",
+            "serverless",
+            "provider"
+          ]
+        },
+        {
           "name": "@leyyo/server-gcp",
           "description": "The Google Cloud servers of the Leyyo platform: Cloud Run functions serves the routes of @leyyo/server",
           "type": "x-be-component",

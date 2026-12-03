@@ -3637,28 +3637,28 @@
                   "name": "the guard wants the changed packages raised and the others untouched",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 360
+                  "line": 381
                 },
                 {
                   "id": "cli-t212",
                   "name": "commit commits what is staged, raises the build number and leaves the rest",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 400
+                  "line": 421
                 },
                 {
                   "id": "cli-t217",
                   "name": "a reset moves every package and the ranges of its scope to one version; the guard takes it only as a reset",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 549
+                  "line": 570
                 },
                 {
                   "id": "cli-t218",
                   "name": "a reset or a commit that fails midway puts the files and the index back and fails as a DeveloperError",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 611
+                  "line": 632
                 }
               ]
             },
@@ -3672,21 +3672,21 @@
                   "name": "only version ranges are left; links, paths and tags stay",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 280
+                  "line": 301
                 },
                 {
                   "id": "cli-t215",
                   "name": "a moved file changes both packages; paths with other letters are read as they are",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 509
+                  "line": 530
                 },
                 {
                   "id": "cli-t222",
                   "name": "a reset refuses a version file it cannot read instead of leaving its package behind",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 781
+                  "line": 802
                 }
               ]
             },
@@ -3700,21 +3700,21 @@
                   "name": "a version file with a change nobody staged stops the commit; a failed commit restores",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 486
+                  "line": 507
                 },
                 {
                   "id": "cli-t219",
                   "name": "a reset refuses a version a registry has at or above; it writes the lock again and commits it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 663
+                  "line": 684
                 },
                 {
                   "id": "cli-t220",
                   "name": "LEYYO_RESET counts only with the token of a running reset, once; one left in the shell is ignored",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 710
+                  "line": 731
                 }
               ]
             }
@@ -3738,14 +3738,14 @@
                   "name": "commits with a message, pushes, tests, builds and publishes what is missing",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 858
+                  "line": 879
                 },
                 {
                   "id": "cli-t229",
                   "name": "a build that does not load in Node.js stops the publish before anything goes out",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1008
+                  "line": 1029
                 }
               ]
             },
@@ -3759,7 +3759,7 @@
                   "name": "a linked worktree keeps the staged message in its own git folder",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1066
+                  "line": 1087
                 }
               ]
             }
@@ -3790,7 +3790,7 @@
                   "name": "creates the application, or with --mono the monorepo, with leyyo new",
                   "package": "@leyyo/create",
                   "file": "workspaces/create/test/create.test.ts",
-                  "line": 38
+                  "line": 24
                 },
                 {
                   "id": "cli-t427",
@@ -3811,7 +3811,7 @@
                   "name": "installing create brings a current cli: a dependency, never only a peer",
                   "package": "@leyyo/create",
                   "file": "workspaces/create/test/create.test.ts",
-                  "line": 59
+                  "line": 45
                 }
               ]
             }
@@ -4275,21 +4275,21 @@
                   "name": "an explicit @Field wins over the TypeScript type; a callback or a platform global is no data (cli-421)",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1636
+                  "line": 1680
                 },
                 {
                   "id": "cli-t531",
                   "name": "an interface or alias of one name in two files is refused, not merged; one file merges its declarations",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1682
+                  "line": 1726
                 },
                 {
                   "id": "cli-t532",
                   "name": "an @Infer class under the FQN of a shape or of another class is refused, not merged",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1721
+                  "line": 1765
                 }
               ]
             }
@@ -4313,14 +4313,14 @@
                   "name": "an inline object type is a record under the FQN of its path",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1526
+                  "line": 1570
                 },
                 {
                   "id": "cli-t544",
                   "name": "the object types of a union are named by the value that tells them apart",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1581
+                  "line": 1625
                 }
               ]
             }
@@ -4559,14 +4559,14 @@
                   "name": "a new section goes on top, the old ones and the text above stay as written",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1087
+                  "line": 1108
                 },
                 {
                   "id": "cli-t556",
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1128
+                  "line": 1149
                 }
               ]
             },
@@ -4580,7 +4580,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1128
+                  "line": 1149
                 }
               ]
             },
@@ -4594,7 +4594,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1128
+                  "line": 1149
                 }
               ]
             }
@@ -4917,7 +4917,7 @@
                   "name": "minify keeps class and function names and writes a source map",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 822
+                  "line": 843
                 },
                 {
                   "id": "cli-t237",
@@ -8097,21 +8097,21 @@
                   "name": "drain hooks run in `draining`, shutdown hooks in `shutdown`",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 179
+                  "line": 213
                 },
                 {
                   "id": "common-t813",
                   "name": "a failing bootstrap hook ends in `failed` after shutting down what was created",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 201
+                  "line": 235
                 },
                 {
                   "id": "common-t815",
                   "name": "shutdown keeps going after a failed hook and reports it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 241
+                  "line": 275
                 }
               ]
             },
@@ -8125,21 +8125,21 @@
                   "name": "LIFECYCLE_STOP_TIMEOUT_MS of the loaded config limits the stop, also a drain hook with a longer limit",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 423
+                  "line": 457
                 },
                 {
                   "id": "common-t826",
                   "name": "an extension whose bootstrap never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 537
+                  "line": 571
                 },
                 {
                   "id": "common-t827",
                   "name": "a deferred load that never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 552
+                  "line": 586
                 }
               ]
             },
@@ -8153,14 +8153,14 @@
                   "name": "one hung hook ends with its share; the hooks after it still run",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 626
+                  "line": 660
                 },
                 {
                   "id": "common-t1611",
                   "name": "the deadline of the caller bounds the stop, and a wrong one is refused",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 670
+                  "line": 704
                 }
               ]
             },
@@ -8174,14 +8174,14 @@
                   "name": "rejects a non-positive timeout and a static hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 493
+                  "line": 527
                 },
                 {
                   "id": "common-t825",
                   "name": "a hook time above the longest timer of Node is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 514
+                  "line": 548
                 }
               ]
             }
@@ -8205,7 +8205,7 @@
                   "name": "verify hooks run after every ready hook and the loads they deferred, before running, in dependency order; a throw stops the start like a ready hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 783
+                  "line": 817
                 }
               ]
             }
@@ -11732,7 +11732,7 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 703
+                  "line": 737
                 }
               ]
             }
@@ -11787,7 +11787,7 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 703
+                  "line": 737
                 },
                 {
                   "id": "scheduler-t273",
@@ -28310,7 +28310,7 @@
                   "name": "a project's own tags of RuleTag, in its namespace, are rules of fields and of a DTO",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 876
+                  "line": 920
                 },
                 {
                   "id": "common-t1445",
@@ -28331,7 +28331,7 @@
                   "name": "an interface that only looks like a tag is a parent, not a rule",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 914
+                  "line": 958
                 }
               ]
             }
@@ -29123,7 +29123,7 @@
                   "name": "the lifecycle mounts only the jobs of its application, from its container",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/scheduler.test.ts",
-                  "line": 1468
+                  "line": 1469
                 }
               ]
             }

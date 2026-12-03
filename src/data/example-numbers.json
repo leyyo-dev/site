@@ -1570,7 +1570,7 @@
       }
     },
     "serverless": {
-      "next": 9,
+      "next": 10,
       "examples": {
         "serverless-lambda": { "n": 1 },
         "serverless-aws-shapes": { "n": 2 },
@@ -1579,7 +1579,8 @@
         "serverless-cold-start": { "n": 5 },
         "serverless-aws-sqs": { "n": 6 },
         "serverless-azure-service-bus": { "n": 7 },
-        "serverless-gcp-pubsub": { "n": 8 }
+        "serverless-gcp-pubsub": { "n": 8 },
+        "serverless-fetch": { "n": 9 }
       }
     },
     "sessions": {

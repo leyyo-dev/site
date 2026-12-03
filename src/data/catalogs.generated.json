@@ -27508,6 +27508,10 @@
           "native": "FastifyInstance"
         },
         {
+          "name": "FetchProvider",
+          "package": "@leyyo/server-fetch"
+        },
+        {
           "name": "GoogleFunctionsProvider",
           "package": "@leyyo/server-gcp"
         },
@@ -27650,7 +27654,7 @@
       "parent": "BrokerBase<AwsSnsClient, BrokerAwsOptions>",
       "file": "src/aws.ts",
       "source": "workspaces/aws/src/aws.ts",
-      "line": 148
+      "line": 134
     },
     {
       "name": "BrokerAzure",
