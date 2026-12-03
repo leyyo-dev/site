@@ -160,6 +160,10 @@ simulates the sending. The machine's IP must be allowed for the account.
 
 - `SmsMobildevConfig` (leyyo.sms.mobildev.SmsMobildevConfig), prefix `SMS_MOBILDEV`: `SMS_MOBILDEV_USERNAME`: leyyo.core.PlainText, `SMS_MOBILDEV_PASSWORD`: leyyo.core.PlainText, `SMS_MOBILDEV_ENCODING`: '0' | '1' | undefined, `SMS_MOBILDEV_IS_COMMERCIAL`: boolean | undefined, `SMS_MOBILDEV_IYS_RECIPIENT_TYPE`: 'BIREYSEL' | 'TACIR' | undefined, `SMS_MOBILDEV_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_MOBILDEV_FROM`: leyyo.core.PlainText | undefined, `SMS_MOBILDEV_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_MOBILDEV_EAGER`: boolean | undefined, `SMS_MOBILDEV_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsMobildev`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

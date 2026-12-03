@@ -396,6 +396,10 @@ of a provider's API with `testKit.httpServer(handler)` of `@leyyo/test`.
 - `LlmRole` (leyyo.llm.LlmRole): 'user', 'assistant', 'tool'
 - `LlmToolMode` (leyyo.llm.LlmToolMode): 'auto', 'none', 'required'
 
+### Drivers
+
+- `LlmMemory`, direction `outbound`
+
 ### Other exports
 
 - dto: `LlmConfig`

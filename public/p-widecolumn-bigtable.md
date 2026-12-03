@@ -110,6 +110,10 @@ The package defines no literals.
 
 - `WidecolumnBigtableConfig` (leyyo.widecolumn.bigtable.WidecolumnBigtableConfig), prefix `WIDECOLUMN_BIGTABLE`: `WIDECOLUMN_BIGTABLE_INSTANCE_ID`: leyyo.core.PlainText, `WIDECOLUMN_BIGTABLE_APP_PROFILE_ID`: leyyo.core.PlainText | undefined, `WIDECOLUMN_BIGTABLE_API_ENDPOINT`: leyyo.core.PlainText | undefined, `WIDECOLUMN_BIGTABLE_INSECURE`: TransportInsecureConfig, `WIDECOLUMN_BIGTABLE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_BIGTABLE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_BIGTABLE_EAGER`: boolean | undefined
 
+### Drivers
+
+- `WidecolumnBigtable`, direction `outbound`
+
 ## Signatures
 
 ```ts

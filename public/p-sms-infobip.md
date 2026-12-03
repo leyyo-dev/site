@@ -142,6 +142,10 @@ npx vitest run test/live.test.ts
 
 - `SmsInfobipConfig` (leyyo.sms.infobip.SmsInfobipConfig), prefix `SMS_INFOBIP`: `SMS_INFOBIP_BASE_URL`: leyyo.core.PlainText, `SMS_INFOBIP_USERNAME`: leyyo.core.PlainText, `SMS_INFOBIP_PASSWORD`: leyyo.core.PlainText, `SMS_INFOBIP_NOTIFY_URL`: leyyo.core.PlainText | undefined, `SMS_INFOBIP_ENTITY_ID`: leyyo.core.PlainText | undefined, `SMS_INFOBIP_APPLICATION_ID`: leyyo.core.PlainText | undefined, `SMS_INFOBIP_REPORT_SECRET`: leyyo.core.PlainText | undefined, `SMS_INFOBIP_FROM`: leyyo.core.PlainText | undefined, `SMS_INFOBIP_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_INFOBIP_EAGER`: boolean | undefined, `SMS_INFOBIP_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsInfobip`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

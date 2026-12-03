@@ -135,6 +135,10 @@ alphanumeric `SMS_TELNYX_FROM`.
 
 - `SmsTelnyxConfig` (leyyo.sms.telnyx.SmsTelnyxConfig), prefix `SMS_TELNYX`: `SMS_TELNYX_API_KEY`: leyyo.core.PlainText, `SMS_TELNYX_MESSAGING_PROFILE_ID`: leyyo.core.PlainText | undefined, `SMS_TELNYX_PROFILE_SECRET`: leyyo.core.PlainText | undefined, `SMS_TELNYX_WEBHOOK_URL`: leyyo.core.PlainText | undefined, `SMS_TELNYX_WEBHOOK_FAILOVER_URL`: leyyo.core.PlainText | undefined, `SMS_TELNYX_USE_PROFILE_WEBHOOKS`: boolean | undefined, `SMS_TELNYX_AUTO_DETECT`: boolean | undefined, `SMS_TELNYX_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_TELNYX_PUBLIC_KEY`: leyyo.core.PlainText | undefined, `SMS_TELNYX_FROM`: leyyo.core.PlainText | undefined, `SMS_TELNYX_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_TELNYX_EAGER`: boolean | undefined, `SMS_TELNYX_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsTelnyx`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

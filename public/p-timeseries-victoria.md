@@ -104,6 +104,10 @@ The package defines no literals.
 
 - `TimeseriesVictoriaConfig` (leyyo.timeseries.victoria.TimeseriesVictoriaConfig), prefix `TIMESERIES_VICTORIA`: `TIMESERIES_VICTORIA_URL`: leyyo.core.PlainText, `TIMESERIES_VICTORIA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_USER`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_PASSWORD`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_TOKEN`: leyyo.core.PlainText | undefined, `TIMESERIES_VICTORIA_INSECURE`: TransportInsecureConfig, `TIMESERIES_VICTORIA_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_VICTORIA_EAGER`: boolean | undefined
 
+### Drivers
+
+- `TimeseriesVictoria`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

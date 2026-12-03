@@ -64,6 +64,47 @@ out('status', status);`,
     nest: 'Nothing built in: an `HttpService` calls any address; a check of the URL written by hand, which a host name resolving to `127.0.0.1` passes.',
   },
   {
+    id: 'plain-http',
+    principles: ['secure-by-default'],
+    level: 'build',
+    label: 'A plain http:// address a user gave',
+    summary:
+      'A user can also give an address that would leave the machine without TLS: `http://` off loopback. An `HttpClient` refuses that for every client (the transport policy); without the guard it is a mistake of the code and fails with the developer error `leyyo.core.transport.refused`, a 500 on a route. With `addressGuard` the address came from a user, so it is refused like any address the guard refuses: `HttpClientInsecureAddressError`, 403 (`ForbiddenError`), the `host` in its params, the text `{{host}} is not reached over https`. It is thrown when the client is made, so nothing was sent and trying again does not help. `insecure: { reason }` on the client still lets plain `http://` through, for a receiver that has no TLS; an `https://` address goes on to the checks of the guard.',
+    examples: [
+      {
+        id: 'address-guard-plain-http',
+        title: 'A feed link without the s',
+        intro:
+          'A rider pastes the link of their export as `http://exports.example.com/rides.csv`. Before, the import route answered 500 and the on-call developer was paged for what was a typo of the rider. Now the rider reads which host is the problem. A stand-in provider is attached here (hidden); nothing leaves the machine.',
+        kind: 'run',
+        logs: false,
+        code: `// src/imports/ride-import.service.ts
+import { HttpClient, HttpClientInsecureAddressError } from '@leyyo/http';
+import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
+
+// hide-start
+MemoryHttpClientProvider.create()
+  .client({ timeoutMs: 1000 })
+  .handle(() => ({ status: 200, headers: {}, body: new Uint8Array() }))
+  .attach();
+// hide-end
+function importClient(url: string): HttpClient {
+  // The rider chose this URL: public addresses only, and only over TLS.
+  return new HttpClient({ baseUrl: url, addressGuard: true });
+}
+
+try {
+  importClient('http://exports.example.com/rides.csv');
+} catch (e) {
+  if (!(e instanceof HttpClientInsecureAddressError)) throw e;
+  out('e.message', e.message); // a 403 for the rider, when the client is made
+  out('e.params.host', e.params['host']);
+}`,
+      },
+    ],
+    nest: 'Nothing built in: an `HttpService` calls `http://` addresses like any other; the check is written by hand in each service that takes a URL.',
+  },
+  {
     id: 'refused',
     principles: ['defense-in-depth'],
     level: 'build',

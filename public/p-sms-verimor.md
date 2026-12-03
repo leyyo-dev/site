@@ -141,6 +141,10 @@ settings.
 
 - `SmsVerimorConfig` (leyyo.sms.verimor.SmsVerimorConfig), prefix `SMS_VERIMOR`: `SMS_VERIMOR_USERNAME`: leyyo.core.PlainText, `SMS_VERIMOR_PASSWORD`: leyyo.core.PlainText, `SMS_VERIMOR_DATACODING`: '0' | '1' | '2' | undefined, `SMS_VERIMOR_IS_COMMERCIAL`: boolean | undefined, `SMS_VERIMOR_IYS_RECIPIENT_TYPE`: 'BIREYSEL' | 'TACIR' | undefined, `SMS_VERIMOR_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_VERIMOR_FROM`: leyyo.core.PlainText | undefined, `SMS_VERIMOR_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_VERIMOR_EAGER`: boolean | undefined, `SMS_VERIMOR_REPORT_SECRET`: leyyo.core.PlainText | undefined, `SMS_VERIMOR_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsVerimor`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

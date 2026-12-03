@@ -86,6 +86,10 @@ The package defines no literals.
 
 - `VectorFaissConfig` (leyyo.vector.faiss.VectorFaissConfig), prefix `VECTOR_FAISS`: `VECTOR_FAISS_FOLDER`: leyyo.core.PlainText | undefined, `VECTOR_FAISS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_FAISS_EAGER`: boolean | undefined, `VECTOR_FAISS_SAVE_INTERVAL_MS`: leyyo.core.Integer | undefined
 
+### Drivers
+
+- `VectorFaiss`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

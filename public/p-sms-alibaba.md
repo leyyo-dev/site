@@ -155,6 +155,10 @@ template (`SendSms`) when `SMS_ALIBABA_SIGN_NAME` and `SMS_ALIBABA_TEST_TEMPLATE
 
 - `SmsAlibabaConfig` (leyyo.sms.alibaba.SmsAlibabaConfig), prefix `SMS_ALIBABA`: `SMS_ALIBABA_ACCESS_KEY_ID`: leyyo.core.PlainText, `SMS_ALIBABA_ACCESS_KEY_SECRET`: leyyo.core.PlainText, `SMS_ALIBABA_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_ALIBABA_SIGN_NAME`: leyyo.core.PlainText | undefined, `SMS_ALIBABA_SMS_UP_EXTEND_CODE`: leyyo.core.PlainText | undefined, `SMS_ALIBABA_MESSAGE_TYPE`: 'OTP' | 'NOTIFY' | 'MKT' | undefined, `SMS_ALIBABA_FROM`: leyyo.core.PlainText | undefined, `SMS_ALIBABA_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_ALIBABA_EAGER`: boolean | undefined, `SMS_ALIBABA_REPORT_SECRET`: leyyo.core.PlainText | undefined, `SMS_ALIBABA_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsAlibaba`, direction `outbound`
+
 ## Signatures
 
 ```ts

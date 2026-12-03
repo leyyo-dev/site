@@ -66,6 +66,10 @@ The package defines no literals.
 
 - `BucketSpacesConfig` (leyyo.bucket.spaces.BucketSpacesConfig), prefix `BUCKET_SPACES`
 
+### Drivers
+
+- `BucketSpaces`, direction `outbound`
+
 ## Signatures
 
 ```ts

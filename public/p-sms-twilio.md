@@ -134,6 +134,10 @@ npx vitest run test/live.test.ts
 
 - `SmsTwilioConfig` (leyyo.sms.twilio.SmsTwilioConfig), prefix `SMS_TWILIO`: `SMS_TWILIO_ACCOUNT_SID`: leyyo.core.PlainText, `SMS_TWILIO_AUTH_TOKEN`: leyyo.core.PlainText | undefined, `SMS_TWILIO_API_KEY_SID`: leyyo.core.PlainText | undefined, `SMS_TWILIO_API_KEY_SECRET`: leyyo.core.PlainText | undefined, `SMS_TWILIO_MESSAGING_SERVICE_SID`: leyyo.core.PlainText | undefined, `SMS_TWILIO_STATUS_CALLBACK`: leyyo.core.PlainText | undefined, `SMS_TWILIO_SMART_ENCODED`: boolean | undefined, `SMS_TWILIO_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_TWILIO_FROM`: leyyo.core.PlainText | undefined, `SMS_TWILIO_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_TWILIO_EAGER`: boolean | undefined, `SMS_TWILIO_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsTwilio`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

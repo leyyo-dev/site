@@ -141,6 +141,10 @@ npx vitest run test/live.test.ts
 
 - `SmsVonageConfig` (leyyo.sms.vonage.SmsVonageConfig), prefix `SMS_VONAGE`: `SMS_VONAGE_API_KEY`: leyyo.core.PlainText, `SMS_VONAGE_API_SECRET`: leyyo.core.PlainText, `SMS_VONAGE_CALLBACK`: leyyo.core.PlainText | undefined, `SMS_VONAGE_STATUS_REPORT_REQ`: boolean | undefined, `SMS_VONAGE_MESSAGE_CLASS`: leyyo.core.Integer | undefined, `SMS_VONAGE_ACCOUNT_REF`: leyyo.core.PlainText | undefined, `SMS_VONAGE_ENTITY_ID`: leyyo.core.PlainText | undefined, `SMS_VONAGE_CONTENT_ID`: leyyo.core.PlainText | undefined, `SMS_VONAGE_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_VONAGE_REPORT_SECRET`: leyyo.core.PlainText | undefined, `SMS_VONAGE_FROM`: leyyo.core.PlainText | undefined, `SMS_VONAGE_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_VONAGE_EAGER`: boolean | undefined, `SMS_VONAGE_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsVonage`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

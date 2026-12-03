@@ -66,6 +66,10 @@ The package defines no literals.
 
 - `BucketB2Config` (leyyo.bucket.b2.BucketB2Config), prefix `BUCKET_B2`
 
+### Drivers
+
+- `BucketB2`, direction `outbound`
+
 ## Signatures
 
 ```ts

@@ -107,6 +107,10 @@ runs the shared suite and the GridFS tests against `ly-mongo`; without the URL t
 
 ## API
 
+### Drivers
+
+- `BucketGridfs`, direction `outbound`
+
 ### Other exports
 
 - dto: `BucketGridfsFields`

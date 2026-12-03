@@ -152,6 +152,10 @@ The package defines no literals.
 
 - `BucketGcsConfig` (leyyo.bucket.gcs.BucketGcsConfig), prefix `BUCKET_GCS`: `BUCKET_GCS_API_ENDPOINT`: leyyo.core.PlainText | undefined
 
+### Drivers
+
+- `BucketGcs`, direction `outbound`
+
 ## Use cases
 
 ### A bucket that opens on its first call (2026-11-27)

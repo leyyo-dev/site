@@ -251,6 +251,7 @@ export default defineConfig({
             { label: 'Stereotype catalog', link: '/stereotype-catalog/' },
             { label: 'Literal catalog', link: '/literal-catalog/' },
             { label: 'Error catalog', link: '/error-catalog/' },
+            { label: 'Driver catalog', link: '/driver-catalog/' },
             { label: 'Developer error keys', link: '/developer-error-keys/' },
             { label: 'Environment keys', link: '/environment-keys/' },
           ],

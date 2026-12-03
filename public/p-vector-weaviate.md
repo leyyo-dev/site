@@ -114,6 +114,10 @@ The package defines no literals.
 
 - `VectorWeaviateConfig` (leyyo.vector.weaviate.VectorWeaviateConfig), prefix `VECTOR_WEAVIATE`: `VECTOR_WEAVIATE_HTTP_HOST`: leyyo.core.PlainText, `VECTOR_WEAVIATE_HTTP_PORT`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_HTTP_PATH`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_HTTP_SECURE`: boolean | undefined, `VECTOR_WEAVIATE_GRPC_HOST`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_GRPC_PORT`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_GRPC_SECURE`: boolean | undefined, `VECTOR_WEAVIATE_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_WEAVIATE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_WEAVIATE_EAGER`: boolean | undefined, `VECTOR_WEAVIATE_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `VectorWeaviate`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

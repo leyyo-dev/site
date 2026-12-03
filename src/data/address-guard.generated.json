@@ -10,6 +10,16 @@
         "code": "200"
       }
     ],
+    "address-guard-plain-http": [
+      {
+        "label": "e.message",
+        "code": "\"exports.example.com is not reached over https\""
+      },
+      {
+        "label": "e.params.host",
+        "code": "\"exports.example.com\""
+      }
+    ],
     "address-guard-refused": [
       {
         "label": "public",

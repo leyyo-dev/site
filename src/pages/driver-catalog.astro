@@ -1,0 +1,395 @@
+---
+/**
+ * The driver catalog (site-43): every driver of a data source the manifests of the packages
+ * record (the entry kind `driver`), by area, one row each with its package, its direction, the
+ * first sentence of its doc and a link to its source. Filtered by area and direction, kept in the
+ * address (`?area=queue&direction=mixed`), so a filtered list can be linked. The data is
+ * `src/data/catalogs.generated.json`, written by `npm run catalogs:generate`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import catalogs from '../data/catalogs.generated.json';
+
+type Driver = (typeof catalogs.drivers)[number];
+
+const line = lineTool.current;
+const drivers = catalogs.drivers as readonly Driver[];
+const DIRECTIONS = ['inbound', 'outbound', 'mixed'] as const;
+
+/** A link to a guide: its address and the title of its page. */
+interface Guide {
+  readonly href: string;
+  readonly label: string;
+}
+
+/** The guide of each area, at the section that lists its drivers or sets one up. */
+const GUIDES: Readonly<Record<string, Guide>> = {
+  broker: { href: '/brokers/#drivers', label: 'Message brokers' },
+  bucket: { href: '/bucket/#vendors', label: 'Object storage' },
+  cache: { href: '/cache/#named', label: 'Caches' },
+  columnar: { href: '/columnar/#drivers', label: 'Columnar databases' },
+  document: { href: '/document/#connect', label: 'Document stores' },
+  email: { href: '/email/#drivers', label: 'E-mail' },
+  graphdb: { href: '/graphdb/#drivers', label: 'Graph databases' },
+  legacy: { href: '/legacy-systems/#connect', label: 'Legacy systems' },
+  llm: { href: '/llm/#providers', label: 'LLMs' },
+  mqtt: { href: '/mqtt/#drivers', label: 'MQTT' },
+  payment: { href: '/payments/#providers', label: 'Payments' },
+  pubsub: { href: '/pubsub/#drivers', label: 'Pub/sub' },
+  queue: { href: '/queues/#drivers', label: 'Job queues' },
+  scanner: { href: '/scanners/#connect', label: 'Virus scanners' },
+  search: { href: '/search/#drivers', label: 'Search engines' },
+  sms: { href: '/sms/#providers', label: 'SMS' },
+  sql: { href: '/sql/#connect', label: 'SQL' },
+  timeseries: { href: '/timeseries/#drivers', label: 'Time series databases' },
+  vector: { href: '/vector/#drivers', label: 'Vector stores' },
+  widecolumn: { href: '/widecolumn/#drivers', label: 'Wide-column databases' },
+};
+/** A repository whose drivers are in another area and have a guide of their own. */
+const REPO_GUIDES: Readonly<Record<string, Guide>> = {
+  'newsql-mono': { href: '/newsql/#drivers', label: 'NewSQL databases' },
+};
+
+const NO_AREA = 'no area';
+const areaOf = (d: Driver): string => ('area' in d && d.area !== undefined ? d.area : NO_AREA);
+const areas = [...new Set(drivers.map(areaOf))].sort();
+const groups = areas.map((a) => ({
+  id: a.replace(/\s+/g, '-'),
+  name: a,
+  rows: drivers.filter((d) => areaOf(d) === a),
+}));
+const countOf = (direction: string): number =>
+  drivers.filter((d) => d.direction === direction).length;
+/** `163 outbound, 28 mixed`: the directions that have drivers. */
+const directionCounts = DIRECTIONS.filter((d) => countOf(d) > 0)
+  .map((d) => `${countOf(d)} ${d}`)
+  .join(', ');
+const packageCount = new Set(drivers.map((d) => d.package)).size;
+
+/** The first sentence of a doc comment: up to its first full stop or colon. */
+const firstSentence = (doc: string | undefined): string => {
+  const text = (doc ?? '').trim();
+  const end = /[.:](?=\s|$)/.exec(text);
+  const sentence = end === null ? text : text.slice(0, end.index + 1);
+  return sentence.replace(/:$/, '');
+};
+const sourceHref = (d: Driver): string =>
+  `https://github.com/leyyo-dev/${d.repo}/blob/main/${d.source}#L${d.line}`;
+const docsHref = (d: Driver): string => `/p-${d.package.replace(/^@leyyo\//, '')}.md`;
+const searchOf = (d: Driver): string =>
+  [d.name, d.package, areaOf(d), d.direction, d.parent, firstSentence(d.doc)]
+    .filter((s) => s !== undefined)
+    .join(' ')
+    .toLowerCase();
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Driver catalog',
+    description: `The ${drivers.length} drivers of data sources in ${line.label}, in ${areas.length} areas (${directionCounts}): each with its package, its direction and what it is.`,
+  }}
+  headings={groups.map((g) => ({ depth: 2, slug: g.id, text: g.name }))}
+>
+  <p>
+    The <strong>{drivers.length}</strong> drivers of data sources that the manifests of the packages
+    of {line.label} record, from {packageCount} packages in {areas.length} areas: a class with
+    <code>create</code> whose <code>static direction</code>, its own or the one of the class it
+    extends, is written as a literal. A driver has no FQN, so it has no object page: its row links
+    to its source and to the docs of its package.
+    <a href="/manifest/#what">The manifest of a package</a> says how the entries are read.
+    <a href="/data-sources/#choosing">How data sources work</a> says how a driver is chosen and set
+    up.
+  </p>
+  <p>
+    The direction (<code>ConnectionDirection</code> of <code>@leyyo/core</code>) is what a driver
+    does with its server: <code>inbound</code> takes calls or messages, <code>outbound</code> only
+    makes calls, <code>mixed</code> does both. It decides when the connection opens: an inbound one
+    at the start, an outbound one on its first use, a mixed one at the start only when something
+    inbound (a listener, a worker, a subscriber) is mounted on it; <code>eager: true</code> of a
+    setup opens any of them at the start.
+    <a href="/providers/#connections">Required and optional connections</a> has what an idle
+    connection means for the start and for readiness. Today {countOf('outbound')} drivers are
+    outbound,
+    {countOf('mixed')} mixed and {countOf('inbound')} inbound.
+  </p>
+
+  <div class="ly-dscroll">
+    <table class="ly-dtable">
+      <thead>
+        <tr>
+          <th>Area</th>
+          <th>Drivers</th>
+          <th>Direction</th>
+          <th>Guide</th>
+        </tr>
+      </thead>
+      <tbody>
+        {groups.map((g) => (
+          <tr>
+            <td>
+              <a href={`#${g.id}`}>
+                <code>{g.name}</code>
+              </a>
+            </td>
+            <td>{g.rows.length}</td>
+            <td>
+              {DIRECTIONS.filter((d) => g.rows.some((r) => r.direction === d)).map((d, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <a href={`?area=${encodeURIComponent(g.name)}&direction=${d}`}>
+                    {g.rows.filter((r) => r.direction === d).length} {d}
+                  </a>
+                </>
+              ))}
+            </td>
+            <td>
+              {GUIDES[g.name] !== undefined && (
+                <a href={GUIDES[g.name]?.href}>{GUIDES[g.name]?.label}</a>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ly-dfilter" data-d-filter>
+    <div class="ly-dfilter-row">
+      <label>
+        <span>Area</span>
+        <select data-d-area>
+          <option value="">every area</option>
+          {areas.map((a) => (
+            <option value={a}>{a}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>Direction</span>
+        <select data-d-direction>
+          <option value="">every direction</option>
+          {DIRECTIONS.map((d) => (
+            <option value={d}>{d}</option>
+          ))}
+        </select>
+      </label>
+      <label class="ly-dfilter-q">
+        <span>Search</span>
+        <input type="search" data-d-search placeholder="Redis, kafka, memory, s3..." />
+      </label>
+    </div>
+    <p class="ly-dstatus" data-d-count aria-live="polite">
+      {drivers.length} drivers
+    </p>
+  </div>
+
+  {groups.map((g) => (
+    <section data-d-group>
+      <h2 id={g.id}>
+        <code>{g.name}</code> <span class="ly-dcount">({g.rows.length})</span>
+      </h2>
+      {GUIDES[g.name] !== undefined && (
+        <p class="ly-dsmall">
+          Guide: <a href={GUIDES[g.name]?.href}>{GUIDES[g.name]?.label}</a>
+        </p>
+      )}
+      <div class="ly-dscroll">
+        <table class="ly-dtable">
+          <thead>
+            <tr>
+              <th>Driver</th>
+              <th>Package</th>
+              <th>Direction</th>
+              <th>What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            {g.rows.map((d) => (
+              <tr
+                data-d-row
+                data-area={areaOf(d)}
+                data-direction={d.direction}
+                data-search={searchOf(d)}
+              >
+                <td>
+                  <a href={sourceHref(d)}>
+                    <code>{d.name}</code>
+                  </a>
+                </td>
+                <td>
+                  <code>{d.package.replace(/^@leyyo\//, '')}</code>
+                  <div class="ly-dsmall">
+                    <a href={docsHref(d)}>its docs</a>
+                    {REPO_GUIDES[d.repo] !== undefined && (
+                      <>
+                        {' · '}
+                        <a href={REPO_GUIDES[d.repo]?.href}>{REPO_GUIDES[d.repo]?.label}</a>
+                      </>
+                    )}
+                  </div>
+                </td>
+                <td>
+                  <a class={`ly-ddir ly-ddir-${d.direction}`} href={`?direction=${d.direction}`}>
+                    {d.direction}
+                  </a>
+                </td>
+                <td>
+                  {partsOf(firstSentence(d.doc)).map((x) =>
+                    x.isCode ? <code>{x.text}</code> : x.text,
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+  <SeeAlso />
+</StarlightPage>
+
+<script>
+  const area = document.querySelector<HTMLSelectElement>('[data-d-area]');
+  const direction = document.querySelector<HTMLSelectElement>('[data-d-direction]');
+  const search = document.querySelector<HTMLInputElement>('[data-d-search]');
+  const count = document.querySelector<HTMLElement>('[data-d-count]');
+  const params = new URLSearchParams(location.search);
+  const pick = (select: HTMLSelectElement | null, value: string): void => {
+    if (select !== null && [...select.options].some((o) => o.value === value)) select.value = value;
+  };
+  pick(area, params.get('area') ?? '');
+  pick(direction, params.get('direction') ?? '');
+  if (search !== null) search.value = params.get('q') ?? '';
+  const apply = (): void => {
+    const words = (search?.value ?? '')
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w !== '');
+    let total = 0;
+    for (const group of document.querySelectorAll<HTMLElement>('[data-d-group]')) {
+      let shown = 0;
+      for (const row of group.querySelectorAll<HTMLElement>('[data-d-row]')) {
+        const isShown =
+          (area === null || area.value === '' || row.dataset.area === area.value) &&
+          (direction === null ||
+            direction.value === '' ||
+            row.dataset.direction === direction.value) &&
+          words.every((w) => (row.dataset.search ?? '').includes(w));
+        row.hidden = !isShown;
+        if (isShown) shown += 1;
+      }
+      group.hidden = shown === 0;
+      total += shown;
+    }
+    if (count !== null) count.textContent = `${total} driver${total === 1 ? '' : 's'}`;
+    const next = new URLSearchParams();
+    if (area !== null && area.value !== '') next.set('area', area.value);
+    if (direction !== null && direction.value !== '') next.set('direction', direction.value);
+    if (search !== null && search.value.trim() !== '') next.set('q', search.value.trim());
+    const query = next.toString();
+    history.replaceState(
+      null,
+      '',
+      (query === '' ? location.pathname : `?${query}`) + location.hash,
+    );
+  };
+  for (const el of [area, direction]) el?.addEventListener('change', apply);
+  search?.addEventListener('input', apply);
+  apply();
+</script>
+
+<style>
+  :global(:root) {
+    --sl-content-width: 64rem;
+  }
+  section[hidden],
+  tr[hidden] {
+    display: none;
+  }
+  .ly-dfilter {
+    position: sticky;
+    top: var(--sl-nav-height, 4rem);
+    z-index: 2;
+    margin-block: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    background: var(--sl-color-bg);
+  }
+  .ly-dfilter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .ly-dfilter label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    min-width: 0;
+  }
+  .ly-dfilter-q {
+    flex: 1 1 14rem;
+  }
+  .ly-dfilter select,
+  .ly-dfilter input {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    max-width: 100%;
+  }
+  .ly-dstatus {
+    margin: 0.4rem 0 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-dcount {
+    font-size: var(--sl-text-base);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  .ly-dsmall {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-dscroll {
+    overflow-x: auto;
+  }
+  .ly-dtable {
+    font-size: var(--sl-text-sm);
+  }
+  .ly-dtable td {
+    vertical-align: top;
+  }
+  .ly-dtable td:last-child {
+    min-width: 16rem;
+  }
+  .ly-ddir {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .ly-ddir-inbound {
+    border-color: var(--sl-color-green);
+  }
+  .ly-ddir-mixed {
+    border-color: var(--sl-color-orange);
+  }
+  @media (max-width: 50rem) {
+    .ly-dfilter {
+      position: static;
+    }
+  }
+</style>

@@ -170,6 +170,10 @@ connection string. Run it in `workspaces/acs`.
 
 - `SmsAcsConfig` (leyyo.sms.acs.SmsAcsConfig), prefix `SMS_ACS`: `SMS_ACS_CONNECTION_STRING`: leyyo.core.PlainText | undefined, `SMS_ACS_ENDPOINT`: leyyo.core.PlainText | undefined, `SMS_ACS_API_VERSION`: leyyo.core.PlainText | undefined, `SMS_ACS_IS_DELIVERY_REPORT_ENABLED`: boolean | undefined, `SMS_ACS_DELIVERY_REPORT_TIMEOUT_S`: leyyo.core.Integer | undefined, `SMS_ACS_FROM`: leyyo.core.PlainText | undefined, `SMS_ACS_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_ACS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_ACS_EAGER`: boolean | undefined, `SMS_ACS_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsAcs`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

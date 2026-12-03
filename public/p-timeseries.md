@@ -353,6 +353,10 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 - `TimeseriesAggregate` (leyyo.timeseries.TimeseriesAggregate): 'avg', 'min', 'max', 'sum', 'count', 'first', 'last'
 - `TimeseriesConnectionScope` (leyyo.timeseries.TimeseriesConnectionScope): 'process', 'request'
 
+### Drivers
+
+- `TimeseriesMemory`, direction `outbound`
+
 ### Other exports
 
 - host: `TimeseriesHost`

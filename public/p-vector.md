@@ -313,6 +313,10 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 - `VectorFilterOp` (leyyo.vector.VectorFilterOp): 'eq', 'not-eq', 'gt', 'gte', 'lt', 'lte', 'in', 'not-in'
 - `VectorMetric` (leyyo.vector.VectorMetric): 'cosine', 'euclidean', 'dot'
 
+### Drivers
+
+- `VectorMemory`, direction `outbound`
+
 ### Other exports
 
 - host: `VectorHost`

@@ -116,6 +116,10 @@ npx vitest run test/live.test.ts
 
 - `SmsClicksendConfig` (leyyo.sms.clicksend.SmsClicksendConfig), prefix `SMS_CLICKSEND`: `SMS_CLICKSEND_USERNAME`: leyyo.core.PlainText, `SMS_CLICKSEND_API_KEY`: leyyo.core.PlainText, `SMS_CLICKSEND_SOURCE`: leyyo.core.PlainText | undefined, `SMS_CLICKSEND_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_CLICKSEND_FROM`: leyyo.core.PlainText | undefined, `SMS_CLICKSEND_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_CLICKSEND_EAGER`: boolean | undefined, `SMS_CLICKSEND_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsClicksend`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

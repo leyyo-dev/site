@@ -142,6 +142,10 @@ npx vitest run test/live.test.ts
 
 - `SmsNetgsmConfig` (leyyo.sms.netgsm.SmsNetgsmConfig), prefix `SMS_NETGSM`: `SMS_NETGSM_USERNAME`: leyyo.core.PlainText, `SMS_NETGSM_PASSWORD`: leyyo.core.PlainText, `SMS_NETGSM_IYS_FILTER`: 'NONE' | 'BRAND' | 'RETAILER' | 'BRAND_AND_RETAILER' | undefined, `SMS_NETGSM_ENCODING`: 'DEFAULT' | 'TURKISH' | 'UNICODE' | undefined, `SMS_NETGSM_PARTNER_CODE`: leyyo.core.PlainText | undefined, `SMS_NETGSM_APP_NAME`: leyyo.core.PlainText | undefined, `SMS_NETGSM_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_NETGSM_FROM`: leyyo.core.PlainText | undefined, `SMS_NETGSM_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_NETGSM_EAGER`: boolean | undefined, `SMS_NETGSM_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsNetgsm`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

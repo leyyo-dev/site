@@ -373,21 +373,6 @@
       }
     },
     {
-      "key": "leyyo.security.BasicAuthConfig",
-      "package": "@leyyo/security-basic",
-      "removedIn": "2.0.11",
-      "last": {
-        "fqn": "leyyo.security.BasicAuthConfig",
-        "kind": "config",
-        "name": "BasicAuthConfig",
-        "package": "@leyyo/security-basic",
-        "repo": "security-mono",
-        "source": "workspaces/basic/src/config/basic-auth.config.ts",
-        "line": 7,
-        "prefix": "SECURITY_BASIC"
-      }
-    },
-    {
       "key": "leyyo.webhook.http.WebhookApi",
       "package": "@leyyo/webhook-http",
       "removedIn": "0.1.2",
@@ -601,52 +586,7 @@
       }
     }
   ],
-  "envKeys": [
-    {
-      "key": "SECURITY_BASIC_HEADER",
-      "package": "@leyyo/security-basic",
-      "removedIn": "2.0.11",
-      "last": {
-        "key": "SECURITY_BASIC_HEADER",
-        "field": {
-          "name": "header",
-          "env": "SECURITY_BASIC_HEADER",
-          "type": "leyyo.core.PlainText",
-          "initial": "'Authorization'",
-          "isOptional": false,
-          "isSecret": false
-        },
-        "section": {
-          "name": "BasicAuthConfig",
-          "fqn": "leyyo.security.BasicAuthConfig",
-          "package": "@leyyo/security-basic",
-          "prefix": "SECURITY_BASIC"
-        }
-      }
-    },
-    {
-      "key": "SECURITY_BASIC_REALM",
-      "package": "@leyyo/security-basic",
-      "removedIn": "2.0.11",
-      "last": {
-        "key": "SECURITY_BASIC_REALM",
-        "field": {
-          "name": "realm",
-          "env": "SECURITY_BASIC_REALM",
-          "type": "leyyo.core.PlainText",
-          "initial": "'api'",
-          "isOptional": false,
-          "isSecret": false
-        },
-        "section": {
-          "name": "BasicAuthConfig",
-          "fqn": "leyyo.security.BasicAuthConfig",
-          "package": "@leyyo/security-basic",
-          "prefix": "SECURITY_BASIC"
-        }
-      }
-    }
-  ],
+  "envKeys": [],
   "errorKeys": [
     {
       "key": "leyyo.bucket.ffprobe-missing",

@@ -109,6 +109,10 @@ The package defines no literals.
 
 - `SqlSqliteConfig` (leyyo.sql.sqlite.SqlSqliteConfig), prefix `SQL_SQLITE`: `SQL_SQLITE_FILE`: leyyo.core.PlainText, `SQL_SQLITE_IS_READ_ONLY`: boolean = false, `SQL_SQLITE_ACQUIRE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_SQLITE_EAGER`: boolean | undefined
 
+### Drivers
+
+- `SqlSqlite`, direction `mixed`
+
 ## Pitfalls
 
 ### Developer errors

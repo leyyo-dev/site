@@ -138,6 +138,10 @@ npx vitest run test/live.test.ts
 
 - `SmsMutlucellConfig` (leyyo.sms.mutlucell.SmsMutlucellConfig), prefix `SMS_MUTLUCELL`: `SMS_MUTLUCELL_USERNAME`: leyyo.core.PlainText, `SMS_MUTLUCELL_PASSWORD`: leyyo.core.PlainText, `SMS_MUTLUCELL_CHARSET`: 'default' | 'turkish' | 'unicode' | undefined, `SMS_MUTLUCELL_IYS_BRAND_CODE`: leyyo.core.PlainText | undefined, `SMS_MUTLUCELL_IYS_RECIPIENT_TYPE`: 'BIREYSEL' | 'TACIR' | undefined, `SMS_MUTLUCELL_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_MUTLUCELL_FROM`: leyyo.core.PlainText | undefined, `SMS_MUTLUCELL_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_MUTLUCELL_EAGER`: boolean | undefined, `SMS_MUTLUCELL_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsMutlucell`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

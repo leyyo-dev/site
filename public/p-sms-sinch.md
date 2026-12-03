@@ -160,6 +160,10 @@ originator.
 
 - `SmsSinchConfig` (leyyo.sms.sinch.SmsSinchConfig), prefix `SMS_SINCH`: `SMS_SINCH_SERVICE_PLAN_ID`: leyyo.core.PlainText | undefined, `SMS_SINCH_API_TOKEN`: leyyo.core.PlainText | undefined, `SMS_SINCH_PROJECT_ID`: leyyo.core.PlainText | undefined, `SMS_SINCH_KEY_ID`: leyyo.core.PlainText | undefined, `SMS_SINCH_KEY_SECRET`: leyyo.core.PlainText | undefined, `SMS_SINCH_REGION`: leyyo.core.PlainText | undefined, `SMS_SINCH_DELIVERY_REPORT`: leyyo.core.PlainText | undefined, `SMS_SINCH_CALLBACK_URL`: leyyo.core.PlainText | undefined, `SMS_SINCH_MAX_PARTS`: leyyo.core.Integer | undefined, `SMS_SINCH_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_SINCH_TOKEN_URL`: leyyo.core.PlainText | undefined, `SMS_SINCH_REPORT_SECRET`: leyyo.core.PlainText | undefined, `SMS_SINCH_FROM`: leyyo.core.PlainText | undefined, `SMS_SINCH_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_SINCH_EAGER`: boolean | undefined, `SMS_SINCH_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsSinch`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

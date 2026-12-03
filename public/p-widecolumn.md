@@ -324,6 +324,10 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 
 - `WidecolumnConnectionScope` (leyyo.widecolumn.WidecolumnConnectionScope): 'process', 'request'
 
+### Drivers
+
+- `WidecolumnMemory`, direction `outbound`
+
 ### Other exports
 
 - host: `WidecolumnHost`

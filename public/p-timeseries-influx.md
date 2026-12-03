@@ -117,6 +117,10 @@ The package defines no literals.
 
 - `TimeseriesInfluxConfig` (leyyo.timeseries.influx.TimeseriesInfluxConfig), prefix `TIMESERIES_INFLUX`: `TIMESERIES_INFLUX_HOST`: leyyo.core.PlainText, `TIMESERIES_INFLUX_DATABASE`: leyyo.core.PlainText, `TIMESERIES_INFLUX_TOKEN`: leyyo.core.PlainText | undefined, `TIMESERIES_INFLUX_INSECURE`: TransportInsecureConfig, `TIMESERIES_INFLUX_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_INFLUX_EAGER`: boolean | undefined
 
+### Drivers
+
+- `TimeseriesInflux`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

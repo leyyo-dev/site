@@ -404,6 +404,10 @@ octets: 153 septets or 67 UCS-2 characters a part).
 - `SmsReportStatus` (leyyo.sms.SmsReportStatus): 'queued', 'sent', 'delivered', 'failed', 'expired', 'rejected', 'unknown'
 - `SmsSenderKind` (leyyo.sms.SmsSenderKind): 'alphanumeric', 'phone', 'short-code'
 
+### Drivers
+
+- `SmsMemory`, direction `outbound`
+
 ### Other exports
 
 - host: `SmsHost`

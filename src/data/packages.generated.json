@@ -3786,6 +3786,18 @@
           ]
         },
         {
+          "name": "@leyyo/security-basic",
+          "description": "The Basic scheme of the Leyyo security: a user and a password in Authorization: Basic, verified by the application",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "security",
+            "auth",
+            "authentication",
+            "basic"
+          ]
+        },
+        {
           "name": "@leyyo/security-jwt",
           "description": "The JWT scheme of the Leyyo security: verifies the JWT of the caller for @Authenticate of leyyo/core; wraps jose",
           "type": "x-be-component",

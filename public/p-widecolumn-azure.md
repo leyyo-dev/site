@@ -119,6 +119,10 @@ The package defines no literals.
 
 - `WidecolumnAzureConfig` (leyyo.widecolumn.azure.WidecolumnAzureConfig), prefix `WIDECOLUMN_AZURE`: `WIDECOLUMN_AZURE_CONNECTION_STRING`: leyyo.core.PlainText | undefined, `WIDECOLUMN_AZURE_URL`: leyyo.core.PlainText | undefined, `WIDECOLUMN_AZURE_INSECURE`: TransportInsecureConfig, `WIDECOLUMN_AZURE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_MAX_TABLES`: leyyo.core.Integer | undefined, `WIDECOLUMN_AZURE_EAGER`: boolean | undefined
 
+### Drivers
+
+- `WidecolumnAzure`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

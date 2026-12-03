@@ -452,6 +452,10 @@ The codes of the `DeveloperError`s the package throws: a mistake in the code or 
 
 - `BucketConnectionScope` (leyyo.bucket.BucketConnectionScope): 'process', 'request'
 
+### Drivers
+
+- `BucketMemory`, direction `outbound`
+
 ### Other exports
 
 - dto: `BucketCommonConfig`

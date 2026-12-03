@@ -145,6 +145,10 @@ npx vitest run test/live.test.ts
 
 - `SmsTencentConfig` (leyyo.sms.tencent.SmsTencentConfig), prefix `SMS_TENCENT`: `SMS_TENCENT_SECRET_ID`: leyyo.core.PlainText, `SMS_TENCENT_SECRET_KEY`: leyyo.core.PlainText, `SMS_TENCENT_REGION`: leyyo.core.PlainText, `SMS_TENCENT_SMS_SDK_APP_ID`: leyyo.core.PlainText, `SMS_TENCENT_SIGN_NAME`: leyyo.core.PlainText | undefined, `SMS_TENCENT_EXTEND_CODE`: leyyo.core.PlainText | undefined, `SMS_TENCENT_ENDPOINT`: leyyo.core.PlainText | undefined, `SMS_TENCENT_FROM`: leyyo.core.PlainText | undefined, `SMS_TENCENT_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_TENCENT_EAGER`: boolean | undefined, `SMS_TENCENT_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsTencent`, direction `outbound`
+
 ## Signatures
 
 ```ts

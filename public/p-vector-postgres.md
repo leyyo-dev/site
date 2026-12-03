@@ -109,6 +109,10 @@ The package defines no literals.
 
 - `VectorPostgresConfig` (leyyo.vector.postgres.VectorPostgresConfig), prefix `VECTOR_POSTGRES`: `VECTOR_POSTGRES_SCHEMA`: leyyo.core.PlainText | undefined, `VECTOR_POSTGRES_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_POSTGRES_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `VectorPostgres`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

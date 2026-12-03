@@ -118,6 +118,10 @@ The package defines no literals.
 
 - `VectorChromaConfig` (leyyo.vector.chroma.VectorChromaConfig), prefix `VECTOR_CHROMA`: `VECTOR_CHROMA_HOST`: leyyo.core.PlainText, `VECTOR_CHROMA_PORT`: leyyo.core.Integer | undefined, `VECTOR_CHROMA_SSL`: boolean | undefined, `VECTOR_CHROMA_TENANT`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_DATABASE`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_CHROMA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_CHROMA_EAGER`: boolean | undefined, `VECTOR_CHROMA_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `VectorChroma`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

@@ -85,6 +85,10 @@ The package defines no literals.
 
 - `VectorCouchbaseConfig` (leyyo.vector.couchbase.VectorCouchbaseConfig), prefix `VECTOR_COUCHBASE`: `VECTOR_COUCHBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_COUCHBASE_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `VectorCouchbase`, direction `outbound`
+
 ## Signatures
 
 ```ts

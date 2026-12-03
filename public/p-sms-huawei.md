@@ -148,6 +148,10 @@ npx vitest run test/live.test.ts
 
 - `SmsHuaweiConfig` (leyyo.sms.huawei.SmsHuaweiConfig), prefix `SMS_HUAWEI`: `SMS_HUAWEI_APP_KEY`: leyyo.core.PlainText, `SMS_HUAWEI_APP_SECRET`: leyyo.core.PlainText, `SMS_HUAWEI_BASE_URL`: leyyo.core.PlainText, `SMS_HUAWEI_CHANNEL`: leyyo.core.PlainText, `SMS_HUAWEI_SIGNATURE`: leyyo.core.PlainText | undefined, `SMS_HUAWEI_STATUS_CALLBACK`: leyyo.core.PlainText | undefined, `SMS_HUAWEI_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_HUAWEI_EAGER`: boolean | undefined, `SMS_HUAWEI_REPORT_SECRET`: leyyo.core.PlainText | undefined, `SMS_HUAWEI_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsHuawei`, direction `outbound`
+
 ## Signatures
 
 ```ts

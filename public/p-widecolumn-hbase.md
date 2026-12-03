@@ -102,6 +102,10 @@ The package defines no literals.
 
 - `WidecolumnHbaseConfig` (leyyo.widecolumn.hbase.WidecolumnHbaseConfig), prefix `WIDECOLUMN_HBASE`: `WIDECOLUMN_HBASE_URL`: leyyo.core.PlainText, `WIDECOLUMN_HBASE_NAMESPACE`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_USER`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_PASSWORD`: leyyo.core.PlainText | undefined, `WIDECOLUMN_HBASE_INSECURE`: TransportInsecureConfig, `WIDECOLUMN_HBASE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_HBASE_MAX_SCAN_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_HBASE_EAGER`: boolean | undefined
 
+### Drivers
+
+- `WidecolumnHbase`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

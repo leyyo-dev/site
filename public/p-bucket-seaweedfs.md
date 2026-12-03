@@ -66,6 +66,10 @@ The package defines no literals.
 
 - `BucketSeaweedfsConfig` (leyyo.bucket.seaweedfs.BucketSeaweedfsConfig), prefix `BUCKET_SEAWEEDFS`
 
+### Drivers
+
+- `BucketSeaweedfs`, direction `outbound`
+
 ## Signatures
 
 ```ts

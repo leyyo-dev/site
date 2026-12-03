@@ -140,6 +140,10 @@ The package defines no literals.
 
 - `BucketAzureConfig` (leyyo.bucket.azure.BucketAzureConfig), prefix `BUCKET_AZURE`: `BUCKET_AZURE_CONNECTION_STRING`: leyyo.core.PlainText | undefined, `BUCKET_AZURE_URL`: leyyo.core.PlainText | undefined
 
+### Drivers
+
+- `BucketAzure`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

@@ -2007,7 +2007,7 @@
         },
         {
           "name": "security-basic",
-          "repo": null
+          "repo": "security-mono"
         }
       ],
       "group": "security",

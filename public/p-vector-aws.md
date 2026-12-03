@@ -96,6 +96,10 @@ The package defines no literals.
 
 - `VectorAwsConfig` (leyyo.vector.aws.VectorAwsConfig), prefix `VECTOR_AWS`: `VECTOR_AWS_BUCKET`: leyyo.core.PlainText, `VECTOR_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `VECTOR_AWS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_AWS_EAGER`: boolean | undefined
 
+### Drivers
+
+- `VectorAws`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

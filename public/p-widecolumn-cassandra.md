@@ -132,6 +132,10 @@ The package defines no literals.
 
 - `WidecolumnCassandraConfig` (leyyo.widecolumn.cassandra.WidecolumnCassandraConfig), prefix `WIDECOLUMN_CASSANDRA`: `WIDECOLUMN_CASSANDRA_CONTACT_POINTS`: List<leyyo.core.PlainText>, `WIDECOLUMN_CASSANDRA_LOCAL_DATA_CENTER`: leyyo.core.PlainText, `WIDECOLUMN_CASSANDRA_KEYSPACE`: leyyo.core.PlainText, `WIDECOLUMN_CASSANDRA_USER`: leyyo.core.PlainText | undefined, `WIDECOLUMN_CASSANDRA_PASSWORD`: leyyo.core.PlainText | undefined, `WIDECOLUMN_CASSANDRA_SSL`: boolean | undefined, `WIDECOLUMN_CASSANDRA_INSECURE`: TransportInsecureConfig, `WIDECOLUMN_CASSANDRA_TIMEOUT_MS`: leyyo.core.Integer | undefined, `WIDECOLUMN_CASSANDRA_EXECUTE_MAX_ROWS`: leyyo.core.Integer | undefined, `WIDECOLUMN_CASSANDRA_EAGER`: boolean | undefined
 
+### Drivers
+
+- `WidecolumnCassandra`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

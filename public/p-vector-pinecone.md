@@ -90,6 +90,10 @@ The package defines no literals.
 
 - `VectorPineconeConfig` (leyyo.vector.pinecone.VectorPineconeConfig), prefix `VECTOR_PINECONE`: `VECTOR_PINECONE_API_KEY`: leyyo.core.PlainText, `VECTOR_PINECONE_CONTROLLER_HOST_URL`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_CLOUD`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_REGION`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_ENVIRONMENT`: leyyo.core.PlainText | undefined, `VECTOR_PINECONE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_PINECONE_EAGER`: boolean | undefined
 
+### Drivers
+
+- `VectorPinecone`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

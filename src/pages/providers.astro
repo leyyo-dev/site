@@ -20,6 +20,10 @@ const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const areas = catalogs.areas;
 const providerCount = areas.reduce((n, a) => n + a.providers.length, 0);
+const directedCount = areas.reduce(
+  (n, a) => n + a.providers.filter((p) => 'direction' in p && p.direction !== undefined).length,
+  0,
+);
 const inline = (text: string) => partsOf(text);
 
 /** The path of an attach, left to right. */
@@ -132,6 +136,19 @@ CacheRedis.create('sessions').configure(CACHE_REDIS_CONFIG).optional().attach();
       provider is a package of its own, installed only when it is used; <code>native</code> is the
       type of the library’s own object.
     </p>
+    <p class="ly-small">
+      A provider has a direction (<code>static direction</code>) only when it opens a connection:
+      <code>inbound</code> is a server the service runs for others, as the MQTT broker of{' '}
+      <code>@leyyo/mqtt-aedes</code>, and opens at the start; <code>outbound</code> only makes calls
+      (an HTTP remote, a cache, a mail client, a document, search or vector store) and opens on its
+      first use; <code>mixed</code> does both (a broker, MQTT, pub/sub, a queue, SQL with
+      PostgreSQL’s <code>LISTEN</code>) and opens at the start only when something inbound is
+      mounted on it. An HTTP server or a scheduler is no connection and has none. Today{' '}
+      {directedCount} of the {providerCount} provider classes have one. The drivers of the data
+      sources (a cache, a broker, a database) are not providers of an area; the{' '}
+      <a href="/driver-catalog/">driver catalog</a> lists all {catalogs.drivers.length} of them with
+      their directions.
+    </p>
     <div class="ly-table">
       <table>
         <thead>
@@ -164,6 +181,12 @@ CacheRedis.create('sessions').configure(CACHE_REDIS_CONFIG).optional().attach();
                           <span class="ly-small">
                             {' '}
                             · native: <code>{p.native}</code>
+                          </span>
+                        )}
+                        {'direction' in p && p.direction !== undefined && (
+                          <span class="ly-small">
+                            {' '}
+                            · direction: <code>{p.direction}</code>
                           </span>
                         )}
                       </li>

@@ -167,6 +167,10 @@ The package defines no literals.
 
 - `SqlOracleConfig` (leyyo.sql.oracle.SqlOracleConfig), prefix `SQL_ORACLE`: `SQL_ORACLE_HOST`: leyyo.core.PlainText | undefined, `SQL_ORACLE_PORT`: leyyo.core.Integer | undefined, `SQL_ORACLE_DATABASE`: leyyo.core.PlainText | undefined, `SQL_ORACLE_CONNECT_STRING`: leyyo.core.PlainText | undefined, `SQL_ORACLE_USER`: leyyo.core.PlainText, `SQL_ORACLE_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_ORACLE_POOL`: SqlPoolConfig, `SQL_ORACLE_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_ORACLE_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_ORACLE_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_ORACLE_SSL`: boolean | undefined, `SQL_ORACLE_INSECURE`: TransportInsecureConfig, `SQL_ORACLE_LIB_DIR`: leyyo.core.PlainText | undefined, `SQL_ORACLE_EAGER`: boolean | undefined
 
+### Drivers
+
+- `SqlOracle`, direction `mixed`
+
 ## Pitfalls
 
 ### Developer errors

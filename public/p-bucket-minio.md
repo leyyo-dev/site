@@ -66,6 +66,10 @@ The package defines no literals.
 
 - `BucketMinioConfig` (leyyo.bucket.minio.BucketMinioConfig), prefix `BUCKET_MINIO`
 
+### Drivers
+
+- `BucketMinio`, direction `outbound`
+
 ## Signatures
 
 ```ts

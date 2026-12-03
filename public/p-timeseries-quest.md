@@ -123,6 +123,10 @@ The package defines no literals.
 
 - `TimeseriesQuestConfig` (leyyo.timeseries.quest.TimeseriesQuestConfig), prefix `TIMESERIES_QUEST`: `TIMESERIES_QUEST_HOST`: leyyo.core.PlainText, `TIMESERIES_QUEST_HTTP_PORT`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_PG_PORT`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_USER`: leyyo.core.PlainText | undefined, `TIMESERIES_QUEST_PASSWORD`: leyyo.core.PlainText | undefined, `TIMESERIES_QUEST_SSL`: boolean | undefined, `TIMESERIES_QUEST_INSECURE`: TransportInsecureConfig, `TIMESERIES_QUEST_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_QUEST_EAGER`: boolean | undefined
 
+### Drivers
+
+- `TimeseriesQuest`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

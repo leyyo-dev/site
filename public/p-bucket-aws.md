@@ -86,6 +86,10 @@ The package defines no literals.
 
 - `BucketAwsConfig` (leyyo.bucket.aws.BucketAwsConfig), prefix `BUCKET_AWS`: `BUCKET_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `BUCKET_AWS_FORCE_PATH_STYLE`: boolean | undefined
 
+### Drivers
+
+- `BucketAws`, direction `outbound`
+
 ## Signatures
 
 ```ts

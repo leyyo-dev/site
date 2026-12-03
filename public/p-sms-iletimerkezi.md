@@ -137,6 +137,10 @@ npx vitest run test/live.test.ts
 
 - `SmsIletimerkeziConfig` (leyyo.sms.iletimerkezi.SmsIletimerkeziConfig), prefix `SMS_ILETIMERKEZI`: `SMS_ILETIMERKEZI_API_KEY`: leyyo.core.PlainText, `SMS_ILETIMERKEZI_API_HASH`: leyyo.core.PlainText, `SMS_ILETIMERKEZI_IS_COMMERCIAL`: boolean | undefined, `SMS_ILETIMERKEZI_IYS_LIST`: 'BIREYSEL' | 'TACIR' | undefined, `SMS_ILETIMERKEZI_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_ILETIMERKEZI_FROM`: leyyo.core.PlainText | undefined, `SMS_ILETIMERKEZI_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_ILETIMERKEZI_EAGER`: boolean | undefined, `SMS_ILETIMERKEZI_REPORT_SECRET`: leyyo.core.PlainText | undefined, `SMS_ILETIMERKEZI_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsIletimerkezi`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

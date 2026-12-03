@@ -142,6 +142,10 @@ The package defines no literals.
 
 - `BucketS3Config` (leyyo.bucket.s3.BucketS3Config), prefix `BUCKET_S3`
 
+### Drivers
+
+- `BucketS3`, direction `outbound`
+
 ### Other exports
 
 - dto: `BucketS3CommonConfig`

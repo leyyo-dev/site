@@ -93,6 +93,10 @@ The package defines no literals.
 
 - `TimeseriesPostgresConfig` (leyyo.timeseries.postgres.TimeseriesPostgresConfig), prefix `TIMESERIES_POSTGRES`: `TIMESERIES_POSTGRES_TIME_COLUMN`: leyyo.core.PlainText | undefined, `TIMESERIES_POSTGRES_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_POSTGRES_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `TimeseriesPostgres`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

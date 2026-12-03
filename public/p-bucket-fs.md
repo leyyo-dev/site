@@ -249,6 +249,10 @@ The package defines no literals.
 
 - `BucketFsConfig` (leyyo.bucket.fs.BucketFsConfig), prefix `BUCKET_FS`: `BUCKET_FS_ROOT`: leyyo.core.PlainText, `BUCKET_FS_REQUIRE_MOUNT`: boolean | undefined, `BUCKET_FS_LINK`: BucketFsLinkConfig, `BUCKET_FS_SWEEP`: BucketFsSweepConfig
 
+### Drivers
+
+- `BucketFs`, direction `outbound`
+
 ### Other exports
 
 - dto: `BucketFsLinkConfig`

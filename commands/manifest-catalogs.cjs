@@ -17,7 +17,12 @@
  *   `@leyyo/cloud-aws`), are read at run time: each config class is loaded from its package and its
  *   fields are taken from the core (`fieldsOf`), keyed the way the config engine keys them.
  * - literals: every public literal with its values.
- * - areas: every provider area with its base class and the providers that extend it.
+ * - areas: every provider area with its base class and the providers that extend it, each with
+ *   its `direction` when its class or one it extends declares one (`static direction`).
+ * - drivers: every driver of a data source (the manifest's kind `driver`: a class with `create`
+ *   and a `static direction`), with its direction (`inbound`, `outbound`, `mixed`), its source and
+ *   its area: the base class at the top of its parents (`QueueBase` → `queue`), when the base
+ *   package of that area (`@leyyo/queue`) is there. A driver has no FQN, so it is no object.
  * - objects: every exported object with an FQN, for its page `/o-<fqn>/` (site-31): its kind,
  *   package, source and what its kind records (status, message, values, targets, routes, fields).
  *   A config section whose FQN is a constant (`@Config(BROKER_KAFKA_CONFIG, ...)`) takes it from
@@ -288,6 +293,43 @@ function areaOf(entry, areas, providers, seen = new Set()) {
   return up === undefined ? undefined : areaOf(up.entry, areas, providers, seen);
 }
 
+/** What a connection does with its server: `ConnectionDirectionItems` of `@leyyo/core`. */
+const DIRECTIONS = ['inbound', 'outbound', 'mixed'];
+
+/** A parent as one line: the manifest keeps the line breaks of long type arguments. */
+function parentText(parent) {
+  return parent
+    .replace(/\s+/g, ' ')
+    .replace(/<\s+/g, '<')
+    .replace(/,?\s+>/g, '>')
+    .trim();
+}
+
+/** `Widecolumn` → `widecolumn`, `HttpClient` → `http-client`. */
+function kebab(name) {
+  return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+/**
+ * The area of a driver entry: the base class at the top of its parents (`BucketR2` → `BucketS3` →
+ * `BucketBase` → `bucket`), when the area has its base package (`@leyyo/bucket`); `undefined`
+ * otherwise. A driver of another repository's base is in that base's area (`NewsqlCockroach`
+ * extends `SqlPostgres`: `sql`).
+ */
+function driverAreaOf({ pkg, entry }, drivers, folders, seen = new Set()) {
+  const parent = (entry.parent ?? '').replace(/<[\s\S]*$/, '').trim();
+  if (parent === '' || seen.has(parent)) return undefined;
+  seen.add(parent);
+  const up =
+    drivers.find((x) => x.entry.name === parent && x.pkg === pkg) ??
+    drivers.find((x) => x.entry.name === parent);
+  if (up !== undefined) return driverAreaOf(up, drivers, folders, seen);
+  const base = /^([A-Z][A-Za-z0-9]*)Base$/.exec(parent);
+  if (base === null) return undefined;
+  const area = kebab(base[1]);
+  return folders.has(`@leyyo/${area}`) ? area : undefined;
+}
+
 async function main(isCheck) {
   const all = manifestEntries(workspaces());
   const runtime = await runtimeFields(all.filter((x) => x.entry.kind === 'config'));
@@ -367,6 +409,7 @@ async function main(isCheck) {
           ...(/<(.+)>$/.test(x.entry.parent ?? '') && !NOT_NATIVE.has(entry.name)
             ? { native: /<(.+)>$/.exec(x.entry.parent)[1] }
             : {}),
+          ...(x.entry.direction === undefined ? {} : { direction: x.entry.direction }),
         }))
         .sort((a, b) => a.package.localeCompare(b.package) || a.name.localeCompare(b.name)),
     }))
@@ -382,6 +425,40 @@ async function main(isCheck) {
   const configFqn = new Map(out.configs.map((c) => [`${c.package}|${c.name}`, c.fqn]));
   const sourceOf = (pkg, repo, file) =>
     path.join(path.relative(path.join(LEYYO, repo), folders.get(pkg) ?? ''), file).split(path.sep).join('/');
+  const driverEntries = all.filter((x) => x.entry.kind === 'driver');
+  out.drivers = driverEntries
+    .map((x) => {
+      const area = driverAreaOf(x, driverEntries, folders);
+      return {
+        name: x.entry.name,
+        package: x.pkg,
+        repo: x.repo,
+        ...(area === undefined ? {} : { area }),
+        direction: x.entry.direction,
+        ...(x.entry.doc === undefined ? {} : { doc: x.entry.doc }),
+        ...(x.entry.parent === undefined ? {} : { parent: parentText(x.entry.parent) }),
+        file: x.entry.file,
+        source: sourceOf(x.pkg, x.repo, x.entry.file),
+        line: x.entry.line,
+      };
+    })
+    .sort(byName);
+  const seenDriver = new Set();
+  for (const d of out.drivers) {
+    const key = `${d.package}|${d.name}`;
+    if (seenDriver.has(key)) problems.push(`${d.name} (${d.package}): two driver entries`);
+    seenDriver.add(key);
+    if (!DIRECTIONS.includes(d.direction)) {
+      problems.push(`${d.name} (${d.package}): a driver without a direction (${d.direction})`);
+    }
+  }
+  for (const a of out.areas) {
+    for (const p of a.providers) {
+      if (p.direction !== undefined && !DIRECTIONS.includes(p.direction)) {
+        problems.push(`${p.name} (${p.package}): an unknown direction (${p.direction})`);
+      }
+    }
+  }
   out.objects = all
     .map(({ pkg, repo, entry }) => ({ pkg, repo, entry, fqn: entry.fqn ?? (entry.kind === 'config' ? configFqn.get(`${pkg}|${entry.name}`) : undefined) }))
     .filter((x) => x.fqn !== undefined)
@@ -454,7 +531,9 @@ async function main(isCheck) {
   console.log(
     `${isCheck ? 'up to date' : `wrote ${path.relative(SITE, GENERATED)}`}: ${out.errors.length} errors, ` +
       `${out.configs.length} config sections (${keys} keys), ${out.settings.length} settings, ` +
-      `${out.literals.length} literals, ${out.areas.length} provider areas, ${out.objects.length} objects`,
+      `${out.literals.length} literals, ${out.areas.length} provider areas, ${out.objects.length} objects, ` +
+      `${out.drivers.length} drivers (${DIRECTIONS.map((d) => `${out.drivers.filter((x) => x.direction === d).length} ${d}`).join(', ')}; ` +
+      `${out.drivers.filter((x) => x.area === undefined).length} without an area)`,
   );
 }
 

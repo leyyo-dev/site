@@ -93,6 +93,10 @@ The package defines no literals.
 
 - `TimeseriesRedisConfig` (leyyo.timeseries.redis.TimeseriesRedisConfig), prefix `TIMESERIES_REDIS`: `TIMESERIES_REDIS_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_REDIS_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `TimeseriesRedis`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

@@ -87,6 +87,10 @@ The package defines no literals.
 
 - `TimeseriesMongoConfig` (leyyo.timeseries.mongo.TimeseriesMongoConfig), prefix `TIMESERIES_MONGO`: `TIMESERIES_MONGO_TIME_FIELD`: leyyo.core.PlainText | undefined, `TIMESERIES_MONGO_META_FIELD`: leyyo.core.PlainText | undefined, `TIMESERIES_MONGO_MAX_BATCH_POINTS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_MAX_ROWS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `TIMESERIES_MONGO_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `TimeseriesMongo`, direction `outbound`
+
 ## Signatures
 
 ```ts

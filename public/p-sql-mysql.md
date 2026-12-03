@@ -150,6 +150,10 @@ The package defines no literals.
 
 - `SqlMysqlConfig` (leyyo.sql.mysql.SqlMysqlConfig), prefix `SQL_MYSQL`: `SQL_MYSQL_HOST`: leyyo.core.PlainText, `SQL_MYSQL_PORT`: leyyo.core.Integer | undefined, `SQL_MYSQL_DATABASE`: leyyo.core.PlainText, `SQL_MYSQL_USER`: leyyo.core.PlainText, `SQL_MYSQL_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_MYSQL_POOL`: SqlPoolConfig, `SQL_MYSQL_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_MYSQL_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_MYSQL_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_MYSQL_KILL_TIMEOUT_MS`: leyyo.core.Integer = SQL_MYSQL_KILL_TIMEOUT_DEFAULT_MS, `SQL_MYSQL_SSL`: boolean | undefined, `SQL_MYSQL_INSECURE`: TransportInsecureConfig, `SQL_MYSQL_EAGER`: boolean | undefined
 
+### Drivers
+
+- `SqlMysql`, direction `mixed`
+
 ## Signatures
 
 ```ts

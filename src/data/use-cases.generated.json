@@ -3797,14 +3797,14 @@
                   "name": "an application by default: a server on GET /hello, its test, the agent files and a locked namespace",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 248
+                  "line": 318
                 },
                 {
                   "id": "cli-t428",
                   "name": "a scope, a GitHub organization and a written FQN prefix",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 405
+                  "line": 475
                 },
                 {
                   "id": "cli-t508",
@@ -3835,7 +3835,7 @@
                   "name": "an application reads its port through a config class: PORT=abc fails at the config load",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 359
+                  "line": 429
                 }
               ]
             }
@@ -3970,7 +3970,7 @@
                   "name": "an application checks the files of leyyo gen in its commit hook and in npm run check; npm run fix writes them",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 310
+                  "line": 380
                 }
               ]
             }

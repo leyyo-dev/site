@@ -100,6 +100,10 @@ The package defines no literals.
 
 - `VectorQdrantConfig` (leyyo.vector.qdrant.VectorQdrantConfig), prefix `VECTOR_QDRANT`: `VECTOR_QDRANT_URL`: leyyo.core.PlainText, `VECTOR_QDRANT_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_QDRANT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_QDRANT_EAGER`: boolean | undefined, `VECTOR_QDRANT_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `VectorQdrant`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

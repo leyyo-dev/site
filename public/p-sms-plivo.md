@@ -135,6 +135,10 @@ npx vitest run test/live.test.ts
 
 - `SmsPlivoConfig` (leyyo.sms.plivo.SmsPlivoConfig), prefix `SMS_PLIVO`: `SMS_PLIVO_AUTH_ID`: leyyo.core.PlainText, `SMS_PLIVO_AUTH_TOKEN`: leyyo.core.PlainText, `SMS_PLIVO_POWERPACK_UUID`: leyyo.core.PlainText | undefined, `SMS_PLIVO_STATUS_URL`: leyyo.core.PlainText | undefined, `SMS_PLIVO_STATUS_METHOD`: leyyo.core.PlainText | undefined, `SMS_PLIVO_LOG`: leyyo.core.PlainText | undefined, `SMS_PLIVO_TRACKABLE`: boolean | undefined, `SMS_PLIVO_BASE_URL`: leyyo.core.PlainText | undefined, `SMS_PLIVO_FROM`: leyyo.core.PlainText | undefined, `SMS_PLIVO_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_PLIVO_EAGER`: boolean | undefined, `SMS_PLIVO_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsPlivo`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

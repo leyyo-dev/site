@@ -111,6 +111,10 @@ The package defines no literals.
 
 - `VectorMilvusConfig` (leyyo.vector.milvus.VectorMilvusConfig), prefix `VECTOR_MILVUS`: `VECTOR_MILVUS_ADDRESS`: leyyo.core.PlainText, `VECTOR_MILVUS_TOKEN`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_USERNAME`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_PASSWORD`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_DATABASE`: leyyo.core.PlainText | undefined, `VECTOR_MILVUS_SSL`: boolean | undefined, `VECTOR_MILVUS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_MILVUS_EAGER`: boolean | undefined, `VECTOR_MILVUS_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `VectorMilvus`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

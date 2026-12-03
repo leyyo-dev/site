@@ -160,6 +160,10 @@ The package defines no literals.
 
 - `SqlMssqlConfig` (leyyo.sql.mssql.SqlMssqlConfig), prefix `SQL_MSSQL`: `SQL_MSSQL_HOST`: leyyo.core.PlainText, `SQL_MSSQL_PORT`: leyyo.core.Integer | undefined, `SQL_MSSQL_DATABASE`: leyyo.core.PlainText, `SQL_MSSQL_USER`: leyyo.core.PlainText, `SQL_MSSQL_PASSWORD`: leyyo.core.PlainText | undefined, `SQL_MSSQL_POOL`: SqlPoolConfig, `SQL_MSSQL_CONNECT_TIMEOUT_MS`: leyyo.core.Integer = 10000, `SQL_MSSQL_STATEMENT_TIMEOUT_MS`: leyyo.core.Integer = 300000, `SQL_MSSQL_STREAM_IDLE_TIMEOUT_MS`: leyyo.core.Integer = 60000, `SQL_MSSQL_CANCEL_TIMEOUT_MS`: leyyo.core.Integer = SQL_MSSQL_CANCEL_TIMEOUT_DEFAULT_MS, `SQL_MSSQL_SSL`: boolean | undefined, `SQL_MSSQL_INSECURE`: TransportInsecureConfig, `SQL_MSSQL_EAGER`: boolean | undefined
 
+### Drivers
+
+- `SqlMssql`, direction `mixed`
+
 ## Signatures
 
 ```ts

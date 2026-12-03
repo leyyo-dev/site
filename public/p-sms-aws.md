@@ -169,6 +169,10 @@ origination identity. A sandbox account sends only to verified numbers. Run it i
 
 - `SmsAwsConfig` (leyyo.sms.aws.SmsAwsConfig), prefix `SMS_AWS`: `SMS_AWS_ENDPOINT`: leyyo.core.PlainText | undefined, `SMS_AWS_ORIGINATION_IDENTITY`: leyyo.core.PlainText | undefined, `SMS_AWS_MESSAGE_TYPE`: 'TRANSACTIONAL' | 'PROMOTIONAL' | undefined, `SMS_AWS_CONFIGURATION_SET_NAME`: leyyo.core.PlainText | undefined, `SMS_AWS_MAX_PRICE`: leyyo.core.PlainText | undefined, `SMS_AWS_KEYWORD`: leyyo.core.PlainText | undefined, `SMS_AWS_PROTECT_CONFIGURATION_ID`: leyyo.core.PlainText | undefined, `SMS_AWS_IS_DRY_RUN`: boolean | undefined, `SMS_AWS_FROM`: leyyo.core.PlainText | undefined, `SMS_AWS_CONNECT_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_AWS_CALL_TIMEOUT_MS`: leyyo.core.Integer | undefined, `SMS_AWS_EAGER`: boolean | undefined, `SMS_AWS_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `SmsAws`, direction `outbound`
+
 ## Use cases
 
 ### Amazon SMS with the AWS credential chain (2026-11-21)

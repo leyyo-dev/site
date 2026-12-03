@@ -89,6 +89,10 @@ The package defines no literals.
 
 - `VectorMongoConfig` (leyyo.vector.mongo.VectorMongoConfig), prefix `VECTOR_MONGO`: `VECTOR_MONGO_INDEX_WAIT_MS`: leyyo.core.Integer | undefined, `VECTOR_MONGO_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_MONGO_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `VectorMongo`, direction `outbound`
+
 ## Signatures
 
 ```ts

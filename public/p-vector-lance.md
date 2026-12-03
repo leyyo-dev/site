@@ -106,6 +106,10 @@ The package defines no literals.
 
 - `VectorLanceConfig` (leyyo.vector.lance.VectorLanceConfig), prefix `VECTOR_LANCE`: `VECTOR_LANCE_URI`: leyyo.core.PlainText, `VECTOR_LANCE_API_KEY`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_REGION`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_HOST_OVERRIDE`: leyyo.core.PlainText | undefined, `VECTOR_LANCE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_LANCE_EAGER`: boolean | undefined, `VECTOR_LANCE_INSECURE`: TransportInsecureConfig
 
+### Drivers
+
+- `VectorLance`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

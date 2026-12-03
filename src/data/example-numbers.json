@@ -1,7 +1,7 @@
 {
   "pages": {
     "address-guard": {
-      "next": 8,
+      "next": 9,
       "examples": {
         "address-guard-guard": { "n": 1 },
         "address-guard-refused": { "n": 2 },
@@ -9,7 +9,8 @@
         "address-guard-allow-hosts": { "n": 4 },
         "address-guard-providers": { "n": 5 },
         "address-guard-webhooks": { "n": 6 },
-        "address-guard-own-provider": { "n": 7 }
+        "address-guard-own-provider": { "n": 7 },
+        "address-guard-plain-http": { "n": 8 }
       }
     },
     "after-answer": {

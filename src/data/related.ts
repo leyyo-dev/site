@@ -88,6 +88,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/error-catalog/': 'Error catalog',
   '/environment-keys/': 'Environment keys',
   '/literal-catalog/': 'Literal catalog',
+  '/driver-catalog/': 'Driver catalog',
   '/validators/': 'Validators',
   '/pipes/': 'Pipes',
   '/entity/': 'Entities',
@@ -765,6 +766,12 @@ export const RELATIONS: readonly Relation[] = [
     a: '/webhook-signatures/#provider-schemes',
     b: '/payments/#notifications',
     about: 'the HMAC checks of providers that sign webhooks their own way',
+  },
+  {
+    a: '/address-guard/#plain-http',
+    b: '/providers/#transport',
+    about:
+      'a plain http:// address: a developer error by the transport policy, a 403 when a user gave it',
   },
   {
     a: '/address-guard/#providers',
@@ -3936,6 +3943,126 @@ export const RELATIONS: readonly Relation[] = [
     a: '/tutorial-from-nestjs/',
     b: '/test-kit/#app',
     about: 'a test of the converted service without a server, the guard on every route',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/providers/#connections',
+    about: 'every driver of a data source, with its direction',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/data-sources/#choosing',
+    about: 'every driver, by area',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/manifest/#what',
+    about: 'the `driver` entries of the manifests, as a catalog',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/brokers/#drivers',
+    about: 'the broker drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/bucket/#vendors',
+    about: 'the bucket drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/cache/#named',
+    about: 'the cache drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/columnar/#drivers',
+    about: 'the columnar drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/document/#connect',
+    about: 'the document drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/email/#drivers',
+    about: 'the e-mail drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/graphdb/#drivers',
+    about: 'the graph database drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/legacy-systems/#connect',
+    about: 'the legacy drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/llm/#providers',
+    about: 'the LLM drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/mqtt/#drivers',
+    about: 'the MQTT drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/payments/#providers',
+    about: 'the payment drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/pubsub/#drivers',
+    about: 'the pub/sub drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/queues/#drivers',
+    about: 'the queue drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/scanners/#connect',
+    about: 'the scanner drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/search/#drivers',
+    about: 'the search drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/sms/#providers',
+    about: 'the SMS drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/sql/#connect',
+    about: 'the SQL drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/newsql/#drivers',
+    about: 'the NewSQL drivers, in the `sql` area',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/timeseries/#drivers',
+    about: 'the time series drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/vector/#drivers',
+    about: 'the vector drivers',
+  },
+  {
+    a: '/driver-catalog/',
+    b: '/widecolumn/#drivers',
+    about: 'the wide-column drivers',
   },
 ];
 

@@ -66,6 +66,10 @@ The package defines no literals.
 
 - `BucketWasabiConfig` (leyyo.bucket.wasabi.BucketWasabiConfig), prefix `BUCKET_WASABI`
 
+### Drivers
+
+- `BucketWasabi`, direction `outbound`
+
 ## Signatures
 
 ```ts

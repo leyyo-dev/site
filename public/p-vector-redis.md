@@ -96,6 +96,10 @@ The package defines no literals.
 
 - `VectorRedisConfig` (leyyo.vector.redis.VectorRedisConfig), prefix `VECTOR_REDIS`: `VECTOR_REDIS_KEY_PREFIX`: leyyo.core.PlainText | undefined, `VECTOR_REDIS_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_REDIS_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `VectorRedis`, direction `outbound`
+
 ## Signatures
 
 ```ts

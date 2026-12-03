@@ -66,6 +66,10 @@ The package defines no literals.
 
 - `BucketGarageConfig` (leyyo.bucket.garage.BucketGarageConfig), prefix `BUCKET_GARAGE`
 
+### Drivers
+
+- `BucketGarage`, direction `outbound`
+
 ## Signatures
 
 ```ts

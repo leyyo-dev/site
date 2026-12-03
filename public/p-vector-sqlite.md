@@ -94,6 +94,10 @@ The package defines no literals.
 
 - `VectorSqliteConfig` (leyyo.vector.sqlite.VectorSqliteConfig), prefix `VECTOR_SQLITE`: `VECTOR_SQLITE_TIMEOUT_MS`: leyyo.core.Integer | undefined, `VECTOR_SQLITE_EAGER`: boolean | undefined = undefined
 
+### Drivers
+
+- `VectorSqlite`, direction `outbound`
+
 ## Pitfalls
 
 ### Developer errors

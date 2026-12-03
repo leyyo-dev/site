@@ -66,6 +66,10 @@ The package defines no literals.
 
 - `BucketCephConfig` (leyyo.bucket.ceph.BucketCephConfig), prefix `BUCKET_CEPH`
 
+### Drivers
+
+- `BucketCeph`, direction `outbound`
+
 ## Signatures
 
 ```ts
