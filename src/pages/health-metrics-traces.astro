@@ -37,7 +37,7 @@ const SIGNALS = [
   },
 ];
 
-/** The endpoints, below the context path. */
+/** The endpoints, below the context path; without one they start at the root (`/infra/metrics`). */
 const ENDPOINTS = [
   { path: '/infra/live', who: 'livenessProbe', what: 'the process answers; never a dependency' },
   { path: '/infra/startup', who: 'startupProbe', what: '`UP` once the application is ready' },
@@ -145,6 +145,10 @@ if (unnoted.length > 0)
     </div>
 
     <h3 id="the-endpoints">The endpoints</h3>
+    <p>
+      The paths are below the context path of the HTTP server; without a context path they start at
+      the root: <code>/infra/metrics</code>.
+    </p>
     <div class="ly-table">
       <table>
         <thead>

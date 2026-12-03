@@ -115,7 +115,7 @@
     "logging-causes": [
       {
         "label": "the text log",
-        "code": "[\n  \"ERROR  leyyo.core.Lifecycle  application start failed  durationMs=…\",\n  \"  leyyo.core.LifecycleHookError: bootstrap hook Fleet.open failed\",\n  \"  caused by: leyyo.core.ConfigLoadError [developer]: Config could not be loaded\",\n  \"    why:   The config is checked as a whole at start; every key that does not fit is listed, so one run shows them all.\",\n  \"    fix:   Correct these keys (environment, .env or the config files), or unset them for their defaults:\",\n  \"           FLEET_DB_PORT: Expected leyyo.core.Integer at $.port, got string\"\n]"
+        "code": "[\n  \"ERROR  leyyo.core.Lifecycle  application start failed  durationMs=…\",\n  \"  leyyo.core.LifecycleHookError: bootstrap hook Fleet.open failed\",\n  \"  caused by: leyyo.core.ConfigLoadError [developer]: Config could not be loaded\",\n  \"    why:   The config is checked as a whole at start; every key that does not fit is listed, so one run shows them all.\",\n  \"    fix:   Correct these keys (environment, .env or the config files); the fix of each says whether it may be left unset:\",\n  \"           FLEET_DB_PORT: Expected leyyo.core.Integer at $.port, got string\"\n]"
       }
     ],
     "logging-warnings": [

@@ -320,7 +320,7 @@ out('a line with an error', refused === undefined ? {} : shown(ecs.toObject(refu
     level: 'scale',
     label: 'One call across services, by its correlation id',
     summary:
-      'A call has a correlation id from the moment it enters the platform (the `Correlation-Id` header of the caller, or a new one), and every line written while it runs carries it, in every service it passes: the HTTP client, the remotes and the broker producers send it on by themselves, and the next service reads it into its own call. A search for one id in the log store finds the whole story of a request across services, in order, without anyone passing an id by hand; the error answer carries it too, so a user’s report leads to the lines. With `@leyyo/app-otel` the same lines also carry `trace.id`.',
+      'A call has a correlation id from the moment it enters the platform (the `Correlation-Id` header of the caller, or a new one; a malformed one is replaced by a new one, and a debug line, `a malformed correlation id was replaced`, keeps its length and its first 32 characters), and every line written while it runs carries it, in every service it passes: the HTTP client, the remotes and the broker producers send it on by themselves, and the next service reads it into its own call. A search for one id in the log store finds the whole story of a request across services, in order, without anyone passing an id by hand; the error answer carries it too, so a user’s report leads to the lines. With `@leyyo/app-otel` the same lines also carry `trace.id`.',
     examples: [
       {
         id: 'logging-correlation',
