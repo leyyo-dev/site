@@ -100,6 +100,20 @@
         "code": "204"
       }
     ],
+    "security-app-wide": [
+      {
+        "label": "GET /rentals",
+        "code": "401"
+      },
+      {
+        "label": "GET /rentals/prices",
+        "code": "204"
+      },
+      {
+        "label": "GET /stations",
+        "code": "204"
+      }
+    ],
     "security-claims": [
       {
         "label": "gold, MFA",

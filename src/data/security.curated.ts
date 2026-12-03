@@ -367,7 +367,7 @@ try {
     principles: ['secure-by-default', 'fail-fast'],
     label: 'A route that says nothing, and the environment',
     summary:
-      'Every route says who may call it: a security rule in its chain (the app’s, the class’s or the method’s), or `@Public` when it is open on purpose. One that says neither is a developer warning at the start (`leyyo.server.route.unsecured` of `@leyyo/server`, in every environment), and where the environment is production or staging it is closed too: it answers every call with the developer error `leyyo.http.unsecured-route` (500, logged as an error), so a forgotten `@Authenticate` never ships an open route; the other routes run as usual. The environment is `deployment.environment` of `@leyyo/core`: `DEPLOY_ENV`, else `NODE_ENV`, and `production` until one of them says otherwise. A process that states nothing outside Kubernetes keeps the conveniences of a developer machine but not its openings: its routes without security stay closed, the metrics, the API document and GraphQL introspection need their tokens, and its start logs a warning, `DEPLOY_ENV is not set: the security checks act as in production`. In a pod an unstated environment fails the start (`leyyo.core.environment.unset`). `DEPLOY_ENV=development` (which `npm run dev` of `leyyo new` sets) or `test` turns the closing into the warning only; `SERVER_SHOULD_CLOSE_UNSECURED_ROUTES=false` keeps such routes open in production too, with the warning, for a service that has not marked its routes yet. Leyyo’s own controllers (health, metrics, hooks) are not checked: each package decides how its endpoints open.',
+      'Every route says who may call it: a security rule in its chain (the app’s, the class’s or the method’s), or `@Public` when it is open on purpose. One that says neither is a developer warning at the start (`leyyo.server.route.unsecured` of `@leyyo/server`, in every environment), and where the environment is production or staging it is closed too: it answers every call with the developer error `leyyo.http.unsecured-route` (500, logged as an error), so a forgotten `@Authenticate` never ships an open route; the other routes run as usual. The environment is `deployment.environment` of `@leyyo/core`: `DEPLOY_ENV`, else `NODE_ENV`, and `production` until one of them says otherwise. A process that states nothing outside Kubernetes keeps the conveniences of a developer machine but not its openings: its routes without security stay closed, the metrics, the API document and GraphQL introspection need their tokens, and its start logs a warning, `DEPLOY_ENV is not set: the security checks act as in production`. In a pod an unstated environment fails the start (`leyyo.core.environment.unset`). `DEPLOY_ENV=development` (which `npm run dev` of `leyyo new` sets) or `test` turns the closing into the warning only; `SERVER_SHOULD_CLOSE_UNSECURED_ROUTES=false` keeps such routes open in production too, with the warning, for a service that has not marked its routes yet. Leyyo’s own controllers (health, metrics, hooks) are not checked: each package decides how its endpoints open. The usual setup secures the whole app once, `pipeline.use(registry.get(Authenticate))`: every controller and route inherits it, and only the routes open to everyone take `@Public()`, on the class or on the method, which drops the security of its ancestors. There is no app-wide `@Public`, so a forgotten route stays closed instead of open. `leyyo g controller --public` and `leyyo g resource --public` write `@Public()` on the controller; without the flag the generator notes that the routes are closed in production until something says who may call them, and names the three ways: a security middleware for the app, one on the class, or `@Public()`.',
     examples: [
       {
         id: 'security-unsecured',
@@ -414,8 +414,57 @@ const developer = await start({ DEPLOY_ENV: 'development' });
 out('bikes', await get(developer, '/prices/bikes'));
 await developer.stop(); // hide`,
       },
+      {
+        id: 'security-app-wide',
+        title: 'The whole app closed once, two routes opened on purpose',
+        intro:
+          'Nobody wants to remember `@Authenticate` on every new controller. The service asks for a signed-in caller once, for the whole app, and the price list and the station map say that they are open. A route somebody adds later is closed without a word. `get(path)` stands for a browser without a token (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/main.ts
+import { pipeline, registry } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { Authenticate, Public } from '@leyyo/security';
+import { JwtSecurityProvider } from '@leyyo/security-jwt';
+import { testKit } from '@leyyo/test'; // hide
+
+JwtSecurityProvider.create()
+  .jwt({ issuers: ['https://id.velo.example'], audiences: ['rentals'] })
+  .attach();
+
+pipeline.use(registry.get(Authenticate)); // every route asks for a signed-in caller
+
+// src/rentals/rental.controller.ts
+@Controller({ path: '/rentals' })
+class RentalController {
+  @Get()
+  list(): void {}
+
+  @Get('/prices')
+  @Public()
+  prices(): void {}
+}
+
+// src/stations/station.controller.ts
+@Controller({ path: '/stations' })
+@Public()
+class StationController {
+  @Get()
+  map(): void {}
+}
+
+// hide-start
+const app = await testKit.app({ classes: [RentalController, StationController, HttpServerHost], config: { SECURITY_JWT_SECRET: 'velo-rentals-secret-of-32-bytes-at-least' } });
+const get = async (path: string) => (await app.inject({ method: 'GET', path })).status;
+// hide-end
+out('GET /rentals', await get('/rentals')); // inherits the app's rule
+out('GET /rentals/prices', await get('/rentals/prices')); // open on the method
+out('GET /stations', await get('/stations')); // open on the class
+await app.stop(); // hide`,
+      },
     ],
-    nest: 'A route without a guard is open, in every environment; a global guard closes all of them, and `@Public()` is a metadata key of your own that the guard reads.',
+    nest: 'A route without a guard is open, in every environment. A global guard (`APP_GUARD`) gives the same default, everything closed and `@Public()` opening routes one by one, but `@Public()` is a metadata key of your own that the guard reads, and without that guard a forgotten route is open.',
   },
   {
     id: 'claims',

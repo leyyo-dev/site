@@ -1549,7 +1549,7 @@
       }
     },
     "security": {
-      "next": 22,
+      "next": 23,
       "examples": {
         "security-jwt": { "n": 1 },
         "security-provider": { "n": 2 },
@@ -1571,7 +1571,8 @@
         "security-fields": { "n": 18 },
         "security-field-writes": { "n": 19 },
         "security-schemes": { "n": 20 },
-        "security-fields-iam-down": { "n": 21 }
+        "security-fields-iam-down": { "n": 21 },
+        "security-app-wide": { "n": 22 }
       }
     },
     "serverless": {
