@@ -255,7 +255,7 @@
       "title": "Errors",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796336575
+      "at": 1796338586
     },
     "/extend/": {
       "title": "Overview",
@@ -345,7 +345,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796336575
+      "at": 1796338586
     },
     "/hub/": {
       "title": "The hub",
@@ -357,7 +357,7 @@
       "title": "Security",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796331786
+      "at": 1796338586
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -441,7 +441,7 @@
       "title": "Measured: The client leaves mid-request",
       "published": "2026-12-03",
       "updated": "2026-12-04",
-      "at": 1796337891
+      "at": 1796337952
     },
     "/measured-api-docs/": {
       "title": "Measured: API documents",
@@ -465,7 +465,7 @@
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
       "updated": "2026-12-04",
-      "at": 1796337891
+      "at": 1796337952
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -549,7 +549,7 @@
       "title": "Measured: Log fields in Elasticsearch and Kibana",
       "published": "2026-12-03",
       "updated": "2026-12-04",
-      "at": 1796337891
+      "at": 1796337952
     },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
@@ -561,7 +561,7 @@
       "title": "Measured: Prometheus metrics out of the box",
       "published": "2026-12-03",
       "updated": "2026-12-04",
-      "at": 1796337891
+      "at": 1796337952
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
@@ -651,13 +651,13 @@
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
       "updated": "2026-12-04",
-      "at": 1796337891
+      "at": 1796337952
     },
     "/measured-upload/": {
       "title": "Measured: A file upload",
       "published": "2026-12-03",
       "updated": "2026-12-04",
-      "at": 1796337891
+      "at": 1796337952
     },
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",

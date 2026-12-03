@@ -125,7 +125,7 @@
     "errors-hidden": [
       {
         "label": "bankDown.body.message",
-        "code": "\"Internal error\""
+        "code": "\"Service unavailable\""
       },
       {
         "label": "bankDown.body.params",
