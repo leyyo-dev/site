@@ -1,0 +1,15 @@
+---
+/**
+ * "A migration after a schema change, measured against NestJS" (`/measured-migration/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-migration.generated.json';
+---
+
+<MeasuredReadme
+  title="A migration after a schema change, measured against NestJS"
+  description="A table with rows changes its shape, on NestJS 12 with TypeORM and on Leyyo, on PostgreSQL."
+  workspace="migration"
+  data={MEASURED}
+/>

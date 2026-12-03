@@ -45,6 +45,13 @@ const TOPICS = {
   ide: 'The IDE experience: what tsserver finds, renames, completes and underlines',
   abort: 'The client leaves mid-request',
   idempotency: 'Idempotency: the same POST twice',
+  'nightly-job': 'A nightly job across pods',
+  'signup-email': 'An e-mail after sign-up',
+  'soft-delete': 'Soft delete and restore',
+  'history': 'The history of a record',
+  'migration': 'A migration after a schema change',
+  'db-down': 'The database down (nvl-57)',
+  'lost-update': 'A lost update',
 };
 const isCheck = process.argv.includes('--check');
 

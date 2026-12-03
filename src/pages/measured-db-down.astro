@@ -1,0 +1,15 @@
+---
+/**
+ * "The database down, measured against NestJS" (`/measured-db-down/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-db-down.generated.json';
+---
+
+<MeasuredReadme
+  title="The database down, measured against NestJS"
+  description="What an application does when its database is not there, on NestJS 12 and on Leyyo."
+  workspace="db-down"
+  data={MEASURED}
+/>
