@@ -65,7 +65,7 @@ if (short !== undefined) {
 const hasImage = head.some((h) => h.tag === 'meta' && h.attrs?.property === 'og:image');
 if (!hasImage) {
   const image = new URL('/og.png', Astro.site ?? 'https://leyyo.dev').href;
-  const alt = 'Leyyo: Thin core, growing edges… until your perfect fit.';
+  const alt = 'Leyyo: Thin core, growing edges';
   const meta = (attrs: Record<string, string>) => ({ tag: 'meta' as const, attrs, content: '' });
   entries.push(
     meta({ property: 'og:image', content: image }),

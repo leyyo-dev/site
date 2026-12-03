@@ -1,0 +1,47 @@
+---
+/**
+ * The newsletter (`/newsletter/`): the form that adds an address to the list of Leyyo at
+ * Buttondown, and what the list is used for (the user, 2026-12-03). The launch notice at the top
+ * of every page links here.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Newsletter from '../components/Newsletter.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Newsletter',
+    description:
+      'Leave your email address to hear when Leyyo is published, and of its releases and breaking changes afterwards.',
+  }}
+  headings={[
+    { depth: 2, slug: 'what', text: 'What you get' },
+    { depth: 2, slug: 'address', text: 'What happens to your address' },
+  ]}
+>
+  <p>
+    Leyyo will be published on 1 January 2027. Leave your address and a mail tells you when the
+    packages are on npm.
+  </p>
+
+  <Newsletter />
+
+  <h2 id="what">What you get</h2>
+  <ul>
+    <li>one mail when Leyyo is published;</li>
+    <li>afterwards a mail for a release worth reading about, and for every breaking change;</li>
+    <li>nothing else: no offers of others, no weekly digest.</li>
+  </ul>
+
+  <h2 id="address">What happens to your address</h2>
+  <p>
+    The form sends your address to <a href="https://buttondown.com/leyyo">Buttondown</a>, the
+    service that keeps the list and sends the mails. Buttondown first sends you a mail to confirm
+    the address; without your click in it you are not on the list. Every mail has a link to leave,
+    and leaving removes you at once. The address is used for these mails only and is given to nobody
+    else. This page itself runs no script and sets no cookie for the form.
+  </p>
+  <p>
+    A question instead of a subscription: <a href="/contact/">contact</a>.
+  </p>
+</StarlightPage>

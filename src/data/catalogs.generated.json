@@ -2276,6 +2276,16 @@
       ]
     },
     {
+      "name": "DirectUploadKeyTakenError",
+      "fqn": "leyyo.file.direct.DirectUploadKeyTakenError",
+      "package": "@leyyo/file-direct",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Another file is already stored under the key of the upload",
+      "params": []
+    },
+    {
       "name": "DirectUploadNotFoundError",
       "fqn": "leyyo.file.direct.DirectUploadNotFoundError",
       "package": "@leyyo/file-direct",
@@ -6195,6 +6205,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BROKER_AWS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_AWS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -6365,6 +6389,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BROKER_AZURE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_AZURE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -6486,6 +6524,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BROKER_GCP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_GCP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -6599,6 +6651,20 @@
           "env": "BROKER_KAFKA_LISTENERS",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BROKER_KAFKA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_KAFKA_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -6742,6 +6808,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BROKER_NATS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_NATS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -6841,6 +6921,20 @@
           "env": "BROKER_RABBITMQ_LISTENERS",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BROKER_RABBITMQ_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_RABBITMQ_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -13394,6 +13488,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "LEGACY_FTP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "root",
           "env": "LEGACY_FTP_ROOT",
           "type": "leyyo.core.PlainText | undefined",
@@ -13427,6 +13528,13 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "LEGACY_FTP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -13455,6 +13563,13 @@
           "name": "secure",
           "env": "LEGACY_IMAP_SECURE",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LEGACY_IMAP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -13513,6 +13628,13 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "LEGACY_IMAP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -13559,6 +13681,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "LEGACY_LDAP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "connectTimeoutMs",
           "env": "LEGACY_LDAP_CONNECT_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -13577,6 +13706,13 @@
           "env": "LEGACY_LDAP_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "LEGACY_LDAP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -13642,6 +13778,13 @@
           "name": "isHostKeyUnchecked",
           "env": "LEGACY_SFTP_IS_HOST_KEY_UNCHECKED",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LEGACY_SFTP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -13718,6 +13861,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "LEGACY_SOAP_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "security",
           "env": "LEGACY_SOAP_SECURITY",
           "type": "leyyo.legacy.soap.LegacySoapSecurity",
@@ -13773,6 +13923,13 @@
           "env": "LEGACY_SOAP_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "LEGACY_SOAP_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -13838,6 +13995,13 @@
           "name": "isHostKeyUnchecked",
           "env": "LEGACY_SSH_IS_HOST_KEY_UNCHECKED",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LEGACY_SSH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
         },
@@ -15035,6 +15199,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "MQTT_AWS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "MQTT_AWS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -15176,6 +15354,20 @@
           "env": "MQTT_JS_LISTENERS",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "MQTT_JS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "MQTT_JS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -16958,6 +17150,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PUBSUB_NATS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PUBSUB_NATS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -17906,6 +18112,20 @@
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "QUEUE_QSTASH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "QUEUE_QSTASH_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -18016,6 +18236,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SCANNER_AWS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeoutMs",
           "env": "SCANNER_AWS_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -18027,6 +18254,13 @@
           "env": "SCANNER_AWS_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SCANNER_AWS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -18116,6 +18350,13 @@
           "isSecret": true
         },
         {
+          "name": "insecure.reason",
+          "env": "SCANNER_AZURE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeoutMs",
           "env": "SCANNER_AZURE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -18127,6 +18368,13 @@
           "env": "SCANNER_AZURE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SCANNER_AZURE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -18153,6 +18401,13 @@
           "isSecret": false
         },
         {
+          "name": "insecure.reason",
+          "env": "SCANNER_CLAMAV_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "timeoutMs",
           "env": "SCANNER_CLAMAV_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
@@ -18171,6 +18426,13 @@
           "env": "SCANNER_CLAMAV_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SCANNER_CLAMAV_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -27424,7 +27686,7 @@
       "parent": "BrokerBase<KafkaClient, BrokerKafkaOptions>",
       "file": "src/kafka.ts",
       "source": "workspaces/kafka/src/kafka.ts",
-      "line": 107
+      "line": 113
     },
     {
       "name": "BrokerNats",
@@ -27436,7 +27698,7 @@
       "parent": "BrokerBase<NatsClient, BrokerNatsOptions>",
       "file": "src/nats.ts",
       "source": "workspaces/nats/src/nats.ts",
-      "line": 133
+      "line": 140
     },
     {
       "name": "BrokerRabbitmq",
@@ -27448,7 +27710,7 @@
       "parent": "BrokerBase<RabbitMqClient, BrokerRabbitmqOptions>",
       "file": "src/rabbitmq.ts",
       "source": "workspaces/rabbitmq/src/rabbitmq.ts",
-      "line": 85
+      "line": 93
     },
     {
       "name": "BucketMemory",
@@ -28192,7 +28454,7 @@
       "parent": "LegacyBase<Client, LegacyFtpOptions>",
       "file": "src/ftp.ts",
       "source": "workspaces/ftp/src/ftp.ts",
-      "line": 114
+      "line": 115
     },
     {
       "name": "LegacyFtpMemory",
@@ -28216,7 +28478,7 @@
       "parent": "LegacyBase<ImapFlow, LegacyImapOptions>",
       "file": "src/imap.ts",
       "source": "workspaces/imap/src/imap.ts",
-      "line": 158
+      "line": 165
     },
     {
       "name": "LegacyImapMemory",
@@ -28288,7 +28550,7 @@
       "parent": "LegacyBase<Client, LegacySoapOptions, LegacySoapConf>",
       "file": "src/soap.ts",
       "source": "workspaces/soap/src/soap.ts",
-      "line": 169
+      "line": 176
     },
     {
       "name": "LegacySoapMemory",
@@ -28312,7 +28574,7 @@
       "parent": "LegacyBase<Client, O>",
       "file": "src/ssh.ts",
       "source": "workspaces/ssh/src/ssh.ts",
-      "line": 133
+      "line": 126
     },
     {
       "name": "LegacySshMemory",
@@ -28456,7 +28718,7 @@
       "parent": "MqttBase<mqtt5.Mqtt5Client, MqttAwsOptions, MqttAwsConf>",
       "file": "src/aws.ts",
       "source": "workspaces/aws/src/aws.ts",
-      "line": 107
+      "line": 113
     },
     {
       "name": "MqttJs",
@@ -28468,7 +28730,7 @@
       "parent": "MqttBase<MqttClient, MqttJsOptions>",
       "file": "src/js.ts",
       "source": "workspaces/js/src/js.ts",
-      "line": 100
+      "line": 106
     },
     {
       "name": "NewsqlCockroachdb",
@@ -28732,7 +28994,7 @@
       "parent": "PubsubBase<NatsConnection, PubsubNatsOptions>",
       "file": "src/nats.ts",
       "source": "workspaces/nats/src/nats.ts",
-      "line": 81
+      "line": 89
     },
     {
       "name": "PubsubPostgres",
@@ -29667,7 +29929,7 @@
       "package": "@leyyo/broker-aws",
       "repo": "broker-mono",
       "source": "workspaces/aws/src/config/aws.config.ts",
-      "line": 57,
+      "line": 73,
       "parent": "awsCredentials.fieldsOf(Object)",
       "prefix": "BROKER_AWS"
     },
@@ -29695,7 +29957,7 @@
       "package": "@leyyo/broker-azure",
       "repo": "broker-mono",
       "source": "workspaces/azure/src/config/azure.config.ts",
-      "line": 50,
+      "line": 64,
       "parent": "azureCredentials.fieldsOf(Object)",
       "prefix": "BROKER_AZURE"
     },
@@ -29907,7 +30169,7 @@
       "package": "@leyyo/broker-gcp",
       "repo": "broker-mono",
       "source": "workspaces/gcp/src/config/gcp.config.ts",
-      "line": 34,
+      "line": 51,
       "parent": "gcpCredentials.fieldsOf(Object)",
       "prefix": "BROKER_GCP"
     },
@@ -29951,7 +30213,7 @@
       "package": "@leyyo/broker-kafka",
       "repo": "broker-mono",
       "source": "workspaces/kafka/src/config/kafka.config.ts",
-      "line": 34,
+      "line": 52,
       "prefix": "BROKER_KAFKA"
     },
     {
@@ -29996,7 +30258,7 @@
       "package": "@leyyo/broker-nats",
       "repo": "broker-mono",
       "source": "workspaces/nats/src/config/nats.config.ts",
-      "line": 53,
+      "line": 70,
       "prefix": "BROKER_NATS"
     },
     {
@@ -30065,7 +30327,7 @@
       "package": "@leyyo/broker-rabbitmq",
       "repo": "broker-mono",
       "source": "workspaces/rabbitmq/src/config/rabbitmq.config.ts",
-      "line": 29,
+      "line": 46,
       "prefix": "BROKER_RABBITMQ"
     },
     {
@@ -36299,6 +36561,20 @@
       ]
     },
     {
+      "fqn": "leyyo.file.direct.DirectUploadKeyTakenError",
+      "kind": "error",
+      "name": "DirectUploadKeyTakenError",
+      "package": "@leyyo/file-direct",
+      "repo": "file-mono",
+      "source": "workspaces/direct/src/errors/direct-upload-key-taken.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Another file is already stored under the key of the upload",
+      "params": []
+    },
+    {
       "fqn": "leyyo.file.direct.DirectUploadNotFoundError",
       "kind": "error",
       "name": "DirectUploadNotFoundError",
@@ -40069,7 +40345,7 @@
       "package": "@leyyo/legacy-ftp",
       "repo": "legacy-mono",
       "source": "workspaces/ftp/src/config/ftp.config.ts",
-      "line": 41,
+      "line": 60,
       "prefix": "LEGACY_FTP"
     },
     {
@@ -40093,7 +40369,7 @@
       "package": "@leyyo/legacy-imap",
       "repo": "legacy-mono",
       "source": "workspaces/imap/src/config/imap.config.ts",
-      "line": 47,
+      "line": 62,
       "prefix": "LEGACY_IMAP"
     },
     {
@@ -40115,7 +40391,7 @@
       "package": "@leyyo/legacy-ldap",
       "repo": "legacy-mono",
       "source": "workspaces/ldap/src/config/ldap.config.ts",
-      "line": 32,
+      "line": 51,
       "prefix": "LEGACY_LDAP"
     },
     {
@@ -40307,7 +40583,7 @@
       "package": "@leyyo/legacy-soap",
       "repo": "legacy-mono",
       "source": "workspaces/soap/src/config/soap.config.ts",
-      "line": 55,
+      "line": 69,
       "prefix": "LEGACY_SOAP"
     },
     {
@@ -40344,7 +40620,7 @@
       "package": "@leyyo/legacy-ssh",
       "repo": "legacy-mono",
       "source": "workspaces/ssh/src/config/ssh.config.ts",
-      "line": 108,
+      "line": 129,
       "parent": "LegacySshCommonConfig",
       "prefix": "LEGACY_SSH"
     },
@@ -40856,7 +41132,7 @@
       "package": "@leyyo/mqtt-aws",
       "repo": "mqtt-mono",
       "source": "workspaces/aws/src/config/aws.config.ts",
-      "line": 50,
+      "line": 66,
       "prefix": "MQTT_AWS"
     },
     {
@@ -40866,7 +41142,7 @@
       "package": "@leyyo/mqtt-js",
       "repo": "mqtt-mono",
       "source": "workspaces/js/src/config/js.config.ts",
-      "line": 50,
+      "line": 69,
       "prefix": "MQTT_JS"
     },
     {
@@ -42244,7 +42520,7 @@
       "package": "@leyyo/pubsub-nats",
       "repo": "pubsub-mono",
       "source": "workspaces/nats/src/config/nats.config.ts",
-      "line": 27,
+      "line": 44,
       "prefix": "PUBSUB_NATS"
     },
     {
@@ -42517,7 +42793,7 @@
       "package": "@leyyo/queue-qstash",
       "repo": "queue-mono",
       "source": "workspaces/qstash/src/config/qstash.config.ts",
-      "line": 35,
+      "line": 51,
       "prefix": "QUEUE_QSTASH"
     },
     {
@@ -44231,7 +44507,7 @@
       "package": "@leyyo/rule-sanitize",
       "repo": "rule-mono",
       "source": "workspaces/sanitize/src/sanitize-html.ts",
-      "line": 11,
+      "line": 12,
       "mode": "beforeValidate"
     },
     {
@@ -44450,7 +44726,7 @@
       "package": "@leyyo/scanner-aws",
       "repo": "scanner-mono",
       "source": "workspaces/aws/src/config/aws.config.ts",
-      "line": 39,
+      "line": 54,
       "parent": "awsCredentials.fieldsOf(Object)",
       "prefix": "SCANNER_AWS"
     },
@@ -44461,7 +44737,7 @@
       "package": "@leyyo/scanner-azure",
       "repo": "scanner-mono",
       "source": "workspaces/azure/src/config/azure.config.ts",
-      "line": 58,
+      "line": 74,
       "parent": "azureCredentials.fieldsOf(Object)",
       "prefix": "SCANNER_AZURE"
     },
@@ -44472,7 +44748,7 @@
       "package": "@leyyo/scanner-clamav",
       "repo": "scanner-mono",
       "source": "workspaces/clamav/src/config/clamav.config.ts",
-      "line": 40,
+      "line": 55,
       "prefix": "SCANNER_CLAMAV"
     },
     {

@@ -19,7 +19,8 @@ const { banner } = Astro.locals.starlightRoute.entry.data;
 {isLaunchNoticeShown && (
   <div class="ly-launch" role="note" data-pagefind-ignore>
     <strong>Leyyo will be published on 1 January 2027.</strong>{' '}
-    <span>Until then the packages and these pages are a preview.</span>
+    <span>Until then the packages and these pages are a preview.</span>{' '}
+    <a href="/newsletter/">Get a mail when it is out</a>
   </div>
 )}
 {banner && <div class="sl-banner" data-pagefind-ignore set:html={banner.content} />}
@@ -34,6 +35,11 @@ const { banner } = Astro.locals.starlightRoute.entry.data;
     line-height: 1.4;
     text-align: center;
     text-wrap: balance;
+  }
+  .ly-launch a {
+    color: var(--ly-launch-fg);
+    text-decoration: underline;
+    white-space: nowrap;
   }
   .ly-launch strong {
     font-weight: 500;

@@ -183,7 +183,7 @@ LegacySsh.named('booking')
   .native({ algorithms: { compress: ['zlib@openssh.com', 'none'] } }) // ssh2's own options
   .attach();`,
         result:
-          'Without a fingerprint the connection does not open (`leyyo.legacy.ssh.missing-host-fingerprint`); `isHostKeyUnchecked: true` takes any key only with `IS_LOCAL=true` or a stated `DEPLOY_ENV=development` (`leyyo.legacy.ssh.host-key-unchecked` elsewhere, also in a process that states no environment, which counts as production), and logs the fingerprint it saw.',
+          'Without a fingerprint the connection does not open (`leyyo.legacy.ssh.missing-host-fingerprint`); `isHostKeyUnchecked: true` takes any key only of a loopback server, of the trusted network (`TRANSPORT_TRUSTED_HOSTS`) or with `insecure: { reason }` (`LEGACY_SSH_INSECURE_REASON`, `LEGACY_SFTP_INSECURE_REASON`), logging once a warning with the fingerprint it saw; elsewhere the open fails with `leyyo.core.transport.refused`, in every environment (2026-12-03; before, `IS_LOCAL=true` or `DEPLOY_ENV=development` allowed it for any host).',
       },
     ],
     nest: '`ssh2` or `node-ssh` used directly: the host key unchecked unless a `hostVerifier` is written, no limit on a command or its output, a non-zero exit handled by each caller.',
@@ -505,7 +505,7 @@ LegacyImap.named('damage').configure(LEGACY_IMAP_CONFIG).optional().attach();
     level: 'scale',
     label: 'Credentials, TLS and what leaves the service',
     summary:
-      'The secrets of every config (`LEGACY_*_PASSWORD`, `LEGACY_SSH_PRIVATE_KEY`, `LEGACY_SSH_PASSPHRASE`, `LEGACY_IMAP_ACCESS_TOKEN`) are `@Secret()` fields: masked in logs, HMAC digests in hooks. SSH and SFTP check the server’s host key against `hostFingerprint`; skipping the check (`isHostKeyUnchecked`) works only on a developer machine or in the development environment. FTP speaks plain FTP, explicit FTPS (`AUTH TLS`) or implicit FTPS (`security`), its CA and client certificate in `.native({ secureOptions })`; a certificate the client does not trust is `LegacySystemError`. LDAP takes `ldaps://` or `startTls` (never both: `leyyo.legacy.ldap.start-tls-on-ldaps`), its CA in `.native({ tlsOptions })`. SOAP sends its `headers` and the `Authorization` of `basic` only to the origin of the WSDL and of the service, never to a schema imported from another host, and never over plain `http` after an `https` WSDL (a warning is logged); an answer is cut at `maxResponseBytes` (10 MiB by default) with `LegacyQuotaError` as it is read. IMAP logs in with an OAuth2 token where the server takes one.',
+      'The secrets of every config (`LEGACY_*_PASSWORD`, `LEGACY_SSH_PRIVATE_KEY`, `LEGACY_SSH_PASSPHRASE`, `LEGACY_IMAP_ACCESS_TOKEN`) are `@Secret()` fields: masked in logs, HMAC digests in hooks. SSH and SFTP check the server’s host key against `hostFingerprint`; skipping the check (`isHostKeyUnchecked`) works only for a loopback server, the trusted network or with a stated exception (`insecure: { reason }`). FTP speaks plain FTP, explicit FTPS (`AUTH TLS`) or implicit FTPS (`security`), its CA and client certificate in `.native({ secureOptions })`; a certificate the client does not trust is `LegacySystemError`. LDAP takes `ldaps://` or `startTls` (never both: `leyyo.legacy.ldap.start-tls-on-ldaps`), its CA in `.native({ tlsOptions })`. SOAP sends its `headers` and the `Authorization` of `basic` only to the origin of the WSDL and of the service, never to a schema imported from another host, and never over plain `http` after an `https` WSDL (a warning is logged); an answer is cut at `maxResponseBytes` (10 MiB by default) with `LegacyQuotaError` as it is read. IMAP logs in with an OAuth2 token where the server takes one.',
     examples: [
       {
         id: 'legacy-secure',
@@ -848,10 +848,6 @@ export const LEGACY_DEV_ERRORS = [
   {
     key: 'leyyo.legacy.ssh.missing-host-fingerprint',
     when: 'an SSH or SFTP connection without `hostFingerprint`',
-  },
-  {
-    key: 'leyyo.legacy.ssh.host-key-unchecked',
-    when: '`isHostKeyUnchecked` outside a developer machine and a stated development environment (`deployment.environment`; a process that states none counts as production)',
   },
   {
     key: 'leyyo.legacy.sftp.invalid-root',

@@ -1,0 +1,47 @@
+---
+/**
+ * Contact (`/contact/`): where a question, a bug, a security problem and a wish to hear of the
+ * launch each go (the user, 2026-12-03: `hello@leyyo.dev`). No form: a static site has nothing to
+ * receive one, and a mail address needs no service in between.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Contact',
+    description:
+      'How to reach the people behind Leyyo: an email address for questions, GitHub for bugs, a private way for security problems, and the newsletter.',
+  }}
+  headings={[
+    { depth: 2, slug: 'question', text: 'A question, or anything else' },
+    { depth: 2, slug: 'bug', text: 'A bug or a request' },
+    { depth: 2, slug: 'security', text: 'A security problem' },
+    { depth: 2, slug: 'news', text: 'News of Leyyo' },
+  ]}
+>
+  <h2 id="question">A question, or anything else</h2>
+  <p>
+    Write to <a href="mailto:hello@leyyo.dev">hello@leyyo.dev</a>: a question on using Leyyo, a
+    mistake on these pages, a company that wants to talk.
+  </p>
+
+  <h2 id="bug">A bug or a request</h2>
+  <p>
+    Open an issue on the repository of the package, at
+    <a href="https://github.com/leyyo-dev">github.com/leyyo-dev</a>. The page of a package in the
+    <a href="/packages/">package list</a> links its repository.
+  </p>
+
+  <h2 id="security">A security problem</h2>
+  <p>
+    Never in a public issue. The <a href="/support-policy/#report">support policy</a> says how to
+    report it privately.
+  </p>
+
+  <h2 id="news">News of Leyyo</h2>
+  <p>
+    The <a href="/newsletter/">newsletter</a> tells you when Leyyo is published, and of its releases
+    afterwards.
+  </p>
+</StarlightPage>

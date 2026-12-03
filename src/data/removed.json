@@ -1563,6 +1563,49 @@
       }
     },
     {
+      "key": "leyyo.legacy.ssh.host-key-unchecked",
+      "package": "@leyyo/legacy-ssh",
+      "removedIn": "2.0.18",
+      "last": {
+        "key": "leyyo.legacy.ssh.host-key-unchecked",
+        "kind": "error",
+        "message": "The SSH connection {name} skips the host key check outside development",
+        "hint": "isHostKeyUnchecked is only for a developer machine (IS_LOCAL) or DEPLOY_ENV development.",
+        "fix": "Remove isHostKeyUnchecked and set hostFingerprint to the SHA256:... fingerprint of the server.",
+        "packages": [
+          "@leyyo/legacy-ssh"
+        ],
+        "sites": [
+          {
+            "repo": "legacy-mono",
+            "file": "workspaces/ssh/src/ssh.ts",
+            "line": 442,
+            "message": "The SSH connection {name} skips the host key check outside development"
+          }
+        ],
+        "tests": [
+          {
+            "id": "legacy-t186",
+            "name": "without hostFingerprint the connection does not open",
+            "package": "@leyyo/legacy-ssh",
+            "repo": "legacy-mono",
+            "file": "workspaces/ssh/test/ssh.test.ts",
+            "line": 192
+          },
+          {
+            "id": "legacy-t203",
+            "name": "isHostKeyUnchecked is refused while the environment is not stated",
+            "package": "@leyyo/legacy-ssh",
+            "repo": "legacy-mono",
+            "file": "workspaces/ssh/test/ssh.test.ts",
+            "line": 208
+          }
+        ],
+        "example": "test('[legacy-t186] without hostFingerprint the connection does not open', async () => {\n  const ssh = LegacySsh.create('unverified')\n    .configure({ ...optionsOf(), hostFingerprint: undefined })\n    .attach();\n  const error = await testTool.rejectionOf(ssh.connect());\n  assert.ok(error instanceof DeveloperError);\n  assert.equal(error.code, 'leyyo.legacy.ssh.missing-host-fingerprint');\n  assert.equal(ssh.isConnected, false);\n  // isHostKeyUnchecked is refused outside a developer machine (no config loaded here).\n  const unchecked = LegacySsh.create('unchecked')\n    .configure({ ...optionsOf(), hostFingerprint: undefined, isHostKeyUnchecked: true })\n    .attach();\n  const refused = await testTool.rejectionOf(unchecked.connect());\n  assert.equal((refused as DeveloperError).code, 'leyyo.legacy.ssh.host-key-unchecked');\n});",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.lock.document.no-cas",
       "package": "@leyyo/lock-document",
       "removedIn": "its last version",

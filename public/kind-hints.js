@@ -2,17 +2,18 @@
 // a link to an object, a developer error key, a namespace, an env key or a package says what it is
 // when the pointer rests on it. Links that already have a title keep it.
 (() => {
+  // The keys have no leading slash: a crawler reads a '/x-' in a script as an address and asks for it.
   const KINDS = {
-    '/o-': 'FQN object',
-    '/e-': 'Developer error',
-    '/n-': 'Namespace',
-    '/c-': 'Environment key',
-    '/p-': 'Package',
+    'o-': 'FQN object',
+    'e-': 'Developer error',
+    'n-': 'Namespace',
+    'c-': 'Environment key',
+    'p-': 'Package',
   };
   const name = (link) => {
     for (const [prefix, label] of Object.entries(KINDS)) {
       const href = link.getAttribute('href') ?? '';
-      if (href.startsWith(prefix)) return `${label}: ${link.textContent.trim()}`;
+      if (href.startsWith('/' + prefix)) return `${label}: ${link.textContent.trim()}`;
     }
     const href = link.getAttribute('href') ?? '';
     if (href.startsWith('http')) return `Link to another site: ${link.textContent.trim()}`;

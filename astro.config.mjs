@@ -38,8 +38,7 @@ export default defineConfig({
     }),
     starlight({
       title: 'Leyyo',
-      description:
-        'Thin core, growing edges… until your perfect fit. A TypeScript platform for Node.js services.',
+      description: 'Thin core, growing edges. A TypeScript platform for Node.js services.',
       logo: {
         light: './src/assets/leyyo-logo-light.svg',
         dark: './src/assets/leyyo-logo-dark.svg',
@@ -246,6 +245,8 @@ export default defineConfig({
             { label: 'Packages', link: '/packages/' },
             { label: 'Package status', link: '/package-status/' },
             { label: 'Support policy', link: '/support-policy/' },
+            { label: 'Contact', link: '/contact/' },
+            { label: 'Newsletter', link: '/newsletter/' },
             { label: 'Changelog', link: '/changelog/' },
             { label: 'Deprecated objects', link: '/deprecations/' },
             { label: 'Stereotype catalog', link: '/stereotype-catalog/' },
