@@ -52,6 +52,10 @@ const TOPICS = {
   'migration': 'A migration after a schema change',
   'db-down': 'The database down (nvl-57)',
   'lost-update': 'A lost update',
+  context: 'The context of a call across two services',
+  metrics: 'Prometheus metrics out of the box (nvl-33)',
+  logs: 'Log fields in Elasticsearch and Kibana (nvl-32)',
+  upload: 'A file upload',
 };
 const isCheck = process.argv.includes('--check');
 
@@ -116,6 +120,23 @@ function run(workspace, rootTitle) {
     .split(/\n\s*\n/)
     .filter((block) => /^\s*\|/.test(block))
     .join('\n\n');
+
+  // The pictures of the README (`![alt](docs/x.png)`): copied to `public/measured/<workspace>/`
+  // and named by that address, so the page shows them as the README does.
+  for (const section of sections) {
+    section.lines = section.lines.map((line) =>
+      line.replace(/^!\[([^\]]*)\]\(([^)\s]+\.(?:png|jpg|jpeg|webp|svg))\)$/, (whole, alt, file) => {
+        if (/^[a-z]+:|^\//.test(file)) return whole;
+        const name = path.basename(file);
+        if (!isCheck) {
+          const folder = path.join(SITE, 'public', 'measured', workspace);
+          fs.mkdirSync(folder, { recursive: true });
+          fs.copyFileSync(path.join(REPO, 'workspaces', workspace, file), path.join(folder, name));
+        }
+        return `![${alt}](/measured/${workspace}/${name})`;
+      }),
+    );
+  }
 
   const data = {
     source: `workspaces/${workspace}/README.md`,

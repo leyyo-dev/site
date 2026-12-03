@@ -1,7 +1,7 @@
 ---
 /**
  * A text of a repository's Markdown (a use case of `docs/use-cases.md`), rendered with the site's
- * own boxes: paragraphs, lists, tables and code (`markdown-blocks.ts`).
+ * own boxes: paragraphs, lists, tables, code and pictures (`markdown-blocks.ts`).
  */
 import { Code } from '@astrojs/starlight/components';
 import { blocksOf, spansOf } from './markdown-blocks';
@@ -34,6 +34,11 @@ const LANGS: Readonly<Record<string, string>> = {
 {blocks.map((b) =>
   b.kind === 'code' ? (
     <Code code={b.code} lang={LANGS[b.lang] ?? 'text'} />
+  ) : b.kind === 'image' ? (
+    <figure class="ly-md-figure">
+      <img src={b.src} alt={b.alt} loading="lazy" />
+      <figcaption>{b.alt}</figcaption>
+    </figure>
   ) : b.kind === 'list' ? (
     <ul>
       {b.items.map((item) => (
@@ -123,6 +128,15 @@ const LANGS: Readonly<Record<string, string>> = {
 )}
 
 <style>
+  .ly-md-figure img {
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 8px;
+  }
+  .ly-md-figure figcaption {
+    margin-top: 8px;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
   .ly-md-table {
     overflow-x: auto;
   }

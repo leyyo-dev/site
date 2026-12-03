@@ -1,6 +1,6 @@
 /**
  * The blocks of the Markdown the repositories write in `docs/use-cases.md`: paragraphs, bullet
- * lists, tables and fenced code. Only what those files use; the page renders each block itself, a
+ * lists, tables, fenced code and a picture on a line of its own. Only what those files use; the page renders each block itself, a
  * fence with the site's own code box.
  */
 
@@ -13,7 +13,8 @@ export type MarkdownBlock =
       readonly head: readonly string[];
       readonly rows: readonly (readonly string[])[];
     }
-  | { readonly kind: 'code'; readonly lang: string; readonly code: string };
+  | { readonly kind: 'code'; readonly lang: string; readonly code: string }
+  | { readonly kind: 'image'; readonly alt: string; readonly src: string };
 
 /** A part of a line: text, code, bold or a link. */
 export interface MarkdownSpan {
@@ -76,6 +77,12 @@ export function blocksOf(text: string): MarkdownBlock[] {
         i += 1;
       }
       blocks.push({ kind: 'list', items });
+      continue;
+    }
+    const image = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(line.trim());
+    if (image !== null) {
+      blocks.push({ kind: 'image', alt: image[1] ?? '', src: image[2] ?? '' });
+      i += 1;
       continue;
     }
     const para: string[] = [];

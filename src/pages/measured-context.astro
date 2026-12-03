@@ -1,0 +1,15 @@
+---
+/**
+ * "The context of a call across two services, measured against NestJS" (`/measured-context/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-context.generated.json';
+---
+
+<MeasuredReadme
+  title="The context of a call across two services, measured against NestJS"
+  description="What the code knows about its call without the request handed to it, and how far the correlation id travels, on NestJS 12 and on Leyyo."
+  workspace="context"
+  data={MEASURED}
+/>

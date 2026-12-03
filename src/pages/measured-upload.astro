@@ -1,0 +1,15 @@
+---
+/**
+ * "A file upload, measured against NestJS" (`/measured-upload/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-upload.generated.json';
+---
+
+<MeasuredReadme
+  title="A file upload, measured against NestJS"
+  description="A photo uploaded as a multipart form, on NestJS 12 with FileInterceptor and on Leyyo: size, type, memory."
+  workspace="upload"
+  data={MEASURED}
+/>

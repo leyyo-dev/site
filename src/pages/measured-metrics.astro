@@ -1,0 +1,15 @@
+---
+/**
+ * "Prometheus metrics out of the box, measured against NestJS" (`/measured-metrics/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-metrics.generated.json';
+---
+
+<MeasuredReadme
+  title="Prometheus metrics out of the box, measured against NestJS"
+  description="What a Prometheus scrape finds in a service nobody wrote a metric for, on NestJS 12 and on Leyyo."
+  workspace="metrics"
+  data={MEASURED}
+/>

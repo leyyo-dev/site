@@ -441,7 +441,7 @@
       "title": "Measured: The client leaves mid-request",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796327456
+      "at": 1796327521
     },
     "/measured-api-docs/": {
       "title": "Measured: API documents",
@@ -461,6 +461,12 @@
       "updated": "2026-12-03",
       "at": 1796322422
     },
+    "/measured-context/": {
+      "title": "Measured: The context of a call across two services",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796331445
+    },
     "/measured-contract/": {
       "title": "Measured: API and client",
       "published": "2026-12-03",
@@ -471,7 +477,7 @@
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796327456
+      "at": 1796327521
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -495,7 +501,7 @@
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796327456
+      "at": 1796327521
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -513,7 +519,7 @@
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796327456
+      "at": 1796327521
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -539,11 +545,23 @@
       "updated": "2026-12-03",
       "at": 1796322422
     },
+    "/measured-logs/": {
+      "title": "Measured: Log fields in Elasticsearch and Kibana",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796331445
+    },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-03",
       "at": 1796325575
+    },
+    "/measured-metrics/": {
+      "title": "Measured: Prometheus metrics out of the box",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796331445
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
@@ -627,13 +645,19 @@
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796327456
+      "at": 1796327521
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
       "updated": "2026-12-03",
       "at": 1796320044
+    },
+    "/measured-upload/": {
+      "title": "Measured: A file upload",
+      "published": "2026-12-03",
+      "updated": "2026-12-03",
+      "at": 1796331445
     },
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",
