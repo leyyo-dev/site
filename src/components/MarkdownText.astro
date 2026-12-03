@@ -39,7 +39,11 @@ const LANGS: Readonly<Record<string, string>> = {
       {b.items.map((item) => (
         <li>
           {spansOf(item).map((s) =>
-            s.kind === 'code' ? (
+            s.kind === 'boldCode' ? (
+              <strong>
+                <code>{s.text}</code>
+              </strong>
+            ) : s.kind === 'code' ? (
               <code>{s.text}</code>
             ) : s.kind === 'bold' ? (
               <strong>{s.text}</strong>
@@ -58,7 +62,17 @@ const LANGS: Readonly<Record<string, string>> = {
         <thead>
           <tr>
             {b.head.map((h) => (
-              <th>{spansOf(h).map((s) => (s.kind === 'code' ? <code>{s.text}</code> : s.text))}</th>
+              <th>
+                {spansOf(h).map((s) =>
+                  s.kind === 'code' || s.kind === 'boldCode' ? (
+                    <code>{s.text}</code>
+                  ) : s.kind === 'bold' ? (
+                    <strong>{s.text}</strong>
+                  ) : (
+                    s.text
+                  ),
+                )}
+              </th>
             ))}
           </tr>
         </thead>
@@ -68,7 +82,11 @@ const LANGS: Readonly<Record<string, string>> = {
               {r.map((c) => (
                 <td>
                   {spansOf(c).map((s) =>
-                    s.kind === 'code' ? (
+                    s.kind === 'boldCode' ? (
+                      <strong>
+                        <code>{s.text}</code>
+                      </strong>
+                    ) : s.kind === 'code' ? (
                       <code>{s.text}</code>
                     ) : s.kind === 'bold' ? (
                       <strong>{s.text}</strong>
@@ -86,7 +104,11 @@ const LANGS: Readonly<Record<string, string>> = {
   ) : (
     <p>
       {spansOf(b.text).map((s) =>
-        s.kind === 'code' ? (
+        s.kind === 'boldCode' ? (
+          <strong>
+            <code>{s.text}</code>
+          </strong>
+        ) : s.kind === 'code' ? (
           <code>{s.text}</code>
         ) : s.kind === 'bold' ? (
           <strong>{s.text}</strong>

@@ -1,0 +1,15 @@
+---
+/**
+ * "An HTTP API and its client, measured against NestJS" (`/measured-contract/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-contract.generated.json';
+---
+
+<MeasuredReadme
+  title="An HTTP API and its client, measured against NestJS"
+  description="One HTTP API and the service that calls it, on NestJS 12 with a hand-written client and with nestia, and on Leyyo with one contract: the code, what a change touches, what breaks at compile time and how errors arrive. With the rows where NestJS is ahead or equal."
+  workspace="contract"
+  data={MEASURED}
+/>

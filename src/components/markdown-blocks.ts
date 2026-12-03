@@ -17,7 +17,8 @@ export type MarkdownBlock =
 
 /** A part of a line: text, code, bold or a link. */
 export interface MarkdownSpan {
-  readonly kind: 'text' | 'code' | 'bold' | 'link';
+  /** `boldCode` is code inside a bold run (`**no \`body\` at all**`). */
+  readonly kind: 'text' | 'code' | 'bold' | 'boldCode' | 'link';
   readonly text: string;
   readonly href?: string;
 }
@@ -89,23 +90,32 @@ export function blocksOf(text: string): MarkdownBlock[] {
   return blocks;
 }
 
-/** The spans of one line: `code`, **bold** and [links](href); code wins over the others. */
+/** The spans of one line: `code`, **bold** (also around code) and [links](href); code wins. */
 export function spansOf(text: string): MarkdownSpan[] {
   const spans: MarkdownSpan[] = [];
+  let isBold = false;
   text.split('`').forEach((piece, index) => {
     if (index % 2 === 1) {
-      spans.push({ kind: 'code', text: piece });
+      spans.push({ kind: isBold ? 'boldCode' : 'code', text: piece });
       return;
     }
-    const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
-    let last = 0;
-    for (const m of piece.matchAll(re)) {
-      if (m.index > last) spans.push({ kind: 'text', text: piece.slice(last, m.index) });
-      if (m[1] !== undefined) spans.push({ kind: 'bold', text: m[1] });
-      else spans.push({ kind: 'link', text: m[2] ?? '', href: m[3] ?? '' });
-      last = m.index + m[0].length;
-    }
-    if (last < piece.length) spans.push({ kind: 'text', text: piece.slice(last) });
+    // a `**` opens or closes a bold run, which may go on past a code span
+    piece.split('**').forEach((run, part) => {
+      if (part > 0) isBold = !isBold;
+      if (run === '') return;
+      if (isBold) {
+        spans.push({ kind: 'bold', text: run });
+        return;
+      }
+      const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+      let last = 0;
+      for (const m of run.matchAll(re)) {
+        if (m.index > last) spans.push({ kind: 'text', text: run.slice(last, m.index) });
+        spans.push({ kind: 'link', text: m[1] ?? '', href: m[2] ?? '' });
+        last = m.index + m[0].length;
+      }
+      if (last < run.length) spans.push({ kind: 'text', text: run.slice(last) });
+    });
   });
   return spans;
 }

@@ -1,0 +1,66 @@
+---
+/**
+ * A measured topic of leyyo/nest-vs-leyyo-mono as a page: the README of its workspace, section by
+ * section, as `node commands/measured-readme.cjs` copied it (`src/data/measured-<workspace>
+ * .generated.json`). The texts, the tables and the messages are the README's own; a page gives
+ * only its title, its description and, in the slot, an opening of its own.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import MarkdownText from './MarkdownText.astro';
+import { MEASURED_README_COMMIT, MEASURED_README_REPO } from '../data/measured-readme';
+
+interface Section {
+  readonly depth: number;
+  readonly slug: string;
+  readonly title: string;
+  readonly text: string;
+}
+
+interface Props {
+  readonly title: string;
+  readonly description: string;
+  /** The folder of the topic under `workspaces/` of the repository. */
+  readonly workspace: string;
+  readonly data: { readonly glance: string; readonly sections: readonly Section[] };
+  /** Headings of the page's own opening, before "At a glance". */
+  readonly ownHeadings?: readonly { depth: number; slug: string; text: string }[];
+}
+
+const { title, description, workspace, data, ownHeadings = [] } = Astro.props;
+const plain = (text: string): string => text.replace(/`/g, '');
+const source = `${MEASURED_README_REPO}/tree/main/workspaces/${workspace}`;
+---
+
+<StarlightPage
+  frontmatter={{ title, description }}
+  headings={[
+    ...ownHeadings,
+    { depth: 2, slug: 'glance', text: 'At a glance' },
+    ...data.sections.map((s) => ({ depth: s.depth, slug: s.slug, text: plain(s.title) })),
+  ]}
+>
+  <slot />
+  <p>
+    The applications, the suite and this text are in
+    <a href={source}>
+      <code>workspaces/{workspace}</code>
+    </a>{' '}
+    of the public repository of the measurements (commit <code>{MEASURED_README_COMMIT}</code>);
+    what follows is its README as it is, with the rows where NestJS is ahead or equal. It is not a
+    page of wins.
+  </p>
+
+  <h2 id="glance">At a glance</h2>
+  <MarkdownText text={data.glance} />
+
+  {data.sections.map((s) => (
+    <>
+      {s.depth === 2 ? (
+        <h2 id={s.slug}>{plain(s.title)}</h2>
+      ) : (
+        <h3 id={s.slug}>{plain(s.title)}</h3>
+      )}
+      <MarkdownText text={s.text} />
+    </>
+  ))}
+</StarlightPage>

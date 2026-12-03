@@ -26,6 +26,7 @@ import {
   CYCLE_RESULTS,
   MEASURED_CYCLES_DAY,
 } from '../data/measured-cycles';
+import { MEASURED_README_COMMIT, MEASURED_README_REPO } from '../data/measured-readme';
 ---
 
 <StarlightPage
@@ -96,6 +97,14 @@ import {
     printed, how it ended and what it answered to <code>GET /orders/:id/receipt</code>. No variant
     fails to compile: <code>tsc</code> builds every one of them on both sides. It needs no
     container.
+  </p>
+  <p>
+    The applications and the suite are in
+    <a href={`${MEASURED_README_REPO}/tree/main/workspaces/cycles`}>
+      <code>workspaces/cycles</code>
+    </a>
+    of the public repository of the measurements (commit <code>{MEASURED_README_COMMIT}</code>); the
+    tables and the messages on this page are its README’s.
   </p>
   <p>
     Tested on {MEASURED_CYCLES_DAY}: Node.js 26.12.1, TypeScript 6.0.3; <code>@nestjs/core</code>{' '}

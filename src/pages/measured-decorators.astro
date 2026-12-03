@@ -1,0 +1,15 @@
+---
+/**
+ * "Decorators of the team, measured against NestJS" (`/measured-decorators/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-decorators.generated.json';
+---
+
+<MeasuredReadme
+  title="Decorators of the team, measured against NestJS"
+  description="What a team writes to make and use its own decorators on NestJS 12 and on Leyyo: the lines to define them and to look them up, and what four mistakes of their use do. With the rows where NestJS is ahead or equal."
+  workspace="decorators"
+  data={MEASURED}
+/>

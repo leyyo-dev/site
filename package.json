@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.207",
+  "version": "0.1.208",
   "description": "The website of Leyyo: leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -31,13 +31,13 @@
     "preview": "astro preview",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
-    "check": "npm run x:type && npm run format && npm run pills:check && node commands/mistake-places.cjs --check && node commands/glossary.cjs --check && node commands/measured-readme.cjs mistakes Mistakes --check && npm run build",
+    "check": "npm run x:type && npm run format && npm run pills:check && node commands/mistake-places.cjs --check && node commands/glossary.cjs --check && node commands/measured-readme.cjs --check && npm run build",
     "fix": "npm run format:fix",
     "clean": "rimraf dist",
     "samples:extract": "node commands/samples.cjs extract",
     "samples:check": "node commands/samples.cjs check",
     "samples:coverage": "node commands/samples.cjs coverage",
-    "measured-mistakes:generate": "node commands/measured-readme.cjs mistakes Mistakes",
+    "measured:generate": "node commands/measured-readme.cjs",
     "validators:generate": "node commands/validators.cjs",
     "validators:check": "node commands/validators.cjs --check",
     "pipes:generate": "node commands/pipes.cjs",

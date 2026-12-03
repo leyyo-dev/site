@@ -1,0 +1,15 @@
+---
+/**
+ * "Reusable CRUD bases, measured against NestJS" (`/measured-rules/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-rules.generated.json';
+---
+
+<MeasuredReadme
+  title="Reusable CRUD bases, measured against NestJS"
+  description="The list, get, create, update and delete of three entities written once and reused, on NestJS 12 and on Leyyo: the lines of the base, what a bad body, a partial body and a second base answer, and the rows where NestJS is ahead or equal."
+  workspace="rules"
+  data={MEASURED}
+/>

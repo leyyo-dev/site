@@ -1,36 +1,26 @@
 ---
 /**
  * "Mistakes, measured against NestJS" (`/measured-mistakes/`): what a developer sees after ten
- * everyday mistakes on NestJS 12 and on Leyyo, and after five at once. It is not a page of wins:
- * the rows where NestJS is ahead or equal are said as plainly as the others. The texts, the tables
- * and the messages are the README's own, copied by `node commands/measured-readme.cjs mistakes
- * Mistakes` into `src/data/measured-mistakes.generated.json`; only the opening and "In short" are
- * written here, from what the README says. Nothing runs at build time.
+ * everyday mistakes on NestJS 12 and on Leyyo, and after five at once. The texts, the tables and
+ * the messages are the README's own (`src/components/MeasuredReadme.astro`); only the opening and
+ * "In short" are written here, from what the README says. Nothing runs at build time.
  */
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import MarkdownText from '../components/MarkdownText.astro';
+import MeasuredReadme from '../components/MeasuredReadme.astro';
 import MEASURED from '../data/measured-mistakes.generated.json';
-
-const sections = MEASURED.sections;
 ---
 
-<StarlightPage
-  frontmatter={{
-    title: 'Mistakes, measured against NestJS',
-    description:
-      'What a developer sees after ten everyday mistakes on NestJS 12 and on Leyyo: when each shows, whether the output says where, why and how to fix it, what the client gets, and five mistakes at once. With the rows where NestJS is ahead or equal.',
-  }}
-  headings={[
-    { depth: 2, slug: 'short', text: 'In short' },
-    { depth: 2, slug: 'glance', text: 'At a glance' },
-    ...sections.map((s) => ({ depth: s.depth, slug: s.slug, text: s.title.replace(/`/g, '') })),
-  ]}
+<MeasuredReadme
+  title="Mistakes, measured against NestJS"
+  description="What a developer sees after ten everyday mistakes on NestJS 12 and on Leyyo: when each shows, whether the output says where, why and how to fix it, what the client gets, and five mistakes at once. With the rows where NestJS is ahead or equal."
+  workspace="mistakes"
+  data={MEASURED}
+  ownHeadings={[{ depth: 2, slug: 'short', text: 'In short' }]}
 >
   <p>
     A provider nobody registered, a decorator on the wrong target, a route declared twice, a
     password in a log call: ten everyday mistakes, each written on NestJS 12 and on Leyyo and
     started as a process of its own. This page is what each side printed, when, and what the client
-    got. It is not a page of wins.
+    got.
   </p>
 
   <h2 id="short">In short</h2>
@@ -68,18 +58,4 @@ const sections = MEASURED.sections;
       no file.
     </li>
   </ul>
-
-  <h2 id="glance">At a glance</h2>
-  <MarkdownText text={MEASURED.glance} />
-
-  {sections.map((s) => (
-    <>
-      {s.depth === 2 ? (
-        <h2 id={s.slug}>{s.title.replace(/`/g, '')}</h2>
-      ) : (
-        <h3 id={s.slug}>{s.title.replace(/`/g, '')}</h3>
-      )}
-      <MarkdownText text={s.text} />
-    </>
-  ))}
-</StarlightPage>
+</MeasuredReadme>

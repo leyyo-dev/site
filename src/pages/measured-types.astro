@@ -1,0 +1,15 @@
+---
+/**
+ * "Generics and interfaces as DTOs, measured against NestJS" (`/measured-types/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-types.generated.json';
+---
+
+<MeasuredReadme
+  title="Generics and interfaces as DTOs, measured against NestJS"
+  description="A generic page and an interface as the DTO, on NestJS 12, with typia and nestia, and on Leyyo: what each validates, what silently passes, the OpenAPI documents and the build each needs. With the rows where NestJS is ahead or equal."
+  workspace="types"
+  data={MEASURED}
+/>
