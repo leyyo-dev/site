@@ -10,6 +10,7 @@ import Kind from '../components/Kind.astro';
 import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { referenceTool as ref, type RefEnvKey, type Removal } from '../data/reference';
+import { deprecationTool as dep } from '../data/deprecations';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
@@ -32,6 +33,8 @@ const { env, removal } = Astro.props;
 const f = env.field;
 const section = env.section;
 const initial = f.initial?.replace(/\s+/g, ' ');
+// The deprecation of the section, of the field and of its old keys (site-28).
+const deprecations = ref.envDeprecations(env);
 const others = section.fields.filter((x) => x.env !== undefined && x.env !== env.key);
 const headings = [
   ...(env.forks.length === 0 ? [] : [{ depth: 2, slug: 'forked', text: 'Forked variables' }]),
@@ -111,6 +114,23 @@ const headings = [
         </a>
       )}
     </dd>
+    {deprecations.length > 0 && (
+      <>
+        <dt>Deprecated</dt>
+        <dd>
+          {deprecations.map((d) => (
+            <p>
+              <a
+                class="ly-rdeprecated"
+                href={`${ref.objectHref(dep.ownerOf(d))}#${dep.anchorOf(d)}`}
+              >
+                {ref.envDeprecationText(d)}
+              </a>
+            </p>
+          ))}
+        </dd>
+      </>
+    )}
     {env.forkedFrom !== undefined && (
       <>
         <dt>Forked from</dt>

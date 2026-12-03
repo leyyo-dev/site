@@ -11,6 +11,7 @@ import SeeAlso from '../components/SeeAlso.astro';
 import CatalogFilter from '../components/CatalogFilter.astro';
 import { lineTool } from '../data/versions';
 import catalogs from '../data/catalogs.generated.json';
+import { deprecationTool as dep } from '../data/deprecations';
 
 type Section = (typeof catalogs.configs)[number];
 type Field = Section['fields'][number];
@@ -78,6 +79,13 @@ const searchOf = (c: Section, f: Field): string =>
             ) : (
               <code>{c.name}</code>
             )}
+            {c.fqn !== undefined && dep.find(c.fqn) !== undefined && (
+              <Kind
+                kind="deprecated"
+                name={dep.textOf(dep.find(c.fqn)!)}
+                href={`/o-${c.fqn}/#deprecated`}
+              />
+            )}
             {c.prefix !== '' && (
               <span class="ly-csub">
                 {' '}
@@ -101,6 +109,13 @@ const searchOf = (c: Section, f: Field): string =>
                         <code>{f.env}</code>
                       </a>
                       {f.isSecret && <span class="ly-cbadge">secret</span>}
+                      {c.fqn !== undefined && dep.markOf(c.fqn, f.name) !== undefined && (
+                        <Kind
+                          kind="deprecated"
+                          name={dep.markOf(c.fqn, f.name)!.text}
+                          href={`/o-${c.fqn}/#${dep.markOf(c.fqn, f.name)!.anchor}`}
+                        />
+                      )}
                     </td>
                     <td>
                       <code>{f.type}</code>
@@ -125,6 +140,13 @@ const searchOf = (c: Section, f: Field): string =>
       {settings.map((s) => (
         <li>
           <Kind kind="setting" name={s.name} href={`/o-${s.fqn}/`} />{' '}
+          {dep.find(s.fqn) !== undefined && (
+            <Kind
+              kind="deprecated"
+              name={dep.textOf(dep.find(s.fqn)!)}
+              href={`/o-${s.fqn}/#deprecated`}
+            />
+          )}{' '}
           <span class="ly-csub">
             {s.package}: {s.fields.map((f) => f.name).join(', ')}
           </span>

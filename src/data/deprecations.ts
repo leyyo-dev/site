@@ -60,6 +60,13 @@ interface LedgerRow {
 /** The kinds of a member of a class. */
 const MEMBER_KINDS = new Set(['method', 'getter', 'setter', 'accessor', 'field']);
 
+/** The mark of a deprecated member in a row of a table. */
+export interface DeprecationMark {
+  readonly text: string;
+  readonly title: string;
+  readonly anchor: string;
+}
+
 /** What the site knows of the deprecated objects. */
 export interface DeprecationTool {
   /** Every deprecated object, sorted by FQN. */
@@ -78,6 +85,12 @@ export interface DeprecationTool {
   valuesOf(fqn: string): ReadonlyMap<string, DeprecatedObject>;
   /** The deprecated members of a class, and the old keys of its fields, by member. */
   membersOf(fqn: string): ReadonlyMap<string, readonly DeprecatedObject[]>;
+  /**
+   * The mark of a member of `fqn` (a field, a key, a route's member) for a row: `deprecated` when
+   * the member itself is, `old key A_B deprecated` when only old keys of it are; `title` has every
+   * line, `anchor` its row on the page of `fqn`. `undefined` without a deprecation.
+   */
+  markOf(fqn: string, member: string): DeprecationMark | undefined;
   /** The FQN of the object whose page shows it: the class of a member, the literal of a value. */
   ownerOf(d: Pick<DeprecatedObject, 'fqn' | 'kind'>): string;
   /** The part after the owner: the member, `#value`, `<field>#<KEY>`; empty for the owner. */
@@ -151,6 +164,24 @@ class DeprecationToolImpl implements DeprecationTool {
       out.set(member, [...(out.get(member) ?? []), d]);
     }
     return out;
+  }
+
+  markOf(fqn: string, member: string): DeprecationMark | undefined {
+    const found = this.membersOf(fqn).get(member);
+    if (found === undefined || found.length === 0) return undefined;
+    const own = found.find((d) => d.kind !== 'config-alias');
+    const first = own ?? found[0]!;
+    const keys = found
+      .filter((d) => d.kind === 'config-alias')
+      .map((d) => this.partOf(d).replace(/^.*#/, ''));
+    return {
+      text:
+        own === undefined
+          ? `old key${keys.length > 1 ? 's' : ''} ${keys.join(', ')} deprecated`
+          : 'deprecated',
+      title: found.map((d) => `${this.partOf(d)}: ${this.textOf(d)}`).join('\n'),
+      anchor: this.anchorOf(first),
+    };
   }
 
   ownerOf(d: Pick<DeprecatedObject, 'fqn' | 'kind'>): string {

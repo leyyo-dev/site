@@ -7,6 +7,7 @@
 import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { referenceTool as ref, type RefNamespace } from '../data/reference';
+import { deprecationTool as dep } from '../data/deprecations';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
@@ -101,6 +102,16 @@ const headings = [
                     <a href={ref.objectHref(o.fqn)}>
                       <code>{o.name}</code>
                     </a>
+                    {dep.find(o.fqn) !== undefined && (
+                      <a
+                        class="ly-rsmall ly-rdeprecated"
+                        href={`${ref.objectHref(o.fqn)}#deprecated`}
+                        title={dep.textOf(dep.find(o.fqn)!)}
+                      >
+                        {' '}
+                        deprecated
+                      </a>
+                    )}
                   </td>
                   <td>{ref.summaryOf(o)}</td>
                 </tr>

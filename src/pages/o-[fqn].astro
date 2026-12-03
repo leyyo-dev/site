@@ -60,21 +60,8 @@ const memberDeprecations = [...deprecatedMembers.values()].flat();
 const removedMembers = dep.removedOf(object.fqn);
 /** The mark of a field, a key or a route's member: deprecated itself, or an old key of it. */
 const markOf = (name: string): { text: string; title: string; href: string } | undefined => {
-  const found = deprecatedMembers.get(name);
-  if (found === undefined || found.length === 0) return undefined;
-  const own = found.find((d) => d.kind !== 'config-alias');
-  const first = own ?? found[0]!;
-  const keys = found
-    .filter((d) => d.kind === 'config-alias')
-    .map((d) => dep.partOf(d).replace(/^.*#/, ''));
-  return {
-    text:
-      own === undefined
-        ? `old key${keys.length > 1 ? 's' : ''} ${keys.join(', ')} deprecated`
-        : 'deprecated',
-    title: found.map((d) => `${dep.partOf(d)}: ${dep.textOf(d)}`).join('\n'),
-    href: `#${dep.anchorOf(first)}`,
-  };
+  const mark = dep.markOf(object.fqn, name);
+  return mark === undefined ? undefined : { ...mark, href: `#${mark.anchor}` };
 };
 const lists = [
   ['Targets', object.targets],

@@ -7,7 +7,7 @@
  */
 import catalogs from './catalogs.generated.json';
 import removed from './removed.json';
-import { deprecationTool } from './deprecations';
+import { deprecationTool, type DeprecatedObject } from './deprecations';
 
 type Catalogs = typeof catalogs;
 type ConfigRow = Catalogs['configs'][number];
@@ -166,6 +166,10 @@ export interface ReferenceTool {
   namespaceMarkdown(ns: RefNamespace): string;
   /** The page of an environment key as Markdown; a removed one says where it went. */
   envMarkdown(env: RefEnvKey, removal?: Removal): string;
+  /** The deprecations a key's page shows: of its section, of its field and of the field's old keys. */
+  envDeprecations(env: RefEnvKey): readonly DeprecatedObject[];
+  /** One line of a key's deprecation: `The section: Deprecated since 2.4; use place`. */
+  envDeprecationText(d: DeprecatedObject): string;
 }
 
 const SITE = 'https://leyyo.dev';
@@ -439,13 +443,31 @@ class ReferenceToolImpl implements ReferenceTool {
       out.push('## Objects', '');
       for (const o of ns.objects) {
         out.push(
-          `- [${o.name}](${SITE}${this.objectHref(o.fqn).slice(0, -1)}.md) (${o.kind}): ${this.summaryOf(o)}`,
+          `- [${o.name}](${SITE}${this.objectHref(o.fqn).slice(0, -1)}.md) (${o.kind}): ${this.summaryOf(o)}${deprecationTool.find(o.fqn) === undefined ? '' : ` ${deprecationTool.textOf(deprecationTool.find(o.fqn)!)}.`}`,
         );
       }
       out.push('');
     }
     out.push(`Page: ${SITE}${this.namespaceHref(ns.name)}`, '');
     return out.join('\n');
+  }
+
+  envDeprecations(env: RefEnvKey): readonly DeprecatedObject[] {
+    const fqn = env.section.fqn;
+    if (fqn === undefined) return [];
+    const section = deprecationTool.find(fqn);
+    return [
+      ...(section === undefined ? [] : [section]),
+      ...(deprecationTool.membersOf(fqn).get(env.field.name) ?? []),
+    ];
+  }
+
+  envDeprecationText(d: DeprecatedObject): string {
+    const text = deprecationTool.textOf(d);
+    if (d.kind === 'config-alias') {
+      return `The old key ${deprecationTool.partOf(d).replace(/^.*#/, '')}: ${text}`;
+    }
+    return `${deprecationTool.partOf(d) === '' ? 'The section' : 'The field'}: ${text}`;
   }
 
   envMarkdown(env: RefEnvKey, removal?: Removal): string {
@@ -462,6 +484,7 @@ class ReferenceToolImpl implements ReferenceTool {
       `- Section: ${section.fqn === undefined ? `\`${section.name}\`` : `[${section.fqn}](${SITE}${this.objectHref(section.fqn).slice(0, -1)}.md)`}`,
       `- Package: [${section.package}](${SITE}${this.packageHref(section.package)})`,
     );
+    for (const d of this.envDeprecations(env)) out.push(`- ${this.envDeprecationText(d)}`);
     if (env.forkedFrom !== undefined) {
       out.push(
         `- Forked from: [${env.forkedFrom}](${SITE}${this.envHref(env.forkedFrom).slice(0, -1)}.md)`,

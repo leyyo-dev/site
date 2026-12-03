@@ -3683,6 +3683,12 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a deprecated error class is marked in the catalog and listed with its versions',
   },
   {
+    a: '/environment-keys/',
+    b: '/deprecations/',
+    about:
+      'a deprecated section, key or old key of a field, and a deprecated settings class, is marked in the list',
+  },
+  {
     a: '/literal-catalog/',
     b: '/deprecations/',
     about: 'a deprecated literal, or one with deprecated values, is marked in the catalog',
