@@ -66,7 +66,10 @@ export default defineConfig({
             "})(window,document,'script','dataLayer','GTM-K765DGCG');",
         },
       ],
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/leyyo-dev' }],
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/leyyo-dev' },
+        { icon: 'email', label: 'Contact', href: '/contact/' },
+      ],
       editLink: { baseUrl: 'https://github.com/leyyo-dev/site/edit/main/' },
       // The launch notice on every page (src/components/LaunchNotice.astro, its switch inside);
       // remove this line after the launch to get Starlight's own Banner back.
