@@ -348,6 +348,24 @@
         "code": "{\n  \"message\": \"http request\",\n  \"route\": \"/rentals-api/bikes/:bikeId\",\n  \"status\": 200\n}"
       }
     ],
+    "http-api-prefer": [
+      {
+        "label": "dashboard",
+        "code": "{\n  \"rentals\": 42,\n  \"revenueEur\": 310\n}"
+      },
+      {
+        "label": "dashboard.applied",
+        "code": "\"detail=totals\""
+      },
+      {
+        "label": "office",
+        "code": "{\n  \"rentals\": 42,\n  \"revenueEur\": 310,\n  \"lateReturns\": 3\n}"
+      },
+      {
+        "label": "office.applied",
+        "code": "\"not applied\""
+      }
+    ],
     "http-api-add-route": [
       {
         "label": "signature",

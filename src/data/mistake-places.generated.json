@@ -74,9 +74,7 @@
       "sections": {
         "limit-callers": [
           "caller-d232",
-          "caller-d233",
-          "security-d197",
-          "security-d210"
+          "caller-d233"
         ],
         "idempotency-running": [
           "caller-d276",
@@ -84,12 +82,6 @@
         ],
         "idempotency-messages": [
           "common-d1451"
-        ],
-        "cookie": [
-          "common-d1269"
-        ],
-        "session": [
-          "common-d1271"
         ]
       },
       "rest": []
@@ -300,13 +292,19 @@
     "http-api": {
       "sections": {
         "input-shapes": [
-          "common-d1267"
+          "common-d1267",
+          "common-d1269"
+        ],
+        "lists": [
+          "common-d1271"
         ],
         "streams": [
           "common-d1273",
           "server-d294"
         ],
         "route-checks": [
+          "security-d197",
+          "security-d210",
           "server-d289",
           "server-d305",
           "server-d307"

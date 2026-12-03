@@ -1456,6 +1456,67 @@ class RentalPages {
     nest: "`@Render('index')` with a view engine set on the Express or Fastify adapter (`app.setViewEngine`); error pages through an exception filter of your own.",
   },
   {
+    id: 'prefer',
+    level: 'build',
+    label: 'What the client prefers: the Prefer header',
+    summary:
+      '`httpPrefer` of `@leyyo/common-http` reads the client’s `Prefer` header of RFC 7240 and writes `Preference-Applied`. The server reads the header of every call (at most 16 preferences, the first of a name wins, parameters after `;` dropped); a handler or a package then asks for its own preference with `httpPrefer.valueOf(name)` and says `httpPrefer.apply(name)` when it applied it. A preference is a hint: a call that does not know it, or cannot apply it, ignores it and answers as usual, and only the preferences a call applied go into `Preference-Applied`. A package whose answer depends on a preference also sets `Vary: Prefer`, so a cache keeps the answers apart. It lives in the contract package (`@leyyo/server` re-exports it), so a package that gives a preference its meaning depends on the contract, not on the server. The first preference with a meaning is `view` of `@leyyo/entity-http`: `Prefer: view=card` on the list and filter routes of an entity.',
+    examples: [
+      {
+        id: 'http-api-prefer',
+        title: 'A shorter report for the client that asks for one',
+        intro:
+          'The dashboard needs only the totals of the daily report, the back office the whole of it. Instead of a second route the dashboard sends `Prefer: detail=totals`; the handler applies it and the answer says so. A value the handler does not know changes nothing. `request` stands for the two clients (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/reports/report.controller.ts
+import { Field, Output } from '@leyyo/core';
+import { Get, httpPrefer } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+class DailyReportDto {
+  @Field('leyyo.core.Integer')
+  rentals!: number;
+
+  @Field('leyyo.core.Integer')
+  revenueEur!: number;
+
+  @Field('leyyo.core.Integer | undefined')
+  lateReturns?: number;
+}
+
+@Controller({ path: '/reports' })
+@Public()
+class ReportController {
+  @Get('/daily')
+  @Output(DailyReportDto)
+  daily(): DailyReportDto {
+    const totals = { rentals: 42, revenueEur: 310 };
+    if (httpPrefer.valueOf('detail') === 'totals') {
+      httpPrefer.apply('detail'); // the answer carries Preference-Applied: detail=totals
+      return totals;
+    }
+    return { ...totals, lateReturns: 3 };
+  }
+}
+
+const app = await testKit.app({ classes: [ReportController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+const dashboard = await request('GET /reports/daily', { headers: { Prefer: 'detail=totals' } });
+out('dashboard', dashboard.body);
+out('dashboard.applied', dashboard.headers['Preference-Applied']);
+
+const office = await request('GET /reports/daily', { headers: { Prefer: 'detail=charts' } });
+out('office', office.body);
+out('office.applied', office.headers['Preference-Applied'] ?? 'not applied');
+await app.stop(); // hide`,
+      },
+    ],
+    nest: "Nothing for `Prefer`: `@Headers('prefer')` and a parser of your own in each handler, `Preference-Applied` set by hand on the response.",
+  },
+  {
     id: 'add-route',
     level: 'extend',
     label: 'A route a package adds',
