@@ -345,7 +345,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796331992
+      "at": 1796332075
     },
     "/hub/": {
       "title": "The hub",
@@ -440,8 +440,8 @@
     "/measured-abort/": {
       "title": "Measured: The client leaves mid-request",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796327521
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-api-docs/": {
       "title": "Measured: API documents",
@@ -476,8 +476,8 @@
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796327521
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -488,8 +488,8 @@
     "/measured-db-down/": {
       "title": "Measured: The database down",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796325575
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -500,14 +500,14 @@
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796327521
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796325575
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -554,20 +554,20 @@
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796325575
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796331506
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796325575
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -590,8 +590,8 @@
     "/measured-roles/": {
       "title": "Measured: Roles and the current user",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
@@ -614,14 +614,14 @@
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796325575
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796325575
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
@@ -638,8 +638,8 @@
     "/measured-texts/": {
       "title": "Measured: Texts in the caller's language",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
@@ -650,8 +650,8 @@
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-04",
+      "at": 1796334641
     },
     "/measured-upload/": {
       "title": "Measured: A file upload",
