@@ -30242,14 +30242,14 @@
                   "name": "a JSON body that is not an object fails a DTO route with one 422 at $",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1068
+                  "line": 1093
                 },
                 {
                   "id": "server-t368",
                   "name": "no body or an empty one is an empty object to a DTO route whose fields are all optional",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1095
+                  "line": 1120
                 }
               ]
             }
@@ -30274,14 +30274,14 @@
                   "name": "close lets a request in flight on a keep-alive connection finish, then closes that connection at once instead of waiting drainTimeoutMs",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2095
+                  "line": 2112
                 },
                 {
                   "id": "server-t373",
                   "name": "close given less time than drainTimeoutMs (a drain hook's limit) cuts the running requests within that time",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2114
+                  "line": 2131
                 }
               ]
             }
@@ -30469,7 +30469,7 @@
                   "name": "an error filter that changes the status changes the status of the body too",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1052
+                  "line": 1077
                 }
               ]
             }
@@ -31177,21 +31177,21 @@
                   "name": "uploads kept in temp files: mode 0600 and a random name in the folder, the same HttpFile shape, removed when the call ends",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1132
+                  "line": 1157
                 },
                 {
                   "id": "server-t380",
                   "name": "moveTo keeps a temp file after the call, by a rename",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1146
+                  "line": 1171
                 },
                 {
                   "id": "server-t381",
                   "name": "a spill threshold keeps a small file in memory and puts a larger one in a temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1162
+                  "line": 1187
                 },
                 {
                   "id": "server-t383",
@@ -31212,7 +31212,7 @@
                   "name": "a form refused past uploadLimitBytes leaves no temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1176
+                  "line": 1201
                 },
                 {
                   "id": "server-t384",
@@ -31472,7 +31472,7 @@
                   "name": "the peer is the socket's address, whatever the client writes in X-Forwarded-For or Forwarded",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1521
+                  "line": 1538
                 },
                 {
                   "id": "server-t389",
@@ -31510,42 +31510,42 @@
                   "name": "streams the bytes of a download as they are read, with the handler's headers",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1375
+                  "line": 1396
                 },
                 {
                   "id": "server-t398",
                   "name": "a streamed download answers a range with 206 and Content-Range, from a Node.js Readable",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1387
+                  "line": 1408
                 },
                 {
                   "id": "server-t399",
                   "name": "a download answers 304 by its status and no body, 416 by a thrown error",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1399
+                  "line": 1420
                 },
                 {
                   "id": "server-t400",
                   "name": "a client that leaves a download stops its generator and aborts the call's signal",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1410
+                  "line": 1431
                 },
                 {
                   "id": "server-t401",
                   "name": "item streams stay as they were: an own NDJSON type, NDJSON by default, SSE on Accept",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1429
+                  "line": 1446
                 },
                 {
                   "id": "server-t402",
                   "name": "HEAD of a streamed download answers its headers and never reads its bytes",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1441
+                  "line": 1458
                 },
                 {
                   "id": "server-t403",
@@ -31583,14 +31583,14 @@
                   "name": "answers a 404 in a call of its own: the correlation id in the header and the body",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1214
+                  "line": 1239
                 },
                 {
                   "id": "server-t407",
                   "name": "replaces a malformed or too long correlation id on a 404, as on a route",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1239
+                  "line": 1264
                 },
                 {
                   "id": "server-t408",
