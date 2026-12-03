@@ -441,7 +441,7 @@
       "title": "Measured: The client leaves mid-request",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796322422
+      "at": 1796327456
     },
     "/measured-api-docs/": {
       "title": "Measured: API documents",
@@ -471,7 +471,7 @@
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796322422
+      "at": 1796327456
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -495,7 +495,7 @@
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796322422
+      "at": 1796327456
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -513,7 +513,7 @@
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796322422
+      "at": 1796327456
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -627,7 +627,7 @@
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
       "updated": "2026-12-03",
-      "at": 1796322422
+      "at": 1796327456
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
