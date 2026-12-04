@@ -164,8 +164,8 @@
     "/dependency-injection/": {
       "title": "Dependency injection",
       "published": "2026-11-22",
-      "updated": "2026-11-26",
-      "at": 1795725097
+      "updated": "2026-12-04",
+      "at": 1796343111
     },
     "/deprecating-an-api/": {
       "title": "Deprecating an API",
@@ -345,7 +345,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796338649
+      "at": 1796343111
     },
     "/hub/": {
       "title": "The hub",
@@ -380,8 +380,8 @@
     "/lifecycle/": {
       "title": "Lifecycle and shutdown",
       "published": "2026-11-22",
-      "updated": "2026-11-28",
-      "at": 1795873902
+      "updated": "2026-12-04",
+      "at": 1796343111
     },
     "/literal-catalog/": {
       "title": "Literal catalog",
