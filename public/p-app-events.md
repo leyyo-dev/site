@@ -59,8 +59,8 @@ removes them after the drain (through `lifecycleExtensions`).
   typed event object (the data type travels with the name) and a checked dotted name;
   `@nestjs/event-emitter` is at least as capable, with wildcards and namespaces that Leyyo does
   not have.
-- **Prometheus metrics** (`metrics.createCounter(...)`): the same prom-client as
-  `@willsoto/nestjs-prometheus`; the gains are the token and the labels described above.
+- **Prometheus metrics** (`metrics.createCounter(...)`): `@prometheus-io/client`, the
+  successor of the prom-client that `@willsoto/nestjs-prometheus` uses, with the same API; the gains are the token and the labels described above.
 
 **app-u34**
 

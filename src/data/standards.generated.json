@@ -1175,7 +1175,7 @@
     },
     {
       "rule": "POSIX (IEEE 1003.1)",
-      "description": "Remote file paths and the shell that runs remote commands; the errno names of the network error codes (`networkErrors`).",
+      "description": "Remote file paths and the shell that runs remote commands; the errno names of the network error codes (`networkErrors`); the `:<characters>` form of `TZ` (`CommonConfig`, as AWS Lambda sets it).",
       "packages": [
         {
           "name": "bucket-sftp",
@@ -1203,7 +1203,7 @@
         }
       ],
       "group": "messaging",
-      "sees": 1
+      "sees": 2
     },
     {
       "rule": "Prometheus exposition format",
@@ -2235,7 +2235,7 @@
         }
       ],
       "group": "http",
-      "sees": 41
+      "sees": 43
     },
     {
       "rule": "RFC 9325",
@@ -2831,15 +2831,23 @@
     },
     {
       "rule": "RFC 7240",
-      "description": "`Prefer` and `Preference-Applied`: a server reads the preferences of a call (`httpPrefer`), applies `return=minimal` (a change answers without its JSON body, 200 as 204) and `return=representation` itself, a handler applies `respond-async` (202); the answer names what was applied, with `Vary: Prefer`.",
+      "description": "`Prefer` and `Preference-Applied`: a server reads the preferences of a call (`httpPrefer`), applies `return=minimal` (a change answers without its JSON body, 200 as 204) and `return=representation` itself, a handler applies `respond-async` (202); the answer names what was applied, with `Vary: Prefer`. `httpPrefer` lives in common-http, so `view=<name>` of entity-http picks a list view (entity-765).",
       "packages": [
         {
           "name": "server",
           "repo": "server-mono"
+        },
+        {
+          "name": "common-http",
+          "repo": "common-mono"
+        },
+        {
+          "name": "entity-http",
+          "repo": "entity-mono"
         }
       ],
       "group": "http",
-      "sees": 4
+      "sees": 5
     },
     {
       "rule": "RFC 8631",

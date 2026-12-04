@@ -499,6 +499,34 @@
       "usedBy": []
     },
     {
+      "name": "ly-kibana",
+      "profile": "kibana",
+      "image": "kibana:9.1.5",
+      "ports": [
+        {
+          "host": "35601",
+          "what": "web UI and API (-> 5601 in the container)"
+        }
+      ],
+      "usedBy": [
+        "leyyo-mono"
+      ]
+    },
+    {
+      "name": "ly-lambda",
+      "profile": "lambda",
+      "image": "public.ecr.aws/lambda/nodejs:24",
+      "ports": [
+        {
+          "host": "39070",
+          "what": "the invoke endpoint of the runtime interface emulator (-> 8080 in the container)"
+        }
+      ],
+      "usedBy": [
+        "server-mono"
+      ]
+    },
+    {
       "name": "ly-ldap",
       "profile": "ldap",
       "image": "lldap/lldap:stable",
