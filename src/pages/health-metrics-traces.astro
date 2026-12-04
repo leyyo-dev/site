@@ -26,7 +26,7 @@ const SIGNALS = [
   { signal: 'Probes', from: '`@leyyo/app-infra`', to: 'Kubernetes: live, startup, ready' },
   {
     signal: 'Metrics',
-    from: '`@leyyo/app-infra` (prom-client)',
+    from: '`@leyyo/app-infra` (`@prometheus-io/client`, the successor of prom-client)',
     to: 'Prometheus, or the `prometheus` receiver of a Collector',
   },
   { signal: 'Traces', from: '`@leyyo/app-otel` (OpenTelemetry)', to: 'a Collector over OTLP' },

@@ -18,7 +18,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 597
+      "line": 598
     },
     {
       "name": "addressOf",
@@ -28,7 +28,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 597
+      "line": 598
     },
     {
       "name": "afterOf",
@@ -358,7 +358,7 @@
       "signature": "(instance: object) => Container",
       "doc": "The container that created the instance.",
       "file": "workspaces/core/src/di/container.ts",
-      "line": 1284
+      "line": 1326
     },
     {
       "name": "contentOf",
@@ -848,7 +848,7 @@
       "signature": "(dir: string) => LlmsForm",
       "doc": "Which form `llms.md` of the package in `dir` takes, from the type keyword of its package.json.",
       "file": "workspaces/build/src/llms.ts",
-      "line": 34
+      "line": 35
     },
     {
       "name": "fqnEditorOf",
@@ -1049,6 +1049,16 @@
       "doc": "The id paths of an owner that need an index, e.g.",
       "file": "workspaces/base/src/graph.ts",
       "line": 93
+    },
+    {
+      "name": "injectsOf",
+      "call": "typeRecords.injectsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(cls: object) => readonly string[]",
+      "doc": "The FQNs of the classes `cls` reads with `inject()` while it is constructed (its field initializers and its constructor), as `leyyo gen` read them (common-1714).",
+      "file": "workspaces/core/src/pipeline/type-records.ts",
+      "line": 81
     },
     {
       "name": "instanceOf",
@@ -1398,7 +1408,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "The display lookups of the given ids, in one call (`productLookupsOf(ids)`).",
       "file": "workspaces/graphql/src/entity-resolver.ts",
-      "line": 114
+      "line": 115
     },
     {
       "name": "lookupsOf",
@@ -1408,7 +1418,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "`POST /lookups` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 333
+      "line": 358
     },
     {
       "name": "lookupsOf",
@@ -1872,6 +1882,16 @@
     },
     {
       "name": "of",
+      "call": "StartCheckError.of",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
+      "doc": "Creates an error of this class holding `items`.",
+      "file": "workspaces/core/src/errors/multiple.error.ts",
+      "line": 23
+    },
+    {
+      "name": "of",
       "call": "stereotypes.of",
       "package": "@leyyo/core",
       "repo": "common-mono",
@@ -1988,7 +2008,7 @@
       "signature": "(cls: AnyClass) => EntityDefinition",
       "doc": "The definition of an entity class.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 227
+      "line": 229
     },
     {
       "name": "of",
@@ -2558,7 +2578,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<EntityDocument>>",
       "doc": "`POST /refs` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 336
+      "line": 361
     },
     {
       "name": "rejectionCodeOf",
@@ -2798,7 +2818,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1202
+      "line": 1229
     },
     {
       "name": "shapeClassOf",
@@ -3028,7 +3048,7 @@
       "signature": "(cls: AnyClass) => readonly string[]",
       "doc": "The system fields `@Entity` declared on `cls`, for the input DTOs made from an entity class, which leave them out (the repository writes them).",
       "file": "workspaces/base/src/decorators.ts",
-      "line": 399
+      "line": 408
     },
     {
       "name": "tagOf",
@@ -3212,6 +3232,16 @@
     },
     {
       "name": "versionOf",
+      "call": "sinceLedger.versionOf",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(version: string | undefined) => string",
+      "doc": "The `major.minor.0` a new object of a package at `version` takes, at least `BASELINE_SINCE`.",
+      "file": "workspaces/build/src/since-ledger.ts",
+      "line": 35
+    },
+    {
+      "name": "versionOf",
       "call": "uuidTool.versionOf",
       "package": "@leyyo/util-uuid",
       "repo": "util-mono",
@@ -3258,7 +3288,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 2878
+      "line": 3034
     },
     {
       "name": "viewOf",
@@ -3278,7 +3308,7 @@
       "signature": "(dir: string) => readonly string[]",
       "doc": "The warnings of `leyyo-build manifest` on `llms.md` of the package in `dir`, one line each (`package.json warning.",
       "file": "workspaces/build/src/llms.ts",
-      "line": 40
+      "line": 41
     },
     {
       "name": "warningsOf",

@@ -255,7 +255,7 @@
       "title": "Errors",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796338586
+      "at": 1796338649
     },
     "/extend/": {
       "title": "Overview",
@@ -345,7 +345,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796338586
+      "at": 1796338649
     },
     "/hub/": {
       "title": "The hub",
@@ -357,7 +357,7 @@
       "title": "Security",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796338586
+      "at": 1796338649
     },
     "/isolated-workers/": {
       "title": "Isolated workers",

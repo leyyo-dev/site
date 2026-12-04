@@ -1202,6 +1202,16 @@
       "params": []
     },
     {
+      "name": "StartCheckError",
+      "fqn": "leyyo.core.StartCheckError",
+      "package": "@leyyo/core",
+      "parent": "MultipleError",
+      "message": "The start found {{count}} problems",
+      "params": [
+        "count"
+      ]
+    },
+    {
       "name": "StreamStoppedError",
       "fqn": "leyyo.core.StreamStoppedError",
       "package": "@leyyo/core",
@@ -1964,6 +1974,19 @@
       ]
     },
     {
+      "name": "RevisionRequiredError",
+      "fqn": "leyyo.entity.RevisionRequiredError",
+      "package": "@leyyo/entity",
+      "parent": "PreconditionRequiredError",
+      "status": 428,
+      "isInherited": true,
+      "message": "A write of {{entity}} {{id}} must name the revision it read",
+      "params": [
+        "entity",
+        "id"
+      ]
+    },
+    {
       "name": "StoreChangedError",
       "fqn": "leyyo.entity.StoreChangedError",
       "package": "@leyyo/entity",
@@ -2037,6 +2060,19 @@
       "params": [
         "store",
         "op"
+      ]
+    },
+    {
+      "name": "TrashDeniedError",
+      "fqn": "leyyo.entity.TrashDeniedError",
+      "package": "@leyyo/entity",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "Listing the trash of {{entity}} needs the permission {{permission}}",
+      "params": [
+        "entity",
+        "permission"
       ]
     },
     {
@@ -4663,6 +4699,18 @@
       ]
     },
     {
+      "name": "TooManyFilesError",
+      "fqn": "leyyo.http.TooManyFilesError",
+      "package": "@leyyo/server",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "The form has more than {{limit}} files",
+      "params": [
+        "limit"
+      ]
+    },
+    {
       "name": "TooManyPartsError",
       "fqn": "leyyo.http.TooManyPartsError",
       "package": "@leyyo/server",
@@ -4672,6 +4720,18 @@
       "message": "The form has more than {{limit}} parts",
       "params": [
         "limit"
+      ]
+    },
+    {
+      "name": "UnexpectedUploadError",
+      "fqn": "leyyo.http.UnexpectedUploadError",
+      "package": "@leyyo/server",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The route takes no file in {{field}}",
+      "params": [
+        "field"
       ]
     },
     {
@@ -24944,6 +25004,34 @@
       ]
     },
     {
+      "name": "RevisionSettings",
+      "fqn": "leyyo.entity.RevisionSettings",
+      "package": "@leyyo/entity",
+      "fields": [
+        {
+          "name": "conflictRetries",
+          "type": "leyyo.core.Integer",
+          "initial": "5",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryDelayMs",
+          "type": "leyyo.core.Integer",
+          "initial": "20",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxRetryDelayMs",
+          "type": "leyyo.core.Integer",
+          "initial": "500",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "TextSettings",
       "fqn": "leyyo.entity.TextSettings",
       "package": "@leyyo/entity",
@@ -25127,6 +25215,48 @@
           "name": "maxKeys",
           "type": "leyyo.core.Integer",
           "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "QueueOutboxSettings",
+      "fqn": "leyyo.queue.QueueOutboxSettings",
+      "package": "@leyyo/queue",
+      "fields": [
+        {
+          "name": "batchSize",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "intervalMs",
+          "type": "leyyo.core.Integer",
+          "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxAttempts",
+          "type": "leyyo.core.Integer",
+          "initial": "10",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryMs",
+          "type": "leyyo.core.Integer",
+          "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "leaseMs",
+          "type": "leyyo.core.Integer",
+          "initial": "60_000",
           "isOptional": false,
           "isSecret": false
         }
@@ -26214,6 +26344,7 @@
         "ref",
         "filter",
         "report",
+        "trash",
         "list",
         "create",
         "one",
@@ -33692,7 +33823,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 105,
+      "line": 107,
       "targets": [
         "method"
       ]
@@ -33717,7 +33848,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 129,
+      "line": 139,
       "targets": [
         "method"
       ]
@@ -33729,7 +33860,19 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 113,
+      "line": 115,
+      "targets": [
+        "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.OnServe",
+      "kind": "decorator",
+      "name": "OnServe",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/lifecycle/hooks.ts",
+      "line": 131,
       "targets": [
         "method"
       ]
@@ -33741,7 +33884,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 137,
+      "line": 147,
       "targets": [
         "method"
       ]
@@ -33753,7 +33896,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 121,
+      "line": 123,
       "targets": [
         "method"
       ]
@@ -34088,6 +34231,20 @@
       "line": 158,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.StartCheckError",
+      "kind": "error",
+      "name": "StartCheckError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/lifecycle/start-check.error.ts",
+      "line": 11,
+      "parent": "MultipleError",
+      "message": "The start found {{count}} problems",
+      "params": [
+        "count"
       ]
     },
     {
@@ -35602,7 +35759,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 311,
+      "line": 320,
       "targets": [
         "class"
       ]
@@ -35757,6 +35914,7 @@
         "ref",
         "filter",
         "report",
+        "trash",
         "list",
         "create",
         "one",
@@ -36128,6 +36286,32 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.RevisionRequiredError",
+      "kind": "error",
+      "name": "RevisionRequiredError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/revision-required.error.ts",
+      "line": 11,
+      "status": 428,
+      "isInherited": true,
+      "parent": "PreconditionRequiredError",
+      "message": "A write of {{entity}} {{id}} must name the revision it read",
+      "params": [
+        "entity",
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.RevisionSettings",
+      "kind": "settings",
+      "name": "RevisionSettings",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/revision.settings.ts",
+      "line": 12
+    },
+    {
       "fqn": "leyyo.entity.SearchLevel",
       "kind": "literal",
       "name": "SearchLevel",
@@ -36299,6 +36483,23 @@
       "repo": "entity-mono",
       "source": "workspaces/base/src/text.settings.ts",
       "line": 7
+    },
+    {
+      "fqn": "leyyo.entity.TrashDeniedError",
+      "kind": "error",
+      "name": "TrashDeniedError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/trash-denied.error.ts",
+      "line": 9,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "Listing the trash of {{entity}} needs the permission {{permission}}",
+      "params": [
+        "entity",
+        "permission"
+      ]
     },
     {
       "fqn": "leyyo.entity.TrashSettings",
@@ -38574,7 +38775,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 132,
+      "line": 133,
       "targets": [
         "class"
       ]
@@ -38586,7 +38787,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 168,
+      "line": 169,
       "targets": [
         "method"
       ]
@@ -39020,7 +39221,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 149,
+      "line": 150,
       "targets": [
         "class"
       ]
@@ -39918,6 +40119,22 @@
       ]
     },
     {
+      "fqn": "leyyo.http.TooManyFilesError",
+      "kind": "error",
+      "name": "TooManyFilesError",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "source": "workspaces/base/src/server/errors/too-many-files.error.ts",
+      "line": 5,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "The form has more than {{limit}} files",
+      "params": [
+        "limit"
+      ]
+    },
+    {
       "fqn": "leyyo.http.TooManyPartsError",
       "kind": "error",
       "name": "TooManyPartsError",
@@ -39950,6 +40167,22 @@
         "path",
         "version",
         "versions"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.UnexpectedUploadError",
+      "kind": "error",
+      "name": "UnexpectedUploadError",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "source": "workspaces/base/src/server/errors/unexpected-upload.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The route takes no file in {{field}}",
+      "params": [
+        "field"
       ]
     },
     {
@@ -42814,7 +43047,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/dispatcher.ts",
-      "line": 56,
+      "line": 59,
       "targets": [
         "class"
       ]
@@ -42826,7 +43059,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/dispatcher.ts",
-      "line": 64,
+      "line": 67,
       "targets": [
         "method"
       ]
@@ -42966,6 +43199,15 @@
         "queue",
         "op"
       ]
+    },
+    {
+      "fqn": "leyyo.queue.QueueOutboxSettings",
+      "kind": "settings",
+      "name": "QueueOutboxSettings",
+      "package": "@leyyo/queue",
+      "repo": "queue-mono",
+      "source": "workspaces/base/src/queue-outbox.settings.ts",
+      "line": 8
     },
     {
       "fqn": "leyyo.queue.QueueQuotaError",
@@ -45049,7 +45291,7 @@
       "package": "@leyyo/scheduler-http",
       "repo": "scheduler-mono",
       "source": "workspaces/http/src/event-stream-limit.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",

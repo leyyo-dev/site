@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.233",
+  "version": "0.1.234",
   "description": "The website of Leyyo: leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [
@@ -66,6 +66,8 @@
     "example-numbers:generate": "node commands/example-numbers.cjs",
     "example-numbers:check": "node commands/example-numbers.cjs --check",
     "deprecations:generate": "node commands/deprecations.cjs",
+    "since:generate": "node commands/since.cjs",
+    "since:check": "node commands/since.cjs --check",
     "page-dates:generate": "node commands/page-dates.cjs",
     "of-functions:generate": "node commands/of-functions.cjs",
     "deprecations:check": "node commands/deprecations.cjs --check",

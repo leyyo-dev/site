@@ -52,8 +52,8 @@ const STAGES = [
   },
   {
     id: 'ready',
-    what: '`@OnReady` hooks run in dependency order and start the work: servers listen, consumers subscribe. Once they and the loads they deferred ended, `@OnVerify` hooks check what the start registered (a stage of the hooks, not a state). The hub starts last; the last checks run (unions that can be told apart, classes loaded meanwhile).',
-    hooks: '@OnReady, @OnVerify',
+    what: '`@OnReady` hooks run in dependency order and start the work: servers mount their routes, consumers subscribe. Once they and the loads they deferred ended, `@OnVerify` hooks check what the start registered (a stage of the hooks, not a state). The hub starts; the last checks run (unions that can be told apart, classes loaded meanwhile). Then `@OnServe` hooks open the ports, right before the application counts as running.',
+    hooks: '@OnReady, @OnVerify, @OnServe',
     fails:
       'A hook that throws or passes its time limit, a server that can not listen, a verify hook that finds a mistake.',
   },

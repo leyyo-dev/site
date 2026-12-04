@@ -8,6 +8,7 @@ import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { referenceTool as ref, type RefNamespace } from '../data/reference';
 import { deprecationTool as dep } from '../data/deprecations';
+import { sinceTool } from '../data/since';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
@@ -110,6 +111,12 @@ const headings = [
                       >
                         {' '}
                         deprecated
+                      </a>
+                    )}
+                    {sinceTool.markOf(o.fqn) !== undefined && (
+                      <a class="ly-rsmall ly-rsince" href={`${ref.objectHref(o.fqn)}#since`}>
+                        {' '}
+                        {sinceTool.markOf(o.fqn)}
                       </a>
                     )}
                   </td>

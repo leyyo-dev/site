@@ -15,6 +15,7 @@ import {
   type Removal,
 } from '../data/reference';
 import { deprecationTool as dep } from '../data/deprecations';
+import { sinceTool } from '../data/since';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
@@ -58,6 +59,10 @@ const deprecatedMembers = dep.membersOf(object.fqn);
 const memberDeprecations = [...deprecatedMembers.values()].flat();
 // Its members, values and old keys that a version removed (the ledger of its package).
 const removedMembers = dep.removedOf(object.fqn);
+// When it appeared, when that is after the baseline (site-28): the object, its values, its members.
+const sinceMark = sinceTool.markOf(object.fqn);
+const sinceValues = sinceTool.valuesOf(object.fqn, object.values ?? []);
+const sinceOf = (name: string): string | undefined => sinceTool.memberMarkOf(object.fqn, name);
 /** The mark of a field, a key or a route's member: deprecated itself, or an old key of it. */
 const markOf = (name: string): { text: string; title: string; href: string } | undefined => {
   const mark = dep.markOf(object.fqn, name);
@@ -116,6 +121,11 @@ const headings = [
         {KINDS.deprecated.letter}
       </span>
       {dep.textOf(deprecation)}. <a href="/deprecations/">Every deprecated object</a>.
+    </p>
+  )}
+  {sinceMark !== undefined && (
+    <p class="ly-rsince" id="since">
+      New {sinceMark}.
     </p>
   )}
   <p class="ly-rcrumb">
@@ -273,6 +283,17 @@ const headings = [
           ),
         )}
       </p>
+      {sinceValues.size > 0 && (
+        <p class="ly-rsmall ly-rsince">
+          Added later:{' '}
+          {[...sinceValues].map(([v, mark], index) => (
+            <>
+              {index > 0 && ', '}
+              <code>{v}</code> ({mark}){index === sinceValues.size - 1 && '.'}
+            </>
+          ))}
+        </p>
+      )}
       {deprecatedValues.size > 0 && (
         <p class="ly-rsmall">
           Deprecated, still accepted until removed:{' '}
@@ -382,6 +403,9 @@ const headings = [
                       {markOf(f.name)?.text}
                     </a>
                   )}
+                  {sinceOf(f.name) !== undefined && (
+                    <span class="ly-rsmall ly-rsince"> {sinceOf(f.name)}</span>
+                  )}
                 </td>
                 <td>
                   <code>{f.type}</code>
@@ -428,6 +452,9 @@ const headings = [
                       {' '}
                       {markOf(f.name)?.text}
                     </a>
+                  )}
+                  {sinceOf(f.name) !== undefined && (
+                    <span class="ly-rsmall ly-rsince"> {sinceOf(f.name)}</span>
                   )}
                 </td>
                 <td>
@@ -478,6 +505,9 @@ const headings = [
                       {' '}
                       {markOf(r.member)?.text}
                     </a>
+                  )}
+                  {sinceOf(r.member) !== undefined && (
+                    <span class="ly-rsmall ly-rsince"> {sinceOf(r.member)}</span>
                   )}
                 </td>
                 <td>{r.input !== undefined && <code>{r.input}</code>}</td>

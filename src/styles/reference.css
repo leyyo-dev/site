@@ -58,3 +58,12 @@
 a.ly-rdeprecated {
   color: var(--ly-k-deprecated-fg);
 }
+
+/* Since (site-28): when an object, a member or a value appeared, only after the baseline. */
+.ly-rsince {
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+a.ly-rsince {
+  text-decoration: none;
+}

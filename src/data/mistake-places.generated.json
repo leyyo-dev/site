@@ -447,8 +447,7 @@
       "sections": {
         "events": [
           "entity-d521",
-          "entity-d523",
-          "entity-d532"
+          "entity-d523"
         ],
         "define": [
           "entity-d525"
@@ -458,6 +457,9 @@
         ],
         "search": [
           "entity-d529"
+        ],
+        "trash": [
+          "entity-d532"
         ]
       },
       "rest": []
