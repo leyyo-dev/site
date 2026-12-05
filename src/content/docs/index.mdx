@@ -28,6 +28,7 @@ hero:
           <li><b>Mistakes that carry their fix:</b> each developer error says how to repair it.</li>
           <li><b>No magic:</b> the start refuses what is ambiguous.</li>
           <li><b>Docs an agent reads as text:</b> <code>llms.txt</code> and a Markdown twin of every page.</li>
+          <li><b>You keep hold of the code:</b> stereotypes, FQNs and the manifest show what an agent built.</li>
         </ul>
         <a class="ly-hero-agents-more" href="#built-for-ai-agents-first">Why AI agents work well in Leyyo →</a>
       </aside>
@@ -72,6 +73,7 @@ Is a framework still needed now that AI agents write code? More than before. Ley
 - **Docs an agent reads as text.** [`llms.txt`](/llms.txt) says what leyyo is and where the rest lies, [`llms-full.txt`](/llms-full.txt) holds every page in one file, every page has a Markdown twin (`/sql/` → `/sql.md`), and every package its docs at `/p-<name>.md`. A new application carries `AGENTS.md` ([with a coding agent](/getting-started/#agents)).
 - **Claims with their proof.** Every [use case](/use-cases/) names the tests that prove it, so an agent checks a claim instead of trusting it.
 - **One shape everywhere.** Every [data source](/data-sources/) is named, configured and attached the same way, and every driver behaves the same when its server is gone. What an agent learns on one driver holds for the next.
+- **You keep hold of the code.** With vibe coding the tie between a developer and the code loosens: the agent writes, and you no longer know what is there. Leyyo keeps that tie for watching and following: every class says what it is with its [stereotype](/stereotypes/), carries one FQN, and stands in the [manifest](/manifest/) of its service. You read what the agent built, and follow a name to its class, without having written a line of it.
 
 An agent working in Leyyo has less to guess, and less to guess means less to get wrong — for the agent and for you.
 
