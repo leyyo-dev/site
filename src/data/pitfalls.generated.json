@@ -1,0 +1,134 @@
+{
+  "outputs": {
+    "pitfalls-rollback": [
+      {
+        "label": "await startOf(DrainOnlyWorker)",
+        "code": "\"LifecycleHookError\""
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"worker: polling\"\n]"
+      },
+      {
+        "label": "await startOf(ReturnWorker)",
+        "code": "\"LifecycleHookError\""
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"worker: polling\",\n  \"worker: timer cleared\"\n]"
+      }
+    ],
+    "pitfalls-activation": [
+      {
+        "label": "await startOf(WaitingFeed)",
+        "code": "\"LifecycleTimeoutError\""
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"feed: woke up in a service whose start failed\"\n]"
+      },
+      {
+        "label": "await startOf(StationFeed)",
+        "code": "\"started\""
+      },
+      {
+        "label": "journal",
+        "code": "[\n  \"feed: opened, isStartupComplete() is false\",\n  \"feed: receiving\"\n]"
+      }
+    ],
+    "pitfalls-permission": [
+      {
+        "label": "permissionCheck.has('fleet.retire')",
+        "code": "true"
+      },
+      {
+        "label": "permissionCheck.has('fleet.retire', undefined, { fallback: false })",
+        "code": "false"
+      },
+      {
+        "label": "permissionCheck.has('fleet.retire')",
+        "code": "false"
+      },
+      {
+        "label": "permissionCheck.has('fleet.read')",
+        "code": "true"
+      }
+    ],
+    "pitfalls-flow-caller": [
+      {
+        "label": "run.status",
+        "code": "\"waiting\""
+      },
+      {
+        "label": "run.isolation",
+        "code": "{\n  \"tenant\": \"shop-a\"\n}"
+      },
+      {
+        "label": "Object.keys(run).filter((k) => /caller|user|actor/.test(k))",
+        "code": "[]"
+      },
+      {
+        "label": "seen",
+        "code": "[\n  {\n    \"tenant\": \"shop-a\",\n    \"caller\": \"nobody\",\n    \"requestedBy\": \"mina\",\n    \"isAllowed\": false\n  }\n]"
+      }
+    ],
+    "pitfalls-di-tokens": [
+      {
+        "label": "lifecycle.state",
+        "code": "\"running\""
+      },
+      {
+        "label": "(e as BaseError).name",
+        "code": "\"DeveloperError\""
+      },
+      {
+        "label": "(e as BaseError).message",
+        "code": "\"No provider for Token(velo.billing.AccountingUrl), required by InvoiceClient\""
+      }
+    ],
+    "pitfalls-driver-open": [
+      {
+        "label": "sockets left open",
+        "code": "1"
+      },
+      {
+        "label": "sockets left open",
+        "code": "0"
+      },
+      {
+        "label": "sockets left open",
+        "code": "0"
+      }
+    ],
+    "pitfalls-serve-subscribe": [
+      {
+        "label": "loaded",
+        "code": "[\n  \"stations loaded, asked once running\"\n]"
+      }
+    ],
+    "pitfalls-consumer-check": [
+      {
+        "label": "consumers.map((c) => ({ topics: c.topics, group: c.group, status: c.status }))",
+        "code": "[\n  {\n    \"topics\": [\n      \"rentals.rental-created\"\n    ],\n    \"group\": \"rentals.billing\",\n    \"status\": \"running\"\n  }\n]"
+      }
+    ],
+    "pitfalls-connector-timeout": [
+      {
+        "label": "first.status",
+        "code": "\"failed\""
+      },
+      {
+        "label": "charges",
+        "code": "[\n  \"42 EUR\",\n  \"42 EUR\",\n  \"42 EUR\"\n]"
+      },
+      {
+        "label": "second.status",
+        "code": "\"completed\""
+      },
+      {
+        "label": "charges",
+        "code": "[\n  \"42 EUR\"\n]"
+      }
+    ]
+  }
+}

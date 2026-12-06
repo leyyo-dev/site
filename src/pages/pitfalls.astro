@@ -1,0 +1,185 @@
+---
+/**
+ * The developer pitfalls page, in four parts: what it is (the list at a glance: who can make each
+ * mistake, what it costs and what shows it), getting started (a failed start's cleanup, a
+ * permission asked with no security provider, a key nobody provided), in production (the
+ * activation inside a serve hook, a resumed flow step, handlers that subscribe at serve, the gap of
+ * pub/sub at a start, a consumer after the activation, a connector behind its timeout) and
+ * extending (a driver's open, its subscription handles, its stop). The mistakes are the ones of
+ * `docs/pitfalls.md` of leyyo/common-mono; the examples are in `src/data/pitfalls.curated.ts`,
+ * their outputs in `src/data/pitfalls.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/pitfalls.generated.json';
+import { PITFALLS_SECTIONS } from '../data/pitfalls.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+
+/** Each mistake at a glance, by the id of its section: who makes it, what it costs, what shows it. */
+const GLANCE: Readonly<Record<string, { who: string; costs: string; shows: string }>> = {
+  rollback: {
+    who: 'application',
+    costs: 'a timer, a listener or a worker left running after a start that failed',
+    shows: 'a test that fails a later serve hook and looks at what is still open',
+  },
+  activation: {
+    who: 'application, driver',
+    costs: 'every start fails with `LifecycleTimeoutError` after the hook’s time limit',
+    shows: 'the first start; the error names the class and the hook',
+  },
+  permission: {
+    who: 'application',
+    costs: 'every protected action is allowed to everybody',
+    shows: 'the warning `leyyo.core.security.none` at the start; a test of a refused caller',
+  },
+  'flow-caller': {
+    who: 'application',
+    costs: 'a step that acts with no actor, or with rights read days ago',
+    shows: 'a test that wakes the run outside any call',
+  },
+  'di-tokens': {
+    who: 'application',
+    costs: 'the first call that needs the class fails in production',
+    shows: 'a test that starts the application as `main.ts` does and calls that handler',
+  },
+  'driver-open': {
+    who: 'driver',
+    costs: 'a connect attempt behind a shutdown; a connection nobody closes',
+    shows: 'a test that stops the area while the open still runs',
+  },
+  'driver-handles': {
+    who: 'driver',
+    costs: 'a handler called by subscriptions nobody can stop',
+    shows: 'the shared suite of the area; a test that fails the second of three subscriptions',
+  },
+  'driver-stop': {
+    who: 'driver',
+    costs: 'a message handled by a service that already stopped',
+    shows: 'a test with an unsubscribe slower than the stop’s time',
+  },
+  'serve-subscribe': {
+    who: 'application',
+    costs: 'a message published during the start, lost for the pod’s own handler',
+    shows: 'a test that reads what the handler got after the start',
+  },
+  'start-gap': {
+    who: 'application',
+    costs: 'messages dropped by the pods of a rolling deploy',
+    shows: '`pubsub_messages_received_total` with `result="dropped"`',
+  },
+  'consumer-check': {
+    who: 'application, operations',
+    costs: 'a pod that is up while one of its consumers never began',
+    shows: '`consumers()` of the broker; the health check `broker-<name>`; lag that only grows',
+  },
+  'connector-timeout': {
+    who: 'application',
+    costs: 'a write sent twice to a remote system',
+    shows: 'a test with a remote call slower than the step’s limit',
+  },
+};
+const rows = PITFALLS_SECTIONS.map((s) => {
+  const glance = GLANCE[s.id];
+  if (glance === undefined) throw new TypeError(`no glance row for the pitfall ${s.id}`);
+  return { id: s.id, label: s.label, ...glance };
+});
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Developer pitfalls',
+    description: `Twelve mistakes an application or a driver can make on ${line.label} that the framework does not stop by itself, each with the wrong way, the right way and a small example that runs: cleanup after a failed start, awaiting the activation in a serve hook, a permission asked with no security provider, a resumed flow step without a caller, a typed key nobody provided, a driver's open, subscription handles and stop, handlers that subscribe at serve, the gap of pub/sub at a start, a consumer after the activation, and a flow connector that runs on behind its timeout.`,
+  }}
+  headings={partHeadings(PITFALLS_SECTIONS)}
+>
+  <p>
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    day the mistake was found. Those marked as run are run as they are shown, against the packages:
+    the memory drivers of <code>@leyyo/pubsub</code> and <code>@leyyo/broker</code> stand for the
+    servers, and the lines that start the application are left out. The three about the inside of a
+    driver are quoted from a driver or show its shape. A <code>// →</code> comment shows what a line
+    printed.
+  </p>
+
+  <PartedSections sections={PITFALLS_SECTIONS} outputs={outputs} page="pitfalls" natural>
+    <p>
+      Leyyo stops many mistakes before a service serves: a route with no security decorator, a class
+      nobody provides, a config value that does not fit, a cycle of dependencies each stop the build
+      or the start with a developer error that says where, why and how to fix it. This page is the
+      rest: the mistakes that pass the build and the start, because they are about <em>when</em>
+      something runs, about what a remote system does, or about code only its author can see into.
+      Each one was checked against the sources of the packages. Generic advice (authorize every
+      action, never build a query from input, make handlers idempotent) is not repeated here; only
+      what is particular to Leyyo.
+    </p>
+    <p>
+      Nine of them are an application’s to avoid; three are for whoever writes a driver of a server
+      the platform has none for. Where the framework can not stop a mistake it still leaves a sign:
+      a warning at the start, a metric, a health check. The table names it, so a team can turn each
+      row into a test or an alert once and not meet it in production.
+    </p>
+
+    <h3 id="at-a-glance">At a glance</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>The mistake</th>
+            <th>Whose</th>
+            <th>What it costs</th>
+            <th>What shows it</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td>
+                <a href={`#${r.id}`}>{r.label}</a>
+              </td>
+              <td>{r.who}</td>
+              <td>{inline(r.costs).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{inline(r.shows).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      Not stopped yet, and planned: a signal handed to a flow connector, so a step past its limit
+      can abort its remote call; an open signal for the SQL, document and broker families, as the
+      cache family has. Until they ship, the rules of their sections hold as written.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, BullMQ, Temporal, Kafka, NATS, RabbitMQ, Redis and Kubernetes are projects of their own
+    authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

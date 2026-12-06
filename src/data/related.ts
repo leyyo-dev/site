@@ -28,6 +28,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/changelog/': 'Changelog',
   '/error-classes/': 'Errors',
   '/developer-errors/': 'Developer errors and warnings',
+  '/pitfalls/': 'Developer pitfalls',
   '/dtos/': 'DTOs',
   '/types/': 'Types',
   '/literals/': 'Literals',
@@ -4084,6 +4085,96 @@ export const RELATIONS: readonly Relation[] = [
     a: '/driver-catalog/',
     b: '/widecolumn/#drivers',
     about: 'the wide-column drivers',
+  },
+  {
+    a: '/pitfalls/#rollback',
+    b: '/lifecycle/#failed-start',
+    about: 'what a start that fails closes again, and the hooks it skips',
+  },
+  {
+    a: '/pitfalls/#rollback',
+    b: '/lifecycle/#failures',
+    about: 'the time limit of a hook and the signal it is called with',
+  },
+  {
+    a: '/pitfalls/#activation',
+    b: '/lifecycle/#hooks',
+    about: 'the stages and the serve hooks, which run last',
+  },
+  {
+    a: '/pitfalls/#permission',
+    b: '/iam/#unsecured',
+    about: 'a route that says nothing, and a service with no security provider',
+  },
+  {
+    a: '/pitfalls/#permission',
+    b: '/iam/#permissions',
+    about: 'the provider that answers `permissionCheck`',
+  },
+  {
+    a: '/pitfalls/#flow-caller',
+    b: '/flow-engine/#application',
+    about: 'the tenant a run keeps, and why it keeps no caller',
+  },
+  {
+    a: '/pitfalls/#di-tokens',
+    b: '/dependency-injection/#keys',
+    about: 'typed keys and how `main.ts` provides them',
+  },
+  {
+    a: '/pitfalls/#di-tokens',
+    b: '/manifest/#checks',
+    about: 'what the checks over the records of a build do find',
+  },
+  {
+    a: '/pitfalls/#driver-open',
+    b: '/providers/#own-connection',
+    about: 'a driver’s connection opened through `connections`',
+  },
+  {
+    a: '/pitfalls/#driver-handles',
+    b: '/pubsub/#own-driver',
+    about: 'the shape of a pub/sub driver and the suite it passes',
+  },
+  {
+    a: '/pitfalls/#driver-stop',
+    b: '/brokers/#own-driver',
+    about: 'the shape of a broker driver and the suite it passes',
+  },
+  {
+    a: '/pitfalls/#serve-subscribe',
+    b: '/brokers/#listeners',
+    about: 'listeners and when they start to receive',
+  },
+  {
+    a: '/pitfalls/#serve-subscribe',
+    b: '/pubsub/#subscribers',
+    about: 'subscribers and when they start to receive',
+  },
+  {
+    a: '/pitfalls/#start-gap',
+    b: '/pubsub/#at-most-once',
+    about: 'the promise of pub/sub: a message that fails or comes too early is dropped',
+  },
+  {
+    a: '/pitfalls/#consumer-check',
+    b: '/brokers/#operations',
+    about: 'the health check and the metrics of a broker',
+  },
+  {
+    a: '/pitfalls/#connector-timeout',
+    b: '/flow-engine/#retries',
+    about: 'the retries and the time limit of a step, and its step key',
+  },
+  {
+    a: '/pitfalls/#di-tokens',
+    b: '/common-mistakes/',
+    about: 'the mistakes the framework does stop, with the message of each',
+  },
+  {
+    a: '/pitfalls/#permission',
+    b: '/developer-errors/#reading',
+    about: 'how to read a warning of the start, such as the one of a service with no security',
   },
 ];
 

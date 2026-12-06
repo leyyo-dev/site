@@ -53,6 +53,7 @@ export const GROUPS: readonly Group[] = [
     pages: [
       { link: '/error-classes/', label: 'Errors' },
       { link: '/developer-errors/', label: 'Developer errors and warnings' },
+      { link: '/pitfalls/', label: 'Developer pitfalls' },
     ],
     planned: [],
   },

@@ -150,6 +150,7 @@ const PAGES = {
   migrate: { curated: 'migrate.curated.ts', sections: 'MIGRATE_SECTIONS', noun: 'migrations' },
   brokers: { curated: 'brokers.curated.ts', sections: 'BROKERS_SECTIONS', noun: 'brokers' },
   pubsub: { curated: 'pubsub.curated.ts', sections: 'PUBSUB_SECTIONS', noun: 'pub/sub' },
+  pitfalls: { curated: 'pitfalls.curated.ts', sections: 'PITFALLS_SECTIONS', noun: 'developer pitfalls', isolate: true },
   queues: { curated: 'queues.curated.ts', sections: 'QUEUES_SECTIONS', noun: 'job queues' },
   mqtt: { curated: 'mqtt.curated.ts', sections: 'MQTT_SECTIONS', noun: 'MQTT' },
   // The store of `locks` is one per process: each example attaches its own in a process of its own.

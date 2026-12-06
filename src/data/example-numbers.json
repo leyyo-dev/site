@@ -1276,6 +1276,23 @@
         "stores-template": { "n": 14 }
       }
     },
+    "pitfalls": {
+      "next": 13,
+      "examples": {
+        "pitfalls-rollback": { "n": 1 },
+        "pitfalls-activation": { "n": 2 },
+        "pitfalls-permission": { "n": 3 },
+        "pitfalls-flow-caller": { "n": 4 },
+        "pitfalls-di-tokens": { "n": 5 },
+        "pitfalls-driver-open": { "n": 6 },
+        "pitfalls-driver-handles": { "n": 7 },
+        "pitfalls-driver-stop": { "n": 8 },
+        "pitfalls-serve-subscribe": { "n": 9 },
+        "pitfalls-start-gap": { "n": 10 },
+        "pitfalls-consumer-check": { "n": 11 },
+        "pitfalls-connector-timeout": { "n": 12 }
+      }
+    },
     "providers": {
       "next": 15,
       "examples": {
