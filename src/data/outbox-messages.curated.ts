@@ -157,24 +157,74 @@ await app.stop(); // hide`,
         id: 'outbox-messages-webhook-call',
         title: 'A paid invoice: a webhook for the customer and a contact for the CRM',
         intro:
-          'When an invoice is paid, the customer’s systems get the webhook `invoices.invoice-paid` and the CRM gets the contact, both only if the payment was saved. Neither needs a target of Velo’s own.',
-        kind: 'code',
+          'When an invoice is paid, the customer’s systems get the webhook `invoices.invoice-paid` and the CRM gets the contact, both only if the payment was saved. Neither needs a target of Velo’s own. The first payment commits; the second fails on its invoice id and sends nothing. A memory webhook store and a client that records its requests stand for the two servers (hidden); `crm` is what the CRM got.',
+        kind: 'run',
+        logs: false,
         code: `// src/main.ts
 import { HttpClient } from '@leyyo/http';
+import { FakeHttpClientProvider } from '@leyyo/http/testing'; // hide
+import { OutboxHost, outboxes } from '@leyyo/outbox';
+import { OutboxSql } from '@leyyo/outbox-sql';
+import { dataProtection, keyRing } from '@leyyo/protect'; // hide
+import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
+import { SqlHost, sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test'; // hide
+import { webhookEndpoints, webhooks } from '@leyyo/webhook';
+import { memoryWebhookStore } from '@leyyo/webhook/testing'; // hide
 
-new HttpClient({ name: 'crm', baseUrl: config.CRM_URL, tokenProvider: crmTokens }).attach();
+// hide-start
+let fake!: FakeHttpClientProvider;
+const app = await testKit.app({
+  classes: [SqlHost, OutboxHost],
+  config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
+  setup: async () => {
+    dataProtection.configure({ store: new MemoryKeyStore() });
+    await keyRing.refresh();
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+    OutboxSql.create().configure({ sql: 'main' }).attach();
+    fake = FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach();
+    webhooks.use(memoryWebhookStore());
+  },
+});
+const db = sqls.get();
+await outboxes.applySchema();
+await db.execute('CREATE TABLE payments (invoice_id TEXT PRIMARY KEY, email TEXT NOT NULL)');
+const { endpoint } = await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/leyyo', types: ['invoices.*'] });
+// hide-end
+new HttpClient({ name: 'crm', baseUrl: 'https://crm.example.com/api' }).attach(); // with its tokenProvider
 
 // src/billing/invoice.service.ts
-await sqls.get().transaction(async (tx) => {
-  await tx.execute('UPDATE invoices SET paid = true WHERE id = ?', [id]);
-  const outbox = outboxes.get().in(tx);
-  await outbox.emit('invoices.invoice-paid', { invoiceId: id }, { owner: orgId });
-  await outbox.call('crm', 'POST', '/contacts', { body: { email }, orderKey: email });
+const pay = (invoiceId: string, email: string) =>
+  db.transaction(async (tx) => {
+    const outbox = outboxes.get().in(tx);
+    await outbox.emit('invoices.invoice-paid', { invoiceId }, { owner: 'org-velo' });
+    const callId = await outbox.call('crm', 'POST', '/contacts', { body: { email }, orderKey: email });
+    await tx.execute('INSERT INTO payments (invoice_id, email) VALUES (?, ?)', [invoiceId, email]);
+    return callId;
+  });
+
+const callId = await pay('inv-1042', 'ayse@velo.test');
+try {
+  await pay('inv-1042', 'ayse@velo.test'); // paid twice: the insert fails, both messages roll back
+} catch (e) {
+  out('(e as Error).name', (e as Error).name);
+}
+out('await outboxes.get().stats()', await outboxes.get().stats()); // two messages wait, not four
+
+await outboxes.get().runOnce(); // hide
+// a moment later, once the relay sent them: the webhook waits in the webhook area for its sender
+const deliveries = (await webhooks.listDeliveries({ endpointId: endpoint.id })).items;
+out('deliveries.length', deliveries.length);
+// hide-start
+const crm = fake.sent.filter((r) => r.url.startsWith('https://crm.example.com')).map((r) => {
+  const headers = Object.fromEntries(Object.entries(r.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+  return { method: r.method, url: r.url, body: JSON.parse(FakeHttpClientProvider.textOf(r)), isEventId: headers['event-id'] === callId, isIdempotencyKey: headers['idempotency-key'] === callId };
 });
-// after the commit: the webhook is emitted once (key outbox:<id>), and the CRM gets
-// POST /contacts with the headers event-id and Idempotency-Key, both the message's id`,
-        result:
-          'A rollback sends neither. A CRM that answers 422 parks the call at its first try; one that answers 503 is tried again without a count.',
+// hide-end
+out('crm', crm);
+out('await outboxes.get().stats()', await outboxes.get().stats());
+await app.stop(); // hide`,
       },
     ],
     nest: 'A BullMQ `add` or an `HttpService` call after the commit, each with its own retry and none of them in the transaction.',

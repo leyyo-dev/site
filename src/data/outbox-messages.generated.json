@@ -28,6 +28,28 @@
         "code": "[\n  {\n    \"to\": \"/claims\",\n    \"payload\": {\n      \"rentalId\": \"r-9\",\n      \"bikeId\": \"b-17\"\n    }\n  }\n]"
       }
     ],
+    "outbox-messages-webhook-call": [
+      {
+        "label": "(e as Error).name",
+        "code": "\"SqlDuplicateError\""
+      },
+      {
+        "label": "await outboxes.get().stats()",
+        "code": "{\n  \"backlog\": 2,\n  \"parked\": 0\n}"
+      },
+      {
+        "label": "deliveries.length",
+        "code": "1"
+      },
+      {
+        "label": "crm",
+        "code": "[\n  {\n    \"method\": \"POST\",\n    \"url\": \"https://crm.example.com/api/contacts\",\n    \"body\": {\n      \"email\": \"ayse@velo.test\"\n    },\n    \"isEventId\": true,\n    \"isIdempotencyKey\": true\n  }\n]"
+      },
+      {
+        "label": "await outboxes.get().stats()",
+        "code": "{\n  \"backlog\": 0,\n  \"parked\": 0\n}"
+      }
+    ],
     "outbox-messages-memory": [
       {
         "label": "outboxes.get().storeName",
