@@ -1,0 +1,15 @@
+---
+/**
+ * "Save to running: the watch loop, measured against NestJS" (`/measured-watch-loop/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-watch-loop.generated.json';
+---
+
+<MeasuredReadme
+  title="Save to running: the watch loop, measured against NestJS"
+  description="From a saved file to the first answer with the new behaviour, on the watch command of NestJS 12 and of Leyyo: what each serves and refuses."
+  workspace="watch-loop"
+  data={MEASURED}
+/>

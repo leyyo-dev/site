@@ -1,0 +1,15 @@
+---
+/**
+ * "Server-sent events with a slow reader, measured against NestJS" (`/measured-sse/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-sse.generated.json';
+---
+
+<MeasuredReadme
+  title="Server-sent events with a slow reader, measured against NestJS"
+  description="A reader of server-sent events stops reading or leaves, on NestJS 12 and on Leyyo: does memory grow, and is the producer stopped."
+  workspace="sse"
+  data={MEASURED}
+/>

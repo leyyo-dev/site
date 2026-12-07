@@ -1,0 +1,15 @@
+---
+/**
+ * "The cost of building, measured against NestJS" (`/measured-build-cost/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-build-cost.generated.json';
+---
+
+<MeasuredReadme
+  title="The cost of building, measured against NestJS"
+  description="A cold build, a rebuild, the type check and the output, with leyyo gen and tsc against nest build on tsc and on SWC."
+  workspace="build-cost"
+  data={MEASURED}
+/>

@@ -1,0 +1,15 @@
+---
+/**
+ * "Large uploads, measured against NestJS" (`/measured-large-upload/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-large-upload.generated.json';
+---
+
+<MeasuredReadme
+  title="Large uploads, measured against NestJS"
+  description="A file of hundreds of megabytes as one multipart form or in resumable chunks, on NestJS 12 and on Leyyo: memory, time, limits, a cut connection."
+  workspace="large-upload"
+  data={MEASURED}
+/>

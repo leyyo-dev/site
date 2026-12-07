@@ -1,0 +1,15 @@
+---
+/**
+ * "The first minute of a serverless function, measured against NestJS" (`/measured-first-minute/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-first-minute.generated.json';
+---
+
+<MeasuredReadme
+  title="The first minute of a serverless function, measured against NestJS"
+  description="The request that wakes a process and its first 60 seconds of traffic, on a function-shaped machine, on NestJS 12 and on Leyyo."
+  workspace="first-minute"
+  data={MEASURED}
+/>

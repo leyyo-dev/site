@@ -56,6 +56,13 @@ const TOPICS = {
   metrics: 'Prometheus metrics out of the box (nvl-33)',
   logs: 'Log fields in Elasticsearch and Kibana (nvl-32)',
   upload: 'A file upload',
+  'first-minute': 'The first minute of a serverless function',
+  'large-upload': 'Large uploads',
+  'watch-loop': 'Save to running: the watch loop',
+  'hung-downstream': 'A downstream service that hangs',
+  'slow-client': 'A slow client (nvl-60)',
+  'sse': 'Server-sent events with a slow reader (nvl-65)',
+  'build-cost': 'The cost of building',
 };
 const isCheck = process.argv.includes('--check');
 
