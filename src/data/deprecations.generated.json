@@ -12,16 +12,6 @@
       "line": 84,
       "isDecorated": true,
       "isTagged": true
-    },
-    {
-      "fqn": "QueueBase.outbox",
-      "kind": "getter",
-      "package": "@leyyo/queue",
-      "repo": "queue-mono",
-      "file": "workspaces/base/src/base.ts",
-      "line": 1428,
-      "isDecorated": false,
-      "isTagged": true
     }
   ]
 }

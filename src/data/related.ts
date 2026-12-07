@@ -4198,6 +4198,21 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the queue connection a job goes to',
   },
   {
+    a: '/outbox/#targets',
+    b: '/webhooks/#outbox',
+    about: 'a webhook emitted in the transaction of a write',
+  },
+  {
+    a: '/outbox/#targets',
+    b: '/remote-client/#provider-setup',
+    about: 'the HTTP client a `call` of the outbox goes through',
+  },
+  {
+    a: '/outbox/#write',
+    b: '/brokers/#errors',
+    about: 'a publish that must follow a database write',
+  },
+  {
     a: '/outbox/#write',
     b: '/queues/#errors',
     about: 'a job added with `tx` is written into this outbox',

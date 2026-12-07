@@ -41,8 +41,10 @@ const inline = (text: string) => partsOf(text);
       <code>@leyyo/lock</code> gives a service a lock that many pods share: a lease on a key, one
       holder at a time, that ends by itself when its holder dies, with a fence token that rises with
       every holder and a renewal loop for long work, held in a store the application attaches on a
-      connection it already has. Every package is experimental (0.1.0): it works and is tested on
-      its databases, with no stability promise yet. Job queues, the scheduler and delayed jobs keep
+      connection it already has. <code>@leyyo/lock</code> and <code>@leyyo/lock-testing</code> are
+      stable and follow semantic versioning; <code>@leyyo/lock-cache</code> and{' '}
+      <code>@leyyo/lock-records</code> are experimental (0.x): they work and are tested on their
+      databases, with no stability promise yet. Job queues, the scheduler and delayed jobs keep
       claims of their own for their jobs; a lock is for the other work that one pod at a time must
       do. <code>@Idempotent</code> routes of <code>@leyyo/caller-idempotency</code> hold a call that
       still runs with a lease of <code>locks</code>, and keep its answer in

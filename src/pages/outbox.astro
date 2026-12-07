@@ -31,7 +31,7 @@ const inline = (text: string) => partsOf(text);
 <StarlightPage
   frontmatter={{
     title: 'Outbox',
-    description: `How a ${line.label} service sends a message only if its database write committed: the message is written in the same transaction and sent by a relay afterwards, to a broker, a queue or a target of the application's own. Named outboxes on PostgreSQL, MySQL and SQLite, a memory outbox for the first days, claims without a leader, order keys, retries and parked messages, the event-id header against duplicates, the schema step, metrics and health, and a store of your own.`,
+    description: `How a ${line.label} service sends a message only if its database write committed: the message is written in the same transaction and sent by a relay afterwards, to a broker, a queue, a webhook, an HTTP call or a target of the application's own. Named outboxes on PostgreSQL, MySQL and SQLite, a memory outbox for the first days, claims without a leader, order keys, retries and parked messages, the event-id header against duplicates, the schema step, metrics and health, and a store of your own.`,
   }}
   headings={partHeadings(OUTBOX_MESSAGES_SECTIONS)}
 >
@@ -59,9 +59,9 @@ const inline = (text: string) => partsOf(text);
       outbox is neither a record nor a queue: it is a table and a relay, and it needs a database,
       which the core does not have. <code>@leyyo/outbox</code> and{' '}
       <code>@leyyo/outbox-testing</code>
-      are stable (2.0.0) and follow semantic versioning; <code>@leyyo/outbox-sql</code> is
-      experimental (0.x): it works and is tested on its databases, with no stability promise yet.
-      Jobs that <code>@leyyo/queue</code> adds in a transaction are written into this outbox too.
+      are stable and follow semantic versioning; <code>@leyyo/outbox-sql</code> is experimental
+      (0.x): it works and is tested on its databases, with no stability promise yet. Jobs that{' '}
+      <code>@leyyo/queue</code> adds in a transaction are written into this outbox too.
     </p>
 
     <h3 id="the-packages">The packages</h3>
@@ -77,9 +77,10 @@ const inline = (text: string) => partsOf(text);
       <code>
         npm install @leyyo/core @leyyo/outbox @leyyo/outbox-sql @leyyo/sql @leyyo/sql-postgres
       </code>
-      ;<code>@leyyo/broker</code> and <code>@leyyo/queue</code> are loaded with the first message
-      that goes to them. A transaction’s <code>afterCommit</code>, which the memory outbox uses, is
-      in <code>@leyyo/sql</code> from 2.0.38.
+      ;<code>@leyyo/broker</code>, <code>@leyyo/queue</code>, <code>@leyyo/webhook</code> and{' '}
+      <code>@leyyo/http</code> are optional peers, loaded with the first message that goes to them.
+      A transaction’s <code>afterCommit</code>, which the memory outbox uses, is in{' '}
+      <code>@leyyo/sql</code> from 2.0.38.
     </p>
 
     <h3 id="the-members">What outboxes offers</h3>
@@ -134,11 +135,12 @@ const inline = (text: string) => partsOf(text);
       outbox. The developer errors: <code>leyyo.outbox.unknown</code>,
       <code>leyyo.outbox.invalid-name</code>, <code>leyyo.outbox.name-taken</code>,
       <code>leyyo.outbox.target-taken</code>, <code>leyyo.outbox.target-unknown</code>,
-      <code>leyyo.outbox.memory-refused</code>, <code>leyyo.outbox.memory-without-commit</code>, and
-      of the SQL store <code>leyyo.outbox.sql.invalid-table</code>,
-      <code>leyyo.outbox.sql.invalid-transaction</code>, <code>leyyo.outbox.sql.unsupported</code>,
-      <code>leyyo.outbox.sql.configured</code>, <code>leyyo.outbox.sql.not-configured</code>; the
-      warnings <code>leyyo.outbox.memory</code> and <code>leyyo.outbox.memory.exception</code>.
+      <code>leyyo.outbox.invalid-input</code>, <code>leyyo.outbox.memory-refused</code>,{' '}
+      <code>leyyo.outbox.memory-without-commit</code>, and of the SQL store{' '}
+      <code>leyyo.outbox.sql.invalid-table</code>,<code>leyyo.outbox.sql.invalid-transaction</code>,{' '}
+      <code>leyyo.outbox.sql.unsupported</code>,<code>leyyo.outbox.sql.configured</code>,{' '}
+      <code>leyyo.outbox.sql.not-configured</code>; the warnings <code>leyyo.outbox.memory</code>{' '}
+      and <code>leyyo.outbox.memory.exception</code>.
     </p>
 
     <h3 id="other-names">The other exported names</h3>

@@ -200,6 +200,20 @@
       }
     },
     {
+      "key": "leyyo.queue.QueueOutboxSettings",
+      "package": "@leyyo/queue",
+      "removedIn": "2.0.70",
+      "last": {
+        "fqn": "leyyo.queue.QueueOutboxSettings",
+        "kind": "settings",
+        "name": "QueueOutboxSettings",
+        "package": "@leyyo/queue",
+        "repo": "queue-mono",
+        "source": "workspaces/base/src/queue-outbox.settings.ts",
+        "line": 10
+      }
+    },
+    {
       "key": "leyyo.saga.SagaRun",
       "package": "@leyyo/saga",
       "removedIn": "its last version",
@@ -1911,6 +1925,93 @@
             "file": "workspaces/base/src/base.ts",
             "line": 1434,
             "message": "Queue connection {name} has no outbox for jobs added in a transaction"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.queue.outbox-invalid",
+      "package": "@leyyo/queue",
+      "removedIn": "2.0.70",
+      "last": {
+        "key": "leyyo.queue.outbox-invalid",
+        "kind": "error",
+        "message": "An outbox names a SQL connection and a table in lowercase snake_case",
+        "hint": "The table name goes into the statements of the outbox as it is, so only lowercase letters, digits and _ are taken (at most 48).",
+        "fix": "Give the name of an attached SQL connection and a plain table: .outbox({ sql: 'main' }) or .outbox({ sql: 'main', table: '{QUEUE_OUTBOX_TABLE}' }).",
+        "packages": [
+          "@leyyo/queue"
+        ],
+        "sites": [
+          {
+            "repo": "queue-mono",
+            "file": "workspaces/base/src/queue-outbox.ts",
+            "line": 184,
+            "message": "An outbox names a SQL connection and a table in lowercase snake_case"
+          }
+        ],
+        "tests": [
+          {
+            "id": "queue-t285",
+            "name": "a transaction on a connection without an outbox, a wrong table and a job the queue refuses fail the caller at once",
+            "package": "@leyyo/queue",
+            "repo": "queue-mono",
+            "file": "workspaces/base/test/outbox.test.ts",
+            "line": 159
+          }
+        ],
+        "example": "  assert.equal(plain.native.has(other), true);\n});\n\ntest('[queue-t285] a wrong table and a job the queue refuses fail the caller at once', async () => {\n  config.load({ sources: [testTool.source()] });\n  const db = await records();\n  assert.equal(\n    testTool.codeOf(() =>\n      QueueMemory.create('wrong')\n        .configure({})\n        .outbox({ sql: 'records', table: 'Jobs;' })\n        .attach(),\n    ),\n    'leyyo.queue.outbox-invalid',\n  );\n  const queue = QueueMemory.create('jobs').configure({}).outbox({ sql: 'records' }).attach();\n  await queue.connect();\n  await queue.outbox?.runOnce();\n  const code = await testTool.rejectionCodeOf(\n    db.transaction(async (tx) => {\n      await tx.execute('INSERT INTO customers (id, email) VALUES (?, ?)', ['c1', 'a@b.c']);\n      await queue.add(\n        'emails.send-welcome',\n        { data: 1, headers: { 'data-version': '2' } },\n        { tx },\n      );\n    }),\n  );\n  assert.equal(code, 'leyyo.queue.reserved-header');\n  testMatch.same((await db.execute('SELECT id FROM customers')).rows, []);\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.queue.outbox-unsupported-sql",
+      "package": "@leyyo/queue",
+      "removedIn": "2.0.70",
+      "last": {
+        "key": "leyyo.queue.outbox-unsupported-sql",
+        "kind": "error",
+        "message": "The outbox of a queue does not run on {tech} yet",
+        "hint": "The outbox writes its own statements; it knows {Object.keys(DIALECTS).join(', ')}.",
+        "fix": "Name a SQL connection of PostgreSQL, MySQL or SQLite in .outbox({ sql }), or add the job after the transaction committed.",
+        "packages": [
+          "@leyyo/queue"
+        ],
+        "sites": [
+          {
+            "repo": "queue-mono",
+            "file": "workspaces/base/src/queue-outbox.ts",
+            "line": 478,
+            "message": "The outbox of a queue does not run on {tech} yet"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.queue.outbox.table",
+      "package": "@leyyo/queue",
+      "removedIn": "2.0.70",
+      "last": {
+        "key": "leyyo.queue.outbox.table",
+        "kind": "warning",
+        "message": "Queue connection {name} keeps its own outbox table, which is deprecated",
+        "hint": "The outbox of @leyyo/outbox replaces it: one relay for the jobs, broker messages and other targets of a service.",
+        "fix": "Attach an outbox (OutboxSql.create().configure({ sql: '{outbox.sql}' }).attach() of @leyyo/outbox-sql) and drop .outbox({ sql }); jobs added with tx then go into the outbox main, or into .outbox('<name>').",
+        "packages": [
+          "@leyyo/queue"
+        ],
+        "sites": [
+          {
+            "repo": "queue-mono",
+            "file": "workspaces/base/src/base.ts",
+            "line": 843,
+            "message": "Queue connection {name} keeps its own outbox table, which is deprecated"
           }
         ],
         "tests": [],

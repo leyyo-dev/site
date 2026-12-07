@@ -16592,21 +16592,21 @@
                   "name": "every PATCH answers; a bucket whose put fails answers its error instead of hanging",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/no-owner.test.ts",
-                  "line": 123
+                  "line": 144
                 },
                 {
                   "id": "file-t67",
                   "name": "chunks sent as bytes complete the upload; the last answer holds its key",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/no-owner.test.ts",
-                  "line": 199
+                  "line": 236
                 },
                 {
                   "id": "file-t68",
                   "name": "chunks sent as rawBody are read as bytes, never as the text the server makes of them",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/no-owner.test.ts",
-                  "line": 208
+                  "line": 245
                 }
               ]
             }
@@ -17030,21 +17030,21 @@
                   "name": "a record keeps its multipart upload, marked assembled on its own; one without has none",
                   "package": "@leyyo/file-testing",
                   "file": "workspaces/testing/src/store-suite.ts",
-                  "line": 81
+                  "line": 114
                 },
                 {
                   "id": "file-t144",
                   "name": "a kept part drops the chunks that end at or before its end; the chunks are read from an offset, the first one cut",
                   "package": "@leyyo/file-testing",
                   "file": "workspaces/testing/src/store-suite.ts",
-                  "line": 100
+                  "line": 133
                 },
                 {
                   "id": "file-t145",
                   "name": "finishing or removing an upload drops its kept parts",
                   "package": "@leyyo/file-testing",
                   "file": "workspaces/testing/src/store-suite.ts",
-                  "line": 122
+                  "line": 155
                 },
                 {
                   "id": "file-t146",

@@ -189,6 +189,11 @@ const experimental = all.filter((p) => p.stability === 'experimental').length;
     <a href="/deprecating-an-api/#decorator">Deprecating an API</a>; what every package has
     deprecated and removed is on <a href="/deprecations/">Deprecated objects</a>.
   </p>
+  <p>
+    The rule starts with the first version published on npm. Until then nobody depends on the
+    packages, so nothing is deprecated: an API that changes is changed or removed at once, with no
+    deprecation, sunset date or migration notes.
+  </p>
 
   <h2 id="runtime">The runtime</h2>
   <p>

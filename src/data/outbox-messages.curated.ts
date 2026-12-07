@@ -108,7 +108,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Where a message goes: a broker, a queue, a target of your own',
     summary:
-      'A message names its target and its destination. `publish(topic, data, options)` goes to a broker connection (`brokers.get(options.connection)`, `main` by default) with its `key`, `dataVersion` and `headers`. `enqueue(queue, { data, ... }, { connection, orderKey })` goes to a queue connection as a job, its input the one `add` of `@leyyo/queue` takes. `send(target, destination, payload, { connection, orderKey })` goes to a target the application defined with `outboxTargets.define(name, { send })`: a webhook of a partner, an HTTP call, anything that must follow a commit. The payload is kept as JSON, so it must survive it.\n\n**The two built-in targets** load their package with the first message, so a service that only publishes never loads the queue. A target name defined twice is the developer error `leyyo.outbox.target-taken`; a message for a name never defined is `leyyo.outbox.target-unknown`, thrown at the write, not hours later in the relay.\n\n**What has no target, on purpose.** Pub/sub and MQTT: their messages may be lost anyway, so keeping them in a table first would promise more than the transport does.',
+      "A message names its target and its destination. `publish(topic, data, options)` goes to a broker connection (`brokers.get(options.connection)`, `main` by default) with its `key`, `dataVersion` and `headers`. `enqueue(queue, { data, ... }, { connection, orderKey })` goes to a queue connection as a job, its input the one `add` of `@leyyo/queue` takes. `emit(type, data, { owner, key?, orderKey? })` emits a webhook and `call(client, method, path, { body?, query?, headers?, orderKey? })` makes an HTTP call, both below. `send(target, destination, payload, { connection, orderKey })` goes to a target the application defined with `outboxTargets.define(name, { send })`: anything else that must follow a commit. The payload is kept as JSON, so it must survive it.\n\n**A webhook.** `emit` hands the webhook to `webhooks.emit(...)` of `@leyyo/webhook` after the commit; that area delivers it to the owner’s endpoints, signs it and tries it again on its own schedule, so the outbox’s part ends when the webhook store has it. Without a `key` the message’s id is the emit’s key (`outbox:<id>`), so a message the relay sends twice is emitted once. The application sets up `@leyyo/webhook` (its store and HTTP client) as the webhooks page says; `@leyyo/webhook` is experimental (0.x).\n\n**An HTTP call.** `call` sends through a client the application attached (`new HttpClient({ name: 'crm', baseUrl, tokenProvider }).attach()`): `httpClients.get(client).request(...)`, to a path below its base URL. Only `POST`, `PUT`, `PATCH` and `DELETE` (`OutboxCallMethod`): a call that changes nothing has no reason to wait for a commit. The message’s id goes as the `event-id` header and as `Idempotency-Key` (`OUTBOX_IDEMPOTENCY_HEADER`) unless the call gives its own, so the remote side can drop a second copy. Never put credentials into `headers`: they would wait in the table as text; the client’s `tokenProvider` adds them when the call is sent.\n\n**The four built-in targets** load their package with the first message, so a service that only publishes never loads the queue; `@leyyo/webhook` and `@leyyo/http` are optional peers for that reason. A wrong input (a webhook without an owner, a call with `GET`) is the developer error `leyyo.outbox.invalid-input`, thrown at the write. A target name defined twice is the developer error `leyyo.outbox.target-taken`; a message for a name never defined is `leyyo.outbox.target-unknown`, thrown at the write, not hours later in the relay.\n\n**What has no target, on purpose.** Pub/sub and MQTT: their messages may be lost anyway, so keeping them in a table first would promise more than the transport does.",
     examples: [
       {
         id: 'outbox-messages-targets',
@@ -152,6 +152,29 @@ await new Promise((resolve) => setTimeout(resolve, 50)); // hide
 out('jobs', jobs);
 out('insurer', insurer);
 await app.stop(); // hide`,
+      },
+      {
+        id: 'outbox-messages-webhook-call',
+        title: 'A paid invoice: a webhook for the customer and a contact for the CRM',
+        intro:
+          'When an invoice is paid, the customer’s systems get the webhook `invoices.invoice-paid` and the CRM gets the contact, both only if the payment was saved. Neither needs a target of Velo’s own.',
+        kind: 'code',
+        code: `// src/main.ts
+import { HttpClient } from '@leyyo/http';
+
+new HttpClient({ name: 'crm', baseUrl: config.CRM_URL, tokenProvider: crmTokens }).attach();
+
+// src/billing/invoice.service.ts
+await sqls.get().transaction(async (tx) => {
+  await tx.execute('UPDATE invoices SET paid = true WHERE id = ?', [id]);
+  const outbox = outboxes.get().in(tx);
+  await outbox.emit('invoices.invoice-paid', { invoiceId: id }, { owner: orgId });
+  await outbox.call('crm', 'POST', '/contacts', { body: { email }, orderKey: email });
+});
+// after the commit: the webhook is emitted once (key outbox:<id>), and the CRM gets
+// POST /contacts with the headers event-id and Idempotency-Key, both the message's id`,
+        result:
+          'A rollback sends neither. A CRM that answers 422 parks the call at its first try; one that answers 503 is tried again without a count.',
       },
     ],
     nest: 'A BullMQ `add` or an `HttpService` call after the commit, each with its own retry and none of them in the transaction.',
@@ -342,17 +365,17 @@ await app.stop(); // hide`,
     principles: ['graceful-degradation', 'retry-backoff'],
     label: 'A send that fails',
     summary:
-      'What a relay does with a failed send depends on what failed.\n\n**The target is down.** A `ServiceUnavailableError` (503: the broker cannot be reached, the queue’s connection is down) stops the round and gives the claims back. Nothing is counted: an outage of the broker for an hour must not use up the tries of every message that waited through it. The next round tries again.\n\n**The send failed.** Any other error counts an attempt, and the message waits before its next try: `retryMs` the first time, doubled each time up to 5 minutes. After `maxAttempts` failures (10) the message is parked: it is never claimed again, it is logged as an error with the name of its last failure, and it holds the later messages of its order key.\n\n**The code is wrong.** A `DeveloperError` (an invalid queue name, a target that was removed from the code) parks the message at its first failure: a retry would not fix a mistake of the code, and ten tries would only hide it for an hour.\n\n**Parked messages.** They stay in the table (`parked_at`, `failure`, `attempts`) until someone decides: fix the cause and clear `parked_at` so the relay takes the row again, or delete it. `stats()` of an outbox counts them, the health check turns `DOWN` while there is one, so they are seen.',
+      'What a relay does with a failed send depends on what failed.\n\n**The target is down.** A `ServiceUnavailableError` (503: the broker cannot be reached, the queue’s connection is down) stops the round and gives the claims back. Nothing is counted: an outage of the broker for an hour must not use up the tries of every message that waited through it. The next round tries again.\n\n**The send failed.** Any other error counts an attempt, and the message waits before its next try: `retryMs` the first time, doubled each time up to 5 minutes. After `maxAttempts` failures (10) the message is parked: it is never claimed again, it is logged as an error with the name of its last failure, and it holds the later messages of its order key.\n\n**The code is wrong.** A `DeveloperError` (an invalid queue name, a target that was removed from the code) parks the message at its first failure: a retry would not fix a mistake of the code, and ten tries would only hide it for an hour.\n\n**The target refuses the message.** An error with a client status (4xx) parks the message at its first failure too, for every target: a 422 of an API, a webhook type that is not valid. The target read the message and said no to it as it is, so the same message an hour later gets the same answer. Five statuses are left out, since waiting can heal them, and count as a failed try: 408 (a timeout), 409 and 423 (a state that changes), 425 (too early) and 429 (too many requests).\n\n**Parked messages.** They stay in the table (`parked_at`, `failure`, `attempts`) until someone decides: fix the cause and clear `parked_at` so the relay takes the row again, or delete it. `stats()` of an outbox counts them, the health check turns `DOWN` while there is one, so they are seen.',
     examples: [
       {
         id: 'outbox-messages-failures',
         title: 'An outage, a failing message and a mistake of the code',
         intro:
-          'Three afternoons in one example. The insurer’s API is down (503): nothing is counted. Then one claim is refused every time and is parked after two tries (`maxAttempts: 2` here, 10 by default). Then a message for a queue with an invalid name is parked at once. `insurer` is the target; `stats()` is what an operator sees.',
+          'Three afternoons in one example. The insurer’s API is down (503): nothing is counted. Then one claim is refused every time and is parked after two tries (`maxAttempts: 2` here, 10 by default). Then a message for a queue with an invalid name is parked at once, and so is a claim the insurer answers with 422. `insurer` is the target; `stats()` is what an operator sees.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts
-import { ServiceUnavailableError } from '@leyyo/core';
+import { ServiceUnavailableError, UnprocessableContentError } from '@leyyo/core';
 import { BrokerHost } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 import { OutboxHost, outboxes, outboxTargets } from '@leyyo/outbox';
@@ -370,7 +393,8 @@ outboxTargets.define('insurer', {
   send: async (message) => {
     if (isDown) throw new ServiceUnavailableError('The insurer can not be reached');
     const claim = message.payload as { rentalId: string };
-    if (claim.rentalId === 'r-13') throw new Error('422: the claim has no policy number');
+    if (claim.rentalId === 'r-13') throw new Error('the insurer closed the connection');
+    if (claim.rentalId === 'r-14') throw new UnprocessableContentError('The claim has no policy number');
     delivered.push(claim.rentalId);
   },
 });
@@ -400,6 +424,11 @@ out('await outbox.stats()', await outbox.stats());
 
 // a mistake of the code: a queue name that is not valid parks at the first failure
 await outbox.in().enqueue('Workshop Inspect', { data: { bikeId: 'b-17' } });
+await outbox.runOnce();
+out('await outbox.stats()', await outbox.stats());
+
+// the insurer answers 422 to r-14: it refuses the claim as it is, so no second try
+await outbox.in().send('insurer', '/claims', { rentalId: 'r-14' });
 await outbox.runOnce();
 out('await outbox.stats()', await outbox.stats());
 await app.stop(); // hide`,
@@ -581,7 +610,7 @@ outboxes.attach('main', acmeOutboxStore({ connection: 'main' }), { batchSize: 50
     level: 'extend',
     label: 'Not built yet',
     summary:
-      '`@leyyo/outbox` and `@leyyo/outbox-testing` are stable (2.0.0) and follow semantic versioning; `@leyyo/outbox-sql` is experimental (0.x): it works and is tested on its databases, with no stability promise yet.\n\n**Done since the first version.** `@leyyo/queue` moved onto this outbox: `add(queue, input, { tx })` writes its job into `main` (or the outbox the queue’s setup names), and the queue’s own table (`.outbox({ sql })`) is deprecated; the queues page has the move.\n\n**Planned and not there.** A store on the document databases (`@leyyo/outbox-document`, in the transaction of the write). The outbox of `@leyyo/entity`, which today keeps the events of its records in its own store with a relay of its own, moving onto this contract; until then it works as its page describes, and a service may use it next to this one. Hooks around a send (before, after, parked). Targets for webhooks and plain HTTP calls, which today are targets the application defines. `SKIP LOCKED` claims on PostgreSQL and MySQL, only if a measurement shows the conditional update is the limit.',
+      '`@leyyo/outbox` and `@leyyo/outbox-testing` are stable and follow semantic versioning; `@leyyo/outbox-sql` is experimental (0.x): it works and is tested on its databases, with no stability promise yet.\n\n**Planned and not there.** A store on the document databases (`@leyyo/outbox-document`, in the transaction of the write). The outbox of `@leyyo/entity`, which today keeps the events of its records in its own store with a relay of its own, moving onto this contract; until then it works as its page describes, and a service may use it next to this one. Hooks around a send (before, after, parked). `SKIP LOCKED` claims on PostgreSQL and MySQL, only if a measurement shows the conditional update is the limit.',
     examples: [],
     nest: 'Nothing to compare.',
   },
@@ -638,6 +667,14 @@ export const OUTBOX_MESSAGES_MEMBERS: readonly { member: string; does: string }[
   {
     member: 'writer.enqueue(queue, input, options?)',
     does: 'a queue job, its input that of `add`: `connection`, `orderKey`; answers the id',
+  },
+  {
+    member: 'writer.emit(type, data, options)',
+    does: 'a webhook through `@leyyo/webhook`: `owner` (needed), `key`, `orderKey`; answers the id',
+  },
+  {
+    member: 'writer.call(client, method, path, options?)',
+    does: 'an HTTP call through a client of `@leyyo/http`: `body`, `query`, `headers`, `orderKey`; answers the id',
   },
   {
     member: 'writer.send(target, destination, payload, options?)',
@@ -707,6 +744,16 @@ export const OUTBOX_MESSAGES_NAMES: readonly { name: string; pkg: string; what: 
     what: '`event-id`, the header that carries a message’s id',
   },
   {
+    name: 'OUTBOX_IDEMPOTENCY_HEADER',
+    pkg: '@leyyo/outbox',
+    what: '`Idempotency-Key`, the header of a `call` that carries the message’s id unless the call gives its own',
+  },
+  {
+    name: 'OutboxCallMethod, OutboxCallMethodItems',
+    pkg: '@leyyo/outbox',
+    what: 'the methods of a `call`: `POST`, `PUT`, `PATCH`, `DELETE`',
+  },
+  {
     name: 'OUTBOX_SQL_TABLE',
     pkg: '@leyyo/outbox-sql',
     what: '`leyyo_outbox`, the table when `table` is not given',
@@ -742,7 +789,7 @@ export const OUTBOX_MESSAGES_NAMES: readonly { name: string; pkg: string; what: 
     what: 'the types of `outboxes`, of an outbox and of `in(tx)`',
   },
   {
-    name: 'OutboxPublishOptions, OutboxEnqueueOptions, OutboxSendOptions',
+    name: 'OutboxPublishOptions, OutboxEnqueueOptions, OutboxEmitOptions, OutboxCallOptions, OutboxSendOptions',
     pkg: '@leyyo/outbox',
     what: 'the options of the three writes',
   },

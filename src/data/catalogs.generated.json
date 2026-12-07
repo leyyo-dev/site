@@ -25301,48 +25301,6 @@
       ]
     },
     {
-      "name": "QueueOutboxSettings",
-      "fqn": "leyyo.queue.QueueOutboxSettings",
-      "package": "@leyyo/queue",
-      "fields": [
-        {
-          "name": "batchSize",
-          "type": "leyyo.core.Integer",
-          "initial": "100",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "intervalMs",
-          "type": "leyyo.core.Integer",
-          "initial": "1000",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "maxAttempts",
-          "type": "leyyo.core.Integer",
-          "initial": "10",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "retryMs",
-          "type": "leyyo.core.Integer",
-          "initial": "1000",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "leaseMs",
-          "type": "leyyo.core.Integer",
-          "initial": "60_000",
-          "isOptional": false,
-          "isSecret": false
-        }
-      ]
-    },
-    {
       "name": "WebhookSettings",
       "fqn": "leyyo.webhook.WebhookSettings",
       "package": "@leyyo/webhook",
@@ -43308,15 +43266,6 @@
         "queue",
         "op"
       ]
-    },
-    {
-      "fqn": "leyyo.queue.QueueOutboxSettings",
-      "kind": "settings",
-      "name": "QueueOutboxSettings",
-      "package": "@leyyo/queue",
-      "repo": "queue-mono",
-      "source": "workspaces/base/src/queue-outbox.settings.ts",
-      "line": 10
     },
     {
       "fqn": "leyyo.queue.QueueQuotaError",

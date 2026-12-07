@@ -2606,7 +2606,7 @@
           "name": "@leyyo/lock",
           "description": "Locks of the Leyyo platform: a lease on a key with a fence token, renewed while long work runs, held in a store the application attaches",
           "type": "x-be-component",
-          "stability": "experimental",
+          "stability": "stable",
           "tags": [
             "lock",
             "lease",
@@ -2639,7 +2639,7 @@
           "name": "@leyyo/lock-testing",
           "description": "The shared tests of the lock packages of the Leyyo platform, on Vitest (lockStoreSuite), a memory store and a fake clock: a dev dependency of tests, never of production code",
           "type": "x-be-component",
-          "stability": "experimental",
+          "stability": "stable",
           "tags": [
             "lock",
             "testing"

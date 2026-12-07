@@ -61,6 +61,7 @@ class Cron<T = undefined> {
   enumerate(startAt?: Date | string | null): CronIterator<T>;
   match(date: Date | string): boolean;
   getPattern(): string | undefined;
+  describe(language?: CronDescribeLanguage): string | undefined;
   getOnce(): Date | null;
   isRunning(): boolean;
   isStopped(): boolean;
@@ -95,6 +96,7 @@ interface CronOptions<T = undefined> {
   context?: T;
   alternativeWeekdays?: boolean;
   sloppyRanges?: boolean;
+  fixedTimeRule?: CronFixedTimeRule;
   allowPast?: boolean;
 }
 class CronerProvider extends SchedulerProvider<ReadonlyMap<string, Cron>> {

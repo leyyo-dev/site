@@ -90,6 +90,10 @@
       {
         "label": "await outbox.stats()",
         "code": "{\n  \"backlog\": 0,\n  \"parked\": 2\n}"
+      },
+      {
+        "label": "await outbox.stats()",
+        "code": "{\n  \"backlog\": 0,\n  \"parked\": 3\n}"
       }
     ],
     "outbox-messages-duplicates": [

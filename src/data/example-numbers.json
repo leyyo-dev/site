@@ -1233,7 +1233,7 @@
       }
     },
     "outbox-messages": {
-      "next": 12,
+      "next": 13,
       "examples": {
         "outbox-messages-write": { "n": 1 },
         "outbox-messages-targets": { "n": 2 },
@@ -1245,7 +1245,8 @@
         "outbox-messages-duplicates": { "n": 8 },
         "outbox-messages-schema": { "n": 9 },
         "outbox-messages-tick": { "n": 10 },
-        "outbox-messages-own-store": { "n": 11 }
+        "outbox-messages-own-store": { "n": 11 },
+        "outbox-messages-webhook-call": { "n": 12 }
       }
     },
     "override": {
