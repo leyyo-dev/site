@@ -54,6 +54,10 @@
       {
         "label": "with a reason",
         "code": "{\n  \"started\": true,\n  \"warnings\": [\n    {\n      \"level\": \"warn\",\n      \"code\": \"leyyo.outbox.memory.exception\",\n      \"message\": \"The outbox main keeps its messages in memory in production\",\n      \"reason\": \"a demo deploy; losing a message there costs nothing\"\n    }\n  ]\n}"
+      },
+      {
+        "label": "the first write",
+        "code": "{\n  \"code\": \"leyyo.outbox.memory-refused\",\n  \"message\": \"The outbox main would keep its messages in memory in production\"\n}"
       }
     ],
     "outbox-messages-order": [

@@ -162,7 +162,7 @@ await app.stop(); // hide`,
     principles: ['secure-by-default'],
     label: 'The memory outbox: before a store is picked',
     summary:
-      'Without an attached store, `outboxes.get()` makes a memory outbox for `main`, so an application can write to an outbox on its first day. It keeps the messages in the process and sends them after the commit: through `tx.afterCommit(...)` of a `@leyyo/sql` transaction, at once when there is no transaction. A rollback still sends nothing. That is "send after commit", not an outbox: a pod that dies between the commit and the send loses what it held.\n\n**So it is fenced by the environment.** In `development` and `test` it runs, with the developer warning `leyyo.outbox.memory` at the start. Anywhere else the start fails with `leyyo.outbox.memory-refused`, unless the application says why it accepts the loss: `outboxes.attachMemory(name, { memory: { reason } })` in code or `OUTBOX_MEMORY_REASON` in the environment; then it warns once (`leyyo.outbox.memory.exception`) with the reason, as the exceptions of the transport policy do.\n\n**A transaction it cannot follow.** A memory outbox given a transaction without `afterCommit` (an object of another library) is the developer error `leyyo.outbox.memory-without-commit`: it could not know when to send.',
+      'Without an attached store, `outboxes.get()` makes a memory outbox for `main`, so an application can write to an outbox on its first day. It keeps the messages in the process and sends them after the commit: through `tx.afterCommit(...)` of a `@leyyo/sql` transaction, at once when there is no transaction. A rollback still sends nothing. That is "send after commit", not an outbox: a pod that dies between the commit and the send loses what it held.\n\n**So it is fenced by the environment.** In `development` and `test` it runs, with the developer warning `leyyo.outbox.memory` at the start. Anywhere else the start fails with `leyyo.outbox.memory-refused`, unless the application says why it accepts the loss: `outboxes.attachMemory(name, { memory: { reason } })` in code or `OUTBOX_MEMORY_REASON` in the environment; then it warns once (`leyyo.outbox.memory.exception`) with the reason, as the exceptions of the transport policy do.\n\n**A `main` nobody attached.** A service that attaches nothing has no outbox at its start, so there is nothing to refuse then: its `main` is made by the first `outboxes.get()`, and it is checked at that moment. Refused, that call throws `leyyo.outbox.memory-refused`: the write fails, and the transaction it was in rolls back with it. So no message is ever kept that would never be sent; the caller sees the error at the first write, not a log line nobody reads.\n\n**A transaction it cannot follow.** A memory outbox given a transaction without `afterCommit` (an object of another library) is the developer error `leyyo.outbox.memory-without-commit`: it could not know when to send.',
     examples: [
       {
         id: 'outbox-messages-memory',
@@ -214,7 +214,7 @@ await app.stop(); // hide`,
         id: 'outbox-messages-memory-refused',
         title: 'The same service in production: refused, then allowed with a reason',
         intro:
-          'The demo environment was deployed with `DEPLOY_ENV=production` and no table. The start fails and says why. For the demo the team accepts the loss and says so; the start then passes with a warning that carries the reason.',
+          'The demo environment was deployed with `DEPLOY_ENV=production` and no table. The start fails and says why. For the demo the team accepts the loss and says so; the start then passes with a warning that carries the reason. A service that attaches nothing at all starts, and its first write fails with the same error.',
         kind: 'run',
         code: `// src/main.ts
 import { OutboxHost, outboxes } from '@leyyo/outbox';
@@ -238,7 +238,16 @@ out('a memory outbox, no reason', await startOf(() => {
 
 out('with a reason', await startOf(() => {
   outboxes.attachMemory('main', { memory: { reason: 'a demo deploy; losing a message there costs nothing' } });
-}));`,
+}));
+
+// nothing attached: the start passes, the first write is refused
+const app = await testKit.app({ classes: [OutboxHost], config: { DEPLOY_ENV: 'production' } }); // hide
+try {
+  await outboxes.get().in().publish('rentals.rental-created', { id: 'r-1' });
+} catch (e) {
+  out('the first write', { code: (e as { code?: string }).code, message: (e as Error).message });
+}
+await app.stop(); // hide`,
       },
     ],
     nest: 'An `EventEmitter` call after the commit is the usual first version, with nothing that stops it from reaching production.',
@@ -572,7 +581,7 @@ outboxes.attach('main', acmeOutboxStore({ connection: 'main' }), { batchSize: 50
     level: 'extend',
     label: 'Not built yet',
     summary:
-      'Every package of the outbox is experimental (0.1.0): it works and is tested on its databases, with no stability promise yet. Three parts are planned and not there: a store on the document databases (`@leyyo/outbox-document`, in the transaction of the write); the outbox of `@leyyo/entity`, which today keeps the events of its records in its own store with a relay of its own, moving onto this contract; and the SQL outbox of `@leyyo/queue` (`.outbox({ sql })`) moving onto this relay. Until then the entity outbox and the queue’s outbox work as their pages describe, and a service may use them next to this one.',
+      '`@leyyo/outbox` and `@leyyo/outbox-testing` are stable (2.0.0) and follow semantic versioning; `@leyyo/outbox-sql` is experimental (0.x): it works and is tested on its databases, with no stability promise yet.\n\n**Done since the first version.** `@leyyo/queue` moved onto this outbox: `add(queue, input, { tx })` writes its job into `main` (or the outbox the queue’s setup names), and the queue’s own table (`.outbox({ sql })`) is deprecated; the queues page has the move.\n\n**Planned and not there.** A store on the document databases (`@leyyo/outbox-document`, in the transaction of the write). The outbox of `@leyyo/entity`, which today keeps the events of its records in its own store with a relay of its own, moving onto this contract; until then it works as its page describes, and a service may use it next to this one. Hooks around a send (before, after, parked). Targets for webhooks and plain HTTP calls, which today are targets the application defines. `SKIP LOCKED` claims on PostgreSQL and MySQL, only if a measurement shows the conditional update is the limit.',
     examples: [],
     nest: 'Nothing to compare.',
   },

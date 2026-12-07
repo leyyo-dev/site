@@ -2941,7 +2941,7 @@
           "name": "@leyyo/outbox",
           "description": "The outbox of the Leyyo platform: messages written in the transaction of the business data and sent after the commit by a relay, to a broker, a queue or a target of its own",
           "type": "x-be-component",
-          "stability": "experimental",
+          "stability": "stable",
           "tags": [
             "outbox",
             "transactional-outbox",
@@ -2965,7 +2965,7 @@
           "name": "@leyyo/outbox-testing",
           "description": "The shared tests of the outbox stores of the Leyyo platform, on Vitest (outboxStoreSuite), and drafts to write in tests: a dev dependency of tests, never of production code",
           "type": "x-be-component",
-          "stability": "experimental",
+          "stability": "stable",
           "tags": [
             "outbox",
             "testing"

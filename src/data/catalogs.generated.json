@@ -43316,7 +43316,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/queue-outbox.settings.ts",
-      "line": 8
+      "line": 10
     },
     {
       "fqn": "leyyo.queue.QueueQuotaError",

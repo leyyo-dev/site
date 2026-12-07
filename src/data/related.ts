@@ -4198,6 +4198,16 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the queue connection a job goes to',
   },
   {
+    a: '/outbox/#write',
+    b: '/queues/#errors',
+    about: 'a job added with `tx` is written into this outbox',
+  },
+  {
+    a: '/outbox/#memory',
+    b: '/queues/#errors',
+    about: 'where a job added with `tx` waits when no outbox is attached',
+  },
+  {
     a: '/outbox/#relay',
     b: '/outbox-sagas/#order',
     about: 'order and claims in the outbox of an entity',

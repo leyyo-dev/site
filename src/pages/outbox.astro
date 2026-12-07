@@ -57,8 +57,11 @@ const inline = (text: string) => partsOf(text);
       because the message waits in a table. One engine serves every kind of message: a publish to a
       broker, a job for a queue, a call the application defines. It is an area of its own because an
       outbox is neither a record nor a queue: it is a table and a relay, and it needs a database,
-      which the core does not have. Every package is experimental (0.1.0): it works and is tested on
-      its databases, with no stability promise yet.
+      which the core does not have. <code>@leyyo/outbox</code> and{' '}
+      <code>@leyyo/outbox-testing</code>
+      are stable (2.0.0) and follow semantic versioning; <code>@leyyo/outbox-sql</code> is
+      experimental (0.x): it works and is tested on its databases, with no stability promise yet.
+      Jobs that <code>@leyyo/queue</code> adds in a transaction are written into this outbox too.
     </p>
 
     <h3 id="the-packages">The packages</h3>

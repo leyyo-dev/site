@@ -1351,7 +1351,7 @@
       }
     },
     "queues": {
-      "next": 26,
+      "next": 27,
       "examples": {
         "queues-connect": { "n": 1 },
         "queues-workers": { "n": 2 },
@@ -1377,7 +1377,8 @@
         "queues-lazy-record": { "n": 22 },
         "queues-push": { "n": 23 },
         "queues-connection-scope": { "n": 24 },
-        "queues-failed-isolated": { "n": 25 }
+        "queues-failed-isolated": { "n": 25 },
+        "queues-outbox": { "n": 26 }
       }
     },
     "refs": {

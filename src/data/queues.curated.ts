@@ -688,7 +688,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
     level: 'scale',
     label: 'The errors of a connection, and one it can run without',
     summary:
-      "Every driver maps its library’s errors to the same classes, so the code that catches them never knows which system is behind: a server that cannot be reached or a broken connection is `QueueUnavailableError` (503) and marks the connection down; a throttled call or a limit `QueueQuotaError` (429); a call past `callTimeoutMs` `QueueTimeoutError` (504); refused credentials `QueueAuthenticationError`; a job the system refused `QueueJobRejectedError`, one that cannot be read `QueueJobInvalidError`. A route that lets one through answers with its status. `.optional()` lets the service start without the queue: its adds fail at once until it is back, and its workers start once it is. They come back through the restore of the connection (`ConnectionSpec.restore` of the core, on the providers page): the core runs it each time the connection is back, and again with backoff (1 s doubling up to 30 s) while one of them fails to start, whatever the error, so a failed start no longer drops a worker for good. Until all are back the health check is `DOWN`, with the waiting classes in `waiting` and `connection: 'restoring'`; only a developer error (a mistake of the setup, which no retry heals) drops a worker and is logged as `error`.\n\n**Jobs added in the transaction of a record (outbox).** An `add` after a record was saved is two writes on two connections: with the queue down, the record is saved and its job is lost (503). With `tx` the job is written into an outbox table of the caller’s SQL database (`@leyyo/sql`), in the caller’s transaction, so the job is committed or rolled back with the record; a relay adds it to the queue once the queue is reachable. The setup names the SQL connection whose transactions carry the jobs (`QueuePgboss.configure(QUEUE_PGBOSS_CONFIG).outbox({ sql: 'main' })`), and the add takes the transaction: `queue.add('emails.send-welcome', { data }, { tx })`; `addMany` and the methods of a dispatcher take `{ tx }` too, `addFlow` does not. Without `tx` nothing changes; `tx` on a connection without `.outbox(...)` is the developer error `leyyo.queue.no-outbox`. The outbox runs on PostgreSQL, MySQL and SQLite (`leyyo.queue.outbox-unsupported-sql` on another database), in the table `leyyo_queue_outbox`. `QueueHost` starts the relay of every connection with an outbox at bootstrap and stops it at shutdown; every pod runs one, and a relay claims a job before it adds it, so two never add it at the same time. An unavailable queue stops the round and the jobs wait, never counted as failed; any other failure counts an attempt and waits (`retryMs`, doubling up to 5 minutes), and after `maxAttempts` the job is parked (`parked_at`), logged as an error and never added. Delivery is at least once, so handlers are idempotent. The relay’s values come from `.outbox({ ... })`, else from the settings `leyyo.queue.QueueOutboxSettings` (`batchSize` 100, `intervalMs` 1000, `maxAttempts` 10, `retryMs` 1000, `leaseMs` 60000). An isolated worker adds no job in a transaction (`leyyo.queue.outbox-isolated`).",
+      "Every driver maps its library’s errors to the same classes, so the code that catches them never knows which system is behind: a server that cannot be reached or a broken connection is `QueueUnavailableError` (503) and marks the connection down; a throttled call or a limit `QueueQuotaError` (429); a call past `callTimeoutMs` `QueueTimeoutError` (504); refused credentials `QueueAuthenticationError`; a job the system refused `QueueJobRejectedError`, one that cannot be read `QueueJobInvalidError`. A route that lets one through answers with its status. `.optional()` lets the service start without the queue: its adds fail at once until it is back, and its workers start once it is. They come back through the restore of the connection (`ConnectionSpec.restore` of the core, on the providers page): the core runs it each time the connection is back, and again with backoff (1 s doubling up to 30 s) while one of them fails to start, whatever the error, so a failed start no longer drops a worker for good. Until all are back the health check is `DOWN`, with the waiting classes in `waiting` and `connection: 'restoring'`; only a developer error (a mistake of the setup, which no retry heals) drops a worker and is logged as `error`.\n\n**Jobs added in the transaction of a record (outbox).** An `add` after a record was saved is two writes on two connections: with the queue down, the record is saved and its job is lost (503). With `tx` the job is written into an outbox of `@leyyo/outbox`, in the caller’s transaction, so the job is committed or rolled back with the record; the outbox’s relay adds it to the queue once the transaction committed and the queue is reachable. The setup attaches the outbox once (`OutboxSql.create().configure({ sql: 'main' }).attach()` of `@leyyo/outbox-sql`), and the add takes the transaction: `queue.add('emails.send-welcome', { data }, { tx })`; `addMany` and the methods of a dispatcher take `{ tx }` too, `addFlow` does not. `@leyyo/outbox` is a peer dependency of `@leyyo/queue`, so a service that adds jobs in a transaction installs it.\n\n**Which outbox.** The jobs go into the outbox `main`; `.outbox('billing')` of the queue’s setup names another one, and a name never attached fails the caller with `leyyo.outbox.unknown`. Without an attached `main` the jobs are kept in memory and added after the commit, which the outbox allows only in `development` and `test` (the memory outbox of the outbox page).\n\n**What stays the same.** Without `tx` nothing changes: the job goes to the queue at once. A job is checked as any add (its queue name, its input), so a wrong job fails the caller’s call and its transaction, not the relay later. `add` answers the job’s id in the outbox, not in the queue; that id travels as the job’s `event-id` header, so a handler can drop a second copy: delivery is at least once. Jobs with the same `key` reach the queue in the order they were written, the job keeps the correlation id of the call that added it, and a `delayMs` counts from the relay’s add. An isolated worker adds no job in a transaction (`leyyo.queue.outbox-isolated`). The relay, its retries, parked jobs, metrics and health check are the outbox’s: `OutboxHost` runs them and `OutboxSettings` tunes them, as the outbox page describes.\n\n**The connection’s own outbox table (deprecated).** `.outbox({ sql, table?, batchSize?, ... })` keeps the jobs in a table of the queue’s own, `leyyo_queue_outbox`, with a relay that `QueueHost` runs. It is deprecated since 2026-12-07 and goes in the next major of `@leyyo/queue`, not before 2027-06-07 (`QUEUE_OUTBOX_SUNSET`); the setup warns once (`leyyo.queue.outbox.table`). To move, attach an outbox of `@leyyo/outbox` and drop `.outbox({ sql })` from the queue’s setup. Jobs left in `leyyo_queue_outbox` are not moved: the pods of the old setup add them until they stop, so check that the table is empty before you drop it, and add what is left by hand. Until then the old table runs as before, on PostgreSQL, MySQL and SQLite (`leyyo.queue.outbox-unsupported-sql` on another database), with the settings `leyyo.queue.QueueOutboxSettings`.",
     examples: [
       {
         id: 'queues-errors',
@@ -723,6 +723,61 @@ try {
 }
 await app.stop(); // hide
 for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool'].includes(line.logger)) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
+      },
+      {
+        id: 'queues-outbox',
+        title: 'A welcome mail that is queued only if the customer was saved',
+        intro:
+          'Velo saved a customer and then added the welcome mail’s job; when the insert of a second customer with the same email failed, the mail had already been queued. Now the job is added in the customer’s transaction. The first sign-up commits and its job reaches the worker; the second rolls back and leaves no job. SQLite in memory stands for the database and the memory queue for the server; `mails` is what the worker got.',
+        kind: 'run',
+        logs: false,
+        code: `// src/customers/customer.service.ts
+import { OutboxHost, outboxes } from '@leyyo/outbox';
+import { OutboxSql } from '@leyyo/outbox-sql';
+import { QueueHost, queues } from '@leyyo/queue';
+import { QueueMemory } from '@leyyo/queue/testing'; // hide
+import { SqlHost, sqls } from '@leyyo/sql';
+import { SqlSqlite } from '@leyyo/sql-sqlite';
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
+const mails: unknown[] = [];
+const app = await testKit.app({
+  classes: [SqlHost, QueueHost, OutboxHost],
+  setup: () => {
+    SqlSqlite.create().configure({ file: ':memory:' }).attach();
+    QueueMemory.configure({}).attach();
+    OutboxSql.create().configure({ sql: 'main' }).attach();
+  },
+});
+const db = sqls.get();
+await outboxes.applySchema();
+await db.execute('CREATE TABLE customers (email TEXT PRIMARY KEY, name TEXT NOT NULL)');
+await queues.get().process({ queue: 'emails.send-welcome', handler: async (job) => { mails.push({ ...(job.data as object), hasEventId: job.headers?.['event-id'] !== undefined }); } });
+// hide-end
+// src/main.ts: the outbox main, on the SQL connection main
+// OutboxSql.create().configure({ sql: 'main' }).attach();
+
+const signUp = (email: string, name: string) =>
+  db.transaction(async (tx) => {
+    const jobId = await queues.get().add('emails.send-welcome', { data: { email, name } }, { tx });
+    await tx.execute('INSERT INTO customers (email, name) VALUES (?, ?)', [email, name]);
+    return jobId;
+  });
+
+out('typeof (await signUp(...))', typeof (await signUp('ayse@velo.test', 'Ayşe'))); // the id in the outbox
+try {
+  await signUp('ayse@velo.test', 'Ayse again'); // the same email: the insert fails, the job rolls back
+} catch (e) {
+  out('(e as Error).name', (e as Error).name);
+}
+out('await outboxes.get().stats()', await outboxes.get().stats()); // one job waits, not two
+
+await outboxes.get().runOnce(); // hide
+await new Promise((resolve) => setTimeout(resolve, 50)); // hide
+// a moment later, once the relay added it to the queue
+out('mails', mails);
+await app.stop(); // hide`,
       },
       {
         id: 'queues-optional',

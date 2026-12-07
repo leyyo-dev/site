@@ -1893,6 +1893,32 @@
       }
     },
     {
+      "key": "leyyo.queue.no-outbox",
+      "package": "@leyyo/queue",
+      "removedIn": "2.0.69",
+      "last": {
+        "key": "leyyo.queue.no-outbox",
+        "kind": "error",
+        "message": "Queue connection {name} has no outbox for jobs added in a transaction",
+        "hint": "A job added with tx is written into an outbox table of the SQL connection that runs the transaction; the setup names that connection.",
+        "fix": "Give the setup the outbox: {constructor.name}.configure(...).outbox({ sql: 'main' }), or add the job without tx.",
+        "packages": [
+          "@leyyo/queue"
+        ],
+        "sites": [
+          {
+            "repo": "queue-mono",
+            "file": "workspaces/base/src/base.ts",
+            "line": 1434,
+            "message": "Queue connection {name} has no outbox for jobs added in a transaction"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.saga.duplicate",
       "package": "@leyyo/saga",
       "removedIn": "its last version",
