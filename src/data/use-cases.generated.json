@@ -819,7 +819,7 @@
                   "name": "a received message has its partition and offset in the context",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/kafka.test.ts",
-                  "line": 93
+                  "line": 138
                 },
                 {
                   "id": "broker-t221",
@@ -1108,7 +1108,7 @@
                   "name": "a message too large, a full queue or a quota, and a timeout fail the call only, by the code of librdkafka",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 302
+                  "line": 312
                 }
               ]
             },
@@ -1219,7 +1219,7 @@
                   "name": "the partitions of the instance go up after the rebalance",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/kafka.test.ts",
-                  "line": 133
+                  "line": 178
                 }
               ]
             },
@@ -1939,28 +1939,28 @@
                   "name": "a partition that falls behind is paused, and resumed once half of it is done",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 724
+                  "line": 734
                 },
                 {
                   "id": "broker-t341",
                   "name": "the next offset of each handled message is committed; a message given back drops those behind it and is read again",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 755
+                  "line": 765
                 },
                 {
                   "id": "broker-t343",
                   "name": "a revoke waits for the message in hand of its partitions, commits it and drops the rest",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 783
+                  "line": 793
                 },
                 {
                   "id": "broker-t296",
                   "name": "the driver counts the deliveries of an offset given back, per partition",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 540
+                  "line": 550
                 }
               ]
             }
@@ -2122,7 +2122,7 @@
                   "name": "the health check asks the cluster for its topics; refused credentials or grants are BrokerAuthenticationError",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 365
+                  "line": 375
                 },
                 {
                   "id": "broker-t260",
@@ -17898,7 +17898,7 @@
           "title": "Flow runs on any database, named as the platform's own tables (2026-12-02)",
           "isPlanned": false,
           "line": 306,
-          "body": "**Situation.** A service keeps its flows' runs in the database it has, PostgreSQL in one team and\nMongoDB or Couchbase in another; a database administrator must see at a glance which tables are the\nplatform's, and a run must never be cached, versioned into history or sent to the outbox like a\nbusiness record.\n\n**What Leyyo offers.** `recordsRunStore({ store })` of `@leyyo/flow-records`: the runs are system\nrecords of `@leyyo/record` on any record store, in `leyyo_flow_runs` and\n`leyyo_flow_run_signals` (the prefix `LEYYO_TABLE_PREFIX`), each run written by revision, a signal\nfound through its own collection, the stale runs through an index. The blueprints, tasks and tables,\nwhich people edit, stay entities.\n\n**What it brings.** One run store for every database the service may use, no driver of the flows'\nown, and system tables that cannot be mistaken for the application's.",
+          "body": "**Situation.** A service keeps its flows' runs in the database it has, PostgreSQL in one team and\nMongoDB or Couchbase in another; a database administrator must see at a glance which tables are the\nplatform's, and a run must never be cached, versioned into history or sent to the outbox like a\nbusiness record.\n\n**What Leyyo offers.** `recordsRunStore({ store })` of `@leyyo/flow-records`: the runs are system\nrecords of `@leyyo/record` on any record store, in `leyyo_flow_runs` and\n`leyyo_flow_run_signals` (the prefix `RECORD_TABLE_PREFIX`), each run written by revision, a signal\nfound through its own collection, the stale runs through an index. The blueprints, tasks and tables,\nwhich people edit, stay entities.\n\n**What it brings.** One run store for every database the service may use, no driver of the flows'\nown, and system tables that cannot be mistaken for the application's.",
           "labels": [
             {
               "id": "flow-u254",

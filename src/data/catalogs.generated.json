@@ -17901,11 +17901,11 @@
       "name": "RecordsConfig",
       "fqn": "leyyo.record.RecordsConfig",
       "package": "@leyyo/record",
-      "prefix": "LEYYO",
+      "prefix": "RECORD",
       "fields": [
         {
           "name": "tablePrefix",
-          "env": "LEYYO_TABLE_PREFIX",
+          "env": "RECORD_TABLE_PREFIX",
           "type": "string",
           "initial": "'leyyo_'",
           "isOptional": false,
@@ -41906,8 +41906,8 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/config/records.config.ts",
-      "line": 5,
-      "prefix": "LEYYO"
+      "line": 8,
+      "prefix": "RECORD"
     },
     {
       "fqn": "leyyo.record.StoreCapabilityMode",

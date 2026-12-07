@@ -1383,7 +1383,7 @@
       }
     },
     "records": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "records-stores": { "n": 1 },
         "records-unlock-code": { "n": 2 },
@@ -1398,7 +1398,8 @@
         "records-health": { "n": 11 },
         "records-feature-store": { "n": 12 },
         "records-suites": { "n": 13 },
-        "records-driver-scope": { "n": 14 }
+        "records-driver-scope": { "n": 14 },
+        "records-transactions": { "n": 15 }
       }
     },
     "refs": {

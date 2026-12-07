@@ -74,7 +74,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'A collection of system records',
     summary:
-      'Some records are not entities: the leases of a lock, the answers kept for an idempotency key, the parts of an upload. A feature keeps them for itself and needs none of what a repository adds (cache, events, outbox, history, trash, isolation, schema versions), but it still wants to run on whatever database the service has. `RecordCollection.define({ namespace, name, store, indexes, ttl, claims })` gives it a typed collection on a record store (`main` when left out), so it writes no SQL and no document driver of its own.\n\n**Names.** The table or collection is `{prefix}{namespace}_{name}`: `leyyo_rentals_unlock_codes`. The prefix is `LEYYO_TABLE_PREFIX` (`RecordsConfig`), `leyyo_` by default, snake_case ending with `_`, or empty. Indexes are `ix_{table}_{index}`. Every part is snake_case and every name at most 63 characters (`RECORD_MAX_NAME`, PostgreSQL’s limit, the shortest of the databases): a name that breaks it is the developer error `leyyo.record.invalid-name` at `define`, a prefix of another form `leyyo.record.invalid-prefix` at the start, a store name that is not kebab-case `leyyo.record.invalid-store`, and an index of a wrong form `leyyo.record.invalid-index`.\n\n**A record.** It comes as `{ key, value, revision }` (`SystemRecord`): the key the feature chose, its JSON value, and the revision, the store’s compare-and-set value. `get(key)` answers the record or `undefined`. `insertIfAbsent(key, value)` answers `{ isInserted, record }`: it inserts, or returns the record that is there. `update(key, value, revision)` and `remove(key, revision?)` write at the revision that was read, and throw `RecordConflictError` (409) when someone else wrote or removed the record since; `remove` without a revision removes it as it is.\n\n**`start()`.** Called at bootstrap after the stores opened, it finds the store and checks what the collection needs of it: a TTL or claims need the clock, a TTL `expire`, claims `claimDue`. A store that has `none` of one stops the start with `leyyo.record.store.no-capability`. In development and test it also makes the table (see “Who makes the tables and indexes”). A collection used without `start` finds its store on first use, without the checks.\n\n**Config first.** The table prefix is read from the config, so a script or a test that uses a collection outside an application loads the config first (`config.load(...)`, as `lifecycle.start` does); otherwise the first use fails with “Config is read before it is loaded”.',
+      'Some records are not entities: the leases of a lock, the answers kept for an idempotency key, the parts of an upload. A feature keeps them for itself and needs none of what a repository adds (cache, events, outbox, history, trash, isolation, schema versions), but it still wants to run on whatever database the service has. `RecordCollection.define({ namespace, name, store, indexes, ttl, claims })` gives it a typed collection on a record store (`main` when left out), so it writes no SQL and no document driver of its own.\n\n**Names.** The table or collection is `{prefix}{namespace}_{name}`: `leyyo_rentals_unlock_codes`. The prefix is `RECORD_TABLE_PREFIX` (`RecordsConfig`), `leyyo_` by default, snake_case ending with `_`, or empty. Indexes are `ix_{table}_{index}`. Every part is snake_case and every name at most 63 characters (`RECORD_MAX_NAME`, PostgreSQL’s limit, the shortest of the databases): a name that breaks it is the developer error `leyyo.record.invalid-name` at `define`, a prefix of another form `leyyo.record.invalid-prefix` at the start, a store name that is not kebab-case `leyyo.record.invalid-store`, and an index of a wrong form `leyyo.record.invalid-index`.\n\n**A record.** It comes as `{ key, value, revision }` (`SystemRecord`): the key the feature chose, its JSON value, and the revision, the store’s compare-and-set value. `get(key)` answers the record or `undefined`. `insertIfAbsent(key, value)` answers `{ isInserted, record }`: it inserts, or returns the record that is there. `update(key, value, revision)` and `remove(key, revision?)` write at the revision that was read, and throw `RecordConflictError` (409) when someone else wrote or removed the record since; `remove` without a revision removes it as it is.\n\n**`start()`.** Called at bootstrap after the stores opened, it finds the store and checks what the collection needs of it: a TTL or claims need the clock, a TTL `expire`, claims `claimDue`. A store that has `none` of one stops the start with `leyyo.record.store.no-capability`. In development and test it also makes the table (see “Who makes the tables and indexes”). A collection used without `start` finds its store on first use, without the checks.\n\n**Config first.** The table prefix is read from the config, so a script or a test that uses a collection outside an application loads the config first (`config.load(...)`, as `lifecycle.start` does); otherwise the first use fails with “Config is read before it is loaded”.',
     examples: [
       {
         id: 'records-unlock-code',
@@ -174,6 +174,74 @@ await app.stop(); // hide`,
       },
     ],
     nest: 'A transaction with a row lock, an atomic update of the driver, or a Redis `INCR`: one per database, written by the application.',
+  },
+  {
+    id: 'transactions',
+    level: 'build',
+    label: 'Several records or none: `join` and `transaction`',
+    summary:
+      'Some steps write two records that must not part: a ride and the mark that its bike is taken, a job and the note that it was queued. A collection joins a transaction of its record store with `join(tx)`: its reads see the transaction’s own writes, and its writes happen with the rest of the transaction or not at all. Several collections of one store join the same transaction, opened with `recordStores.get().transaction(async (tx) => ...)`; one collection alone opens its own with `collection.transaction(async (view) => ...)`.\n\n**The view.** `join` gives a `RecordTransactionView` with `get`, `insertIfAbsent`, `update`, `remove`, `upsert` and `modify`, as the collection has them; an expired record reads as missing there too. Writes return no revision, since the database gives it at the commit: `insertIfAbsent` answers `isInserted` and the value (`RecordTransactionInsert`), and the record is read after the commit when its revision is needed.\n\n**Nothing runs again inside.** A record at another revision, or gone, is a `RecordConflictError` that rolls the whole transaction back, also when the database finds the race only at the commit. `modify` there calls `change` once. The caller runs the transaction again if it wants to, with work that depends only on what it reads inside.\n\n**One store.** A collection joins only a transaction of its own store; another one is the developer error `leyyo.record.foreign-transaction`. A store without transactions (the ClickHouse replica) refuses `transaction` with `leyyo.record.store.no-transactions`, and `store.capabilities.hasTransactions` says which have them.\n\n**For a feature’s own records.** An area whose records must be written with the caller’s own work takes the caller’s transaction and joins it, instead of writing on its own afterwards.',
+    examples: [
+      {
+        id: 'records-transactions',
+        title: 'A ride and its bike mark, written together or not at all',
+        intro:
+          'Starting a ride writes two records: the ride, and a mark that the bike is out. Once the mark was written and the ride failed on a full dock check, and the bike b-7 stayed “out” for a day with nobody on it. Both writes now join one transaction: when the work throws, neither is there.',
+        kind: 'run',
+        logs: false,
+        code: `// src/rentals/ride-start.ts
+import { ConflictError } from '@leyyo/core';
+import { RecordCollection, recordStores, type StoreValue } from '@leyyo/record';
+${HIDDEN}
+
+interface Ride extends StoreValue {
+  bike: string;
+  rider: string;
+}
+interface BikeMark extends StoreValue {
+  ride: string;
+}
+
+const rides = RecordCollection.define<Ride>({ namespace: 'rentals', name: 'rides' });
+const bikeMarks = RecordCollection.define<BikeMark>({ namespace: 'rentals', name: 'bike_marks' });
+
+${appOf()}
+await rides.start();
+await bikeMarks.start();
+
+const startRide = (id: string, bike: string, rider: string) =>
+  recordStores.get().transaction(async (tx) => {
+    const mark = await bikeMarks.join(tx).insertIfAbsent(bike, { ride: id });
+    if (!mark.isInserted) {
+      return false; // the bike is out already
+    }
+    if (rider === 'u-blocked') {
+      throw new ConflictError('the rider may not rent', { rider }); // any failure of the work
+    }
+    await rides.join(tx).upsert(id, { bike, rider });
+    return true;
+  });
+
+out('emma', await startRide('r-1', 'b-7', 'u-emma'));
+out('same bike', await startRide('r-2', 'b-7', 'u-liam'));
+
+// the work fails after the mark was written: the mark is undone with it
+await startRide('r-3', 'b-9', 'u-blocked').catch(() => undefined);
+out('mark of b-9', await bikeMarks.get('b-9'));
+out('ride r-3', await rides.get('r-3'));
+
+// one collection alone: read and change in one transaction
+await rides.transaction(async (view) => {
+  const found = await view.get('r-1');
+  if (found !== undefined) {
+    await view.upsert('r-1', { ...found.value, rider: 'u-liam' }); // Emma hands the bike over
+  }
+});
+out('r-1', (await rides.get('r-1'))?.value);
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'A transaction of the ORM or the driver, with the session passed by hand to every call that must be in it.',
   },
   {
     id: 'queries',
@@ -870,7 +938,7 @@ export const RECORDS_NAMES: readonly { name: string; pkg: string; what: string }
   {
     name: 'RecordsConfig',
     pkg: '@leyyo/record',
-    what: '`LEYYO_TABLE_PREFIX`, the start of every system table; `leyyo_` by default',
+    what: '`RECORD_TABLE_PREFIX`, the start of every system table; `leyyo_` by default',
   },
   {
     name: 'RecordConflictError',
@@ -936,6 +1004,11 @@ export const RECORDS_NAMES: readonly { name: string; pkg: string; what: string }
     name: 'StoreGroupQuery, StoreGroup, StoreGroupValue, StoreHaving, StoreGroupOrder, StoreGroupResult',
     pkg: '@leyyo/record',
     what: 'a grouped query of a store, for the reports of entities',
+  },
+  {
+    name: 'RecordTransactionView, RecordTransactionInsert',
+    pkg: '@leyyo/record',
+    what: 'a collection inside a transaction of its store (`collection.join(tx)`), and what its `insertIfAbsent` answers: `isInserted` and the value, without a revision',
   },
   {
     name: 'StorePatch, StoreIncrement, StoreWriteOptions, StoreSchemaState, StoreTransaction',

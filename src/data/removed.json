@@ -1952,6 +1952,28 @@
           "prefix": "FLOW_ENGINE"
         }
       }
+    },
+    {
+      "key": "LEYYO_TABLE_PREFIX",
+      "package": "@leyyo/record",
+      "removedIn": "0.1.2",
+      "last": {
+        "key": "LEYYO_TABLE_PREFIX",
+        "field": {
+          "name": "tablePrefix",
+          "env": "LEYYO_TABLE_PREFIX",
+          "type": "string",
+          "initial": "'leyyo_'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        "section": {
+          "name": "RecordsConfig",
+          "fqn": "leyyo.record.RecordsConfig",
+          "package": "@leyyo/record",
+          "prefix": "LEYYO"
+        }
+      }
     }
   ],
   "errorKeys": [

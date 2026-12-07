@@ -50,6 +50,28 @@
         "code": "{\n  \"firmware\": \"2.1\",\n  \"seenAt\": 1796630460000\n}"
       }
     ],
+    "records-transactions": [
+      {
+        "label": "emma",
+        "code": "true"
+      },
+      {
+        "label": "same bike",
+        "code": "false"
+      },
+      {
+        "label": "mark of b-9",
+        "code": "undefined"
+      },
+      {
+        "label": "ride r-3",
+        "code": "undefined"
+      },
+      {
+        "label": "r-1",
+        "code": "{\n  \"bike\": \"b-7\",\n  \"rider\": \"u-liam\"\n}"
+      }
+    ],
     "records-find": [
       {
         "label": "page",
