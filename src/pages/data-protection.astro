@@ -39,7 +39,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/protect-entity',
-    what: '`EntityKeyStore`: the keys as records of `leyyo.protect.ProtectionKey` in an entity store of `@leyyo/entity`; `EntityKeyStoreHost` orders the bootstrap',
+    what: '`EntityKeyStore`: the keys as records of `leyyo.protect.ProtectionKey` in a record store of `@leyyo/entity`; `EntityKeyStoreHost` orders the bootstrap',
   },
 ];
 
@@ -96,7 +96,7 @@ const SETTING_MEANS: Record<string, string> = {
 >
   <p>
     The examples run in memory: <code>MemoryKeyStore</code> of <code>@leyyo/protect/testing</code>{' '}
-    and the memory entity store of <code>@leyyo/entity/testing</code> stand for the database, and a
+    and the memory record store of <code>@leyyo/record/testing</code> stand for the database, and a
     master key is made for each run. The examples run as they are shown; a<code>// →</code> comment
     shows what a line printed when they were run, and a longer value is shown next to the code. No
     payload, key or time is printed, since they change at every run.

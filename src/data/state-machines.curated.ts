@@ -9,8 +9,8 @@
  * as JSON, and how it relates to the sagas and the flow engine. Each example starts from a moment
  * of a Velo developer told in its intro and shows the code where it lives in the app, with its
  * file name; the test application and the memory stores are hidden (`// hide`). The examples run
- * in memory (the record examples on the memory entity store of `@leyyo/entity`, the delayed jobs
- * on the records store of that entity store or the memory store of delayed jobs); each example's code is run as it is
+ * in memory (the record examples on the memory record store of `@leyyo/entity`, the delayed jobs
+ * on the records store of that record store or the memory store of delayed jobs); each example's code is run as it is
  * shown by `node commands/examples.cjs state-machines`, and its outputs go into
  * `state-machines.generated.json`.
  *
@@ -402,9 +402,10 @@ out('bike', bike);`,
         logs: false,
         code: `// src/rentals/rental.service.ts
 import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
-import { Entity, EntityStoreHost, Repo } from '@leyyo/entity';
+import { Entity, Repo } from '@leyyo/entity';
+import { RecordStoreHost } from '@leyyo/record';
 import type { Stored } from '@leyyo/entity-types';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test'; // hide
 
@@ -441,7 +442,7 @@ const bikeMachine = stateMachines.define<BikeState, Bike>()({
   transitions: { available: { rented: { guard: 'isCharged' }, retired: true }, rented: { available: true } },
 });
 
-const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost], setup: () => void MemoryRecordStore.create().attach() }); // hide
 const bikes = new BikeRepo();
 const { id } = await bikes.insert({ state: bikeMachine.initial, batteryPercent: 80 });
 
@@ -519,8 +520,9 @@ await bikeMachine.transition({ from: 'available', to: 'rented', doc: bike, paylo
         logs: false,
         code: `// src/repair/ticket.service.ts
 import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, EntityStoreHost, Repo, entityStores } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { Entity, Repo } from '@leyyo/entity';
+import { RecordStoreHost, recordStores } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test'; // hide
 
@@ -555,7 +557,7 @@ const ticketMachine = stateMachines.define<TicketState, Ticket>()({
   transitions: { open: { 'in-progress': true }, 'in-progress': { done: true, open: true } },
 });
 
-const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost], setup: () => void MemoryRecordStore.create().attach() }); // hide
 const tickets = new TicketRepo();
 const { id } = await tickets.insert({ state: ticketMachine.initial, bike: 'b-17' });
 
@@ -568,7 +570,7 @@ await tickets.update(id, { state: started.to }, {
 });
 
 // what the relay will send once the transaction is committed
-const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
 const topics = outbox.map((r) => r.value['topic']);
 out('topics', topics);
 await app.stop(); // hide`,
@@ -679,8 +681,9 @@ out('overdue', { state: overdue.to, trigger: overdue.trigger });`,
         logs: false,
         code: `// src/rentals/rental-bike.ts
 import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
-import { Entity, EntityStoreHost, entityStores, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { Entity, Repo } from '@leyyo/entity';
+import { RecordStoreHost, recordStores } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { entityMachines } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test'; // hide
@@ -693,7 +696,7 @@ ${reservableMachineOf('RentalBike')}
 
 const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'state' });
 
-const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost], setup: () => void MemoryRecordStore.create().attach() }); // hide
 const repo = new RentalBikeRepo();
 
 // src/rentals/reservation.service.ts
@@ -707,7 +710,7 @@ out('state', bike.state);
 
 // what the other services will hear, in order
 out('topic', bikes.topic);
-const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
 const moves = outbox.map((r) => r.value).filter((e) => e['topic'] === bikes.topic).map((e) => e['data']);
 out('moves', moves);
 await app.stop(); // hide`,
@@ -721,8 +724,9 @@ await app.stop(); // hide`,
         logs: false,
         code: `// src/fleet/bike.controller.ts
 import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
-import { Entity, EntityStoreHost, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { Entity, Repo } from '@leyyo/entity';
+import { RecordStoreHost } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { entityMachines, StateChangeDeniedError } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test'; // hide
@@ -735,7 +739,7 @@ ${reservableMachineOf('RentalBike')}
 
 const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'state' });
 
-const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost], setup: () => void MemoryRecordStore.create().attach() }); // hide
 const repo = new RentalBikeRepo();
 await bikes.create({ id: 'b-17', batteryPercent: 80, state: 'rented' });
 
@@ -770,8 +774,9 @@ await app.stop(); // hide`,
 import { defineLiteral, defineNamespace, Field } from '@leyyo/core';
 import { delayedJobs, type DelayedJobFinished } from '@leyyo/delayed';
 import { recordsDelayedStore } from '@leyyo/delayed-records';
-import { Entity, EntityStoreHost, entityStores, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { Entity, Repo } from '@leyyo/entity';
+import { RecordStoreHost, recordStores } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { entityMachines } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test'; // hide
@@ -794,12 +799,12 @@ const bikes = entityMachines.bind(bikeMachine, { entity: RentalBike, field: 'sta
 // src/main.ts: the jobs wait in the service's own database
 const finished: Partial<DelayedJobFinished>[] = []; // what the jobs dashboard shows
 function attachStores(): void {
-  MemoryEntityStore.create().attach(); // hide
-  // in production: PostgresEntityStore.create().database('main').attach(), and core.schema makes the collections
-  delayedJobs.use(recordsDelayedStore({ store: 'main', shouldCreateCollections: true })); // next to the bikes, on the same entity store
+  MemoryRecordStore.create().attach(); // hide
+  // in production: PostgresRecordStore.create().database('main').attach(), and core.schema makes the collections
+  delayedJobs.use(recordsDelayedStore({ store: 'main', shouldCreateCollections: true })); // next to the bikes, on the same record store
   delayedJobs.hook({ finished: ({ key, outcome, reason }) => void finished.push({ key, outcome, reason }) });
 }
-const app = await testKit.app({ classes: [EntityStoreHost], setup: attachStores }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost], setup: attachStores }); // hide
 const repo = new RentalBikeRepo();
 // hide-start
 const hoursLater = (hours: number): Date => new Date(Date.now() + hours * 3_600_000);
@@ -822,7 +827,7 @@ out('b-17', { state: lapsed.state, customer: lapsed.customer });
 
 await delayedJobs.runDue(hoursLater(25));
 await settle(3); // hide
-const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
 const timeoutEvents = outbox.map((r) => r.value).filter((e) => String(e['topic']).endsWith('-lapsed') || String(e['topic']).endsWith('-overdue'));
 out('events', timeoutEvents.map((e) => ({ topic: e['topic'], data: e['data'] })));
 out('skipped', finished.filter((job) => job.outcome === 'skipped'));
@@ -838,8 +843,9 @@ await app.stop(); // hide`,
 import { defineNamespace, Field } from '@leyyo/core';
 import { delayedJobs } from '@leyyo/delayed';
 import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
-import { Entity, entityContext, EntityStoreHost, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { Entity, entityContext, Repo } from '@leyyo/entity';
+import { RecordStoreHost } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { entityMachines } from '@leyyo/flow-entity';
 import { stateMachines } from '@leyyo/flow-fsm';
 import { testKit } from '@leyyo/test'; // hide
@@ -875,12 +881,12 @@ let finishedJobs = 0; // hide
 // src/main.ts
 let tenant: string | undefined;
 function attachStores(): void {
-  MemoryEntityStore.create().attach(); // hide
+  MemoryRecordStore.create().attach(); // hide
   entityContext.use({ client: () => 'rental', user: () => 'mina', isolation: { tenant: () => tenant } });
   delayedJobs.use(memoryDelayedStore()); // in production: delayedJobs.use(recordsDelayedStore({ store: 'main' }))
   delayedJobs.hook({ finished: () => void finishedJobs++ }); // hide
 }
-const app = await testKit.app({ classes: [EntityStoreHost], setup: attachStores }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost], setup: attachStores }); // hide
 const repo = new HoldRepo();
 
 // src/holds/hold.service.ts: one call from each company
@@ -1012,7 +1018,7 @@ out('findByField', stateMachines.findByField(BikeDto, 'state') === bikeMachine);
     level: 'scale',
     label: 'Testing a machine',
     summary:
-      'A machine is a pure function of its input, so it is tested without an application, a store or a mock: build the document, call `transition`, check the answer and that the input is unchanged. A refusal is checked by its class (`TransitionNotAllowedError`, `TransitionRefusedError`) and its params, never by its message, since the message is a text that may be translated or reworded. `testTool.rejectionOf` of `@leyyo/core/testing` gives the error of a promise that must fail. `listAllowed` checks a whole state at once. A test that wants to see the order of the functions gives hooks that push into an array. The record and its revision are tested where the caller saves, with the memory entity store, as above.',
+      'A machine is a pure function of its input, so it is tested without an application, a store or a mock: build the document, call `transition`, check the answer and that the input is unchanged. A refusal is checked by its class (`TransitionNotAllowedError`, `TransitionRefusedError`) and its params, never by its message, since the message is a text that may be translated or reworded. `testTool.rejectionOf` of `@leyyo/core/testing` gives the error of a promise that must fail. `listAllowed` checks a whole state at once. A test that wants to see the order of the functions gives hooks that push into an array. The record and its revision are tested where the caller saves, with the memory record store, as above.',
     examples: [
       {
         id: 'fsm-test',
@@ -1189,7 +1195,7 @@ try {
     principles: ['separation-of-concerns'],
     label: 'Machines, sagas and the flow engine',
     summary:
-      'Which one to pick: a machine when one record moves from status to status inside one service (a bike, a repair ticket); a saga when a process spans several services and a failed step must undo the ones before it (a rental that reserves, charges and unlocks); the flow engine when a process has branches, loops, waits for days or signals, and people who are not developers draw and change it. A machine moves one record, and `@leyyo/flow-entity` saves its moves and runs its timeouts on the record. A saga of `@leyyo/flow-saga`, in the same repository (leyyo/flow-mono), carries a process over several services: its steps are commands, it keeps its own run record with a lease, and it undoes completed steps when a later one fails (see the outbox and sagas page). They meet where a saga step’s command handler moves a record with a bound machine, whose moved event other services hear. The flow engine (`@leyyo/flow-engine`, see the flow engine page) runs a flow as a process of steps with branches, loops, waits and signals, in one record per run with its revision and lease, taken over by another process when its own stops. Its runs are system records of `@leyyo/flow-records` (`recordsRunStore()`, since 2026-12-02; `entityRunStore` and `FlowRunRecord` of `@leyyo/flow-entity` are removed), on the same entity store. `@leyyo/flow-entity` serves it too: `entityBlueprintStore()` keeps its blueprints as entity records (`FlowBlueprintRecord`) beside the records the machines move, and `delayedDelayer` wakes its waits with delayed jobs, as the timeouts of a machine are. What they share lives in `@leyyo/flow`: `FlowHost`, one recovery loop for the runs of the engine and of the sagas, and the contracts of the delayer, which wakes the waits and deadlines of both, and of the queue that spreads the engine’s runs over pods. The engine dogfoods the machines: `flowBlueprints` of `@leyyo/flow-entity` moves the versions of flows between `draft`, `published` and `archived` with the machine `leyyo.flow.entity.BlueprintLife` (`draft` to `published`, `published` to `archived` and back), so archiving a draft or publishing twice is its `TransitionNotAllowedError`, and a published version never changes (`BlueprintPublishedError`); the flow engine page shows it, with the human tasks that `entityTaskStore()` keeps beside the runs.',
+      'Which one to pick: a machine when one record moves from status to status inside one service (a bike, a repair ticket); a saga when a process spans several services and a failed step must undo the ones before it (a rental that reserves, charges and unlocks); the flow engine when a process has branches, loops, waits for days or signals, and people who are not developers draw and change it. A machine moves one record, and `@leyyo/flow-entity` saves its moves and runs its timeouts on the record. A saga of `@leyyo/flow-saga`, in the same repository (leyyo/flow-mono), carries a process over several services: its steps are commands, it keeps its own run record with a lease, and it undoes completed steps when a later one fails (see the outbox and sagas page). They meet where a saga step’s command handler moves a record with a bound machine, whose moved event other services hear. The flow engine (`@leyyo/flow-engine`, see the flow engine page) runs a flow as a process of steps with branches, loops, waits and signals, in one record per run with its revision and lease, taken over by another process when its own stops. Its runs are system records of `@leyyo/flow-records` (`recordsRunStore()`, since 2026-12-02; `entityRunStore` and `FlowRunRecord` of `@leyyo/flow-entity` are removed), on the same record store. `@leyyo/flow-entity` serves it too: `entityBlueprintStore()` keeps its blueprints as entity records (`FlowBlueprintRecord`) beside the records the machines move, and `delayedDelayer` wakes its waits with delayed jobs, as the timeouts of a machine are. What they share lives in `@leyyo/flow`: `FlowHost`, one recovery loop for the runs of the engine and of the sagas, and the contracts of the delayer, which wakes the waits and deadlines of both, and of the queue that spreads the engine’s runs over pods. The engine dogfoods the machines: `flowBlueprints` of `@leyyo/flow-entity` moves the versions of flows between `draft`, `published` and `archived` with the machine `leyyo.flow.entity.BlueprintLife` (`draft` to `published`, `published` to `archived` and back), so archiving a draft or publishing twice is its `TransitionNotAllowedError`, and a published version never changes (`BlueprintPublishedError`); the flow engine page shows it, with the human tasks that `entityTaskStore()` keeps beside the runs.',
     examples: [],
     nest: 'NestJS has `@nestjs/cqrs` sagas (RxJS streams mapping events to commands, with no state) and no flow engine; teams add Temporal, Camunda or BullMQ flows beside it.',
   },

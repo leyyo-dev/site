@@ -92,7 +92,7 @@ QUEUE_PGBOSS_PASSWORD=Foobar123!!`;
 /** What `src/main.ts` attaches in production (not run here). */
 const PRODUCTION = `import { AUTH_SCHEME } from '@leyyo/core';
 import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';
-import { PostgresEntityStore } from '@leyyo/entity-postgres';
+import { PostgresRecordStore } from '@leyyo/record-postgres';
 import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
 import { CronerProvider } from '@leyyo/scheduler-croner';
 import { httpSchedulerApi } from '@leyyo/scheduler-http';
@@ -108,7 +108,7 @@ QueuePgboss.create()
   .policies({ 'mails.send-receipt': 'exclusive' })
   .attach();
 SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_*
-PostgresEntityStore.create().database('main').attach(); // the entity store 'main', on it
+PostgresRecordStore.create().database('main').attach(); // the record store 'main', on it
 CronerProvider.create()
   .scheduler({
     // One run per time across the pods, and a lasting history: leyyo_scheduler_runs and _controls.
@@ -520,7 +520,7 @@ CronerProvider.create()
     <li>
       <strong>The scheduler:</strong> croner stays; the store of{' '}
       <code>@leyyo/scheduler-records</code> makes one run per time across the pods and keeps the
-      history, in two tables of an entity store (<code>leyyo_scheduler_runs</code> and{' '}
+      history, in two tables of a record store (<code>leyyo_scheduler_runs</code> and{' '}
       <code>leyyo_scheduler_controls</code>), here on the PostgreSQL the service has; the next
       tutorial puts the bikes on such a store too. The routes check the caller's token instead of
       letting everyone in.

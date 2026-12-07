@@ -97,7 +97,7 @@
     "chunked-records-not-found": [
       {
         "label": "error",
-        "code": "\"leyyo.entity.store.not-found\""
+        "code": "\"leyyo.record.store.not-found\""
       }
     ],
     "chunked-records-schema": [

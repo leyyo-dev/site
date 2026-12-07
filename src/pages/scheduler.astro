@@ -57,7 +57,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/scheduler-records',
-    what: '`recordsSchedulerStore({ store })`: the store on the system records of `@leyyo/entity-records`, on any entity store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB); the jobs that cannot overlap hold a lock of `@leyyo/lock` in the lock store the application attaches; experimental',
+    what: '`recordsSchedulerStore({ store })`: the store on the system records of `@leyyo/record`, on any record store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB); the jobs that cannot overlap hold a lock of `@leyyo/lock` in the lock store the application attaches; experimental',
   },
   {
     pkg: '@leyyo/scheduler-broker',
@@ -218,7 +218,7 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
 <StarlightPage
   frontmatter={{
     title: 'Scheduled jobs',
-    description: `Scheduled jobs of a ${line.label} service: a job as a class, timed by croner, node-cron or Kubernetes CronJobs, one run per time across pods with the records store on any entity store, a record of every run with its progress and errors, timeouts and cancels, at least once, resuming and missed times, a remote control over a broker or HTTP, hooks for a central panel, metrics, and a provider or store of your own.`,
+    description: `Scheduled jobs of a ${line.label} service: a job as a class, timed by croner, node-cron or Kubernetes CronJobs, one run per time across pods with the records store on any record store, a record of every run with its progress and errors, timeouts and cancels, at least once, resuming and missed times, a remote control over a broker or HTTP, hooks for a central panel, metrics, and a provider or store of your own.`,
   }}
   headings={partHeadings(SCHEDULER_SECTIONS)}
 >
@@ -226,7 +226,7 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
     reason someone wrote it. They run as they are shown, in memory: where the clock matters,
     <code>ManualSchedulerProvider</code> of <code>@leyyo/scheduler/testing</code> stands for croner
-    and makes a time come on purpose, and the memory entity store stands for the database the pods
+    and makes a time come on purpose, and the memory record store stands for the database the pods
     share; those lines are left out. A <code>// →</code> comment shows what a line printed; a longer
     value is shown under the code, without ids, times of the run and durations.
   </p>
@@ -283,9 +283,9 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
     <p class="ly-small">
       <code>@leyyo/core</code> is a peer of every package, <code>@leyyo/scheduler</code> a peer of
       the others, and the base package of each plug (<code>@leyyo/entity</code> and
-      <code>@leyyo/entity-records</code>, <code>@leyyo/broker</code>, <code>@leyyo/http</code>) a
-      peer of its package; the store and the broker plug never depend on a driver. The store goes on
-      an <a href="/entity/">entity store</a>, the broker plug on a
+      <code>@leyyo/record</code>, <code>@leyyo/broker</code>, <code>@leyyo/http</code>) a peer of
+      its package; the store and the broker plug never depend on a driver. The store goes on an{' '}
+      <a href="/records/#stores">record store</a>, the broker plug on a
       <a href="/brokers/">message broker</a>.
     </p>
 

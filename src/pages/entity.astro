@@ -22,15 +22,15 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/entity',
-    what: 'entities, repositories, refs and lookups, isolation, the trash, the outbox and its relay, the workers. `@leyyo/document` is a peer, installed beside it (`npm install @leyyo/core @leyyo/document @leyyo/entity`), also on a SQL store: the check of a caller’s regular expressions (`linearPattern`) is shared with the document stores, and it loads no driver',
+    what: 'entities, repositories, refs and lookups, isolation, the trash, the outbox and its relay, the workers. `@leyyo/record` and `@leyyo/document` are peers, installed beside it (`npm install @leyyo/core @leyyo/record @leyyo/document @leyyo/entity`), also on a SQL store: the check of a caller’s regular expressions (`linearPattern`) is shared with the document stores, and it loads no driver',
   },
   {
     pkg: '@leyyo/entity/testing',
-    what: '`MemoryEntityStore`, a store in memory for tests, `repoOf` and `drainOutbox`; it loads without Vitest',
+    what: '`repoOf` and `drainOutbox`, helpers for tests of code that uses repositories; it loads without Vitest. The memory store, `MemoryRecordStore`, is in `@leyyo/record/testing`',
   },
   {
     pkg: '@leyyo/entity-testing',
-    what: '`entityStoreSuite` and `entityStoreUniqueSuite`, the shared tests of every store adapter; a dev dependency next to Vitest, which it loads',
+    what: '`entityRepoSuite`, the shared tests of a repository on any record store (its hooks, its file relations); a dev dependency next to Vitest, which it loads',
   },
   { pkg: '@leyyo/entity-types', what: 'the types and literal lists a front end shares' },
   {
@@ -43,16 +43,8 @@ const PACKAGES = [
     what: 'the record rules of `@leyyo/security` on the repositories',
   },
   {
-    pkg: '@leyyo/entity-mongodb, -couchbase, -firestore, -dynamodb, -cosmos',
-    what: 'entity stores on the document stores of `@leyyo/document`',
-  },
-  {
-    pkg: '@leyyo/entity-postgres, -mysql, -mssql, -oracle',
-    what: 'entity stores on `@leyyo/sql`, a `(key, value, cas)` table per collection',
-  },
-  {
-    pkg: '@leyyo/entity-records',
-    what: 'system records of a feature (leases, idempotency keys, jobs) on any entity store: writes by revision, TTL, claims and the store’s clock',
+    pkg: '@leyyo/record and its drivers',
+    what: 'the record stores the repositories keep their records on, in a repository of their own (leyyo/record-mono): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, DynamoDB, Firestore and the memory store of the tests',
   },
   {
     pkg: '@leyyo/entity-clickhouse',
@@ -130,7 +122,7 @@ const TERMS = [
 >
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
-    reason someone wrote it. They run on the memory store of <code>@leyyo/entity/testing</code>
+    reason someone wrote it. They run on the memory store of <code>@leyyo/record/testing</code>
     (nothing to install), against the published packages. Lines the page leaves out attach the store
     and set the caller of each call, as a transport does: Emma (<code>u-emma</code>) of the tenant{' '}
     <code>velo-istanbul</code>, in English, unless an example says otherwise. A<code>// →</code>{' '}
@@ -180,6 +172,10 @@ const TERMS = [
         </tbody>
       </table>
     </div>
+    <p>
+      Records that are no entities (the leases of a lock, a job that waits, a session) and the
+      stores themselves are on <a href="/records/">the records page</a>.
+    </p>
     <Fragment slot="after-define">
       <h4 id="repo-methods">The calls of a repository</h4>
       <div class="ly-table">

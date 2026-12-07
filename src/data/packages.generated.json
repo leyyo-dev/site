@@ -594,7 +594,7 @@
         },
         {
           "name": "@leyyo/caller-idempotency-records",
-          "description": "The durable store of the Leyyo idempotency keys on the system records of @leyyo/entity-records: one collection on any entity store, writes by revision, the store's clock and a scheduled expiry",
+          "description": "The durable store of the Leyyo idempotency keys on the system records of @leyyo/record: one collection on any record store, writes by revision, the store's clock and a scheduled expiry",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -658,7 +658,7 @@
         },
         {
           "name": "@leyyo/caller-session",
-          "description": "Caller middleware of the Leyyo platform: sessions of HTTP calls, their id in a signed cookie, kept in a store (memory, or the system records of an entity store with @leyyo/caller-session-records)",
+          "description": "Caller middleware of the Leyyo platform: sessions of HTTP calls, their id in a signed cookie, kept in a store (memory, or the system records of a record store with @leyyo/caller-session-records)",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -669,7 +669,7 @@
         },
         {
           "name": "@leyyo/caller-session-records",
-          "description": "The durable store of the Leyyo sessions on the system records of @leyyo/entity-records: one collection on any entity store, writes by revision, the store's clock and expiry",
+          "description": "The durable store of the Leyyo sessions on the system records of @leyyo/record: one collection on any record store, writes by revision, the store's clock and expiry",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -1030,7 +1030,7 @@
     },
     {
       "repo": "delayed-mono",
-      "description": "Delayed jobs of the Leyyo platform: one-off jobs that run at a time, wait in a store the application attaches (the system records of any entity store), and can be tied to records",
+      "description": "Delayed jobs of the Leyyo platform: one-off jobs that run at a time, wait in a store the application attaches (the system records of any record store), and can be tied to records",
       "packages": [
         {
           "name": "@leyyo/delayed",
@@ -1051,7 +1051,7 @@
         },
         {
           "name": "@leyyo/delayed-records",
-          "description": "The store of Leyyo delayed jobs on the system records of @leyyo/entity-records: jobs wait in a collection of any entity store, claimed by one pod at a time",
+          "description": "The store of Leyyo delayed jobs on the system records of @leyyo/record: jobs wait in a collection of any record store, claimed by one pod at a time",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -1484,64 +1484,13 @@
         },
         {
           "name": "@leyyo/entity-clickhouse",
-          "description": "Entity stores of @leyyo/entity on ClickHouse, over @leyyo/columnar-clickhouse: a replica of the records fed from the outbox (CDC), with plain columns for date parts and exchange values",
+          "description": "Record stores of @leyyo/entity on ClickHouse, over @leyyo/columnar-clickhouse: a replica of the records fed from the outbox (CDC), with plain columns for date parts and exchange values",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
             "entity",
             "clickhouse",
             "columnar"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-cosmos",
-          "description": "Entity stores of @leyyo/entity on Azure Cosmos DB (NoSQL API), over @leyyo/document-cosmos: every collection in one container, one logical partition",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "cosmos",
-            "azure"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-couchbase",
-          "description": "Entity stores of @leyyo/entity on Couchbase, over @leyyo/document-couchbase",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "couchbase"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-document",
-          "description": "Entity stores on the document stores of @leyyo/document: the shared part of the Couchbase, MongoDB, Firestore and DynamoDB adapters",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "entity",
-            "document"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-dynamodb",
-          "description": "Entity stores of @leyyo/entity on DynamoDB, over @leyyo/document-dynamodb",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "dynamodb"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-firestore",
-          "description": "Entity stores of @leyyo/entity on Firestore, over @leyyo/document-firestore",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "firestore"
           ]
         },
         {
@@ -1565,80 +1514,8 @@
           ]
         },
         {
-          "name": "@leyyo/entity-mongodb",
-          "description": "Entity stores of @leyyo/entity on MongoDB, over @leyyo/document-mongodb",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "mongodb"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-mssql",
-          "description": "Entity stores of @leyyo/entity on Microsoft SQL Server 2025 and Azure SQL, over @leyyo/sql-mssql: a (key, value json, cas) table per collection on the native json type",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "mssql",
-            "sqlserver"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-mysql",
-          "description": "Entity stores of @leyyo/entity on MySQL, over @leyyo/sql-mysql: a (key, value JSON, cas) table per collection",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "mysql"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-oracle",
-          "description": "Entity stores of @leyyo/entity on Oracle Database 21c and later, over @leyyo/sql-oracle: a (key, value json, cas) table per collection on the native JSON type",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "oracle"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-postgres",
-          "description": "Entity stores of @leyyo/entity on PostgreSQL, over @leyyo/sql-postgres: a (key, value jsonb, cas) table per collection",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "postgres",
-            "postgresql"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-records",
-          "description": "System records of the Leyyo platform on any entity store: typed collections with indexes and a TTL, writes by revision, atomic claims of due records, expiry and the store's clock",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "entity",
-            "records"
-          ]
-        },
-        {
-          "name": "@leyyo/entity-sql",
-          "description": "Entity stores on the SQL databases of @leyyo/sql: a (key, value, cas) table per collection, the shared part of the PostgreSQL, MySQL, MSSQL and Oracle adapters",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "entity",
-            "sql"
-          ]
-        },
-        {
           "name": "@leyyo/entity-testing",
-          "description": "The shared tests of the entity packages of the Leyyo platform, on Vitest (entityStoreSuite, entityStoreUniqueSuite): a dev dependency of their tests, never of production code",
+          "description": "The shared tests of the entity repositories of the Leyyo platform, on Vitest (entityRepoSuite): a dev dependency of their tests, never of production code",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -1700,7 +1577,7 @@
         },
         {
           "name": "@leyyo/file-chunked-records",
-          "description": "The store of chunked uploads on the system records of @leyyo/entity-records: uploads, their chunks and their kept parts in three collections of any entity store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB)",
+          "description": "The store of chunked uploads on the system records of @leyyo/record: uploads, their chunks and their kept parts in three collections of any record store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB)",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -1862,7 +1739,7 @@
         },
         {
           "name": "@leyyo/flow-records",
-          "description": "The runs of the Leyyo flow engine on the system records of @leyyo/entity-records: one record per run, written by revision, on any entity store",
+          "description": "The runs of the Leyyo flow engine on the system records of @leyyo/record: one record per run, written by revision, on any record store",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -1885,7 +1762,7 @@
         },
         {
           "name": "@leyyo/flow-saga-temporal",
-          "description": "Sagas of @leyyo/flow-saga on Temporal: the same step definitions, with the state, the retries, the waits and the deadlines kept by a Temporal cluster instead of the entity store",
+          "description": "Sagas of @leyyo/flow-saga on Temporal: the same step definitions, with the state, the retries, the waits and the deadlines kept by a Temporal cluster instead of the record store",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -2626,7 +2503,7 @@
         },
         {
           "name": "@leyyo/lock-records",
-          "description": "The store of Leyyo locks on the system records of @leyyo/entity-records: a lease per key in one collection of any entity store, taken by revision, measured by the store's clock",
+          "description": "The store of Leyyo locks on the system records of @leyyo/record: a lease per key in one collection of any record store, taken by revision, measured by the store's clock",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -3193,7 +3070,7 @@
         },
         {
           "name": "@leyyo/protect-entity",
-          "description": "Key store of @leyyo/protect on @leyyo/entity: the keys of the data protection ring as records of an entity, in the application's entity store",
+          "description": "Key store of @leyyo/protect on @leyyo/entity: the keys of the data protection ring as records of an entity, in the application's record store",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -3326,6 +3203,142 @@
           "stability": "stable",
           "tags": [
             "queue",
+            "testing"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "record-mono",
+      "description": "The records of the Leyyo platform: one contract for leyyo's own persistence (keys, revisions, claims, TTL, the clock, the schema) and its stores on every database",
+      "packages": [
+        {
+          "name": "@leyyo/record",
+          "description": "The records of the Leyyo platform: one contract for leyyo's own persistence (keys, revisions, claims, TTL, the clock, the schema) and its stores on every database",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": []
+        },
+        {
+          "name": "@leyyo/record-cosmos",
+          "description": "Record stores of @leyyo/record on Azure Cosmos DB (NoSQL API), over @leyyo/document-cosmos: every collection in one container, one logical partition",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "cosmos",
+            "azure"
+          ]
+        },
+        {
+          "name": "@leyyo/record-couchbase",
+          "description": "Record stores of @leyyo/record on Couchbase, over @leyyo/document-couchbase",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "couchbase"
+          ]
+        },
+        {
+          "name": "@leyyo/record-document",
+          "description": "Record stores on the document stores of @leyyo/document: the shared part of the Couchbase, MongoDB, Firestore and DynamoDB adapters",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "record",
+            "document"
+          ]
+        },
+        {
+          "name": "@leyyo/record-dynamodb",
+          "description": "Record stores of @leyyo/record on DynamoDB, over @leyyo/document-dynamodb",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "dynamodb"
+          ]
+        },
+        {
+          "name": "@leyyo/record-firestore",
+          "description": "Record stores of @leyyo/record on Firestore, over @leyyo/document-firestore",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "firestore"
+          ]
+        },
+        {
+          "name": "@leyyo/record-mongodb",
+          "description": "Record stores of @leyyo/record on MongoDB, over @leyyo/document-mongodb",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "mongodb"
+          ]
+        },
+        {
+          "name": "@leyyo/record-mssql",
+          "description": "Record stores of @leyyo/record on Microsoft SQL Server 2025 and Azure SQL, over @leyyo/sql-mssql: a (key, value json, cas) table per collection on the native json type",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "mssql",
+            "sqlserver"
+          ]
+        },
+        {
+          "name": "@leyyo/record-mysql",
+          "description": "Record stores of @leyyo/record on MySQL, over @leyyo/sql-mysql: a (key, value JSON, cas) table per collection",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "mysql"
+          ]
+        },
+        {
+          "name": "@leyyo/record-oracle",
+          "description": "Record stores of @leyyo/record on Oracle Database 21c and later, over @leyyo/sql-oracle: a (key, value json, cas) table per collection on the native JSON type",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "oracle"
+          ]
+        },
+        {
+          "name": "@leyyo/record-postgres",
+          "description": "Record stores of @leyyo/record on PostgreSQL, over @leyyo/sql-postgres: a (key, value jsonb, cas) table per collection",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "postgres",
+            "postgresql"
+          ]
+        },
+        {
+          "name": "@leyyo/record-sql",
+          "description": "Record stores on the SQL databases of @leyyo/sql: a (key, value, cas) table per collection, the shared part of the PostgreSQL, MySQL, MSSQL and Oracle adapters",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "record",
+            "sql"
+          ]
+        },
+        {
+          "name": "@leyyo/record-testing",
+          "description": "The shared tests of the record packages of the Leyyo platform, on Vitest (recordStoreSuite, recordStoreUniqueSuite): a dev dependency of their tests, never of production code",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "record",
             "testing"
           ]
         }
@@ -3560,7 +3573,7 @@
         },
         {
           "name": "@leyyo/scheduler-records",
-          "description": "The store of the Leyyo scheduler on the system records of @leyyo/entity-records: one run per scheduled time, the run history and the controls in two collections of any entity store",
+          "description": "The store of the Leyyo scheduler on the system records of @leyyo/record: one run per scheduled time, the run history and the controls in two collections of any record store",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -4929,7 +4942,7 @@
         },
         {
           "name": "@leyyo/webhook-records",
-          "description": "The store of @leyyo/webhook on the system records of @leyyo/entity-records: endpoints, messages, deliveries and attempts in four collections of any entity store, claimed with a lease",
+          "description": "The store of @leyyo/webhook on the system records of @leyyo/record: endpoints, messages, deliveries and attempts in four collections of any record store, claimed with a lease",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [

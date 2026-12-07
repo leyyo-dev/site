@@ -43,7 +43,7 @@
       },
       {
         "label": "refund",
-        "code": "\"503 leyyo.core.InternalError\""
+        "code": "\"503 leyyo.core.ServiceUnavailableError\""
       },
       {
         "label": "refundAgain",

@@ -1,12 +1,12 @@
 /**
  * The webhook stores page (`/webhook-stores/`): `@leyyo/webhook-records` of leyyo/webhook-mono,
  * where `@leyyo/webhook` keeps endpoints, messages, deliveries and attempts as system records of
- * `@leyyo/entity-records` on any entity store. Which store (memory or records); what to attach;
+ * `@leyyo/record` on any record store. Which store (memory or records); what to attach;
  * the collections and how a delivery carries its claim; the schema step `webhook`; the write
  * order that needs no transaction; claims and tries; the store's clock; testing; a store of your
  * own and the shared suite.
  *
- * The examples run in memory: `MemoryEntityStore` of `@leyyo/entity/testing` stands for the
+ * The examples run in memory: `MemoryRecordStore` of `@leyyo/record/testing` stands for the
  * PostgreSQL or MongoDB a service runs, as on the locks page. Where a store is shown on its own its
  * records are written with fixed ids and times (hidden on the page), so the outputs are the same
  * on every run. The page draws them `natural` (`src/components/natural.ts`), one scenario each.
@@ -38,11 +38,11 @@ const delivery = (id: string, nextAtSeconds: number) => ({
 });
 // hide-end`;
 
-/** An application with the memory entity store as its store `main`, all of it hidden. */
+/** An application with the memory record store as its store `main`, all of it hidden. */
 const ENTITY_APP_HIDDEN = `// hide-start
 const app = await testKit.app({
-  classes: [EntityStoreHost],
-  setup: () => void MemoryEntityStore.create().attach(), // stands for PostgresEntityStore.create().database('main').attach()
+  classes: [RecordStoreHost],
+  setup: () => void MemoryRecordStore.create().attach(), // stands for PostgresRecordStore.create().database('main').attach()
 });
 // hide-end`;
 
@@ -57,8 +57,8 @@ const SENDING_SETUP = (
     MemoryHttpClientProvider.create().client({ timeoutMs: 1000 }).handle(() => ({ status: ${String(status)}, headers: {}, body: new Uint8Array() })).attach();`;
 
 /** The imports of that hidden part. */
-const SENDING_IMPORTS = `import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+const SENDING_IMPORTS = `import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
 import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
@@ -71,13 +71,13 @@ export const WEBHOOK_STORES_SECTIONS: readonly PiiSink[] = [
     principles: ['solid-d'],
     label: 'Which store',
     summary:
-      "`@leyyo/webhook` keeps everything in one store the application attaches once, `webhooks.use(store)`, so nothing is lost on a restart and every delivery is sent by one pod at a time. There are two. `recordsWebhookStore({ store: 'main' })` of `@leyyo/webhook-records` is the one for an application: it keeps endpoints, messages, deliveries and attempts as system records of `@leyyo/entity-records` on the entity store the repositories already use, so webhooks run on every database the entity stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. `memoryWebhookStore()` of `@leyyo/webhook/testing` keeps them in one process: for tests and scripts, never for a service, since every pod would keep its own deliveries and a restart would lose them. Pick the records store on the database the service already runs. There is no store on a cache: Redis keeps nothing for sure, and a lost delivery is an event the receiver never hears of. The secret of an endpoint is never kept as the owner was shown it: it is protected by `@leyyo/protect`.",
+      "`@leyyo/webhook` keeps everything in one store the application attaches once, `webhooks.use(store)`, so nothing is lost on a restart and every delivery is sent by one pod at a time. There are two. `recordsWebhookStore({ store: 'main' })` of `@leyyo/webhook-records` is the one for an application: it keeps endpoints, messages, deliveries and attempts as system records of `@leyyo/record` on the record store the repositories already use, so webhooks run on every database the record stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. `memoryWebhookStore()` of `@leyyo/webhook/testing` keeps them in one process: for tests and scripts, never for a service, since every pod would keep its own deliveries and a restart would lose them. Pick the records store on the database the service already runs. There is no store on a cache: Redis keeps nothing for sure, and a lost delivery is an event the receiver never hears of. The secret of an endpoint is never kept as the owner was shown it: it is protected by `@leyyo/protect`.",
     examples: [
       {
         id: 'webhook-stores-first',
         title: 'Keep the webhooks in the database the service already has',
         intro:
-          'Velo’s billing service keeps its invoices in PostgreSQL through an entity store, and the team did not want a Redis just for webhook retries. The records store puts the webhooks in the same database, so a delivery survives any restart and support can read it. Here the memory entity store stands for PostgreSQL; the keys of `@leyyo/protect` and a receiver that answers 204 are set up out of sight. After an endpoint, an event and one round of the sender, the records tell what happened.',
+          'Velo’s billing service keeps its invoices in PostgreSQL through a record store, and the team did not want a Redis just for webhook retries. The records store puts the webhooks in the same database, so a delivery survives any restart and support can read it. Here the memory record store stands for PostgreSQL; the keys of `@leyyo/protect` and a receiver that answers 204 are set up out of sight. After an endpoint, an event and one round of the sender, the records tell what happened.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts
@@ -85,16 +85,16 @@ ${SENDING_IMPORTS}
 import { webhookEndpoints, webhooks } from '@leyyo/webhook';
 import { recordsWebhookStore } from '@leyyo/webhook-records';
 
-const store = recordsWebhookStore({ store: 'main' }); // the entity store of the invoices
+const store = recordsWebhookStore({ store: 'main' }); // the record store of the invoices
 // hide-start
 const app = await testKit.app({
-  classes: [EntityStoreHost],
+  classes: [RecordStoreHost],
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
   setup: async () => {
 ${SENDING_SETUP(204)}
 // hide-end
-MemoryEntityStore.create().attach(); // hide
-// PostgresEntityStore.create().database('main').attach(); the entity store "main" of the repositories
+MemoryRecordStore.create().attach(); // hide
+// PostgresRecordStore.create().database('main').attach(); the record store "main" of the repositories
 webhooks.use(store);
 // hide-start
   },
@@ -121,19 +121,19 @@ await app.stop(); // hide`,
     principles: ['solid-d', 'fail-fast'],
     label: 'What to attach',
     summary:
-      "`recordsWebhookStore({ store, clockRefreshMs })` (`RecordsWebhookStoreOptions`) takes the entity store by its name, `main` when left out, never a driver: the application attaches the entity store as it does for its repositories (`PostgresEntityStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the webhooks follow. The store's `name`, in the logs and in `started { store }`, is `records:{store}`. `clockRefreshMs` (10 s) is how long the offset to the store's clock is used before it is read again (the clock, below). `open()`, which `WebhookHost` calls when the application gets ready, starts the four collections: it finds the entity store and checks that it has what the store needs, claims, expiry and a clock. An entity store that is not attached stops the start (`leyyo.entity.store.not-found`), and so does one without claims, expiry or a clock, ClickHouse (`leyyo.entity.store.no-capability`). These are the developer errors of `@leyyo/entity-records` and `@leyyo/entity`; the store has none of its own. Why on the record layer rather than SQL and document code of its own: one claim, one clock and one write order on every database, the same ones the locks and the idempotency keys use, and one package to keep instead of two. The package is experimental (0.1.0): no stability promise yet.",
+      "`recordsWebhookStore({ store, clockRefreshMs })` (`RecordsWebhookStoreOptions`) takes the record store by its name, `main` when left out, never a driver: the application attaches the record store as it does for its repositories (`PostgresRecordStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the webhooks follow. The store's `name`, in the logs and in `started { store }`, is `records:{store}`. `clockRefreshMs` (10 s) is how long the offset to the store's clock is used before it is read again (the clock, below). `open()`, which `WebhookHost` calls when the application gets ready, starts the four collections: it finds the record store and checks that it has what the store needs, claims, expiry and a clock. A record store that is not attached stops the start (`leyyo.record.store.not-found`), and so does one without claims, expiry or a clock, ClickHouse (`leyyo.record.store.no-capability`). These are the developer errors of `@leyyo/record` and `@leyyo/entity`; the store has none of its own. Why on the record layer rather than SQL and document code of its own: one claim, one clock and one write order on every database, the same ones the locks and the idempotency keys use, and one package to keep instead of two. The package is experimental (0.1.0): no stability promise yet.",
     examples: [
       {
         id: 'webhook-stores-not-found',
         title: 'A store named after the wrong database stops the start',
         intro:
-          'The billing service attaches its entity store as `main`, and a developer wrote the webhook store for `billing`, the name of the database. The start stops at once with a key that says what is missing, instead of a pod that starts fine and fails on its first emit.',
+          'The billing service attaches its record store as `main`, and a developer wrote the webhook store for `billing`, the name of the database. The start stops at once with a key that says what is missing, instead of a pod that starts fine and fails on its first emit.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts
 import type { DeveloperError } from '@leyyo/core';
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { recordsWebhookStore } from '@leyyo/webhook-records';
 
@@ -154,18 +154,18 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'Collections and indexes',
     summary:
-      "Four collections in the namespace `webhook` of the record layer, named with the prefix `LEYYO_TABLE_PREFIX` of `@leyyo/entity-records` (`leyyo_` by default): tables on a SQL database, collections on a document one. `leyyo_webhook_endpoints` (key: the id; index `owner` on owner and createdAt; the secrets protected), `leyyo_webhook_messages` (key: the id; the body exactly as sent), `leyyo_webhook_deliveries` (key: the id; indexes `due` on dueAt for the claim, `owner` and `endpoint` with createdAt and `message` on messageId for the lists, `status` with createdAt) and `leyyo_webhook_attempts` (key `{deliveryId}:{attempt}:{at}`; indexes `delivery` on deliveryId and attempt, `at` on atMs for the pruning). A delivery carries `dueAt`, its `nextAt` in milliseconds, only while it may be claimed (`pending`, `failed`), and nothing once it succeeded or died; while a pod holds it, `claimedBy` (the pod) and `claimUntil` (the end of the lease in milliseconds), which the store gives back to the sender as `claimedUntil`. So the claim needs one condition and one index. The lists of the routes read the entity store's collection on the same indexes, since the record layer's `find` takes no offset and gives no count. `store.planSchema()`, or `webhooks.planSchema()` for the attached store, lists what the schema step makes.",
+      "Four collections in the namespace `webhook` of the record layer, named with the prefix `LEYYO_TABLE_PREFIX` of `@leyyo/record` (`leyyo_` by default): tables on a SQL database, collections on a document one. `leyyo_webhook_endpoints` (key: the id; index `owner` on owner and createdAt; the secrets protected), `leyyo_webhook_messages` (key: the id; the body exactly as sent), `leyyo_webhook_deliveries` (key: the id; indexes `due` on dueAt for the claim, `owner` and `endpoint` with createdAt and `message` on messageId for the lists, `status` with createdAt) and `leyyo_webhook_attempts` (key `{deliveryId}:{attempt}:{at}`; indexes `delivery` on deliveryId and attempt, `at` on atMs for the pruning). A delivery carries `dueAt`, its `nextAt` in milliseconds, only while it may be claimed (`pending`, `failed`), and nothing once it succeeded or died; while a pod holds it, `claimedBy` (the pod) and `claimUntil` (the end of the lease in milliseconds), which the store gives back to the sender as `claimedUntil`. So the claim needs one condition and one index. The lists of the routes read the record store's collection on the same indexes, since the record layer's `find` takes no offset and gives no count. `store.planSchema()`, or `webhooks.planSchema()` for the attached store, lists what the schema step makes.",
     examples: [
       {
         id: 'webhook-stores-record',
         title: 'Follow one delivery through leyyo_webhook_deliveries',
         intro:
-          'Support at Velo asked why a delivery in the table has a number in `dueAt` one minute and nothing the next. Watch one delivery from waiting to claimed to done. It is written straight to the store with fixed times, claimed by `pod-a` and sent; the memory entity store stands for PostgreSQL.',
+          'Support at Velo asked why a delivery in the table has a number in `dueAt` one minute and nothing the next. Watch one delivery from waiting to claimed to done. It is written straight to the store with fixed times, claimed by `pod-a` and sent; the memory record store stands for PostgreSQL.',
         kind: 'run',
         logs: false,
         code: `// scripts/inspect-delivery.ts: one delivery, by hand, on a scratch database
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { recordsWebhookStore } from '@leyyo/webhook-records';
 
@@ -206,29 +206,29 @@ await app.stop(); // hide`,
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
-      "The collections and their indexes are the schema step `webhook` of `@leyyo/core` (`schemaSteps`), next to `entity`, `delayed`, `lock` and the steps of the other packages that keep data, made the way the delayed jobs make theirs (see the delayed jobs' schema). The record layer adds its own step for the same four collections, `records.webhook.main` (the system records of the entity page), so `leyyo run core.schema` without `--step` runs both and the second finds everything made. At the start: `WebhookHost` makes them before the sender opens its store when `schemaSteps.isOnStart` says so: `WEBHOOK_SCHEMA_ON_START` (`WebhookSchemaConfig`) for webhooks alone, else `SCHEMA_ON_START` of the core, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`. So a developer's `npm start` makes them, `DEPLOY_ENV=production` alone starts without making them, `WEBHOOK_SCHEMA_ON_START=true` makes them in production too, and `WEBHOOK_SCHEMA_ON_START=false` (or `SCHEMA_ON_START=false`, for every package) keeps them from being made in development: neither `WebhookHost` nor `open` of the records store makes them then. As a deploy step: a Kubernetes Job or an init container runs `leyyo run core.schema` (`--step records.webhook.main` for this one, `--dry-run` for the plan) with a user allowed to change the schema, before the new version starts. The step is `ensure()` of the record layer: it makes what is missing and leaves what exists, so it may run again and on several pods. `store.applySchema()` does it at once, for a test or a script. A version started before the step does not get far: `open` of the records store starts its four collections, and one whose table or indexes are missing stops it with `leyyo.entity.records.missing-collection` (the system records of the entity page). The memory store has no schema, so nothing is made and no config is read.",
+      "The collections and their indexes are the schema step `webhook` of `@leyyo/core` (`schemaSteps`), next to `entity`, `delayed`, `lock` and the steps of the other packages that keep data, made the way the delayed jobs make theirs (see the delayed jobs' schema). The record layer adds its own step for the same four collections, `records.webhook.main` (the system records of the entity page), so `leyyo run core.schema` without `--step` runs both and the second finds everything made. At the start: `WebhookHost` makes them before the sender opens its store when `schemaSteps.isOnStart` says so: `WEBHOOK_SCHEMA_ON_START` (`WebhookSchemaConfig`) for webhooks alone, else `SCHEMA_ON_START` of the core, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`. So a developer's `npm start` makes them, `DEPLOY_ENV=production` alone starts without making them, `WEBHOOK_SCHEMA_ON_START=true` makes them in production too, and `WEBHOOK_SCHEMA_ON_START=false` (or `SCHEMA_ON_START=false`, for every package) keeps them from being made in development: neither `WebhookHost` nor `open` of the records store makes them then. As a deploy step: a Kubernetes Job or an init container runs `leyyo run core.schema` (`--step records.webhook.main` for this one, `--dry-run` for the plan) with a user allowed to change the schema, before the new version starts. The step is `ensure()` of the record layer: it makes what is missing and leaves what exists, so it may run again and on several pods. `store.applySchema()` does it at once, for a test or a script. A version started before the step does not get far: `open` of the records store starts its four collections, and one whose table or indexes are missing stops it with `leyyo.record.missing-collection` (the system records of the entity page). The memory store has no schema, so nothing is made and no config is read.",
     examples: [
       {
         id: 'webhook-stores-schema-step',
         title: 'In production the deploy Job makes the collections, not the app',
         intro:
-          'In production ten pods start at once, and ten pods racing to create the same tables is how a deploy fails at 3 a.m. So the collections are made once, by the Job that runs before the new version: `leyyo run core.schema --step records.webhook.main` runs the step `records.webhook.main` of `schemaSteps` on the store the application attached. Velo’s DBA reads the plan of the dry run first. Why a step and not a migration file: the same step makes the collections of each database the entity stores run on, the way that database names them.',
+          'In production ten pods start at once, and ten pods racing to create the same tables is how a deploy fails at 3 a.m. So the collections are made once, by the Job that runs before the new version: `leyyo run core.schema --step records.webhook.main` runs the step `records.webhook.main` of `schemaSteps` on the store the application attached. Velo’s DBA reads the plan of the dry run first. Why a step and not a migration file: the same step makes the collections of each database the record stores run on, the way that database names them.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts, as the deploy Job starts it
 import { schemaSteps } from '@leyyo/core';
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { webhooks } from '@leyyo/webhook';
 import { recordsWebhookStore } from '@leyyo/webhook-records';
 
 // hide-start
 const job = await testKit.app({
-  classes: [EntityStoreHost],
+  classes: [RecordStoreHost],
   config: { DEPLOY_ENV: 'production' },
   setup: () => {
-    MemoryEntityStore.create().attach(); // stands for PostgresEntityStore.create().database('main').attach()
+    MemoryRecordStore.create().attach(); // stands for PostgresRecordStore.create().database('main').attach()
 // hide-end
 // started with DEPLOY_ENV=production
 webhooks.use(recordsWebhookStore({ store: 'main' }));
@@ -259,7 +259,7 @@ await job.stop(); // hide`,
         id: 'webhook-stores-keyed',
         title: 'The same paid invoice, emitted by two pods at once',
         intro:
-          'A payment provider told two pods of the billing service about the same paid invoice within a millisecond, and each emitted it with the key of the invoice. Without a transaction to lean on, the message’s insert decides: one emit adds the message and its deliveries, the other is told it was kept and writes nothing. The partner has two endpoints and gets one call on each. The memory entity store stands for MongoDB; the key ring is set up out of sight.',
+          'A payment provider told two pods of the billing service about the same paid invoice within a millisecond, and each emitted it with the key of the invoice. Without a transaction to lean on, the message’s insert decides: one emit adds the message and its deliveries, the other is told it was kept and writes nothing. The partner has two endpoints and gets one call on each. The memory record store stands for MongoDB; the key ring is set up out of sight.',
         kind: 'run',
         logs: false,
         code: `// src/invoices/invoice-paid.handler.ts
@@ -270,11 +270,11 @@ import { recordsWebhookStore } from '@leyyo/webhook-records';
 // hide-start
 const store = recordsWebhookStore({ store: 'main' });
 const app = await testKit.app({
-  classes: [EntityStoreHost],
+  classes: [RecordStoreHost],
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
   setup: async () => {
 ${SENDING_SETUP(204)}
-    MemoryEntityStore.create().attach();
+    MemoryRecordStore.create().attach();
     webhooks.use(store);
   },
 });
@@ -311,8 +311,8 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// scripts/inspect-claims.ts: the sender's round, by hand, on a scratch database
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { recordsWebhookStore } from '@leyyo/webhook-records';
 
@@ -353,7 +353,7 @@ await app.stop(); // hide`,
         id: 'webhook-stores-clock',
         title: 'A pod whose clock runs ahead does not retry early',
         intro:
-          'Acme’s server answered 500 to the first try, so the retry is due 5 seconds later by Svix’s schedule. Then the round of `pod-b` runs, a pod whose clock runs 30 seconds ahead of PostgreSQL’s. By its own clock the retry would be 25 seconds overdue and Acme would get a second call at once; the round runs at the store’s clock and leaves it for later. The memory entity store stands for PostgreSQL, with the clock of the database out of sight, and the 30 seconds are set by hand.',
+          'Acme’s server answered 500 to the first try, so the retry is due 5 seconds later by Svix’s schedule. Then the round of `pod-b` runs, a pod whose clock runs 30 seconds ahead of PostgreSQL’s. By its own clock the retry would be 25 seconds overdue and Acme would get a second call at once; the round runs at the store’s clock and leaves it for later. The memory record store stands for PostgreSQL, with the clock of the database out of sight, and the 30 seconds are set by hand.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts: webhooks.use(recordsWebhookStore({ store: 'main' }));
@@ -364,12 +364,12 @@ import { recordsWebhookStore } from '@leyyo/webhook-records'; // hide
 // hide-start
 const podClock = Date.now;
 const app = await testKit.app({
-  classes: [EntityStoreHost],
+  classes: [RecordStoreHost],
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
   settings: { 'leyyo.webhook.WebhookSettings': { jitter: 0 } },
   setup: async () => {
 ${SENDING_SETUP(500)}
-    MemoryEntityStore.create().clock(() => podClock()).attach();
+    MemoryRecordStore.create().clock(() => podClock()).attach();
     webhooks.use(recordsWebhookStore({ store: 'main', clockRefreshMs: 0 }));
   },
 });
@@ -395,30 +395,30 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'Testing',
     summary:
-      "Two ways to keep the webhooks in a test, both without a database. `memoryWebhookStore()` of `@leyyo/webhook/testing` (it loads no Vitest) is the quick one for the tests of a service: what it emits, what a receiver answered, a retry, a pause; the page of sending webhooks shows it with the memory receiver. Where the test should run the same code as production, give it the records store on `MemoryEntityStore` of `@leyyo/entity/testing`: the claims, the write order and the store's clock are the record layer's, and `.clock(fn)` of the memory entity store moves the store's clock by hand. The store's collections are made with `store.applySchema()`. Between tests, `entityStores.$testReset()` forgets the entity stores and `testResets.$testRun()` of `@leyyo/core` the store of `webhooks`, so each test attaches its own. The records store runs the shared suite of the stores on the memory entity store always, and on PostgreSQL, MySQL, MongoDB and Couchbase when their keys are set (`SQL_POSTGRES_*`, `SQL_MYSQL_*`, `DOCUMENT_MONGODB_*`, `DOCUMENT_COUCHBASE_*`), each in a schema, database or scope of its own.",
+      "Two ways to keep the webhooks in a test, both without a database. `memoryWebhookStore()` of `@leyyo/webhook/testing` (it loads no Vitest) is the quick one for the tests of a service: what it emits, what a receiver answered, a retry, a pause; the page of sending webhooks shows it with the memory receiver. Where the test should run the same code as production, give it the records store on `MemoryRecordStore` of `@leyyo/record/testing`: the claims, the write order and the store's clock are the record layer's, and `.clock(fn)` of the memory record store moves the store's clock by hand. The store's collections are made with `store.applySchema()`. Between tests, `recordStores.$testReset()` forgets the record stores and `testResets.$testRun()` of `@leyyo/core` the store of `webhooks`, so each test attaches its own. The records store runs the shared suite of the stores on the memory record store always, and on PostgreSQL, MySQL, MongoDB and Couchbase when their keys are set (`SQL_POSTGRES_*`, `SQL_MYSQL_*`, `DOCUMENT_MONGODB_*`, `DOCUMENT_COUCHBASE_*`), each in a schema, database or scope of its own.",
     examples: [
       {
         id: 'webhook-stores-test',
-        title: 'The records store in a test, on the memory entity store',
+        title: 'The records store in a test, on the memory record store',
         intro:
           'Velo’s billing tests check that an invoice paid twice reaches the partner once, and the team wanted the claim and the write order of production in that test, not those of a map in memory.',
         kind: 'code',
         code: `// test/invoice-webhooks.test.ts
 import { beforeEach } from 'vitest';
-import { entityStores } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { recordStores } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { webhooks } from '@leyyo/webhook';
 import { recordsWebhookStore } from '@leyyo/webhook-records';
 
 beforeEach(async () => {
-  entityStores.$testReset();
-  await MemoryEntityStore.create('main').attach().connect();
+  recordStores.$testReset();
+  await MemoryRecordStore.create('main').attach().connect();
   const store = recordsWebhookStore({ store: 'main' });
   await store.applySchema();
   webhooks.use(store);
 });`,
         result:
-          'Every test runs on an empty entity store `main`, with the claims, the clock and the write order the service has in production.',
+          'Every test runs on an empty record store `main`, with the claims, the clock and the write order the service has in production.',
       },
     ],
     nest: 'A mocked repository, or a test database the whole suite shares.',
@@ -429,13 +429,13 @@ beforeEach(async () => {
     principles: ['solid-l', 'dry'],
     label: 'A store of your own',
     summary:
-      'A store on a database the entity stores already reach needs none of this: the records store is such a store, a few calls on the system records of `@leyyo/entity-records`. For anything else a store is a `WebhookStore`: `name` (for logs), `open()` (resolve and check what it is plugged into, called once before the first use; a failed open is tried again by the next call), optional `now()` (the store’s clock, above), optional `planSchema()` and `applySchema()` (the step `webhook`), `addEndpoint`, `findEndpoint`, `updateEndpoint(id, patch)` (`EndpointPatch`: a field left out stays, `null` clears it; gives the endpoint as written, `undefined` when gone), `removeEndpoint` (its deliveries stay), `listEndpoints(owner, page)` (the oldest first, then by id), `endpointsOf(owner)` (those not disabled: where a new message goes), `addMessage`, `findMessage`, `addDelivery` (a replay), `findDelivery`, `claimDue`, `postpone`, `finishTry`, `listDeliveries(filter, page)` (`DeliveryFilter`, the latest created first, then by id), `listAttempts` and `pruneAttempts(before)`. A page is a `PageRequest` (`limit`, `offset`) and the answer a `StorePage` (`items`, `total`). Records are `WebhookEndpointRecord` (the endpoint with `secret`, `previousSecret` and `previousUntil`, protected), `WebhookMessageRecord`, `WebhookDeliveryRecord` (with `claimedBy` and `claimedUntil`) and `WebhookAttemptRecord`. A method that changes a record is atomic for it, across pods; a store without transactions writes a message in the order above. The shared suite proves it: `webhookStoreSuite(name, create)` of `@leyyo/webhook-testing` (it loads Vitest) runs the contract against a new store per test, as the records store does in its own tests.',
+      'A store on a database the record stores already reach needs none of this: the records store is such a store, a few calls on the system records of `@leyyo/record`. For anything else a store is a `WebhookStore`: `name` (for logs), `open()` (resolve and check what it is plugged into, called once before the first use; a failed open is tried again by the next call), optional `now()` (the store’s clock, above), optional `planSchema()` and `applySchema()` (the step `webhook`), `addEndpoint`, `findEndpoint`, `updateEndpoint(id, patch)` (`EndpointPatch`: a field left out stays, `null` clears it; gives the endpoint as written, `undefined` when gone), `removeEndpoint` (its deliveries stay), `listEndpoints(owner, page)` (the oldest first, then by id), `endpointsOf(owner)` (those not disabled: where a new message goes), `addMessage`, `findMessage`, `addDelivery` (a replay), `findDelivery`, `claimDue`, `postpone`, `finishTry`, `listDeliveries(filter, page)` (`DeliveryFilter`, the latest created first, then by id), `listAttempts` and `pruneAttempts(before)`. A page is a `PageRequest` (`limit`, `offset`) and the answer a `StorePage` (`items`, `total`). Records are `WebhookEndpointRecord` (the endpoint with `secret`, `previousSecret` and `previousUntil`, protected), `WebhookMessageRecord`, `WebhookDeliveryRecord` (with `claimedBy` and `claimedUntil`) and `WebhookAttemptRecord`. A method that changes a record is atomic for it, across pods; a store without transactions writes a message in the order above. The shared suite proves it: `webhookStoreSuite(name, create)` of `@leyyo/webhook-testing` (it loads Vitest) runs the contract against a new store per test, as the records store does in its own tests.',
     examples: [
       {
         id: 'webhook-stores-suite',
         title: 'The shared suite on a store of your own',
         intro:
-          'Velo’s platform team wanted the webhooks in their Cassandra cluster, which no entity store covers. They wrote a store of their own and ran the same suite the records store passes; one line runs the whole contract, on a fresh database per test.',
+          'Velo’s platform team wanted the webhooks in their Cassandra cluster, which no record store covers. They wrote a store of their own and ran the same suite the records store passes; one line runs the whole contract, on a fresh database per test.',
         kind: 'code',
         code: `// test/table-store.test.ts of a package with its own store
 import { webhookStoreSuite } from '@leyyo/webhook-testing';
@@ -458,7 +458,7 @@ webhookStoreSuite('table', async () => {
 export const WEBHOOK_STORES_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'recordsWebhookStore',
-    does: '`@leyyo/webhook-records`: the store on an entity store, by name (`main` when left out), with `RecordsWebhookStoreOptions` (`store`, `clockRefreshMs`); its `name` is `records:{store}`',
+    does: '`@leyyo/webhook-records`: the store on a record store, by name (`main` when left out), with `RecordsWebhookStoreOptions` (`store`, `clockRefreshMs`); its `name` is `records:{store}`',
   },
   {
     name: 'RecordsWebhookStore',

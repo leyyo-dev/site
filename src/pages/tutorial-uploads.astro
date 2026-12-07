@@ -62,7 +62,7 @@ import { ChunkedUploader } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
 import './contract.controller.ts';
 
-// The chunks of an upload wait in the entity store (PostgreSQL) until the last one came; the
+// The chunks of an upload wait in the record store (PostgreSQL) until the last one came; the
 // file goes to the hook.
 ChunkedUploader.create()
   .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))
@@ -93,7 +93,7 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
   <h2 id="start">Where we start</h2>
   <p>
     This tutorial goes on where <a href="/tutorial-live/">A live screen</a> ends: Velo's rental API
-    in <code>my-api</code>, with its rentals in SQLite, its bikes in the entity store on PostgreSQL,
+    in <code>my-api</code>, with its rentals in SQLite, its bikes in the record store on PostgreSQL,
     tokens, permissions and a screen at the desk. Two things still go through e-mail. A rider who
     finds a scratched frame sends a photo to the shop's inbox, and somebody at the desk matches it
     to a bike by hand. And the signed rental contracts, scanned PDFs of a megabyte or more, are
@@ -257,10 +257,10 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
     the client asks how far the server got and goes on from there. The protocol is tus, which
     tus-js-client and Uppy speak in the browser; here curl plays the client, so every request is
     visible. Two packages: the routes, and a store for the chunks that every pod shares (the next
-    chunk may reach another pod). The store keeps them as system records of the entity store, so
-    they go where the bikes are, to PostgreSQL; <code>@leyyo/entity-records</code> is the layer
-    under it. Not to SQLite, where the rentals are: the store runs on the databases that have an
-    entity store, and SQLite has none yet.
+    chunk may reach another pod). The store keeps them as system records of the record store, so
+    they go where the bikes are, to PostgreSQL; <code>@leyyo/record</code> is the layer under it.
+    Not to SQLite, where the rentals are: the store runs on the databases that have an record store,
+    and SQLite has none yet.
   </p>
   <Code code={install('tu-chunked')} lang="bash" />
   <p>The desk gets a permission to file contracts, granted where the others are:</p>
@@ -285,8 +285,8 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
   />
   <Code code={MAIN_CHUNKED} lang="ts" />
   <p>
-    <code>store: 'main'</code> is the name of the entity store, the one
-    <code>PostgresEntityStore.create()</code> attached in the entities tutorial.
+    <code>store: 'main'</code> is the name of the record store, the one
+    <code>PostgresRecordStore.create()</code> attached in the entities tutorial.
     <code>shouldCreateCollections</code> makes the three tables of the uploads (
     <code>leyyo_file_uploads</code>, <code>leyyo_file_upload_chunks</code>,{' '}
     <code>leyyo_file_upload_parts</code>) when the store opens, which suits a developer machine. In
@@ -322,7 +322,7 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Loca
   <p>
     A multipart form and the requests of tus are HTTP, so this test runs the application on a real
     port, as the live screen's test does, and sends them with <code>fetch</code>, as a browser
-    would. Everything else stays local: SQLite and the entity store in memory, the chunks in the
+    would. Everything else stays local: SQLite and the record store in memory, the chunks in the
     memory store, and the bucket in a temporary folder. The photo is only the head of a PNG: the
     probe reads no more than that.
   </p>

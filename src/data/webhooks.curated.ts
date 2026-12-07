@@ -65,7 +65,7 @@ export const WEBHOOKS_SECTIONS: readonly PiiSink[] = [
     principles: ['secure-by-default', 'solid-d'],
     label: 'A first webhook',
     summary:
-      'A webhook is an HTTP call a service makes to a URL one of its users registered, when something happens on its side: an invoice was paid, a rental ended. The receivers are outside the system, speak only HTTP, are slow or down for hours, and each has its own URL, event types and secret, so neither a broker nor a job queue fits; `@leyyo/webhook` keeps them in a store, sends them, tries them again and lets them be replayed. Three things are attached once at startup, all peers of the package: a store (`webhooks.use(recordsWebhookStore({ store: \'main\' }))` of `@leyyo/webhook-records`, on the entity store the repositories already use; a second `use` is `leyyo.webhook.store-set`, a call without one `leyyo.webhook.no-store`), an HTTP client provider that guards addresses (undici, axios, got or superagent of `@leyyo/http-*`; the calls go through the provider of the `http-client` area, never through a socket of the package) and `@leyyo/protect`, which keeps the signing secrets of the endpoints encrypted (purpose `leyyo.webhook.endpoint-secret`), so a dump of the store signs for no one. `WebhookHost` puts the sender into the lifecycle: it starts when the application gets ready and stops, waiting up to 5 s for its round, when it drains. Then a user registers an endpoint with `webhookEndpoints.create(...)` and gets its secret (`whsec_…`, 50 characters) once, the service calls `webhooks.emit(...)` when the event happens (`outcome: \'added\'` and the number of deliveries), and the sender sends a signed `POST` of `{ "type", "timestamp", "data" }` to the URL as it was registered, its query included, with the headers `webhook-id` (the message id), `webhook-timestamp`, `webhook-signature`, `content-type` and `user-agent`; the receiver checks it with the secret it was given, as any Standard Webhooks library does.',
+      'A webhook is an HTTP call a service makes to a URL one of its users registered, when something happens on its side: an invoice was paid, a rental ended. The receivers are outside the system, speak only HTTP, are slow or down for hours, and each has its own URL, event types and secret, so neither a broker nor a job queue fits; `@leyyo/webhook` keeps them in a store, sends them, tries them again and lets them be replayed. Three things are attached once at startup, all peers of the package: a store (`webhooks.use(recordsWebhookStore({ store: \'main\' }))` of `@leyyo/webhook-records`, on the record store the repositories already use; a second `use` is `leyyo.webhook.store-set`, a call without one `leyyo.webhook.no-store`), an HTTP client provider that guards addresses (undici, axios, got or superagent of `@leyyo/http-*`; the calls go through the provider of the `http-client` area, never through a socket of the package) and `@leyyo/protect`, which keeps the signing secrets of the endpoints encrypted (purpose `leyyo.webhook.endpoint-secret`), so a dump of the store signs for no one. `WebhookHost` puts the sender into the lifecycle: it starts when the application gets ready and stops, waiting up to 5 s for its round, when it drains. Then a user registers an endpoint with `webhookEndpoints.create(...)` and gets its secret (`whsec_…`, 50 characters) once, the service calls `webhooks.emit(...)` when the event happens (`outcome: \'added\'` and the number of deliveries), and the sender sends a signed `POST` of `{ "type", "timestamp", "data" }` to the URL as it was registered, its query included, with the headers `webhook-id` (the message id), `webhook-timestamp`, `webhook-signature`, `content-type` and `user-agent`; the receiver checks it with the secret it was given, as any Standard Webhooks library does.',
     examples: [
       {
         id: 'webhooks-first',
@@ -114,13 +114,13 @@ ${STOP}`,
 import { UndiciProvider } from '@leyyo/http-undici';
 import { dataProtection } from '@leyyo/protect';
 import { EntityKeyStore } from '@leyyo/protect-entity';
-import { PostgresEntityStore } from '@leyyo/entity-postgres';
+import { PostgresRecordStore } from '@leyyo/record-postgres';
 import { SqlPostgres } from '@leyyo/sql-postgres';
 import { webhooks } from '@leyyo/webhook';
 import { recordsWebhookStore } from '@leyyo/webhook-records';
 
 SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // the connection 'main'
-PostgresEntityStore.create().database('main').attach(); // the entity store 'main' of the repositories
+PostgresRecordStore.create().database('main').attach(); // the record store 'main' of the repositories
 UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // connects only to public addresses
 dataProtection.configure({ store: new EntityKeyStore() }); // the key ring of the secrets
 webhooks.use(recordsWebhookStore({ store: 'main' })); // endpoints, messages, deliveries, attempts`,
@@ -618,14 +618,14 @@ export default {
         id: 'webhooks-outbox',
         title: 'The invoice is paid, and its webhook can’t get lost',
         intro:
-          'A pod of the billing service died right after it saved an invoice as paid and before it emitted, and Acme never heard of that payment. Now the event is written with the invoice in the same write (the outbox of `@leyyo/entity`), and a relay hands it to a handler that emits. Why a key on the emit too: the relay delivers at least once, so the same event may come again, and the second emit writes nothing. The entity store and the key ring are memory stand-ins, and the sender is left out, so the example stays on the outbox.',
+          'A pod of the billing service died right after it saved an invoice as paid and before it emitted, and Acme never heard of that payment. Now the event is written with the invoice in the same write (the outbox of `@leyyo/entity`), and a relay hands it to a handler that emits. Why a key on the emit too: the relay delivers at least once, so the same event may come again, and the second emit writes nothing. The record store and the key ring are memory stand-ins, and the sender is left out, so the example stays on the outbox.',
         kind: 'run',
         logs: false,
         code: `// src/billing/invoice.entity.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
 import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -655,10 +655,10 @@ class InvoiceRepo extends Repo {
 }
 // hide-start
 const app = await testKit.app({
-  classes: [EntityStoreHost],
+  classes: [RecordStoreHost],
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
   setup: async () => {
-    MemoryEntityStore.create().attach();
+    MemoryRecordStore.create().attach();
     dataProtection.configure({ store: new MemoryKeyStore() });
     await keyRing.refresh();
     webhooks.use(memoryWebhookStore());

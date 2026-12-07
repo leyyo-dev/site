@@ -6,7 +6,7 @@
  * to the bucket's multipart upload as they arrive), the stores (memory or records, what to attach,
  * the collections, the store's clock, what the move to the records cost), the events and testing.
  * The route, the requests of a tablet and the check of the chunk size at the start run, through
- * the in-memory server with the records store on the memory entity store and a memory bucket
+ * the in-memory server with the records store on the memory record store and a memory bucket
  * (`npm run examples:generate chunked`, `isolate`, outputs in `chunked.generated.json`); the other
  * flows stay code.
  *
@@ -30,7 +30,7 @@ export const CHUNKED_SECTIONS: readonly PiiSink[] = [
         source:
           'file-mono/docs/use-cases.md (file-u44, file-e46); the shared suite of @leyyo/file-chunked (file-t5, file-t6)',
         intro:
-          'The workshop uploads photos of a bike’s frame after a repair, from a tablet whose Wi-Fi drops in the back room. The upload goes in chunks; after a cut the tablet asks where it stopped and goes on, on whichever pod answers, and the photo service gets the finished file once. Here the memory entity store and a memory bucket stand for PostgreSQL and S3, a one-pixel PNG for the photo, 32-byte chunks for 8 MiB ones, and `tablet` for what tus-js-client sends (hidden).',
+          'The workshop uploads photos of a bike’s frame after a repair, from a tablet whose Wi-Fi drops in the back room. The upload goes in chunks; after a cut the tablet asks where it stopped and goes on, on whichever pod answers, and the photo service gets the finished file once. Here the memory record store and a memory bucket stand for PostgreSQL and S3, a one-pixel PNG for the photo, 32-byte chunks for 8 MiB ones, and `tablet` for what tus-js-client sends (hidden).',
         kind: 'run',
         logs: false,
         code: `// src/frames/frame-photo.controller.ts
@@ -40,7 +40,7 @@ import { Controller } from '@leyyo/server';
 import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
 import { ChunkedUpload, ChunkedUploader, type ChunkedFile } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { BucketMemory } from '@leyyo/bucket/testing';
 import { testKit } from '@leyyo/test'; // hide
 import { HttpServerHost } from '@leyyo/server'; // hide
@@ -106,7 +106,7 @@ const app = await testKit.app({
   classes: [FramePhotoController, HttpServerHost, ChunkedUploadHost],
   setup: async () => {
 // hide-end
-const db = MemoryEntityStore.create('main').attach(); // PostgresEntityStore in a service: the entity store of the repositories
+const db = MemoryRecordStore.create('main').attach(); // PostgresRecordStore in a service: the record store of the repositories
 const frames = BucketMemory.create('frames').configure({}).attach(); // S3 in a service
 ChunkedUploader.create().store(recordsChunkStore({ store: 'main', shouldCreateCollections: true })).target('frames').attach();
 // hide-start
@@ -192,7 +192,7 @@ async recorded(file: ChunkedFile) {
         source:
           'file-mono/docs/use-cases.md (file-e45); the shared suite of @leyyo/file-chunked (file-t7, file-t8)',
         intro:
-          'The tablet sent the last chunk, the answer was lost in the dead spot by the lift, and tus-js-client sent it again. Before that, a bug in the app had sent a chunk ahead of its place. Neither stored anything twice: the repeat gets the completion’s answer again (200, the full offset and the file), so the tablet stops sending. The photo route and its setup are the ones above (hidden, with the memory entity store and a memory bucket), and `tablet` stands for what tus-js-client sends.',
+          'The tablet sent the last chunk, the answer was lost in the dead spot by the lift, and tus-js-client sent it again. Before that, a bug in the app had sent a chunk ahead of its place. Neither stored anything twice: the repeat gets the completion’s answer again (200, the full offset and the file), so the tablet stops sending. The photo route and its setup are the ones above (hidden, with the memory record store and a memory bucket), and `tablet` stands for what tus-js-client sends.',
         kind: 'run',
         logs: false,
         code: `// what the tablet sent to the photo route above: 70 bytes in chunks of 32
@@ -201,7 +201,7 @@ import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { ChunkedUpload, ChunkedUploader, ChunkedUploadHost, type ChunkedFile } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { BucketMemory } from '@leyyo/bucket/testing';
 import { testKit } from '@leyyo/test';
 // hide-start
@@ -218,7 +218,7 @@ class FramePhotoController {
 const app = await testKit.app({
   classes: [FramePhotoController, HttpServerHost, ChunkedUploadHost],
   setup: async () => {
-    const db = MemoryEntityStore.create('main').attach();
+    const db = MemoryRecordStore.create('main').attach();
     const frames = BucketMemory.create('frames').configure({}).attach();
     ChunkedUploader.create().store(recordsChunkStore({ store: 'main', shouldCreateCollections: true })).target('frames').attach();
     await db.connect();
@@ -302,7 +302,7 @@ const cors = {
 import { type DeveloperError, Output } from '@leyyo/core';
 import { Controller } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { ChunkedUpload, ChunkedUploader, type ChunkedFile } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
 // hide-start
@@ -321,7 +321,7 @@ class RepairVideoController {
 }
 
 // src/main.ts
-const db = MemoryEntityStore.create('main').attach(); // PostgresEntityStore in a service
+const db = MemoryRecordStore.create('main').attach(); // PostgresRecordStore in a service
 ChunkedUploader.create().store(recordsChunkStore({ store: 'main', shouldCreateCollections: true })).attach();
 NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1' }).attach(); // bodyLimitBytes: 1 MiB by default
 // hide-start
@@ -353,7 +353,7 @@ try {
         source:
           'file-mono/workspaces/chunked/README.md (native parts); the shared suite of @leyyo/file-testing (file-t139)',
         intro:
-          'The workshop records a repair and the tablet sends it in 1 MiB chunks. The bucket takes multipart uploads, so every 5 MiB the service hands a part to the bucket and drops its chunks; the database never holds more than a part. The memory entity store and a memory bucket (S3’s limits) stand for PostgreSQL and S3, a 12 MiB file of random bytes behind an MP4 header for the video (since 0.2.5 the bytes must be what `filetype` declares); `tablet` stands for what tus-js-client sends, and a wrapper of `putPart` that notes each call is hidden.',
+          'The workshop records a repair and the tablet sends it in 1 MiB chunks. The bucket takes multipart uploads, so every 5 MiB the service hands a part to the bucket and drops its chunks; the database never holds more than a part. The memory record store and a memory bucket (S3’s limits) stand for PostgreSQL and S3, a 12 MiB file of random bytes behind an MP4 header for the video (since 0.2.5 the bytes must be what `filetype` declares); `tablet` stands for what tus-js-client sends, and a wrapper of `putPart` that notes each call is hidden.',
         kind: 'run',
         logs: false,
         code: `// src/repairs/repair-video.controller.ts
@@ -362,7 +362,7 @@ import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { ChunkedUpload, ChunkedUploader, chunkedUploaders, type ChunkedFile } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { BucketMemory } from '@leyyo/bucket/testing';
 import { buckets } from '@leyyo/bucket';
 import { randomBytes } from 'node:crypto'; // hide
@@ -394,7 +394,7 @@ const app = await testKit.app({
   classes: [RepairVideoController, HttpServerHost, ChunkedUploadHost],
   setup: async () => {
 // hide-end
-const db = MemoryEntityStore.create('main').attach(); // PostgresEntityStore in a service
+const db = MemoryRecordStore.create('main').attach(); // PostgresRecordStore in a service
 const videos = BucketMemory.create('videos').configure({}).attach(); // S3 in a service: hasMultipart, 5 MiB parts at least
 ChunkedUploader.create().store(store).target('videos').attach();
 // hide-start
@@ -451,7 +451,7 @@ await app.stop(); // hide`,
     principles: ['solid-d'],
     label: 'The stores: memory or records',
     summary:
-      "Two stores come with the packages. `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000): a restart loses them and the next chunk on another pod finds nothing, so it is for tests, never for an application. The store of an application is `recordsChunkStore({ store: 'main' })` of `@leyyo/file-chunked-records`: it keeps the uploads, their chunks and the parts kept in the target bucket as system records of `@leyyo/entity-records`, on the entity store the repositories already use, so resumable uploads run on every database the entity stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. It replaced `@leyyo/file-chunked-sql` and `@leyyo/file-chunked-document` on 2026-12-02, which are gone; what that move cost is a section below. Never a cache as the store: the chunks must survive a restart of the cache. Two pods on one upload work as the document store did, with no transaction, so every entity store runs it: a chunk is written first as a record of its own, under the upload id, its start and a random nonce, with the nonce of the chunk before it; then the upload moves its offset at the revision read. Of two pods with a chunk at one offset one wins; the other removes its chunk, reads the offset and is answered as any call that finds the offset moved: a repeat of the same bytes at that place is accepted (204), another chunk is 409. The chunks are read by following the nonces back from the upload’s last one, then one record at a time, in order, so a chunk left by a pod that died between the two writes is never read; the completion and the removal of an upload drop every chunk of it, its strays included. The completion is claimed the same way, a write of the upload’s own record at its revision, so of two pods one completes and the other answers 423 until the claim runs out. Why the claim is not a lock of `@leyyo/lock`: the state `completing` and the claim must change together, so an append and a termination see them at once; a lock would be a second record beside the upload, written apart, and a second store to attach.",
+      "Two stores come with the packages. `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000): a restart loses them and the next chunk on another pod finds nothing, so it is for tests, never for an application. The store of an application is `recordsChunkStore({ store: 'main' })` of `@leyyo/file-chunked-records`: it keeps the uploads, their chunks and the parts kept in the target bucket as system records of `@leyyo/record`, on the record store the repositories already use, so resumable uploads run on every database the record stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. It replaced `@leyyo/file-chunked-sql` and `@leyyo/file-chunked-document` on 2026-12-02, which are gone; what that move cost is a section below. Never a cache as the store: the chunks must survive a restart of the cache. Two pods on one upload work as the document store did, with no transaction, so every record store runs it: a chunk is written first as a record of its own, under the upload id, its start and a random nonce, with the nonce of the chunk before it; then the upload moves its offset at the revision read. Of two pods with a chunk at one offset one wins; the other removes its chunk, reads the offset and is answered as any call that finds the offset moved: a repeat of the same bytes at that place is accepted (204), another chunk is 409. The chunks are read by following the nonces back from the upload’s last one, then one record at a time, in order, so a chunk left by a pod that died between the two writes is never read; the completion and the removal of an upload drop every chunk of it, its strays included. The completion is claimed the same way, a write of the upload’s own record at its revision, so of two pods one completes and the other answers 423 until the claim runs out. Why the claim is not a lock of `@leyyo/lock`: the state `completing` and the claim must change together, so an append and a termination see them at once; a lock would be a second record beside the upload, written apart, and a second store to attach.",
     examples: [
       {
         id: 'chunked-records-store',
@@ -459,7 +459,7 @@ await app.stop(); // hide`,
         source:
           'file-mono/workspaces/chunked-records/README.md; file-mono/docs/use-cases.md (file-u138, file-t159)',
         intro:
-          'A tablet that lost its answer sent its first chunk again, and the retry reached another pod while the first request was still running there: the same chunk at offset 0, twice at once. One write wins the upload’s revision; the other removes its chunk record and is answered as the repeat it is, so the tablet goes on and one chunk is kept. The memory entity store stands for the service’s database; `tablet` stands for what tus-js-client sends (hidden).',
+          'A tablet that lost its answer sent its first chunk again, and the retry reached another pod while the first request was still running there: the same chunk at offset 0, twice at once. One write wins the upload’s revision; the other removes its chunk record and is answered as the repeat it is, so the tablet goes on and one chunk is kept. The memory record store stands for the service’s database; `tablet` stands for what tus-js-client sends (hidden).',
         kind: 'run',
         logs: false,
         code: `// src/frames/frame-photo.controller.ts
@@ -468,7 +468,7 @@ import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { ChunkedUpload, ChunkedUploader, type ChunkedFile } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { testKit } from '@leyyo/test'; // hide
 import { HttpServerHost } from '@leyyo/server'; // hide
 import { ChunkedUploadHost } from '@leyyo/file-chunked'; // hide
@@ -486,14 +486,14 @@ class FramePhotoController {
   }
 }
 
-// src/main.ts: MongoEntityStore.create().store('main').attach() in the service
+// src/main.ts: MongoRecordStore.create().store('main').attach() in the service
 const store = recordsChunkStore({ store: 'main', shouldCreateCollections: true });
 // hide-start
 const app = await testKit.app({
   classes: [FramePhotoController, HttpServerHost, ChunkedUploadHost],
   setup: async () => {
 // hide-end
-const db = MemoryEntityStore.create('main').attach();
+const db = MemoryRecordStore.create('main').attach();
 ChunkedUploader.create().store(store).attach();
 // hide-start
     await db.connect();
@@ -532,31 +532,31 @@ await app.stop(); // hide`,
     principles: ['solid-d', 'fail-fast'],
     label: 'The records store: what to attach',
     summary:
-      "`recordsChunkStore({ store, clockRefreshMs, shouldCreateCollections, maxChunkBytes })` (`RecordsChunkStoreOptions`) takes the entity store by its name, `main` when left out, never a driver: the application attaches the entity store as it does for its repositories (`PostgresEntityStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the uploads follow. The service installs `@leyyo/file-chunked-records` next to `@leyyo/file-chunked`, `@leyyo/entity` and `@leyyo/entity-records`, and `main.ts` hands the store to the uploader once: `ChunkedUploader.create().store(recordsChunkStore({ store: 'main' })).target('frames').attach()`. The store’s `name`, in the logs, is `records:{store}`. `open()`, which the uploader calls when the application starts, finds the entity store and checks that it has a clock and `expire`, which the finished uploads go by: an entity store that is not attached stops the start with `leyyo.entity.store.not-found`, one without them (ClickHouse) with `leyyo.entity.store.no-capability`. These are the developer errors of `@leyyo/entity`; the store’s only own one is `leyyo.file.chunked.records.invalid-chunk-size`, for a `maxChunkBytes` that is not a whole number from 1. `store.uploadRecords`, `store.chunkRecords` and `store.partRecords` are its three collections (`RecordCollection`), for a script that reads them. Why on the record layer rather than SQL and document code of its own, as before: one write order and one clock on every database, the same ones the scheduler, the webhooks, the delayed jobs and the locks use, and one package to keep instead of two with a dialect per SQL database and a CAS loop between them. The package is experimental (2.0.0): no stability promise yet. Its own tests and the shared suites run on the memory entity store always, and on PostgreSQL, MySQL, MongoDB and Couchbase when a server is at hand; SQL Server, Oracle, Cosmos DB, Firestore and DynamoDB have not been run yet.",
+      "`recordsChunkStore({ store, clockRefreshMs, shouldCreateCollections, maxChunkBytes })` (`RecordsChunkStoreOptions`) takes the record store by its name, `main` when left out, never a driver: the application attaches the record store as it does for its repositories (`PostgresRecordStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the uploads follow. The service installs `@leyyo/file-chunked-records` next to `@leyyo/file-chunked`, `@leyyo/entity` and `@leyyo/record`, and `main.ts` hands the store to the uploader once: `ChunkedUploader.create().store(recordsChunkStore({ store: 'main' })).target('frames').attach()`. The store’s `name`, in the logs, is `records:{store}`. `open()`, which the uploader calls when the application starts, finds the record store and checks that it has a clock and `expire`, which the finished uploads go by: a record store that is not attached stops the start with `leyyo.record.store.not-found`, one without them (ClickHouse) with `leyyo.record.store.no-capability`. These are the developer errors of `@leyyo/entity`; the store’s only own one is `leyyo.file.chunked.records.invalid-chunk-size`, for a `maxChunkBytes` that is not a whole number from 1. `store.uploadRecords`, `store.chunkRecords` and `store.partRecords` are its three collections (`RecordCollection`), for a script that reads them. Why on the record layer rather than SQL and document code of its own, as before: one write order and one clock on every database, the same ones the scheduler, the webhooks, the delayed jobs and the locks use, and one package to keep instead of two with a dialect per SQL database and a CAS loop between them. The package is experimental (2.0.0): no stability promise yet. Its own tests and the shared suites run on the memory record store always, and on PostgreSQL, MySQL, MongoDB and Couchbase when a server is at hand; SQL Server, Oracle, Cosmos DB, Firestore and DynamoDB have not been run yet.",
     examples: [
       {
         id: 'chunked-records-not-found',
         title: 'A store named after the wrong database stops the start',
         source: 'file-mono/workspaces/chunked-records/README.md (file-t158)',
         intro:
-          'The photo service attaches its entity store as `main`, and a developer wrote the store of the uploads for `photos`, the name of the database. The opening stops at once with a key that says what is missing, instead of the first tablet’s upload failing in the workshop.',
+          'The photo service attaches its record store as `main`, and a developer wrote the store of the uploads for `photos`, the name of the database. The opening stops at once with a key that says what is missing, instead of the first tablet’s upload failing in the workshop.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts
 import type { DeveloperError } from '@leyyo/core';
 import { config, envSource } from '@leyyo/core'; // hide
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
-import { entityStores } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { recordStores } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 
 if (!config.isLoaded) config.load({ sources: [envSource({ env: {} })] }); // hide
-await MemoryEntityStore.create('main').attach().connect(); // hide
+await MemoryRecordStore.create('main').attach().connect(); // hide
 try {
   await recordsChunkStore({ store: 'photos' }).open(); // what the uploader does when the application starts
 } catch (e) {
   out('error', (e as DeveloperError).code);
 }
-entityStores.$testReset(); // hide`,
+recordStores.$testReset(); // hide`,
       },
     ],
     nest: 'A store per database the service may run on, each written by hand against `@tus/server`’s `DataStore`.',
@@ -567,24 +567,24 @@ entityStores.$testReset(); // hide`,
     principles: ['single-source'],
     label: 'Collections, their schema and the largest chunk',
     summary:
-      'Three collections in the namespace `file` of the record layer, named with the prefix `LEYYO_TABLE_PREFIX` of `@leyyo/entity-records` (`leyyo_` by default): tables on a SQL database, collections on a document one. `leyyo_file_uploads` keeps an upload under its id: the `ChunkedUploadRecord` with its metadata, its kept answer and its multipart upload as JSON text, so a metadata name the client chose (`$`, `.`) never becomes a field name of the store, plus `lastNonce`, the last chunk of its chain, and `keptUntilMs`, the TTL a `done` upload gets. Its indexes are `caller` (callerKey, state, expiresAtMs) for the limit per caller, `expiry` (state, expiresAtMs) for the sweep and `ttl` (keptUntilMs).\n\n**Chunks and parts.** `leyyo_file_upload_chunks` keeps a chunk under `{upload id}.{start, 16 digits}.{nonce}`: `{ uploadId, startBytes, sizeBytes, nonce, prevNonce, data }`, its bytes as base64, with the index `upload` (uploadId, startBytes). `leyyo_file_upload_parts` keeps a part written to the target bucket (native parts, above) under `{upload id}.{part number, 5 digits}`: `{ uploadId, partNumber, etag, sizeBytes, endBytes }`, with the index `upload` (uploadId, partNumber); a part of the same number is replaced, and the chunks it covers go. The names say what they hold: in the old stores the chunks were `chunked_upload_parts` and the bucket’s parts `chunked_upload_bucket_parts`, and a chunk is not a part of the bucket.\n\n**Making the collections.** The schema: `leyyo run core.schema` makes the three collections and their indexes in the deploy, with a database user allowed to change the schema: the record layer adds the step `records.file.main` for them (the system records of the entity page), and `--dry-run` prints a line per collection. In development and test `open` makes them itself. `store.applySchema()` makes them by hand unless they exist (`ensure()` of the record layer) and `store.planSchema()` lists what it makes, for a script; `recordsChunkStore({ shouldCreateCollections: true })` runs it whenever the store opens, in any environment, for a small service. `shouldCreateCollections` is `false` by default.\n\n**The start check.** Since `@leyyo/file-chunked-records` 2.0.1 and the record layer’s start check (system records, on the entities page), `open` makes the schema first when it is asked to, then starts the three collections, and in staging and production a collection whose table or indexes are missing stops the start with `leyyo.entity.records.missing-collection` instead of the first upload meeting the database’s own error: checked in the catalog on PostgreSQL, MySQL, SQL Server, Oracle and MongoDB; the memory store, Couchbase, Cosmos DB, DynamoDB and Firestore cannot be asked yet, and fail at the first write as before. Pods that start together may all create them: on PostgreSQL the second `CREATE TABLE IF NOT EXISTS` may fail on the catalog while the first runs, so a failed creation runs again, three times in all, and finds what the other pod made.\n\n**Chunk size per store.** The largest chunk: a chunk is one record as base64 (4 bytes for 3), so `maxChunkBytes` is by default what fits the largest record of the entity store’s database, less 4 KiB for the other fields, in whole KiB: 50,328,576 bytes on PostgreSQL, SQL Server and Oracle (64 MiB a record), 12,579,840 on MySQL, MongoDB and the memory store (16 MiB), 14,996,480 on Couchbase (20 MB), 1,569,792 on Cosmos DB (2 MiB), 783,360 on Firestore (1 MiB) and 304,128 on DynamoDB and any other store (400 KiB). The MySQL value assumes a `max_allowed_packet` of 16 MiB or more (64 MiB by default in MySQL 8). `maxChunkBytes` sets another size by hand, and a route with a larger `chunkSizeBytes` stops the start (`leyyo.file.chunked.chunk-over-store`).\n\n**What the record layer lacks.** Two gaps of the record layer show here: its `find` gives no count and reads whole records, so the count of a caller’s uploads and the links of the chunks (read without their bytes) go to the entity store’s collection directly, on the same indexes; the links are sorted in the process, since MySQL sorts the whole rows of an `ORDER BY` and runs out of sort memory on chunks of a mebibyte.',
+      'Three collections in the namespace `file` of the record layer, named with the prefix `LEYYO_TABLE_PREFIX` of `@leyyo/record` (`leyyo_` by default): tables on a SQL database, collections on a document one. `leyyo_file_uploads` keeps an upload under its id: the `ChunkedUploadRecord` with its metadata, its kept answer and its multipart upload as JSON text, so a metadata name the client chose (`$`, `.`) never becomes a field name of the store, plus `lastNonce`, the last chunk of its chain, and `keptUntilMs`, the TTL a `done` upload gets. Its indexes are `caller` (callerKey, state, expiresAtMs) for the limit per caller, `expiry` (state, expiresAtMs) for the sweep and `ttl` (keptUntilMs).\n\n**Chunks and parts.** `leyyo_file_upload_chunks` keeps a chunk under `{upload id}.{start, 16 digits}.{nonce}`: `{ uploadId, startBytes, sizeBytes, nonce, prevNonce, data }`, its bytes as base64, with the index `upload` (uploadId, startBytes). `leyyo_file_upload_parts` keeps a part written to the target bucket (native parts, above) under `{upload id}.{part number, 5 digits}`: `{ uploadId, partNumber, etag, sizeBytes, endBytes }`, with the index `upload` (uploadId, partNumber); a part of the same number is replaced, and the chunks it covers go. The names say what they hold: in the old stores the chunks were `chunked_upload_parts` and the bucket’s parts `chunked_upload_bucket_parts`, and a chunk is not a part of the bucket.\n\n**Making the collections.** The schema: `leyyo run core.schema` makes the three collections and their indexes in the deploy, with a database user allowed to change the schema: the record layer adds the step `records.file.main` for them (the system records of the entity page), and `--dry-run` prints a line per collection. In development and test `open` makes them itself. `store.applySchema()` makes them by hand unless they exist (`ensure()` of the record layer) and `store.planSchema()` lists what it makes, for a script; `recordsChunkStore({ shouldCreateCollections: true })` runs it whenever the store opens, in any environment, for a small service. `shouldCreateCollections` is `false` by default.\n\n**The start check.** Since `@leyyo/file-chunked-records` 2.0.1 and the record layer’s start check (system records, on the entities page), `open` makes the schema first when it is asked to, then starts the three collections, and in staging and production a collection whose table or indexes are missing stops the start with `leyyo.record.missing-collection` instead of the first upload meeting the database’s own error: checked in the catalog on PostgreSQL, MySQL, SQL Server, Oracle and MongoDB; the memory store, Couchbase, Cosmos DB, DynamoDB and Firestore cannot be asked yet, and fail at the first write as before. Pods that start together may all create them: on PostgreSQL the second `CREATE TABLE IF NOT EXISTS` may fail on the catalog while the first runs, so a failed creation runs again, three times in all, and finds what the other pod made.\n\n**Chunk size per store.** The largest chunk: a chunk is one record as base64 (4 bytes for 3), so `maxChunkBytes` is by default what fits the largest record of the record store’s database, less 4 KiB for the other fields, in whole KiB: 50,328,576 bytes on PostgreSQL, SQL Server and Oracle (64 MiB a record), 12,579,840 on MySQL, MongoDB and the memory store (16 MiB), 14,996,480 on Couchbase (20 MB), 1,569,792 on Cosmos DB (2 MiB), 783,360 on Firestore (1 MiB) and 304,128 on DynamoDB and any other store (400 KiB). The MySQL value assumes a `max_allowed_packet` of 16 MiB or more (64 MiB by default in MySQL 8). `maxChunkBytes` sets another size by hand, and a route with a larger `chunkSizeBytes` stops the start (`leyyo.file.chunked.chunk-over-store`).\n\n**What the record layer lacks.** Two gaps of the record layer show here: its `find` gives no count and reads whole records, so the count of a caller’s uploads and the links of the chunks (read without their bytes) go to the record store’s collection directly, on the same indexes; the links are sorted in the process, since MySQL sorts the whole rows of an `ORDER BY` and runs out of sort memory on chunks of a mebibyte.',
     examples: [
       {
         id: 'chunked-records-schema',
         title: 'What the deploy script makes, and the largest chunk',
         source: 'file-mono/workspaces/chunked-records/README.md (file-t158)',
         intro:
-          'The DBA asks what the new version will create in the database, and the front end asks how large a chunk may be. The plan is the same on every database; the largest chunk is not. The memory entity store here, whose largest record is MongoDB’s and MySQL’s 16 MiB (hidden).',
+          'The DBA asks what the new version will create in the database, and the front end asks how large a chunk may be. The plan is the same on every database; the largest chunk is not. The memory record store here, whose largest record is MongoDB’s and MySQL’s 16 MiB (hidden).',
         kind: 'run',
         logs: false,
         code: `// scripts/chunked-schema.ts: run by the deploy, before the new version starts
 import { config, envSource } from '@leyyo/core'; // hide
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
-import { entityStores } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { recordStores } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 
 if (!config.isLoaded) config.load({ sources: [envSource({ env: {} })] }); // hide
-await MemoryEntityStore.create('main').attach().connect(); // hide
+await MemoryRecordStore.create('main').attach().connect(); // hide
 const store = recordsChunkStore({ store: 'main' });
 await store.open();
 out('plan', await store.planSchema());
@@ -593,7 +593,7 @@ await store.applySchema();
 await store.applySchema(); // a second deploy changes nothing
 
 out('largest chunk', store.maxChunkBytes); // 16 MiB as base64, less 4 KiB
-entityStores.$testReset(); // hide`,
+recordStores.$testReset(); // hide`,
       },
     ],
     nest: 'Tables designed per project and per database, with a column type for the bytes and a size limit found out in production.',
@@ -611,7 +611,7 @@ entityStores.$testReset(); // hide`,
         title: 'A pod whose clock is ten minutes behind',
         source: 'file-mono/docs/use-cases.md (file-e164, file-t163)',
         intro:
-          'One node of the photo service came back from maintenance with its clock ten minutes behind. An upload created there used to get an expiry ten minutes short of what the other pods gave. Now the pod asks the database what time it is, so the `Upload-Expires` the tablet reads is the same whichever pod answers. The memory entity store stands for PostgreSQL here, with a clock ten minutes ahead of this process (hidden); the uploads of this service live 30 minutes.',
+          'One node of the photo service came back from maintenance with its clock ten minutes behind. An upload created there used to get an expiry ten minutes short of what the other pods gave. Now the pod asks the database what time it is, so the `Upload-Expires` the tablet reads is the same whichever pod answers. The memory record store stands for PostgreSQL here, with a clock ten minutes ahead of this process (hidden); the uploads of this service live 30 minutes.',
         kind: 'run',
         logs: false,
         code: `// src/main.ts
@@ -621,7 +621,7 @@ import { Controller } from '@leyyo/server'; // hide
 import { ChunkedUpload, type ChunkedFile } from '@leyyo/file-chunked'; // hide
 import { ChunkedUploader, chunkedUploaders } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { HttpServerHost } from '@leyyo/server'; // hide
 import { ChunkedUploadHost } from '@leyyo/file-chunked'; // hide
@@ -640,7 +640,7 @@ class FramePhotoController {
 const app = await testKit.app({
   classes: [FramePhotoController, HttpServerHost, ChunkedUploadHost],
   setup: async () => {
-    const db = MemoryEntityStore.create('main').clock(() => Date.now() + 10 * MINUTE).attach();
+    const db = MemoryRecordStore.create('main').clock(() => Date.now() + 10 * MINUTE).attach();
 // hide-end
 ChunkedUploader.create()
   .store(recordsChunkStore({ store: 'main', clockRefreshMs: 0, shouldCreateCollections: true }))
@@ -671,7 +671,7 @@ await app.stop(); // hide`,
     principles: ['fail-fast'],
     label: 'What the move to the records cost',
     summary:
-      'Two things were lost on 2026-12-02, and the page says them plainly. Five databases: chunked uploads no longer run on SQLite, TiDB, CockroachDB, YugabyteDB or MariaDB. The SQL store spoke to them through `@leyyo/sql`; the records store runs where an entity store runs, and these five have no entity adapter yet. They come back when leyyo/entity-mono adds one, with nothing to change in the upload code. Until then a service on one of them attaches an entity store on another database for its uploads, or writes a store of its own (`ChunkStore`, the last section). The memory store is not a way out: it holds one process. The open uploads: the uploads of the 0.x stores are not carried over. The records store never reads the old tables and collections (`chunked_uploads`, `chunked_upload_parts`, `chunked_upload_bucket_parts`), and nothing drops them. An upload is a short-lived session (24 hours by default), so a service that moves lets the open ones run out. Deploy with `recordsChunkStore`: new uploads go to the `leyyo_file_*` collections, and a client in the middle of an upload gets 404 (`ChunkedUploadNotFoundError`) on its next chunk and starts that file again from its first byte (tus-js-client does it with `removeFingerprintOnSuccess` and a retry of the creation). That is the cost: a tablet halfway through a large video at the deploy sends it again. Multipart uploads of native parts begun by the old store stay open in the target bucket, and the storage’s own rule removes them (`AbortIncompleteMultipartUpload` on S3, a lifecycle rule on `.leyyo-parts/` on GCS). After `expiresInMs` and `doneKeepMs` DevOps drops the old tables or collections by hand. Why no migration: it would copy the bytes of uploads that are abandoned in most cases, into a store whose chain needs a nonce per chunk the old SQL rows never had.',
+      'Two things were lost on 2026-12-02, and the page says them plainly. Five databases: chunked uploads no longer run on SQLite, TiDB, CockroachDB, YugabyteDB or MariaDB. The SQL store spoke to them through `@leyyo/sql`; the records store runs where a record store runs, and these five have no entity adapter yet. They come back when leyyo/entity-mono adds one, with nothing to change in the upload code. Until then a service on one of them attaches a record store on another database for its uploads, or writes a store of its own (`ChunkStore`, the last section). The memory store is not a way out: it holds one process. The open uploads: the uploads of the 0.x stores are not carried over. The records store never reads the old tables and collections (`chunked_uploads`, `chunked_upload_parts`, `chunked_upload_bucket_parts`), and nothing drops them. An upload is a short-lived session (24 hours by default), so a service that moves lets the open ones run out. Deploy with `recordsChunkStore`: new uploads go to the `leyyo_file_*` collections, and a client in the middle of an upload gets 404 (`ChunkedUploadNotFoundError`) on its next chunk and starts that file again from its first byte (tus-js-client does it with `removeFingerprintOnSuccess` and a retry of the creation). That is the cost: a tablet halfway through a large video at the deploy sends it again. Multipart uploads of native parts begun by the old store stay open in the target bucket, and the storage’s own rule removes them (`AbortIncompleteMultipartUpload` on S3, a lifecycle rule on `.leyyo-parts/` on GCS). After `expiresInMs` and `doneKeepMs` DevOps drops the old tables or collections by hand. Why no migration: it would copy the bytes of uploads that are abandoned in most cases, into a store whose chain needs a nonce per chunk the old SQL rows never had.',
     examples: [],
     nest: 'Changing the store of tus-node-server ends the open uploads the same way; nothing carries them over.',
   },
@@ -762,7 +762,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'The uploader, its options, and testing',
     summary:
-      "`ChunkedUploader.create(name?)` (`main` by default) takes each of these once, then `.attach()`: `.store(store)`, where the sessions and the chunks live, shared by every pod (`recordsChunkStore(...)` of `@leyyo/file-chunked-records`, the stores above); `.target(bucket)`, the bucket the finished files go to, by name, token or object (optional); `.options({ expiresInMs, doneKeepMs, maxActivePerCaller, sweepIntervalMs, completionLeaseMs, tempDir })`, 24 hours, 1 hour, 10, 1 minute, 10 minutes and `<os.tmpdir()>/leyyo-chunked` by default. `.hook(hook)` (optional, `@leyyo/file` is an optional peer) saves every finished file through a file hook of the company’s file service (the file downloads page): with a target the bytes go to the bucket first and `save` is told where (`location`), without one the temp file or the buffer is streamed into `save`; the upload’s id is the `idempotencyKey`, so a repeat after a failed handler gets the same file. The handler finds the `FileLookup` in `file.lookup`, and a handler that returns nothing answers it; `ruleId` per route passes a rule of the service on. Without a hook nothing changes and there is no `FileLookup`. A route names its uploader (`uploader`) only when there are several. `chunkedUploaders` holds them (`get`, `find`, `list`), and `ChunkedUploadHost` starts them when the application gets ready: a setup never attached, a route naming a missing uploader (`leyyo.file.chunked.uploader-missing`), a chunk over the store’s or the server’s limit, or `as: 'bucket'` without a target stops the start. Per route, `owner(ctx)` replaces the `sub` claim and `probe` gives `fileProber.check` its options (a scanner, ffprobe). In tests, `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000); the shared suite `chunkedUploadSuite(label, { server, uploader })` of `@leyyo/file-testing` runs the protocol over real HTTP against any store and target (on a target with multipart uploads, such as the memory bucket, the native parts too), and `chunkStoreSuite(label, { store })` checks the calls of a store for native parts on the store alone, so a store of another database proves itself with them. A store of your own implements `ChunkStore` (`open`, `create`, `find`, `countActive`, `append`, `claim`, `release`, `markAssembled`, `finish`, `chunks`, `keepPart`, `parts`, `remove`, `expired`, with `name` and `maxChunkBytes`) and hands itself to `.store(...)`; `now()` and `purge()` are optional, and a store without `now` leaves every pod on its own clock. The records store runs the same two suites, on the memory entity store and on real servers. The events of an upload’s life (`created`, `completed`, `expired`) are in the section above.",
+      "`ChunkedUploader.create(name?)` (`main` by default) takes each of these once, then `.attach()`: `.store(store)`, where the sessions and the chunks live, shared by every pod (`recordsChunkStore(...)` of `@leyyo/file-chunked-records`, the stores above); `.target(bucket)`, the bucket the finished files go to, by name, token or object (optional); `.options({ expiresInMs, doneKeepMs, maxActivePerCaller, sweepIntervalMs, completionLeaseMs, tempDir })`, 24 hours, 1 hour, 10, 1 minute, 10 minutes and `<os.tmpdir()>/leyyo-chunked` by default. `.hook(hook)` (optional, `@leyyo/file` is an optional peer) saves every finished file through a file hook of the company’s file service (the file downloads page): with a target the bytes go to the bucket first and `save` is told where (`location`), without one the temp file or the buffer is streamed into `save`; the upload’s id is the `idempotencyKey`, so a repeat after a failed handler gets the same file. The handler finds the `FileLookup` in `file.lookup`, and a handler that returns nothing answers it; `ruleId` per route passes a rule of the service on. Without a hook nothing changes and there is no `FileLookup`. A route names its uploader (`uploader`) only when there are several. `chunkedUploaders` holds them (`get`, `find`, `list`), and `ChunkedUploadHost` starts them when the application gets ready: a setup never attached, a route naming a missing uploader (`leyyo.file.chunked.uploader-missing`), a chunk over the store’s or the server’s limit, or `as: 'bucket'` without a target stops the start. Per route, `owner(ctx)` replaces the `sub` claim and `probe` gives `fileProber.check` its options (a scanner, ffprobe). In tests, `memoryChunkStore()` of `@leyyo/file-chunked/testing` keeps the uploads of one process (at most 10,000); the shared suite `chunkedUploadSuite(label, { server, uploader })` of `@leyyo/file-testing` runs the protocol over real HTTP against any store and target (on a target with multipart uploads, such as the memory bucket, the native parts too), and `chunkStoreSuite(label, { store })` checks the calls of a store for native parts on the store alone, so a store of another database proves itself with them. A store of your own implements `ChunkStore` (`open`, `create`, `find`, `countActive`, `append`, `claim`, `release`, `markAssembled`, `finish`, `chunks`, `keepPart`, `parts`, `remove`, `expired`, with `name` and `maxChunkBytes`) and hands itself to `.store(...)`; `now()` and `purge()` are optional, and a store without `now` leaves every pod on its own clock. The records store runs the same two suites, on the memory record store and on real servers. The events of an upload’s life (`created`, `completed`, `expired`) are in the section above.",
     examples: [],
     nest: 'Options of tus-node-server, set on the server object by hand.',
   },

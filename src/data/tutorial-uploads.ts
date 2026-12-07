@@ -26,7 +26,7 @@ import { QUEUE_PASSWORD, startDevWith } from './tutorial-servers.ts';
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
 /**
- * The password of the entity store's PostgreSQL: from the generator's environment, else from the
+ * The password of the record store's PostgreSQL: from the generator's environment, else from the
  * Env block of the test containers' README (as in the entities tutorial).
  */
 const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/leyyo/docker-compose/test-containers/README.md" | cut -d= -f2-)}`;
@@ -271,7 +271,7 @@ const MAIN_CHUNKED = swap('src/main.ts', [
   ],
   [
     'VeloFileHook.create().attach();\n',
-    "VeloFileHook.create().attach();\n// The chunks of an upload wait in the entity store (PostgreSQL) until the last one came; the\n// file goes to the hook.\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .hook('main')\n  .attach();\n",
+    "VeloFileHook.create().attach();\n// The chunks of an upload wait in the record store (PostgreSQL) until the last one came; the\n// file goes to the hook.\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .hook('main')\n  .attach();\n",
   ],
 ]);
 
@@ -488,7 +488,7 @@ export class DamageReport {
 const DAMAGE_REPORT_REPO = `import { Repo } from '@leyyo/entity';
 import { DamageReport } from './damage-report.entity.ts';
 
-/** The damage reports, in the collection \`damage_reports\` of the entity store \`main\`. */
+/** The damage reports, in the collection \`damage_reports\` of the record store \`main\`. */
 export class DamageReportRepo extends Repo<DamageReport> {
   constructor() {
     super(DamageReport, { collection: 'damage_reports', ids: 'counter' });
@@ -691,7 +691,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, test } from 'vitest';
 import { BucketFs } from '@leyyo/bucket-fs';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { ChunkedUploader } from '@leyyo/file-chunked';
 import { memoryChunkStore } from '@leyyo/file-chunked/testing';
 import { NodeHttpProvider } from '@leyyo/server-node';
@@ -737,7 +737,7 @@ describe('photos and documents', () => {
     setup: () => {
       http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1' }).attach();
       SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();
-      MemoryEntityStore.create().attach();
+      MemoryRecordStore.create().attach();
       BucketFs.create('files')
         .configure({
           name: 'files',
@@ -1003,7 +1003,7 @@ const STEPS: readonly Step[] = [
       intro: '',
       cwd: 'my-api',
       prepare: [
-        INSTALL('@leyyo/file-chunked @leyyo/file-chunked-records @leyyo/entity-records'),
+        INSTALL('@leyyo/file-chunked @leyyo/file-chunked-records @leyyo/record'),
         GRANTS_SWAP,
         write('src/contract.controller.ts', CONTRACT_CONTROLLER),
         MAIN_CHUNKED,
@@ -1080,5 +1080,5 @@ export const TUTORIAL_INSTALLS: Readonly<Record<string, string>> = {
   'tu-photo': 'npm install @leyyo/file-probe @leyyo/file-upload',
   'tu-keep': 'npm install @leyyo/bucket @leyyo/bucket-fs @leyyo/file @leyyo/file-types',
   'tu-link': 'npm install @leyyo/file-download',
-  'tu-chunked': 'npm install @leyyo/file-chunked @leyyo/file-chunked-records @leyyo/entity-records',
+  'tu-chunked': 'npm install @leyyo/file-chunked @leyyo/file-chunked-records @leyyo/record',
 };

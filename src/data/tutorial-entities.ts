@@ -7,7 +7,7 @@
  * every write leaves its event, which the rentals side hears on Kafka, and the tests run on the
  * memory store. The rentals stay in SQL.
  *
- * The entity store sits in its own schema, `velo_fleet`, of the `ly-postgres` test container the events
+ * The record store sits in its own schema, `velo_fleet`, of the `ly-postgres` test container the events
  * tutorial uses; the first step drops it and the tutorial's Kafka topics and group (hidden), so
  * every run starts from nothing and writes the same revisions. The page shows `Foobar123!!`, the test password of `ly-postgres`, for the
  * password of PostgreSQL; the run takes the real one from the Env block of the test containers' README (or from
@@ -30,13 +30,13 @@ import {
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
 /**
- * The password of the entity store's PostgreSQL: from the generator's environment, else from the
+ * The password of the record store's PostgreSQL: from the generator's environment, else from the
  * Env block of the test containers' README. The page and `.env` show the same value, `Foobar123!!`.
  */
 const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/leyyo/docker-compose/test-containers/README.md" | cut -d= -f2-)}`;
 
 /**
- * The passwords a command of the run gets, even if `.env` was edited: the entity store's and the
+ * The passwords a command of the run gets, even if `.env` was edited: the record store's and the
  * queue's (a task starts every connection of the application).
  */
 const WITH_PASSWORD = `export SQL_POSTGRES_FLEET_PASSWORD="${POSTGRES_PASSWORD}" QUEUE_PGBOSS_PASSWORD="${QUEUE_PASSWORD}"`;
@@ -231,7 +231,7 @@ export const BrandCountryItems: readonly [BrandCountry, ...BrandCountry[]] = ITE
 const BRAND_REPO = `import { Repo } from '@leyyo/entity';
 import { Brand } from './brand.entity.ts';
 
-/** The brands, in the collection \`brands\` of the entity store \`main\`. */
+/** The brands, in the collection \`brands\` of the record store \`main\`. */
 export class BrandRepo extends Repo<Brand> {
   constructor() {
     super(Brand, { collection: 'brands', ids: 'given' });
@@ -274,7 +274,7 @@ export class Bike {
 const BIKE_REPO = `import { Repo } from '@leyyo/entity';
 import { Bike } from './bike.entity.ts';
 
-/** The bikes, in the collection \`bikes\` of the entity store \`main\`. */
+/** The bikes, in the collection \`bikes\` of the record store \`main\`. */
 export class BikeRepo extends Repo<Bike> {
   constructor() {
     super(Bike, { collection: 'bikes', ids: 'given' });
@@ -303,7 +303,7 @@ const main = (step: MainStep): string => {
     isEvents
       ? "import { entityContext, entityLoops, OutboxRelay } from '@leyyo/entity';"
       : "import { entityContext } from '@leyyo/entity';",
-    "import { PostgresEntityStore } from '@leyyo/entity-postgres';",
+    "import { PostgresRecordStore } from '@leyyo/record-postgres';",
     "import { dataProtection } from '@leyyo/protect';",
     "import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';",
     "import { CronerProvider } from '@leyyo/scheduler-croner';",
@@ -331,9 +331,9 @@ const main = (step: MainStep): string => {
     ...(isEvents ? ["import './fleet.listener.ts';"] : []),
     '',
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
-    '// The bikes and the brands: a PostgreSQL connection of their own, and the entity store on it.',
+    '// The bikes and the brands: a PostgreSQL connection of their own, and the record store on it.',
     "SqlPostgres.create('fleet').configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_FLEET_*",
-    "PostgresEntityStore.create().database('fleet').schema('velo_fleet').attach();",
+    "PostgresRecordStore.create().database('fleet').schema('velo_fleet').attach();",
     '// Who writes a record: createdBy and updatedBy of every write.',
     'entityContext.use({ user: () => caller.userId, client: () => caller.clientId });',
     'BrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*',
@@ -700,7 +700,8 @@ import { describe, test } from 'vitest';
 import { brokers } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
 import { InvalidFilterError, OutboxRelay, RevisionConflictError } from '@leyyo/entity';
-import { drainOutbox, MemoryEntityStore } from '@leyyo/entity/testing';
+import { drainOutbox } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import '@leyyo/sql-migrate';
 import { testKit } from '@leyyo/test';
@@ -725,7 +726,7 @@ describe('the fleet as entities', () => {
     },
     setup: () => {
       SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();
-      MemoryEntityStore.create().attach();
+      MemoryRecordStore.create().attach();
       BrokerMemory.create().configure({}).attach();
       attachSecurity();
     },
@@ -800,8 +801,8 @@ for (const file of files) {
   let text = fs.readFileSync(file, 'utf8');
   const swaps = [
     ["import { BikesController } from '../src/bikes.controller.ts';\\n", "import { BikeController } from '../src/bike.controller.ts';\\nimport '../src/brand.repo.ts'; // the brand of a bike needs its repository\\n"],
-    ["import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\\n", "import { MemoryEntityStore } from '@leyyo/entity/testing';\\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\\n"],
-    ["      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\\n", "      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\\n      MemoryEntityStore.create().attach();\\n"],
+    ["import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\\n", "import { MemoryRecordStore } from '@leyyo/record/testing';\\nimport { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';\\n"],
+    ["      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\\n", "      SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();\\n      MemoryRecordStore.create().attach();\\n"],
     ["app().call(BikesController, 'add', ", "app().call(BikeController, 'create', "],
   ];
   for (const [from, to] of swaps) {
@@ -833,7 +834,7 @@ const STEPS: readonly Step[] = [
         SERVERS_UP,
         ...RESET,
         INSTALL(
-          '@leyyo/entity @leyyo/entity-types @leyyo/entity-sql @leyyo/entity-postgres @leyyo/entity-http',
+          '@leyyo/entity @leyyo/entity-types @leyyo/record @leyyo/record-sql @leyyo/record-postgres @leyyo/entity-http',
         ),
         write('.entity.cjs', ENTITY_PRINTER),
         write('.fleetlog.cjs', LOG_PRINTER),
@@ -1060,5 +1061,5 @@ export const TUTORIAL_SHOWN: Readonly<Record<string, readonly string[]>> = Objec
 /** The packages each step installs, as the reader types it. */
 export const TUTORIAL_INSTALLS: Readonly<Record<string, string>> = {
   'tb-store':
-    'npm install @leyyo/entity @leyyo/entity-types @leyyo/entity-sql @leyyo/entity-postgres @leyyo/entity-http',
+    'npm install @leyyo/entity @leyyo/entity-types @leyyo/record @leyyo/record-sql @leyyo/record-postgres @leyyo/entity-http',
 };

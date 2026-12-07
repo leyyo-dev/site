@@ -57,13 +57,13 @@ const WAYS = [
   frontmatter={{
     title: 'Refs and lookups',
     description:
-      'How a Leyyo entity stores a relation (a ref: ids only) and shows it (a lookup: the display shape, filled at the read): no join, no N+1, no stale names, current or historical, the lookup and ref types `leyyo gen` writes, display fields of literals and enums, and relations to another service.',
+      'How a Leyyo record stores a relation (a ref: ids only) and shows it (a lookup: the display shape, filled at the read): no join, no N+1, no stale names, current or historical, the lookup and ref types `leyyo gen` writes, display fields of literals and enums, and relations to another service.',
   }}
   headings={partHeadings(REFS_SECTIONS)}
 >
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
-    reason someone wrote it. They run on the memory store of <code>@leyyo/entity/testing</code>
+    reason someone wrote it. They run on the memory store of <code>@leyyo/record/testing</code>
     (nothing to install), against the published packages. Lines the page leaves out attach the
     store, set the caller (Emma of the Istanbul tenant, in English), and create the repositories
     <code>countries</code>, <code>brands</code> and <code>bikes</code> with two brands: Corvelli of
@@ -180,7 +180,7 @@ const WAYS = [
 
       <h4 id="issued-sql">What the repository sent</h4>
       <p class="ly-sqlnote">
-        <code>@leyyo/entity-postgres</code> 2.0.15 on PostgreSQL 16, captured from the
+        <code>@leyyo/record-postgres</code> 2.0.15 on PostgreSQL 16, captured from the
         <code>pg</code> driver around the two calls of the example, verbatim and in order.
       </p>
       <Code code={ISSUED_SQL} lang="sql" title="first read: 7 statements" />

@@ -30,7 +30,7 @@ import {
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
 /**
- * The password of the entity store's PostgreSQL: from the generator's environment, else from the
+ * The password of the record store's PostgreSQL: from the generator's environment, else from the
  * Env block of the test containers' README (as in the entities tutorial).
  */
 const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/leyyo/docker-compose/test-containers/README.md" | cut -d= -f2-)}`;
@@ -275,7 +275,7 @@ const main = (step: MainStep): string => {
     "import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';",
     "import { caller } from '@leyyo/caller';",
     "import { entityContext, entityLoops, OutboxRelay } from '@leyyo/entity';",
-    "import { PostgresEntityStore } from '@leyyo/entity-postgres';",
+    "import { PostgresRecordStore } from '@leyyo/record-postgres';",
     ...(isLogs ? ["import { logLevels } from '@leyyo/log-levels';"] : []),
     "import { dataProtection } from '@leyyo/protect';",
     "import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';",
@@ -318,9 +318,9 @@ const main = (step: MainStep): string => {
     "import './fleet.listener.ts';",
     '',
     'SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE',
-    '// The bikes and the brands: a PostgreSQL connection of their own, and the entity store on it.',
+    '// The bikes and the brands: a PostgreSQL connection of their own, and the record store on it.',
     "SqlPostgres.create('fleet').configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_FLEET_*",
-    "PostgresEntityStore.create().database('fleet').schema('velo_fleet').attach();",
+    "PostgresRecordStore.create().database('fleet').schema('velo_fleet').attach();",
     '// Who writes a record: createdBy and updatedBy of every write.',
     'entityContext.use({ user: () => caller.userId, client: () => caller.clientId });',
     'BrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*',

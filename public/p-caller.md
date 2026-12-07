@@ -369,8 +369,8 @@ same time as a slow request must not be undone when that request saves the sessi
 Express middleware; HTTP only. A store keeping sessions in Redis alone loses them on a restart.
 
 **What Leyyo offers.** `@leyyo/caller-session`, with the id in a signed cookie and the values in
-the system records of an entity store (`@leyyo/caller-session-records`, the table
-`leyyo_caller_sessions` on any database of the entity stores; in memory for tests):
+the system records of a record store (`@leyyo/caller-session-records`, the table
+`leyyo_caller_sessions` on any database of the record stores; in memory for tests):
 
 ```ts
 pipeline.use(registry.get(CallerSession));

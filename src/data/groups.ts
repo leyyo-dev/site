@@ -84,6 +84,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/types/', label: 'Types' },
       { link: '/literals/', label: 'Literals' },
       { link: '/entity/', label: 'Entities' },
+      { link: '/records/', label: 'Records' },
       { link: '/refs-and-lookups/', label: 'Refs and lookups' },
       { link: '/history/', label: 'Record history' },
       { link: '/cqrs/', label: 'Commands and queries' },

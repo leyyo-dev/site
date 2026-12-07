@@ -1,0 +1,134 @@
+{
+  "outputs": {
+    "records-stores": [
+      {
+        "label": "main",
+        "code": "{\n  \"name\": \"main\",\n  \"tech\": \"memory\",\n  \"connectionScope\": \"process\"\n}"
+      },
+      {
+        "label": "capabilities",
+        "code": "{\n  \"hasUniqueIndexes\": true,\n  \"hasTransactions\": true\n}"
+      },
+      {
+        "label": "recordCapabilities",
+        "code": "{\n  \"claimDue\": \"fallback\",\n  \"expire\": \"fallback\",\n  \"clock\": \"native\"\n}"
+      },
+      {
+        "label": "names",
+        "code": "[\n  \"main\",\n  \"audit\"\n]"
+      },
+      {
+        "label": "find",
+        "code": "undefined"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.record.store.not-found\""
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"name\": \"reports\",\n  \"hint\": \"Repositories find their record store by name (main by default); it exists once its setup is created at startup.\",\n  \"fix\": \"Create it at startup with the record store of your driver, e.g. MongoRecordStore.create('reports').store('main'), or set the store option of the repository to an attached name.\",\n  \"$code\": \"leyyo.record.store.not-found\"\n}"
+      }
+    ],
+    "records-unlock-code": [
+      {
+        "label": "opened",
+        "code": "[\n  \"b-17\",\n  undefined\n]"
+      }
+    ],
+    "records-modify": [
+      {
+        "label": "counter",
+        "code": "{\n  \"rides\": 8\n}"
+      },
+      {
+        "label": "removed",
+        "code": "undefined"
+      },
+      {
+        "label": "heartbeat",
+        "code": "{\n  \"firmware\": \"2.1\",\n  \"seenAt\": 1796630460000\n}"
+      }
+    ],
+    "records-find": [
+      {
+        "label": "page",
+        "code": "[\n  {\n    \"key\": \"a-4\",\n    \"at\": 130,\n    \"reason\": \"forced\"\n  },\n  {\n    \"key\": \"a-3\",\n    \"at\": 120,\n    \"reason\": \"power\"\n  }\n]"
+      },
+      {
+        "label": "total",
+        "code": "3"
+      },
+      {
+        "label": "error",
+        "code": "\"leyyo.record.not-indexed\""
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"collection\": \"rentals.dock_alerts\",\n  \"fields\": [\n    \"reason\"\n  ],\n  \"hint\": \"A query of system records runs on an index on every database, so it never scans the table.\",\n  \"fix\": \"Add an index with the fields to the collection: indexes: [{ name: 'state', fields: ['state'] }].\",\n  \"$code\": \"leyyo.record.not-indexed\"\n}"
+      }
+    ],
+    "records-claims": [
+      {
+        "label": "claimed once each",
+        "code": "[\n  \"r-1\",\n  \"r-2\",\n  \"r-3\"\n]"
+      },
+      {
+        "label": "taken over",
+        "code": "[\n  {\n    \"key\": \"r-2\",\n    \"claim\": \"p-1\"\n  }\n]"
+      },
+      {
+        "label": "r-4",
+        "code": "undefined"
+      },
+      {
+        "label": "expired",
+        "code": "1"
+      }
+    ],
+    "records-missing-collection": [
+      {
+        "label": "error",
+        "code": "\"leyyo.record.missing-collection\""
+      },
+      {
+        "label": "params",
+        "code": "{\n  \"collection\": \"rentals.dock_alerts\",\n  \"table\": \"leyyo_rentals_dock_alerts\",\n  \"store\": \"main\",\n  \"tech\": \"memory\",\n  \"hasCollection\": false,\n  \"indexes\": [\n    \"ix_leyyo_rentals_dock_alerts_dock\"\n  ],\n  \"hint\": \"System tables and their indexes are made by the schema command, never on connect; without them the first write fails on the database.\",\n  \"fix\": \"Run leyyo run core.schema (its step records.rentals.main) against this database before starting the service, or set SCHEMA_ON_START=true, or open the feature's store with shouldCreateCollections: true (development and tests).\",\n  \"$code\": \"leyyo.record.missing-collection\"\n}"
+      }
+    ],
+    "records-schema-plan": [
+      {
+        "label": "plan",
+        "code": "[\n  \"collection leyyo_rentals_unlock_codes, index ix_leyyo_rentals_unlock_codes_ttl (expiresAt)\",\n  \"collection leyyo_rentals_dock_alerts, index ix_leyyo_rentals_dock_alerts_dock (dock, at)\"\n]"
+      }
+    ],
+    "records-health": [
+      {
+        "label": "checks",
+        "code": "[\n  \"record-store-main\",\n  \"record-store-audit\"\n]"
+      },
+      {
+        "label": "critical",
+        "code": "false"
+      },
+      {
+        "label": "connection",
+        "code": "\"audit\""
+      }
+    ],
+    "records-feature-store": [
+      {
+        "label": "joined",
+        "code": "[\n  true,\n  true,\n  false\n]"
+      },
+      {
+        "label": "served",
+        "code": "[\n  \"mei\",\n  \"omar\"\n]"
+      },
+      {
+        "label": "then",
+        "code": "undefined"
+      }
+    ]
+  }
+}

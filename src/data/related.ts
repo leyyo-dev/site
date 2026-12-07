@@ -123,6 +123,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/mqtt/': 'MQTT',
   '/local-events/': 'Local events',
   '/outbox/': 'Outbox',
+  '/records/': 'Records',
   '/outbox-sagas/': 'Outbox and sagas',
   '/class-rules/': 'Class rules and presets',
   '/grpc/': 'gRPC',
@@ -686,42 +687,42 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/webhook-stores/#records',
-    b: '/entity/#system-records',
-    about: 'endpoints, messages, deliveries and attempts as system records on the entity store',
+    b: '/records/#collections',
+    about: 'endpoints, messages, deliveries and attempts as system records on the record store',
   },
   {
     a: '/webhook-stores/#schema',
-    b: '/entity/#system-records',
+    b: '/records/#schema',
     about: 'a webhook collection whose table or indexes are missing stops the open of the store',
   },
   {
     a: '/delayed-jobs/#schema',
-    b: '/entity/#system-records',
+    b: '/records/#schema',
     about: 'a version started before its schema step stops at the start, not at its first schedule',
   },
   {
     a: '/delayed-jobs/#store-tables',
-    b: '/entity/#system-records',
+    b: '/records/#schema',
     about: 'a jobs or references table that is missing, or one of its indexes, stops the start',
   },
   {
     a: '/scheduler/#store-tables',
-    b: '/entity/#system-records',
+    b: '/records/#schema',
     about: 'the runs and controls tables are checked when the scheduler opens its store',
   },
   {
     a: '/webhook-stores/#records',
     b: '/locks/#stores',
-    about: 'the same record layer under the webhooks and the locks, by name of the entity store',
+    about: 'the same record layer under the webhooks and the locks, by name of the record store',
   },
   {
     a: '/webhook-stores/#clock',
     b: '/locks/#clocks',
-    about: 'the clock of the entity store, for due times and leases alike',
+    about: 'the clock of the record store, for due times and leases alike',
   },
   {
     a: '/webhook-stores/#claims',
-    b: '/entity/#system-records',
+    b: '/records/#claims',
     about: 'claimDue of the record layer: SKIP LOCKED where native, else by revision',
   },
   {
@@ -732,7 +733,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/webhook-stores/#testing',
     b: '/webhooks/#testing',
-    about: 'the memory store and receiver, or the records store on the memory entity store',
+    about: 'the memory store and receiver, or the records store on the memory record store',
   },
   {
     a: '/webhook-routes/#controllers',
@@ -840,7 +841,7 @@ export const RELATIONS: readonly Relation[] = [
     a: '/outbox-sagas/#temporal-differences',
     b: '/flow-engine/#recovery',
     about:
-      'Temporal resumes saga runs itself; FlowHost recovers only the runs kept in the entity store',
+      'Temporal resumes saga runs itself; FlowHost recovers only the runs kept in the record store',
   },
   {
     a: '/outbox-sagas/#temporal',
@@ -967,8 +968,8 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/flow-engine/#application',
-    b: '/entity/#system-records',
-    about: 'the runs of the engine and their signals as system records on the entity store',
+    b: '/records/#collections',
+    about: 'the runs of the engine and their signals as system records on the record store',
   },
   {
     a: '/flow-engine/#application',
@@ -1411,13 +1412,13 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/scheduler/#records',
-    b: '/entity/#system-records',
-    about: 'runs and controls of the scheduler as system records on the entity store',
+    b: '/records/#collections',
+    about: 'runs and controls of the scheduler as system records on the record store',
   },
   {
     a: '/scheduler/#records',
     b: '/locks/#stores',
-    about: 'the same record layer under the scheduler and the locks, by name of the entity store',
+    about: 'the same record layer under the scheduler and the locks, by name of the record store',
   },
   {
     a: '/scheduler/#stores',
@@ -1428,7 +1429,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/scheduler/#store-clock',
     b: '/webhook-stores/#clock',
-    about: 'the clock of the entity store, for heartbeats, due times and leases alike',
+    about: 'the clock of the record store, for heartbeats, due times and leases alike',
   },
   {
     a: '/scheduler/#jobs',
@@ -1506,10 +1507,10 @@ export const RELATIONS: readonly Relation[] = [
     about: 'the event of every write in the outbox, and its relay to a broker',
   },
   {
-    a: '/entity/#stores',
+    a: '/records/#databases',
     b: '/document/#connect',
     about:
-      'the document stores the entity stores of MongoDB, Couchbase, Firestore, DynamoDB and Cosmos DB build on',
+      'the document stores the record stores of MongoDB, Couchbase, Firestore, DynamoDB and Cosmos DB build on',
   },
   {
     a: '/developer-error-keys/',
@@ -1640,13 +1641,13 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/cookies-sessions-limits/#idempotency-store',
-    b: '/entity/#system-records',
-    about: 'the kept answers of idempotent routes as system records on the entity store',
+    b: '/records/#collections',
+    about: 'the kept answers of idempotent routes as system records on the record store',
   },
   {
     a: '/cookies-sessions-limits/#store-records',
-    b: '/entity/#system-records',
-    about: 'sessions as system records on the entity store, the table `leyyo_caller_sessions`',
+    b: '/records/#collections',
+    about: 'sessions as system records on the record store, the table `leyyo_caller_sessions`',
   },
   {
     a: '/cookies-sessions-limits/#store-own',
@@ -3453,7 +3454,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/data-protection/#entity-store',
     b: '/entity/#stores',
-    about: 'the key ring kept as records in the entity store of the service',
+    about: 'the key ring kept as records in the record store of the service',
   },
   {
     a: '/data-protection/#users',
@@ -3563,22 +3564,22 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/delayed-jobs/#store-records',
-    b: '/entity/#system-records',
-    about: 'delayed jobs and their record references as system records on the entity store',
+    b: '/records/#collections',
+    about: 'delayed jobs and their record references as system records on the record store',
   },
   {
     a: '/chunked-uploads/#store-records',
-    b: '/entity/#system-records',
-    about: 'the uploads, their chunks and their kept parts as system records on the entity store',
+    b: '/records/#collections',
+    about: 'the uploads, their chunks and their kept parts as system records on the record store',
   },
   {
     a: '/chunked-uploads/#store-clock',
     b: '/locks/#clocks',
-    about: 'the clock of the entity store, for expiries and completion claims as for leases',
+    about: 'the clock of the record store, for expiries and completion claims as for leases',
   },
   {
     a: '/chunked-uploads/#store-tables',
-    b: '/entity/#system-records',
+    b: '/records/#schema',
     about: 'a record collection whose table or indexes are missing stops the start',
   },
   {
@@ -3589,7 +3590,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/delayed-jobs/#store-clock',
     b: '/locks/#clocks',
-    about: 'the clock of the entity store, for due times, claims and leases alike',
+    about: 'the clock of the record store, for due times, claims and leases alike',
   },
   {
     a: '/locks/#stores',
@@ -3598,8 +3599,8 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/locks/#stores',
-    b: '/entity/#system-records',
-    about: 'the leases of a lock as system records on the entity store',
+    b: '/records/#collections',
+    about: 'the leases of a lock as system records on the record store',
   },
   {
     a: '/pubsub/#drivers',
@@ -3797,7 +3798,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/tutorial-testing/',
     b: '/entity/#stores',
-    about: 'the memory entity store in the tests of the bikes',
+    about: 'the memory record store in the tests of the bikes',
   },
   {
     a: '/tutorial-live/',
@@ -4256,6 +4257,33 @@ export const RELATIONS: readonly Relation[] = [
     a: '/outbox/#own-store',
     b: '/locks/#stores',
     about: 'another store plugged into an area on a connection the service has',
+  },
+  {
+    a: '/records/#stores',
+    b: '/entity/#stores',
+    about: 'the repositories of an entity keep their records on a record store, attached by name',
+  },
+  {
+    a: '/records/#databases',
+    b: '/sql/#connect',
+    about:
+      'the SQL connections the record stores of PostgreSQL, MySQL, SQL Server and Oracle sit on',
+  },
+  {
+    a: '/records/#health',
+    b: '/entity/#stores',
+    about: 'EntityRepoHost checks the repositories before RecordStoreHost opens the stores',
+  },
+  {
+    a: '/records/#not-yet',
+    b: '/outbox/#write',
+    about:
+      'a message that must commit with business data goes through the outbox, not a record collection',
+  },
+  {
+    a: '/records/#feature-store',
+    b: '/locks/#stores',
+    about: 'a feature store on a record collection: the leases of the locks',
   },
 ];
 

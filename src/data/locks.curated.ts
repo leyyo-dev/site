@@ -3,7 +3,7 @@
  * errors, the settings); one pod at a time, taking and releasing a lock, work longer than a lease;
  * a lost lock and the fence token, the clock of the store, choosing a store, a holder that died;
  * testing; a store of your own. The examples run on the memory store of `@leyyo/lock-testing`, on
- * `@leyyo/lock-records` over `MemoryEntityStore` of `@leyyo/entity/testing` and on
+ * `@leyyo/lock-records` over `MemoryRecordStore` of `@leyyo/record/testing` and on
  * `@leyyo/sql-sqlite` in memory (nothing to install). Each example's code is run as it is by
  * `npm run examples:generate locks` (`commands/examples.cjs`), each in a process of its own (the
  * store of `locks` is one per process); its outputs go into `locks.generated.json`.
@@ -217,7 +217,7 @@ ${LOGS}`,
     level: 'scale',
     label: 'The store’s clock',
     summary:
-      'A lease is measured by the clock of the store, never by the clock of the pod that asked: two pods whose clocks differ by a minute still agree on when a lease ended, and a pod with a fast clock never takes a key early. The records store takes the time of the entity store (`now()` of `@leyyo/entity-records`): the database’s own on PostgreSQL, MySQL, SQL Server and Oracle, `localTime` of MongoDB, `NOW_MILLIS()` of Couchbase, `GetCurrentTimestamp()` of Cosmos DB, the server time of a write on Firestore, so SQL and document databases follow one rule. It reads that clock at most every `clockRefreshMs` (10 s) and adds the offset to the pod’s clock in between, so a lock costs no extra round trip for the time; `clockRefreshMs: 0` reads it on every call. A step of the pod’s wall clock inside that window shifts its time until the next read, and the fence still refuses the stale holder’s writes. DynamoDB has no server time to read: there the clock is the pod’s, so the pods need synchronized clocks (NTP, as on AWS) and leases longer than their skew. ClickHouse has no clock at all, and a records store on it stops the start (`leyyo.entity.store.no-capability`). The Redis store lets Redis end the key (`SET NX PX`). On top, `locks` counts each lease on the process’s monotonic clock from the moment it sent the acquire or the renewal, and refuses `renew` and `check` once that passed, without asking the store: the store’s lease starts later, so the holder always gives up first.',
+      'A lease is measured by the clock of the store, never by the clock of the pod that asked: two pods whose clocks differ by a minute still agree on when a lease ended, and a pod with a fast clock never takes a key early. The records store takes the time of the record store (`now()` of `@leyyo/record`): the database’s own on PostgreSQL, MySQL, SQL Server and Oracle, `localTime` of MongoDB, `NOW_MILLIS()` of Couchbase, `GetCurrentTimestamp()` of Cosmos DB, the server time of a write on Firestore, so SQL and document databases follow one rule. It reads that clock at most every `clockRefreshMs` (10 s) and adds the offset to the pod’s clock in between, so a lock costs no extra round trip for the time; `clockRefreshMs: 0` reads it on every call. A step of the pod’s wall clock inside that window shifts its time until the next read, and the fence still refuses the stale holder’s writes. DynamoDB has no server time to read: there the clock is the pod’s, so the pods need synchronized clocks (NTP, as on AWS) and leases longer than their skew. ClickHouse has no clock at all, and a records store on it stops the start (`leyyo.record.store.no-capability`). The Redis store lets Redis end the key (`SET NX PX`). On top, `locks` counts each lease on the process’s monotonic clock from the moment it sent the acquire or the renewal, and refuses `renew` and `check` once that passed, without asking the store: the store’s lease starts later, so the holder always gives up first.',
     examples: [
       {
         id: 'locks-clocks',
@@ -252,25 +252,25 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Choosing a store',
     summary:
-      'The application attaches a store on what it already has, and names it. `recordsLockStore({ store, clockRefreshMs })` of `@leyyo/lock-records` keeps one record per key in the collection `lock.leases` of an entity store (`main` when left out), written `leyyo_lock_leases` (the prefix is `LEYYO_TABLE_PREFIX` of `@leyyo/entity-records`): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, whichever the entities of the service live in, with no driver of its own. A record holds `{ fence, heldUntil }`, and every change is a write at the revision it read, so of many pods one writes and the others read the key again (three times at most) or give up. A release sets `heldUntil` to 0 and keeps the record, so the next fence is above every fence the key had. Why on the entity store rather than a table per database: one lease rule and one clock rule on every database the service runs on, and the store’s own clock wherever the database has one (above). `cacheLockStore(ref)` of `@leyyo/lock-cache` takes the key with `SET NX PX` in a script on a Redis connection of `@leyyo/cache-redis` or `@leyyo/cache-ioredis`, a single server or a cluster; memory and Memcached run no scripts (`leyyo.lock.cache.unsupported-driver`). Why Redis is fine here although it is only a cache that may run without disk: a restart that loses the locks only frees a key early, the next holder’s fence counts the time of the server and is above the lost holder’s, so a fenced resource refuses the old holder, which learns it at its next renewal. It is not safe when the server’s clock may go back across a restart, or when a lock must outlive a restart of its store; those locks belong in the records store. The collection is made by `leyyo run core.schema` in the deploy: by the step `lock`, and by `records.lock.main`, the step the record layer adds for every record collection (the system records of the entity page); whichever runs second finds it made. In development and test the start makes it, and so does a start wherever `LOCK_SCHEMA_ON_START=true` (or `SCHEMA_ON_START=true`, for every package) says so; `false` keeps a start from making it, in development too, both in `LockHost` and in `open` of the records store. A records store whose entity store is not attached stops the start (`leyyo.entity.store.not-found`), and so does one on a store without a clock, ClickHouse (`leyyo.entity.store.no-capability`), and one whose collection is missing, where the record layer can ask the database (`leyyo.entity.records.missing-collection`, the system records of the entity page).',
+      'The application attaches a store on what it already has, and names it. `recordsLockStore({ store, clockRefreshMs })` of `@leyyo/lock-records` keeps one record per key in the collection `lock.leases` of a record store (`main` when left out), written `leyyo_lock_leases` (the prefix is `LEYYO_TABLE_PREFIX` of `@leyyo/record`): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, whichever the entities of the service live in, with no driver of its own. A record holds `{ fence, heldUntil }`, and every change is a write at the revision it read, so of many pods one writes and the others read the key again (three times at most) or give up. A release sets `heldUntil` to 0 and keeps the record, so the next fence is above every fence the key had. Why on the record store rather than a table per database: one lease rule and one clock rule on every database the service runs on, and the store’s own clock wherever the database has one (above). `cacheLockStore(ref)` of `@leyyo/lock-cache` takes the key with `SET NX PX` in a script on a Redis connection of `@leyyo/cache-redis` or `@leyyo/cache-ioredis`, a single server or a cluster; memory and Memcached run no scripts (`leyyo.lock.cache.unsupported-driver`). Why Redis is fine here although it is only a cache that may run without disk: a restart that loses the locks only frees a key early, the next holder’s fence counts the time of the server and is above the lost holder’s, so a fenced resource refuses the old holder, which learns it at its next renewal. It is not safe when the server’s clock may go back across a restart, or when a lock must outlive a restart of its store; those locks belong in the records store. The collection is made by `leyyo run core.schema` in the deploy: by the step `lock`, and by `records.lock.main`, the step the record layer adds for every record collection (the system records of the entity page); whichever runs second finds it made. In development and test the start makes it, and so does a start wherever `LOCK_SCHEMA_ON_START=true` (or `SCHEMA_ON_START=true`, for every package) says so; `false` keeps a start from making it, in development too, both in `LockHost` and in `open` of the records store. A records store whose record store is not attached stops the start (`leyyo.record.store.not-found`), and so does one on a store without a clock, ClickHouse (`leyyo.record.store.no-capability`), and one whose collection is missing, where the record layer can ask the database (`leyyo.record.missing-collection`, the system records of the entity page).',
     examples: [
       {
         id: 'locks-stores-schema',
         title: 'What the schema step makes, before the deploy',
         intro:
-          'Billing moves its locks to the PostgreSQL its invoices already live in, and DevOps asks what the deploy will create in the database. The plan of the schema step answers it; here on the memory entity store, which takes the same collection.',
+          'Billing moves its locks to the PostgreSQL its invoices already live in, and DevOps asks what the deploy will create in the database. The plan of the schema step answers it; here on the memory record store, which takes the same collection.',
         kind: 'run',
         logs: false,
-        code: `import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+        code: `import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { locks } from '@leyyo/lock';
 import { recordsLockStore } from '@leyyo/lock-records';
 import { testKit } from '@leyyo/test'; // hide
 
 // src/main.ts
-const app = await testKit.app({ classes: [EntityStoreHost], setup: () => { // hide
-MemoryEntityStore.create().attach(); // hide
-// PostgresEntityStore.create().database('main').attach(); the entity store of the invoices
+const app = await testKit.app({ classes: [RecordStoreHost], setup: () => { // hide
+MemoryRecordStore.create().attach(); // hide
+// PostgresRecordStore.create().database('main').attach(); the record store of the invoices
 locks.use(recordsLockStore({ store: 'main' }));
 } }); // hide
 
@@ -283,7 +283,7 @@ await app.stop(); // hide`,
         title: 'The two stores, attached in main.ts',
         intro: 'One of them, on what the service has already.',
         kind: 'code',
-        code: `// src/main.ts: on the entity store 'main' the repositories already use
+        code: `// src/main.ts: on the record store 'main' the repositories already use
 locks.use(recordsLockStore({ store: 'main' }));
 
 // or on a Redis connection of @leyyo/cache
@@ -298,17 +298,17 @@ locks.use(cacheLockStore('main'));`,
     level: 'scale',
     label: 'A holder that died',
     summary:
-      'A pod can die while it holds a lock: killed in a deploy, out of memory, its node gone. Nobody releases its key, and nobody has to notice the death: the key stays held until its lease ends by the store’s clock, and the next pod that asks takes it with a higher fence. That is why a lease is short and renewed (`keepAlive`, every third of it) rather than long: a live holder never lets it end, and a dead one frees its key at most one lease after its last renewal. On the records store this is the same on SQL and document databases, since both read the time of the entity store.',
+      'A pod can die while it holds a lock: killed in a deploy, out of memory, its node gone. Nobody releases its key, and nobody has to notice the death: the key stays held until its lease ends by the store’s clock, and the next pod that asks takes it with a higher fence. That is why a lease is short and renewed (`keepAlive`, every third of it) rather than long: a live holder never lets it end, and a dead one frees its key at most one lease after its last renewal. On the records store this is the same on SQL and document databases, since both read the time of the record store.',
     examples: [
       {
         id: 'locks-dead-holder',
         title: 'A pod that died with the lock of the photo sync',
         intro:
-          'The station photos are synced to the bucket by one pod at a time, and the locks live in the MongoDB the fleet service already keeps its bikes in. The pod that held the lock was killed in a deploy. The next pod finds the key held, and takes it once the lease passed by MongoDB’s clock. The memory entity store stands for MongoDB, with a clock moved by hand (hidden).',
+          'The station photos are synced to the bucket by one pod at a time, and the locks live in the MongoDB the fleet service already keeps its bikes in. The pod that held the lock was killed in a deploy. The next pod finds the key held, and takes it once the lease passed by MongoDB’s clock. The memory record store stands for MongoDB, with a clock moved by hand (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+        code: `import { RecordStoreHost } from '@leyyo/record'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { LockHost } from '@leyyo/lock'; // hide
 import { locks } from '@leyyo/lock';
 import { recordsLockStore } from '@leyyo/lock-records'; // hide
@@ -317,7 +317,7 @@ import { testKit } from '@leyyo/test'; // hide
 
 const mongoClock = fakeLockClock(Date.now()); // hide
 // src/main.ts: locks.use(recordsLockStore({ store: 'main' }));
-const app = await testKit.app({ classes: [EntityStoreHost, LockHost], setup: () => { MemoryEntityStore.create().clock(() => mongoClock.now()).attach(); locks.use(recordsLockStore({ clockRefreshMs: 0 })); } }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost, LockHost], setup: () => { MemoryRecordStore.create().clock(() => mongoClock.now()).attach(); locks.use(recordsLockStore({ clockRefreshMs: 0 })); } }); // hide
 const sync = { leaseMs: 30_000 };
 await locks.tryAcquire('fleet:photo-sync', sync); // the pod that was killed in the deploy
 
@@ -372,7 +372,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'A store of your own',
     summary:
-      'A store the platform has none for (etcd, ZooKeeper, a cloud lock service) implements `LockStore` of `@leyyo/lock`: `name` for the logs, `open()` (resolves what it is plugged into, once, before the first use), `acquire(key, leaseMs)` (the new fence, or `undefined` when another holder has the key), `renew(key, fence, leaseMs)` and `release(key, fence)` (`false` when the fence no longer holds the key; a release keeps the fence of the key), `holder(key)` (the fence that holds the key now), and, when it has a table or a collection of its own, `planSchema()` and `applySchema()` for the schema step. Every method is atomic for its key across pods, every fence is above every fence the key had, and a lease is measured by the clock of the store; a store with no clock it can read takes a `LockClock` (`now()` in milliseconds, only differences count) and measures with it, as the memory store does. A store on a database the entity stores already reach needs none of this: `@leyyo/lock-records` is such a store, a few calls on the system records of `@leyyo/entity-records`. `locks` gives it the rest: the waits, the renewal loop, the deadline on the monotonic clock, the errors and the lifecycle. `lockStoreSuite(name, create, { leaseMs? })` of `@leyyo/lock-testing/suite` is the suite every store passes: acquire, contention, expiry by the clock of the store, renew, release, stale fences refused, many acquirers with one winner, rising fences. `create` gives `{ store, advance? }`; without `advance` the suite waits real time, with leases of 600 ms.',
+      'A store the platform has none for (etcd, ZooKeeper, a cloud lock service) implements `LockStore` of `@leyyo/lock`: `name` for the logs, `open()` (resolves what it is plugged into, once, before the first use), `acquire(key, leaseMs)` (the new fence, or `undefined` when another holder has the key), `renew(key, fence, leaseMs)` and `release(key, fence)` (`false` when the fence no longer holds the key; a release keeps the fence of the key), `holder(key)` (the fence that holds the key now), and, when it has a table or a collection of its own, `planSchema()` and `applySchema()` for the schema step. Every method is atomic for its key across pods, every fence is above every fence the key had, and a lease is measured by the clock of the store; a store with no clock it can read takes a `LockClock` (`now()` in milliseconds, only differences count) and measures with it, as the memory store does. A store on a database the record stores already reach needs none of this: `@leyyo/lock-records` is such a store, a few calls on the system records of `@leyyo/record`. `locks` gives it the rest: the waits, the renewal loop, the deadline on the monotonic clock, the errors and the lifecycle. `lockStoreSuite(name, create, { leaseMs? })` of `@leyyo/lock-testing/suite` is the suite every store passes: acquire, contention, expiry by the clock of the store, renew, release, stale fences refused, many acquirers with one winner, rising fences. `create` gives `{ store, advance? }`; without `advance` the suite waits real time, with leases of 600 ms.',
     examples: [
       {
         id: 'locks-own-store',
@@ -441,7 +441,7 @@ export const LOCKS_PACKAGES: readonly { pkg: string; what: string }[] = [
   },
   {
     pkg: '@leyyo/lock-records',
-    what: 'the collection `lock.leases` (`leyyo_lock_leases`) on any entity store, through `@leyyo/entity-records`, by revision, measured by the store’s clock',
+    what: 'the collection `lock.leases` (`leyyo_lock_leases`) on any record store, through `@leyyo/record`, by revision, measured by the store’s clock',
   },
   {
     pkg: '@leyyo/lock-cache',

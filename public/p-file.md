@@ -201,14 +201,14 @@ by hand, with its own tables, placeholders and size limits per database.
 
 **What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (2026-12-02; the
 SQL store `@leyyo/file-chunked-sql` before it) keeps the uploads on the system records of the
-entity store the service already has: PostgreSQL, MySQL, SQL Server or Oracle through their entity
+record store the service already has: PostgreSQL, MySQL, SQL Server or Oracle through their entity
 adapters, in the collections `leyyo_file_uploads`, `leyyo_file_upload_chunks` and
 `leyyo_file_upload_parts`. Pods that start together may all create them
 (`shouldCreateCollections`), and the largest chunk is what fits one record of the database as
 base64 (about 48 MiB on PostgreSQL, 12 MiB on MySQL); a route with larger chunks stops the start.
 
 ```ts
-MysqlEntityStore.create().database('main').attach();
+MysqlRecordStore.create().database('main').attach();
 ChunkedUploader.create()
   .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))
   .attach();
@@ -218,7 +218,7 @@ ChunkedUploader.create()
 
 - Resumable uploads on the database the service already has, with one store for every database
   and no driver of the upload package's own.
-- A chunk size the database cannot take, or an entity store that is not attached, is found at
+- A chunk size the database cannot take, or a record store that is not attached, is found at
   start, not on the first large upload.
 
 **file-u129** file-t158, file-t162
@@ -237,14 +237,14 @@ transaction that not every database or deployment offers.
 
 **What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (the document
 store `@leyyo/file-chunked-document` before it) keeps an upload as a record and each chunk as a
-record of its own, its bytes as base64, on every entity store. A chunk is written first, then the
+record of its own, its bytes as base64, on every record store. A chunk is written first, then the
 upload moves its offset at the revision read; each chunk carries the nonce of the one before it,
 so of two writes at one offset only the winner is ever read, the losing pod goes on after it, and
 a chunk left by a pod that died between the two writes is skipped and removed with the upload.
 The completion is claimed the same way, so of two pods one completes.
 
 ```ts
-MongoEntityStore.create().store('main').attach();
+MongoRecordStore.create().store('main').attach();
 ChunkedUploader.create()
   .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))
   .attach();

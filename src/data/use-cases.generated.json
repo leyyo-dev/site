@@ -540,7 +540,7 @@
                   "name": "dlq-error holds the FQN of the error class, so it revives; the class name without one",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 688
+                  "line": 735
                 }
               ]
             },
@@ -568,7 +568,7 @@
                   "name": "a stop ends the wait between two tries; the message is not dead-lettered",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 278
+                  "line": 325
                 },
                 {
                   "id": "broker-t255",
@@ -617,7 +617,7 @@
                   "name": "retries, waits and the timeout out of their limits are refused",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 251
+                  "line": 298
                 },
                 {
                   "id": "broker-t181",
@@ -655,14 +655,14 @@
                   "name": "a handler that takes longer than handlerTimeoutMs fails and goes to the dead letters",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 227
+                  "line": 274
                 },
                 {
                   "id": "broker-t106",
                   "name": "a handler that honours its signal ends within the grace and is tried again",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 435
+                  "line": 482
                 }
               ]
             },
@@ -676,14 +676,14 @@
                   "name": "a handler that ignores its signal is never tried again next to itself",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 391
+                  "line": 438
                 },
                 {
                   "id": "broker-t108",
                   "name": "a message whose lease the driver lost has its handler aborted and is failed back, never tried again or dead-lettered",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 482
+                  "line": 529
                 },
                 {
                   "id": "broker-t61",
@@ -732,7 +732,7 @@
                   "name": "a handlerGraceMs out of its limits is refused",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 472
+                  "line": 519
                 },
                 {
                   "id": "broker-t214",
@@ -798,7 +798,7 @@
                   "name": "a message with an invalid data-version goes to the dead letters untried; a missing one is 1",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 302
+                  "line": 349
                 },
                 {
                   "id": "broker-t128",
@@ -840,7 +840,7 @@
                   "name": "a topic with a version segment still works and is warned about once",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 585
+                  "line": 632
                 },
                 {
                   "id": "broker-t210",
@@ -1174,21 +1174,21 @@
                   "name": "a pause while a resume starts the consumer leaves the reader stopped",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 106
+                  "line": 153
                 },
                 {
                   "id": "broker-t97",
                   "name": "a resume that cannot start keeps the reader paused, and a later resume starts it",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 148
+                  "line": 195
                 },
                 {
                   "id": "broker-t98",
                   "name": "a resume that cannot start is tried again in the background until the reader runs",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 179
+                  "line": 226
                 }
               ]
             }
@@ -1348,7 +1348,7 @@
                   "name": "a request waits until its answers are read, also when a new group starts late",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 371
+                  "line": 418
                 }
               ]
             },
@@ -1619,7 +1619,7 @@
                   "name": "a stop aborts the running try; it ends at once, is not tried again nor dead-lettered",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 628
+                  "line": 675
                 },
                 {
                   "id": "broker-t286",
@@ -1661,14 +1661,14 @@
                   "name": "a stop ends the wait between two tries; the message is not dead-lettered",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 278
+                  "line": 325
                 },
                 {
                   "id": "broker-t285",
                   "name": "close() aborts the running tries of every consumer, but not the try of the handler that closes",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 651
+                  "line": 698
                 }
               ]
             }
@@ -2143,7 +2143,7 @@
                   "name": "the memory driver refuses a send to a topic it never created with a DeveloperError",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/consumers.test.ts",
-                  "line": 597
+                  "line": 644
                 }
               ]
             }
@@ -2904,7 +2904,7 @@
           "title": "Sessions kept in the database, safely (2026-11-14)",
           "isPlanned": false,
           "line": 264,
-          "body": "**Situation.** Sessions must survive a restart and be shared by every pod. A logout running at the\nsame time as a slow request must not be undone when that request saves the session.\n\n**In NestJS.** express-session with a store package (connect-redis, connect-mongo), configured as\nExpress middleware; HTTP only. A store keeping sessions in Redis alone loses them on a restart.\n\n**What Leyyo offers.** `@leyyo/caller-session`, with the id in a signed cookie and the values in\nthe system records of an entity store (`@leyyo/caller-session-records`, the table\n`leyyo_caller_sessions` on any database of the entity stores; in memory for tests):\n\n```ts\npipeline.use(registry.get(CallerSession));\nsessions.useStore(recordsSessionStore({ store: 'main' }));\n\nconst session = sessions.of(ctx);\nsession.set('cart', items);\nsession.regenerate(); // a new id after a sign-in\nsession.destroy(); // sign-out\n```\n\n**What it brings.**\n\n- A loaded session is written back only while the store still has it, so a concurrent logout\n  wins.\n- Ended sessions are swept by the database's clock, the same moment on every pod; the memory store\n  is bounded and warns outside a local run.\n- A client that drops its cookie on every call never gets a session id counted for it: a new\n  session's id is the caller's only once something is written into it.\n- With `CALLER_COOKIE=off` sessions refuse every call, instead of trusting unsigned ids.\n- `caller.sessionId` follows `regenerate()` and `destroy()`; a token's session id wins.\n- A rolling session still ends `CALLER_SESSION_MAX_LIFETIME_MS` (seven days) after it was made,\n  however often it is used; `regenerate()` keeps its creation time. express-session has no\n  absolute lifetime: a team keeps a creation time in the session and checks it itself.",
+          "body": "**Situation.** Sessions must survive a restart and be shared by every pod. A logout running at the\nsame time as a slow request must not be undone when that request saves the session.\n\n**In NestJS.** express-session with a store package (connect-redis, connect-mongo), configured as\nExpress middleware; HTTP only. A store keeping sessions in Redis alone loses them on a restart.\n\n**What Leyyo offers.** `@leyyo/caller-session`, with the id in a signed cookie and the values in\nthe system records of a record store (`@leyyo/caller-session-records`, the table\n`leyyo_caller_sessions` on any database of the record stores; in memory for tests):\n\n```ts\npipeline.use(registry.get(CallerSession));\nsessions.useStore(recordsSessionStore({ store: 'main' }));\n\nconst session = sessions.of(ctx);\nsession.set('cart', items);\nsession.regenerate(); // a new id after a sign-in\nsession.destroy(); // sign-out\n```\n\n**What it brings.**\n\n- A loaded session is written back only while the store still has it, so a concurrent logout\n  wins.\n- Ended sessions are swept by the database's clock, the same moment on every pod; the memory store\n  is bounded and warns outside a local run.\n- A client that drops its cookie on every call never gets a session id counted for it: a new\n  session's id is the caller's only once something is written into it.\n- With `CALLER_COOKIE=off` sessions refuse every call, instead of trusting unsigned ids.\n- `caller.sessionId` follows `regenerate()` and `destroy()`; a token's session id wins.\n- A rolling session still ends `CALLER_SESSION_MAX_LIFETIME_MS` (seven days) after it was made,\n  however often it is used; `regenerate()` keeps its creation time. express-session has no\n  absolute lifetime: a team keeps a creation time in the session and checks it itself.",
           "labels": [
             {
               "id": "caller-u20",
@@ -9856,7 +9856,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 188
+                  "line": 190
                 }
               ]
             },
@@ -11094,14 +11094,14 @@
                   "name": "a payload is bound to its field and tenant; the cache keeps it (site card encrypted-fields)",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 218
+                  "line": 221
                 },
                 {
                   "id": "protect-t44",
-                  "name": "a key ring kept in the entity store: a new key is added, an old payload still reads (site card encrypted-cookies)",
+                  "name": "a key ring kept in the record store: a new key is added, an old payload still reads (site card encrypted-cookies)",
                   "package": "@leyyo/protect-entity",
                   "file": "workspaces/entity/test/entity-key-store.test.ts",
-                  "line": 76
+                  "line": 77
                 }
               ]
             },
@@ -11157,7 +11157,7 @@
                   "name": "an entity with encrypted fields without data protection is a developer error at start",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 191
+                  "line": 192
                 }
               ]
             }
@@ -11359,7 +11359,7 @@
                   "name": "the view and the inputs are named after the entity, never View_1",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 250
+                  "line": 251
                 }
               ]
             },
@@ -11429,14 +11429,14 @@
                   "name": "two APIs of one entity give one type; the shared inputs are one class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 287
+                  "line": 288
                 },
                 {
                   "id": "entity-t602",
                   "name": "naming every route of an entity warns about no class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 299
+                  "line": 300
                 }
               ]
             },
@@ -12186,42 +12186,42 @@
                   "name": "a read sends the strong ETag of the revision; so do the writes",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 407
+                  "line": 408
                 },
                 {
                   "id": "entity-t683",
                   "name": "a read whose If-None-Match names the tag is 304 without a body",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 421
+                  "line": 422
                 },
                 {
                   "id": "entity-t684",
                   "name": "a write whose If-Match names the revision passes",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 438
+                  "line": 439
                 },
                 {
                   "id": "entity-t685",
                   "name": "a write whose If-Match is stale is 412 and changes nothing",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 457
+                  "line": 458
                 },
                 {
                   "id": "entity-t686",
                   "name": "If-Match on a missing record is 412, even with *",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 489
+                  "line": 490
                 },
                 {
                   "id": "entity-t687",
                   "name": "without If-Match a write behaves as before",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 497
+                  "line": 498
                 }
               ]
             }
@@ -12245,28 +12245,28 @@
                   "name": "a view is checked when its class is defined: its name, its fields, one per name",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/views.test.ts",
-                  "line": 54
+                  "line": 55
                 },
                 {
                   "id": "entity-t767",
                   "name": "the settings override the class and the hub overrides both; a null drops the hub one",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/views.test.ts",
-                  "line": 94
+                  "line": 95
                 },
                 {
                   "id": "entity-t768",
                   "name": "a view the entity cannot list is skipped, and the last good one of its name stays",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/views.test.ts",
-                  "line": 111
+                  "line": 112
                 },
                 {
                   "id": "entity-t769",
                   "name": "the views of the classes are declared to the hub as they are written",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/views.test.ts",
-                  "line": 125
+                  "line": 126
                 },
                 {
                   "id": "entity-t770",
@@ -12325,11 +12325,49 @@
           ]
         },
         {
+          "id": "common-u1786",
+          "slug": "common-u1786",
+          "title": "Records that are no entities, on the same stores (2026-12-07)",
+          "isPlanned": false,
+          "line": 2900,
+          "body": "**Situation.** A service has features that keep state without being entities: the lease of a lock,\na job that waits, a webhook delivery, a session, the parts of an upload. Each wants to run on the\ndatabase the service already has. While the record stores lived in leyyo/entity-mono, a service\nthat only wanted a lock on PostgreSQL installed the entity package and everything it brings.\n\n**In NestJS.** Each library picks its own backend: BullMQ needs Redis, a session store its own\nadapter, a lock library another one. The service runs a second and a third store beside its\ndatabase, or the team writes a table and its statements per feature and per database.\n\n**What Leyyo offers.** The record stores and their drivers are an area of their own,\nleyyo/record-mono: `@leyyo/record` (`RecordStore`, `recordStores`, `RecordStoreHost`) with one\ndriver per database, and `RecordCollection`, a typed collection of system records with writes by\nrevision, `upsert` and `modify`, queries on indexes, claims, expiry and the store's clock. A\nfeature's store (`@leyyo/lock-records`, `@leyyo/delayed-records`, `@leyyo/webhook-records`, ...)\ndepends on `@leyyo/record` only. `@leyyo/entity` builds its repositories on the same stores, so a\nservice attaches one store by name and both find it.\n\n**Why it is shaped this way.** The records of these features have one shape (a key, a revision, a\nfew indexed fields, a JSON body) and their queries are known before they run, so one contract fits\nthem all and each database implements it once, instead of every feature implementing every\ndatabase. The direction is one way: entity depends on record, never the other way round.\n\n**What it brings.**\n\n- A lock, a delayed job or a session on the service's own database, without the entity package.\n- One driver per database for every feature and for the entities; a new database is one package.\n- The same health check (`record-store-<name>`), schema step and start check for all of them.",
+          "labels": [
+            {
+              "id": "common-u1786",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "entity-t385",
+                  "name": "every store gets a non-critical check in healthChecks of the core",
+                  "package": "@leyyo/record",
+                  "file": "workspaces/base/test/host.test.ts",
+                  "line": 22
+                },
+                {
+                  "id": "entity-t700",
+                  "name": "claimers at once never get the same record",
+                  "package": "@leyyo/record-testing",
+                  "file": "workspaces/testing/src/collection-suite.ts",
+                  "line": 438
+                },
+                {
+                  "id": "entity-t801",
+                  "name": "upserts a missing and a present record, and modify inserts, changes and removes",
+                  "package": "@leyyo/record-testing",
+                  "file": "workspaces/testing/src/collection-suite.ts",
+                  "line": 121
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "common-u209",
           "slug": "common-u209",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 2900,
+          "line": 2932,
           "body": "Some features of these packages work about as well in Nest, natively or with a well-known package,\nand need no story of their own:\n\n- `Preset` and `applyDecorators`; view and validation groups (`defineView`, `defineGroup`) and the\n  groups of class-validator and class-transformer.\n- Mapped types (`PartialType`, `PickType`, `OmitType`, `IntersectionType`) and\n  `@nestjs/mapped-types`; Leyyo's also carry PII marks, views and groups.\n- One error class per HTTP status and Nest's built-in exceptions.\n- Logs as text on a developer machine and JSON on a server, with lines held until the setup is\n  verified, and `ConsoleLogger`'s json mode with `bufferLogs`.\n- `compileHandler` as the transport-neutral core of every handler, and Nest's enhancers.\n- File uploads with limits (`@Upload`) and Nest's `FileInterceptor`; `@Status` and `@HttpCode`.",
           "labels": [
             {
@@ -12542,7 +12580,7 @@
           "title": "Delayed jobs in the database the service already has (2026-12-02)",
           "isPlanned": false,
           "line": 8,
-          "body": "**Situation.** A service sends an invoice reminder three days after the invoice, on three pods. Its\ndata lives in MongoDB today; another service of the team keeps PostgreSQL. Both want the reminders\nto survive a deploy, to go out once, and to wait where the rest of their data is.\n\n**In NestJS.** There is no delayed job of its own: the usual way is a BullMQ delayed job\n(`@nestjs/bullmq`), which keeps its jobs in a Redis that must not lose them, or a cron that scans a\ntable the team writes and locks by hand, once per database.\n\n**What Leyyo offers.** One store on the system record layer, whatever the entity store is:\n\n```ts\ndelayedJobs.use(recordsDelayedStore({ store: 'main' })); // PostgreSQL, MySQL, MongoDB, Couchbase, ...\n\nawait delayedJobs.schedule(InvoiceReminderJob, {\n  delayMs: 3 * 24 * 3_600_000,\n  data: { invoiceId },\n  key: `invoice-reminder:${invoiceId}`,\n});\n```\n\n**What it brings.**\n\n- The jobs wait in `leyyo_delayed_jobs` of the database the service has; no Redis to keep, no\n  driver per database.\n- Pods that run rounds at once never take the same job, and a job whose pod died is taken again\n  when its claim ends.\n- The times come from the database's clock, so a pod whose clock drifts neither runs a job early\n  nor takes a claim that still holds.\n- A job keeps the tenant of the call that scheduled it, in every store.\n\n**Why it is shaped this way.** The claim, the try count, the hold and the end of a try are writes of\nthe job's own record by revision, fenced by the claim's token, so no second record (a lock) can part\nfrom the job. The claim is the record layer's (`FOR UPDATE SKIP LOCKED` where the database has it,\nelse a loop by revision), shared with the scheduler, the webhooks and the locks.",
+          "body": "**Situation.** A service sends an invoice reminder three days after the invoice, on three pods. Its\ndata lives in MongoDB today; another service of the team keeps PostgreSQL. Both want the reminders\nto survive a deploy, to go out once, and to wait where the rest of their data is.\n\n**In NestJS.** There is no delayed job of its own: the usual way is a BullMQ delayed job\n(`@nestjs/bullmq`), which keeps its jobs in a Redis that must not lose them, or a cron that scans a\ntable the team writes and locks by hand, once per database.\n\n**What Leyyo offers.** One store on the system record layer, whatever the record store is:\n\n```ts\ndelayedJobs.use(recordsDelayedStore({ store: 'main' })); // PostgreSQL, MySQL, MongoDB, Couchbase, ...\n\nawait delayedJobs.schedule(InvoiceReminderJob, {\n  delayMs: 3 * 24 * 3_600_000,\n  data: { invoiceId },\n  key: `invoice-reminder:${invoiceId}`,\n});\n```\n\n**What it brings.**\n\n- The jobs wait in `leyyo_delayed_jobs` of the database the service has; no Redis to keep, no\n  driver per database.\n- Pods that run rounds at once never take the same job, and a job whose pod died is taken again\n  when its claim ends.\n- The times come from the database's clock, so a pod whose clock drifts neither runs a job early\n  nor takes a claim that still holds.\n- A job keeps the tenant of the call that scheduled it, in every store.\n\n**Why it is shaped this way.** The claim, the try count, the hold and the end of a try are writes of\nthe job's own record by revision, fenced by the claim's token, so no second record (a lock) can part\nfrom the job. The claim is the record layer's (`FOR UPDATE SKIP LOCKED` where the database has it,\nelse a loop by revision), shared with the scheduler, the webhooks and the locks.",
           "labels": [
             {
               "id": "delayed-u94",
@@ -14745,7 +14783,7 @@
           "title": "Keys that start with the isolation, for Cosmos DB partitions (2026-11-13, todo [6])",
           "isPlanned": true,
           "line": 314,
-          "body": "**Situation.** Cosmos DB keeps a transaction inside one logical partition. A repository writes a\nrecord with its unique keys and its outbox event in one transaction, so they must share a\npartition, and a large tenant needs a partition of its own.\n\n**In NestJS.** The Azure SDK leaves the partition key to the developer, per container and per\nwrite.\n\n**What Leyyo offers.** With `.isolationKeys(true)` on the store setup every key a repository\nwrites starts with the isolation (`t1::101`, `t1::unique::code::foo`, `t1::counter`), and\n`cosmosEntityPartitions.partitioner` of `@leyyo/entity-cosmos` takes the first segment as the\npartition. Built offline; it has not been run on a Cosmos DB account yet (todo [6]).\n\n**What it brings.**\n\n- Each tenant gets its own logical partition, and a record's transaction stays inside it.\n- Off by default, so existing stores keep their keys.",
+          "body": "**Situation.** Cosmos DB keeps a transaction inside one logical partition. A repository writes a\nrecord with its unique keys and its outbox event in one transaction, so they must share a\npartition, and a large tenant needs a partition of its own.\n\n**In NestJS.** The Azure SDK leaves the partition key to the developer, per container and per\nwrite.\n\n**What Leyyo offers.** With `.isolationKeys(true)` on the store setup every key a repository\nwrites starts with the isolation (`t1::101`, `t1::unique::code::foo`, `t1::counter`), and\n`cosmosRecordPartitions.partitioner` of `@leyyo/record-cosmos` takes the first segment as the\npartition. Built offline; it has not been run on a Cosmos DB account yet (todo [6]).\n\n**What it brings.**\n\n- Each tenant gets its own logical partition, and a record's transaction stays inside it.\n- Off by default, so existing stores keep their keys.",
           "labels": [{ "id": "entity-u49", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -14766,14 +14804,14 @@
                   "name": "recovers a deleted record by its id with 204; a live or missing one is 404",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 579
+                  "line": 580
                 },
                 {
                   "id": "entity-t638",
                   "name": "an entity without a trash serves no recover, and refuses it in routes",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 597
+                  "line": 598
                 }
               ]
             }
@@ -14806,7 +14844,7 @@
                   "name": "a record written by a task of leyyo run names the task as its writer",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/entity-schema.test.ts",
-                  "line": 461
+                  "line": 460
                 }
               ]
             }
@@ -14875,35 +14913,35 @@
                   "name": "a change of a followed ref field writes an event with its record",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 175
+                  "line": 176
                 },
                 {
                   "id": "entity-t211",
                   "name": "insert, trash and recover write their lifecycle events",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 209
+                  "line": 210
                 },
                 {
                   "id": "entity-t213",
                   "name": "publishes the events in order, keyed by URN, and empties the outbox",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 249
+                  "line": 250
                 },
                 {
                   "id": "entity-t217",
                   "name": "hands the events to the handlers in order and empties the outbox",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 358
+                  "line": 359
                 },
                 {
                   "id": "entity-t223",
                   "name": "two relays in the same round send each event once, the events of a record in order",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 544
+                  "line": 545
                 }
               ]
             },
@@ -14917,70 +14955,70 @@
                   "name": "a change outside the ref writes only the record-updated of its record",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 199
+                  "line": 200
                 },
                 {
                   "id": "entity-t212",
                   "name": "a delete nobody marks or cascades writes its record-trashed all the same",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 236
+                  "line": 237
                 },
                 {
                   "id": "entity-t218",
                   "name": "an event a handler rejects stays in the outbox for the next round",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 379
+                  "line": 380
                 },
                 {
                   "id": "entity-t220",
                   "name": "an event that fails waits and counts; the others flow, the later ones of its record wait",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 411
+                  "line": 412
                 },
                 {
                   "id": "entity-t221",
                   "name": "after maxAttempts the event is parked and logged, and its record goes on",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 453
+                  "line": 454
                 },
                 {
                   "id": "entity-t222",
                   "name": "with more failed records than it holds, a round sends no event that may pass a failed one",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 497
+                  "line": 498
                 },
                 {
                   "id": "entity-t224",
                   "name": "an event another relay claimed waits with the later ones of its record until the claim ends",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 585
+                  "line": 586
                 },
                 {
                   "id": "entity-t225",
                   "name": "a failed event gives its claim back, so any relay tries it again",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 627
+                  "line": 628
                 },
                 {
                   "id": "entity-t216",
                   "name": "a relay without a batch size reads it from the settings at every round",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 343
+                  "line": 344
                 },
                 {
                   "id": "entity-t182",
                   "name": "the trash record and the outbox events start with the isolation; recover and the relay find them",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/isolation-keys.test.ts",
-                  "line": 110
+                  "line": 111
                 }
               ]
             },
@@ -14994,7 +15032,7 @@
                   "name": "a relay sends to a broker or to handlers, one of them",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 401
+                  "line": 402
                 }
               ]
             }
@@ -15018,7 +15056,7 @@
                   "name": "update and insert write the events of the caller with the record, keyed by its URN",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 947
+                  "line": 948
                 }
               ]
             },
@@ -15032,14 +15070,14 @@
                   "name": "a write that fails writes none of its events",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 999
+                  "line": 1000
                 },
                 {
                   "id": "entity-t231",
                   "name": "the events of writes in one millisecond go out in the order they were written",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 1028
+                  "line": 1029
                 }
               ]
             },
@@ -15053,7 +15091,7 @@
                   "name": "a topic a broker refuses is a developer error, and nothing is written",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 1016
+                  "line": 1017
                 }
               ]
             }
@@ -15086,28 +15124,28 @@
                   "name": "a changed ref reaches every owner that follows it, in every tenant",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 182
+                  "line": 180
                 },
                 {
                   "id": "entity-t412",
                   "name": "a trashed source marks its owners, and recover takes the mark away",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 211
+                  "line": 209
                 },
                 {
                   "id": "entity-t413",
                   "name": "the lines follow their order to the trash, back, and away",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 245
+                  "line": 243
                 },
                 {
                   "id": "entity-t414",
                   "name": "a changed ref reaches its elements in lists, two lists deep; the others stay",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 308
+                  "line": 306
                 }
               ]
             },
@@ -15121,49 +15159,49 @@
                   "name": "an owner of a list ref written meanwhile is read again and refreshed",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 349
+                  "line": 347
                 },
                 {
                   "id": "entity-t418",
                   "name": "a record-trashed that comes again after the recover leaves the owners unmarked",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 431
+                  "line": 429
                 },
                 {
                   "id": "entity-t420",
                   "name": "stop ends a running purge between two records; the rest of the trash waits",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 471
+                  "line": 469
                 },
                 {
                   "id": "entity-t421",
                   "name": "a ref event reads its source from the store, never an older cached copy",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 530
+                  "line": 528
                 },
                 {
                   "id": "entity-t159",
                   "name": "a ref refresh leaves one event per changed owner; an entity not followed none",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/feeds.test.ts",
-                  "line": 205
+                  "line": 204
                 },
                 {
                   "id": "entity-t163",
                   "name": "the upgrade of stored records leaves one event per live record, none for the trash",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/feeds.test.ts",
-                  "line": 258
+                  "line": 257
                 },
                 {
                   "id": "entity-t177",
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 306
+                  "line": 307
                 }
               ]
             },
@@ -15177,7 +15215,7 @@
                   "name": "a bulk job that only meets concurrent writes fails with BulkStalledError, without the store key",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 453
+                  "line": 451
                 }
               ]
             }
@@ -15222,7 +15260,7 @@
                   "name": "an upgraded record is found in search by its new value",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/feeds.test.ts",
-                  "line": 272
+                  "line": 271
                 }
               ]
             },
@@ -15323,35 +15361,35 @@
                   "name": "creates the table with the plain columns",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 203
+                  "line": 204
                 },
                 {
                   "id": "entity-t430",
                   "name": "a written record is copied with its date parts and exchange values",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 216
+                  "line": 217
                 },
                 {
                   "id": "entity-t431",
                   "name": "an update is copied again, a trash removes the copy, a recover brings it back",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 242
+                  "line": 243
                 },
                 {
                   "id": "entity-t432",
                   "name": "copyAll copies the records written before; a stop stops the events",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 257
+                  "line": 258
                 },
                 {
                   "id": "entity-t426",
                   "name": "the date parts and the exchange values, snake_case",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 134
+                  "line": 135
                 }
               ]
             },
@@ -15365,14 +15403,14 @@
                   "name": "copies only the repositories of other stores",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 199
+                  "line": 200
                 },
                 {
                   "id": "entity-t427",
                   "name": "no currencies, no value columns",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 148
+                  "line": 149
                 }
               ]
             },
@@ -15386,14 +15424,14 @@
                   "name": "a mirror into a store of another kind is a developer error",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 280
+                  "line": 281
                 },
                 {
                   "id": "entity-t425",
                   "name": "a transaction is refused",
                   "package": "@leyyo/entity-clickhouse",
                   "file": "workspaces/clickhouse/test/clickhouse.test.ts",
-                  "line": 124
+                  "line": 125
                 }
               ]
             }
@@ -15426,28 +15464,28 @@
                   "name": "a field takes only the operators of its type (the pag rule)",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1497
+                  "line": 1496
                 },
                 {
                   "id": "entity-t534",
                   "name": "the values of a condition have the type of the field",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1541
+                  "line": 1540
                 },
                 {
                   "id": "entity-t535",
                   "name": "a field whose @Field gives no one type is checked by its values only",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1564
+                  "line": 1563
                 },
                 {
                   "id": "entity-t635",
                   "name": "a literal field and the paths of a ref take the operators of their type",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1585
+                  "line": 1584
                 }
               ]
             }
@@ -15472,21 +15510,21 @@
                   "name": "the view and the inputs are named after the entity, never View_1",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 250
+                  "line": 251
                 },
                 {
                   "id": "entity-t601",
                   "name": "two APIs of one entity give one type; the shared inputs are one class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 287
+                  "line": 288
                 },
                 {
                   "id": "entity-t602",
                   "name": "naming every route of an entity warns about no class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 299
+                  "line": 300
                 }
               ]
             }
@@ -15516,7 +15554,7 @@
           "title": "Ten stores behind one entity layer, with a shared suite (2026-11-07)",
           "isPlanned": true,
           "line": 964,
-          "body": "**Situation.** A team starts on MongoDB, a customer demands PostgreSQL, another runs Couchbase.\nMoving the entity layer means rewriting repositories and finding new bugs.\n\n**In NestJS.** Each ORM supports its own set: TypeORM and Prisma cover relational databases and\nMongoDB, Mongoose MongoDB only; MikroORM is the closest to one model over several. Couchbase,\nFirestore, DynamoDB and Cosmos DB need their own code.\n\n**What Leyyo offers.** `@leyyo/entity` depends on no database; adapters exist for Couchbase,\nMongoDB, Firestore, DynamoDB and Cosmos DB (on `@leyyo/document`), PostgreSQL, MySQL, SQL Server\nand Oracle (a JSON table per collection on `@leyyo/sql`), and ClickHouse as a replica. Every\nadapter passes `entityStoreSuite` and `entityStoreUniqueSuite`, which also run on\n`MemoryEntityStore`.\n\n```ts\nCouchbaseEntityStore.create().store('main').attach(); // the entity store `main`\n// tests: await MemoryEntityStore.create().attach().connect();\n```\n\n**What it brings.**\n\n- Isolation, trash, unique, cache and filters behave the same on every store.\n- Unit tests run on the memory store, with the same semantics.\n- Every condition, order and group runs in the database; the scan fallback of Firestore and\n  DynamoDB is bounded (`DocumentScanLimitError`).",
+          "body": "**Situation.** A team starts on MongoDB, a customer demands PostgreSQL, another runs Couchbase.\nMoving the entity layer means rewriting repositories and finding new bugs.\n\n**In NestJS.** Each ORM supports its own set: TypeORM and Prisma cover relational databases and\nMongoDB, Mongoose MongoDB only; MikroORM is the closest to one model over several. Couchbase,\nFirestore, DynamoDB and Cosmos DB need their own code.\n\n**What Leyyo offers.** `@leyyo/entity` depends on no database: it runs on the record stores of\n`@leyyo/record`, with drivers for Couchbase, MongoDB, Firestore, DynamoDB and Cosmos DB (on\n`@leyyo/document`), PostgreSQL, MySQL, SQL Server and Oracle (a JSON table per collection on\n`@leyyo/sql`), and ClickHouse as a replica. Every driver passes `recordStoreSuite` and\n`recordStoreUniqueSuite` of `@leyyo/record-testing`, which also run on `MemoryRecordStore`.\n\n```ts\nCouchbaseRecordStore.create().store('main').attach(); // the record store `main`\n// tests: await MemoryRecordStore.create().attach().connect();\n```\n\n**What it brings.**\n\n- Isolation, trash, unique, cache and filters behave the same on every store.\n- Unit tests run on the memory store, with the same semantics.\n- Every condition, order and group runs in the database; the scan fallback of Firestore and\n  DynamoDB is bounded (`DocumentScanLimitError`).",
           "labels": [{ "id": "entity-u69", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -15537,14 +15575,14 @@
                   "name": "the host starts the loops added when ready and stops them in reverse order at the drain",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 722
+                  "line": 723
                 },
                 {
                   "id": "entity-t214",
                   "name": "an insert writes its record-created with the record; the relay of the loops publishes it (site card outbox)",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 287
+                  "line": 288
                 }
               ]
             },
@@ -15558,7 +15596,7 @@
                   "name": "a failed stop is logged and the other loops still stop",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 922
+                  "line": 923
                 }
               ]
             }
@@ -15600,21 +15638,21 @@
                   "name": "an insert writes record-created with who, when and the @InHistory values; a @Pii value goes protected",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 153
+                  "line": 154
                 },
                 {
                   "id": "entity-t171",
                   "name": "an update writes record-updated with the changed fields and the old and new values of the @InHistory ones",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 185
+                  "line": 186
                 },
                 {
                   "id": "entity-t172",
                   "name": "trash, recover and remove write their events as the caller",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 211
+                  "line": 212
                 }
               ]
             },
@@ -15628,35 +15666,35 @@
                   "name": "a cascade and the trash purge write their events as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 233
+                  "line": 234
                 },
                 {
                   "id": "entity-t174",
                   "name": "setInternal and a ticket of another branch write theirs in their isolation",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 265
+                  "line": 266
                 },
                 {
                   "id": "entity-t175",
                   "name": "a worker job writes record-updated as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 275
+                  "line": 276
                 },
                 {
                   "id": "entity-t177",
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 306
+                  "line": 307
                 },
                 {
                   "id": "entity-t178",
                   "name": "an entity a leyyo package ships writes no lifecycle events: a broker refuses its topics",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 338
+                  "line": 339
                 }
               ]
             },
@@ -15670,7 +15708,7 @@
                   "name": "an @InHistory @Pii field without data protection is a developer error at the first use",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 287
+                  "line": 288
                 }
               ]
             }
@@ -15703,7 +15741,7 @@
                   "name": "runIn writes and reads in its isolation; outside it the isolation is missing",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/run-in.test.ts",
-                  "line": 31
+                  "line": 32
                 }
               ]
             }
@@ -15736,7 +15774,7 @@
                   "name": "reads and writes give the record as stored, its system fields typed (Stored)",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 364
+                  "line": 363
                 }
               ]
             }
@@ -15781,14 +15819,14 @@
                   "name": "field errors of beforeInsert and the input pipeline are one 422; nothing is written",
                   "package": "@leyyo/entity-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 761
+                  "line": 175
                 },
                 {
                   "id": "entity-t616",
                   "name": "field errors of beforeUpdate keep the record as it is stored",
                   "package": "@leyyo/entity-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 768
+                  "line": 182
                 }
               ]
             }
@@ -15836,28 +15874,28 @@
                   "name": "a relation whose target has no repository or remote fails the start, not the first write",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/entity-schema.test.ts",
-                  "line": 478
+                  "line": 477
                 },
                 {
                   "id": "entity-t640",
                   "name": "a controller whose entity has no repository fails the start, not its first call",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 801
+                  "line": 802
                 },
                 {
                   "id": "entity-t642",
                   "name": "a lookup source registered in an @OnReady hook counts; a missing one still fails the start",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/entity-schema.test.ts",
-                  "line": 506
+                  "line": 505
                 },
                 {
                   "id": "entity-t643",
                   "name": "a repository made in an @OnReady hook counts; a controller without one still fails the start",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 824
+                  "line": 825
                 }
               ]
             }
@@ -15881,21 +15919,21 @@
                   "name": "a relay sends at a tick without a loop of its own: batches until one is short, none after the deadline, nothing while its loop runs",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 776
+                  "line": 777
                 },
                 {
                   "id": "entity-t646",
                   "name": "a worker purges trash at a tick without a loop of its own: once per interval, never after the deadline",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 501
+                  "line": 499
                 },
                 {
                   "id": "entity-t647",
                   "name": "the host adds the round of the loops to the scheduled entry point of core; a tick runs every loop with a tick, a failed one is logged",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/outbox.test.ts",
-                  "line": 865
+                  "line": 866
                 }
               ]
             }
@@ -15904,10 +15942,10 @@
         {
           "id": "entity-u650",
           "slug": "entity-u650",
-          "title": "A client per request is never kept by an entity store (2026-11-28)",
+          "title": "A client per request is never kept by a record store (2026-11-28)",
           "isPlanned": false,
           "line": 1305,
-          "body": "**Situation.** A SQL database or a document store runs with a client per request\n(`connectionScope: 'request'`), because the runtime forbids reusing a socket across requests. An\nentity adapter that keeps the driver's client beyond a request (a statement, a transaction's\nconnection) would use the socket of a finished request and fail at random.\n\n**In NestJS.** TypeORM and Mongoose keep one pool for the process; a client per request is wired\nby hand, and nothing tells a repository that the client it holds belongs to a request.\n\n**What Leyyo offers.** `store.connectionScope` tells the scope of the store's connection, and an\nadapter lists the scopes it runs on (`connectionScopes`, `process` only today). A connection\nwhose scope its adapter does not run stops the start with `leyyo.entity.store.unsupported-scope`,\nwhich names the store, the adapter, the scope and the scopes it runs on.\n\n**What it brings.**\n\n- The mismatch shows at the start, before the connection is opened, never as a broken socket on\n  a user's call.\n- An adapter made for a client per request says so in one getter; the others stay safe without a\n  change.",
+          "body": "**Situation.** A SQL database or a document store runs with a client per request\n(`connectionScope: 'request'`), because the runtime forbids reusing a socket across requests. An\nentity adapter that keeps the driver's client beyond a request (a statement, a transaction's\nconnection) would use the socket of a finished request and fail at random.\n\n**In NestJS.** TypeORM and Mongoose keep one pool for the process; a client per request is wired\nby hand, and nothing tells a repository that the client it holds belongs to a request.\n\n**What Leyyo offers.** `store.connectionScope` tells the scope of the store's connection, and an\nadapter lists the scopes it runs on (`connectionScopes`, `process` only today). A connection\nwhose scope its adapter does not run stops the start with `leyyo.record.store.unsupported-scope`,\nwhich names the store, the adapter, the scope and the scopes it runs on.\n\n**What it brings.**\n\n- The mismatch shows at the start, before the connection is opened, never as a broken socket on\n  a user's call.\n- An adapter made for a client per request says so in one getter; the others stay safe without a\n  change.",
           "labels": [
             {
               "id": "entity-u650",
@@ -15919,7 +15957,7 @@
                   "name": "the store takes the connection scope of its connection and refuses one its adapter does not run",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/store.test.ts",
-                  "line": 270
+                  "line": 266
                 }
               ]
             }
@@ -16188,7 +16226,7 @@
                   "name": "a client that lost the answer gets the same lookup again by repeating the last chunk; the file is saved once",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/hook.test.ts",
-                  "line": 154
+                  "line": 203
                 }
               ]
             },
@@ -16235,7 +16273,7 @@
           "title": "Chunked uploads on the database the company already runs (2026-11-28)",
           "isPlanned": false,
           "line": 32,
-          "body": "**Situation.** A company runs MySQL (or SQL Server, Oracle, PostgreSQL) and no second database.\nIts resumable uploads need the sessions and the chunks in a database every pod shares, and the\noperations team will not run another database for them.\n\n**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to\nshare) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a SQL database is written\nby hand, with its own tables, placeholders and size limits per database.\n\n**What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (2026-12-02; the\nSQL store `@leyyo/file-chunked-sql` before it) keeps the uploads on the system records of the\nentity store the service already has: PostgreSQL, MySQL, SQL Server or Oracle through their entity\nadapters, in the collections `leyyo_file_uploads`, `leyyo_file_upload_chunks` and\n`leyyo_file_upload_parts`. Pods that start together may all create them\n(`shouldCreateCollections`), and the largest chunk is what fits one record of the database as\nbase64 (about 48 MiB on PostgreSQL, 12 MiB on MySQL); a route with larger chunks stops the start.\n\n```ts\nMysqlEntityStore.create().database('main').attach();\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .attach();\n```\n\n**What it brings.**\n\n- Resumable uploads on the database the service already has, with one store for every database\n  and no driver of the upload package's own.\n- A chunk size the database cannot take, or an entity store that is not attached, is found at\n  start, not on the first large upload.",
+          "body": "**Situation.** A company runs MySQL (or SQL Server, Oracle, PostgreSQL) and no second database.\nIts resumable uploads need the sessions and the chunks in a database every pod shares, and the\noperations team will not run another database for them.\n\n**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to\nshare) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a SQL database is written\nby hand, with its own tables, placeholders and size limits per database.\n\n**What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (2026-12-02; the\nSQL store `@leyyo/file-chunked-sql` before it) keeps the uploads on the system records of the\nrecord store the service already has: PostgreSQL, MySQL, SQL Server or Oracle through their entity\nadapters, in the collections `leyyo_file_uploads`, `leyyo_file_upload_chunks` and\n`leyyo_file_upload_parts`. Pods that start together may all create them\n(`shouldCreateCollections`), and the largest chunk is what fits one record of the database as\nbase64 (about 48 MiB on PostgreSQL, 12 MiB on MySQL); a route with larger chunks stops the start.\n\n```ts\nMysqlRecordStore.create().database('main').attach();\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .attach();\n```\n\n**What it brings.**\n\n- Resumable uploads on the database the service already has, with one store for every database\n  and no driver of the upload package's own.\n- A chunk size the database cannot take, or a record store that is not attached, is found at\n  start, not on the first large upload.",
           "labels": [
             {
               "id": "file-u129",
@@ -16266,7 +16304,7 @@
           "title": "Resumable uploads on a document database without transactions (2026-11-28)",
           "isPlanned": false,
           "line": 66,
-          "body": "**Situation.** A company keeps its data in MongoDB (or Couchbase, Firestore, Cosmos DB, DynamoDB)\nand runs no SQL database. Its resumable uploads need the sessions and the chunks in a database\nevery pod shares; two pods may receive the same chunk at once after a retry, and a pod may die\nbetween two writes.\n\n**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to\nshare) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a document database is\nwritten by hand, with its own answer to two writes at one offset, often a multi-document\ntransaction that not every database or deployment offers.\n\n**What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (the document\nstore `@leyyo/file-chunked-document` before it) keeps an upload as a record and each chunk as a\nrecord of its own, its bytes as base64, on every entity store. A chunk is written first, then the\nupload moves its offset at the revision read; each chunk carries the nonce of the one before it,\nso of two writes at one offset only the winner is ever read, the losing pod goes on after it, and\na chunk left by a pod that died between the two writes is skipped and removed with the upload.\nThe completion is claimed the same way, so of two pods one completes.\n\n```ts\nMongoEntityStore.create().store('main').attach();\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .attach();\n```\n\n**What it brings.**\n\n- Resumable uploads on the document database the service already has, with no transaction.\n- A race at one offset ends with one chunk read and the other call told that the offset moved.",
+          "body": "**Situation.** A company keeps its data in MongoDB (or Couchbase, Firestore, Cosmos DB, DynamoDB)\nand runs no SQL database. Its resumable uploads need the sessions and the chunks in a database\nevery pod shares; two pods may receive the same chunk at once after a retry, and a pod may die\nbetween two writes.\n\n**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to\nshare) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a document database is\nwritten by hand, with its own answer to two writes at one offset, often a multi-document\ntransaction that not every database or deployment offers.\n\n**What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (the document\nstore `@leyyo/file-chunked-document` before it) keeps an upload as a record and each chunk as a\nrecord of its own, its bytes as base64, on every record store. A chunk is written first, then the\nupload moves its offset at the revision read; each chunk carries the nonce of the one before it,\nso of two writes at one offset only the winner is ever read, the losing pod goes on after it, and\na chunk left by a pod that died between the two writes is skipped and removed with the upload.\nThe completion is claimed the same way, so of two pods one completes.\n\n```ts\nMongoRecordStore.create().store('main').attach();\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .attach();\n```\n\n**What it brings.**\n\n- Resumable uploads on the document database the service already has, with no transaction.\n- A race at one offset ends with one chunk read and the other call told that the offset moved.",
           "labels": [
             {
               "id": "file-u138",
@@ -16459,21 +16497,21 @@
                   "name": "with a target, the bytes go to the bucket, the hook saves a newly file and the answer is its lookup",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/hook.test.ts",
-                  "line": 127
+                  "line": 176
                 },
                 {
                   "id": "file-t63",
                   "name": "without a target the hook saves the temp file; a handler that answers keeps its answer",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/hook.test.ts",
-                  "line": 170
+                  "line": 219
                 },
                 {
                   "id": "file-t64",
                   "name": "without a hook nothing changes: no lookup; a hook that is not attached stops the start",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/hook.test.ts",
-                  "line": 184
+                  "line": 233
                 }
               ]
             },
@@ -16494,21 +16532,21 @@
                   "name": "a file field stores the ref of its file; a wrapped one keeps its custom values; an unknown file fails the write",
                   "package": "@leyyo/entity-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 800
+                  "line": 214
                 },
                 {
                   "id": "entity-t622",
                   "name": "a write leaves one files-changed event: the files it gained to claim, the ones it lost to release; a removal releases all",
                   "package": "@leyyo/entity-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 820
+                  "line": 234
                 },
                 {
                   "id": "entity-t623",
                   "name": "reads give the lookups of the files; a wrapped file its lookup and custom; a file the hook lacks is named by its id",
                   "package": "@leyyo/entity-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 845
+                  "line": 259
                 },
                 {
                   "id": "entity-t624",
@@ -16550,7 +16588,7 @@
                   "name": "a write leaves one files-changed event: the files it gained to claim, the ones it lost to release; a removal releases all",
                   "package": "@leyyo/entity-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 820
+                  "line": 234
                 },
                 {
                   "id": "entity-t625",
@@ -17030,21 +17068,21 @@
                   "name": "a record keeps its multipart upload, marked assembled on its own; one without has none",
                   "package": "@leyyo/file-testing",
                   "file": "workspaces/testing/src/store-suite.ts",
-                  "line": 114
+                  "line": 136
                 },
                 {
                   "id": "file-t144",
                   "name": "a kept part drops the chunks that end at or before its end; the chunks are read from an offset, the first one cut",
                   "package": "@leyyo/file-testing",
                   "file": "workspaces/testing/src/store-suite.ts",
-                  "line": 133
+                  "line": 155
                 },
                 {
                   "id": "file-t145",
                   "name": "finishing or removing an upload drops its kept parts",
                   "package": "@leyyo/file-testing",
                   "file": "workspaces/testing/src/store-suite.ts",
-                  "line": 155
+                  "line": 177
                 },
                 {
                   "id": "file-t146",
@@ -17791,7 +17829,7 @@
         {
           "id": "flow-u119",
           "slug": "flow-u119",
-          "title": "Flow runs that survive restarts: entity stores and delayed jobs (2026-11-26)",
+          "title": "Flow runs that survive restarts: record stores and delayed jobs (2026-11-26)",
           "isPlanned": false,
           "line": 292,
           "body": "**Situation.** A run that waits three days for a bank transfer must survive deploys, be woken\nonce across pods, and be found by the webhook's signal.\n\n**What Leyyo offers.** `recordsRunStore()` of `@leyyo/flow-records` (since 2026-12-02; before,\n`entityRunStore()` of `@leyyo/flow-entity`), `entityBlueprintStore()` and `delayedDelayer(...)` of\n`@leyyo/flow-entity`: runs are system records and blueprints entity records in the service's own\ndatabase, a signal and the recovery find runs by queries, and waits are delayed jobs.\n\n**What it brings.** The engine runs on the database the service has; no workflow cluster.",
@@ -17860,7 +17898,7 @@
           "title": "Flow runs on any database, named as the platform's own tables (2026-12-02)",
           "isPlanned": false,
           "line": 306,
-          "body": "**Situation.** A service keeps its flows' runs in the database it has, PostgreSQL in one team and\nMongoDB or Couchbase in another; a database administrator must see at a glance which tables are the\nplatform's, and a run must never be cached, versioned into history or sent to the outbox like a\nbusiness record.\n\n**What Leyyo offers.** `recordsRunStore({ store })` of `@leyyo/flow-records`: the runs are system\nrecords of `@leyyo/entity-records` on any entity store, in `leyyo_flow_runs` and\n`leyyo_flow_run_signals` (the prefix `LEYYO_TABLE_PREFIX`), each run written by revision, a signal\nfound through its own collection, the stale runs through an index. The blueprints, tasks and tables,\nwhich people edit, stay entities.\n\n**What it brings.** One run store for every database the service may use, no driver of the flows'\nown, and system tables that cannot be mistaken for the application's.",
+          "body": "**Situation.** A service keeps its flows' runs in the database it has, PostgreSQL in one team and\nMongoDB or Couchbase in another; a database administrator must see at a glance which tables are the\nplatform's, and a run must never be cached, versioned into history or sent to the outbox like a\nbusiness record.\n\n**What Leyyo offers.** `recordsRunStore({ store })` of `@leyyo/flow-records`: the runs are system\nrecords of `@leyyo/record` on any record store, in `leyyo_flow_runs` and\n`leyyo_flow_run_signals` (the prefix `LEYYO_TABLE_PREFIX`), each run written by revision, a signal\nfound through its own collection, the stale runs through an index. The blueprints, tasks and tables,\nwhich people edit, stay entities.\n\n**What it brings.** One run store for every database the service may use, no driver of the flows'\nown, and system tables that cannot be mistaken for the application's.",
           "labels": [
             {
               "id": "flow-u254",
@@ -18625,7 +18663,7 @@
                 },
                 {
                   "id": "flow-t210",
-                  "name": "the entity store finds the latest published version, not a draft or an archived one",
+                  "name": "the record store finds the latest published version, not a draft or an archived one",
                   "package": "@leyyo/flow-entity",
                   "file": "workspaces/entity/test/flow-blueprints.test.ts",
                   "line": 130
@@ -18728,28 +18766,28 @@
                   "name": "every step succeeds: completed, the results kept, the completed event in the outbox",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 284
+                  "line": 285
                 },
                 {
                   "id": "saga-t16",
                   "name": "a refusal of the last step undoes the completed steps in reverse order, skipping one without compensate",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 340
+                  "line": 341
                 },
                 {
                   "id": "saga-t23",
                   "name": "a run whose driver died is taken over by the recovery and finishes",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 496
+                  "line": 497
                 },
                 {
                   "id": "saga-t35",
                   "name": "a run keeps the FQN of the error class, which findByFqn revives",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 417
+                  "line": 418
                 }
               ]
             },
@@ -18763,28 +18801,28 @@
                   "name": "a start with an id used before answers that run and starts nothing",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 316
+                  "line": 317
                 },
                 {
                   "id": "saga-t17",
                   "name": "a refused step is not undone itself; only the steps before it are",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 365
+                  "line": 366
                 },
                 {
                   "id": "saga-t19",
                   "name": "a compensation that keeps failing leaves the run failed, logged, with the failed event",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 389
+                  "line": 390
                 },
                 {
                   "id": "saga-t36",
                   "name": "an error class without an FQN keeps its class name, a thrown value its typeof",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 432
+                  "line": 433
                 }
               ]
             }
@@ -18808,42 +18846,42 @@
                   "name": "a waiting step goes on with the data of its event as its result",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 707
+                  "line": 708
                 },
                 {
                   "id": "saga-t39",
                   "name": "a wait that times out undoes the completed steps",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 723
+                  "line": 724
                 },
                 {
                   "id": "saga-t40",
                   "name": "a run past its deadline while waiting is undone with SagaTimeoutError",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 737
+                  "line": 738
                 },
                 {
                   "id": "saga-t41",
                   "name": "a step that keeps failing stops at the deadline of the run, and is undone",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 751
+                  "line": 752
                 },
                 {
                   "id": "saga-t42",
                   "name": "the recovery wakes a waiting run whose wake was lost",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 791
+                  "line": 792
                 },
                 {
                   "id": "saga-t43",
                   "name": "a step with both run and waitFor, or a saga timeoutMs of 0, is a developer error",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 800
+                  "line": 801
                 }
               ]
             }
@@ -18867,21 +18905,21 @@
                   "name": "a person tries the compensation of a failed run again, from where it stopped",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 830
+                  "line": 831
                 },
                 {
                   "id": "saga-t46",
                   "name": "a failed run is closed as handled once; other runs refuse both operations",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 845
+                  "line": 846
                 },
                 {
                   "id": "saga-t47",
                   "name": "a run that ends is counted by saga and status, with its duration",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 867
+                  "line": 868
                 }
               ]
             }
@@ -18905,35 +18943,35 @@
                   "name": "a step waits for the reply of its queued command and goes on with its result",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 938
+                  "line": 939
                 },
                 {
                   "id": "saga-t50",
                   "name": "a refused reply undoes the steps before; a reply that never comes undoes the step too",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 951
+                  "line": 952
                 },
                 {
                   "id": "saga-t51",
                   "name": "awaitReply belongs to a step with run, with a whole timeoutMs",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 1005
+                  "line": 1006
                 },
                 {
                   "id": "saga-t53",
                   "name": "a reply that comes before its run waits is kept and taken by the run",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 976
+                  "line": 977
                 },
                 {
                   "id": "saga-t54",
                   "name": "a kept reply no run takes is dropped by the recovery after replyKeepMs",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 989
+                  "line": 990
                 },
                 {
                   "id": "flow-t193",
@@ -18964,14 +19002,14 @@
                   "name": "a runtime failure succeeds on a later try with the same key",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 458
+                  "line": 459
                 },
                 {
                   "id": "saga-t22",
                   "name": "errors are told apart: 4xx refuses (408, 429 retried), developer errors refuse, the rest is retried",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 485
+                  "line": 486
                 }
               ]
             },
@@ -18985,14 +19023,14 @@
                   "name": "a try slower than timeoutMs is a runtime failure, tried again",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 474
+                  "line": 475
                 },
                 {
                   "id": "saga-t18",
                   "name": "a step that keeps failing at runtime is tried again, then undone with the steps before it",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 375
+                  "line": 376
                 }
               ]
             }
@@ -19016,14 +19054,14 @@
                   "name": "a run whose driver died is taken over by the recovery and finishes",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 496
+                  "line": 497
                 },
                 {
                   "id": "saga-t24",
                   "name": "FlowHost of @leyyo/flow recovers the runs when the application is ready",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 511
+                  "line": 512
                 }
               ]
             },
@@ -19037,21 +19075,21 @@
                   "name": "a run with a lease still running is left to its driver",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 524
+                  "line": 525
                 },
                 {
                   "id": "saga-t26",
                   "name": "a driver whose run was taken over stops at its next write",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 536
+                  "line": 537
                 },
                 {
                   "id": "saga-t27",
                   "name": "a run whose saga changed its steps fails and waits for a person",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 549
+                  "line": 550
                 }
               ]
             }
@@ -19076,21 +19114,21 @@
                   "name": "a second definition of an FQN is a developer error",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 568
+                  "line": 569
                 },
                 {
                   "id": "saga-t29",
                   "name": "wrong FQNs and steps are developer errors",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 578
+                  "line": 579
                 },
                 {
                   "id": "saga-t30",
                   "name": "the storage is set before the repository of the runs is made",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 650
+                  "line": 651
                 },
                 {
                   "id": "saga-t13",
@@ -21971,7 +22009,7 @@
           "title": "One holder at a time, and a stale holder cannot write (2026-12-02)",
           "isPlanned": false,
           "line": 8,
-          "body": "**Situation.** A billing service runs on six pods. One of them at a time relays the outbox to the\nledger, and an `Idempotency-Key` request must run once even when the client sends it to two pods.\nSeven leyyo repositories had each written their own lease (claims of delayed jobs, the webhook\nsender, flow runs, scheduler runs, migrations, the outbox relay, upload completion), each with its\nown clock rule, some with the pod's clock and none with a fence.\n\n**In NestJS.** There is no lock; teams take Redlock or a `SELECT ... FOR UPDATE` by hand. Redlock\ngives no fence token, so a holder that paused past its lease (a long garbage collection, a frozen\npod) still writes after the next holder started, and the lease is measured with the clock of\nevery pod.\n\n**What Leyyo offers.** `@leyyo/lock`: a lease on a key, measured by the clock of the store, with a\nfence that rises with every holder, and a renewal loop for long work, on any entity store (the\nsystem records of `@leyyo/entity-records`) or Redis.\n\n```ts\nlocks.use(recordsLockStore({ store: 'main' }));\n\nawait locks.withLock('relay:outbox', async (lease) => {\n  for (const batch of await outbox.pending()) {\n    if (lease.signal.aborted) return;\n    await ledger.append(batch, { fence: lease.fence }); // refuses a lower fence than it saw\n  }\n});\n```\n\n**What it brings.**\n\n- Of many pods that ask at the same moment, one gets the key.\n- A holder whose lease ended is refused: its renew and release fail, and its writes carry a fence\n  below the new holder's.\n- Pods whose clocks differ agree on when a lease ended.\n- One store contract and one shared suite instead of seven hand-written leases (lock-2).\n\n**Why it is shaped this way.** A lock alone cannot stop a paused holder from writing: only the\nresource can, by the fence. The store's clock, not the pod's, ends a lease, so a pod with a fast\nclock never takes a key early. On the system records the store's clock is the entity store's own\n(the database's, MongoDB's, Couchbase's, ...), so SQL and document databases follow one rule.",
+          "body": "**Situation.** A billing service runs on six pods. One of them at a time relays the outbox to the\nledger, and an `Idempotency-Key` request must run once even when the client sends it to two pods.\nSeven leyyo repositories had each written their own lease (claims of delayed jobs, the webhook\nsender, flow runs, scheduler runs, migrations, the outbox relay, upload completion), each with its\nown clock rule, some with the pod's clock and none with a fence.\n\n**In NestJS.** There is no lock; teams take Redlock or a `SELECT ... FOR UPDATE` by hand. Redlock\ngives no fence token, so a holder that paused past its lease (a long garbage collection, a frozen\npod) still writes after the next holder started, and the lease is measured with the clock of\nevery pod.\n\n**What Leyyo offers.** `@leyyo/lock`: a lease on a key, measured by the clock of the store, with a\nfence that rises with every holder, and a renewal loop for long work, on any record store (the\nsystem records of `@leyyo/record`) or Redis.\n\n```ts\nlocks.use(recordsLockStore({ store: 'main' }));\n\nawait locks.withLock('relay:outbox', async (lease) => {\n  for (const batch of await outbox.pending()) {\n    if (lease.signal.aborted) return;\n    await ledger.append(batch, { fence: lease.fence }); // refuses a lower fence than it saw\n  }\n});\n```\n\n**What it brings.**\n\n- Of many pods that ask at the same moment, one gets the key.\n- A holder whose lease ended is refused: its renew and release fail, and its writes carry a fence\n  below the new holder's.\n- Pods whose clocks differ agree on when a lease ended.\n- One store contract and one shared suite instead of seven hand-written leases (lock-2).\n\n**Why it is shaped this way.** A lock alone cannot stop a paused holder from writing: only the\nresource can, by the fence. The store's clock, not the pod's, ends a lease, so a pod with a fast\nclock never takes a key early. On the system records the store's clock is the record store's own\n(the database's, MongoDB's, Couchbase's, ...), so SQL and document databases follow one rule.",
           "labels": [
             {
               "id": "lock-u37",
@@ -25272,7 +25310,7 @@
           "title": "Keeping a session cookie and a customer's IBAN unreadable, with keys that rotate (2026-11-18)",
           "isPlanned": true,
           "line": 7,
-          "body": "**Situation.** A shop keeps its session id in a cookie and its customers' IBANs in its database.\nA cookie must not be readable or changeable by the browser; an IBAN must not be readable by\nwhoever gets a backup or the cache; one tenant's IBAN must never be readable in another tenant's\nrecord. The keys must rotate without logging everyone out or losing old records, and every pod of\nthe service must use the same keys.\n\n**In NestJS.** No help: `cookie-parser` signs with a list of secrets (readable values, one HMAC),\nfields get TypeORM transformers with one key from an environment variable, forever. Rotation,\npurposes, a store shared by the pods, revocation and expiry are written by every team, if at all.\n\n**What Leyyo offers.** `@leyyo/protect`: protectors by purpose over a key ring kept in the\napplication's entity store and wrapped by a master key from its secrets. The cookies of\nleyyo/caller-mono and the `@Encrypted` fields of leyyo/entity-mono use it as soon as it is set up.\n\n```ts\n// Once, where the stores are set up; PROTECT_MASTER_KEYS comes from the secrets.\ndataProtection.configure({ store: new EntityKeyStore() });\n\n// Cookies and CSRF tokens of @leyyo/caller-cookie and @leyyo/caller-csrf are now encrypted.\ncookieJar.setSigned(ctx, 'sid', sessionId);\n\n// A field stored encrypted, per tenant.\n@Entity('velo.billing.Customer', { isolation: ['tenant'] })\nclass Customer {\n  @Field('leyyo.core.PlainText')\n  @Encrypted()\n  iban!: string;\n}\n\n// Any value of the application, with an end.\nconst link = dataProtection.forPurpose('velo.account.reset-link').protect(userId, {\n  ttlMs: 900_000,\n});\n```\n\n**What it brings.**\n\n- AES-256-GCM with a key per message, base64url payloads; a changed payload is always detected.\n- A key lives 90 days, the next one is made 2 days before and used after every pod has it; old\n  cookies and fields keep reading.\n- Purposes keep payloads apart: a CSRF token is no session cookie, one tenant's IBAN is no other\n  tenant's.\n- `keyRing.revoke(id)` for a leaked key, `keyRing.rewrap()` for a new master key.\n- Time-limited payloads (`ttlMs`, `expiresAt`) with their own error.\n- Tested without containers: `MemoryKeyStore` of `@leyyo/protect/testing`.",
+          "body": "**Situation.** A shop keeps its session id in a cookie and its customers' IBANs in its database.\nA cookie must not be readable or changeable by the browser; an IBAN must not be readable by\nwhoever gets a backup or the cache; one tenant's IBAN must never be readable in another tenant's\nrecord. The keys must rotate without logging everyone out or losing old records, and every pod of\nthe service must use the same keys.\n\n**In NestJS.** No help: `cookie-parser` signs with a list of secrets (readable values, one HMAC),\nfields get TypeORM transformers with one key from an environment variable, forever. Rotation,\npurposes, a store shared by the pods, revocation and expiry are written by every team, if at all.\n\n**What Leyyo offers.** `@leyyo/protect`: protectors by purpose over a key ring kept in the\napplication's record store and wrapped by a master key from its secrets. The cookies of\nleyyo/caller-mono and the `@Encrypted` fields of leyyo/entity-mono use it as soon as it is set up.\n\n```ts\n// Once, where the stores are set up; PROTECT_MASTER_KEYS comes from the secrets.\ndataProtection.configure({ store: new EntityKeyStore() });\n\n// Cookies and CSRF tokens of @leyyo/caller-cookie and @leyyo/caller-csrf are now encrypted.\ncookieJar.setSigned(ctx, 'sid', sessionId);\n\n// A field stored encrypted, per tenant.\n@Entity('velo.billing.Customer', { isolation: ['tenant'] })\nclass Customer {\n  @Field('leyyo.core.PlainText')\n  @Encrypted()\n  iban!: string;\n}\n\n// Any value of the application, with an end.\nconst link = dataProtection.forPurpose('velo.account.reset-link').protect(userId, {\n  ttlMs: 900_000,\n});\n```\n\n**What it brings.**\n\n- AES-256-GCM with a key per message, base64url payloads; a changed payload is always detected.\n- A key lives 90 days, the next one is made 2 days before and used after every pod has it; old\n  cookies and fields keep reading.\n- Purposes keep payloads apart: a CSRF token is no session cookie, one tenant's IBAN is no other\n  tenant's.\n- `keyRing.revoke(id)` for a leaked key, `keyRing.rewrap()` for a new master key.\n- Time-limited payloads (`ttlMs`, `expiresAt`) with their own error.\n- Tested without containers: `MemoryKeyStore` of `@leyyo/protect/testing`.",
           "labels": [
             { "id": "protect-u8", "kind": "use-case", "text": null, "tests": [] },
             {
@@ -27197,7 +27235,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 188
+                  "line": 190
                 },
                 {
                   "id": "queue-t67",
@@ -27284,7 +27322,7 @@
                   "name": "an optional connection that cannot open lets the start go on, fails fast, comes back and starts its workers",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 141
+                  "line": 143
                 }
               ]
             },
@@ -27298,7 +27336,7 @@
                   "name": "a refused grant or a timed-out call fails that call only; the connection stays up",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 226
+                  "line": 228
                 },
                 {
                   "id": "queue-t133",
@@ -27361,14 +27399,14 @@
                   "name": "the check lists the workers with the jobs waiting; one that ended makes it DOWN",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 364
+                  "line": 406
                 },
                 {
                   "id": "queue-t199",
                   "name": "the jobs waiting read at a check go to queue_jobs_waiting",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 433
+                  "line": 475
                 }
               ]
             }
@@ -27489,21 +27527,21 @@
                   "name": "an add past callTimeoutMs fails with QueueTimeoutError (504); the connection stays up",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 248
+                  "line": 250
                 },
                 {
                   "id": "queue-t81",
                   "name": "a ping past callTimeoutMs fails with QueueTimeoutError; an open past it leaves the connection open once it ends",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 286
+                  "line": 288
                 },
                 {
                   "id": "queue-t84",
                   "name": "a close whose connection never closes ends within callTimeoutMs and says so once",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 341
+                  "line": 343
                 }
               ]
             },
@@ -27517,7 +27555,7 @@
                   "name": "a worker that starts after its call timed out is stopped at once",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 269
+                  "line": 271
                 },
                 {
                   "id": "queue-t43",
@@ -27538,7 +27576,7 @@
                   "name": "callTimeoutMs 0 turns the limit off; callTimeoutMs and maxQueues out of their range are refused",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 304
+                  "line": 306
                 }
               ]
             }
@@ -27871,7 +27909,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 188
+                  "line": 190
                 },
                 {
                   "id": "queue-t228",
@@ -28684,7 +28722,7 @@
           "title": "One run per scheduled time across pods (2026-11-06)",
           "isPlanned": true,
           "line": 8,
-          "body": "**Situation.** The nightly invoice job runs at 03:00. The service has three pods, so the invoices\ngo out three times. The team adds a Redis lock; one night Redis restarts during the run and the\nlock is gone.\n\n**In NestJS.** `@nestjs/schedule` runs every `@Cron` method on every pod; the docs leave the lock\nto the team. The usual ways out are a hand-written lock, or moving the job to a BullMQ repeatable\njob (`@nestjs/bullmq`), which runs once per time but turns a scheduled method into a queue, a\nproducer and a processor.\n\n**What Leyyo offers.** A job stays a class with `@Scheduler`. Plugging in a store makes each\nscheduled time run once, whichever pod sees it first:\n\n```ts\n@Scheduler({ pattern: '0 3 * * *', description: 'Sends the due invoices' })\nexport class InvoiceScheduler extends BaseScheduler<{ sent: number }> {\n  override async run(ctx: SchedulerContext): Promise<{ sent: number }> { ... }\n}\n\nCronerProvider.create()\n  .scheduler({ store: recordsSchedulerStore({ store: 'billing' }) }) // an entity store, by name\n  .attach();\n```\n\n**What it brings.**\n\n- Scaling a service out never runs a job twice; nothing to write for it.\n- The claim lives in the database the service already has (PostgreSQL, MySQL, SQL Server,\n  Oracle, MongoDB, Couchbase, ...: any entity store), never in a cache.\n- `shouldRunOnStart` runs a job once per deploy with a store: three pods of one version run it\n  once.\n- Without a store the same code runs in one process, with the runs kept in memory: good for local\n  work and tests.\n\n**Why it is shaped this way.** The id of a scheduled run is a UUID v5 of the job and its time, so\nevery pod computes the same id and the first insert wins (`insertIfAbsent` of the record layer of\n`@leyyo/entity-records`, on any entity store). Redis is not used: it is a cache only,\nand a restart would lose the claim. The default guarantee is at most once per time.",
+          "body": "**Situation.** The nightly invoice job runs at 03:00. The service has three pods, so the invoices\ngo out three times. The team adds a Redis lock; one night Redis restarts during the run and the\nlock is gone.\n\n**In NestJS.** `@nestjs/schedule` runs every `@Cron` method on every pod; the docs leave the lock\nto the team. The usual ways out are a hand-written lock, or moving the job to a BullMQ repeatable\njob (`@nestjs/bullmq`), which runs once per time but turns a scheduled method into a queue, a\nproducer and a processor.\n\n**What Leyyo offers.** A job stays a class with `@Scheduler`. Plugging in a store makes each\nscheduled time run once, whichever pod sees it first:\n\n```ts\n@Scheduler({ pattern: '0 3 * * *', description: 'Sends the due invoices' })\nexport class InvoiceScheduler extends BaseScheduler<{ sent: number }> {\n  override async run(ctx: SchedulerContext): Promise<{ sent: number }> { ... }\n}\n\nCronerProvider.create()\n  .scheduler({ store: recordsSchedulerStore({ store: 'billing' }) }) // a record store, by name\n  .attach();\n```\n\n**What it brings.**\n\n- Scaling a service out never runs a job twice; nothing to write for it.\n- The claim lives in the database the service already has (PostgreSQL, MySQL, SQL Server,\n  Oracle, MongoDB, Couchbase, ...: any record store), never in a cache.\n- `shouldRunOnStart` runs a job once per deploy with a store: three pods of one version run it\n  once.\n- Without a store the same code runs in one process, with the runs kept in memory: good for local\n  work and tests.\n\n**Why it is shaped this way.** The id of a scheduled run is a UUID v5 of the job and its time, so\nevery pod computes the same id and the first insert wins (`insertIfAbsent` of the record layer of\n`@leyyo/record`, on any record store). Redis is not used: it is a cache only,\nand a restart would lose the claim. The default guarantee is at most once per time.",
           "labels": [
             { "id": "scheduler-u18", "kind": "use-case", "text": null, "tests": [] },
             {
@@ -28709,7 +28747,7 @@
           "title": "A job that must not overlap, across pods (2026-11-06)",
           "isPlanned": true,
           "line": 52,
-          "body": "**Situation.** A job sometimes runs longer than its interval. The next run starts on another pod\nwhile the first is still going, and both process the same records.\n\n**In NestJS.** `@nestjs/schedule` knows only its own process; a running flag in memory does not\nsee the other pods.\n\n**What Leyyo offers.** A job does not overlap unless it says `canOverlap: true`. With a shared\nstore a run of such a job holds the lock `scheduler:running:<job>` of `@leyyo/lock` while it runs\n(renewed every beat, lock-2, 2026-12-02); a run on any pod that does not get it is recorded\n`skipped` (`overlap`), and a run that loses it is aborted.\n\n**What it brings.**\n\n- No two runs of a job at once in the whole service, with a skipped record that says why.\n- The running run of a job is one lock with a fence, so of two pods exactly one runs, on every\n  entity store or on Redis; the lease is judged by the lock store's clock, not the pods'.",
+          "body": "**Situation.** A job sometimes runs longer than its interval. The next run starts on another pod\nwhile the first is still going, and both process the same records.\n\n**In NestJS.** `@nestjs/schedule` knows only its own process; a running flag in memory does not\nsee the other pods.\n\n**What Leyyo offers.** A job does not overlap unless it says `canOverlap: true`. With a shared\nstore a run of such a job holds the lock `scheduler:running:<job>` of `@leyyo/lock` while it runs\n(renewed every beat, lock-2, 2026-12-02); a run on any pod that does not get it is recorded\n`skipped` (`overlap`), and a run that loses it is aborted.\n\n**What it brings.**\n\n- No two runs of a job at once in the whole service, with a skipped record that says why.\n- The running run of a job is one lock with a fence, so of two pods exactly one runs, on every\n  record store or on Redis; the lease is judged by the lock store's clock, not the pods'.",
           "labels": [{ "id": "scheduler-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
         {

@@ -3,7 +3,7 @@
  * ref: ids only, nested by `inRef`) and shows it (a lookup: the display shape, filled at the
  * read), why that needs no join and no N+1, how a ref follows its source (`current`) or keeps
  * the past (`historical`), what a view shows of a source that is gone, and lookups from another
- * service. The examples run on `MemoryEntityStore` of `@leyyo/entity/testing`, one process each
+ * service. The examples run on `MemoryRecordStore` of `@leyyo/record/testing`, one process each
  * (`npm run examples:generate refs`, `isolate`); outputs in `refs.generated.json`. The page
  * draws them `natural` (`src/components/natural.ts`): `out('label', expr);` is shown as
  * `console.log(expr);`, and the store, the caller and the repositories with their first records are
@@ -79,10 +79,10 @@ const IMPORTS = `import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Filterable, I18n, InLookup, Relation, Repo } from '@leyyo/entity';
 // hide-start
 import { entityContext } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 // hide-end`;
 
-const SETUP = `await MemoryEntityStore.create().attach().connect(); // hide
+const SETUP = `await MemoryRecordStore.create().attach().connect(); // hide
 let language = 'en'; // hide
 entityContext.use({ user: () => 'u-emma', language: () => language, isolation: { tenant: () => 'velo-istanbul' } }); // hide`;
 
@@ -235,7 +235,7 @@ export const JOIN_ROWS = ` id  |   rider    | frame_no |      model       |   st
 
 /**
  * The statements `rentals.list(...)` and `rentals.views(...)` sent for the same read, on
- * `@leyyo/entity-postgres` 2.0.15 and PostgreSQL 16: captured from the `pg` driver (8.23.1) by
+ * `@leyyo/record-postgres` 2.0.15 and PostgreSQL 16: captured from the `pg` driver (8.23.1) by
  * wrapping `Client.prototype.query` around the run, verbatim, in the order they were sent. The
  * schema of the run was `velo_refs`.
  */
@@ -456,7 +456,7 @@ brand!: BrandRef;`,
 import { Entity, Enum, InLookup, Repo } from '@leyyo/entity';
 // hide-start
 import { entityContext } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 // hide-end
 
 // src/fleet/bike-status.ts
@@ -487,7 +487,7 @@ class Bike {
   status!: { id: BikeStatus };
 }
 
-await MemoryEntityStore.create().attach().connect(); // hide
+await MemoryRecordStore.create().attach().connect(); // hide
 entityContext.use({ user: () => 'u-emma', language: () => 'en' }); // hide
 const bikes = new (class extends Repo<Bike> { constructor() { super(Bike, { collection: 'bikes', ids: 'given' }); } })(); // hide
 
@@ -720,7 +720,7 @@ try {
 ${MODEL}
 
 // hide-start
-await MemoryEntityStore.create().attach().connect();
+await MemoryRecordStore.create().attach().connect();
 let user = 'u-emma';
 entityContext.use({ user: () => user, language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
 ${REPOS.replace('// hide-start\n', '').replace('\n// hide-end', '')}

@@ -157,7 +157,7 @@
     "delayed-records-not-found": [
       {
         "label": "error",
-        "code": "\"leyyo.entity.store.not-found\""
+        "code": "\"leyyo.record.store.not-found\""
       }
     ],
     "delayed-schema-step": [

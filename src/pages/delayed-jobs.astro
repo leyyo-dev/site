@@ -1,7 +1,7 @@
 ---
 /**
  * The delayed jobs page: `@leyyo/delayed` of leyyo/delayed-mono, with its store on the system
- * records of any entity store (`@leyyo/delayed-records`) and jobs tied to records
+ * records of any record store (`@leyyo/delayed-records`) and jobs tied to records
  * (`@leyyo/delayed-entity`). Getting started (a job, scheduling, a job that started), in production
  * (the check before a job runs, retries and parking, the runner and its settings, without a
  * long-running process, the stores, the records store with its collections, the schema step, its
@@ -29,7 +29,7 @@ const inline = (text: string) => partsOf(text);
 
 /**
  * The developer errors of the packages and of the delayed entry of sms, by package; the records
- * store has none of its own and stops the start with the entity store's.
+ * store has none of its own and stops the start with the record store's.
  */
 const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   {
@@ -47,7 +47,7 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   },
   {
     pkg: '@leyyo/entity',
-    keys: ['leyyo.entity.store.not-found', 'leyyo.entity.store.no-capability'],
+    keys: ['leyyo.record.store.not-found', 'leyyo.record.store.no-capability'],
   },
   {
     pkg: '@leyyo/delayed-entity',
@@ -67,7 +67,7 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
     reason someone wrote it. They run as they are shown, in memory, nothing to install: the memory
-    store of <code>@leyyo/delayed/testing</code>, and the memory entity store of{' '}
+    store of <code>@leyyo/delayed/testing</code>, and the memory record store of{' '}
     <code>@leyyo/entity</code> where the records store is shown and for jobs tied to records. Time
     is moved by hand: a round runs at a time hours ahead and nothing waits. A<code>// →</code>{' '}
     comment shows what a line printed when the examples were run; a longer value is shown under the
@@ -83,7 +83,7 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
       moved on. Three packages of leyyo/delayed-mono make it:
       <Kind kind="package" name="@leyyo/delayed" /> (the jobs, the runner, the store contract),
       <Kind kind="package" name="@leyyo/delayed-records" /> (the store, on the system records of an
-      entity store), and
+      record store), and
       <Kind kind="package" name="@leyyo/delayed-entity" /> (jobs tied to records). Jobs on a pattern
       in code belong to the <a href="/scheduler/">scheduler</a>, work to do now by workers to the
       <a href="/queues/">queues</a>.
@@ -132,13 +132,13 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
       <code>RecordRemovedCanceller</code> needs <code>@leyyo/delayed-entity</code> 0.1.3 on it, and
       <code>@leyyo/delayed-records</code> (2.0.0, experimental) asks for <code>@leyyo/delayed</code>{' '}
       0.1.12 or later, where the store's clock (<code>now</code>) joined the contract, with{' '}
-      <code>@leyyo/entity</code> and <code>@leyyo/entity-records</code> as peers; it replaced{' '}
+      <code>@leyyo/entity</code> and <code>@leyyo/record</code> as peers; it replaced{' '}
       <code>@leyyo/delayed-sql</code> and <code>@leyyo/delayed-document</code>. The errors of{' '}
       <code>@leyyo/delayed</code> are
       <code>DelayedJobNotFoundError</code> (404), <code>DelayedJobRunningError</code> (409),
       <code>InvalidRunAtError</code> (400) and <code>DelayedJobLostError</code> (500, the
       <code>lastError</code> of a job whose tries ended its process; since 0.1.10), under
-      <code>leyyo.delayed</code>. The errors of a database are those of the entity store (
+      <code>leyyo.delayed</code>. The errors of a database are those of the record store (
       <code>@leyyo/entity</code>). <code>leyyo.delayed.entity.no-repository</code> of 0.1.0 is
       <code>leyyo.delayed.entity.no-source</code> since 0.1.1.
     </p>

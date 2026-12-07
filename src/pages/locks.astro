@@ -23,14 +23,14 @@ const inline = (text: string) => partsOf(text);
 <StarlightPage
   frontmatter={{
     title: 'Distributed locks',
-    description: `How a ${line.label} service lets one pod at a time do a piece of work: a lease on a key held in any entity store (a SQL or a document database) or in Redis, measured by the clock of the store, a fence token that keeps a holder whose lease ended from writing, a renewal loop for long work, the tests on a memory store and a fake clock, and a store of your own.`,
+    description: `How a ${line.label} service lets one pod at a time do a piece of work: a lease on a key held in any record store (a SQL or a document database) or in Redis, measured by the clock of the store, a fence token that keeps a holder whose lease ended from writing, a renewal loop for long work, the tests on a memory store and a fake clock, and a store of your own.`,
   }}
   headings={partHeadings(LOCKS_SECTIONS)}
 >
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
     reason someone wrote it. They run as they are shown, against the packages: the memory store of
-    <code>@leyyo/lock-testing</code> or the memory entity store stands for the database or Redis
+    <code>@leyyo/lock-testing</code> or the memory record store stands for the database or Redis
     (every store takes the same calls), and the lines that start the application are left out, since
     <code>main.ts</code> does that. A <code>// →</code> comment shows what a line printed; a longer
     value or a log line is shown under the code.
@@ -49,7 +49,7 @@ const inline = (text: string) => partsOf(text);
       do. <code>@Idempotent</code> routes of <code>@leyyo/caller-idempotency</code> hold a call that
       still runs with a lease of <code>locks</code>, and keep its answer in
       <code>recordsIdempotencyStore()</code> of <code>@leyyo/caller-idempotency-records</code>, on
-      the system records of the same entity store as the locks.
+      the system records of the same record store as the locks.
     </p>
 
     <h3 id="the-packages">The packages</h3>

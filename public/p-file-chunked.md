@@ -24,14 +24,14 @@ install the package has none of it.
 import { Field, Output } from '@leyyo/core';
 import { Controller } from '@leyyo/server';
 import { BucketS3 } from '@leyyo/bucket-s3';
-import { PostgresEntityStore } from '@leyyo/entity-postgres';
+import { PostgresRecordStore } from '@leyyo/record-postgres';
 import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
 import { ChunkedUpload, ChunkedUploader, type ChunkedFile } from '@leyyo/file-chunked';
 import { recordsChunkStore } from '@leyyo/file-chunked-records';
 
-// The application: where the sessions and chunks live (an entity store, any database of
+// The application: where the sessions and chunks live (a record store, any database of
 // @leyyo/entity), where the files go.
-PostgresEntityStore.create().database('main').attach();
+PostgresRecordStore.create().database('main').attach();
 BucketS3.named('frames').configure(BUCKET_S3_FRAMES_CONFIG).attach();
 ChunkedUploader.create()
   .store(recordsChunkStore({ store: 'main' }))
@@ -169,7 +169,7 @@ What happens when, with native parts:
 ### Writing a store
 
 The store of a database is `recordsChunkStore` of `@leyyo/file-chunked-records`, on the system
-records of any entity store; `@leyyo/file-chunked-sql` and `@leyyo/file-chunked-document` were
+records of any record store; `@leyyo/file-chunked-sql` and `@leyyo/file-chunked-document` were
 replaced by it on 2026-12-02 (its README says what happens to their tables). A store of its own
 implements `ChunkStore` and runs the shared suites (see "Testing").
 
@@ -416,6 +416,8 @@ store })` checks the calls of a store for native parts.
 - `leyyo.file.chunked.setup-repeated`: .<method>(...) of the chunked uploader "<_name>" is called twice
   - Why: Every setup method is called once; its options are never merged.
   - Fix: Call .<method>(...) once, with everything it takes.
+- `leyyo.file.chunked.store-completion-unsupported`: The chunk store must support fenced completion
+  - Fix: Upgrade the chunk store or implement atomic settleCompletion and removeInactive operations.
 - `leyyo.file.chunked.uploader-missing`: <where> names the chunked uploader "<route.uploader>", which was never attached
   - Why: The sessions and the chunks of a route live in the store of its uploader; the application attaches it.
   - Fix: ChunkedUploader.create('<route.uploader>').store(recordsChunkStore({ store: 'main' })).attach()
@@ -463,14 +465,14 @@ by hand, with its own tables, placeholders and size limits per database.
 
 **What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (2026-12-02; the
 SQL store `@leyyo/file-chunked-sql` before it) keeps the uploads on the system records of the
-entity store the service already has: PostgreSQL, MySQL, SQL Server or Oracle through their entity
+record store the service already has: PostgreSQL, MySQL, SQL Server or Oracle through their entity
 adapters, in the collections `leyyo_file_uploads`, `leyyo_file_upload_chunks` and
 `leyyo_file_upload_parts`. Pods that start together may all create them
 (`shouldCreateCollections`), and the largest chunk is what fits one record of the database as
 base64 (about 48 MiB on PostgreSQL, 12 MiB on MySQL); a route with larger chunks stops the start.
 
 ```ts
-MysqlEntityStore.create().database('main').attach();
+MysqlRecordStore.create().database('main').attach();
 ChunkedUploader.create()
   .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))
   .attach();
@@ -480,7 +482,7 @@ ChunkedUploader.create()
 
 - Resumable uploads on the database the service already has, with one store for every database
   and no driver of the upload package's own.
-- A chunk size the database cannot take, or an entity store that is not attached, is found at
+- A chunk size the database cannot take, or a record store that is not attached, is found at
   start, not on the first large upload.
 
 **file-u129** file-t158, file-t162
@@ -499,14 +501,14 @@ transaction that not every database or deployment offers.
 
 **What Leyyo offers.** `recordsChunkStore(...)` of `@leyyo/file-chunked-records` (the document
 store `@leyyo/file-chunked-document` before it) keeps an upload as a record and each chunk as a
-record of its own, its bytes as base64, on every entity store. A chunk is written first, then the
+record of its own, its bytes as base64, on every record store. A chunk is written first, then the
 upload moves its offset at the revision read; each chunk carries the nonce of the one before it,
 so of two writes at one offset only the winner is ever read, the losing pod goes on after it, and
 a chunk left by a pod that died between the two writes is skipped and removed with the upload.
 The completion is claimed the same way, so of two pods one completes.
 
 ```ts
-MongoEntityStore.create().store('main').attach();
+MongoRecordStore.create().store('main').attach();
 ChunkedUploader.create()
   .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))
   .attach();
@@ -708,14 +710,16 @@ interface ChunkStore {
   find(id: string): Promise<ChunkedUploadRecord | undefined>;
   countActive(callerKey: string, nowMs: number): Promise<number>;
   append(id: string, write: ChunkWrite): Promise<boolean>;
-  claim(id: string, nowMs: number, untilMs: number): Promise<boolean>;
+  claim(id: string, nowMs: number, untilMs: number, claim?: string): Promise<boolean>;
+  settleCompletion(id: string, claim: string, outcome: ChunkCompletion): Promise<boolean>;
   release(id: string): Promise<void>;
   finish(id: string, expiresAtMs: number, answer?: ChunkedUploadAnswer): Promise<void>;
   chunks(id: string, fromBytes?: number): AsyncIterable<Uint8Array>;
   keepPart(id: string, part: ChunkPart): Promise<void>;
   parts(id: string): Promise<readonly ChunkPart[]>;
-  markAssembled(id: string): Promise<void>;
+  markAssembled(id: string, claim?: string): Promise<boolean>;
   remove(id: string): Promise<void>;
+  removeInactive(id: string, nowMs: number, expiredOnly?: boolean): Promise<ChunkedUploadRecord | undefined>;
   expired(nowMs: number, limit: number): Promise<readonly string[]>;
   now?(): Promise<number>;
   purge?(): Promise<number>;
@@ -731,6 +735,7 @@ interface ChunkedUploadAnswer {
   readonly headers: Readonly<Record<string, string>>;
   readonly body?: string | undefined;
 }
+type ChunkCompletion = { readonly kind: 'release'; } | { readonly kind: 'discard'; } | { readonly kind: 'finish'; readonly expiresAtMs: number; readonly answer…
 interface ChunkedUploadMultipart {
   readonly key: string;
   readonly uploadId: string;
@@ -751,6 +756,7 @@ interface ChunkedUploadRecord {
   readonly createdAtMs: number;
   readonly expiresAtMs: number;
   readonly claimedUntilMs?: number | undefined;
+  readonly completionClaim?: string | undefined;
   readonly lastStartBytes?: number | undefined;
   readonly lastDigest?: string | undefined;
   readonly answer?: ChunkedUploadAnswer | undefined;
@@ -792,6 +798,7 @@ const CHUNKED_ANSWER_MAX_BYTES: 65536;
 const CHUNK_MEDIA_TYPE: "application/offset+octet-stream";
 const TUS_EXTENSIONS: "creation,expiration,termination";
 const TUS_VERSION: "1.0.0";
+function canRemoveUpload(record: ChunkedUploadRecord, nowMs: number, expiredOnly: boolean): boolean;
 
 // @leyyo/file-chunked/testing
 function memoryChunkStore(): ChunkStore;

@@ -2447,19 +2447,19 @@
         },
         {
           "name": "entity-mssql",
-          "repo": "entity-mono"
+          "repo": null
         },
         {
           "name": "entity-mysql",
-          "repo": "entity-mono"
+          "repo": null
         },
         {
           "name": "entity-postgres",
-          "repo": "entity-mono"
+          "repo": null
         },
         {
           "name": "entity-sql",
-          "repo": "entity-mono"
+          "repo": null
         },
         {
           "name": "search",

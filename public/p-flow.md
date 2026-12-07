@@ -169,7 +169,7 @@ failing recovery is logged and the others still run.
 
 **flow-u114** flow-t110, flow-t111, flow-t112, flow-t113
 
-### Flow runs that survive restarts: entity stores and delayed jobs (2026-11-26)
+### Flow runs that survive restarts: record stores and delayed jobs (2026-11-26)
 
 **Situation.** A run that waits three days for a bank transfer must survive deploys, be woken
 once across pods, and be found by the webhook's signal.
@@ -191,7 +191,7 @@ platform's, and a run must never be cached, versioned into history or sent to th
 business record.
 
 **What Leyyo offers.** `recordsRunStore({ store })` of `@leyyo/flow-records`: the runs are system
-records of `@leyyo/entity-records` on any entity store, in `leyyo_flow_runs` and
+records of `@leyyo/record` on any record store, in `leyyo_flow_runs` and
 `leyyo_flow_run_signals` (the prefix `LEYYO_TABLE_PREFIX`), each run written by revision, a signal
 found through its own collection, the stale runs through an index. The blueprints, tasks and tables,
 which people edit, stay entities.
@@ -409,7 +409,7 @@ class FlowSettings {
 const flowRecoveries: FlowRecoveries;
 class FlowHost {
   start(): Promise<void>;
-  stop(): Promise<void>;
+  stop(call?: HookCall): Promise<void>;
 }
 function timerDelayer(wake: (target: string, at: string) => Promise<unknown>): FlowDelayer;
 interface FlowDelayer {
@@ -420,8 +420,8 @@ interface FlowQueue {
 }
 interface FlowRecoveries {
   register(name: string, recovery: Recovery): void;
-  runAll(now?: Date): Promise<number>;
+  runAll(now?: Date, signal?: AbortSignal): Promise<number>;
   $testReset(): void;
 }
-type Recovery = (now: Date) => Promise<number>;
+type Recovery = (now: Date, signal?: AbortSignal) => Promise<number>;
 ```

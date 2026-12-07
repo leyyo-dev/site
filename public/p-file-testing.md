@@ -32,7 +32,7 @@ chunkedUploadSuite('records store on memory', {
     ChunkedUploader.create(name)
       .store(
         recordsChunkStore({
-          store: (await memoryEntityStore()).name,
+          store: (await memoryRecordStore()).name,
           shouldCreateCollections: true,
         }),
       )
@@ -43,7 +43,7 @@ chunkedUploadSuite('records store on memory', {
 // The calls of the store for native parts, on the store alone.
 chunkStoreSuite('records store on memory', {
   store: async () =>
-    recordsChunkStore({ store: (await memoryEntityStore()).name, shouldCreateCollections: true }),
+    recordsChunkStore({ store: (await memoryRecordStore()).name, shouldCreateCollections: true }),
 });
 ```
 

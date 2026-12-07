@@ -329,28 +329,6 @@
         "label": "a dispatcher",
         "code": "[\n  \"Murat Gold\"\n]"
       }
-    ],
-    "entity-system-records": [
-      {
-        "label": "opened",
-        "code": "[\n  \"b-17\",\n  undefined\n]"
-      }
-    ],
-    "entity-records-missing-collection": [
-      {
-        "label": "error",
-        "code": "\"leyyo.entity.records.missing-collection\""
-      },
-      {
-        "label": "params",
-        "code": "{\n  \"collection\": \"rentals.dock_alerts\",\n  \"table\": \"leyyo_rentals_dock_alerts\",\n  \"store\": \"main\",\n  \"tech\": \"memory\",\n  \"hasCollection\": false,\n  \"indexes\": [\n    \"ix_leyyo_rentals_dock_alerts_dock\"\n  ],\n  \"hint\": \"System tables and their indexes are made by the schema command, never on connect; without them the first write fails on the database.\",\n  \"fix\": \"Run leyyo run core.schema (its step records.rentals.main) against this database before starting the service, or set SCHEMA_ON_START=true, or open the feature's store with shouldCreateCollections: true (development and tests).\",\n  \"$code\": \"leyyo.entity.records.missing-collection\"\n}"
-      }
-    ],
-    "entity-records-schema-plan": [
-      {
-        "label": "plan",
-        "code": "[\n  \"collection leyyo_rentals_unlock_codes, index ix_leyyo_rentals_unlock_codes_ttl (expiresAt)\",\n  \"collection leyyo_rentals_dock_alerts, index ix_leyyo_rentals_dock_alerts_dock (dock, at)\"\n]"
-      }
     ]
   },
   "compiled": {

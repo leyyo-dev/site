@@ -1074,7 +1074,7 @@ export class PaymentService {
         },
       ],
       result:
-        "The repository writes every lifecycle event in the write's transaction, on any entity store with transactions: SQL or documents.",
+        "The repository writes every lifecycle event in the write's transaction, on any record store with transactions: SQL or documents.",
     },
   },
   {
@@ -1185,7 +1185,7 @@ list(@Req() req: AuthRequest) {
         },
       ],
       result:
-        'Every read of the call carries the rule on any entity store; a write out of reach is a 403, a missing filter fails at start.',
+        'Every read of the call carries the rule on any record store; a write out of reach is a 403, a missing filter fails at start.',
     },
   },
   {
@@ -1240,7 +1240,7 @@ ready() {
           lang: 'json',
           code: `{ "status": "DEGRADED",
   "components": {
-    "entity-store-main": { "status": "UP", "critical": false, "durationMs": 2.41,
+    "record-store-main": { "status": "UP", "critical": false, "durationMs": 2.41,
       "required": true, "usedBy": ["OrderRepo"] },
     "cache-main": { "status": "DOWN", "critical": false, "durationMs": 1.37,
       "required": true, "usedBy": ["OrderRepo"] } } }`,

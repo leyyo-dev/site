@@ -72,7 +72,7 @@ import './desk-screen.listener.ts';`;
   </p>
   <p>
     Two things would fix that. The screen opens with one request for everything it shows, the
-    rentals from SQLite and the bikes from the entity store on PostgreSQL, instead of a call per
+    rentals from SQLite and the bikes from the record store on PostgreSQL, instead of a call per
     list: that is GraphQL. Then it stays open and is told when something changes, instead of asking
     every few seconds: that is a WebSocket. Both run on the port the API has, with the tokens and
     permissions of the security tutorial. Every command was run as it is shown, with the published
@@ -269,7 +269,7 @@ import './desk-screen.listener.ts';`;
     The test kit's in-memory HTTP server takes no protocol upgrade, so this test runs the
     application on a real server, on a port the system picks (<code>port: 0</code>), with{' '}
     <code>http: false</code> so the kit attaches none of its own. Everything else is in memory, as
-    in the tests tutorial: SQLite, the entity store, and the broker, where the broadcast listener
+    in the tests tutorial: SQLite, the record store, and the broker, where the broadcast listener
     hears the rental. The screen is the client of <code>test/screen.ts</code>, and GraphQL is asked
     with <code>fetch</code>, as a front end would.
   </p>

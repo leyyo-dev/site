@@ -541,11 +541,11 @@
         "entity-hooks": { "n": 44 },
         "entity-files": { "n": 45 },
         "entity-relation-roles": { "n": 46 },
-        "entity-system-records": { "n": 47 },
+        "entity-system-records": { "n": 47, "gone": true },
         "entity-lists-regex": { "n": 48 },
         "entity-search-hidden": { "n": 49 },
-        "entity-records-missing-collection": { "n": 50 },
-        "entity-records-schema-plan": { "n": 51 },
+        "entity-records-missing-collection": { "n": 50, "gone": true },
+        "entity-records-schema-plan": { "n": 51, "gone": true },
         "entity-memory-store": { "n": 52 },
         "entity-views": { "n": 53 }
       }
@@ -1380,6 +1380,25 @@
         "queues-connection-scope": { "n": 24 },
         "queues-failed-isolated": { "n": 25 },
         "queues-outbox": { "n": 26 }
+      }
+    },
+    "records": {
+      "next": 15,
+      "examples": {
+        "records-stores": { "n": 1 },
+        "records-unlock-code": { "n": 2 },
+        "records-modify": { "n": 3 },
+        "records-find": { "n": 4 },
+        "records-claims": { "n": 5 },
+        "records-missing-collection": { "n": 6 },
+        "records-schema-plan": { "n": 7 },
+        "records-postgres": { "n": 8 },
+        "records-mongodb": { "n": 9 },
+        "records-cosmos-partitions": { "n": 10 },
+        "records-health": { "n": 11 },
+        "records-feature-store": { "n": 12 },
+        "records-suites": { "n": 13 },
+        "records-driver-scope": { "n": 14 }
       }
     },
     "refs": {

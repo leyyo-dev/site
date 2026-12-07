@@ -83,7 +83,7 @@ const DISCOUNT_TEST = `import { strict as assert } from 'node:assert';
 import { describe, test } from 'vitest';
 import { ConfigLoadError, NotFoundError } from '@leyyo/core';
 import { BrokerMemory } from '@leyyo/broker/testing';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { testKit } from '@leyyo/test';
 import { vitestKit } from '@leyyo/test/vitest';
 import { BikeController } from '../src/bike.controller.ts';
@@ -107,7 +107,7 @@ describe('the weekend discount', () => {
     settings: { 'velo.rentals.RentalSettings': { discountPercent: 25 } },
     overrides: [{ key: RentalService, provider: { useValue: rentals } }],
     setup: () => {
-      MemoryEntityStore.create().attach();
+      MemoryRecordStore.create().attach();
       BrokerMemory.create().configure({}).attach();
       attachSecurity();
     },
@@ -214,7 +214,7 @@ const BIKES_TEST = `import { strict as assert } from 'node:assert';
 import { describe, test } from 'vitest';
 import { ForbiddenError } from '@leyyo/core';
 import { BrokerMemory } from '@leyyo/broker/testing';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import { defineFactory, testKit } from '@leyyo/test';
 import { vitestKit } from '@leyyo/test/vitest';
 import { BikeKindItems, type BikeKind } from '../src/bike-kind.ts';
@@ -234,7 +234,7 @@ describe('the bikes of the fleet', () => {
   const app = vitestKit.useTestApp({
     config: SECURITY_CONFIG,
     setup: () => {
-      MemoryEntityStore.create().attach();
+      MemoryRecordStore.create().attach();
       BrokerMemory.create().configure({}).attach();
       attachSecurity();
     },

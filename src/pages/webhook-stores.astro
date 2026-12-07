@@ -1,7 +1,7 @@
 ---
 /**
  * The webhook stores page: `@leyyo/webhook-records` of leyyo/webhook-mono, the store of
- * `@leyyo/webhook` on the system records of `@leyyo/entity-records`. Which store; what to attach;
+ * `@leyyo/webhook` on the system records of `@leyyo/record`. Which store; what to attach;
  * collections and indexes; the schema step `webhook`; the write order without transactions;
  * claims and tries; the store's clock; testing; a store of your own. The examples are in
  * `src/data/webhook-stores.curated.ts`; their outputs are in
@@ -27,11 +27,11 @@ const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const inline = (text: string) => partsOf(text);
 
-/** The developer errors a records store stops the start with; they are the entity store's. */
+/** The developer errors a records store stops the start with; they are the record store's. */
 const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   {
     pkg: '@leyyo/entity',
-    keys: ['leyyo.entity.store.not-found', 'leyyo.entity.store.no-capability'],
+    keys: ['leyyo.record.store.not-found', 'leyyo.record.store.no-capability'],
   },
 ];
 ---
@@ -39,12 +39,12 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
 <StarlightPage
   frontmatter={{
     title: 'Webhook stores',
-    description: `Where a ${line.label} service keeps its webhooks: endpoints, messages, deliveries and attempts as system records on the entity store it already has, claimed by one pod at a time on the store's clock, with the schema as one deploy step.`,
+    description: `Where a ${line.label} service keeps its webhooks: endpoints, messages, deliveries and attempts as system records on the record store it already has, claimed by one pod at a time on the store's clock, with the schema as one deploy step.`,
   }}
   headings={partHeadings(WEBHOOK_STORES_SECTIONS)}
 >
   <p>
-    The examples run as they are shown, in memory, nothing to install: the memory entity store of
+    The examples run as they are shown, in memory, nothing to install: the memory record store of
     <code>@leyyo/entity</code> stands for PostgreSQL or MongoDB; the test kit that starts each
     application is left out of the page. Where a store is shown on its own, its records are written
     with fixed ids and times, out of sight. A <code>// →</code> comment shows what a line printed
@@ -61,9 +61,9 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
       <Kind kind="package" name="@leyyo/webhook-records" /> is the store of
       <Kind kind="package" name="@leyyo/webhook" />, whose sending is on
       <a href="/webhooks/">Sending webhooks</a>. It keeps the webhooks as
-      <a href="/entity/#system-records">system records</a> of
-      <Kind kind="package" name="@leyyo/entity-records" /> on the
-      <a href="/entity/">entity store</a> the application attached, as the
+      <a href="/records/#collections">system records</a> of
+      <Kind kind="package" name="@leyyo/record" /> on the
+      <a href="/records/#stores">record store</a> the application attached, as the
       <a href="/locks/">locks</a> do.
     </p>
 
@@ -127,11 +127,11 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
     <p class="ly-small">
       <code>@leyyo/webhook-records</code> 0.1.0 takes <code>@leyyo/core</code>,
       <code>@leyyo/webhook</code>, <code>@leyyo/entity</code> and
-      <code>@leyyo/entity-records</code> as peers, never a driver, and has no developer errors of
-      its own. It replaces <code>@leyyo/webhook-sql</code> and <code>@leyyo/webhook-document</code>,
-      which were removed on 2026-12-02. Its suite runs on the memory entity store, PostgreSQL,
-      MySQL, MongoDB and Couchbase; on SQL Server, Oracle, Cosmos DB, Firestore and DynamoDB it
-      rests on the record layer of those entity stores and has not run its own suite there yet.
+      <code>@leyyo/record</code> as peers, never a driver, and has no developer errors of its own.
+      It replaces <code>@leyyo/webhook-sql</code> and <code>@leyyo/webhook-document</code>, which
+      were removed on 2026-12-02. Its suite runs on the memory record store, PostgreSQL, MySQL,
+      MongoDB and Couchbase; on SQL Server, Oracle, Cosmos DB, Firestore and DynamoDB it rests on
+      the record layer of those record stores and has not run its own suite there yet.
     </p>
   </PartedSections>
 

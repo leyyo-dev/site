@@ -60,6 +60,24 @@
       }
     },
     {
+      "key": "leyyo.entity.EntityConnectionScope",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "fqn": "leyyo.entity.EntityConnectionScope",
+        "kind": "literal",
+        "name": "EntityConnectionScope",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 33,
+        "values": [
+          "process",
+          "request"
+        ]
+      }
+    },
+    {
       "key": "leyyo.entity.InvalidPortionError",
       "package": "@leyyo/entity",
       "removedIn": "2.0.59",
@@ -110,6 +128,736 @@
         "values": [
           "historical",
           "current"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.records.RecordConflictError",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.record.RecordConflictError",
+      "last": {
+        "fqn": "leyyo.entity.records.RecordConflictError",
+        "kind": "error",
+        "name": "RecordConflictError",
+        "package": "@leyyo/entity-records",
+        "repo": "entity-mono",
+        "source": "workspaces/records/src/errors/record-conflict.error.ts",
+        "line": 8,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "Record {{key}} in {{collection}} is not at the revision the write was based on",
+        "params": [
+          "key",
+          "collection"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.records.RecordsConfig",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "movedTo": "leyyo.record.RecordsConfig",
+      "last": {
+        "fqn": "leyyo.entity.records.RecordsConfig",
+        "kind": "config",
+        "name": "RecordsConfig",
+        "package": "@leyyo/entity-records",
+        "repo": "entity-mono",
+        "source": "workspaces/records/src/config/records.config.ts",
+        "line": 5,
+        "prefix": "LEYYO"
+      }
+    },
+    {
+      "key": "leyyo.entity.StoreCapabilityMode",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "movedTo": "leyyo.record.StoreCapabilityMode",
+      "last": {
+        "fqn": "leyyo.entity.StoreCapabilityMode",
+        "kind": "literal",
+        "name": "StoreCapabilityMode",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 34,
+        "values": [
+          "native",
+          "fallback",
+          "none"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.StoreChangedError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "movedTo": "leyyo.record.StoreChangedError",
+      "last": {
+        "fqn": "leyyo.entity.StoreChangedError",
+        "kind": "error",
+        "name": "StoreChangedError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/store/errors/store-changed.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "Record {{key}} in {{collection}} changed since it was read",
+        "params": [
+          "key",
+          "collection"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.StoreExistsError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "movedTo": "leyyo.record.StoreExistsError",
+      "last": {
+        "fqn": "leyyo.entity.StoreExistsError",
+        "kind": "error",
+        "name": "StoreExistsError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/store/errors/store-exists.error.ts",
+        "line": 8,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "Record {{key}} already exists in {{collection}}",
+        "params": [
+          "key",
+          "collection"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.StoreFailedError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "movedTo": "leyyo.record.StoreFailedError",
+      "last": {
+        "fqn": "leyyo.entity.StoreFailedError",
+        "kind": "error",
+        "name": "StoreFailedError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/store/errors/store-failed.error.ts",
+        "line": 5,
+        "parent": "BaseError",
+        "message": "Entity store {{store}} failed ({{op}})",
+        "params": [
+          "store",
+          "op"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.StoreMissingError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "movedTo": "leyyo.record.StoreMissingError",
+      "last": {
+        "fqn": "leyyo.entity.StoreMissingError",
+        "kind": "error",
+        "name": "StoreMissingError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/store/errors/store-missing.error.ts",
+        "line": 5,
+        "status": 404,
+        "isInherited": true,
+        "parent": "NotFoundError",
+        "message": "Record {{key}} does not exist in {{collection}}",
+        "params": [
+          "key",
+          "collection"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.StoreRegexLimitError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "movedTo": "leyyo.record.StoreRegexLimitError",
+      "last": {
+        "fqn": "leyyo.entity.StoreRegexLimitError",
+        "kind": "error",
+        "name": "StoreRegexLimitError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/store/errors/store-regex-limit.error.ts",
+        "line": 9,
+        "status": 422,
+        "isInherited": true,
+        "parent": "UnprocessableContentError",
+        "message": "Entity store {{store}} stopped a regular expression at its limit ({{op}})",
+        "params": [
+          "store",
+          "op"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.StoreUnavailableError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "movedTo": "leyyo.record.StoreUnavailableError",
+      "last": {
+        "fqn": "leyyo.entity.StoreUnavailableError",
+        "kind": "error",
+        "name": "StoreUnavailableError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/store/errors/store-unavailable.error.ts",
+        "line": 5,
+        "status": 503,
+        "isInherited": true,
+        "parent": "ServiceUnavailableError",
+        "message": "Entity store {{store}} is unavailable ({{op}})",
+        "params": [
+          "store",
+          "op"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.code.CodeFailedError",
+      "package": "@leyyo/flow-code",
+      "removedIn": "0.1.9",
+      "last": {
+        "fqn": "leyyo.flow.code.CodeFailedError",
+        "kind": "error",
+        "name": "CodeFailedError",
+        "package": "@leyyo/flow-code",
+        "repo": "flow-mono",
+        "source": "workspaces/code/src/errors/code-failed.error.ts",
+        "line": 5,
+        "status": 422,
+        "isInherited": true,
+        "parent": "UnprocessableContentError",
+        "message": "The code failed with {{name}}: {{reason}}",
+        "params": [
+          "name",
+          "reason"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.code.CodeLimitError",
+      "package": "@leyyo/flow-code",
+      "removedIn": "0.1.9",
+      "last": {
+        "fqn": "leyyo.flow.code.CodeLimitError",
+        "kind": "error",
+        "name": "CodeLimitError",
+        "package": "@leyyo/flow-code",
+        "repo": "flow-mono",
+        "source": "workspaces/code/src/errors/code-limit.error.ts",
+        "line": 5,
+        "status": 422,
+        "isInherited": true,
+        "parent": "UnprocessableContentError",
+        "message": "The code was stopped at its {{limit}} limit",
+        "params": [
+          "limit"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.ConnectorKind",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.ConnectorKind",
+        "kind": "literal",
+        "name": "ConnectorKind",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/literals.ts",
+        "line": 10,
+        "values": [
+          "trigger",
+          "action",
+          "transform",
+          "logic"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.FlowCallDepthError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.FlowCallDepthError",
+        "kind": "error",
+        "name": "FlowCallDepthError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/flow-call-depth.error.ts",
+        "line": 5,
+        "parent": "BaseError",
+        "message": "The run {{id}} calls flows deeper than {{maxCallDepth}}",
+        "params": [
+          "id",
+          "maxCallDepth"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.FlowEngineConfig",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.FlowEngineConfig",
+        "kind": "config",
+        "name": "FlowEngineConfig",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/config/flow-engine.config.ts",
+        "line": 8,
+        "prefix": "FLOW_ENGINE"
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.PortKind",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.PortKind",
+        "kind": "literal",
+        "name": "PortKind",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/literals.ts",
+        "line": 11,
+        "values": [
+          "positive",
+          "negative",
+          "neutral",
+          "warning",
+          "error"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.RunCancelledError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "movedTo": "leyyo.scheduler.RunCancelledError",
+      "last": {
+        "fqn": "leyyo.flow.engine.RunCancelledError",
+        "kind": "error",
+        "name": "RunCancelledError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/run-cancelled.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The run {{id}} was cancelled",
+        "params": [
+          "id"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.RunChangedError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.RunChangedError",
+        "kind": "error",
+        "name": "RunChangedError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/run-changed.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The run {{id}} changed since revision {{revision}}",
+        "params": [
+          "id",
+          "revision"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.RunStatus",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "movedTo": "leyyo.scheduler.RunStatus",
+      "last": {
+        "fqn": "leyyo.flow.engine.RunStatus",
+        "kind": "literal",
+        "name": "RunStatus",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/literals.ts",
+        "line": 12,
+        "values": [
+          "running",
+          "waiting",
+          "completed",
+          "failed",
+          "cancelled"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.RunStepLimitError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.RunStepLimitError",
+        "kind": "error",
+        "name": "RunStepLimitError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/run-step-limit.error.ts",
+        "line": 5,
+        "parent": "BaseError",
+        "message": "The run {{id}} took more than {{maxSteps}} steps",
+        "params": [
+          "id",
+          "maxSteps"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.RunTakeOverLimitError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.RunTakeOverLimitError",
+        "kind": "error",
+        "name": "RunTakeOverLimitError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/run-take-over-limit.error.ts",
+        "line": 8,
+        "parent": "BaseError",
+        "message": "The run {{id}} was taken over more than {{maxTakeOvers}} times",
+        "params": [
+          "id",
+          "maxTakeOvers"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.StepTimeoutError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.StepTimeoutError",
+        "kind": "error",
+        "name": "StepTimeoutError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/step-timeout.error.ts",
+        "line": 8,
+        "parent": "BaseError",
+        "message": "The step {{step}} took longer than {{timeoutMs}} ms",
+        "params": [
+          "step",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskAnsweredError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskAnsweredError",
+        "kind": "error",
+        "name": "TaskAnsweredError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/task-answered.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "{{user}} answered the task {{id}} already",
+        "params": [
+          "user",
+          "id"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskChangedError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskChangedError",
+        "kind": "error",
+        "name": "TaskChangedError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/task-changed.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The task {{id}} changed since revision {{revision}}",
+        "params": [
+          "id",
+          "revision"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskClosedError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskClosedError",
+        "kind": "error",
+        "name": "TaskClosedError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/task-closed.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The task {{id}} is {{status}}",
+        "params": [
+          "id",
+          "status"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskLogKind",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskLogKind",
+        "kind": "literal",
+        "name": "TaskLogKind",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/literals.ts",
+        "line": 14,
+        "values": [
+          "opened",
+          "claimed",
+          "released",
+          "delegated",
+          "answered",
+          "snoozed",
+          "reminded",
+          "escalated",
+          "done",
+          "expired",
+          "cancelled"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskNotAssignedError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskNotAssignedError",
+        "kind": "error",
+        "name": "TaskNotAssignedError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/task-not-assigned.error.ts",
+        "line": 5,
+        "status": 403,
+        "isInherited": true,
+        "parent": "ForbiddenError",
+        "message": "The task {{id}} is not assigned to {{user}}",
+        "params": [
+          "id",
+          "user"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskNotFoundError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskNotFoundError",
+        "kind": "error",
+        "name": "TaskNotFoundError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/task-not-found.error.ts",
+        "line": 5,
+        "status": 404,
+        "isInherited": true,
+        "parent": "NotFoundError",
+        "message": "The task {{id}} does not exist",
+        "params": [
+          "id"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskRequesterError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskRequesterError",
+        "kind": "error",
+        "name": "TaskRequesterError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/task-requester.error.ts",
+        "line": 5,
+        "status": 403,
+        "isInherited": true,
+        "parent": "ForbiddenError",
+        "message": "{{user}} asked for the task {{id}} and may not answer it",
+        "params": [
+          "user",
+          "id"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.TaskStatus",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "fqn": "leyyo.flow.engine.TaskStatus",
+        "kind": "literal",
+        "name": "TaskStatus",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/literals.ts",
+        "line": 13,
+        "values": [
+          "open",
+          "done",
+          "expired",
+          "cancelled"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.entity.BlueprintPublishedError",
+      "package": "@leyyo/flow-entity",
+      "removedIn": "0.1.24",
+      "last": {
+        "fqn": "leyyo.flow.entity.BlueprintPublishedError",
+        "kind": "error",
+        "name": "BlueprintPublishedError",
+        "package": "@leyyo/flow-entity",
+        "repo": "flow-mono",
+        "source": "workspaces/entity/src/errors/blueprint-published.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The flow {{flow}} is {{status}}; save a new version instead",
+        "params": [
+          "flow",
+          "status"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.entity.BlueprintStatus",
+      "package": "@leyyo/flow-entity",
+      "removedIn": "0.1.24",
+      "last": {
+        "fqn": "leyyo.flow.entity.BlueprintStatus",
+        "kind": "literal",
+        "name": "BlueprintStatus",
+        "package": "@leyyo/flow-entity",
+        "repo": "flow-mono",
+        "source": "workspaces/entity/src/literals.ts",
+        "line": 6,
+        "values": [
+          "draft",
+          "published",
+          "archived"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.entity.FlowBlueprintRecord",
+      "package": "@leyyo/flow-entity",
+      "removedIn": "0.1.24",
+      "last": {
+        "fqn": "leyyo.flow.entity.FlowBlueprintRecord",
+        "kind": "entity",
+        "name": "FlowBlueprintRecord",
+        "package": "@leyyo/flow-entity",
+        "repo": "flow-mono",
+        "source": "workspaces/entity/src/entity-blueprint-store.ts",
+        "line": 28,
+        "model": {
+          "isolation": [],
+          "lookup": {},
+          "ref": [],
+          "relations": [],
+          "enums": [],
+          "search": {
+            "high": [],
+            "middle": []
+          },
+          "filterable": [
+            "status",
+            "fqn",
+            "version"
+          ],
+          "sortable": [
+            "version"
+          ]
+        },
+        "fields": [
+          {
+            "name": "id",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "status",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "fqn",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "version",
+            "type": "leyyo.core.Integer",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "blueprint",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "samples",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          }
         ]
       }
     },
@@ -179,6 +927,547 @@
             "isOptional": false,
             "isSecret": false
           }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.entity.FlowTableRecord",
+      "package": "@leyyo/flow-entity",
+      "removedIn": "0.1.24",
+      "last": {
+        "fqn": "leyyo.flow.entity.FlowTableRecord",
+        "kind": "entity",
+        "name": "FlowTableRecord",
+        "package": "@leyyo/flow-entity",
+        "repo": "flow-mono",
+        "source": "workspaces/entity/src/entity-table-store.ts",
+        "line": 15,
+        "model": {
+          "isolation": [],
+          "lookup": {},
+          "ref": [],
+          "relations": [],
+          "enums": [],
+          "search": {
+            "high": [],
+            "middle": []
+          },
+          "filterable": [],
+          "sortable": []
+        },
+        "fields": [
+          {
+            "name": "id",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "table",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.entity.FlowTaskRecord",
+      "package": "@leyyo/flow-entity",
+      "removedIn": "0.1.24",
+      "last": {
+        "fqn": "leyyo.flow.entity.FlowTaskRecord",
+        "kind": "entity",
+        "name": "FlowTaskRecord",
+        "package": "@leyyo/flow-entity",
+        "repo": "flow-mono",
+        "source": "workspaces/entity/src/entity-task-store.ts",
+        "line": 32,
+        "model": {
+          "isolation": [],
+          "lookup": {},
+          "ref": [],
+          "relations": [],
+          "enums": [],
+          "search": {
+            "high": [],
+            "middle": []
+          },
+          "filterable": [
+            "status",
+            "users",
+            "roles",
+            "groups",
+            "isolationKey"
+          ],
+          "sortable": []
+        },
+        "fields": [
+          {
+            "name": "id",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "status",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "users",
+            "type": "string[]",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "roles",
+            "type": "string[]",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "groups",
+            "type": "string[]",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "openedAt",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "task",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "isolation",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "isolationKey",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.entity.StateChangeDeniedError",
+      "package": "@leyyo/flow-entity",
+      "removedIn": "0.1.24",
+      "last": {
+        "fqn": "leyyo.flow.entity.StateChangeDeniedError",
+        "kind": "error",
+        "name": "StateChangeDeniedError",
+        "package": "@leyyo/flow-entity",
+        "repo": "flow-mono",
+        "source": "workspaces/entity/src/errors/state-change-denied.error.ts",
+        "line": 8,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The {{field}} of {{entity}} {{id}} changes only through its state machine",
+        "params": [
+          "field",
+          "entity",
+          "id"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.expression.ExpressionFailedError",
+      "package": "@leyyo/flow-expression",
+      "removedIn": "0.1.9",
+      "last": {
+        "fqn": "leyyo.flow.expression.ExpressionFailedError",
+        "kind": "error",
+        "name": "ExpressionFailedError",
+        "package": "@leyyo/flow-expression",
+        "repo": "flow-mono",
+        "source": "workspaces/expression/src/errors/expression-failed.error.ts",
+        "line": 5,
+        "status": 422,
+        "isInherited": true,
+        "parent": "UnprocessableContentError",
+        "message": "The expression failed at {{position}}: {{reason}}",
+        "params": [
+          "position",
+          "reason"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaEarlyReply",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaEarlyReply",
+        "kind": "entity",
+        "name": "SagaEarlyReply",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/saga-reply.ts",
+        "line": 22,
+        "model": {
+          "isolation": [],
+          "lookup": {},
+          "ref": [],
+          "relations": [],
+          "enums": [],
+          "search": {
+            "high": [],
+            "middle": []
+          },
+          "filterable": [
+            "keptAt"
+          ],
+          "sortable": []
+        },
+        "fields": [
+          {
+            "name": "id",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "reply",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "keptAt",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaRun",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaRun",
+        "kind": "entity",
+        "name": "SagaRun",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/saga-run.ts",
+        "line": 88,
+        "model": {
+          "isolation": [],
+          "lookup": {},
+          "ref": [],
+          "relations": [],
+          "enums": [],
+          "search": {
+            "high": [],
+            "middle": []
+          },
+          "filterable": [
+            "saga",
+            "status",
+            "leaseUntil",
+            "closedAt",
+            "waitKey",
+            "waitUntil",
+            "deadline"
+          ],
+          "sortable": [
+            "leaseUntil"
+          ]
+        },
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "saga",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "status",
+            "type": "leyyo.flow.saga.SagaStatus",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "step",
+            "type": "leyyo.core.Integer",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "steps",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "data",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "isolation",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "results",
+            "type": "unknown",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "error",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "compensationError",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "attempts",
+            "type": "leyyo.core.Integer",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "owner",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "leaseUntil",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "closedAt",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "closeNote",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "waitKey",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "waitUntil",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "deadline",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "finishedAt",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaRunNotFailedError",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaRunNotFailedError",
+        "kind": "error",
+        "name": "SagaRunNotFailedError",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/errors/saga-run-not-failed.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "The run {{id}} of the saga {{saga}} is {{status}}, not failed",
+        "params": [
+          "id",
+          "saga",
+          "status"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaSettings",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaSettings",
+        "kind": "settings",
+        "name": "SagaSettings",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/saga.settings.ts",
+        "line": 8
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaStatus",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaStatus",
+        "kind": "literal",
+        "name": "SagaStatus",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/literals.ts",
+        "line": 7,
+        "values": [
+          "running",
+          "waiting",
+          "compensating",
+          "completed",
+          "compensated",
+          "failed"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaStepTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaStepTimeoutError",
+        "kind": "error",
+        "name": "SagaStepTimeoutError",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/errors/saga-step-timeout.error.ts",
+        "line": 9,
+        "parent": "BaseError",
+        "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
+        "params": [
+          "step",
+          "saga",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaTimeoutError",
+        "kind": "error",
+        "name": "SagaTimeoutError",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/errors/saga-timeout.error.ts",
+        "line": 5,
+        "parent": "BaseError",
+        "message": "The saga {{saga}} took longer than {{timeoutMs}} ms",
+        "params": [
+          "saga",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.saga.SagaWaitTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.34",
+      "last": {
+        "fqn": "leyyo.flow.saga.SagaWaitTimeoutError",
+        "kind": "error",
+        "name": "SagaWaitTimeoutError",
+        "package": "@leyyo/flow-saga",
+        "repo": "flow-mono",
+        "source": "workspaces/saga/src/errors/saga-wait-timeout.error.ts",
+        "line": 5,
+        "parent": "BaseError",
+        "message": "The step {{step}} of the saga {{saga}} waited longer than {{timeoutMs}} ms",
+        "params": [
+          "step",
+          "saga",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.temporal.ReplyNotTakenError",
+      "package": "@leyyo/flow-saga-temporal",
+      "removedIn": "0.1.16",
+      "last": {
+        "fqn": "leyyo.flow.temporal.ReplyNotTakenError",
+        "kind": "error",
+        "name": "ReplyNotTakenError",
+        "package": "@leyyo/flow-saga-temporal",
+        "repo": "flow-mono",
+        "source": "workspaces/saga-temporal/src/errors/reply-not-taken.error.ts",
+        "line": 8,
+        "status": 503,
+        "isInherited": true,
+        "parent": "ServiceUnavailableError",
+        "message": "No run waits for the reply of the job {{jobId}} yet",
+        "params": [
+          "jobId"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.temporal.WorkflowClosedError",
+      "package": "@leyyo/flow-saga-temporal",
+      "removedIn": "0.1.16",
+      "last": {
+        "fqn": "leyyo.flow.temporal.WorkflowClosedError",
+        "kind": "error",
+        "name": "WorkflowClosedError",
+        "package": "@leyyo/flow-saga-temporal",
+        "repo": "flow-mono",
+        "source": "workspaces/saga-temporal/src/errors/workflow-closed.error.ts",
+        "line": 8,
+        "status": 409,
+        "isInherited": true,
+        "parent": "ConflictError",
+        "message": "Temporal closed the workflow {{id}}: {{status}}",
+        "params": [
+          "id",
+          "status"
         ]
       }
     },
@@ -600,7 +1889,71 @@
       }
     }
   ],
-  "envKeys": [],
+  "envKeys": [
+    {
+      "key": "FLOW_ENGINE_HAND_OFF_MS",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "key": "FLOW_ENGINE_HAND_OFF_MS",
+        "field": {
+          "name": "handOffMs",
+          "env": "FLOW_ENGINE_HAND_OFF_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        "section": {
+          "name": "FlowEngineConfig",
+          "fqn": "leyyo.flow.engine.FlowEngineConfig",
+          "package": "@leyyo/flow-engine",
+          "prefix": "FLOW_ENGINE"
+        }
+      }
+    },
+    {
+      "key": "FLOW_ENGINE_MAX_TAKE_OVERS",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "key": "FLOW_ENGINE_MAX_TAKE_OVERS",
+        "field": {
+          "name": "maxTakeOvers",
+          "env": "FLOW_ENGINE_MAX_TAKE_OVERS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        "section": {
+          "name": "FlowEngineConfig",
+          "fqn": "leyyo.flow.engine.FlowEngineConfig",
+          "package": "@leyyo/flow-engine",
+          "prefix": "FLOW_ENGINE"
+        }
+      }
+    },
+    {
+      "key": "FLOW_ENGINE_STEP_TIMEOUT_MS",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.22",
+      "last": {
+        "key": "FLOW_ENGINE_STEP_TIMEOUT_MS",
+        "field": {
+          "name": "stepTimeoutMs",
+          "env": "FLOW_ENGINE_STEP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        "section": {
+          "name": "FlowEngineConfig",
+          "fqn": "leyyo.flow.engine.FlowEngineConfig",
+          "package": "@leyyo/flow-engine",
+          "prefix": "FLOW_ENGINE"
+        }
+      }
+    }
+  ],
   "errorKeys": [
     {
       "key": "leyyo.bucket.ffprobe-missing",
@@ -1242,6 +2595,1205 @@
           }
         ],
         "example": "test('[entity-t639] a relation whose target has no repository or remote fails the start, not the first write', async () => {\n  const started = testTool.lifecycle([EntityStoreHost, EntitySourceHost]);\n  await started.start();\n  await started.stop();\n\n  @Entity('test.schema.Maker', { mode: 'current' })\n  class Maker {\n    @Field('leyyo.core.PlainText') id!: string;\n  }\n  @Entity('test.schema.Cycle', { mode: 'current' })\n  class Cycle {\n    @Field('leyyo.core.PlainText') id!: string;\n    @Relation(() => Maker) maker!: unknown;\n  }\n  repo(Cycle, 'cycles');\n  const error = await testTool.rejectionOf(\n    testTool.lifecycle([EntityStoreHost, EntitySourceHost]).start(),\n  );\n  testMatch.like(error, { code: 'leyyo.entity.no-pair-source' });\n  repo(Maker, 'makers');\n  const again = testTool.lifecycle([EntityStoreHost, EntitySourceHost]);\n  await again.start();\n  await again.stop();\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.invalid-index",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.invalid-index",
+        "kind": "error",
+        "message": "The indexes of {_label} have different names",
+        "hint": "ttl and due are taken by the indexes of the TTL field and the due field.",
+        "fix": "Give each index its own snake_case name.",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 213,
+            "message": "The indexes of {_label} have different names"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.invalid-limit",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.invalid-limit",
+        "kind": "error",
+        "message": "A query of {_label} reads 1 to {RECORD_MAX_LIMIT} records",
+        "hint": "System records are read in bounded batches, so one call never reads a whole table.",
+        "fix": "Give a limit, e.g. { limit: 100 }, and read the next batch after handling this one.",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 707,
+            "message": "A query of {_label} reads 1 to {RECORD_MAX_LIMIT} records"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.invalid-name",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.invalid-name",
+        "kind": "error",
+        "message": "The names of the record collection {namespace}.{name} are snake_case and at most {RECORD_MAX_NAME} characters with the prefix",
+        "hint": "Tables, collections and indexes are named {prefix}{namespace}_{name} and ix_{table}_{index}; the shortest limit of the databases is 63 characters (PostgreSQL).",
+        "fix": "Use short snake_case names: { namespace: 'delayed', name: 'jobs' } makes leyyo_delayed_jobs.",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 568,
+            "message": "The names of the record collection {namespace}.{name} are snake_case and at most {RECORD_MAX_NAME} characters with the prefix"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.invalid-offset",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.invalid-offset",
+        "kind": "error",
+        "message": "The offset of a query of {_label} is a whole number from 0",
+        "hint": "offset is how many matching records a page skips.",
+        "fix": "Pass a whole number, e.g. { limit: 20, offset: 40, orderBy: [...] }, or leave it out.",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 692,
+            "message": "The offset of a query of {_label} is a whole number from 0"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.invalid-prefix",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.invalid-prefix",
+        "kind": "error",
+        "message": "The table prefix is snake_case ending with _, or empty: {prefix}",
+        "hint": "The prefix starts the name of every system table and collection; names are snake_case on every database.",
+        "fix": "Set LEYYO_TABLE_PREFIX to a value like acme_, or leave it out for leyyo_.",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 249,
+            "message": "The table prefix is snake_case ending with _, or empty: {prefix}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.invalid-store",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.invalid-store",
+        "kind": "error",
+        "message": "The entity store of {_label} is named in kebab-case: {store}",
+        "hint": "Entity stores are attached under kebab-case names; the store also names the schema step of the collection (records.{namespace}.{store}).",
+        "fix": "Give the name the store was attached under, e.g. store: 'main', or leave it out for main.",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 226,
+            "message": "The entity store of {_label} is named in kebab-case: {store}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t734",
+            "name": "a collection joins the step records.{namespace}.{store} once, also when defined again by a second store",
+            "package": "@leyyo/entity-records",
+            "repo": "entity-mono",
+            "file": "workspaces/records/test/schema.test.ts",
+            "line": 57
+          }
+        ],
+        "example": "test('[entity-t734] a collection joins the step records.{namespace}.{store} once, also when defined again by a second store', () => {\n  const first = RecordCollection.define({ namespace: 'twice_used', name: 'jobs' });\n  const again = RecordCollection.define({\n    namespace: 'twice_used',\n    name: 'jobs',\n    indexes: [{ name: 'state', fields: ['state'] }],\n  });\n  RecordCollection.define({ namespace: 'twice_used', name: 'refs' });\n  RecordCollection.define({ namespace: 'twice_used', name: 'jobs', store: 'audit' });\n  const names = schemaSteps.list().map((s) => s.name);\n  assert.equal(names.filter((n) => n === 'records.twice-used.main').length, 1);\n  assert.equal(names.filter((n) => n === 'records.twice-used.audit').length, 1);\n  const step = schemaSteps.list().find((s) => s.name === 'records.twice-used.main');\n  // The later definition replaced the first: one line per table.\n  assert.deepEqual(step?.plan(), [again.plan(), 'collection leyyo_twice_used_refs']);\n  assert.notEqual(first, again);\n  // After the steps were forgotten (a test), a definition adds its step again.\n  schemaSteps.$testReset();\n  RecordCollection.define({ namespace: 'twice_used', name: 'jobs' });\n  assert.ok(schemaSteps.list().some((s) => s.name === 'records.twice-used.main'));\n  const wrong = testTool.codeOf(() =>\n    RecordCollection.define({ namespace: 'twice_used', name: 'jobs', store: 'Main' }),\n  );\n  assert.equal(wrong, 'leyyo.entity.records.invalid-store');\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.missing-collection",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.missing-collection",
+        "kind": "error",
+        "message": "The indexes {indexes.join(', ')} of {table} are missing in the entity store {store.name} ({store.tech}) | The table or collection {table} of {_label} is missing in the entity store {store.name} ({store.tech})",
+        "hint": "System tables and their indexes are made by the schema command, never on connect; without them the first write fails on the database.",
+        "fix": "Run leyyo run core.schema (its step {…}) against this database before starting the service, or set SCHEMA_ON_START=true, or open the feature's store with shouldCreateCollections: true (development and tests).",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 325,
+            "message": "The indexes {indexes.join(', ')} of {table} are missing in the entity store {store.name} ({store.tech}) | The table or collection {table} of {_label} is missing in the entity store {store.name} ({store.tech})"
+          }
+        ],
+        "tests": [
+          {
+            "id": "caller-t322",
+            "name": "on a store whose tables exist only once made, the start makes the table in development and test, and stops with missing-collection where the schema is not made at start",
+            "package": "@leyyo/caller-idempotency-records",
+            "repo": "caller-mono",
+            "file": "workspaces/idempotency-records/test/memory.test.ts",
+            "line": 152
+          },
+          {
+            "id": "caller-t323",
+            "name": "on a store whose tables exist only once made, open makes the table in development and test, and stops with missing-collection where the schema is not made at start",
+            "package": "@leyyo/caller-session-records",
+            "repo": "caller-mono",
+            "file": "workspaces/session-records/test/memory.test.ts",
+            "line": 168
+          },
+          {
+            "id": "delayed-t100",
+            "name": "DELAYED_SCHEMA_ON_START false keeps open from making the collections in development and test; unset falls back to SCHEMA_ON_START",
+            "package": "@leyyo/delayed-records",
+            "repo": "delayed-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 156
+          },
+          {
+            "id": "entity-t732",
+            "name": "a start stops on a missing table or index, naming them, and passes once they are made",
+            "package": "@leyyo/entity-records",
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/testing/suite.ts",
+            "line": 333
+          },
+          {
+            "id": "entity-t737",
+            "name": "a start makes the table and indexes where schemaSteps.isOnStart says so, else stays strict",
+            "package": "@leyyo/entity-records",
+            "repo": "entity-mono",
+            "file": "workspaces/records/test/schema.test.ts",
+            "line": 142
+          },
+          {
+            "id": "entity-t740",
+            "name": "a feature key of its own false keeps the start from making the table; unset falls back to SCHEMA_ON_START",
+            "package": "@leyyo/entity-records",
+            "repo": "entity-mono",
+            "file": "workspaces/records/test/schema.test.ts",
+            "line": 171
+          },
+          {
+            "id": "entity-t739",
+            "name": "core.schema makes the tables and indexes on PostgreSQL, and a strict start passes after it",
+            "package": "@leyyo/entity-records",
+            "repo": "entity-mono",
+            "file": "workspaces/records/test/schema.test.ts",
+            "line": 280
+          },
+          {
+            "id": "flow-t255",
+            "name": "the engine opens its run store once at the ready stage; a failed opening is tried again, another store is opened again",
+            "package": "@leyyo/flow-engine",
+            "repo": "flow-mono",
+            "file": "workspaces/engine/test/flow-engine.test.ts",
+            "line": 251
+          },
+          {
+            "id": "flow-t256",
+            "name": "the start opens the run store: in production a missing collection stops it, in development and test it is made",
+            "package": "@leyyo/flow-records",
+            "repo": "flow-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 153
+          },
+          {
+            "id": "lock-t46",
+            "name": "LOCK_SCHEMA_ON_START false keeps open from making the collection in development and test; unset falls back to SCHEMA_ON_START",
+            "package": "@leyyo/lock-records",
+            "repo": "lock-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 169
+          },
+          {
+            "id": "webhook-t158",
+            "name": "WEBHOOK_SCHEMA_ON_START false keeps open from making the collections in development and test; unset falls back to SCHEMA_ON_START",
+            "package": "@leyyo/webhook-records",
+            "repo": "webhook-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 297
+          }
+        ],
+        "example": "  test('[caller-t322] on a store whose tables exist only once made, the start makes the table in development and test, and stops with missing-collection where the schema is not made at start', async () => {\n    const entity = MemoryEntityStore.create('idempotency-strict').strictSchema(true).attach();\n    await entity.connect();\n    const store = recordsIdempotencyStore({ store: 'idempotency-strict', expireEveryMs: 20 });\n    try {\n      // Staging and production: the table waits for leyyo run core.schema.\n      config.$testSet(SchemaConfig, { onStart: false });\n      const missing = 'leyyo.entity.records.missing-collection';\n      assert.equal(await testTool.rejectionCodeOf(store.open()), missing);\n      assert.equal(await testTool.rejectionCodeOf(store.start()), missing);\n      // Nothing was made.\n      assert.equal((await store.records.collection.inspect())?.hasCollection, false);\n      // Development and test (the default of a test run): the start makes it, then checks it.\n      config.$testSet(SchemaConfig, {});\n      await store.start();\n      // The loop runs: a tick leaves the removal to it.\n      assert.equal(await store.tick(undefined), undefined);\n      const state = await store.records.collection.inspect();\n      assert.equal(state?.hasCollection, true);\n      assert.ok(state.indexes.includes('ix_leyyo_caller_idempotency_ttl'));\n      assert.notEqual(await store.insert(KEY, { state: 'running' }, 60_000), undefined);\n      await store.open();\n    } finally {\n      await store.stop();\n      config.$testSet(SchemaConfig, {});\n    }\n  });\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.no-claims",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.no-claims",
+        "kind": "error",
+        "message": "The record collection {_label} has no claims",
+        "hint": "claimDue reads the due field and writes the token and until fields the collection names.",
+        "fix": "Define the collection with claims: { due: 'dueAt', token: 'claim', until: 'claimUntil' }.",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 484,
+            "message": "The record collection {_label} has no claims"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.no-ttl",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.no-ttl",
+        "kind": "error",
+        "message": "The record collection {_label} has no TTL",
+        "hint": "expire removes the records whose TTL field passed; the collection names none, nor did the call.",
+        "fix": "Define the collection with ttl: 'expiresAt', or name an indexed field: expire({ field: 'atMs' }).",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 519,
+            "message": "The record collection {_label} has no TTL"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.records.not-indexed",
+      "package": "@leyyo/entity-records",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.records.not-indexed",
+        "kind": "error",
+        "message": "{_label} is queried by fields of no index: {missing.join(', ')}",
+        "hint": "A query of system records runs on an index on every database, so it never scans the table.",
+        "fix": "Add an index with the fields to the collection: indexes: [{ name: 'state', fields: ['state'] }].",
+        "packages": [
+          "@leyyo/entity-records"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/records/src/record-collection.ts",
+            "line": 723,
+            "message": "{_label} is queried by fields of no index: {missing.join(', ')}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.sql.invalid-clock",
+      "package": "@leyyo/entity-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.sql.invalid-clock",
+        "kind": "error",
+        "message": "The clock of the entity store {name} ({tech}) is not a number",
+        "hint": "The dialect reads the clock of the database in milliseconds since the epoch, in a column t.",
+        "fix": "Fix clock() of the dialect so it answers one row with a number t.",
+        "packages": [
+          "@leyyo/entity-sql"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 302,
+            "message": "The clock of the entity store {name} ({tech}) is not a number"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.sql.invalid-schema",
+      "package": "@leyyo/entity-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.sql.invalid-schema",
+        "kind": "error",
+        "message": "A schema name is letters, digits and underscores, not starting with a digit: {schema}",
+        "hint": "The schema goes into every statement as a plain identifier, so it needs no quoting on any database.",
+        "fix": "Use a snake_case name: PostgresEntityStore.create().database('main').schema('sales').",
+        "packages": [
+          "@leyyo/entity-sql"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 124,
+            "message": "A schema name is letters, digits and underscores, not starting with a digit: {schema}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.sql.not-read",
+      "package": "@leyyo/entity-sql",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.entity.sql.not-read",
+        "kind": "error",
+        "message": "A transaction replaces or removes only records it read itself",
+        "hint": "A record read in the transaction is locked until it ends; one read outside it could change in between.",
+        "fix": "Read the record with tx.get(collection, key) inside the same transaction, then replace or remove what it returned.",
+        "packages": [
+          "@leyyo/entity-sql"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/sql/src/sql-store.ts",
+            "line": 380,
+            "message": "A transaction replaces or removes only records it read itself"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.attached",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.attached",
+        "kind": "error",
+        "message": "This record setup is already attached; create a new one",
+        "hint": "A setup creates one entity store at attach(); after it, its options and attach() no longer reach anything.",
+        "fix": "Set every option before attach(), and start a new setup for another store: XEntityStore.create('other-name').",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/setup.ts",
+            "line": 79,
+            "message": "This record setup is already attached; create a new one"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.duplicate-name",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.duplicate-name",
+        "kind": "error",
+        "message": "An entity store named {connection.name} is already attached",
+        "hint": "Repositories pick an entity store by name, so each name belongs to one store.",
+        "fix": "Create each store once, or give the second one another name: MongoEntityStore.create('archive').",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/pool.ts",
+            "line": 64,
+            "message": "An entity store named {connection.name} is already attached"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-claim",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-claim",
+        "kind": "error",
+        "message": "A claim of {name} takes 1 to {STORE_MAX_CLAIM} records, a token, three different paths and an until after now",
+        "hint": "A claim holds a record until a time in the future; one without a token or with a limit out of range claims nothing useful.",
+        "fix": "Call claimDue({ paths: { due: 'dueAt', token: 'claim', until: 'claimUntil' }, now, token: randomUUID(), until: now + 30_000, limit: 10 }).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 550,
+            "message": "A claim of {name} takes 1 to {STORE_MAX_CLAIM} records, a token, three different paths and an until after now"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-collection",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-collection",
+        "kind": "error",
+        "message": "A collection name is letters, digits and underscores, starting with a letter: {name}",
+        "hint": "Collection names become table and collection names in every store; snake_case works in all of them without quoting.",
+        "fix": "Use a snake_case name in the repository options: { collection: 'order_items' }.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 132,
+            "message": "A collection name is letters, digits and underscores, starting with a letter: {name}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-condition",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-condition",
+        "kind": "error",
+        "message": "or needs two branches or more, none empty",
+        "hint": "or joins branches of conditions; one branch is a plain AND list, and an empty branch would match every record.",
+        "fix": "Give the or two branches or more, each with a condition: { or: [[{ path: 'a', op: 'eq', values: [1] }], [{ path: 'b', op: 'true' }]] }.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 500,
+            "message": "or needs two branches or more, none empty"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 523,
+            "message": "any needs a condition"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 539,
+            "message": null
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 653,
+            "message": "The regular expression does not compile"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-group",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-group",
+        "kind": "error",
+        "message": "a query of groups has a groupBy or a value",
+        "hint": "Groups are made by groupBy paths and measured by values; a query with neither returns nothing.",
+        "fix": "Add a groupBy path or a value: { groupBy: ['status'], values: [{ as: 'total', fn: 'count' }] }.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 406,
+            "message": "a query of groups has a groupBy or a value"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 418,
+            "message": "a value has a name of its own: letters, digits and _"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 430,
+            "message": "unknown function {value.fn}"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 444,
+            "message": "only count takes no path"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 454,
+            "message": "a HAVING names a value"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 461,
+            "message": "a HAVING compares numbers"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 474,
+            "message": "a HAVING compares numbers"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 484,
+            "message": "groups are sorted by a groupBy path or a value"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-increment",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-increment",
+        "kind": "error",
+        "message": "A counter step is a positive integer and its start a non-negative one",
+        "hint": "A counter only grows (it makes numeric ids), so it moves by a positive step from a non-negative start.",
+        "fix": "Call increment(key, { delta: 1, initial: 1 }) or leave both out (1 and 1).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 240,
+            "message": "A counter step is a positive integer and its start a non-negative one"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-index",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-index",
+        "kind": "error",
+        "message": "The index {index.name} of {name} has a valid name and at least one field",
+        "hint": "Index names become object names in every store (snake_case), and an index without a field indexes nothing.",
+        "fix": "Give a snake_case name and the indexed paths: ensureIndex({ name: 'ix_orders_status', fields: ['status'] }).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 328,
+            "message": "The index {index.name} of {name} has a valid name and at least one field"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-key",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-key",
+        "kind": "error",
+        "message": "A record key is not empty and at most {MAX_KEY_BYTES} bytes",
+        "hint": "Every store limits the length of a document key; an empty key names no record.",
+        "fix": "Check the id before the call (an empty route param); keep ids and isolation values short, a UUID fits.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 566,
+            "message": "A record key is not empty and at most {MAX_KEY_BYTES} bytes"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-list-index",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-list-index",
+        "kind": "error",
+        "message": "The list index {index.name} of {name} has one field, is not unique and has no conditions",
+        "hint": "An index over the elements of a list takes one list field; stores index no other fields, no uniqueness and no conditions with it.",
+        "fix": "Give the list field alone: ensureIndex({ name: 'ix_items_tags', fields: ['tags'], isList: true }).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 345,
+            "message": "The list index {index.name} of {name} has one field, is not unique and has no conditions"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-name",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-name",
+        "kind": "error",
+        "message": "An entity store name is kebab-case: {given}",
+        "hint": "Store names are lookup keys of repositories and labels of health checks; kebab-case keeps them one form everywhere.",
+        "fix": "Give the setup a kebab-case name: MongoEntityStore.create('sales-archive').",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/store.ts",
+            "line": 97,
+            "message": "An entity store name is kebab-case: {given}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-path",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-path",
+        "kind": "error",
+        "message": "A record path is not valid: {path}",
+        "hint": "Paths go into the queries of every driver and walk the records, so each dotted segment is letters, digits and _, not starting with a digit, and never __proto__, constructor or prototype.",
+        "fix": "Name a field of the record with dots for nested ones: 'status', 'address.city', 'brand.id'.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 357,
+            "message": "A record path is not valid: {path}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-value",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-value",
+        "kind": "error",
+        "message": "A record of {name} is a JSON object",
+        "hint": "Stores keep each record as one document with named fields, never an array or a plain value.",
+        "fix": "Write an object: insert(key, { name: ... }); wrap a list in a field: { items: [...] }.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 581,
+            "message": "A record of {name} is a JSON object"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.invalid-window",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.invalid-window",
+        "kind": "error",
+        "message": "limit and offset are non-negative integers",
+        "hint": "limit is how many records to return and offset how many to skip; both are whole numbers from 0.",
+        "fix": "Pass whole numbers, e.g. { limit: 20, offset: 40 }, or leave them out.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/query.ts",
+            "line": 385,
+            "message": "limit and offset are non-negative integers"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.no-capability",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.no-capability",
+        "kind": "error",
+        "message": "The entity store {name} ({tech}) cannot do {capability}",
+        "hint": "The record layer needs this capability of the store, and its adapter has neither a native way nor a fallback for it.",
+        "fix": "Keep these records in a store whose adapter gives it (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB or the memory store); the README of @leyyo/entity-records lists them.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/store.ts",
+            "line": 156,
+            "message": "The entity store {name} ({tech}) cannot do {capability}"
+          },
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/store.ts",
+            "line": 252,
+            "message": "The entity store {name} ({tech}) says it has a clock but reads none"
+          }
+        ],
+        "tests": [
+          {
+            "id": "lock-t44",
+            "name": "opening it without the entity store, or on a store without a clock, is a developer error",
+            "package": "@leyyo/lock-records",
+            "repo": "lock-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 136
+          },
+          {
+            "id": "scheduler-t285",
+            "name": "opening it without the entity store, or on a store without a clock or expiry, is a developer error",
+            "package": "@leyyo/scheduler-records",
+            "repo": "scheduler-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 103
+          },
+          {
+            "id": "webhook-t154",
+            "name": "opening it without the entity store, or on a store without claims, a clock or expiry, is a developer error",
+            "package": "@leyyo/webhook-records",
+            "repo": "webhook-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 131
+          }
+        ],
+        "example": "test('[lock-t44] opening it without the entity store, or on a store without a clock, is a developer error', async () => {\n  assert.equal(\n    await testTool.rejectionCodeOf(recordsLockStore({ store: 'missing' }).open()),\n    'leyyo.entity.store.not-found',\n  );\n  const entity = await memoryEntityStore();\n  // A store that gives no clock, as ClickHouse.\n  Object.defineProperty(entity, 'recordCapabilities', {\n    get: () => ({ claimDue: 'fallback', expire: 'fallback', clock: 'none' }),\n  });\n  assert.equal(\n    await testTool.rejectionCodeOf(recordsLockStore({ store: entity.name }).open()),\n    'leyyo.entity.store.no-capability',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.no-transactions",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.no-transactions",
+        "kind": "error",
+        "message": "The entity store {name} ({tech}) has no transactions",
+        "hint": "The adapter of this store runs no transactions, so writes cannot be grouped into one.",
+        "fix": "Write without transaction(...), or use a store whose driver has transactions; the README of the driver says which have them.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/store.ts",
+            "line": 197,
+            "message": "The entity store {name} ({tech}) has no transactions"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t425",
+            "name": "a transaction is refused",
+            "package": "@leyyo/entity-clickhouse",
+            "repo": "entity-mono",
+            "file": "workspaces/clickhouse/test/clickhouse.test.ts",
+            "line": 124
+          }
+        ],
+        "example": "  test('[entity-t425] a transaction is refused', async () => {\n    const store = ClickhouseEntityStore.create('tx').attach();\n    assert.equal(\n      await testTool.rejectionCodeOf(() => store.transaction(() => Promise.resolve())),\n      'leyyo.entity.store.no-transactions',\n    );\n  });\n});\n\ndescribe('plain columns of an entity', () => {",
+        "mistakes": [
+          {
+            "repo": "entity-mono",
+            "title": "A ClickHouse replica for reports and BI (2026-11-13)",
+            "id": "entity-d529",
+            "text": null
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.entity.store.no-unique-indexes",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.no-unique-indexes",
+        "kind": "error",
+        "message": "The entity store {store.name} ({store.tech}) enforces no unique indexes",
+        "hint": "A unique index here would not be enforced by the store; repositories keep unique values with their own unique keys.",
+        "fix": "Drop unique: true from the index (use @Unique() on the entity field), or use a store whose driver enforces unique indexes.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/collection.ts",
+            "line": 358,
+            "message": "The entity store {store.name} ({store.tech}) enforces no unique indexes"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.not-connected",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.not-connected",
+        "kind": "error",
+        "message": "The connection of the entity store {name} is there once the entity store is connected",
+        "hint": "The entity store finds its connection at connect, which the host runs at bootstrap.",
+        "fix": "Read native after bootstrap (in a handler or an @OnBootstrap step that runs after the stores), not in a constructor.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/pooled.ts",
+            "line": 76,
+            "message": "The connection of the entity store {name} is there once the entity store is connected"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t392",
+            "name": "native before connect and a connection of another class are developer errors",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/store.test.ts",
+            "line": 261
+          }
+        ],
+        "example": "test('[entity-t392] native before connect and a connection of another class are developer errors', async () => {\n  pool.set('main', {});\n  const store = new TestPooledStore();\n  assert.equal(await keyOf(() => store.native), 'leyyo.entity.store.not-connected');\n  assert.equal(await keyOf(() => store.connect()), 'leyyo.entity.store.wrong-connection');\n  pool.set('main', null);\n  assert.equal(await keyOf(() => store.connect()), 'leyyo.entity.store.wrong-connection');\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.not-found",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.not-found",
+        "kind": "error",
+        "message": "No entity store named {name}",
+        "hint": "Repositories find their entity store by name (main by default); it exists once its setup is created at startup.",
+        "fix": "Create it at startup with the entity store of your driver, e.g. MongoEntityStore.create('{name}').store('main'), or set the store option of the repository to an attached name.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/pool.ts",
+            "line": 30,
+            "message": "No entity store named {name}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "caller-t300",
+            "name": "opening it without the entity store is a developer error",
+            "package": "@leyyo/caller-idempotency-records",
+            "repo": "caller-mono",
+            "file": "workspaces/idempotency-records/test/memory.test.ts",
+            "line": 146
+          },
+          {
+            "id": "file-t158",
+            "name": "keeps three collections in the namespace file, plans them with their indexes and sizes a chunk to the largest record as base64",
+            "package": "@leyyo/file-chunked-records",
+            "repo": "file-mono",
+            "file": "workspaces/chunked-records/test/records.test.ts",
+            "line": 73
+          },
+          {
+            "id": "lock-t44",
+            "name": "opening it without the entity store, or on a store without a clock, is a developer error",
+            "package": "@leyyo/lock-records",
+            "repo": "lock-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 136
+          },
+          {
+            "id": "scheduler-t285",
+            "name": "opening it without the entity store, or on a store without a clock or expiry, is a developer error",
+            "package": "@leyyo/scheduler-records",
+            "repo": "scheduler-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 103
+          },
+          {
+            "id": "webhook-t154",
+            "name": "opening it without the entity store, or on a store without claims, a clock or expiry, is a developer error",
+            "package": "@leyyo/webhook-records",
+            "repo": "webhook-mono",
+            "file": "workspaces/records/test/memory.test.ts",
+            "line": 131
+          }
+        ],
+        "example": "test('[caller-t300] opening it without the entity store is a developer error', async () => {\n  const store = recordsIdempotencyStore({ store: 'missing' });\n  assert.equal(await testTool.rejectionCodeOf(store.open()), 'leyyo.entity.store.not-found');\n  assert.equal(await testTool.rejectionCodeOf(store.start()), 'leyyo.entity.store.not-found');\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.repeated-option",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.repeated-option",
+        "kind": "error",
+        "message": ".{key}() can be called once on a record setup",
+        "hint": "Each setup method sets one group of options; a second call would silently replace the first.",
+        "fix": "Pass all the options in one .{key}(...) call; for a second store, start a new setup with XEntityStore.create('other-name').",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/setup.ts",
+            "line": 63,
+            "message": ".{key}() can be called once on a record setup"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.unsupported-scope",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.unsupported-scope",
+        "kind": "error",
+        "message": "The entity store {name} ({adapter}) does not run on a connection with the scope {scope}",
+        "hint": "A connection with a client per request (connectionScope: request, for runtimes that forbid reusing a socket across requests) needs an adapter that never keeps that client beyond the request.",
+        "fix": "Leave connectionScope out of the options of the connection of {name} (process), or use an adapter that runs per request.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/pooled.ts",
+            "line": 176,
+            "message": "The entity store {name} ({adapter}) does not run on a connection with the scope {scope}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t644",
+            "name": "the store takes the connection scope of its connection and refuses one its adapter does not run",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/store.test.ts",
+            "line": 270
+          }
+        ],
+        "example": "test('[entity-t644] the store takes the connection scope of its connection and refuses one its adapter does not run', async () => {\n  const unsaid = new TestConnection();\n  pool.set('main', unsaid);\n  const store = new TestPooledStore();\n  assert.equal(store.connectionScope, 'process');\n  await store.connect();\n  assert.equal(store.isConnected, true);\n  const perProcess = Object.assign(new TestConnection(), { connectionScope: 'process' as const });\n  assert.equal(new TestPooledStore(perProcess).connectionScope, 'process');\n  const perRequest = Object.assign(new TestConnection(), { connectionScope: 'request' as const });\n  const refused = new TestPooledStore(perRequest);\n  assert.equal(refused.connectionScope, 'request');\n  await assert.rejects(\n    refused.connect(),\n    testMatch.error({\n      code: 'leyyo.entity.store.unsupported-scope',\n      params: { store: 'main', tech: 'test', scope: 'request', scopes: ['process'] },\n    }),\n  );\n  assert.equal(refused.isConnected, false);\n  assert.equal(perRequest.isConnected, false);\n  const accepted = new PerRequestPooledStore(perRequest);\n  await accepted.connect();\n  assert.equal(accepted.isConnected, true);\n  assert.equal(accepted.native, perRequest);\n  assert.equal(MemoryEntityStore.create('scoped').attach().connectionScope, 'process');\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.store.wrong-connection",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.75",
+      "last": {
+        "key": "leyyo.entity.store.wrong-connection",
+        "kind": "error",
+        "message": "The connection of the entity store {name} is not a {kind}",
+        "hint": "Each entity store adapter works on a connection of its own driver; this one ({tech}) takes a {kind}.",
+        "fix": "Point the setup at a {kind} connection, e.g. {kind}.create('main') with the entity store's setup on 'main'.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/store/pooled.ts",
+            "line": 210,
+            "message": "The connection of the entity store {name} is not a {kind}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t392",
+            "name": "native before connect and a connection of another class are developer errors",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/store.test.ts",
+            "line": 261
+          },
+          {
+            "id": "entity-t423",
+            "name": "a missing name or a token of something else is a developer error",
+            "package": "@leyyo/entity-clickhouse",
+            "repo": "entity-mono",
+            "file": "workspaces/clickhouse/test/clickhouse.test.ts",
+            "line": 95
+          },
+          {
+            "id": "entity-t437",
+            "name": "a missing name or a store of another kind is a developer error",
+            "package": "@leyyo/entity-document",
+            "repo": "entity-mono",
+            "file": "workspaces/document/test/document.test.ts",
+            "line": 89
+          }
+        ],
+        "example": "test('[entity-t392] native before connect and a connection of another class are developer errors', async () => {\n  pool.set('main', {});\n  const store = new TestPooledStore();\n  assert.equal(await keyOf(() => store.native), 'leyyo.entity.store.not-connected');\n  assert.equal(await keyOf(() => store.connect()), 'leyyo.entity.store.wrong-connection');\n  pool.set('main', null);\n  assert.equal(await keyOf(() => store.connect()), 'leyyo.entity.store.wrong-connection');\n});",
         "mistakes": []
       }
     },

@@ -39,7 +39,7 @@ class ${name}Repo extends Repo {
 
 /** The test application of an outbox example (hidden on the page). */
 const OUTBOX_APP =
-  'const app = await testKit.app({ setup: () => void MemoryEntityStore.create().attach() }); // hide';
+  'const app = await testKit.app({ setup: () => void MemoryRecordStore.create().attach() }); // hide';
 
 /**
  * The commands and the saga of a saga example: a rental reserves, charges and unlocks. The
@@ -143,21 +143,21 @@ const startRental = sagas.define<{ bike: string; amount: number }>({
 });`;
 
 const importsOf = (
-  entity = 'EntityStoreHost',
+  entity = 'RecordStoreHost',
 ): string => `import { ConflictError, defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
-import { ${entity} } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { ${entity} } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test'; // hide`;
 
 /** The test application of a saga example (hidden on the page). */
 const SAGA_APP =
-  'const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() }); // hide';
+  'const app = await testKit.app({ classes: [RecordStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryRecordStore.create().attach() }); // hide';
 
 /** The intro sentence of a saga example whose services are stand-ins. */
 const STAND_INS =
-  'The fleet, payment and lock services are stand-ins here, command handlers in the same process (hidden), and `sent` is the list of commands they received, as their logs would show it. The runs are kept on the memory entity store; in the app they live in the database the service already has.';
+  'The fleet, payment and lock services are stand-ins here, command handlers in the same process (hidden), and `sent` is the list of commands they received, as their logs would show it. The runs are kept on the memory record store; in the app they live in the database the service already has.';
 
 /** The commands, handlers and stand-ins of the bank transfer examples (`waitFor`). */
 const transferOf = (): string => `const FQN = defineNamespace('velo.rental');
@@ -322,15 +322,15 @@ const rentByCard = sagas.define<{ bike: string; amount: number }>({
   ],
 });
 
-const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryEntityStore.create().attach() }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost, SagaHost, ...HANDLERS], setup: () => void MemoryRecordStore.create().attach() }); // hide
 sagas.use({ delayer: { schedule: async () => undefined } }); // hide`;
 
 const queueImportsOf = (
-  entity = 'EntityStoreHost',
+  entity = 'RecordStoreHost',
 ): string => `import { defineNamespace, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, commands, type CommandExecutor, type CqrsTransport } from '@leyyo/cqrs';
-import { ${entity} } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { ${entity} } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test'; // hide`;
 
@@ -350,13 +350,14 @@ export const OUTBOX_SECTIONS: readonly PiiSink[] = [
         id: 'outbox-write',
         title: 'Billing never heard of forty rentals',
         intro:
-          'A pod restarted between `save()` and `publish()` during a deploy, and billing never heard of forty rentals; finance found them a month later. Now the rental and its "started" event are one write. The store is the memory entity store here (hidden); in the app it is the database the rentals already live in.',
+          'A pod restarted between `save()` and `publish()` during a deploy, and billing never heard of forty rentals; finance found them a month later. Now the rental and its "started" event are one write. The store is the memory record store here (hidden); in the app it is the database the rentals already live in.',
         kind: 'run',
         logs: false,
         code: `// src/rentals/rental.service.ts
 import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, Repo, entityStores } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { Entity, Repo } from '@leyyo/entity';
+import { recordStores } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.rental');
@@ -374,7 +375,7 @@ async function startRental(id: string, bike: string): Promise<void> {
 await startRental('r-1042', 'b-17');
 
 // A look into the outbox table: the record's own event and ours, waiting for the relay
-const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
 const waiting = outbox.map(({ value: e }) => ({ topic: e['topic'], key: e['key'], revision: e['revision'], seq: e['seq'] }));
 out('waiting', waiting);
 await app.stop(); // hide`,
@@ -400,7 +401,7 @@ await app.stop(); // hide`,
         code: `// src/main.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.rental');
@@ -441,7 +442,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/rentals/start-rental.saga.ts
-${importsOf('EntityStoreHost, entityStores')}
+${importsOf('RecordStoreHost, recordStores')}
 
 ${commandsOf('StartRental')}
 
@@ -453,7 +454,7 @@ out('rental.results', rental.results);
 out('sent', sent);
 
 // The end of the run waits in the outbox, written with its last state
-const outbox = await entityStores.get().collection('outbox').find({ isConsistent: true });
+const outbox = await recordStores.get().collection('outbox').find({ isConsistent: true });
 out('topics', outbox.map((r) => r.value['topic']));
 await app.stop(); // hide`,
       },
@@ -478,8 +479,9 @@ await app.stop(); // hide`,
         logs: false,
         code: `// src/billing/billing.handler.ts
 import { ConflictError, defineNamespace, Field } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo, entityStores, type OutboxHandler } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
+import { recordStores } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.rental');
@@ -493,7 +495,7 @@ const billing: OutboxHandler = {
     billed.push(topic);
   },
 };
-const outboxEvents = async () => (await entityStores.get().collection('outbox').find({ isConsistent: true })).map((r) => r.value);
+const outboxEvents = async () => (await recordStores.get().collection('outbox').find({ isConsistent: true })).map((r) => r.value);
 
 ${OUTBOX_APP}
 const trips = new TripRepo();
@@ -520,7 +522,7 @@ await app.stop(); // hide`,
         code: `// src/billing/billing.handler.ts
 import { defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
 import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.rental');
@@ -667,8 +669,8 @@ await app.stop(); // hide`,
         code: `// src/rentals/charge-rental.saga.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
-import { EntityStoreHost } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test'; // hide
 
@@ -698,7 +700,7 @@ const chargeRental = sagas.define<{ amount: number }>({
   steps: [{ name: 'charge-card', run: (d, ctx) => Object.assign(new ChargeCard(), { amount: d.amount, key: ctx.key }) }],
 });
 
-const app = await testKit.app({ classes: [EntityStoreHost, SagaHost, ChargeCardHandler], setup: () => void MemoryEntityStore.create().attach() }); // hide
+const app = await testKit.app({ classes: [RecordStoreHost, SagaHost, ChargeCardHandler], setup: () => void MemoryRecordStore.create().attach() }); // hide
 
 // The app sends the rental's id; the second tap answers the first run
 await chargeRental.start({ amount: 12 }, { id: 'rental-r-41' });
@@ -728,8 +730,8 @@ await app.stop(); // hide`,
         code: `// src/rentals/pay-by-transfer.saga.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
-import { EntityStoreHost } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test'; // hide
 
@@ -761,8 +763,8 @@ await app.stop(); // hide`,
         code: `// src/rentals/pay-by-transfer.saga.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Command, CommandDto, CommandHandler, type CommandExecutor } from '@leyyo/cqrs';
-import { EntityStoreHost } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { RecordStoreHost } from '@leyyo/record';
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { SagaHost, sagas } from '@leyyo/flow-saga';
 import { testKit } from '@leyyo/test'; // hide
 
@@ -825,10 +827,10 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/rentals/rent-by-card.saga.ts
-${queueImportsOf('EntityStoreHost, entityStores')}
+${queueImportsOf('RecordStoreHost, recordStores')}
 
 ${queueOf('RentByCardLate')}
-const keptReplies = async () => (await entityStores.get().collection('saga_runs_replies').find({ isConsistent: true })).map((r) => r.value['id']); // hide
+const keptReplies = async () => (await recordStores.get().collection('saga_runs_replies').find({ isConsistent: true })).map((r) => r.value['id']); // hide
 
 // Too early: the payments worker answers before the run saved its wait; the reply is kept for it
 isWorkerFast = true; // hide
@@ -914,7 +916,7 @@ await app.stop(); // hide`,
         code: `// src/bookings/booking.service.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.rental');
@@ -995,7 +997,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'The same sagas on Temporal',
     summary:
-      'Temporal (and Cadence, AWS Step Functions) keeps the state of long processes on a cluster of its own, with its history in Temporal’s UI. When a company runs Temporal already, or a saga waits for days, `@leyyo/flow-saga-temporal` runs the sagas of `sagas.define` there, unchanged: one way to write a saga, two places to keep it. `Saga.spec` (new in `@leyyo/flow-saga` 2.0.19) is the definition as `define` checked it, and the driver plans a run from it. One workflow, `leyyoSaga`, runs every saga from that plan (the step names and kinds, `retry`, `timeoutMs`, the events of the waits; never the functions, which stay in the worker).\n\n**The two processes.** Two processes take part, often the same one: the one that starts runs calls `temporalSagas.use({ client, taskQueue?, onEnd? })` with a `Client` of `@temporalio/client`, then `start(saga, data, { id })`, `result(id)`, `find(id)` (the query `leyyo.flow.saga.state`: where the run is now, its `waiting` event and key) and `signal(id, event, key, data)`; the one that runs the steps defines the same sagas and command handlers and runs `temporalSagas.worker({ connection, namespace?, taskQueue? })`, a `Worker` of `@temporalio/worker` in the client’s namespace unless `namespace` is given, which it runs (`worker.run()`) and shuts down at the drain (`worker.shutdown()`).\n\n**A run and its id.** A run answers as `TemporalSagaRun`: `id`, `saga`, `status`, `results`, `error?`, `compensationError?`, `waiting?`, `startedAt`, `finishedAt?`, `closedAt?` and `closeNote?` (times in ISO 8601, UTC, all of them Temporal’s: `start` reads the start time of the workflow it started, so its `startedAt` is that of every later answer; before 0.1.5 it was the starting process’s clock). The id of a run is never used twice: `start` sends the workflow with Temporal’s `workflowIdReusePolicy` `REJECT_DUPLICATE` and the saga’s FQN in its memo (`memo.saga`), so a start sent again with the id of a run answers that run as it is (its state from the query while it runs, its result once it ended) and never does its work again, and the id of a run of another saga is the developer error `leyyo.flow.temporal.id-taken` (`id` and `saga` in its params).\n\n**Steps as activities.** What maps to what: each `run` step and each `compensate` is an activity that builds the command with the step’s function in the worker and sends it with `commands.send` of `@leyyo/cqrs`, its key `{runId}.{step}` (`.compensate` added) and its `attempt` Temporal’s; an error leaves as an `ApplicationFailure` named by the FQN of its class, non-retryable when it is a refusal (`sagas.isRetryable`, or the step’s `isRetryable`), so Temporal tries again only runtime failures, with the step’s `retry` or `SagaSettings` (`times` + 1 attempts, `delayMs` doubling up to `maxDelayMs`), each try bounded by the step’s `timeoutMs` (one minute when it has none); a try past it is `leyyo.flow.saga.SagaStepTimeoutError`, a runtime failure tried again like the others, as on the entity store. After a failure the completed steps are undone in reverse order, the failed one too when it failed at runtime.\n\n**A compensation that keeps failing.** A compensation that keeps failing leaves the run `failed` with `compensationError`, and its workflow stays open, waiting for a person, as on the entity store: `temporalSagas.retryCompensation(id)` runs the compensations left again, from the one that failed, and answers the run as it ended (`compensated`, or `failed` again with a new `compensationError`); `temporalSagas.close(id, note?)` marks it handled (`closedAt`, `closeNote`; it stays `failed`) and lets its workflow end. Both are Temporal workflow updates (`leyyo.flow.saga.retry-compensation`, `leyyo.flow.saga.close`) whose validators refuse a run that is not `failed`, or is closed, with `SagaRunNotFailedError` of `@leyyo/flow-saga` (409, `status` `closed` for a closed run), before anything is written to its history; a workflow no longer open is refused the same way, its `status` the run’s when the saga ended it (`completed`, `compensated`, or `closed` once closed) and Temporal’s own in lower case when Temporal ended it (`terminated`, `cancelled`, `timed_out`; before 0.1.5 such a run was called `failed`).\n\n**Reading the result.** `result(id)` is the update `leyyo.flow.saga.ended`: it answers once the run ended (`completed`, `compensated` or `failed`) and its end was handled (`onEnd` done, or given up after its tries), so a caller that reads the result never runs ahead of the end event.\n\n**Waits and signals.** A `waitFor` step computes its key in the worker and waits for the signal `leyyo.flow.saga.event` with its event and that key, at most the `timeoutMs` of its `waitFor` (else `SagaWaitTimeoutError`; the step’s own `timeoutMs` bounds its tries, never its wait). The run keeps the signals of the events its waits take in an inbox until a wait takes the one with its event and key, so a payment that arrives before the run reaches its wait is not lost, and one with another key is not taken; an event no wait of the saga takes is dropped as it comes, logged as the info line `an event no wait of the saga takes was dropped` (`id`, `event`) by the worker’s Temporal logger, and the inbox holds at most 100, the oldest dropped with the warning `an event of a saga run was dropped: too many waited`.\n\n**Signalling by event and key.** To signal by event and key without knowing the run, as `sagas.signal` does on the entity store, the process calls `temporalSagas.prepare()` once at start, after `use`: it registers the search attribute `LeyyoSagaWait` (a keyword list) in the client’s namespace when it is missing, and every run started after it keeps its wait there as `{event}|{key}`; then `temporalSagas.signalWaiting(event, key, data?)` lists the running runs with that wait through Temporal’s visibility, signals each and answers how many. Visibility follows a run a moment later (eventually consistent), so a run that reached its wait in the last moments may be missed, and runs started before `prepare` are never found; without `prepare`, `signalWaiting` is the developer error `leyyo.flow.temporal.not-prepared`. A saga’s `timeoutMs` is a cancellation scope around each step (`SagaTimeoutError`, and what was done is undone).\n\n**The end of a run.** The end of a run is an activity: on its first attempt it counts the run with `sagaMetrics` of `@leyyo/flow-saga` (`saga_runs_total` and `saga_run_duration_seconds`, labels `saga` and `status`, the same metrics as the entity store, so one dashboard sees both) and logs a line (`saga completed`, `saga compensated`, or the error `a saga run failed in its compensation`); then, and on each try that follows, it calls `onEnd(topic, run)` with the topic of the end (`{saga}.completed`, `.compensated`, `.failed`, from `saga.topics`). It is tried 5 times (200 ms apart at first, doubling); when it keeps failing, the worker’s Temporal logger writes `the end of a saga run was not handled` and the run ends anyway, so a broker that is down never keeps a run open. A run that ends again after `retryCompensation` is counted and given to `onEnd` again; `close` is neither.\n\n**A workflow Temporal closed.** A workflow Temporal closed by itself (terminated, cancelled, timed out) is answered by `result` and by a `start` with its id as `failed` with the error `leyyo.flow.temporal.WorkflowClosedError` (409, `id` and Temporal’s `status` in its params): its last state from the query when a worker can still replay it, else what Temporal describes (the saga from the memo, the start and close times); it gets no end event and no metric.\n\n**Choosing between the two.** Which one to pick: most sagas of a service are a few commands that answer in seconds, and the entity store and the outbox it already has cover them, without a cluster next to the service; Temporal pays off when the company runs it already. Either way a step’s command must answer: one handled in the process or over HTTP (`@leyyo/cqrs-http`); a command routed to a queue answers only the id of its job, and a step that needs its result waits for its reply with `awaitReply` (see waiting for the reply of a queued command), on Temporal too: the activity sends the command and the workflow waits, at most the `timeoutMs` of `awaitReply`, for the event `leyyo.cqrs.reply` keyed by the job id, which `temporalSagas.reply(reply)` (`TemporalSagaReply`: `jobId`, `result?`, `error?`, the shape of `SagaReply`) hands on through `signalWaiting`, so it needs `prepare` (else `leyyo.flow.temporal.not-prepared`) and is found only once visibility sees the wait.\n\n**A reply before the wait.** A reply that comes before that finds no run, which a fast queue makes likely, and nothing is kept on Temporal: `reply` throws `ReplyNotTakenError` (503, FQN `leyyo.flow.temporal.ReplyNotTakenError`, `jobId` in its params; since 0.1.6), a runtime failure, so the handle of `cqrsQueueReplies` fails its try and the reply queue tries the reply again, until the run waits and visibility sees it, or the queue ends the reply as a failed job. It never answers 0. A refusal in the reply ends the step as a refusal (a non-retryable failure named by the error’s FQN), so the steps before are undone; a wait that runs out is `leyyo.flow.saga.SagaWaitTimeoutError`, and the step is undone too, its compensation given the job id.',
+      'Temporal (and Cadence, AWS Step Functions) keeps the state of long processes on a cluster of its own, with its history in Temporal’s UI. When a company runs Temporal already, or a saga waits for days, `@leyyo/flow-saga-temporal` runs the sagas of `sagas.define` there, unchanged: one way to write a saga, two places to keep it. `Saga.spec` (new in `@leyyo/flow-saga` 2.0.19) is the definition as `define` checked it, and the driver plans a run from it. One workflow, `leyyoSaga`, runs every saga from that plan (the step names and kinds, `retry`, `timeoutMs`, the events of the waits; never the functions, which stay in the worker).\n\n**The two processes.** Two processes take part, often the same one: the one that starts runs calls `temporalSagas.use({ client, taskQueue?, onEnd? })` with a `Client` of `@temporalio/client`, then `start(saga, data, { id })`, `result(id)`, `find(id)` (the query `leyyo.flow.saga.state`: where the run is now, its `waiting` event and key) and `signal(id, event, key, data)`; the one that runs the steps defines the same sagas and command handlers and runs `temporalSagas.worker({ connection, namespace?, taskQueue? })`, a `Worker` of `@temporalio/worker` in the client’s namespace unless `namespace` is given, which it runs (`worker.run()`) and shuts down at the drain (`worker.shutdown()`).\n\n**A run and its id.** A run answers as `TemporalSagaRun`: `id`, `saga`, `status`, `results`, `error?`, `compensationError?`, `waiting?`, `startedAt`, `finishedAt?`, `closedAt?` and `closeNote?` (times in ISO 8601, UTC, all of them Temporal’s: `start` reads the start time of the workflow it started, so its `startedAt` is that of every later answer; before 0.1.5 it was the starting process’s clock). The id of a run is never used twice: `start` sends the workflow with Temporal’s `workflowIdReusePolicy` `REJECT_DUPLICATE` and the saga’s FQN in its memo (`memo.saga`), so a start sent again with the id of a run answers that run as it is (its state from the query while it runs, its result once it ended) and never does its work again, and the id of a run of another saga is the developer error `leyyo.flow.temporal.id-taken` (`id` and `saga` in its params).\n\n**Steps as activities.** What maps to what: each `run` step and each `compensate` is an activity that builds the command with the step’s function in the worker and sends it with `commands.send` of `@leyyo/cqrs`, its key `{runId}.{step}` (`.compensate` added) and its `attempt` Temporal’s; an error leaves as an `ApplicationFailure` named by the FQN of its class, non-retryable when it is a refusal (`sagas.isRetryable`, or the step’s `isRetryable`), so Temporal tries again only runtime failures, with the step’s `retry` or `SagaSettings` (`times` + 1 attempts, `delayMs` doubling up to `maxDelayMs`), each try bounded by the step’s `timeoutMs` (one minute when it has none); a try past it is `leyyo.flow.saga.SagaStepTimeoutError`, a runtime failure tried again like the others, as on the record store. After a failure the completed steps are undone in reverse order, the failed one too when it failed at runtime.\n\n**A compensation that keeps failing.** A compensation that keeps failing leaves the run `failed` with `compensationError`, and its workflow stays open, waiting for a person, as on the record store: `temporalSagas.retryCompensation(id)` runs the compensations left again, from the one that failed, and answers the run as it ended (`compensated`, or `failed` again with a new `compensationError`); `temporalSagas.close(id, note?)` marks it handled (`closedAt`, `closeNote`; it stays `failed`) and lets its workflow end. Both are Temporal workflow updates (`leyyo.flow.saga.retry-compensation`, `leyyo.flow.saga.close`) whose validators refuse a run that is not `failed`, or is closed, with `SagaRunNotFailedError` of `@leyyo/flow-saga` (409, `status` `closed` for a closed run), before anything is written to its history; a workflow no longer open is refused the same way, its `status` the run’s when the saga ended it (`completed`, `compensated`, or `closed` once closed) and Temporal’s own in lower case when Temporal ended it (`terminated`, `cancelled`, `timed_out`; before 0.1.5 such a run was called `failed`).\n\n**Reading the result.** `result(id)` is the update `leyyo.flow.saga.ended`: it answers once the run ended (`completed`, `compensated` or `failed`) and its end was handled (`onEnd` done, or given up after its tries), so a caller that reads the result never runs ahead of the end event.\n\n**Waits and signals.** A `waitFor` step computes its key in the worker and waits for the signal `leyyo.flow.saga.event` with its event and that key, at most the `timeoutMs` of its `waitFor` (else `SagaWaitTimeoutError`; the step’s own `timeoutMs` bounds its tries, never its wait). The run keeps the signals of the events its waits take in an inbox until a wait takes the one with its event and key, so a payment that arrives before the run reaches its wait is not lost, and one with another key is not taken; an event no wait of the saga takes is dropped as it comes, logged as the info line `an event no wait of the saga takes was dropped` (`id`, `event`) by the worker’s Temporal logger, and the inbox holds at most 100, the oldest dropped with the warning `an event of a saga run was dropped: too many waited`.\n\n**Signalling by event and key.** To signal by event and key without knowing the run, as `sagas.signal` does on the record store, the process calls `temporalSagas.prepare()` once at start, after `use`: it registers the search attribute `LeyyoSagaWait` (a keyword list) in the client’s namespace when it is missing, and every run started after it keeps its wait there as `{event}|{key}`; then `temporalSagas.signalWaiting(event, key, data?)` lists the running runs with that wait through Temporal’s visibility, signals each and answers how many. Visibility follows a run a moment later (eventually consistent), so a run that reached its wait in the last moments may be missed, and runs started before `prepare` are never found; without `prepare`, `signalWaiting` is the developer error `leyyo.flow.temporal.not-prepared`. A saga’s `timeoutMs` is a cancellation scope around each step (`SagaTimeoutError`, and what was done is undone).\n\n**The end of a run.** The end of a run is an activity: on its first attempt it counts the run with `sagaMetrics` of `@leyyo/flow-saga` (`saga_runs_total` and `saga_run_duration_seconds`, labels `saga` and `status`, the same metrics as the record store, so one dashboard sees both) and logs a line (`saga completed`, `saga compensated`, or the error `a saga run failed in its compensation`); then, and on each try that follows, it calls `onEnd(topic, run)` with the topic of the end (`{saga}.completed`, `.compensated`, `.failed`, from `saga.topics`). It is tried 5 times (200 ms apart at first, doubling); when it keeps failing, the worker’s Temporal logger writes `the end of a saga run was not handled` and the run ends anyway, so a broker that is down never keeps a run open. A run that ends again after `retryCompensation` is counted and given to `onEnd` again; `close` is neither.\n\n**A workflow Temporal closed.** A workflow Temporal closed by itself (terminated, cancelled, timed out) is answered by `result` and by a `start` with its id as `failed` with the error `leyyo.flow.temporal.WorkflowClosedError` (409, `id` and Temporal’s `status` in its params): its last state from the query when a worker can still replay it, else what Temporal describes (the saga from the memo, the start and close times); it gets no end event and no metric.\n\n**Choosing between the two.** Which one to pick: most sagas of a service are a few commands that answer in seconds, and the record store and the outbox it already has cover them, without a cluster next to the service; Temporal pays off when the company runs it already. Either way a step’s command must answer: one handled in the process or over HTTP (`@leyyo/cqrs-http`); a command routed to a queue answers only the id of its job, and a step that needs its result waits for its reply with `awaitReply` (see waiting for the reply of a queued command), on Temporal too: the activity sends the command and the workflow waits, at most the `timeoutMs` of `awaitReply`, for the event `leyyo.cqrs.reply` keyed by the job id, which `temporalSagas.reply(reply)` (`TemporalSagaReply`: `jobId`, `result?`, `error?`, the shape of `SagaReply`) hands on through `signalWaiting`, so it needs `prepare` (else `leyyo.flow.temporal.not-prepared`) and is found only once visibility sees the wait.\n\n**A reply before the wait.** A reply that comes before that finds no run, which a fast queue makes likely, and nothing is kept on Temporal: `reply` throws `ReplyNotTakenError` (503, FQN `leyyo.flow.temporal.ReplyNotTakenError`, `jobId` in its params; since 0.1.6), a runtime failure, so the handle of `cqrsQueueReplies` fails its try and the reply queue tries the reply again, until the run waits and visibility sees it, or the queue ends the reply as a failed job. It never answers 0. A refusal in the reply ends the step as a refusal (a non-retryable failure named by the error’s FQN), so the steps before are undone; a wait that runs out is `leyyo.flow.saga.SagaWaitTimeoutError`, and the step is undone too, its compensation given the job id.',
     examples: [
       {
         id: 'saga-temporal',
@@ -1213,7 +1215,7 @@ saga_runs_total  one per end above, by saga and status (StartRental completed 1,
     level: 'extend',
     label: 'On Temporal: what differs, and testing',
     summary:
-      'The definitions are the same; who keeps the run is not. The state is Temporal’s history, not a record of `leyyo.flow.saga.SagaRun`: there is no `sagas.runs` list of these runs (Temporal’s UI and its visibility list them), no `recover` (Temporal resumes a workflow on another worker when one dies, so neither `FlowHost` nor a delayer of `sagas.use` is needed for them), and no outbox: the end goes to `onEnd`, an activity tried 5 times and then given up with a log line, so publishing there is at least once while the broker answers, never in the transaction of a state, and an end that never got out is found in the worker’s log, not in an outbox.\n\n**Failed runs and metrics.** The failed runs a person handles are the same: `retryCompensation(id)` and `close(id, note?)` of `temporalSagas` do what those of `sagas` do, with the same `SagaRunNotFailedError`; on Temporal a failed run is an open workflow until one of them is called, so the runs still to look at are the workflows still running whose state (`find`) is `failed`; a closed one has ended. The metrics are the same `saga_runs_total` and `saga_run_duration_seconds` of `sagaMetrics`, and `TemporalSagaRun` carries `startedAt`, `finishedAt`, `closedAt` and `closeNote` like the record.\n\n**Signals and replies.** Signals come two ways: `signal(id, event, key, data)` names its run (an id no run has fails with Temporal’s `WorkflowNotFoundError`), and `signalWaiting(event, key, data)` finds the waiting runs by event and key like `sagas.signal(event, key, data)`, after `prepare()` and only through Temporal’s visibility, which is eventually consistent: a run that reached its wait a moment ago may not be found yet, where the entity store reads its runs at once. The replies of queued commands take the second way: `temporalSagas.reply` finds the run waiting for the job through visibility, so a reply that comes right after the send often finds no run yet: `temporalSagas.reply` then throws `ReplyNotTakenError` and the reply queue tries it again, where `sagas.reply` keeps the early reply in the entity store for the run to take. Either way the run keeps what it is sent until a wait takes the signal with its event and key, so one sent before the run reached its wait is taken there, one with another key stays unused, and one of an event the saga never waits for is dropped.\n\n**Starts, ids and closed workflows.** `start` answers a new run as it starts (`running`, no results) and `result(id)` waits for its end; a start with the id of a run answers that run as it is, running or ended, and never starts it again, and the id of another saga’s run is `leyyo.flow.temporal.id-taken`. The saga is read from the memo of the workflow; a run started by 0.1.1 or earlier has none and is answered whatever saga asks. A workflow ended outside the saga (terminated in Temporal’s UI, cancelled, past a workflow timeout) has no counterpart on the entity store: it is answered `failed` with `leyyo.flow.temporal.WorkflowClosedError`, without an end event or a metric.\n\n**Timeouts and workers.** A try past the step’s `timeoutMs` is `leyyo.flow.saga.SagaStepTimeoutError`, as on the entity store. A wait is bounded only by the `timeoutMs` of its `waitFor`, up to 10000 days without one; the step’s own `timeoutMs` never bounds a wait. A worker meets a step it does not define (another version of the saga, a saga not defined in it) with the non-retryable `leyyo.core.DeveloperError`, so every worker on a task queue defines every saga started there.\n\n**How it is tested.** Testing: the steps are plain commands, so their logic is tested on the built-in runner with the memory entity store (the examples above), and the Temporal side against a real server: the package’s own suite runs against `ly-temporal` when `FLOW_TEMPORAL_ADDRESS` is set (in the namespace of `FLOW_TEMPORAL_NAMESPACE`, `default` without it) and is skipped without the address, each run on a task queue of its own so leftovers of an earlier run never reach it; it uses no `@temporalio/testing` environment, so a run needs the server, and a test of `signalWaiting` polls until visibility sees the wait.',
+      'The definitions are the same; who keeps the run is not. The state is Temporal’s history, not a record of `leyyo.flow.saga.SagaRun`: there is no `sagas.runs` list of these runs (Temporal’s UI and its visibility list them), no `recover` (Temporal resumes a workflow on another worker when one dies, so neither `FlowHost` nor a delayer of `sagas.use` is needed for them), and no outbox: the end goes to `onEnd`, an activity tried 5 times and then given up with a log line, so publishing there is at least once while the broker answers, never in the transaction of a state, and an end that never got out is found in the worker’s log, not in an outbox.\n\n**Failed runs and metrics.** The failed runs a person handles are the same: `retryCompensation(id)` and `close(id, note?)` of `temporalSagas` do what those of `sagas` do, with the same `SagaRunNotFailedError`; on Temporal a failed run is an open workflow until one of them is called, so the runs still to look at are the workflows still running whose state (`find`) is `failed`; a closed one has ended. The metrics are the same `saga_runs_total` and `saga_run_duration_seconds` of `sagaMetrics`, and `TemporalSagaRun` carries `startedAt`, `finishedAt`, `closedAt` and `closeNote` like the record.\n\n**Signals and replies.** Signals come two ways: `signal(id, event, key, data)` names its run (an id no run has fails with Temporal’s `WorkflowNotFoundError`), and `signalWaiting(event, key, data)` finds the waiting runs by event and key like `sagas.signal(event, key, data)`, after `prepare()` and only through Temporal’s visibility, which is eventually consistent: a run that reached its wait a moment ago may not be found yet, where the record store reads its runs at once. The replies of queued commands take the second way: `temporalSagas.reply` finds the run waiting for the job through visibility, so a reply that comes right after the send often finds no run yet: `temporalSagas.reply` then throws `ReplyNotTakenError` and the reply queue tries it again, where `sagas.reply` keeps the early reply in the record store for the run to take. Either way the run keeps what it is sent until a wait takes the signal with its event and key, so one sent before the run reached its wait is taken there, one with another key stays unused, and one of an event the saga never waits for is dropped.\n\n**Starts, ids and closed workflows.** `start` answers a new run as it starts (`running`, no results) and `result(id)` waits for its end; a start with the id of a run answers that run as it is, running or ended, and never starts it again, and the id of another saga’s run is `leyyo.flow.temporal.id-taken`. The saga is read from the memo of the workflow; a run started by 0.1.1 or earlier has none and is answered whatever saga asks. A workflow ended outside the saga (terminated in Temporal’s UI, cancelled, past a workflow timeout) has no counterpart on the record store: it is answered `failed` with `leyyo.flow.temporal.WorkflowClosedError`, without an end event or a metric.\n\n**Timeouts and workers.** A try past the step’s `timeoutMs` is `leyyo.flow.saga.SagaStepTimeoutError`, as on the record store. A wait is bounded only by the `timeoutMs` of its `waitFor`, up to 10000 days without one; the step’s own `timeoutMs` never bounds a wait. A worker meets a step it does not define (another version of the saga, a saga not defined in it) with the non-retryable `leyyo.core.DeveloperError`, so every worker on a task queue defines every saga started there.\n\n**How it is tested.** Testing: the steps are plain commands, so their logic is tested on the built-in runner with the memory record store (the examples above), and the Temporal side against a real server: the package’s own suite runs against `ly-temporal` when `FLOW_TEMPORAL_ADDRESS` is set (in the namespace of `FLOW_TEMPORAL_NAMESPACE`, `default` without it) and is skipped without the address, each run on a task queue of its own so leftovers of an earlier run never reach it; it uses no `@temporalio/testing` environment, so a run needs the server, and a test of `signalWaiting` polls until visibility sees the wait.',
     examples: [
       {
         id: 'saga-temporal-test',
@@ -1264,7 +1266,7 @@ npx vitest run                                         the suite is skipped`,
     level: 'extend',
     label: 'The packages',
     summary:
-      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every entity store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run and one delayer contract for their waits and deadlines (`sagas.use({ delayer })`, `delayedDelayer` of `@leyyo/flow-entity` in production); each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default). `@leyyo/flow-saga-temporal` (0.1.6, since 2026-11-26; skip 0.1.3, which does not load from its build) runs the same sagas on Temporal; it needs `@leyyo/core`, `@leyyo/cqrs`, `@leyyo/flow-saga` 2.0.22 or later (the first that types `awaitReply`; the peer range says so since 0.1.6, 0.1.5 declared 2.0.21, the first with `sagaMetrics` public, and 0.1.4 2.0.19) and `@temporalio/activity`, `client`, `common`, `proto`, `worker` and `workflow` 1.27 or later, all peers (see the same sagas on Temporal).',
+      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every record store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run and one delayer contract for their waits and deadlines (`sagas.use({ delayer })`, `delayedDelayer` of `@leyyo/flow-entity` in production); each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default). `@leyyo/flow-saga-temporal` (0.1.6, since 2026-11-26; skip 0.1.3, which does not load from its build) runs the same sagas on Temporal; it needs `@leyyo/core`, `@leyyo/cqrs`, `@leyyo/flow-saga` 2.0.22 or later (the first that types `awaitReply`; the peer range says so since 0.1.6, 0.1.5 declared 2.0.21, the first with `sagaMetrics` public, and 0.1.4 2.0.19) and `@temporalio/activity`, `client`, `common`, `proto`, `worker` and `workflow` 1.27 or later, all peers (see the same sagas on Temporal).',
     examples: [],
   },
 ];
@@ -1425,7 +1427,7 @@ export const SAGA_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'sagaMetrics',
-    does: '`finished(saga, status, seconds)`: counts a run that ended in `saga_runs_total` and measures it in `saga_run_duration_seconds` (labels `saga`, `status`), made through `metricFactory` of `@leyyo/core` at the first use; for drivers (the entity store, `@leyyo/flow-saga-temporal`), never called by the application. `$testReset()` for tests (also run by `testResets`). Public since 2.0.21; its type is `SagaMetrics`',
+    does: '`finished(saga, status, seconds)`: counts a run that ended in `saga_runs_total` and measures it in `saga_run_duration_seconds` (labels `saga`, `status`), made through `metricFactory` of `@leyyo/core` at the first use; for drivers (the record store, `@leyyo/flow-saga-temporal`), never called by the application. `$testReset()` for tests (also run by `testResets`). Public since 2.0.21; its type is `SagaMetrics`',
   },
 ];
 

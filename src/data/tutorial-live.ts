@@ -25,7 +25,7 @@ import { KAFKA_COMMITTED, kafka, QUEUE_PASSWORD, startDevWith } from './tutorial
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
 /**
- * The password of the entity store's PostgreSQL: from the generator's environment, else from the
+ * The password of the record store's PostgreSQL: from the generator's environment, else from the
  * Env block of the test containers' README (as in the entities tutorial).
  */
 const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POSTGRES_PASSWORD=' "$HOME/projects/leyyo/docker-compose/test-containers/README.md" | cut -d= -f2-)}`;
@@ -520,7 +520,7 @@ import type { AddressInfo } from 'node:net';
 import { describe, test } from 'vitest';
 import { brokers } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 import '@leyyo/graphql-http';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
@@ -553,7 +553,7 @@ describe('the live screen of the desk', () => {
       http = NodeHttpProvider.create().http({ port: 0, host: '127.0.0.1' }).attach();
       WsLibProvider.create().ws({ path: '/ws' }).attach();
       SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();
-      MemoryEntityStore.create().attach();
+      MemoryRecordStore.create().attach();
       BrokerMemory.create().configure({}).attach();
       attachSecurity();
     },

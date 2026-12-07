@@ -2,7 +2,7 @@
  * The entity page (`/entity/`, site-7): `@leyyo/entity`, Leyyo's own data layer. An entity and
  * its repository, relations stored as refs and views filled with lookups, lists with checked
  * filters, isolation, the trash, unique fields, the lifecycle events in the outbox, and where the
- * records live. The examples run on `MemoryEntityStore` of `@leyyo/entity/testing` (nothing to
+ * records live. The examples run on `MemoryRecordStore` of `@leyyo/record/testing` (nothing to
  * install), one process each (`npm run examples:generate entity`, `isolate`), without a cache: a
  * repository without `cache` reads the store directly. Their outputs go into
  * `entity.generated.json`; no example prints an id or a time the run makes, so a run changes
@@ -18,14 +18,14 @@ import type { PiiSink } from './pii.curated.ts';
 
 /** The setup every example starts with: the memory store and the caller. */
 const SETUP = `// hide-start
-await MemoryEntityStore.create().attach().connect();
+await MemoryRecordStore.create().attach().connect();
 entityContext.use({ user: () => 'u-emma', language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
 // hide-end`;
 
 /** The hidden imports of the store and the caller. */
 const HARNESS = `// hide-start
 import { entityContext } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 // hide-end`;
 
 export const ENTITY_SECTIONS: readonly PiiSink[] = [
@@ -96,13 +96,13 @@ out('stored.batteryPercent', stored.batteryPercent);`,
         id: 'entity-memory-store',
         title: 'A store in memory for tests and a first run',
         intro:
-          'Before the first repository call an entity store has to be attached. For tests and a first run that is `MemoryEntityStore` of `@leyyo/entity/testing`: nothing to install or start, and every example of this page runs on it. It is the store to reach for where a first service would keep its records in a `Map` of its own (as the first tutorial does, before it has entities): the repositories stay as they are when a real store takes its place.',
+          'Before the first repository call a record store has to be attached. For tests and a first run that is `MemoryRecordStore` of `@leyyo/record/testing`: nothing to install or start, and every example of this page runs on it. It is the store to reach for where a first service would keep its records in a `Map` of its own (as the first tutorial does, before it has entities): the repositories stay as they are when a real store takes its place.',
         kind: 'code',
         result: 'the repositories of the service read and write in memory',
         code: `// test/setup.ts
-import { MemoryEntityStore } from '@leyyo/entity/testing';
+import { MemoryRecordStore } from '@leyyo/record/testing';
 
-await MemoryEntityStore.create().attach().connect();`,
+await MemoryRecordStore.create().attach().connect();`,
       },
       {
         id: 'entity-define-infer',
@@ -588,7 +588,7 @@ class BikeRepo extends Repo<Bike> {
 }
 
 // hide-start
-await MemoryEntityStore.create().attach().connect();
+await MemoryRecordStore.create().attach().connect();
 let user = 'u-emma';
 let source = 'POST /bikes';
 entityContext.use({ user: () => user, client: () => 'velo-desk', source: () => source, language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
@@ -952,7 +952,7 @@ class BikeRepo extends Repo<Bike> {
 }
 
 // hide-start
-await MemoryEntityStore.create().attach().connect();
+await MemoryRecordStore.create().attach().connect();
 let tenant = 'velo-istanbul';
 entityContext.use({ user: () => 'u-emma', language: () => 'en', isolation: { tenant: () => tenant } });
 // hide-end
@@ -979,7 +979,7 @@ out('found', found);`,
         code: `// src/rentals/overdue.job.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, entityContext, Filterable, IsolationMissingError, Repo } from '@leyyo/entity';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
+import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 
 const FQN = defineNamespace('velo.rentals');
 
@@ -999,7 +999,7 @@ class RentalRepo extends Repo<Rental> {
   }
 }
 
-await MemoryEntityStore.create().attach().connect(); // hide
+await MemoryRecordStore.create().attach().connect(); // hide
 // A job: no call names a tenant
 entityContext.use({ client: () => 'rentals', user: () => 'nightly-job', isolation: { tenant: () => undefined } });
 const rentals = new RentalRepo();
@@ -1343,23 +1343,23 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Where the records live',
     summary:
-      'A record is a JSON document, kept by an entity store: `@leyyo/entity-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL.\n\n**One shape on every store.** Why documents even on SQL: one shape of record on every store keeps the repositories the same everywhere, and nothing needs typed columns per field, since the entity’s records are not read by BI tools (a reporting replica, ClickHouse, is fed from the outbox); the cost is that ad-hoc SQL over the tables reads JSON. A new field needs no `ALTER TABLE`: older records simply lack it, fields the model does not know are kept as they are on read (`preserve`, the default), and a change of shape is a schema version, upgraded on read and then in the background (below).\n\n**Making the schema.** Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, `SCHEMA_ON_START` of the core decides for every package’s schema step; with both unset it is on when the environment is a stated `development` or `test` (`deployment.environment` of the core: `DEPLOY_ENV`, else `NODE_ENV`; a process that states neither counts as production and makes no schema at start, `npm run dev` of `leyyo new` states `DEPLOY_ENV=development`, and a Kubernetes pod with neither fails its start, `leyyo.core.environment.unset`), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run core.schema` (a Kubernetes Job or an init container), the one step that makes the schema of every package (`entity` is its step, `delayed` another; `--step entity` runs only this one, `leyyo run entity.schema` still does the same), before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it.\n\n**Routes, fields and rules.** `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`.\n\n**The connection scope.** How long the client under a store lives is `store.connectionScope` (`EntityConnectionScope`, the literal `leyyo.entity.EntityConnectionScope` whose values `EntityConnectionScopeItems` lists): `process`, one client shared by every call until shutdown, or `request`, one client per request, for a runtime that forbids reusing a socket across requests (Cloudflare Workers). The memory store is always `process`; a store over a connection of another package (`PooledEntityStore`: the document, SQL and ClickHouse adapters) takes the `connectionScope` of that connection, `process` when it does not say. Every adapter runs `process` only today (the protected getter `connectionScopes`): a store whose connection asks for `request` stops the start at `connect` with the developer error `leyyo.entity.store.unsupported-scope` (params `store`, `tech`, `adapter`, `scope`, `scopes`), so a client per request is never kept for the process; leave `connectionScope` out of the options of that connection. With `request`, `native` of the connection may belong to the current request only: read it where it is used, never keep it in a field.',
+      'A record is a JSON document, kept by a record store of `@leyyo/record`: `@leyyo/record-mongodb`, `-couchbase`, `-firestore`, `-dynamodb`, `-cosmos` on the document stores of `@leyyo/document`, and `-postgres`, `-mysql`, `-mssql`, `-oracle` on `@leyyo/sql`, as a `(key, value, cas)` table per collection. Flat typed tables are not the entity’s: for them, write the SQL. The stores are an area of their own, shared with every feature that keeps records without being an entity (locks, jobs, sessions): attaching a store, its drivers, its health check and its connection scope are on the records page.\n\n**At the start.** `EntityRepoHost` checks the repositories first (an entity with `@Encrypted` fields needs data protection set up, one with `@FileRelation` fields the file hooks they name), then `RecordStoreHost` of `@leyyo/record` opens the stores; both join the application when their package is imported.\n\n**One shape on every store.** Why documents even on SQL: one shape of record on every store keeps the repositories the same everywhere, and nothing needs typed columns per field, since the entity’s records are not read by BI tools (a reporting replica, ClickHouse, is fed from the outbox); the cost is that ad-hoc SQL over the tables reads JSON. A new field needs no `ALTER TABLE`: older records simply lack it, fields the model does not know are kept as they are on read (`preserve`, the default), and a change of shape is a schema version, upgraded on read and then in the background (below).\n\n**Making the schema.** Collections, primary keys and indexes are never made on connect. `entitySchema.apply()` makes what the repositories need, unless it exists (`leyyo run entity.schema`, with `--dry-run` to print the plan), and `EntitySchemaHost` runs it at bootstrap, after the stores open and before the servers listen, when `ENTITY_SCHEMA_ON_START` (`EntitySchemaConfig`) says so. Unset, `SCHEMA_ON_START` of the core decides for every package’s schema step; with both unset it is on when the environment is a stated `development` or `test` (`deployment.environment` of the core: `DEPLOY_ENV`, else `NODE_ENV`; a process that states neither counts as production and makes no schema at start, `npm run dev` of `leyyo new` states `DEPLOY_ENV=development`, and a Kubernetes pod with neither fails its start, `leyyo.core.environment.unset`), so a developer never runs the task by hand, and off in `staging` and `production`: there a deploy step runs `leyyo run core.schema` (a Kubernetes Job or an init container), the one step that makes the schema of every package (`entity` is its step, `delayed` another; `--step entity` runs only this one, `leyyo run entity.schema` still does the same), before the new version writes, since pods would race to build the same index, a large index would hold the start, a unique index that existing records break would stop it, and the application’s database user should not change the schema. `true` makes it at start anywhere, `false` never; a `leyyo run` of any task skips it.\n\n**Routes, fields and rules.** `@leyyo/entity-http` serves the standard routes of an entity from one declaration, `@leyyo/entity-graphql` its GraphQL fields, `@leyyo/security-entity` the record rules of `@leyyo/security`.',
     examples: [
       {
         id: 'entity-stores',
         title: 'Moving the fleet from the memory store to PostgreSQL',
         intro:
-          'The fleet ran its tests on the memory store; production runs on PostgreSQL. Only `main.ts` changes: the entity store sits on the service’s SQL connection, and the repositories stay as they are.',
+          'The fleet ran its tests on the memory store; production runs on PostgreSQL. Only `main.ts` changes: the record store sits on the service’s SQL connection, and the repositories stay as they are.',
         kind: 'code',
         result:
           'the same repositories, their records in a `(key, value jsonb, cas)` table per collection of PostgreSQL',
         code: `// src/main.ts
 import { SQL_POSTGRES_CONFIG, SqlPostgres } from '@leyyo/sql-postgres';
-import { PostgresEntityStore } from '@leyyo/entity-postgres';
+import { PostgresRecordStore } from '@leyyo/record-postgres';
 import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
 
 SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach();      // SQL_POSTGRES_HOST, ...
-PostgresEntityStore.create().database('main').attach();             // the entity store "main" on it
+PostgresRecordStore.create().database('main').attach();             // the record store "main" on it
 CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach();        // the cache of the repositories
 
 // development and test: the schema is made at start (ENTITY_SCHEMA_ON_START unset)
@@ -1929,147 +1929,5 @@ out('a dispatcher', await search(['dispatcher']));`,
       },
     ],
     nest: 'An engine client of your own, documents written next to every save, and a reindex script.',
-  },
-  {
-    id: 'system-records',
-    level: 'extend',
-    label: 'System records: `@leyyo/entity-records`',
-    summary:
-      'Some records are not entities: the leases of a lock, the answers kept for an idempotency key, the parts of an upload. A feature keeps them for itself and needs none of what a repository adds (cache, events, outbox, history, trash, isolation, schema versions), but it still wants to run on whatever database the service has. `RecordCollection.define({ namespace, name, store, indexes, ttl, claims })` of `@leyyo/entity-records` gives it a collection on an entity store (`main` when left out), named `{prefix}{namespace}_{name}` (`LEYYO_TABLE_PREFIX`, `leyyo_` by default; a name over 63 characters or not in snake_case is `leyyo.entity.records.invalid-name`).\n\n**The store and the calls.** `store` is the name the entity store was attached under, in kebab-case (`main`, `audit-log`); any other form is `leyyo.entity.records.invalid-store` at `define`, since the store also names the schema step below. Its calls: `get`, `insertIfAbsent`, `update` and `remove` at the revision read (`RecordConflictError`, 409, when someone else wrote or removed it since), `find` on indexed fields only, `claimDue` for work that waits (claimers at once never get the same record), `expire` and `now()`, the store’s clock, so every pod compares times with one clock. A record past its TTL reads as missing at once; `expire`, from a scheduled job, only frees the space. `start()` at bootstrap checks what the collection needs of the store (a clock, `expire`, `claimDue`), and a store that has none of it, ClickHouse, stops the start (`leyyo.entity.store.no-capability`).\n\n**Who makes the schema.** The schema: `define` adds the collection to a schema step of `@leyyo/core` (`schemaSteps`), one per namespace and entity store, `records.{namespace}.{store}` with the namespace in kebab-case (`records.rentals.main`, `records.delayed.main`). So `leyyo run core.schema` makes the table and indexes of every record collection the application defined, its own and those of the packages it uses, with no code in the feature; `--step records.rentals.main` runs one step, and `--dry-run` prints the plan, one line per collection. In development and test `start()` makes them itself before its check (`SCHEMA_ON_START` of the core, on by default there), so a developer runs no command. In staging and production the deploy runs the command before the new version starts, and the start only checks.\n\n**A deploy step, then a check.** Why a deploy step makes the schema and the start only checks it: the application’s own database user should not be allowed to change the schema, and ten pods starting at once would all try to make the same tables. The step runs `ensure()` of each collection, which makes what is missing and leaves what exists, so a second run is harmless; it tries up to three times, because on PostgreSQL a `CREATE ... IF NOT EXISTS` can fail on the catalog while another Job makes the same object. A collection defined twice with the same namespace, name and store is in its step once. After that `start()` checks the schema: it asks the store whether the table or collection and its indexes exist (`StoreCollection.inspect()`, read from the database’s catalog, nothing created), and a collection whose table or one of whose indexes is missing stops the start with the developer error `leyyo.entity.records.missing-collection`. Its params are `collection`, `table`, `store`, `tech`, `hasCollection` and the missing `indexes`, and its fix names `leyyo run core.schema` with the collection’s step, `SCHEMA_ON_START` and the feature store’s `shouldCreateCollections`. Why: a version deployed before its schema step should stop at its start, where the rollout halts and the old pods keep serving, not start and meet the database’s own error at its first write.\n\n**The check per store.** How each store checks: PostgreSQL in `pg_class` and `pg_index`, MySQL in `information_schema`, SQL Server and Oracle in their catalog views (`sys.tables` and `sys.indexes`, `all_tables` and `all_indexes`; these two statements are tested but not yet run on a server), MongoDB with `listCollections` and `listIndexes` (it makes a collection at the first write, but never its indexes). No check yet on Couchbase, Cosmos DB, DynamoDB and Firestore, where the store cannot be asked, so there the first write meets a missing object as before, and none on ClickHouse. The memory store makes a collection on first use and is not checked either; `.strictSchema(true)` of its setup makes it answer like a database, for a test of a start. `start({ shouldCheck: false })` neither makes nor checks them, for a store that makes its collections right after; a collection used without `start` finds its store on first use, without the check.\n\n**Collections of the packages.** The locks (`@leyyo/lock-records`), the webhooks (`@leyyo/webhook-records`), the runs and controls of the scheduler (`@leyyo/scheduler-records`), the delayed jobs (`@leyyo/delayed-records`), the chunked uploads (`@leyyo/file-chunked-records`), the idempotency keys of routes (`@leyyo/caller-idempotency-records`), the sessions (`@leyyo/caller-session-records`) and the runs of the flow engine (`@leyyo/flow-records`) are built this way; `recordStoreSuite` of `@leyyo/entity-records/testing` checks the layer on a store adapter.',
-    examples: [
-      {
-        id: 'entity-system-records',
-        title: 'An unlock code used twice at the dock',
-        intro:
-          'A rider without a phone signal gets a six-digit code from the desk and types it at the dock; it lives two minutes and opens the bike once. A dock on a weak connection sent the same code twice, and both requests read it. The code is a record of the rentals service, not an entity, and the remove at the revision read lets only one of them open the bike.',
-        kind: 'run',
-        code: `// src/rentals/unlock-codes.ts
-import type { StoreValue } from '@leyyo/entity';
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { RecordCollection, RecordConflictError } from '@leyyo/entity-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-interface UnlockCode extends StoreValue {
-  bike: string;
-  rider: string;
-  expiresAt: number; // milliseconds since the epoch, by the store's clock
-}
-
-const unlockCodes = RecordCollection.define<UnlockCode>({
-  namespace: 'rentals',
-  name: 'unlock_codes', // the table is leyyo_rentals_unlock_codes
-  ttl: 'expiresAt',
-});
-
-const app = await testKit.app({ classes: [EntityStoreHost], setup: () => void MemoryEntityStore.create().attach() }); // hide
-await unlockCodes.start(); // at bootstrap; a development run makes the table here
-
-// the desk gives Arjun a code for b-17, two minutes long
-const now = await unlockCodes.now();
-await unlockCodes.insertIfAbsent('482913', { bike: 'b-17', rider: 'r-arjun', expiresAt: now + 120_000 });
-
-// the dock: unknown, expired or used codes open nothing
-async function redeem(code: string): Promise<string | undefined> {
-  const found = await unlockCodes.get(code);
-  if (found === undefined) return undefined;
-  try {
-    await unlockCodes.remove(code, found.revision);
-    return found.value.bike;
-  } catch (e) {
-    if (e instanceof RecordConflictError) return undefined; // the other request used it
-    throw e;
-  }
-}
-
-out('opened', await Promise.all([redeem('482913'), redeem('482913')]));
-await app.stop(); // hide`,
-      },
-      {
-        id: 'entity-records-missing-collection',
-        title: 'A version that reached the cluster before its schema step',
-        intro:
-          'The rentals service got a new collection for the alerts of a dock, and in production the rollout began before the deploy Job that runs `leyyo run core.schema` had run. The first new pod stops at its start and says which table and which index are missing, so the rollout halts with the old pods still serving. Once the Job ran the step `records.rentals.main`, the same start passes. On a developer’s machine the start would have made the table. The memory store here (hidden) answers like a database with `.strictSchema(true)`, and the application runs with `DEPLOY_ENV=production`.',
-        kind: 'run',
-        logs: false,
-        code: `// src/rentals/dock-alerts.ts
-import type { DeveloperError } from '@leyyo/core';
-import { schemaSteps } from '@leyyo/core';
-import type { StoreValue } from '@leyyo/entity';
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { RecordCollection } from '@leyyo/entity-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-interface DockAlert extends StoreValue {
-  dock: string;
-  at: number;
-  reason: string;
-}
-
-const dockAlerts = RecordCollection.define<DockAlert>({
-  namespace: 'rentals',
-  name: 'dock_alerts',
-  indexes: [{ name: 'dock', fields: ['dock', 'at'] }],
-});
-
-const app = await testKit.app({ classes: [EntityStoreHost], config: { DEPLOY_ENV: 'production' }, setup: () => void MemoryEntityStore.create().strictSchema(true).attach() }); // hide
-// at bootstrap in production, before the schema step ran
-try {
-  await dockAlerts.start();
-} catch (e) {
-  const error = e as DeveloperError;
-  out('error', error.code);
-  out('params', error.params);
-}
-
-// what leyyo run core.schema does in the deploy Job
-await schemaSteps.list().find((s) => s.name === 'records.rentals.main')?.apply();
-await dockAlerts.start(); // the next pod starts
-await app.stop(); // hide`,
-      },
-      {
-        id: 'entity-records-schema-plan',
-        title: 'What the deploy will make, read before it runs',
-        intro:
-          'Velo’s DBA wants to see every table before a deploy touches the production database. `leyyo run core.schema --dry-run` prints the plan of each step and changes nothing; this is the plan of the step that the two collections of the rentals service joined when they were defined. Nobody wrote a schema step for them.',
-        kind: 'run',
-        logs: false,
-        code: `// what leyyo run core.schema --step records.rentals.main --dry-run prints
-import { schemaSteps } from '@leyyo/core';
-import type { StoreValue } from '@leyyo/entity';
-import { EntityStoreHost } from '@leyyo/entity'; // hide
-import { RecordCollection } from '@leyyo/entity-records';
-import { MemoryEntityStore } from '@leyyo/entity/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide
-
-interface UnlockCode extends StoreValue {
-  bike: string;
-  rider: string;
-  expiresAt: number;
-}
-
-interface DockAlert extends StoreValue {
-  dock: string;
-  at: number;
-  reason: string;
-}
-
-// src/rentals/unlock-codes.ts
-RecordCollection.define<UnlockCode>({ namespace: 'rentals', name: 'unlock_codes', ttl: 'expiresAt' });
-// src/rentals/dock-alerts.ts
-RecordCollection.define<DockAlert>({
-  namespace: 'rentals',
-  name: 'dock_alerts',
-  indexes: [{ name: 'dock', fields: ['dock', 'at'] }],
-});
-
-const app = await testKit.app({ classes: [EntityStoreHost], config: { DEPLOY_ENV: 'production' }, setup: () => void MemoryEntityStore.create().attach() }); // hide
-const step = schemaSteps.list().find((s) => s.name === 'records.rentals.main');
-out('plan', await step?.plan());
-await app.stop(); // hide`,
-      },
-    ],
-    nest: 'A table and its statements written per feature and per database, or a Redis key that a restart loses.',
   },
 ];

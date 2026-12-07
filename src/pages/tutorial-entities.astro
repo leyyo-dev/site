@@ -92,8 +92,8 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   <h2 id="store">The entities and their store</h2>
   <p>
     <code>@leyyo/entity</code> defines the entities and their repositories,{' '}
-    <code>@leyyo/entity-postgres</code> keeps their records on PostgreSQL (over{' '}
-    <code>@leyyo/entity-sql</code>, the part every SQL store shares), and{' '}
+    <code>@leyyo/record-postgres</code> keeps their records on PostgreSQL (over{' '}
+    <code>@leyyo/record-sql</code>, the part every SQL store shares), and{' '}
     <code>@leyyo/entity-http</code> serves them; <code>@leyyo/entity-types</code> has the types a
     front end shares with them.
   </p>
@@ -141,14 +141,14 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   </p>
   <Code code={file('tb-store', 'src/rentals.dto.ts')} lang="ts" title="src/rentals.dto.ts" />
   <p>
-    A repository reads and writes the records of one entity, in a collection of the entity store. It
+    A repository reads and writes the records of one entity, in a collection of the record store. It
     registers itself when it is made, so the routes and the relations find it by its entity; one
     instance per entity, made when its module loads.
   </p>
   <Code code={file('tb-store', 'src/brand.repo.ts')} lang="ts" title="src/brand.repo.ts" />
   <Code code={file('tb-store', 'src/bike.repo.ts')} lang="ts" title="src/bike.repo.ts" />
   <p>
-    The entity store sits on a SQL connection of its own, named <code>fleet</code>, beside the
+    The record store sits on a SQL connection of its own, named <code>fleet</code>, beside the
     SQLite one of the rentals, and in a schema of its own, <code>velo_fleet</code>, so its tables
     never mix with those of pg-boss. <code>entityContext.use</code> says who writes: every write
     fills <code>createdBy</code> and <code>updatedBy</code> from the caller of the token.
@@ -336,7 +336,7 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
 
   <h2 id="events">Every write leaves its event</h2>
   <p>
-    Every write above left an event in the outbox, a collection of the entity store, in the same
+    Every write above left an event in the outbox, a collection of the record store, in the same
     transaction as the record: <code>record-created</code>, <code>record-updated</code>,{' '}
     <code>record-trashed</code> and <code>record-recovered</code>, on a topic of its entity. A
     record is never saved without its event, and no event leaves for a write that was rolled back,
@@ -395,8 +395,8 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
 
   <h2 id="tests">Tests</h2>
   <p>
-    The tests need neither PostgreSQL nor Kafka: <code>MemoryEntityStore</code> of{' '}
-    <code>@leyyo/entity/testing</code> keeps the records in the process, with the same repositories,
+    The tests need neither PostgreSQL nor Kafka: <code>MemoryRecordStore</code> of{' '}
+    <code>@leyyo/record/testing</code> keeps the records in the process, with the same repositories,
     checks and outbox, and the memory broker stands for Kafka. A test sends the outbox itself:{' '}
     <code>drainOutbox</code> runs the relay until nothing waits, and the broker's{' '}
     <code>drain()</code> lets the listeners handle each batch. The test kit captures the log lines,

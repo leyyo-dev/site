@@ -95,6 +95,7 @@ const PAGES = {
   security: { curated: 'security.curated.ts', sections: 'SECURITY_SECTIONS', noun: 'security', isolate: true },
   'from-nestjs': { curated: 'from-nestjs.curated.ts', sections: 'FROM_NESTJS_SECTIONS', noun: 'coming from NestJS', isolate: true },
   entity: { curated: 'entity.curated.ts', sections: 'ENTITY_SECTIONS', noun: 'entity', isolate: true },
+  records: { curated: 'records.curated.ts', sections: 'RECORDS_SECTIONS', noun: 'records', isolate: true },
   refs: { curated: 'refs.curated.ts', sections: 'REFS_SECTIONS', noun: 'refs and lookups', isolate: true },
   scheduler: { curated: 'scheduler.curated.ts', sections: 'SCHEDULER_SECTIONS', noun: 'scheduler', isolate: true },
   llm: { curated: 'llm.curated.ts', sections: 'LLM_SECTIONS', noun: 'LLM', isolate: true },

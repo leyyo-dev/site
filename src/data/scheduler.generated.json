@@ -41,7 +41,7 @@
     "scheduler-records-not-found": [
       {
         "label": "error",
-        "code": "\"leyyo.entity.store.not-found\""
+        "code": "\"leyyo.record.store.not-found\""
       }
     ],
     "scheduler-records-no-lock-store": [
@@ -51,7 +51,7 @@
       },
       {
         "label": "fix",
-        "code": "\"Attach one in the setup, before the scheduler starts: import { locks } from '@leyyo/lock'; then locks.use(recordsLockStore({ store: 'main' })) of @leyyo/lock-records (an entity store, the one of the scheduler's records does), or locks.use(cacheLockStore('main')) of @leyyo/lock-cache (Redis). Or let the jobs overlap: @Scheduler({ canOverlap: true }).\""
+        "code": "\"Attach one in the setup, before the scheduler starts: import { locks } from '@leyyo/lock'; then locks.use(recordsLockStore({ store: 'main' })) of @leyyo/lock-records (a record store, the one of the scheduler's records does), or locks.use(cacheLockStore('main')) of @leyyo/lock-cache (Redis). Or let the jobs overlap: @Scheduler({ canOverlap: true }).\""
       }
     ],
     "scheduler-records-plan": [
