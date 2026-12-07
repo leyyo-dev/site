@@ -2934,6 +2934,46 @@
       ]
     },
     {
+      "repo": "outbox-mono",
+      "description": "The outbox of the Leyyo platform: a message written in the transaction of the business data, sent to a broker, a queue or another target after the commit",
+      "packages": [
+        {
+          "name": "@leyyo/outbox",
+          "description": "The outbox of the Leyyo platform: messages written in the transaction of the business data and sent after the commit by a relay, to a broker, a queue or a target of its own",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "outbox",
+            "transactional-outbox",
+            "relay"
+          ]
+        },
+        {
+          "name": "@leyyo/outbox-sql",
+          "description": "The outbox of the Leyyo platform on a SQL connection of @leyyo/sql: PostgreSQL, MySQL and SQLite, written in the caller's transaction",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "outbox",
+            "sql",
+            "postgres",
+            "mysql",
+            "sqlite"
+          ]
+        },
+        {
+          "name": "@leyyo/outbox-testing",
+          "description": "The shared tests of the outbox stores of the Leyyo platform, on Vitest (outboxStoreSuite), and drafts to write in tests: a dev dependency of tests, never of production code",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "outbox",
+            "testing"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "payment-mono",
       "description": "Payment providers of the Leyyo platform for Node.js: one-off payments, hosted checkouts, refunds and verified webhooks of the global and regional payment gateways, as named connections in the DI layer",
       "packages": [

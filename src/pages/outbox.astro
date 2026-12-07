@@ -1,0 +1,192 @@
+---
+/**
+ * The outbox page, in four parts: what it is (the packages, the calls, the keys and settings, the
+ * other names), getting started (a message written with the business data, the targets, the memory
+ * outbox, several outboxes), in production (the relay, a send that fails, duplicates, the table,
+ * the lifecycle and a platform cron, metrics and health) and extending (a store of your own, what
+ * is not built yet). From `docs/design.md` and the READMEs of leyyo/outbox-mono; the examples are
+ * in `src/data/outbox-messages.curated.ts`, their outputs in
+ * `src/data/outbox-messages.generated.json`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { partsOf } from '../components/inline';
+import { lineTool } from '../data/versions';
+import generated from '../data/outbox-messages.generated.json';
+import {
+  OUTBOX_MESSAGES_KEYS,
+  OUTBOX_MESSAGES_MEMBERS,
+  OUTBOX_MESSAGES_NAMES,
+  OUTBOX_MESSAGES_PACKAGES,
+  OUTBOX_MESSAGES_SECTIONS,
+} from '../data/outbox-messages.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+const inline = (text: string) => partsOf(text);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Outbox',
+    description: `How a ${line.label} service sends a message only if its database write committed: the message is written in the same transaction and sent by a relay afterwards, to a broker, a queue or a target of the application's own. Named outboxes on PostgreSQL, MySQL and SQLite, a memory outbox for the first days, claims without a leader, order keys, retries and parked messages, the event-id header against duplicates, the schema step, metrics and health, and a store of your own.`,
+  }}
+  headings={partHeadings(OUTBOX_MESSAGES_SECTIONS)}
+>
+  <p>
+    Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
+    reason someone wrote it. They run as they are shown, against the packages: SQLite in memory
+    stands for the database, the memory broker and queue for the servers, and the relay’s round is
+    called by hand where the output would otherwise depend on a timer. The lines that start the
+    application are left out, since <code>main.ts</code> does that. A <code>// →</code> comment
+    shows what a line printed.
+  </p>
+
+  <PartedSections
+    sections={OUTBOX_MESSAGES_SECTIONS}
+    outputs={outputs}
+    page="outbox-messages"
+    natural
+  >
+    <p>
+      <code>@leyyo/outbox</code> gives a service the transactional outbox: a message written in the
+      same transaction as the business data, and sent by a relay after the commit. A transaction
+      that rolls back sends nothing; one that commits is sent even when the pod dies right after it,
+      because the message waits in a table. One engine serves every kind of message: a publish to a
+      broker, a job for a queue, a call the application defines. It is an area of its own because an
+      outbox is neither a record nor a queue: it is a table and a relay, and it needs a database,
+      which the core does not have. Every package is experimental (0.1.0): it works and is tested on
+      its databases, with no stability promise yet.
+    </p>
+
+    <h3 id="the-packages">The packages</h3>
+    <ul class="ly-small">
+      {OUTBOX_MESSAGES_PACKAGES.map((p) => (
+        <li>
+          <code>{p.pkg}</code>:{' '}
+          {inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}
+        </li>
+      ))}
+    </ul>
+    <p class="ly-small">
+      <code>
+        npm install @leyyo/core @leyyo/outbox @leyyo/outbox-sql @leyyo/sql @leyyo/sql-postgres
+      </code>
+      ;<code>@leyyo/broker</code> and <code>@leyyo/queue</code> are loaded with the first message
+      that goes to them. A transaction’s <code>afterCommit</code>, which the memory outbox uses, is
+      in <code>@leyyo/sql</code> from 2.0.38.
+    </p>
+
+    <h3 id="the-members">What outboxes offers</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {OUTBOX_MESSAGES_MEMBERS.map((m) => (
+            <tr>
+              <td>
+                <code>{m.member}</code>
+              </td>
+              <td>{inline(m.does).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="keys-and-settings">Keys and settings</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Default</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {OUTBOX_MESSAGES_KEYS.map((k) => (
+            <tr>
+              <td>
+                <code>{k.key}</code>
+              </td>
+              <td>{inline(k.initial).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+              <td>{k.does}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ly-small">
+      The settings change while the service runs; the options of a store’s
+      <code>configure</code> (<code>batchSize</code>, <code>intervalMs</code>,
+      <code>maxAttempts</code>, <code>retryMs</code>, <code>leaseMs</code>) override them for one
+      outbox. The developer errors: <code>leyyo.outbox.unknown</code>,
+      <code>leyyo.outbox.invalid-name</code>, <code>leyyo.outbox.name-taken</code>,
+      <code>leyyo.outbox.target-taken</code>, <code>leyyo.outbox.target-unknown</code>,
+      <code>leyyo.outbox.memory-refused</code>, <code>leyyo.outbox.memory-without-commit</code>, and
+      of the SQL store <code>leyyo.outbox.sql.invalid-table</code>,
+      <code>leyyo.outbox.sql.invalid-transaction</code>, <code>leyyo.outbox.sql.unsupported</code>,
+      <code>leyyo.outbox.sql.configured</code>, <code>leyyo.outbox.sql.not-configured</code>; the
+      warnings <code>leyyo.outbox.memory</code> and <code>leyyo.outbox.memory.exception</code>.
+    </p>
+
+    <h3 id="other-names">The other exported names</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Package</th>
+            <th>What it is</th>
+          </tr>
+        </thead>
+        <tbody>
+          {OUTBOX_MESSAGES_NAMES.map((n) => (
+            <tr>
+              <td>
+                <code>{n.name}</code>
+              </td>
+              <td>
+                <code>{n.pkg}</code>
+              </td>
+              <td>{inline(n.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </PartedSections>
+
+  <p class="ly-note">
+    NestJS, BullMQ, PostgreSQL, MySQL, SQLite, Kafka and Kubernetes are projects of their own
+    authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  /* Room for two code boxes side by side; this page only. */
+  :global(:root) {
+    --sl-content-width: 60rem;
+  }
+  .ly-note,
+  .ly-small {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-table {
+    overflow-x: auto;
+  }
+  .ly-table td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+</style>

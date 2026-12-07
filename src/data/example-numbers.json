@@ -1232,6 +1232,22 @@
         "saga-failed-close": { "n": 24, "gone": true }
       }
     },
+    "outbox-messages": {
+      "next": 12,
+      "examples": {
+        "outbox-messages-write": { "n": 1 },
+        "outbox-messages-targets": { "n": 2 },
+        "outbox-messages-memory": { "n": 3 },
+        "outbox-messages-memory-refused": { "n": 4 },
+        "outbox-messages-named": { "n": 5 },
+        "outbox-messages-order": { "n": 6 },
+        "outbox-messages-failures": { "n": 7 },
+        "outbox-messages-duplicates": { "n": 8 },
+        "outbox-messages-schema": { "n": 9 },
+        "outbox-messages-tick": { "n": 10 },
+        "outbox-messages-own-store": { "n": 11 }
+      }
+    },
     "override": {
       "next": 6,
       "examples": {

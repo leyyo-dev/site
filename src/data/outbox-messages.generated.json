@@ -1,0 +1,112 @@
+{
+  "outputs": {
+    "outbox-messages-write": [
+      {
+        "label": "(e as Error).name",
+        "code": "\"SqlDuplicateError\""
+      },
+      {
+        "label": "await outboxes.get().stats()",
+        "code": "{\n  \"backlog\": 1,\n  \"parked\": 0\n}"
+      },
+      {
+        "label": "received",
+        "code": "[\n  {\n    \"id\": \"r-1\",\n    \"bikeId\": \"b-17\",\n    \"hasEventId\": true\n  }\n]"
+      },
+      {
+        "label": "await outboxes.get().stats()",
+        "code": "{\n  \"backlog\": 0,\n  \"parked\": 0\n}"
+      }
+    ],
+    "outbox-messages-targets": [
+      {
+        "label": "jobs",
+        "code": "[\n  {\n    \"bikeId\": \"b-17\",\n    \"damage\": \"front wheel\"\n  }\n]"
+      },
+      {
+        "label": "insurer",
+        "code": "[\n  {\n    \"to\": \"/claims\",\n    \"payload\": {\n      \"rentalId\": \"r-9\",\n      \"bikeId\": \"b-17\"\n    }\n  }\n]"
+      }
+    ],
+    "outbox-messages-memory": [
+      {
+        "label": "outboxes.get().storeName",
+        "code": "\"memory\""
+      },
+      {
+        "label": "sent",
+        "code": "[\n  \"r-1\"\n]"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.DeveloperWarning\",\n  \"message\": \"developer warning\",\n  \"error\": {\n    \"name\": \"DeveloperWarning\",\n    \"code\": \"leyyo.outbox.memory\",\n    \"address\": \"https://leyyo.dev/e-leyyo.outbox.memory/\",\n    \"group\": \"developer\",\n    \"message\": \"The outbox main keeps its messages in memory\",\n    \"params\": {\n      \"outbox\": \"main\",\n      \"hint\": \"A memory outbox sends after the commit but loses what it holds when the pod dies; outside development and test it needs a reason.\",\n      \"fix\": \"Attach a store: OutboxSql.create('main').configure({ sql: 'main' }).attach() of @leyyo/outbox-sql.\"\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.outbox.outboxes\",\n  \"message\": \"outbox started\",\n  \"fields\": {\n    \"outbox\": \"main\",\n    \"store\": \"memory\"\n  }\n}"
+      }
+    ],
+    "outbox-messages-memory-refused": [
+      {
+        "label": "a memory outbox, no reason",
+        "code": "{\n  \"started\": false,\n  \"code\": \"leyyo.outbox.memory-refused\",\n  \"message\": \"The outbox main would keep its messages in memory in production\"\n}"
+      },
+      {
+        "label": "with a reason",
+        "code": "{\n  \"started\": true,\n  \"warnings\": [\n    {\n      \"level\": \"warn\",\n      \"code\": \"leyyo.outbox.memory.exception\",\n      \"message\": \"The outbox main keeps its messages in memory in production\",\n      \"reason\": \"a demo deploy; losing a message there costs nothing\"\n    }\n  ]\n}"
+      }
+    ],
+    "outbox-messages-order": [
+      {
+        "label": "map",
+        "code": "[\n  \"b-21 left the station\"\n]"
+      },
+      {
+        "label": "map",
+        "code": "[\n  \"b-21 left the station\",\n  \"b-17 left the station\",\n  \"b-17 arrived\"\n]"
+      }
+    ],
+    "outbox-messages-failures": [
+      {
+        "label": "(e as Error).name",
+        "code": "\"ServiceUnavailableError\""
+      },
+      {
+        "label": "await outbox.stats()",
+        "code": "{\n  \"backlog\": 2,\n  \"parked\": 0\n}"
+      },
+      {
+        "label": "delivered",
+        "code": "[\n  \"r-12\"\n]"
+      },
+      {
+        "label": "await outbox.stats()",
+        "code": "{\n  \"backlog\": 0,\n  \"parked\": 1\n}"
+      },
+      {
+        "label": "await outbox.stats()",
+        "code": "{\n  \"backlog\": 0,\n  \"parked\": 2\n}"
+      }
+    ],
+    "outbox-messages-duplicates": [
+      {
+        "label": "invoices",
+        "code": "[\n  \"invoice for r-1\"\n]"
+      },
+      {
+        "label": "handled.size",
+        "code": "1"
+      }
+    ],
+    "outbox-messages-schema": [
+      {
+        "label": "outboxes.names",
+        "code": "[\n  \"main\",\n  \"reports\"\n]"
+      },
+      {
+        "label": "await outboxes.planSchema()",
+        "code": "[\n  \"CREATE TABLE IF NOT EXISTS leyyo_outbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, id VARCHAR(36) NOT NULL UNIQUE, outbox VARCHAR(63) NOT NULL, target VARCHAR(63) NOT NULL, connection VARCHAR(255) NOT NULL, destination VARCHAR(255) NOT NULL, payload TEXT NOT NULL, order_key VARCHAR(255), correlation_id VARCHAR(255), created_at BIGINT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, retry_at BIGINT, parked_at BIGINT, failure VARCHAR(255), claimed_by VARCHAR(36), claimed_until BIGINT)\",\n  \"CREATE INDEX IF NOT EXISTS ix_leyyo_outbox_outbox_seq ON leyyo_outbox (outbox, seq)\",\n  \"CREATE INDEX IF NOT EXISTS ix_leyyo_outbox_outbox_order_key ON leyyo_outbox (outbox, order_key, seq)\",\n  \"CREATE TABLE IF NOT EXISTS reports_outbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, id VARCHAR(36) NOT NULL UNIQUE, outbox VARCHAR(63) NOT NULL, target VARCHAR(63) NOT NULL, connection VARCHAR(255) NOT NULL, destination VARCHAR(255) NOT NULL, payload TEXT NOT NULL, order_key VARCHAR(255), correlation_id VARCHAR(255), created_at BIGINT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, retry_at BIGINT, parked_at BIGINT, failure VARCHAR(255), claimed_by VARCHAR(36), claimed_until BIGINT)\",\n  \"CREATE INDEX IF NOT EXISTS ix_reports_outbox_outbox_seq ON reports_outbox (outbox, seq)\",\n  \"CREATE INDEX IF NOT EXISTS ix_reports_outbox_outbox_order_key ON reports_outbox (outbox, order_key, seq)\"\n]"
+      }
+    ]
+  }
+}

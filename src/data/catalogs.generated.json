@@ -10011,6 +10011,14 @@
       "prefix": "CONNECTIONS",
       "fields": [
         {
+          "name": "openTimeoutMs",
+          "env": "CONNECTIONS_OPEN_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "DEFAULT_OPEN_TIMEOUT_MS",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "probeTimeoutMs",
           "env": "CONNECTIONS_PROBE_TIMEOUT_MS",
           "type": "leyyo.core.Integer",
@@ -15867,6 +15875,36 @@
         {
           "name": "eager",
           "env": "NEWSQL_YUGABYTEDB_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "OutboxMemoryConfig",
+      "fqn": "leyyo.outbox.OutboxMemoryConfig",
+      "package": "@leyyo/outbox",
+      "prefix": "OUTBOX_MEMORY",
+      "fields": [
+        {
+          "name": "reason",
+          "env": "OUTBOX_MEMORY_REASON",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "OutboxSchemaConfig",
+      "fqn": "leyyo.outbox.OutboxSchemaConfig",
+      "package": "@leyyo/outbox",
+      "prefix": "OUTBOX_SCHEMA",
+      "fields": [
+        {
+          "name": "onStart",
+          "env": "OUTBOX_SCHEMA_ON_START",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -25172,6 +25210,48 @@
       ]
     },
     {
+      "name": "OutboxSettings",
+      "fqn": "leyyo.outbox.OutboxSettings",
+      "package": "@leyyo/outbox",
+      "fields": [
+        {
+          "name": "batchSize",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "intervalMs",
+          "type": "leyyo.core.Integer",
+          "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxAttempts",
+          "type": "leyyo.core.Integer",
+          "initial": "10",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryMs",
+          "type": "leyyo.core.Integer",
+          "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "leaseMs",
+          "type": "leyyo.core.Integer",
+          "initial": "60_000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "ProtectSettings",
       "fqn": "leyyo.protect.ProtectSettings",
       "package": "@leyyo/protect",
@@ -27803,7 +27883,7 @@
       "parent": "BrokerBase<MemoryTopics>",
       "file": "src/testing/memory.ts",
       "source": "workspaces/base/src/testing/memory.ts",
-      "line": 35
+      "line": 36
     },
     {
       "name": "BrokerAws",
@@ -27851,7 +27931,7 @@
       "parent": "BrokerBase<KafkaClient, BrokerKafkaOptions>",
       "file": "src/kafka.ts",
       "source": "workspaces/kafka/src/kafka.ts",
-      "line": 113
+      "line": 121
     },
     {
       "name": "BrokerNats",
@@ -28103,7 +28183,7 @@
       "parent": "CacheBase<RedisClient | RedisClusterClient, CacheRedisOptions>",
       "file": "src/redis.ts",
       "source": "workspaces/redis/src/redis.ts",
-      "line": 124
+      "line": 125
     },
     {
       "name": "ColumnarBigquery",
@@ -29159,7 +29239,7 @@
       "parent": "PubsubBase<NatsConnection, PubsubNatsOptions>",
       "file": "src/nats.ts",
       "source": "workspaces/nats/src/nats.ts",
-      "line": 89
+      "line": 90
     },
     {
       "name": "PubsubPostgres",
@@ -32684,7 +32764,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/connections.config.ts",
-      "line": 8,
+      "line": 11,
       "prefix": "CONNECTIONS"
     },
     {
@@ -33823,7 +33903,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 107,
+      "line": 111,
       "targets": [
         "method"
       ]
@@ -33848,7 +33928,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 139,
+      "line": 143,
       "targets": [
         "method"
       ]
@@ -33860,7 +33940,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 115,
+      "line": 119,
       "targets": [
         "method"
       ]
@@ -33872,7 +33952,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 131,
+      "line": 135,
       "targets": [
         "method"
       ]
@@ -33884,7 +33964,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 147,
+      "line": 151,
       "targets": [
         "method"
       ]
@@ -33896,7 +33976,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 123,
+      "line": 127,
       "targets": [
         "method"
       ]
@@ -38775,7 +38855,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 133,
+      "line": 138,
       "targets": [
         "class"
       ]
@@ -38787,7 +38867,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 169,
+      "line": 174,
       "targets": [
         "method"
       ]
@@ -39221,7 +39301,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 150,
+      "line": 154,
       "targets": [
         "class"
       ]
@@ -42141,6 +42221,35 @@
         "parentbased_always_off",
         "parentbased_traceidratio"
       ]
+    },
+    {
+      "fqn": "leyyo.outbox.OutboxMemoryConfig",
+      "kind": "config",
+      "name": "OutboxMemoryConfig",
+      "package": "@leyyo/outbox",
+      "repo": "outbox-mono",
+      "source": "workspaces/base/src/config/outbox-memory.config.ts",
+      "line": 5,
+      "prefix": "OUTBOX_MEMORY"
+    },
+    {
+      "fqn": "leyyo.outbox.OutboxSchemaConfig",
+      "kind": "config",
+      "name": "OutboxSchemaConfig",
+      "package": "@leyyo/outbox",
+      "repo": "outbox-mono",
+      "source": "workspaces/base/src/config/outbox-schema.config.ts",
+      "line": 5,
+      "prefix": "OUTBOX_SCHEMA"
+    },
+    {
+      "fqn": "leyyo.outbox.OutboxSettings",
+      "kind": "settings",
+      "name": "OutboxSettings",
+      "package": "@leyyo/outbox",
+      "repo": "outbox-mono",
+      "source": "workspaces/base/src/outbox.settings.ts",
+      "line": 8
     },
     {
       "fqn": "leyyo.payment.adyen.PaymentAdyenConfig",
@@ -49020,7 +49129,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 204,
+      "line": 207,
       "targets": [
         "method"
       ]
@@ -49032,7 +49141,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 200,
+      "line": 203,
       "targets": [
         "method"
       ]
@@ -49044,7 +49153,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 208,
+      "line": 211,
       "targets": [
         "method"
       ]
@@ -49056,7 +49165,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 179,
+      "line": 182,
       "targets": [
         "method"
       ]
@@ -49146,7 +49255,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 171,
+      "line": 174,
       "targets": [
         "class"
       ]

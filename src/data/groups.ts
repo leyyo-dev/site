@@ -155,6 +155,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/state-machines/', label: 'State machines' },
       { link: '/delayed-jobs/', label: 'Delayed jobs' },
       { link: '/resilience/', label: 'Retries and circuit breakers' },
+      { link: '/outbox/', label: 'Outbox' },
       { link: '/outbox-sagas/', label: 'Outbox and sagas' },
       { link: '/flow-engine/', label: 'Flow engine' },
     ],

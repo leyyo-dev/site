@@ -37,7 +37,7 @@
           "title": "Metrics behind a token, and who the pod is: `/infra/metrics`, `/infra/info`",
           "isPlanned": false,
           "line": 113,
-          "body": "**Situation.** `/metrics` leaks route names, error counts and the versions of libraries; on most\nservices it is open to anyone who reaches the pod. When an incident starts, the first questions\nare which version, which commit, which node and how long it has been up.\n\n**In NestJS.** `@willsoto/nestjs-prometheus` serves prom-client's metrics on an open controller;\nprotecting it means extending the controller. An info endpoint is written by hand.\n\n**What Leyyo offers.** The metrics are behind `metricsAccess`: the bearer token of\n`INFRA_METRICS_TOKEN` by default, failing closed outside a developer machine or `development`. A\nteam may put another check in its place:\n\n```ts\nimport { metricsAccess } from '@leyyo/app-infra';\n\nmetricsAccess.use(async ({ headers }) =>\n  (await apiKeys.isValid(headers['api-key']))\n    ? { isAllowed: true }\n    : { isAllowed: false, challenge: 'ApiKey' },\n);\n```\n\n`/infra/info` answers `ServiceInfo`: the name and version, the version of `@leyyo/core`, the\nenvironment, the region, the commit, the build time, the pod, its node, namespace and address,\nthe uptime, the stage, the deferred work not settled yet (`backgroundWorkPending`: what a stop\nwould wait for, the work answers handed to `asl.defer`) and, on demand, the runtime dependencies\n(`INFRA_INFO_DEPENDENCIES`: `none` by default, `declared` or `resolved`). A package adds a part of\nits own with `serviceInfoReader.addPart(...)`.\n\n**What it brings.**\n\n- No open metrics endpoint in `test`, `staging` or `production` by accident.\n- Every metric has the `service` and `env` labels, and the HTTP metrics of `@leyyo/server`\n  (`http_server_requests_total`, `http_server_request_duration_seconds`) are attached on their\n  own.\n- prom-client is re-exported as `prometheus`, so services never install a second copy.\n- Before a pod is drained, one request tells whether work deferred after its answers is still\n  running; the gauge `background_work_pending` shows the same count on a dashboard.",
+          "body": "**Situation.** `/metrics` leaks route names, error counts and the versions of libraries; on most\nservices it is open to anyone who reaches the pod. When an incident starts, the first questions\nare which version, which commit, which node and how long it has been up.\n\n**In NestJS.** `@willsoto/nestjs-prometheus` serves prom-client's metrics on an open controller;\nprotecting it means extending the controller. An info endpoint is written by hand.\n\n**What Leyyo offers.** The metrics are behind `metricsAccess`: the bearer token of\n`INFRA_METRICS_TOKEN` by default, failing closed outside a developer machine or `development`. A\nteam may put another check in its place:\n\n```ts\nimport { metricsAccess } from '@leyyo/app-infra';\n\nmetricsAccess.use(async ({ headers }) =>\n  (await apiKeys.isValid(headers['api-key']))\n    ? { isAllowed: true }\n    : { isAllowed: false, challenge: 'ApiKey' },\n);\n```\n\n`/infra/info` answers `ServiceInfo`: the name and version, the version of `@leyyo/core`, the\nenvironment, the region, the commit, the build time, the pod, its node, namespace and address,\nthe uptime, the stage, the deferred work not settled yet (`backgroundWorkPending`: what a stop\nwould wait for, the work answers handed to `asl.defer`) and, on demand, the runtime dependencies\n(`INFRA_INFO_DEPENDENCIES`: `none` by default, `declared` or `resolved`). A package adds a part of\nits own with `serviceInfoReader.addPart(...)`.\n\n**What it brings.**\n\n- No open metrics endpoint in `test`, `staging` or `production` by accident.\n- Every metric has the `service` and `env` labels, and the HTTP metrics of `@leyyo/server`\n  (`http_server_requests_total`, `http_server_request_duration_seconds`) are attached on their\n  own.\n- The Prometheus client (`@prometheus-io/client`, the successor of the deprecated prom-client) is\n  re-exported as `prometheus`, so services never install a second copy.\n- Before a pod is drained, one request tells whether work deferred after its answers is still\n  running; the gauge `background_work_pending` shows the same count on a dashboard.",
           "labels": [
             {
               "id": "app-u23",
@@ -49,7 +49,7 @@
                   "name": "the service info counts the deferred work that has not settled yet",
                   "package": "@leyyo/app-infra",
                   "file": "workspaces/infra/test/health.test.ts",
-                  "line": 156
+                  "line": 184
                 }
               ]
             }
@@ -60,7 +60,7 @@
           "slug": "app-u149",
           "title": "Probes that do not tell what the service runs on (2026-11-24)",
           "isPlanned": false,
-          "line": 155,
+          "line": 156,
           "body": "**Situation.** The probe routes answer without credentials, since Kubernetes calls them without\nany. Anyone who reaches a pod (another workload in the cluster, a gateway rule written too wide)\nreads from `/ready` which databases, caches and services the application uses and why it is\ndown, and from `/info` the exact versions of its libraries: enough to fingerprint the service and\npick the known vulnerabilities to try.\n\n**In NestJS.** `@nestjs/terminus` answers the full report (`info`, `error`, `details`) on the\nhealth route to every caller; hiding it means a second route or a guard written by hand.\n\n**What Leyyo offers.** An anonymous `/infra/ready` answers only `{ status }`, with the same HTTP\nstatus (200, or 503 when `DOWN`), which is all a probe reads. The full report (the checks with\ntheir `details`, `required` and `usedBy`, and the `reason` of a `DOWN`) goes to a caller that\n`metricsAccess` lets read the metrics, the bearer token of `INFRA_METRICS_TOKEN` by default.\n`/infra/info` lists no dependency versions unless `INFRA_INFO_DEPENDENCIES` asks for them.\n\n```bash\nINFRA_PUBLIC_READY_DETAILS=true   # the full report of /infra/ready for every caller\nINFRA_INFO_DEPENDENCIES=declared  # or resolved: the dependencies in /infra/info\n```\n\n**What it brings.**\n\n- A probe route that is reached by mistake tells nothing but up or down.\n- The details stay one header away for the people who run the service, with the credentials they\n  use for the metrics already.\n- A service that relied on the earlier defaults (the dependency ranges in `/infra/info`, the\n  full report for every caller) turns them back on with the two variables above.\n\n**Why it is shaped this way.** The probes must stay open for Kubernetes, so what they say is cut\ndown instead of closing them. The metrics credentials already mark who may see the inside of a\nservice, so the details follow them rather than a second secret.",
           "labels": [
             {
@@ -73,7 +73,7 @@
                   "name": "/infra/info lists no dependency versions by default",
                   "package": "@leyyo/app-infra",
                   "file": "workspaces/infra/test/health.test.ts",
-                  "line": 244
+                  "line": 272
                 },
                 {
                   "id": "app-t148",
@@ -98,7 +98,7 @@
           "slug": "app-u24",
           "title": "Serving `/infra` on a port of its own (planned, todo [2])",
           "isPlanned": true,
-          "line": 191,
+          "line": 192,
           "body": "**Situation.** The probes and the metrics live on the same port as the API. Whatever stands in\nfront of the service (an ingress, a gateway) must be told never to route `/infra`, and one wrong\nrule exposes them.\n\n**In NestJS.** A second `NestFactory.create` on another port, or a second HTTP server by hand.\n\n**What Leyyo plans.** An option, like `management.server.port` of Spring Boot Actuator, to serve\nthe `/infra` routes on a port of their own: Kubernetes and Prometheus call that port, the Service\nopens only the main one. One port stays the default. Whether it belongs here or to `@leyyo/server`\n(a second listener of the HTTP server provider) is still open.",
           "labels": [{ "id": "app-u24", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -107,7 +107,7 @@
           "slug": "app-u25",
           "title": "One span per call, with the same names in logs and traces (`@leyyo/app-otel`)",
           "isPlanned": true,
-          "line": 206,
+          "line": 207,
           "body": "**Situation.** A trace shows the HTTP request and the database query, but not which handler ran,\nand a message consumed from Kafka starts a new trace. The logs call the route `path` and the\ntrace `http.route`, so jumping from one to the other is guesswork.\n\n**In NestJS.** The OpenTelemetry Node SDK with `@opentelemetry/instrumentation-nestjs-core`, or\n`nestjs-otel`, gives spans for controllers and handlers and is in scope close to Leyyo. The names\nof the log fields and the span attributes are aligned by the team, and a refused request (4xx) is\noften marked as an error.\n\n**What Leyyo offers.** `compileHandler` of the core gives every handler call a span, whatever its\ntransport (HTTP, GraphQL, gRPC, WebSocket, events, cron, ...). Its attributes are the call fields\nwhose rule names an OpenTelemetry attribute, and the log lines carry the same names. `traceparent`\ngoes into outgoing HTTP calls, gRPC calls and produced messages.\n\n```bash\nnode --import @leyyo/app-otel/register dist/main.js\n```\n\n```ts\nimport '@leyyo/app-otel';\n```\n\n**What it brings.**\n\n- One name per value in logs and traces; every log line in a span carries `traceId` and `spanId`.\n- Only a failure (5xx) marks a span as an error; a refused call (4xx) does not raise alerts.\n- The settings are the `OTEL_*` keys of the specification, so the Collector, the Kubernetes\n  operator and the service agree; `OTEL_EXPORTER_OTLP_HEADERS` is a secret and a broken value\n  fails the start naming the key, never the value.\n- Tests: `new OtelHost().open(new InMemorySpanExporter(), { isImmediate: true })`.\n\n**Why it is shaped this way.** Metrics stay with `@leyyo/app-infra`; the Collector scrapes its\nPrometheus endpoint, so a service has one way to export each signal.",
           "labels": [{ "id": "app-u25", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -116,7 +116,7 @@
           "slug": "app-u167",
           "title": "Tracing on, no Collector: the pod still stops cleanly (`@leyyo/app-otel`)",
           "isPlanned": false,
-          "line": 244,
+          "line": 245,
           "body": "**Situation.** Tracing is switched on in every environment, but the Collector is not always\nthere: a developer machine, a test cluster, a Collector being redeployed, a network policy that\ndrops the traffic. At the stop the last flush waits for an answer that never comes, the pod is\nkilled by `SIGKILL` at the end of its grace period, and the stop is reported as failed with exit\ncode 1, so a missing piece of observability looks like a broken service.\n\n**In NestJS.** The OpenTelemetry Node SDK is shut down by hand in `onApplicationShutdown`\n(`sdk.shutdown()`); bounding it, telling a missing Collector from a bug and deciding whether the\nprocess exits with an error is code each team writes itself.\n\n**What Leyyo offers.** The start never connects to the Collector. At the stop, the last flush is\nbounded by `OTEL_EXPORTER_OTLP_TIMEOUT` (10 seconds by default, its retries included) and by the\nshutdown hook's own time. A Collector that cannot be reached or does not answer costs only the\nspans still buffered: one `warn` from `leyyo.otel.OtelHost` with the `endpoint` (no credentials)\nand the cause or `timeoutMs`, and the stop succeeds with exit code 0. A programming error of the\nexporter still fails the stop.\n\n```bash\nOTEL_EXPORTER_OTLP_TIMEOUT=3000         # each export and the last flush, in ms\nOTEL_EXPORTER_OTLP_TRACES_TIMEOUT=2000  # the traces only, over the one above\n```\n\n**What it brings.**\n\n- Tracing can stay on everywhere; a missing Collector never fails a start, a stop or a rolling\n  deploy.\n- A known upper bound for the last flush, inside the drain's own budget.\n- One line that says where the spans should have gone, without the credentials of the endpoint.\n- A time limit that is not a positive number fails the start naming the key (`ConfigValueError`).\n\n**Why it is shaped this way.** Traces are best effort; losing the last buffered spans is cheaper\nthan a stop that hangs or an exit code that pages someone. A bug is not the Collector's absence,\nso it still surfaces.",
           "labels": [
             {
@@ -147,7 +147,7 @@
           "slug": "app-u26",
           "title": "Bulk requests through the real routes (`@leyyo/app-bulk`)",
           "isPlanned": true,
-          "line": 282,
+          "line": 283,
           "body": "**Situation.** A screen needs an order, its customer and a list of lines: three calls, each with\nits round trip through the gateway. Mobile clients on a slow network feel every one of them.\n\n**In NestJS.** Nothing. A team writes a batch endpoint that calls services directly, skipping the\nguards, pipes and interceptors of the routes, or a GraphQL layer only for this.\n\n**What Leyyo offers.** One `POST /{basic-name}/bulk` with entries by key. Each entry goes through\n`httpServer.dispatch` of `@leyyo/server`, with the same input pipeline, policies and errors as a\nrequest of its own, without a network:\n\n```json\n{\n  \"order\": { \"method\": \"GET\", \"path\": \"/orders/7\", \"query\": { \"expand\": [\"lines\"] } },\n  \"created\": { \"method\": \"POST\", \"path\": \"/orders\", \"body\": { \"title\": \"new\" } }\n}\n```\n\nThe answer is always 200, with a result per key: its own `status`, `headers` and `body`.\n\n**What it brings.**\n\n- No second code path: authorization, validation and errors are those of the routes.\n- An entry fails alone; every entry inherits the headers of the bulk request (authorization,\n  correlation id, language) and may add its own.\n- Safe by default: no nested bulk (`NestedBulkError`), no entry reaches Leyyo's own endpoints\n  (probes, metrics, hooks, docs), at most `BULK_MAX_ENTRIES` (50) entries and `BULK_CONCURRENCY`\n  (10) at a time.\n- The shapes (`BulkRequestBody`, `BulkResponseBody`) are in `@leyyo/app-types`, shared with front\n  ends.",
           "labels": [{ "id": "app-u26", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -156,7 +156,7 @@
           "slug": "app-u27",
           "title": "Config changes while running, with rollback (`@leyyo/app-config`, 2026-11-11)",
           "isPlanned": true,
-          "line": 316,
+          "line": 317,
           "body": "**Situation.** A pool is too small under load, a timeout too short. Changing an environment\nvariable means a new rollout of every pod, for one number. And when a team does change values at\nruntime, a wrong value or a listener that throws leaves the service half changed.\n\n**In NestJS.** `@nestjs/config` loads the values once, at start. Changing them while running is\ncode by hand, with no rule on which fields may change, no check of the whole section and no\nrollback.\n\n**What Leyyo offers.** A field changes while running only when someone listens to it; `@Sealed`\nfields never change, `@Secret` ones only through a rotation. A change is checked for the whole\nsection, the listeners run, and a failing or slow listener puts the section back.\n\n```ts\n@Config('shop.Db', { prefix: 'DB', path: 'shop.db' })\nclass DbConfig {\n  @Field('leyyo.core.PlainText')\n  @ConfigKey()\n  @Sealed()\n  host = 'db.local';\n  @Field('leyyo.core.Integer')\n  @ConfigKey({ validate: (v) => Number(v) <= 100 })\n  poolSize = 10;\n}\n\n@Injectable()\nclass Pool {\n  @OnConfigChange(DbConfig, 'poolSize')\n  resize(next: number, previous: number): void {\n    // ...\n  }\n}\n\nconst results = await configChanges.apply(\n  { 'shop.db': { poolSize: 20 } },\n  { actor: 'ops', reason: 'load' },\n);\n```\n\n**What it brings.**\n\n- A value that does not fit refuses the whole change (`ConfigChangeRefusedError`); the old values\n  stay.\n- A failing listener, or one slower than `CONFIG_CHANGES_HANDLER_TIMEOUT_MS` (30 s), rolls the\n  section back and tells the listeners that had run (`ConfigChangeRolledBackError`).\n- `apply` never throws for the data: each section ends `applied`, `unchanged`, `refused` or\n  `rolled-back`, logged and kept in `audit` with secrets masked.\n- The mounted settings files are watched, and `configChanges.schema()` lists the sealed, secret\n  and open fields, so a config server offers only what can change.\n\n**Why it is shaped this way.** Moved out of the core on 2026-11-11: the core keeps only who\nlistens (`config.onChange`, `settings.onChange`, `@OnConfigChange`) and the markers; without this\npackage values stay as they were loaded, and a service that needs no runtime changes loads none\nof this code.",
           "labels": [{ "id": "app-u27", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -165,7 +165,7 @@
           "slug": "app-u28",
           "title": "A config server client that starts without its server (`@leyyo/app-config-client`, 2026-11-13)",
           "isPlanned": true,
-          "line": 374,
+          "line": 375,
           "body": "**Situation.** Values per service and environment kept in one place, with history and rollback,\nlike Spring Cloud Config. But a config server that is down must not keep every service from\nstarting.\n\n**In NestJS.** Nothing native; a custom loader in `ConfigModule.forRoot({ load: [...] })` that\ncalls the server at start, and the start fails when it does not answer.\n\n**What Leyyo offers.** The client loads the values at the bootstrap stage with one HTTP call\nthrough an HTTP client the application attached; they are a layer above the mounted settings\nfile.\n\n```ts\nimport { configServer } from '@leyyo/app-config-client';\nimport { HttpClient } from '@leyyo/http';\n\nnew HttpClient({ name: 'config-server', baseUrl: config.get(AppConfig).configServerUrl }).attach();\nconfigServer.use({ client: 'config-server', environment: 'prod' });\n```\n\n**What it brings.**\n\n- When the server cannot be reached, the pod starts on the layers below (the mounted ConfigMap is\n  the last copy the deploy wrote), logs `config server down` once and retries in the background\n  as an optional connection; once it answers, its values are applied like a change while running.\n- Changes while running come over the hub (`hubAreas.config(...)`), and every pod reports its\n  outcome on `config.results`; the server shows them per pod.\n- Secrets are never stored on the server; they change only by a rotation (`isRotation: true`).\n- Tests use `ConfigServerMemory` of `@leyyo/app-config-client/testing`, with `isDown` to try the\n  start without the server.\n\n**Why it is shaped this way.** A change refused or rolled back on some pods is not rolled back on\nthe others; each pod tells its result, and a rollback is a new change, never an edit of history.",
           "labels": [{ "id": "app-u28", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -174,7 +174,7 @@
           "slug": "app-u29",
           "title": "The config server itself (planned, todo [4])",
           "isPlanned": true,
-          "line": 411,
+          "line": 412,
           "body": "**Situation.** The client and its contract exist; the server that keeps the values per service\nand environment, the history, the rollback and the results of each pod does not yet.\n\n**What Leyyo plans.** The server is an application of impala-rd, built at the end with the other\nimpala-rd work, together with how a service and the server prove who they are. Until then the\nclient calls with the authorization of the HTTP client the application attached, and the changes\ncome signed over the hub.",
           "labels": [{ "id": "app-u29", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -183,7 +183,7 @@
           "slug": "app-u30",
           "title": "Pausing readers on every pod from the hub (2026-11-10)",
           "isPlanned": true,
-          "line": 423,
+          "line": 424,
           "body": "**Situation.** A downstream database is being migrated, or a poison message keeps crashing a\nconsumer. The team wants to stop one consumer group, on every pod, now, without a deploy, and\nstart it again later. A pod that starts in the meantime must start paused.\n\n**In NestJS.** `@nestjs/microservices` has no pause for a running consumer; kafkajs' `pause()` is\nper process. Pausing every pod, and keeping the pause for pods that start later, is code by hand.\n\n**What Leyyo offers.** `hubAreas.messaging()` makes every messaging base (broker, queue, pubsub,\nmqtt) listen to `{area}.pause-reader` and `{area}.resume-reader` on every pod, for the areas\nlisted in `HUB_MESSAGING_COMMANDS`. A command names readers by the fields of their endpoints\n(`service`, `pod`, `source`, `target`, `group`); a field left out matches every reader.\n\n```ts\nimport { hubAreas } from '@leyyo/app-hub';\n\nhubAreas.messaging(); // with HUB_MESSAGING_COMMANDS=broker;queue\n```\n\n**What it brings.**\n\n- One command from the central application reaches every pod.\n- A pause holds until a resume lifts it; a pod asks for the pauses that hold at start\n  (`{area}.paused-readers`), and a reader that starts later starts paused.\n- Off by default: an area not listed is not even listened to.",
           "labels": [{ "id": "app-u30", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -192,7 +192,7 @@
           "slug": "app-u31",
           "title": "Log levels from the center, audited before applied (`hubAreas.logger`)",
           "isPlanned": true,
-          "line": 452,
+          "line": 453,
           "body": "**Situation.** An incident in production needs `debug` on one logger of one service, now, and\nback to `info` later. A redeploy changes the pods and maybe the bug.\n\n**In NestJS.** The Nest logger has no runtime level per logger; with pino or winston a team writes\nan admin endpoint per service, and it changes only the pod that answered.\n\n**What Leyyo offers.** With `@leyyo/log-levels` installed, `hubAreas.logger(logLevels)` feeds the\nlevels the central application sets into the over-the-air layer, on every pod; a pod that starts\ntakes the levels that hold (`HUB_LOGGER_SHOULD_FETCH_ON_START`).\n\n```ts\nimport { hubAreas } from '@leyyo/app-hub';\nimport { logLevels } from '@leyyo/log-levels';\n\nlogLevels.install();\nhubAreas.logger(logLevels);\n```\n\n**What it brings.**\n\n- A level set from the center stays until the next command, also across restarts.\n- Every change is written before it applies, at `warn`, through `leyyo.audit.hub`, and no level\n  set over the air reaches the loggers under `leyyo.audit`: a `*: silent` cannot hide itself.\n- Off by default (`HUB_LOGGER_CAN_SET_LEVELS`); a deployment turns it on.",
           "labels": [{ "id": "app-u31", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -201,7 +201,7 @@
           "slug": "app-u32",
           "title": "Watched errors, folded (`hubAreas.errors`, 2026-11-10)",
           "isPlanned": true,
-          "line": 481,
+          "line": 482,
           "body": "**Situation.** Product wants a message when `PaymentDeclinedError` happens in any service; ops\nwants a ticket when `company.invoice.*` errors appear. Writing it into each handler spreads the\nconcern everywhere, and during an outage it floods whatever receives it.\n\n**In NestJS.** An exception filter per application that forwards errors to Sentry or a webhook;\nwhich errors are forwarded is in code, and changing the list is a deploy.\n\n**What Leyyo offers.** The central application names the errors it wants to hear of\n(`errors.watch-changed`: `{ \"on\": [\"company.invoice.*\"], \"off\": [\"leyyo.*\"] }`); each watched error\ngoes up as `errors.raised` when it is created, once, in its public form (never its sensitive\nvalues).\n\n```ts\nhubAreas.errors();\n```\n\n**What it brings.**\n\n- The list changes at runtime, on every pod, without a deploy; while nothing is watched an error\n  costs one check.\n- A flood never floods the hub: the errors of one name are folded per `HUB_ERRORS_WINDOW_MS`\n  (10 s) into one message with `count` and `firstAt`, and a pod sends at most\n  `HUB_ERRORS_MAX_PER_SECOND` (20) messages a second.\n- An error created while one is being told is never watched, so a failing transport cannot feed\n  the watcher with itself.",
           "labels": [{ "id": "app-u32", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -210,7 +210,7 @@
           "slug": "app-u33",
           "title": "Hub areas: opt-in, signed, audited (2026-11-15)",
           "isPlanned": true,
-          "line": 511,
+          "line": 512,
           "body": "**Situation.** Anyone who can publish to the broker could send `logger.levels-changed` with\n`{\"levels\":{\"*\":\"silent\"}}` and silence every service, or change config values. A remote control\nchannel is an attack surface.\n\n**In NestJS.** There is no remote control channel, so there is nothing to protect; but the admin\nendpoints a team writes for the same purpose rarely get signatures, replay protection or an audit\nline.\n\n**What Leyyo offers.** The areas that change what a service does are off by default\n(`HUB_LOGGER_CAN_SET_LEVELS`, `HUB_ERRORS_CAN_WATCH`, `HUB_CONFIG_CAN_CHANGE`); registering one in\ncode only makes it possible, the deployment turns it on. Every downstream message is checked with\n`HUB_SIGNING_KEY` (HMAC-SHA256, a 5 minute window, replays refused, a previous key for rotation)\nbefore an area sees it; each area may have its own key (`HUB_CONFIG_SIGNING_KEY`, ...). What the\nareas send up is signed with `HUB_REPORT_KEY`.\n\n**What it brings.**\n\n- A config server that holds only the config key cannot silence the logs.\n- Every change is audited before it applies; the config line names sections and keys, never\n  values.\n- A version applied already is refused, beyond the signature's window.\n\n**Why it is shaped this way.** The signature check lives in the hub of `@leyyo/core` (section 6.12\nof `docs/hooks.md` in leyyo/common-mono); until the core with it is published, this repository runs\non the published core, where the opt-in and the audit lines work but the signature is not checked.",
           "labels": [{ "id": "app-u33", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -219,7 +219,7 @@
           "slug": "app-u171",
           "title": "A host root that answers its files (`@leyyo/app-web`)",
           "isPlanned": false,
-          "line": 541,
+          "line": 542,
           "body": "**Situation.** A service that is the root of its own host (`https://orders.example.com`) is asked\nfor files it never wrote: browsers ask for `/favicon.ico`, crawlers for `/robots.txt`, language\nmodel agents for `/llms.txt`, security researchers for `/.well-known/security.txt`, API tooling\nfor `/.well-known/api-catalog`. Each is a 404 and a line of noise in the logs; worse, an API that\ndoes not say `Disallow: /` may be crawled, and a researcher who finds a hole has no address to\nreport it to.\n\n**In NestJS.** `@nestjs/serve-static` serves a folder, and a team writes the files by hand, or a\ncontroller per file. The standards' details (the root path outside the global prefix, the\n`Expires` of security.txt, the linkset media type and `Link` header of the API catalog, which API\ndocuments are really served in this environment) are each team's own code.\n\n**What Leyyo offers.** `WebHost` in the container next to `HttpServerHost` serves the six files at\nthe root of the host, outside the context path: Leyyo's icon, a `robots.txt` that keeps crawlers\nout (RFC 9309), an `llms.txt` made from the service's name, `TITLE`, version and its served API\ndocuments (llmstxt.org; `/llms-full.txt` with the documents' text behind `WEB_LLMS_FULL`), a\n`security.txt` (RFC 9116) as soon as `WEB_SECURITY_CONTACT` is set, with an `Expires` that moves\nonce a day, and an API catalog (RFC 9727, a linkset of RFC 9264) with its\n`Link: rel=\"api-catalog\"`. A file of the application in `src/assets/web/` wins over the default\nand is served even where the default is off.\n\n```bash\nWEB_SECURITY_CONTACT=security@example.com,https://example.com/report\nWEB_SECURITY_POLICY=https://example.com/security-policy\n```\n\n**What it brings.**\n\n- No 404s and no log lines for the files every client asks for.\n- An API is not indexed unless the team ships its own `robots.txt`.\n- A security contact with one key; a bare e-mail address becomes `mailto:`.\n- Agents and API tooling find the documents the service really serves, and only those: a\n  document not served in production (`API_DOC_IS_SERVED`) is never named.\n- Public, cached answers (`WEB_MAX_AGE_SECONDS`) with an `ETag` and 304, so a CDN can hold them.\n\n**Why it is shaped this way.** The standards fix the paths at the root of the host, so the files\nsit outside the context path and run no middleware; behind the path of a gateway they would never\nbe read. The links are root-relative, so a forged `Host` header changes nothing. The files of a\nweb application (a manifest, a sitemap) belong to that application, not to a back-end package.",
           "labels": [
             {
@@ -250,8 +250,8 @@
           "slug": "app-u34",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 585,
-          "body": "- **Local events** (`@leyyo/app-events`): `defineLocalEvent`, `localEvents.emit`,\n  `@OnLocalEvent`, attached after the bootstrap hooks and removed after the drain. Leyyo adds a\n  typed event object (the data type travels with the name) and a checked dotted name;\n  `@nestjs/event-emitter` is at least as capable, with wildcards and namespaces that Leyyo does\n  not have.\n- **Prometheus metrics** (`metrics.createCounter(...)`): the same prom-client as\n  `@willsoto/nestjs-prometheus`; the gains are the token and the labels described above.",
+          "line": 586,
+          "body": "- **Local events** (`@leyyo/app-events`): `defineLocalEvent`, `localEvents.emit`,\n  `@OnLocalEvent`, attached after the bootstrap hooks and removed after the drain. Leyyo adds a\n  typed event object (the data type travels with the name) and a checked dotted name;\n  `@nestjs/event-emitter` is at least as capable, with wildcards and namespaces that Leyyo does\n  not have.\n- **Prometheus metrics** (`metrics.createCounter(...)`): `@prometheus-io/client`, the\n  successor of the prom-client that `@willsoto/nestjs-prometheus` uses, with the same API; the gains are the token and the labels described above.",
           "labels": [{ "id": "app-u34", "kind": "use-case", "text": null, "tests": [] }]
         }
       ]
@@ -589,7 +589,7 @@
                   "name": "a body that is not JSON goes to the dead letters of the topic at once and is deleted",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 262
+                  "line": 305
                 }
               ]
             },
@@ -690,7 +690,7 @@
                   "name": "its lease is lost before it shows again: the handler is told, the message is not deleted",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 1223
+                  "line": 1266
                 },
                 {
                   "id": "broker-t235",
@@ -711,7 +711,7 @@
                   "name": "the deadline of a message is extended past every try of it; the defaults keep 60 minutes",
                   "package": "@leyyo/broker-gcp",
                   "file": "workspaces/gcp/test/setup.test.ts",
-                  "line": 495
+                  "line": 537
                 },
                 {
                   "id": "broker-t215",
@@ -819,7 +819,7 @@
                   "name": "a received message has its partition and offset in the context",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/kafka.test.ts",
-                  "line": 44
+                  "line": 93
                 },
                 {
                   "id": "broker-t221",
@@ -892,7 +892,7 @@
                   "name": "a broadcast queue is tagged with its group, instance and heartbeat, and keeps messages an hour",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 623
+                  "line": 666
                 }
               ]
             },
@@ -906,21 +906,21 @@
                   "name": "a stale queue of another instance is removed with its subscription; fresh, own, untagged and foreign ones stay",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 664
+                  "line": 707
                 },
                 {
                   "id": "broker-t48",
                   "name": "missing permissions are logged and never break the consumer",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 782
+                  "line": 825
                 },
                 {
                   "id": "broker-t75",
                   "name": "a broadcast subscription Service Bus deleted on idle is created again",
                   "package": "@leyyo/broker-azure",
                   "file": "workspaces/azure/test/setup.test.ts",
-                  "line": 270
+                  "line": 315
                 }
               ]
             },
@@ -934,7 +934,7 @@
                   "name": "a stale time not above twice the heartbeat stops the connect",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 834
+                  "line": 877
                 }
               ]
             }
@@ -979,14 +979,14 @@
                   "name": "a task run declares the producers but subscribes no listener; the broker opens on its first publish",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 95
+                  "line": 96
                 },
                 {
                   "id": "broker-t93",
                   "name": "listeners and producers loaded but not in the application are never started",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/app-scope.test.ts",
-                  "line": 74
+                  "line": 136
                 }
               ]
             },
@@ -1014,7 +1014,7 @@
                   "name": "two applications in one process do not share their listeners",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/app-scope.test.ts",
-                  "line": 84
+                  "line": 146
                 }
               ]
             },
@@ -1066,7 +1066,7 @@
                   "name": "an optional broker that cannot open lets the start go on, fails fast, comes back and subscribes its listeners",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 45
+                  "line": 46
                 }
               ]
             },
@@ -1080,35 +1080,35 @@
                   "name": "a throttled, timed-out or too large publish fails that call only; the connection stays up",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 132
+                  "line": 133
                 },
                 {
                   "id": "broker-t138",
                   "name": "refused credentials or grants fail the call with BrokerAuthenticationError; the connection stays up",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 270
+                  "line": 271
                 },
                 {
                   "id": "broker-t55",
                   "name": "throttling, a timeout and a message too large fail the call only; the rest marks the broker down",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 932
+                  "line": 975
                 },
                 {
                   "id": "broker-t58",
                   "name": "a failed receive reports the broker down; the next receive that works reports it up",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 1019
+                  "line": 1062
                 },
                 {
                   "id": "broker-t216",
                   "name": "a message too large, a full queue or a quota, and a timeout fail the call only, by the code of librdkafka",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 204
+                  "line": 302
                 }
               ]
             },
@@ -1122,21 +1122,21 @@
                   "name": "a consumer is listed running, with the message in hand and its lag where the driver reads it",
                   "package": "@leyyo/broker-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 163
+                  "line": 199
                 },
                 {
                   "id": "broker-t301",
                   "name": "the check lists the consumers with their lag; one whose loop ended makes it DOWN",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 329
+                  "line": 330
                 },
                 {
                   "id": "broker-t302",
                   "name": "the lag read at a check goes to broker_consumer_lag_messages by the group without its instance",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 426
+                  "line": 427
                 }
               ]
             }
@@ -1219,7 +1219,7 @@
                   "name": "the partitions of the instance go up after the rebalance",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/kafka.test.ts",
-                  "line": 84
+                  "line": 133
                 }
               ]
             },
@@ -1400,21 +1400,21 @@
                   "name": "a publish past callTimeoutMs fails with BrokerTimeoutError (504); the connection stays up",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 171
+                  "line": 172
                 },
                 {
                   "id": "broker-t136",
                   "name": "an open past callTimeoutMs fails with BrokerTimeoutError; the open that ends later leaves the broker open",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 235
+                  "line": 236
                 },
                 {
                   "id": "broker-t139",
                   "name": "a close whose connection never closes ends within callTimeoutMs and says so once",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 287
+                  "line": 288
                 }
               ]
             },
@@ -1428,28 +1428,28 @@
                   "name": "a consumer that starts after its call timed out is stopped at once",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 194
+                  "line": 195
                 },
                 {
                   "id": "broker-t137",
                   "name": "callTimeoutMs 0 turns the limit off; a value out of its range is refused",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 249
+                  "line": 250
                 },
                 {
                   "id": "broker-t140",
                   "name": "the start of a consumer gets a signal that aborts when its call runs out of time",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 308
+                  "line": 309
                 },
                 {
                   "id": "broker-t60",
                   "name": "a delete that never answers is cut at callTimeoutMs; the loop goes on, the broker stays up",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 1153
+                  "line": 1196
                 },
                 {
                   "id": "broker-t261",
@@ -1487,7 +1487,7 @@
                   "name": "the client reconnects without end, and a connection that closed is opened again with its consumers",
                   "package": "@leyyo/broker-nats",
                   "file": "workspaces/nats/test/nats.test.ts",
-                  "line": 74
+                  "line": 119
                 },
                 {
                   "id": "broker-t244",
@@ -1501,7 +1501,7 @@
                   "name": "a subscription the server ended (deleted, expired, denied) is created and opened again",
                   "package": "@leyyo/broker-gcp",
                   "file": "workspaces/gcp/test/setup.test.ts",
-                  "line": 337
+                  "line": 379
                 }
               ]
             },
@@ -1515,21 +1515,21 @@
                   "name": "the close of a stop opens nothing again",
                   "package": "@leyyo/broker-gcp",
                   "file": "workspaces/gcp/test/setup.test.ts",
-                  "line": 385
+                  "line": 427
                 },
                 {
                   "id": "broker-t75",
                   "name": "a broadcast subscription Service Bus deleted on idle is created again",
                   "package": "@leyyo/broker-azure",
                   "file": "workspaces/azure/test/setup.test.ts",
-                  "line": 270
+                  "line": 315
                 },
                 {
                   "id": "broker-t54",
                   "name": "a queue removed under its running consumer is created, subscribed and tagged again",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 904
+                  "line": 947
                 },
                 {
                   "id": "broker-t245",
@@ -1588,14 +1588,14 @@
                   "name": "the connection fields are sealed, so a change while running never touches them; tuning fields stay open",
                   "package": "@leyyo/broker-gcp",
                   "file": "workspaces/gcp/test/setup.test.ts",
-                  "line": 295
+                  "line": 337
                 },
                 {
                   "id": "broker-t76",
                   "name": "the connection fields are sealed, so a change while running never touches them; tuning fields stay open",
                   "package": "@leyyo/broker-azure",
                   "file": "workspaces/azure/test/setup.test.ts",
-                  "line": 409
+                  "line": 454
                 }
               ]
             }
@@ -1626,14 +1626,14 @@
                   "name": "a stop ends a batch at its next message: the rest is given back unhandled",
                   "package": "@leyyo/broker-aws",
                   "file": "workspaces/aws/test/setup.test.ts",
-                  "line": 378
+                  "line": 421
                 },
                 {
                   "id": "broker-t288",
                   "name": "a stop ends a batch at its next message: the rest is given back unhandled",
                   "package": "@leyyo/broker-azure",
                   "file": "workspaces/azure/test/setup.test.ts",
-                  "line": 336
+                  "line": 381
                 },
                 {
                   "id": "broker-t289",
@@ -1647,7 +1647,7 @@
                   "name": "a stop gives back the messages queued behind the one in hand (NACK); that one finishes",
                   "package": "@leyyo/broker-gcp",
                   "file": "workspaces/gcp/test/setup.test.ts",
-                  "line": 205
+                  "line": 247
                 }
               ]
             },
@@ -1939,28 +1939,28 @@
                   "name": "a partition that falls behind is paused, and resumed once half of it is done",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 626
+                  "line": 724
                 },
                 {
                   "id": "broker-t341",
                   "name": "the next offset of each handled message is committed; a message given back drops those behind it and is read again",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 657
+                  "line": 755
                 },
                 {
                   "id": "broker-t343",
                   "name": "a revoke waits for the message in hand of its partitions, commits it and drops the rest",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 685
+                  "line": 783
                 },
                 {
                   "id": "broker-t296",
                   "name": "the driver counts the deliveries of an offset given back, per partition",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 442
+                  "line": 540
                 }
               ]
             }
@@ -2070,21 +2070,21 @@
                   "name": "a pushed listener opens nothing at start; its messages run in their context and are acknowledged, bad data and data that breaks the input go to the dead letters, and wrong deliveries are refused",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/push.test.ts",
-                  "line": 99
+                  "line": 127
                 },
                 {
                   "id": "broker-t358",
                   "name": "single-try gives a failed try back with its wait until the deliveries are spent; in-process tries here; several listeners need a group; a stop gives every message back",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/push.test.ts",
-                  "line": 240
+                  "line": 268
                 },
                 {
                   "id": "broker-t359",
                   "name": "lazy listeners, declared or of @Lazy(), load on their first pushed message; a class without the topic gives its message back",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/push.test.ts",
-                  "line": 312
+                  "line": 340
                 }
               ]
             }
@@ -2115,14 +2115,14 @@
                   "name": "the health check asks the server; no answer within callTimeoutMs is BrokerTimeoutError, a refused grant BrokerAuthenticationError",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 215
+                  "line": 216
                 },
                 {
                   "id": "broker-t218",
                   "name": "the health check asks the cluster for its topics; refused credentials or grants are BrokerAuthenticationError",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 267
+                  "line": 365
                 },
                 {
                   "id": "broker-t260",
@@ -2667,7 +2667,7 @@
                   "name": "node-redis loads only when the connection opens; CACHE_REDIS_EAGER is read from its config",
                   "package": "@leyyo/cache-redis",
                   "file": "workspaces/redis/test/lazy.test.ts",
-                  "line": 54
+                  "line": 55
                 }
               ]
             },
@@ -3148,70 +3148,70 @@
                   "name": "a repeat gets the first answer again, exactly, and the handler ran once",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 197
+                  "line": 203
                 },
                 {
                   "id": "caller-t246",
                   "name": "two calls with one key at the same time run the handler once; the other gets 409",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 214
+                  "line": 220
                 },
                 {
                   "id": "caller-t247",
                   "name": "the key with another body is refused with 422, after the call and while it runs",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 237
+                  "line": 243
                 },
                 {
                   "id": "caller-t248",
                   "name": "the order of the body fields does not matter; another route parameter does",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 258
+                  "line": 264
                 },
                 {
                   "id": "caller-t250",
                   "name": "a call whose holder died is taken over once its lease ended",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 321
+                  "line": 327
                 },
                 {
                   "id": "caller-t251",
                   "name": "a 5xx frees the key: the repeat runs the handler again",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 346
+                  "line": 352
                 },
                 {
                   "id": "caller-t252",
                   "name": "a 4xx is kept: the repeat gets the same error without running the handler",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 357
+                  "line": 363
                 },
                 {
                   "id": "caller-t253",
                   "name": "a route that requires the key refuses a call without it with 400; others run it",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 372
+                  "line": 378
                 },
                 {
                   "id": "caller-t255",
                   "name": "keys are scoped by the caller and the tenant, never shared between them",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 393
+                  "line": 399
                 },
                 {
                   "id": "caller-t256",
                   "name": "@Pii fields are encrypted in the store and whole in the replay",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 428
+                  "line": 434
                 }
               ]
             },
@@ -3225,7 +3225,7 @@
                   "name": "a call whose holder died is taken over once its lease ended",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 321
+                  "line": 327
                 }
               ]
             },
@@ -3239,14 +3239,14 @@
                   "name": "@Pii fields are encrypted in the store and whole in the replay",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 428
+                  "line": 434
                 },
                 {
                   "id": "caller-t257",
                   "name": "without @leyyo/protect an answer with @Pii is sent but not stored; the key is freed",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 439
+                  "line": 445
                 }
               ]
             }
@@ -3623,42 +3623,42 @@
                   "name": "the next version by step",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 123
+                  "line": 124
                 },
                 {
                   "id": "cli-t206",
                   "name": "the packages a change touches; a range left moves and raises its package",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 197
+                  "line": 198
                 },
                 {
                   "id": "cli-t211",
                   "name": "the guard wants the changed packages raised and the others untouched",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 381
+                  "line": 382
                 },
                 {
                   "id": "cli-t212",
                   "name": "commit commits what is staged, raises the build number and leaves the rest",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 421
+                  "line": 422
                 },
                 {
                   "id": "cli-t217",
                   "name": "a reset moves every package and the ranges of its scope to one version; the guard takes it only as a reset",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 570
+                  "line": 571
                 },
                 {
                   "id": "cli-t218",
                   "name": "a reset or a commit that fails midway puts the files and the index back and fails as a DeveloperError",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 632
+                  "line": 633
                 }
               ]
             },
@@ -3672,21 +3672,21 @@
                   "name": "only version ranges are left; links, paths and tags stay",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 301
+                  "line": 302
                 },
                 {
                   "id": "cli-t215",
                   "name": "a moved file changes both packages; paths with other letters are read as they are",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 530
+                  "line": 531
                 },
                 {
                   "id": "cli-t222",
                   "name": "a reset refuses a version file it cannot read instead of leaving its package behind",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 802
+                  "line": 803
                 }
               ]
             },
@@ -3700,21 +3700,21 @@
                   "name": "a version file with a change nobody staged stops the commit; a failed commit restores",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 507
+                  "line": 508
                 },
                 {
                   "id": "cli-t219",
                   "name": "a reset refuses a version a registry has at or above; it writes the lock again and commits it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 684
+                  "line": 685
                 },
                 {
                   "id": "cli-t220",
                   "name": "LEYYO_RESET counts only with the token of a running reset, once; one left in the shell is ignored",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 731
+                  "line": 732
                 }
               ]
             }
@@ -3738,14 +3738,14 @@
                   "name": "commits with a message, pushes, tests, builds and publishes what is missing",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 879
+                  "line": 880
                 },
                 {
                   "id": "cli-t229",
                   "name": "a build that does not load in Node.js stops the publish before anything goes out",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1029
+                  "line": 1030
                 }
               ]
             },
@@ -3759,7 +3759,7 @@
                   "name": "a linked worktree keeps the staged message in its own git folder",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1087
+                  "line": 1088
                 }
               ]
             }
@@ -4275,21 +4275,21 @@
                   "name": "an explicit @Field wins over the TypeScript type; a callback or a platform global is no data (cli-421)",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1680
+                  "line": 1708
                 },
                 {
                   "id": "cli-t531",
                   "name": "an interface or alias of one name in two files is refused, not merged; one file merges its declarations",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1726
+                  "line": 1754
                 },
                 {
                   "id": "cli-t532",
                   "name": "an @Infer class under the FQN of a shape or of another class is refused, not merged",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1765
+                  "line": 1793
                 }
               ]
             }
@@ -4313,14 +4313,14 @@
                   "name": "an inline object type is a record under the FQN of its path",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1570
+                  "line": 1598
                 },
                 {
                   "id": "cli-t544",
                   "name": "the object types of a union are named by the value that tells them apart",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1625
+                  "line": 1653
                 }
               ]
             }
@@ -4559,14 +4559,14 @@
                   "name": "a new section goes on top, the old ones and the text above stay as written",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1108
+                  "line": 1109
                 },
                 {
                   "id": "cli-t556",
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1149
+                  "line": 1180
                 }
               ]
             },
@@ -4580,7 +4580,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1149
+                  "line": 1180
                 }
               ]
             },
@@ -4594,7 +4594,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1149
+                  "line": 1180
                 }
               ]
             }
@@ -4917,7 +4917,7 @@
                   "name": "minify keeps class and function names and writes a source map",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 843
+                  "line": 844
                 },
                 {
                   "id": "cli-t237",
@@ -5785,14 +5785,14 @@
                   "name": "they cast as text and integer do",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 980
+                  "line": 982
                 },
                 {
                   "id": "common-t775",
                   "name": "their options come from the record and are checked",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 995
+                  "line": 997
                 },
                 {
                   "id": "cli-t278",
@@ -5924,7 +5924,7 @@
                   "name": "a new conflict is checked at once on the classes known so far, assigned ones too",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/setup.test.ts",
-                  "line": 92
+                  "line": 93
                 }
               ]
             },
@@ -5970,7 +5970,7 @@
                 },
                 {
                   "id": "common-t1017",
-                  "name": "two conflicting decorators cannot share a member; on different members they can",
+                  "name": "two conflicting decorators cannot share a member, also on a plain class; on different members they can",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/setup.test.ts",
                   "line": 37
@@ -5980,7 +5980,7 @@
                   "name": "setup errors are developer errors until running, late setup errors after",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/setup.test.ts",
-                  "line": 131
+                  "line": 132
                 }
               ]
             }
@@ -6213,7 +6213,7 @@
                   "name": "the application registers its guard: its assets are found, its files are its own",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/package-guard.test.ts",
-                  "line": 46
+                  "line": 61
                 },
                 {
                   "id": "common-t1171",
@@ -6245,10 +6245,10 @@
                 },
                 {
                   "id": "common-t878",
-                  "name": "a package registers once; $testReset lets it register again",
+                  "name": "a package registers once, a second copy names both folders; $testReset lets it register again",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/package-guard.test.ts",
-                  "line": 35
+                  "line": 37
                 }
               ]
             }
@@ -6342,7 +6342,7 @@
                   "name": "a type expression that does not parse fails as the class is defined",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/dto.test.ts",
-                  "line": 634
+                  "line": 707
                 }
               ]
             }
@@ -6366,28 +6366,28 @@
                   "name": "a use gives the type argument; its fields are cast and validated with it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/dto.test.ts",
-                  "line": 561
+                  "line": 631
                 },
                 {
                   "id": "common-t473",
                   "name": "arguments nest; a generic DTO needs them all, and only named types take them",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/dto.test.ts",
-                  "line": 582
+                  "line": 652
                 },
                 {
                   "id": "common-t474",
                   "name": "a subclass fixes the parameter with bind and is used without arguments",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/dto.test.ts",
-                  "line": 598
+                  "line": 668
                 },
                 {
                   "id": "common-t475",
                   "name": "a mapped type keeps the open parameters of its base",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/dto.test.ts",
-                  "line": 605
+                  "line": 675
                 },
                 {
                   "id": "doc-t46",
@@ -6408,7 +6408,7 @@
                   "name": "type parameters are unique PascalCase names",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/dto.test.ts",
-                  "line": 614
+                  "line": 684
                 }
               ]
             }
@@ -6474,7 +6474,7 @@
                   "name": "a value of no literal or enum value names the allowed ones, ten at most",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 463
+                  "line": 487
                 }
               ]
             },
@@ -6512,7 +6512,7 @@
                   "name": "a handler without @Input takes its input type from its recorded signature",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 1025
+                  "line": 1038
                 },
                 {
                   "id": "common-t737",
@@ -6547,7 +6547,7 @@
                   "name": "defineShape adds what the type cannot say",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 491
+                  "line": 493
                 },
                 {
                   "id": "common-t1169",
@@ -6582,7 +6582,7 @@
                   "name": "a package that never registers is found from the package that refers to it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1254
+                  "line": 1256
                 }
               ]
             },
@@ -6617,7 +6617,7 @@
                   "name": "a partial type never fills a missing field with a format default",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 839
+                  "line": 841
                 },
                 {
                   "id": "common-t1603",
@@ -6673,14 +6673,14 @@
                   "name": "defineShape without an FQN, after a use, or twice is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 511
+                  "line": 513
                 },
                 {
                   "id": "common-t779",
                   "name": "a package of another major version than the file was written against is a developer warning",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1261
+                  "line": 1263
                 }
               ]
             },
@@ -6694,14 +6694,14 @@
                   "name": "a project's own class rule of a record or of defineShape checks a shape",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 619
+                  "line": 621
                 },
                 {
                   "id": "common-t1448",
                   "name": "a class tag whose FQN no module defines stops the start too",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1195
+                  "line": 1197
                 }
               ]
             },
@@ -6715,14 +6715,14 @@
                   "name": "a record rule of a type whose validator checks fields only is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 677
+                  "line": 679
                 },
                 {
                   "id": "common-t1447",
                   "name": "a tag whose FQN no module defines stops the start, naming the field and the FQN",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1173
+                  "line": 1175
                 }
               ]
             }
@@ -6746,7 +6746,7 @@
                   "name": "a discriminant picks the member; a wrong one is reported at its field",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 933
+                  "line": 935
                 },
                 {
                   "id": "common-t1130",
@@ -7011,7 +7011,7 @@
                   "name": "a Long is read from text and sent as text, an Email and a DateTime as text",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 1704
+                  "line": 1707
                 }
               ]
             },
@@ -7084,28 +7084,28 @@
                   "name": "by default undeclared fields are dropped and logged by key, once a minute",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 703
+                  "line": 705
                 },
                 {
                   "id": "common-t764",
                   "name": "@AllowExtraProperties keeps them, @Strict and extra reject refuse them",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 720
+                  "line": 722
                 },
                 {
                   "id": "common-t766",
                   "name": "too many items or keys are reported, never walked",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 772
+                  "line": 774
                 },
                 {
                   "id": "common-t771",
                   "name": "a @Strict DTO refuses unknown input fields but drops them from an answer",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 905
+                  "line": 907
                 }
               ]
             },
@@ -7126,7 +7126,7 @@
                   "name": "a __proto__ key stays a field of a cast Record",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 507
+                  "line": 531
                 },
                 {
                   "id": "common-t888",
@@ -7140,7 +7140,7 @@
                   "name": "the application default and the marker of a record decide the rest",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 750
+                  "line": 752
                 }
               ]
             }
@@ -7164,21 +7164,21 @@
                   "name": "runs input pipeline, handler, output whitelist, response pipes and serialization",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 158
+                  "line": 161
                 },
                 {
                   "id": "common-t628",
                   "name": "a result that does not fit @Output is a 500",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 205
+                  "line": 208
                 },
                 {
                   "id": "common-t645",
                   "name": "an async iterable becomes a stream of items, each through the output pipeline",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 736
+                  "line": 749
                 },
                 {
                   "id": "common-t462",
@@ -7192,14 +7192,14 @@
                   "name": "a server-set field ignores its input value",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 789
+                  "line": 791
                 },
                 {
                   "id": "common-t770",
                   "name": "a server-set field of a required type takes no input and is not checked before the server sets it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 887
+                  "line": 889
                 }
               ]
             },
@@ -7213,7 +7213,7 @@
                   "name": "a dropped answer field is logged as output, a wrong answer names its @Output",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 253
+                  "line": 256
                 },
                 {
                   "id": "common-t465",
@@ -7227,7 +7227,7 @@
                   "name": "a cast of an answer logs its dropped fields as output, apart from the input",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 868
+                  "line": 870
                 }
               ]
             },
@@ -7453,21 +7453,21 @@
                   "name": "sets status and message as class defaults, inherited ones kept; no code",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 115
+                  "line": 119
                 },
                 {
                   "id": "common-t516",
                   "name": "a 5xx hides the error but keeps the time and the services",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 445
+                  "line": 482
                 },
                 {
                   "id": "common-t518",
                   "name": "a shown 5xx answers as it is; its subclasses too, unless they hide it again",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 461
+                  "line": 498
                 },
                 {
                   "id": "common-t705",
@@ -7530,7 +7530,7 @@
                   "name": "rejects classes that are not BaseErrors and invalid status",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 137
+                  "line": 141
                 }
               ]
             }
@@ -7554,28 +7554,28 @@
                   "name": "revives a registered class from its public JSON",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 156
+                  "line": 160
                 },
                 {
                   "id": "common-t502",
                   "name": "checkRevivable passes for well-formed errors and reports field state",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 201
+                  "line": 205
                 },
                 {
                   "id": "common-t503",
                   "name": "two classes of one name in two packages revive into their own class",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 209
+                  "line": 213
                 },
                 {
                   "id": "common-t513",
                   "name": "an error passed on as it is adds this service; one thrown as another starts again",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 404
+                  "line": 408
                 },
                 {
                   "id": "http-t137",
@@ -7596,21 +7596,21 @@
                   "name": "an unknown error becomes a BaseError keeping its name and a 4xx status, never its code",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 167
+                  "line": 171
                 },
                 {
                   "id": "common-t504",
                   "name": "an unknown error of a client status becomes the class of that status, keeping its name",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 225
+                  "line": 229
                 },
                 {
                   "id": "common-t514",
                   "name": "ERRORS_SERVICES_MAX keeps the last services, 0 leaves the list out",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 417
+                  "line": 454
                 }
               ]
             },
@@ -7624,14 +7624,14 @@
                   "name": "never accepts sensitive values or reserved params; the class decides its status",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 180
+                  "line": 184
                 },
                 {
                   "id": "common-t520",
                   "name": "a peer never picks the status, the group or the code of a known class",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 500
+                  "line": 563
                 }
               ]
             }
@@ -7909,7 +7909,7 @@
                   "name": "the resolvers of one operation share one instance, completed once",
                   "package": "@leyyo/graphql",
                   "file": "workspaces/base/test/graphql-engine.test.ts",
-                  "line": 881
+                  "line": 884
                 },
                 {
                   "id": "test-t44",
@@ -8083,35 +8083,35 @@
                   "name": "runs hooks in dependency order at start and in reverse order at stop",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 52
+                  "line": 55
                 },
                 {
                   "id": "common-t808",
                   "name": "`after` overrides the dependency order within a stage",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 109
+                  "line": 112
                 },
                 {
                   "id": "common-t812",
                   "name": "drain hooks run in `draining`, shutdown hooks in `shutdown`",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 213
+                  "line": 216
                 },
                 {
                   "id": "common-t813",
                   "name": "a failing bootstrap hook ends in `failed` after shutting down what was created",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 235
+                  "line": 238
                 },
                 {
                   "id": "common-t815",
                   "name": "shutdown keeps going after a failed hook and reports it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 275
+                  "line": 278
                 }
               ]
             },
@@ -8125,21 +8125,21 @@
                   "name": "LIFECYCLE_STOP_TIMEOUT_MS of the loaded config limits the stop, also a drain hook with a longer limit",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 457
+                  "line": 460
                 },
                 {
                   "id": "common-t826",
                   "name": "an extension whose bootstrap never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 571
+                  "line": 574
                 },
                 {
                   "id": "common-t827",
                   "name": "a deferred load that never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 586
+                  "line": 589
                 }
               ]
             },
@@ -8153,14 +8153,14 @@
                   "name": "one hung hook ends with its share; the hooks after it still run",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 660
+                  "line": 663
                 },
                 {
                   "id": "common-t1611",
                   "name": "the deadline of the caller bounds the stop, and a wrong one is refused",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 704
+                  "line": 707
                 }
               ]
             },
@@ -8174,14 +8174,14 @@
                   "name": "rejects a non-positive timeout and a static hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 527
+                  "line": 530
                 },
                 {
                   "id": "common-t825",
                   "name": "a hook time above the longest timer of Node is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 548
+                  "line": 551
                 }
               ]
             }
@@ -8205,7 +8205,7 @@
                   "name": "verify hooks run after every ready hook and the loads they deferred, before running, in dependency order; a throw stops the start like a ready hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 817
+                  "line": 820
                 }
               ]
             }
@@ -8693,28 +8693,28 @@
                   "name": "runs app, class and method middleware in order, each kind at its stage",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 469
+                  "line": 482
                 },
                 {
                   "id": "common-t635",
                   "name": "values of one check are or-ed, stacked checks are and-ed",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 500
+                  "line": 513
                 },
                 {
                   "id": "common-t636",
                   "name": "an input-stage check sees the validated DTO",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 511
+                  "line": 524
                 },
                 {
                   "id": "common-t640",
                   "name": "a check can be called directly, as an if",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 582
+                  "line": 595
                 },
                 {
                   "id": "graphql-t36",
@@ -8735,7 +8735,7 @@
                   "name": "tests can swap callbacks; a middleware without one cannot run",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 609
+                  "line": 622
                 }
               ]
             },
@@ -8749,7 +8749,7 @@
                   "name": "refuses middleware without a callback or of another context",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 545
+                  "line": 558
                 }
               ]
             }
@@ -8773,21 +8773,21 @@
                   "name": "@Timeout ends a slow call with a 504",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 524
+                  "line": 537
                 },
                 {
                   "id": "common-t638",
                   "name": "merges time limits and reports every call",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 530
+                  "line": 543
                 },
                 {
                   "id": "common-t641",
                   "name": "duration limits classify and must be ascending",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 594
+                  "line": 607
                 }
               ]
             },
@@ -8801,7 +8801,7 @@
                   "name": "@Timeout refuses a time Node cannot wait (above 2^31-1 ms)",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 632
+                  "line": 645
                 }
               ]
             }
@@ -9330,42 +9330,42 @@
                   "name": "the sections of two drivers missing keys are reported together, before a driver opens",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 88
+                  "line": 91
                 },
                 {
                   "id": "common-t1498",
                   "name": "a lazy connection joins the pass, also when the config was loaded before the start",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 113
+                  "line": 137
                 },
                 {
                   "id": "common-t1499",
                   "name": "a start failing on config is logged and ends the process with code 1 when nothing catches it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 162
+                  "line": 186
                 },
                 {
                   "id": "common-t1501",
                   "name": "a start failing on config writes its line in text under LOG_FORMAT=text, and under IS_LOCAL",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 188
+                  "line": 212
                 },
                 {
                   "id": "common-t1502",
                   "name": "a start failing on config writes its line in JSON under LOG_FORMAT=json",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 223
+                  "line": 247
                 },
                 {
                   "id": "common-t1536",
                   "name": "a config failing inside a hook of a task names its keys in the text line, under the wrapping error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 243
+                  "line": 267
                 }
               ]
             }
@@ -9675,14 +9675,14 @@
                   "name": "a connection check shows required and its users; required ones critical on demand",
                   "package": "@leyyo/app-infra",
                   "file": "workspaces/infra/test/health.test.ts",
-                  "line": 260
+                  "line": 288
                 },
                 {
                   "id": "broker-t130",
                   "name": "an optional broker that cannot open lets the start go on, fails fast, comes back and subscribes its listeners",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 45
+                  "line": 46
                 }
               ]
             },
@@ -9696,7 +9696,7 @@
                   "name": "the grace is 5 % of the timeout, at least a second",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 1163
+                  "line": 1176
                 },
                 {
                   "id": "common-t368",
@@ -9790,7 +9790,7 @@
                   "name": "readiness counts an idle connection healthy without asking its server",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 482
+                  "line": 605
                 }
               ]
             },
@@ -9804,7 +9804,7 @@
                   "name": "an inbound user of an outbound connection is a developer error; an optional first use that fails marks it down",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 508
+                  "line": 631
                 }
               ]
             }
@@ -9849,14 +9849,14 @@
                   "name": "a task run declares the producers but subscribes no listener; the broker opens on its first publish",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 95
+                  "line": 96
                 },
                 {
                   "id": "queue-t77",
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 187
+                  "line": 188
                 }
               ]
             },
@@ -10131,14 +10131,14 @@
                   "name": "two classes of one name in two packages revive into their own class",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 209
+                  "line": 213
                 },
                 {
                   "id": "common-t504",
                   "name": "an unknown error of a client status becomes the class of that status, keeping its name",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 225
+                  "line": 229
                 },
                 {
                   "id": "server-t132",
@@ -10211,14 +10211,14 @@
                   "name": "headers come in by their source and go out from the handler; the correlation id is kept",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 366
+                  "line": 374
                 },
                 {
                   "id": "server-t154",
                   "name": "uploads are checked for size and media type",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 414
+                  "line": 422
                 }
               ]
             },
@@ -10239,7 +10239,7 @@
                   "name": "fields count: within bodyLimitBytes, with the files within uploadLimitBytes, 1000 parts",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2211
+                  "line": 2275
                 }
               ]
             },
@@ -10319,7 +10319,7 @@
                   "name": "a list is the items and pagination envelope; paging is corrected, never refused",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 377
+                  "line": 385
                 },
                 {
                   "id": "doc-t84",
@@ -10399,14 +10399,14 @@
                   "name": "one path in two versions: no version is 1, Accept picks 2; the answer names 2 only",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1808
+                  "line": 1857
                 },
                 {
                   "id": "server-t209",
                   "name": "an unknown version is 406 for Accept and 415 for Content-Type, answered as errors",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1831
+                  "line": 1880
                 },
                 {
                   "id": "http-t193",
@@ -10462,7 +10462,7 @@
                   "name": "a stream names its version; two routes of one version are a duplicate, the second closed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1872
+                  "line": 1921
                 }
               ]
             }
@@ -10615,7 +10615,7 @@
                   "name": "an error answers in the call's language, with Content-Language",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 796
+                  "line": 845
                 },
                 {
                   "id": "caller-t156",
@@ -10932,7 +10932,7 @@
                   "name": "a package of another major version than the file was written against is a developer warning",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1261
+                  "line": 1263
                 }
               ]
             },
@@ -11359,7 +11359,7 @@
                   "name": "the view and the inputs are named after the entity, never View_1",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 218
+                  "line": 250
                 }
               ]
             },
@@ -11429,14 +11429,14 @@
                   "name": "two APIs of one entity give one type; the shared inputs are one class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 255
+                  "line": 287
                 },
                 {
                   "id": "entity-t602",
                   "name": "naming every route of an entity warns about no class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 267
+                  "line": 299
                 }
               ]
             },
@@ -11509,7 +11509,7 @@
                   "name": "an unknown error keeps the client status its transport received",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 242
+                  "line": 246
                 },
                 {
                   "id": "common-t1410",
@@ -11523,7 +11523,7 @@
                   "name": "an answer carries its status; a revived MultipleError of unknown items keeps it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 257
+                  "line": 261
                 },
                 {
                   "id": "graphql-t199",
@@ -11732,7 +11732,7 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 737
+                  "line": 740
                 }
               ]
             }
@@ -11787,28 +11787,28 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 737
+                  "line": 740
                 },
                 {
                   "id": "scheduler-t273",
                   "name": "the host hangs runTick on scheduledRounds at bootstrap and takes it off at shutdown",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 304
+                  "line": 330
                 },
                 {
                   "id": "delayed-t75",
                   "name": "the round leyyo.delayed of scheduledRounds ticks the untimed runner from the start until the drain",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 412
+                  "line": 490
                 },
                 {
                   "id": "delayed-t76",
                   "name": "the round of scheduledRounds runs nothing while the runner keeps its own timer",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 432
+                  "line": 510
                 },
                 {
                   "id": "webhook-t133",
@@ -11822,21 +11822,21 @@
                   "name": "the takeover a beat starts is pending work until it ends",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 322
+                  "line": 348
                 },
                 {
                   "id": "scheduler-t275",
                   "name": "a heartbeat on its way to the store is pending work",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 351
+                  "line": 377
                 },
                 {
                   "id": "delayed-t77",
                   "name": "a round of the timer is pending work of backgroundWork until it ends",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 445
+                  "line": 523
                 },
                 {
                   "id": "webhook-t134",
@@ -11927,7 +11927,7 @@
               "tests": [
                 {
                   "id": "common-t1464",
-                  "name": "a body nested thousands of levels in an unknown field keeps its personal data masked",
+                  "name": "a body nested thousands of levels in an unknown field is refused, and its log copy keeps personal data masked",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
                   "line": 45
@@ -11937,7 +11937,7 @@
                   "name": "a pipe that throws while the copy is made logs a placeholder, never the value",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
-                  "line": 62
+                  "line": 66
                 }
               ]
             }
@@ -11961,14 +11961,14 @@
                   "name": "a reference nested thousands of levels is a 422, not a stack overflow",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
-                  "line": 98
+                  "line": 102
                 },
                 {
                   "id": "common-t1467",
                   "name": "only a reference whose id is a string, a number or a bigint stands for its id",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
-                  "line": 108
+                  "line": 112
                 }
               ]
             }
@@ -11992,28 +11992,28 @@
                   "name": "a body with hundreds of thousands of wrong values stops at maxIssues",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
-                  "line": 121
+                  "line": 125
                 },
                 {
                   "id": "common-t1469",
                   "name": "maxIssues counts type problems and broken rules together, also per call",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
-                  "line": 141
+                  "line": 145
                 },
                 {
                   "id": "common-t1470",
                   "name": "a union still finds its member after a member with many problems",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
-                  "line": 161
+                  "line": 165
                 },
                 {
                   "id": "common-t1471",
                   "name": "a MultipleError joins the stacks of its first five items and counts the rest",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/hostile-input.test.ts",
-                  "line": 172
+                  "line": 176
                 }
               ]
             }
@@ -12186,42 +12186,139 @@
                   "name": "a read sends the strong ETag of the revision; so do the writes",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 375
+                  "line": 407
                 },
                 {
                   "id": "entity-t683",
                   "name": "a read whose If-None-Match names the tag is 304 without a body",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 389
+                  "line": 421
                 },
                 {
                   "id": "entity-t684",
                   "name": "a write whose If-Match names the revision passes",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 406
+                  "line": 438
                 },
                 {
                   "id": "entity-t685",
                   "name": "a write whose If-Match is stale is 412 and changes nothing",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 425
+                  "line": 457
                 },
                 {
                   "id": "entity-t686",
                   "name": "If-Match on a missing record is 412, even with *",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 457
+                  "line": 489
                 },
                 {
                   "id": "entity-t687",
                   "name": "without If-Match a write behaves as before",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 465
+                  "line": 497
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "common-u1753",
+          "slug": "common-u1753",
+          "title": "One list, the fields each screen needs: `Prefer: view=` (2026-12-03)",
+          "isPlanned": false,
+          "line": 2842,
+          "body": "**Situation.** The mobile app shows orders as cards (number, status, total); the desktop admin\nshows a wide table of the same orders. Both call `GET /orders`. Either every screen downloads every\nfield, or the service grows a route per screen, or every client repeats a long `fields=` list that\nbreaks when a field is renamed.\n\n**In NestJS.** Nothing in the framework: a query parameter or a header is read by hand in each\ncontroller, mapped to a select, and the list of fields lives in the client.\n\n**What Leyyo offers.** An entity names its views in code, `@EntityView('card', { fields, orderBy })`,\nchecked when the class is defined. A client asks for one with the standard header `Prefer:\nview=card` (RFC 7240) on the list and filter routes; the answer reads only the view's fields (and\nthe id), takes the view's order when the call gives none, and says `Preference-Applied:\nview=card`. An unknown view is ignored, as a preference may be. Settings and the hub may override\na view or add one at run time (class < settings < hub), a wrong one skipped with a warning.\n\n**Why it is shaped this way.** The view belongs to the entity, so it is checked against the\nentity's fields once, at the start, not at every call. A preference, not a parameter: a server that\ndoes not know the view still answers the plain list, and caches keep the answers apart\n(`Vary: Prefer`). The header is read once, by `httpPrefer` of `@leyyo/common-http`, so any package\ncan give a preference its meaning without depending on the server.\n\n**What it brings.**\n\n- One route serves every screen, each with the fields it shows.\n- A renamed field fails the start, not a client in production.\n- A managing server can change what a view reads without a deploy (`canChangeFromHub`).",
+          "labels": [
+            {
+              "id": "common-u1753",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "entity-t766",
+                  "name": "a view is checked when its class is defined: its name, its fields, one per name",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/views.test.ts",
+                  "line": 54
+                },
+                {
+                  "id": "entity-t767",
+                  "name": "the settings override the class and the hub overrides both; a null drops the hub one",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/views.test.ts",
+                  "line": 94
+                },
+                {
+                  "id": "entity-t768",
+                  "name": "a view the entity cannot list is skipped, and the last good one of its name stays",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/views.test.ts",
+                  "line": 111
+                },
+                {
+                  "id": "entity-t769",
+                  "name": "the views of the classes are declared to the hub as they are written",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/views.test.ts",
+                  "line": 125
+                },
+                {
+                  "id": "entity-t770",
+                  "name": "Prefer: view=card reads its fields in its order and says it applied it",
+                  "package": "@leyyo/entity-http",
+                  "file": "workspaces/http/test/views.test.ts",
+                  "line": 79
+                },
+                {
+                  "id": "entity-t771",
+                  "name": "an unknown view, or fields of the call, leave the view out",
+                  "package": "@leyyo/entity-http",
+                  "file": "workspaces/http/test/views.test.ts",
+                  "line": 96
+                },
+                {
+                  "id": "common-t1744",
+                  "name": "a package reads a preference and says it applied it, without the server",
+                  "package": "@leyyo/common-http",
+                  "file": "workspaces/http/test/http-prefer.test.ts",
+                  "line": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "common-u1754",
+          "slug": "common-u1754",
+          "title": "The whole app closed once, the open routes named (2026-12-03)",
+          "isPlanned": false,
+          "line": 2873,
+          "body": "**Situation.** A service has forty routes; three are public (a price list, the stations, a health\npage). A developer adds a forty-first and forgets to say who may call it.\n\n**In NestJS.** A global guard (`APP_GUARD`) closes everything and `@Public()` with a custom\ndecorator opens routes one by one; without the global guard a forgotten route is open.\n\n**What Leyyo offers.** The same default, built in: security is put on the app once\n(`pipeline.use(registry.get(Authenticate))`), controllers and routes inherit it, and only the open\nroutes take `@Public()`, on the class or the method. A route with no security at any level is\nclosed in production and staging and warned about at the start (`leyyo.server.route.unsecured`).\n`leyyo g controller --public` writes `@Public()`; without it the generator says the routes are\nclosed until something says who may call them.\n\n**Why it is shaped this way.** There is no app-wide `@Public` (decided 2026-12-03): opening every\nroute by default would make a forgotten one public with no warning, the costliest mistake to find\nlate. Closing by default turns it into a 500 on the first call and a warning at the start.\n\n**What it brings.**\n\n- A forgotten route stays closed instead of open.\n- The open routes are visible in the code, one decorator each.\n- The start lists every route that says nothing, before a user finds it.",
+          "labels": [
+            {
+              "id": "common-u1754",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cli-t711",
+                  "name": "--public opens a generated controller with @Public(); without it a note says its routes are closed",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/generate.test.ts",
+                  "line": 368
+                },
+                {
+                  "id": "server-t261",
+                  "name": "a route with neither security nor @Public is warned of; outside production and staging it runs",
+                  "package": "@leyyo/server",
+                  "file": "workspaces/base/test/route-checks.test.ts",
+                  "line": 456
                 }
               ]
             }
@@ -12232,7 +12329,7 @@
           "slug": "common-u209",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 2842,
+          "line": 2900,
           "body": "Some features of these packages work about as well in Nest, natively or with a well-known package,\nand need no story of their own:\n\n- `Preset` and `applyDecorators`; view and validation groups (`defineView`, `defineGroup`) and the\n  groups of class-validator and class-transformer.\n- Mapped types (`PartialType`, `PickType`, `OmitType`, `IntersectionType`) and\n  `@nestjs/mapped-types`; Leyyo's also carry PII marks, views and groups.\n- One error class per HTTP status and Nest's built-in exceptions.\n- Logs as text on a developer machine and JSON on a server, with lines held until the setup is\n  verified, and `ConsoleLogger`'s json mode with `bufferLogs`.\n- `compileHandler` as the transport-neutral core of every handler, and Nest's enhancers.\n- File uploads with limits (`@Upload`) and Nest's `FileInterceptor`; `@Status` and `@HttpCode`.",
           "labels": [
             {
@@ -12245,7 +12342,7 @@
                   "name": "runs input pipeline, handler, output whitelist, response pipes and serialization",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/handler.test.ts",
-                  "line": 158
+                  "line": 161
                 },
                 {
                   "id": "common-t469",
@@ -12280,7 +12377,7 @@
                   "name": "uploads are checked for size and media type",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 414
+                  "line": 422
                 }
               ]
             }
@@ -14669,14 +14766,14 @@
                   "name": "recovers a deleted record by its id with 204; a live or missing one is 404",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 474
+                  "line": 579
                 },
                 {
                   "id": "entity-t638",
                   "name": "an entity without a trash serves no recover, and refuses it in routes",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 492
+                  "line": 597
                 }
               ]
             }
@@ -15010,7 +15107,7 @@
                   "name": "a changed ref reaches its elements in lists, two lists deep; the others stay",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 281
+                  "line": 308
                 }
               ]
             },
@@ -15024,28 +15121,28 @@
                   "name": "an owner of a list ref written meanwhile is read again and refreshed",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 322
+                  "line": 349
                 },
                 {
                   "id": "entity-t418",
                   "name": "a record-trashed that comes again after the recover leaves the owners unmarked",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 404
+                  "line": 431
                 },
                 {
                   "id": "entity-t420",
                   "name": "stop ends a running purge between two records; the rest of the trash waits",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 444
+                  "line": 471
                 },
                 {
                   "id": "entity-t421",
                   "name": "a ref event reads its source from the store, never an older cached copy",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 503
+                  "line": 530
                 },
                 {
                   "id": "entity-t159",
@@ -15080,7 +15177,7 @@
                   "name": "a bulk job that only meets concurrent writes fails with BulkStalledError, without the store key",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 426
+                  "line": 453
                 }
               ]
             }
@@ -15329,28 +15426,28 @@
                   "name": "a field takes only the operators of its type (the pag rule)",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1484
+                  "line": 1497
                 },
                 {
                   "id": "entity-t534",
                   "name": "the values of a condition have the type of the field",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1528
+                  "line": 1541
                 },
                 {
                   "id": "entity-t535",
                   "name": "a field whose @Field gives no one type is checked by its values only",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1551
+                  "line": 1564
                 },
                 {
                   "id": "entity-t635",
                   "name": "a literal field and the paths of a ref take the operators of their type",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 1572
+                  "line": 1585
                 }
               ]
             }
@@ -15375,21 +15472,21 @@
                   "name": "the view and the inputs are named after the entity, never View_1",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 218
+                  "line": 250
                 },
                 {
                   "id": "entity-t601",
                   "name": "two APIs of one entity give one type; the shared inputs are one class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 255
+                  "line": 287
                 },
                 {
                   "id": "entity-t602",
                   "name": "naming every route of an entity warns about no class",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 267
+                  "line": 299
                 }
               ]
             }
@@ -15639,7 +15736,7 @@
                   "name": "reads and writes give the record as stored, its system fields typed (Stored)",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/repo.test.ts",
-                  "line": 361
+                  "line": 364
                 }
               ]
             }
@@ -15746,7 +15843,7 @@
                   "name": "a controller whose entity has no repository fails the start, not its first call",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 696
+                  "line": 801
                 },
                 {
                   "id": "entity-t642",
@@ -15760,7 +15857,7 @@
                   "name": "a repository made in an @OnReady hook counts; a controller without one still fails the start",
                   "package": "@leyyo/entity-http",
                   "file": "workspaces/http/test/api.test.ts",
-                  "line": 719
+                  "line": 824
                 }
               ]
             }
@@ -15791,7 +15888,7 @@
                   "name": "a worker purges trash at a tick without a loop of its own: once per interval, never after the deadline",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 474
+                  "line": 501
                 },
                 {
                   "id": "entity-t647",
@@ -20009,28 +20106,28 @@
                   "name": "a header value with CR, LF or past Latin-1, or a name that is not a token, is a bad request; nothing is sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1034
+                  "line": 1037
                 },
                 {
                   "id": "http-t290",
                   "name": "bad header values never open the circuit and are never tried again",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1060
+                  "line": 1063
                 },
                 {
                   "id": "http-t291",
                   "name": "a value the signer gives is checked with the rest, before anything is sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1097
+                  "line": 1100
                 },
                 {
                   "id": "http-t292",
                   "name": "a library's refusal to build the request is HttpClientRequestInvalidError (500), never tried again and never counted by the circuit",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1107
+                  "line": 1110
                 },
                 {
                   "id": "http-t300",
@@ -20065,7 +20162,7 @@
                   "name": "a . or .. segment (also percent-encoded or after a backslash), a raw ? or # is a bad request; nothing is sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1143
+                  "line": 1146
                 },
                 {
                   "id": "http-t298",
@@ -20514,7 +20611,7 @@
                 },
                 {
                   "id": "http-t278",
-                  "name": "a known error is revived only with its own status; at another status it is the class of the status",
+                  "name": "a known error is revived only with its own status, without the duration of the call on the wire; at another status it is the class of the status",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
                   "line": 828
@@ -20531,14 +20628,14 @@
                   "name": "an external client never revives the error a remote answered; it is the class of the status",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1244
+                  "line": 1247
                 },
                 {
                   "id": "http-t297",
                   "name": "a 401 or 403 of the remote is HttpClientUpstreamError (502) unless passed on; never tried again, never counted by the circuit",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1262
+                  "line": 1265
                 },
                 {
                   "id": "http-t299",
@@ -20573,14 +20670,14 @@
                   "name": "a client with service or tokenProvider is internal, any other external, unless audience says",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1185
+                  "line": 1188
                 },
                 {
                   "id": "http-t295",
                   "name": "an external client sends none of the context unless asked; an internal one sends it all",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 1220
+                  "line": 1223
                 },
                 {
                   "id": "http-t304",
@@ -20959,14 +21056,14 @@
                   "name": "signer sees the method, the URL with its query, the headers and the encoded body; its headers are sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 905
+                  "line": 908
                 },
                 {
                   "id": "http-t114",
                   "name": "every try is signed again",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 931
+                  "line": 934
                 },
                 {
                   "id": "http-t229",
@@ -21015,7 +21112,7 @@
                   "name": "shouldSendToken: false leaves the signature out; a stream body is not given",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 948
+                  "line": 951
                 },
                 {
                   "id": "http-t231",
@@ -21043,7 +21140,7 @@
                   "name": "signer with tokenProvider, or a signer that gives the correlation header, is a developer error",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 967
+                  "line": 970
                 },
                 {
                   "id": "http-t216",
@@ -21161,7 +21258,7 @@
                   "name": "durationThreshold writes no log; the duration and its kind go to the headers and the error params",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 850
+                  "line": 853
                 }
               ]
             }
@@ -21415,7 +21512,7 @@
                   "name": "a provider that fails to close is a warning with its name; the shutdown hook still ends",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 880
+                  "line": 883
                 },
                 {
                   "id": "http-t119",
@@ -22074,7 +22171,7 @@
                   "name": "steps come from the source set; on Node.js the disk by default, a bundle on an edge runtime",
                   "package": "@leyyo/migrate",
                   "file": "workspaces/base/test/migrate.test.ts",
-                  "line": 342
+                  "line": 370
                 }
               ]
             }
@@ -25344,7 +25441,7 @@
                   "name": "two applications in one process do not share their subscribers",
                   "package": "@leyyo/pubsub",
                   "file": "workspaces/base/test/app-scope.test.ts",
-                  "line": 83
+                  "line": 184
                 }
               ]
             },
@@ -26146,7 +26243,7 @@
                   "name": "the client reconnects without end; a connection that closed is opened again and its subscribers listen on it",
                   "package": "@leyyo/pubsub-nats",
                   "file": "workspaces/nats/test/nats.test.ts",
-                  "line": 21
+                  "line": 155
                 },
                 {
                   "id": "pubsub-t101",
@@ -26360,14 +26457,14 @@
                   "name": "a push subscriber never listens; deliver hands it the messages in their event context and answers per message",
                   "package": "@leyyo/pubsub",
                   "file": "workspaces/base/test/push.test.ts",
-                  "line": 54
+                  "line": 82
                 },
                 {
                   "id": "pubsub-t161",
                   "name": "subscribers.mount with mode push subscribes the @OnChannel methods for deliver",
                   "package": "@leyyo/pubsub",
                   "file": "workspaces/base/test/push.test.ts",
-                  "line": 118
+                  "line": 146
                 }
               ]
             },
@@ -26381,7 +26478,7 @@
                   "name": "deliver takes the channel with its prefix; another prefix is unmatched, a bad data-version invalid",
                   "package": "@leyyo/pubsub",
                   "file": "workspaces/base/test/push.test.ts",
-                  "line": 95
+                  "line": 123
                 }
               ]
             }
@@ -26763,7 +26860,7 @@
                   "name": "a failed job keeps the FQN of its error class, the name of one without, never the message",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 792
+                  "line": 794
                 }
               ]
             },
@@ -26870,21 +26967,21 @@
                   "name": "a timed-out try is aborted and keeps its job for the grace; then it is given back",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 536
+                  "line": 538
                 },
                 {
                   "id": "queue-t120",
                   "name": "a try that honours its signal ends within the grace and is tried again",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 572
+                  "line": 574
                 },
                 {
                   "id": "queue-t127",
                   "name": "the grace of a timed-out job is 5 % of its timeout by default, at least a second",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 877
+                  "line": 879
                 }
               ]
             },
@@ -26898,14 +26995,14 @@
                   "name": "with one slot the next job waits until the timed-out try ended",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 557
+                  "line": 559
                 },
                 {
                   "id": "queue-t124",
                   "name": "a job whose lease the driver lost has its handler aborted and fails at once, not at its timeout",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 656
+                  "line": 658
                 },
                 {
                   "id": "queue-t144",
@@ -26961,14 +27058,14 @@
                   "name": "a jobTimeoutMs under a second or over a day is refused",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 470
+                  "line": 472
                 },
                 {
                   "id": "queue-t122",
                   "name": "a jobGraceMs out of its limits is refused",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 615
+                  "line": 617
                 },
                 {
                   "id": "queue-t141",
@@ -27048,7 +27145,7 @@
                   "name": "a job with an invalid data-version fails at once; a missing one is 1",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 839
+                  "line": 841
                 }
               ]
             },
@@ -27062,7 +27159,7 @@
                   "name": "add refuses a data version that is not a positive integer",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 829
+                  "line": 831
                 }
               ]
             }
@@ -27100,7 +27197,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 187
+                  "line": 188
                 },
                 {
                   "id": "queue-t67",
@@ -27187,7 +27284,7 @@
                   "name": "an optional connection that cannot open lets the start go on, fails fast, comes back and starts its workers",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 140
+                  "line": 141
                 }
               ]
             },
@@ -27201,7 +27298,7 @@
                   "name": "a refused grant or a timed-out call fails that call only; the connection stays up",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 225
+                  "line": 226
                 },
                 {
                   "id": "queue-t133",
@@ -27264,14 +27361,14 @@
                   "name": "the check lists the workers with the jobs waiting; one that ended makes it DOWN",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 363
+                  "line": 364
                 },
                 {
                   "id": "queue-t199",
                   "name": "the jobs waiting read at a check go to queue_jobs_waiting",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 432
+                  "line": 433
                 }
               ]
             }
@@ -27392,21 +27489,21 @@
                   "name": "an add past callTimeoutMs fails with QueueTimeoutError (504); the connection stays up",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 247
+                  "line": 248
                 },
                 {
                   "id": "queue-t81",
                   "name": "a ping past callTimeoutMs fails with QueueTimeoutError; an open past it leaves the connection open once it ends",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 285
+                  "line": 286
                 },
                 {
                   "id": "queue-t84",
                   "name": "a close whose connection never closes ends within callTimeoutMs and says so once",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 340
+                  "line": 341
                 }
               ]
             },
@@ -27420,7 +27517,7 @@
                   "name": "a worker that starts after its call timed out is stopped at once",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 268
+                  "line": 269
                 },
                 {
                   "id": "queue-t43",
@@ -27441,7 +27538,7 @@
                   "name": "callTimeoutMs 0 turns the limit off; callTimeoutMs and maxQueues out of their range are refused",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 303
+                  "line": 304
                 }
               ]
             }
@@ -27510,7 +27607,7 @@
                   "name": "a stop aborts the signal of a running try, which is tried again, not waited for until its timeout",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 687
+                  "line": 689
                 }
               ]
             },
@@ -27524,21 +27621,21 @@
                   "name": "a stop does not wait for a try that ignores its signal",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 602
+                  "line": 604
                 },
                 {
                   "id": "queue-t184",
                   "name": "a close waits for a try that ignores its aborted signal only for its grace",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 715
+                  "line": 717
                 },
                 {
                   "id": "queue-t185",
                   "name": "a handler that stops its own worker keeps its signal and completes its job",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/queue.test.ts",
-                  "line": 752
+                  "line": 754
                 }
               ]
             }
@@ -27774,7 +27871,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 187
+                  "line": 188
                 },
                 {
                   "id": "queue-t228",
@@ -28317,7 +28414,7 @@
                   "name": "a project's own class rule of a record or of defineShape checks a shape",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 619
+                  "line": 621
                 }
               ]
             },
@@ -28600,7 +28697,7 @@
                   "name": "on ${name}: two pods that open at once create the collections and indexes quietly",
                   "package": "@leyyo/scheduler-records",
                   "file": "workspaces/records/test/scenarios.ts",
-                  "line": 427
+                  "line": 454
                 }
               ]
             }
@@ -28803,7 +28900,7 @@
                   "name": "a lazy job: a time due twice runs once, and only its claim imports the job",
                   "package": "@leyyo/scheduler-records",
                   "file": "workspaces/records/test/scenarios.ts",
-                  "line": 237
+                  "line": 264
                 },
                 {
                   "id": "scheduler-t246",
@@ -28887,7 +28984,7 @@
                   "name": "is claimed, then imported; a claim another pod won imports nothing",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 275
+                  "line": 301
                 },
                 {
                   "id": "scheduler-t250",
@@ -29078,7 +29175,7 @@
                   "name": "the host hangs runTick on scheduledRounds at bootstrap and takes it off at shutdown",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 304
+                  "line": 330
                 }
               ]
             },
@@ -29092,14 +29189,14 @@
                   "name": "the takeover a beat starts is pending work until it ends",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 322
+                  "line": 348
                 },
                 {
                   "id": "scheduler-t275",
                   "name": "a heartbeat on its way to the store is pending work",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 351
+                  "line": 377
                 }
               ]
             }
@@ -29123,7 +29220,7 @@
                   "name": "the lifecycle mounts only the jobs of its application, from its container",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/scheduler.test.ts",
-                  "line": 1469
+                  "line": 1602
                 }
               ]
             }
@@ -29576,7 +29673,7 @@
                   "name": "a deny rule asked through fieldGuard reads every token of the call, not only the grants",
                   "package": "@leyyo/security",
                   "file": "workspaces/base/test/area.test.ts",
-                  "line": 101
+                  "line": 118
                 }
               ]
             }
@@ -29794,14 +29891,14 @@
                   "name": "a path parameter that is not valid percent-encoding is a 400, not a URIError",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 561
+                  "line": 610
                 },
                 {
                   "id": "server-t164",
                   "name": "answers a route added with addRoute, through the provider and dispatch alike",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 610
+                  "line": 659
                 },
                 {
                   "id": "server-t335",
@@ -29876,14 +29973,14 @@
                   "name": "registers one anonymous function for every method and path",
                   "package": "@leyyo/server-azure",
                   "file": "workspaces/azure/test/handler.test.ts",
-                  "line": 39
+                  "line": 51
                 },
                 {
                   "id": "server-t79",
                   "name": "starts the application on the first call only; the invocation id correlates",
                   "package": "@leyyo/server-azure",
                   "file": "workspaces/azure/test/handler.test.ts",
-                  "line": 47
+                  "line": 60
                 },
                 {
                   "id": "server-t271",
@@ -29904,7 +30001,7 @@
                   "name": "a function invocation writes its id; only the first one is a cold start",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 951
+                  "line": 1000
                 }
               ]
             },
@@ -29932,7 +30029,7 @@
                   "name": "on a platform without streams an endless event stream is stopped after requestTimeoutMs (504)",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1682
+                  "line": 1731
                 }
               ]
             },
@@ -29946,7 +30043,7 @@
                   "name": "a function platform warns of an event stream route at mount",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1742
+                  "line": 1791
                 },
                 {
                   "id": "server-t248",
@@ -29984,35 +30081,35 @@
                   "name": "answers a request through the mounted routes without a network; 404 without a route",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 586
+                  "line": 635
                 },
                 {
                   "id": "server-t164",
                   "name": "answers a route added with addRoute, through the provider and dispatch alike",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 610
+                  "line": 659
                 },
                 {
                   "id": "server-t181",
                   "name": "an injected request carries the address of its connection",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 973
+                  "line": 1022
                 },
                 {
                   "id": "server-t333",
                   "name": "the lifecycle mounts only the controllers of its application, from its container",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 439
+                  "line": 471
                 },
                 {
                   "id": "server-t423",
                   "name": "mount without controllers takes those of the container, not every controller of the process",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 452
+                  "line": 484
                 }
               ]
             },
@@ -30026,7 +30123,7 @@
                   "name": "refuses an added route without a server; one added twice is warned of and not added",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 636
+                  "line": 685
                 }
               ]
             },
@@ -30071,21 +30168,21 @@
                   "name": "an upgrade under /leyyo/ is refused before anything else",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1180
+                  "line": 1229
                 },
                 {
                   "id": "server-t224",
                   "name": "refuses empty, dot and backslash segments, also percent-encoded; the query is free",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2299
+                  "line": 2491
                 },
                 {
                   "id": "server-t225",
                   "name": "a function platform refuses such a path before its routes",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2338
+                  "line": 2530
                 }
               ]
             },
@@ -30099,21 +30196,21 @@
                   "name": "a path parameter that is not valid percent-encoding answers 400, never throws",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 661
+                  "line": 710
                 },
                 {
                   "id": "server-t186",
                   "name": "/leyyoish and /api/leyyo are routes of the application",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1086
+                  "line": 1135
                 },
                 {
                   "id": "server-t187",
                   "name": "the context path shifts the prefix: /leyyo/ is below it",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1093
+                  "line": 1142
                 }
               ]
             },
@@ -30127,28 +30224,28 @@
                   "name": "a controller of the application under /leyyo/ stops the start, /leyyo itself too",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1068
+                  "line": 1117
                 },
                 {
                   "id": "server-t188",
                   "name": "a controller with an FQN under leyyo. may serve /leyyo/; another FQN may not",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1106
+                  "line": 1155
                 },
                 {
                   "id": "server-t189",
                   "name": "an added route under /leyyo/ (below the context path) is refused",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1138
+                  "line": 1187
                 },
                 {
                   "id": "server-t190",
                   "name": "a route handed to the provider directly is checked too; a Leyyo owner may",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1163
+                  "line": 1212
                 }
               ]
             }
@@ -30172,35 +30269,35 @@
                   "name": "uploads are checked for size and media type",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 414
+                  "line": 422
                 },
                 {
                   "id": "server-t220",
                   "name": "fields count: within bodyLimitBytes, with the files within uploadLimitBytes, 1000 parts",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2211
+                  "line": 2275
                 },
                 {
                   "id": "server-t221",
                   "name": "stops reading an endless form once the limit is passed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2252
+                  "line": 2316
                 },
                 {
                   "id": "server-t227",
                   "name": "MultipartForm counts fields and files against their limits",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2388
+                  "line": 2580
                 },
                 {
                   "id": "server-t80",
                   "name": "a body over the limit is refused as it is read, never read whole first",
                   "package": "@leyyo/server-azure",
                   "file": "workspaces/azure/test/handler.test.ts",
-                  "line": 69
+                  "line": 82
                 }
               ]
             },
@@ -30214,21 +30311,21 @@
                   "name": "a source that fails mid-upload (a client gone) rejects the read",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2277
+                  "line": 2341
                 },
                 {
                   "id": "server-t223",
                   "name": "a form that ends inside a file, without its closing boundary, rejects the read",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2289
+                  "line": 2353
                 },
                 {
                   "id": "server-t226",
                   "name": "a field named after a member of Object.prototype stays an own field",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2353
+                  "line": 2545
                 }
               ]
             },
@@ -30242,14 +30339,14 @@
                   "name": "a JSON body that is not an object fails a DTO route with one 422 at $",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1093
+                  "line": 1108
                 },
                 {
                   "id": "server-t368",
                   "name": "no body or an empty one is an empty object to a DTO route whose fields are all optional",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1120
+                  "line": 1135
                 }
               ]
             }
@@ -30274,14 +30371,14 @@
                   "name": "close lets a request in flight on a keep-alive connection finish, then closes that connection at once instead of waiting drainTimeoutMs",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2112
+                  "line": 2192
                 },
                 {
                   "id": "server-t373",
                   "name": "close given less time than drainTimeoutMs (a drain hook's limit) cuts the running requests within that time",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2131
+                  "line": 2211
                 }
               ]
             }
@@ -30305,21 +30402,21 @@
                   "name": "a target gone before the first chunk stops the stream and closes its chunks",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2439
+                  "line": 2631
                 },
                 {
                   "id": "server-t233",
                   "name": "the time a stream waits for its own items never counts; a target that takes nothing is cut once",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2545
+                  "line": 2789
                 },
                 {
                   "id": "server-t334",
                   "name": "a client that goes away stops a stream waiting for its next item at once",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2465
+                  "line": 2657
                 }
               ]
             },
@@ -30333,21 +30430,21 @@
                   "name": "60 seconds by default; the setup sets it, 0 turns it off, an invalid value is a developer error",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2528
+                  "line": 2772
                 },
                 {
                   "id": "server-t234",
                   "name": "SERVER_STREAM_WRITE_STALL_MS sets it; the setup wins; an invalid value fails the load",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2597
+                  "line": 2841
                 },
                 {
                   "id": "server-t235",
                   "name": "a stop that throws at a stall is logged; the stream is cut all the same",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2614
+                  "line": 2858
                 }
               ]
             },
@@ -30361,7 +30458,7 @@
                   "name": "an event stream route that does not return an async iterable is a developer error",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1676
+                  "line": 1725
                 }
               ]
             }
@@ -30385,21 +30482,21 @@
                   "name": "errors answer with their status and public body",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 398
+                  "line": 406
                 },
                 {
                   "id": "server-t172",
                   "name": "an error answers in the call's language, with Content-Language",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 796
+                  "line": 845
                 },
                 {
                   "id": "server-t175",
                   "name": "5xx answers keep their hidden message",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 836
+                  "line": 885
                 },
                 {
                   "id": "server-t135",
@@ -30469,7 +30566,7 @@
                   "name": "an error filter that changes the status changes the status of the body too",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1077
+                  "line": 1092
                 }
               ]
             }
@@ -30493,28 +30590,28 @@
                   "name": "@Download with a fixed name sends the text as a file, the name encoded",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1280
+                  "line": 1329
                 },
                 {
                   "id": "server-t195",
                   "name": "the name and the bytes can come from the result of the method",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1290
+                  "line": 1339
                 },
                 {
                   "id": "server-t211",
                   "name": "@Redirect answers 302 after GET and 303 after POST, with Location and no body",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1985
+                  "line": 2036
                 },
                 {
                   "id": "server-t212",
                   "name": "an address from the result; undefined answers as usual; status and httpRedirect.to",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1996
+                  "line": 2047
                 }
               ]
             },
@@ -30528,7 +30625,7 @@
                   "name": "httpDownload.attach names the file inside the handler; bytes default to octet-stream",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1297
+                  "line": 1346
                 }
               ]
             },
@@ -30542,14 +30639,14 @@
                   "name": "another site needs isExternal; a protocol-relative address never goes",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2012
+                  "line": 2063
                 },
                 {
                   "id": "server-t214",
                   "name": "an address with a control character or whitespace never goes",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2028
+                  "line": 2079
                 }
               ]
             }
@@ -30573,21 +30670,21 @@
                   "name": "the application's file wins over a package's; another folder; below the context path",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2080
+                  "line": 2131
                 },
                 {
                   "id": "server-t218",
                   "name": "a file and its range are read as they are written, never whole into memory",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2153
+                  "line": 2204
                 },
                 {
                   "id": "server-t219",
                   "name": "a small file is hashed once for concurrent requests; a large one is tagged by size and time",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2176
+                  "line": 2227
                 }
               ]
             },
@@ -30601,7 +30698,7 @@
                   "name": "a route of a controller wins over a file of the same path",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2144
+                  "line": 2195
                 }
               ]
             },
@@ -30615,7 +30712,7 @@
                   "name": "a wrong path or folder, an overlap and a path under /leyyo/ are developer errors",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2098
+                  "line": 2149
                 }
               ]
             }
@@ -30841,14 +30938,14 @@
                   "name": "a request is counted by its route template and status, and timed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/observability.test.ts",
-                  "line": 69
+                  "line": 71
                 },
                 {
                   "id": "server-t253",
                   "name": "HTTP_SHOULD_LOG_ACCESS writes one line per request, without the query",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/observability.test.ts",
-                  "line": 103
+                  "line": 125
                 }
               ]
             },
@@ -30862,21 +30959,21 @@
                   "name": "nothing is measured before a metrics package is plugged in",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/observability.test.ts",
-                  "line": 79
+                  "line": 81
                 },
                 {
                   "id": "server-t252",
                   "name": "off by default",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/observability.test.ts",
-                  "line": 95
+                  "line": 97
                 },
                 {
                   "id": "server-t254",
                   "name": "SERVER_SHOULD_LOG_ACCESS turns it on; HTTP_SHOULD_LOG_ACCESS is its older alias",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/observability.test.ts",
-                  "line": 119
+                  "line": 141
                 }
               ]
             }
@@ -30900,21 +30997,21 @@
                   "name": "the fields of the baggage header are set in the call context",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 988
+                  "line": 1037
                 },
                 {
                   "id": "server-t183",
                   "name": "the baggage header is not read by default; SERVER_IS_BAGGAGE_TRUSTED turns it on",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1001
+                  "line": 1050
                 },
                 {
                   "id": "server-t184",
                   "name": "without a setting of the server, PROPAGATION_TRUSTED_KINDS with http decides",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1027
+                  "line": 1076
                 }
               ]
             }
@@ -30938,14 +31035,14 @@
                   "name": "a list sends only the paging it is given; an unpaged list sends an empty pagination",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 329
+                  "line": 337
                 },
                 {
                   "id": "server-t152",
                   "name": "a list is the items and pagination envelope; paging is corrected, never refused",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 377
+                  "line": 385
                 }
               ]
             },
@@ -30959,7 +31056,7 @@
                   "name": "the list types have stable names",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 342
+                  "line": 350
                 }
               ]
             }
@@ -30983,21 +31080,21 @@
                   "name": "a renamed header is read and written under its name; the default one is not read",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 677
+                  "line": 726
                 },
                 {
                   "id": "server-t168",
                   "name": "CORRELATION=off reads nothing and writes no header; error bodies still carry the id",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 695
+                  "line": 744
                 },
                 {
                   "id": "server-t151",
                   "name": "headers come in by their source and go out from the handler; the correlation id is kept",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 366
+                  "line": 374
                 }
               ]
             }
@@ -31080,14 +31177,14 @@
                   "name": "a route with neither security nor @Public is warned of; outside production and staging it runs",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/route-checks.test.ts",
-                  "line": 451
+                  "line": 456
                 },
                 {
                   "id": "server-t262",
                   "name": "in production and staging it is closed; SERVER_SHOULD_CLOSE_UNSECURED_ROUTES=false keeps it open",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/route-checks.test.ts",
-                  "line": 476
+                  "line": 495
                 }
               ]
             },
@@ -31101,14 +31198,14 @@
                   "name": "@Suppress silences the warning and keeps the route open",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/route-checks.test.ts",
-                  "line": 324
+                  "line": 329
                 },
                 {
                   "id": "server-t332",
                   "name": "a 204 route with an input declares that it returns nothing and stays open",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/route-checks.test.ts",
-                  "line": 344
+                  "line": 349
                 }
               ]
             },
@@ -31122,7 +31219,7 @@
                   "name": "no server stops the start; a route twice and an unknown path parameter are warned of and closed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 460
+                  "line": 492
                 }
               ]
             }
@@ -31177,21 +31274,21 @@
                   "name": "uploads kept in temp files: mode 0600 and a random name in the folder, the same HttpFile shape, removed when the call ends",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1157
+                  "line": 1172
                 },
                 {
                   "id": "server-t380",
                   "name": "moveTo keeps a temp file after the call, by a rename",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1171
+                  "line": 1186
                 },
                 {
                   "id": "server-t381",
                   "name": "a spill threshold keeps a small file in memory and puts a larger one in a temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1187
+                  "line": 1202
                 },
                 {
                   "id": "server-t383",
@@ -31212,7 +31309,7 @@
                   "name": "a form refused past uploadLimitBytes leaves no temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1201
+                  "line": 1216
                 },
                 {
                   "id": "server-t384",
@@ -31472,7 +31569,7 @@
                   "name": "the peer is the socket's address, whatever the client writes in X-Forwarded-For or Forwarded",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1538
+                  "line": 1612
                 },
                 {
                   "id": "server-t389",
@@ -31510,56 +31607,56 @@
                   "name": "streams the bytes of a download as they are read, with the handler's headers",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1396
+                  "line": 1443
                 },
                 {
                   "id": "server-t398",
                   "name": "a streamed download answers a range with 206 and Content-Range, from a Node.js Readable",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1408
+                  "line": 1455
                 },
                 {
                   "id": "server-t399",
                   "name": "a download answers 304 by its status and no body, 416 by a thrown error",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1420
+                  "line": 1467
                 },
                 {
                   "id": "server-t400",
                   "name": "a client that leaves a download stops its generator and aborts the call's signal",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1431
+                  "line": 1478
                 },
                 {
                   "id": "server-t401",
                   "name": "item streams stay as they were: an own NDJSON type, NDJSON by default, SSE on Accept",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1446
+                  "line": 1493
                 },
                 {
                   "id": "server-t402",
                   "name": "HEAD of a streamed download answers its headers and never reads its bytes",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1458
+                  "line": 1505
                 },
                 {
                   "id": "server-t403",
                   "name": "a web ReadableStream and text chunks are answered as bytes, read to their end",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1351
+                  "line": 1400
                 },
                 {
                   "id": "server-t404",
                   "name": "an item that is neither bytes nor text fails a streamed download",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1363
+                  "line": 1412
                 }
               ]
             }
@@ -31583,21 +31680,21 @@
                   "name": "answers a 404 in a call of its own: the correlation id in the header and the body",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1239
+                  "line": 1286
                 },
                 {
                   "id": "server-t407",
                   "name": "replaces a malformed or too long correlation id on a 404, as on a route",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1264
+                  "line": 1311
                 },
                 {
                   "id": "server-t408",
                   "name": "a 404 is measured without a route, logged with its correlation id and filtered in its call",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/observability.test.ts",
-                  "line": 131
+                  "line": 166
                 }
               ]
             }
@@ -31732,42 +31829,42 @@
                   "name": "helmet's options pass through; the handler's own headers win",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 727
+                  "line": 776
                 },
                 {
                   "id": "server-t192",
                   "name": "query: nested turns brackets and dots into objects and lists",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1215
+                  "line": 1264
                 },
                 {
                   "id": "server-t197",
                   "name": "compression picks the first offered encoding the client accepts",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1396
+                  "line": 1445
                 },
                 {
                   "id": "server-t198",
                   "name": "etag answers 304 to If-None-Match with the same tag",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1417
+                  "line": 1466
                 },
                 {
                   "id": "server-t199",
                   "name": "serverTiming writes the time of the call",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1431
+                  "line": 1480
                 },
                 {
                   "id": "server-t208",
                   "name": "one path in two versions: no version is 1, Accept picks 2; the answer names 2 only",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1808
+                  "line": 1857
                 }
               ]
             },
@@ -31781,21 +31878,21 @@
                   "name": "a prototype key of the query is never set",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1225
+                  "line": 1274
                 },
                 {
                   "id": "server-t201",
                   "name": "compression runs off the event loop",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1445
+                  "line": 1494
                 },
                 {
                   "id": "server-t209",
                   "name": "an unknown version is 406 for Accept and 415 for Content-Type, answered as errors",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1831
+                  "line": 1880
                 }
               ]
             },
@@ -31809,14 +31906,14 @@
                   "name": "CORS credentials with any origin stop the start",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 722
+                  "line": 771
                 },
                 {
                   "id": "server-t210",
                   "name": "a stream names its version; two routes of one version are a duplicate, the second closed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1872
+                  "line": 1921
                 }
               ]
             }
@@ -34685,7 +34782,7 @@
                   "name": "handshakeOf reads a neutral upgrade request: a path or a whole URL, headers in any case, the address",
                   "package": "@leyyo/websocket",
                   "file": "workspaces/base/test/ws.test.ts",
-                  "line": 504
+                  "line": 611
                 },
                 {
                   "id": "websocket-t179",
@@ -34716,7 +34813,7 @@
                   "name": "the lifecycle mounts only the controllers of its application, from its container",
                   "package": "@leyyo/websocket",
                   "file": "workspaces/base/test/ws.test.ts",
-                  "line": 127
+                  "line": 206
                 }
               ]
             }

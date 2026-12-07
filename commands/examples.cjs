@@ -157,6 +157,7 @@ const PAGES = {
   locks: { curated: 'locks.curated.ts', sections: 'LOCKS_SECTIONS', noun: 'distributed locks', isolate: true },
   'local-events': { curated: 'local-events.curated.ts', sections: 'LOCAL_EVENTS_SECTIONS', noun: 'local events' },
   outbox: { curated: 'outbox.curated.ts', sections: 'OUTBOX_SECTIONS', noun: 'outbox and sagas' },
+  'outbox-messages': { curated: 'outbox-messages.curated.ts', sections: 'OUTBOX_MESSAGES_SECTIONS', noun: 'outbox', isolate: true },
   manifest: { curated: 'manifest.curated.ts', sections: 'MANIFEST_SECTIONS', noun: 'manifest' },
   'api-docs': { curated: 'api-docs.curated.ts', sections: 'API_DOCS_SECTIONS', noun: 'API documents' },
   texts: { curated: 'texts.curated.ts', sections: 'TEXTS_SECTIONS', noun: 'texts' },

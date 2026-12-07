@@ -122,6 +122,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/locks/': 'Distributed locks',
   '/mqtt/': 'MQTT',
   '/local-events/': 'Local events',
+  '/outbox/': 'Outbox',
   '/outbox-sagas/': 'Outbox and sagas',
   '/class-rules/': 'Class rules and presets',
   '/grpc/': 'gRPC',
@@ -4175,6 +4176,61 @@ export const RELATIONS: readonly Relation[] = [
     a: '/pitfalls/#permission',
     b: '/developer-errors/#reading',
     about: 'how to read a warning of the start, such as the one of a service with no security',
+  },
+  {
+    a: '/outbox/#write',
+    b: '/sql/#transactions',
+    about: 'the transaction a message is written in, and `afterCommit`',
+  },
+  {
+    a: '/outbox/#write',
+    b: '/outbox-sagas/#outbox',
+    about: 'the outbox of an entity: a record and its event in one write',
+  },
+  {
+    a: '/outbox/#targets',
+    b: '/brokers/#connect',
+    about: 'the broker connection a published message goes to',
+  },
+  {
+    a: '/outbox/#targets',
+    b: '/queues/#connect',
+    about: 'the queue connection a job goes to',
+  },
+  {
+    a: '/outbox/#relay',
+    b: '/outbox-sagas/#order',
+    about: 'order and claims in the outbox of an entity',
+  },
+  {
+    a: '/outbox/#failures',
+    b: '/outbox-sagas/#outbox-failures',
+    about: 'a send that fails in the outbox of an entity',
+  },
+  {
+    a: '/outbox/#duplicates',
+    b: '/cookies-sessions-limits/#idempotency',
+    about: '`@Idempotent`: a call or a message handled once by its key',
+  },
+  {
+    a: '/outbox/#lifecycle',
+    b: '/pitfalls/#activation',
+    about: 'work handed to the activation of a start, never awaited in a serve hook',
+  },
+  {
+    a: '/outbox/#lifecycle',
+    b: '/scheduled-entry-point/#why',
+    about: 'the one place a platform cron drives rounds',
+  },
+  {
+    a: '/outbox/#memory',
+    b: '/pitfalls/#start-gap',
+    about: 'what may be lost at a start or with a pod, and what may not',
+  },
+  {
+    a: '/outbox/#own-store',
+    b: '/locks/#stores',
+    about: 'another store plugged into an area on a connection the service has',
   },
 ];
 
