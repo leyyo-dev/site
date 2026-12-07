@@ -8,6 +8,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import PartedSections from '../components/PartedSections.astro';
+import { ENTITY_NAMES } from '../data/entity-names.curated';
 import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
@@ -176,6 +177,40 @@ const TERMS = [
       Records that are no entities (the leases of a lock, a job that waits, a session) and the
       stores themselves are on <a href="/records/">the records page</a>.
     </p>
+
+    <h3 id="the-names">The other exported names</h3>
+    <p>
+      The sections below explain the decorators, the repository and the routes on their way. The
+      rest of what the packages export is here, by package: the option types, the value lists, the
+      errors, the settings and what a hook or a tool of your own builds on.
+    </p>
+    {ENTITY_NAMES.map((g) => (
+      <>
+        <h4 id={g.id}>
+          {g.title} <code>{g.pkg}</code>
+        </h4>
+        <p>{inline(g.intro).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</p>
+        <div class="ly-table">
+          <table>
+            <tbody>
+              {g.rows.map((r) => (
+                <tr>
+                  <td>
+                    {r.name.split(', ').map((n, index) => (
+                      <>
+                        {index > 0 && <br />}
+                        <code>{n}</code>
+                      </>
+                    ))}
+                  </td>
+                  <td>{inline(r.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
     <Fragment slot="after-define">
       <h4 id="repo-methods">The calls of a repository</h4>
       <div class="ly-table">
