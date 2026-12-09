@@ -2,8 +2,8 @@
   "pages": {
     "/": {
       "published": "2026-11-19",
-      "updated": "2026-12-03",
-      "at": 1796326223
+      "updated": "2026-12-05",
+      "at": 1796479991
     },
     "/address-guard/": {
       "title": "The address guard",
@@ -26,8 +26,8 @@
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796305228
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/bucket/": {
       "title": "Object storage",
@@ -68,8 +68,8 @@
     "/chunked-uploads/": {
       "title": "Chunked uploads",
       "published": "2026-11-27",
-      "updated": "2026-12-03",
-      "at": 1796291150
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/class-rules/": {
       "title": "Class rules and presets",
@@ -110,8 +110,8 @@
     "/common-mistakes/": {
       "title": "Common mistakes",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796307447
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/config/": {
       "title": "Config",
@@ -128,8 +128,8 @@
     "/cookies-sessions-limits/": {
       "title": "Cookies, sessions and limits",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796291150
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/cqrs/": {
       "title": "Commands and queries",
@@ -158,20 +158,20 @@
     "/delayed-jobs/": {
       "title": "Delayed jobs",
       "published": "2026-11-26",
-      "updated": "2026-12-03",
-      "at": 1796303738
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/dependency-injection/": {
       "title": "Dependency injection",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796343111
+      "at": 1796344377
     },
     "/deprecating-an-api/": {
       "title": "Deprecating an API",
       "published": "2026-11-28",
-      "updated": "2026-12-02",
-      "at": 1796237055
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/deprecations/": {
       "title": "Deprecated objects",
@@ -236,8 +236,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-04",
-      "at": 1796331786
+      "updated": "2026-12-07",
+      "at": 1796641057
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -296,8 +296,8 @@
     "/glossary/": {
       "title": "Glossary",
       "published": "2026-11-27",
-      "updated": "2026-12-03",
-      "at": 1796291150
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/graphdb/": {
       "title": "Graph databases",
@@ -345,7 +345,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796343111
+      "at": 1796344377
     },
     "/hub/": {
       "title": "The hub",
@@ -356,8 +356,8 @@
     "/iam/": {
       "title": "Security",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796338649
+      "updated": "2026-12-07",
+      "at": 1796644532
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -381,7 +381,7 @@
       "title": "Lifecycle and shutdown",
       "published": "2026-11-22",
       "updated": "2026-12-04",
-      "at": 1796343111
+      "at": 1796344377
     },
     "/literal-catalog/": {
       "title": "Literal catalog",
@@ -416,8 +416,8 @@
     "/locks/": {
       "title": "Distributed locks",
       "published": "2026-12-02",
-      "updated": "2026-12-02",
-      "at": 1796216889
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/log-manager/": {
       "title": "Log manager",
@@ -449,11 +449,17 @@
       "updated": "2026-12-03",
       "at": 1796322422
     },
+    "/measured-build-cost/": {
+      "title": "Measured: The cost of building",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796642877
+    },
     "/measured-config/": {
       "title": "Measured: Config",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
@@ -503,11 +509,23 @@
       "updated": "2026-12-04",
       "at": 1796334700
     },
+    "/measured-first-minute/": {
+      "title": "Measured: The first minute of a serverless function",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796642877
+    },
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
       "updated": "2026-12-04",
       "at": 1796334700
+    },
+    "/measured-hung-downstream/": {
+      "title": "Measured: A downstream service that hangs",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796642877
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -518,14 +536,20 @@
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796327521
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-06",
+      "at": 1796508257
+    },
+    "/measured-large-upload/": {
+      "title": "Measured: Large uploads",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796642877
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -542,8 +566,8 @@
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
@@ -554,14 +578,14 @@
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796337952
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
@@ -578,8 +602,8 @@
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796325575
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
@@ -614,14 +638,26 @@
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-06",
+      "at": 1796508257
+    },
+    "/measured-slow-client/": {
+      "title": "Measured: A slow client",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796642877
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-06",
+      "at": 1796508257
+    },
+    "/measured-sse/": {
+      "title": "Measured: Server-sent events with a slow reader",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796642877
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
@@ -632,8 +668,8 @@
     "/measured-testing/": {
       "title": "Measured: Tests a team writes",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-texts/": {
       "title": "Measured: Texts in the caller's language",
@@ -656,14 +692,20 @@
     "/measured-upload/": {
       "title": "Measured: A file upload",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796337952
+      "updated": "2026-12-06",
+      "at": 1796508257
     },
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",
       "published": "2026-11-26",
       "updated": "2026-12-02",
       "at": 1796237475
+    },
+    "/measured-watch-loop/": {
+      "title": "Measured: Save to running: the watch loop",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796642877
     },
     "/migrate/": {
       "title": "Migrations and seeds",
@@ -707,6 +749,12 @@
       "updated": "2026-11-28",
       "at": 1795866200
     },
+    "/outbox/": {
+      "title": "Outbox",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796626667
+    },
     "/overrider/": {
       "title": "Overrider",
       "published": "2026-11-22",
@@ -716,14 +764,14 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-03",
-      "at": 1796307447
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/packages/": {
       "title": "Packages",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796318407
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/payments/": {
       "title": "Payments",
@@ -742,6 +790,12 @@
       "published": "2026-11-22",
       "updated": "2026-12-03",
       "at": 1796291586
+    },
+    "/pitfalls/": {
+      "title": "Developer pitfalls",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796601124
     },
     "/principles/": {
       "title": "Principles",
@@ -764,20 +818,26 @@
     "/pubsub/": {
       "title": "Pub/sub",
       "published": "2026-11-22",
-      "updated": "2026-11-28",
-      "at": 1795873902
+      "updated": "2026-12-07",
+      "at": 1796601124
     },
     "/queues/": {
       "title": "Job queues",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796331786
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/reading-headers/": {
       "title": "Reading headers",
       "published": "2026-11-22",
       "updated": "2026-12-02",
       "at": 1796211307
+    },
+    "/records/": {
+      "title": "Records",
+      "published": "2026-12-07",
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
@@ -812,8 +872,8 @@
     "/scheduler/": {
       "title": "Scheduled jobs",
       "published": "2026-11-25",
-      "updated": "2026-12-02",
-      "at": 1796229112
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/search/": {
       "title": "Search engines",
@@ -848,14 +908,14 @@
     "/sql/": {
       "title": "SQL",
       "published": "2026-11-22",
-      "updated": "2026-11-26",
-      "at": 1795725835
+      "updated": "2026-12-07",
+      "at": 1796602882
     },
     "/standards/": {
       "title": "Standards the code follows",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796291150
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/state-machines/": {
       "title": "State machines",
@@ -866,8 +926,8 @@
     "/stereotype-catalog/": {
       "title": "Stereotype catalog",
       "published": "2026-11-25",
-      "updated": "2026-12-03",
-      "at": 1796318407
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",
@@ -878,8 +938,8 @@
     "/support-policy/": {
       "title": "Support policy",
       "published": "2026-11-28",
-      "updated": "2026-12-02",
-      "at": 1796237055
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/symbols/": {
       "title": "Symbols",
@@ -896,8 +956,8 @@
     "/test-containers/": {
       "title": "Test containers",
       "published": "2026-11-28",
-      "updated": "2026-11-28",
-      "at": 1795866200
+      "updated": "2026-12-04",
+      "at": 1796370942
     },
     "/test-kit/": {
       "title": "Testing",
@@ -1052,14 +1112,14 @@
     "/webhook-stores/": {
       "title": "Webhook stores",
       "published": "2026-11-26",
-      "updated": "2026-12-02",
-      "at": 1796216889
+      "updated": "2026-12-07",
+      "at": 1796641805
     },
     "/webhooks/": {
       "title": "Sending webhooks",
       "published": "2026-11-26",
-      "updated": "2026-11-28",
-      "at": 1795873902
+      "updated": "2026-12-07",
+      "at": 1796626299
     },
     "/websocket/": {
       "title": "WebSocket",
