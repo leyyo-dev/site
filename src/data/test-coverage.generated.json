@@ -1,1 +1,142 @@
-{}
+{
+  "@leyyo/template": {
+    "version": "2.0.17",
+    "lines": 94.3,
+    "statements": 94.6,
+    "functions": 95.3,
+    "branches": 88
+  },
+  "@leyyo/template-mustache": {
+    "version": "2.0.14",
+    "lines": 94.9,
+    "statements": 95,
+    "functions": 89.7,
+    "branches": 88.9
+  },
+  "@leyyo/template-sources": {
+    "version": "2.0.11",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/test": {
+    "version": "2.0.36",
+    "lines": 94.7,
+    "statements": 94.2,
+    "functions": 93.6,
+    "branches": 84.6
+  },
+  "@leyyo/test-velo": {
+    "version": "2.0.26",
+    "lines": 93.9,
+    "statements": 94.5,
+    "functions": 84.4,
+    "branches": 87.5
+  },
+  "@leyyo/text-case": {
+    "version": "2.0.14",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/text-slug": {
+    "version": "2.0.9",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/util-builder": {
+    "version": "2.0.11",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/util-circuit": {
+    "version": "2.0.13",
+    "lines": 95.5,
+    "statements": 95.7,
+    "functions": 100,
+    "branches": 90.5
+  },
+  "@leyyo/util-cloak": {
+    "version": "2.0.15",
+    "lines": 98.5,
+    "statements": 98.6,
+    "functions": 100,
+    "branches": 94.8
+  },
+  "@leyyo/util-collection": {
+    "version": "2.0.14",
+    "lines": 97.9,
+    "statements": 98,
+    "functions": 100,
+    "branches": 91.2
+  },
+  "@leyyo/util-date": {
+    "version": "2.0.12",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 93.8
+  },
+  "@leyyo/util-either": {
+    "version": "2.0.9",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/util-enveloper": {
+    "version": "2.0.12",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 97.7
+  },
+  "@leyyo/util-html": {
+    "version": "2.0.9",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/util-redis": {
+    "version": "2.0.7",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/util-remote": {
+    "version": "2.0.7",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/util-retry": {
+    "version": "2.0.13",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 96.4
+  },
+  "@leyyo/util-types": {
+    "version": "2.0.8",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  },
+  "@leyyo/util-uuid": {
+    "version": "2.0.9",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
+  }
+}
