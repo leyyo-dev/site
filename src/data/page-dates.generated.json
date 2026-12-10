@@ -290,8 +290,8 @@
     "/getting-started/": {
       "title": "Getting started",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796302737
+      "updated": "2026-12-10",
+      "at": 1796864848
     },
     "/glossary/": {
       "title": "Glossary",
@@ -765,7 +765,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-10",
-      "at": 1796863421
+      "at": 1796863560
     },
     "/packages/": {
       "title": "Packages",

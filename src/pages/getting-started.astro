@@ -53,6 +53,12 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     its test. Nothing is installed yet, so you decide when the registry is asked.
   </p>
   <Code code={shell('npm create @leyyo@latest my-api', run('gs-create', 0))} lang="bash" />
+  <p>
+    <code>npm create leyyo my-api</code> does the same: npm turns it into the package{' '}
+    <code>create-leyyo</code>, which has no code of its own and runs <code>create</code> of{' '}
+    <code>@leyyo/create</code>, so both create <code>my-api</code> the same way and take the same
+    flags.
+  </p>
   <Code
     code={shell('find my-api -type f -not -path "*/.git/*" | sort', run('gs-create', 1))}
     lang="bash"
