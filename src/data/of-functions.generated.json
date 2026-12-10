@@ -478,7 +478,7 @@
       "signature": "(database: SqlBase) => Dialect",
       "doc": "The dialect over the connection's own client.",
       "file": "workspaces/kysely/src/registry.ts",
-      "line": 45
+      "line": 46
     },
     {
       "name": "discriminatorOf",
@@ -608,7 +608,7 @@
       "signature": "(e: unknown) => GraphErrorClass | undefined",
       "doc": "The error class of `@leyyo/graphdb` for a failure of the `http-client` provider.",
       "file": "workspaces/base/src/http.ts",
-      "line": 74
+      "line": 76
     },
     {
       "name": "errorOf",
@@ -708,7 +708,7 @@
       "signature": "(status: number, json: Record<string, unknown> | undefined, text: string) => unknown",
       "doc": "The failure of an answer that is not ok, from its status and its JSON, or from its text when it is not JSON (`json` is then `undefined`).",
       "file": "workspaces/base/src/http.ts",
-      "line": 39
+      "line": 41
     },
     {
       "name": "failureOf",
@@ -938,7 +938,7 @@
       "signature": "(request: WsUpgradeRequest) => WsHandshake",
       "doc": "The handshake of an upgrade request.",
       "file": "workspaces/base/src/ws/provider.ts",
-      "line": 232
+      "line": 235
     },
     {
       "name": "hashOf",
@@ -1518,7 +1518,7 @@
       "signature": "(topic: string, own?: Pick<BrokerNatsOptions, \"streamMaxAgeMs\" | \"dlqMaxAgeMs\">) => number",
       "doc": "How long the stream of a topic keeps a message, in milliseconds.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 450
+      "line": 478
     },
     {
       "name": "methodsOf",
@@ -2042,16 +2042,6 @@
     },
     {
       "name": "of",
-      "call": "cosmosEntityPartitions.of",
-      "package": "@leyyo/entity-cosmos",
-      "repo": "entity-mono",
-      "signature": "(key: string) => string",
-      "doc": "The partition key value of a key, as `partitioner` gives it.",
-      "file": "workspaces/cosmos/src/cosmos.ts",
-      "line": 70
-    },
-    {
-      "name": "of",
       "call": "lookupTypes.of",
       "package": "@leyyo/entity-graphql",
       "repo": "entity-mono",
@@ -2139,6 +2129,16 @@
       "doc": "The entity schema of a class on a database (`postgres` by default), made of `options`.",
       "file": "workspaces/typeorm/src/entity-schema.ts",
       "line": 135
+    },
+    {
+      "name": "of",
+      "call": "cosmosRecordPartitions.of",
+      "package": "@leyyo/record-cosmos",
+      "repo": "record-mono",
+      "signature": "(key: string) => string",
+      "doc": "The partition key value of a key, as `partitioner` gives it.",
+      "file": "workspaces/cosmos/src/cosmos.ts",
+      "line": 70
     },
     {
       "name": "of",
@@ -2818,7 +2818,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1229
+      "line": 1238
     },
     {
       "name": "shapeClassOf",
@@ -3008,7 +3008,7 @@
       "signature": "(group: string) => string",
       "doc": "The subscription of a group.",
       "file": "workspaces/azure/src/azure.ts",
-      "line": 225
+      "line": 226
     },
     {
       "name": "subscriptionOf",
@@ -3233,12 +3233,12 @@
     {
       "name": "versionOf",
       "call": "sinceLedger.versionOf",
-      "package": "@leyyo/build",
+      "package": "@leyyo/cli-manifest",
       "repo": "cli-mono",
       "signature": "(version: string | undefined) => string",
       "doc": "The `major.minor.0` a new object of a package at `version` takes, at least `BASELINE_SINCE`.",
-      "file": "workspaces/build/src/since-ledger.ts",
-      "line": 35
+      "file": "workspaces/manifest/src/since-ledger.ts",
+      "line": 36
     },
     {
       "name": "versionOf",
@@ -3288,7 +3288,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 3034
+      "line": 3051
     },
     {
       "name": "viewOf",

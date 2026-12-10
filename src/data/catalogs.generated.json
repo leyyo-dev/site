@@ -2087,6 +2087,18 @@
       "params": []
     },
     {
+      "name": "ChunkedUploadCorruptError",
+      "fqn": "leyyo.file.chunked.ChunkedUploadCorruptError",
+      "package": "@leyyo/file-chunked",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The stored bytes of the upload do not match its length {{lengthBytes}}",
+      "params": [
+        "lengthBytes"
+      ]
+    },
+    {
       "name": "ChunkedUploadLimitError",
       "fqn": "leyyo.file.chunked.ChunkedUploadLimitError",
       "package": "@leyyo/file-chunked",
@@ -2107,6 +2119,18 @@
       "isInherited": true,
       "message": "The chunked upload was not found",
       "params": []
+    },
+    {
+      "name": "ChunkedUploadStalledError",
+      "fqn": "leyyo.file.chunked.ChunkedUploadStalledError",
+      "package": "@leyyo/file-chunked",
+      "parent": "GatewayTimeoutError",
+      "status": 504,
+      "isInherited": true,
+      "message": "The chunked upload made no progress for {{stallMs}} ms",
+      "params": [
+        "stallMs"
+      ]
     },
     {
       "name": "ChunkedUploadTooLargeError",
@@ -2316,6 +2340,217 @@
       ]
     },
     {
+      "name": "CodeFailedError",
+      "fqn": "leyyo.flow.code.CodeFailedError",
+      "package": "@leyyo/flow-code",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The code failed with {{name}}: {{reason}}",
+      "params": [
+        "name",
+        "reason"
+      ]
+    },
+    {
+      "name": "CodeLimitError",
+      "fqn": "leyyo.flow.code.CodeLimitError",
+      "package": "@leyyo/flow-code",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The code was stopped at its {{limit}} limit",
+      "params": [
+        "limit"
+      ]
+    },
+    {
+      "name": "FlowCallDepthError",
+      "fqn": "leyyo.flow.engine.FlowCallDepthError",
+      "package": "@leyyo/flow-engine",
+      "parent": "BaseError",
+      "message": "The run {{id}} calls flows deeper than {{maxCallDepth}}",
+      "params": [
+        "id",
+        "maxCallDepth"
+      ]
+    },
+    {
+      "name": "RunCancelledError",
+      "fqn": "leyyo.flow.engine.RunCancelledError",
+      "package": "@leyyo/flow-engine",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The run {{id}} was cancelled",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "name": "RunChangedError",
+      "fqn": "leyyo.flow.engine.RunChangedError",
+      "package": "@leyyo/flow-engine",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The run {{id}} changed since revision {{revision}}",
+      "params": [
+        "id",
+        "revision"
+      ]
+    },
+    {
+      "name": "RunStepLimitError",
+      "fqn": "leyyo.flow.engine.RunStepLimitError",
+      "package": "@leyyo/flow-engine",
+      "parent": "BaseError",
+      "message": "The run {{id}} took more than {{maxSteps}} steps",
+      "params": [
+        "id",
+        "maxSteps"
+      ]
+    },
+    {
+      "name": "RunTakeOverLimitError",
+      "fqn": "leyyo.flow.engine.RunTakeOverLimitError",
+      "package": "@leyyo/flow-engine",
+      "parent": "BaseError",
+      "message": "The run {{id}} was taken over more than {{maxTakeOvers}} times",
+      "params": [
+        "id",
+        "maxTakeOvers"
+      ]
+    },
+    {
+      "name": "StepTimeoutError",
+      "fqn": "leyyo.flow.engine.StepTimeoutError",
+      "package": "@leyyo/flow-engine",
+      "parent": "BaseError",
+      "message": "The step {{step}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "timeoutMs"
+      ]
+    },
+    {
+      "name": "TaskAnsweredError",
+      "fqn": "leyyo.flow.engine.TaskAnsweredError",
+      "package": "@leyyo/flow-engine",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "{{user}} answered the task {{id}} already",
+      "params": [
+        "user",
+        "id"
+      ]
+    },
+    {
+      "name": "TaskChangedError",
+      "fqn": "leyyo.flow.engine.TaskChangedError",
+      "package": "@leyyo/flow-engine",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The task {{id}} changed since revision {{revision}}",
+      "params": [
+        "id",
+        "revision"
+      ]
+    },
+    {
+      "name": "TaskClosedError",
+      "fqn": "leyyo.flow.engine.TaskClosedError",
+      "package": "@leyyo/flow-engine",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The task {{id}} is {{status}}",
+      "params": [
+        "id",
+        "status"
+      ]
+    },
+    {
+      "name": "TaskNotAssignedError",
+      "fqn": "leyyo.flow.engine.TaskNotAssignedError",
+      "package": "@leyyo/flow-engine",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "The task {{id}} is not assigned to {{user}}",
+      "params": [
+        "id",
+        "user"
+      ]
+    },
+    {
+      "name": "TaskNotFoundError",
+      "fqn": "leyyo.flow.engine.TaskNotFoundError",
+      "package": "@leyyo/flow-engine",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "The task {{id}} does not exist",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "name": "TaskRequesterError",
+      "fqn": "leyyo.flow.engine.TaskRequesterError",
+      "package": "@leyyo/flow-engine",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "{{user}} asked for the task {{id}} and may not answer it",
+      "params": [
+        "user",
+        "id"
+      ]
+    },
+    {
+      "name": "BlueprintPublishedError",
+      "fqn": "leyyo.flow.entity.BlueprintPublishedError",
+      "package": "@leyyo/flow-entity",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The flow {{flow}} is {{status}}; save a new version instead",
+      "params": [
+        "flow",
+        "status"
+      ]
+    },
+    {
+      "name": "StateChangeDeniedError",
+      "fqn": "leyyo.flow.entity.StateChangeDeniedError",
+      "package": "@leyyo/flow-entity",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The {{field}} of {{entity}} {{id}} changes only through its state machine",
+      "params": [
+        "field",
+        "entity",
+        "id"
+      ]
+    },
+    {
+      "name": "ExpressionFailedError",
+      "fqn": "leyyo.flow.expression.ExpressionFailedError",
+      "package": "@leyyo/flow-expression",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The expression failed at {{position}}: {{reason}}",
+      "params": [
+        "position",
+        "reason"
+      ]
+    },
+    {
       "name": "EventNotAllowedError",
       "fqn": "leyyo.flow.fsm.EventNotAllowedError",
       "package": "@leyyo/flow-fsm",
@@ -2356,6 +2591,80 @@
         "machine",
         "from",
         "to"
+      ]
+    },
+    {
+      "name": "SagaRunNotFailedError",
+      "fqn": "leyyo.flow.saga.SagaRunNotFailedError",
+      "package": "@leyyo/flow-saga",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The run {{id}} of the saga {{saga}} is {{status}}, not failed",
+      "params": [
+        "id",
+        "saga",
+        "status"
+      ]
+    },
+    {
+      "name": "SagaStepTimeoutError",
+      "fqn": "leyyo.flow.saga.SagaStepTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "parent": "BaseError",
+      "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "saga",
+        "timeoutMs"
+      ]
+    },
+    {
+      "name": "SagaTimeoutError",
+      "fqn": "leyyo.flow.saga.SagaTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "parent": "BaseError",
+      "message": "The saga {{saga}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "saga",
+        "timeoutMs"
+      ]
+    },
+    {
+      "name": "SagaWaitTimeoutError",
+      "fqn": "leyyo.flow.saga.SagaWaitTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "parent": "BaseError",
+      "message": "The step {{step}} of the saga {{saga}} waited longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "saga",
+        "timeoutMs"
+      ]
+    },
+    {
+      "name": "ReplyNotTakenError",
+      "fqn": "leyyo.flow.temporal.ReplyNotTakenError",
+      "package": "@leyyo/flow-saga-temporal",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "No run waits for the reply of the job {{jobId}} yet",
+      "params": [
+        "jobId"
+      ]
+    },
+    {
+      "name": "WorkflowClosedError",
+      "fqn": "leyyo.flow.temporal.WorkflowClosedError",
+      "package": "@leyyo/flow-saga-temporal",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Temporal closed the workflow {{id}}: {{status}}",
+      "params": [
+        "id",
+        "status"
       ]
     },
     {
@@ -12243,6 +12552,35 @@
           "name": "onStart",
           "env": "ENTITY_SCHEMA_ON_START",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "FlowEngineConfig",
+      "fqn": "leyyo.flow.engine.FlowEngineConfig",
+      "package": "@leyyo/flow-engine",
+      "prefix": "FLOW_ENGINE",
+      "fields": [
+        {
+          "name": "maxTakeOvers",
+          "env": "FLOW_ENGINE_MAX_TAKE_OVERS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "stepTimeoutMs",
+          "env": "FLOW_ENGINE_STEP_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "handOffMs",
+          "env": "FLOW_ENGINE_HAND_OFF_MS",
+          "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -24826,6 +25164,55 @@
       ]
     },
     {
+      "name": "SagaSettings",
+      "fqn": "leyyo.flow.saga.SagaSettings",
+      "package": "@leyyo/flow-saga",
+      "fields": [
+        {
+          "name": "leaseMs",
+          "type": "leyyo.core.Integer",
+          "initial": "60_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "batchSize",
+          "type": "leyyo.core.Integer",
+          "initial": "50",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryTimes",
+          "type": "leyyo.core.Integer",
+          "initial": "3",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryDelayMs",
+          "type": "leyyo.core.Integer",
+          "initial": "200",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "retryMaxDelayMs",
+          "type": "leyyo.core.Integer",
+          "initial": "10_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "replyKeepMs",
+          "type": "leyyo.core.Integer",
+          "initial": "7 * 86_400_000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "LockSettings",
       "fqn": "leyyo.lock.LockSettings",
       "package": "@leyyo/lock",
@@ -26039,6 +26426,93 @@
         "uploading",
         "completing",
         "done"
+      ]
+    },
+    {
+      "name": "ConnectorKind",
+      "fqn": "leyyo.flow.engine.ConnectorKind",
+      "package": "@leyyo/flow-engine",
+      "values": [
+        "trigger",
+        "action",
+        "transform",
+        "logic"
+      ]
+    },
+    {
+      "name": "PortKind",
+      "fqn": "leyyo.flow.engine.PortKind",
+      "package": "@leyyo/flow-engine",
+      "values": [
+        "positive",
+        "negative",
+        "neutral",
+        "warning",
+        "error"
+      ]
+    },
+    {
+      "name": "RunStatus",
+      "fqn": "leyyo.flow.engine.RunStatus",
+      "package": "@leyyo/flow-engine",
+      "values": [
+        "running",
+        "waiting",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    {
+      "name": "TaskLogKind",
+      "fqn": "leyyo.flow.engine.TaskLogKind",
+      "package": "@leyyo/flow-engine",
+      "values": [
+        "opened",
+        "claimed",
+        "released",
+        "delegated",
+        "answered",
+        "snoozed",
+        "reminded",
+        "escalated",
+        "done",
+        "expired",
+        "cancelled"
+      ]
+    },
+    {
+      "name": "TaskStatus",
+      "fqn": "leyyo.flow.engine.TaskStatus",
+      "package": "@leyyo/flow-engine",
+      "values": [
+        "open",
+        "done",
+        "expired",
+        "cancelled"
+      ]
+    },
+    {
+      "name": "BlueprintStatus",
+      "fqn": "leyyo.flow.entity.BlueprintStatus",
+      "package": "@leyyo/flow-entity",
+      "values": [
+        "draft",
+        "published",
+        "archived"
+      ]
+    },
+    {
+      "name": "SagaStatus",
+      "fqn": "leyyo.flow.saga.SagaStatus",
+      "package": "@leyyo/flow-saga",
+      "values": [
+        "running",
+        "waiting",
+        "compensating",
+        "completed",
+        "compensated",
+        "failed"
       ]
     },
     {
@@ -27415,7 +27889,7 @@
       "parent": "BrokerBase<AzureServiceBusClient, BrokerAzureOptions, BrokerAzureConf>",
       "file": "src/azure.ts",
       "source": "workspaces/azure/src/azure.ts",
-      "line": 117
+      "line": 118
     },
     {
       "name": "BrokerGcp",
@@ -27439,7 +27913,7 @@
       "parent": "BrokerBase<KafkaClient, BrokerKafkaOptions>",
       "file": "src/kafka.ts",
       "source": "workspaces/kafka/src/kafka.ts",
-      "line": 121
+      "line": 123
     },
     {
       "name": "BrokerNats",
@@ -28147,7 +28621,7 @@
       "parent": "GraphdbBase<DgraphClient, GraphdbDgraphOptions>",
       "file": "src/dgraph.ts",
       "source": "workspaces/dgraph/src/dgraph.ts",
-      "line": 77
+      "line": 79
     },
     {
       "name": "GraphdbGremlin",
@@ -28159,7 +28633,7 @@
       "parent": "GraphdbBase<GremlinClient, GraphdbGremlinOptions>",
       "file": "src/gremlin.ts",
       "source": "workspaces/gremlin/src/gremlin.ts",
-      "line": 134
+      "line": 141
     },
     {
       "name": "GraphdbMemgraph",
@@ -28759,7 +29233,7 @@
       "parent": "PubsubBase<PgPool, PubsubPostgresOptions>",
       "file": "src/postgres.ts",
       "source": "workspaces/postgres/src/postgres.ts",
-      "line": 73
+      "line": 80
     },
     {
       "name": "PubsubRedis",
@@ -28807,7 +29281,7 @@
       "parent": "QueueBase<RedisClient, QueueBullmqOptions>",
       "file": "src/bullmq.ts",
       "source": "workspaces/bullmq/src/bullmq.ts",
-      "line": 106
+      "line": 113
     },
     {
       "name": "QueuePgboss",
@@ -28819,7 +29293,7 @@
       "parent": "QueueBase<PgBoss, QueuePgbossOptions, QueuePgbossConf>",
       "file": "src/pgboss.ts",
       "source": "workspaces/pgboss/src/pgboss.ts",
-      "line": 189
+      "line": 191
     },
     {
       "name": "QueueQstash",
@@ -28831,7 +29305,7 @@
       "parent": "QueueBase<HttpClient, QueueQstashOptions>",
       "file": "src/qstash.ts",
       "source": "workspaces/qstash/src/qstash.ts",
-      "line": 72
+      "line": 73
     },
     {
       "name": "ScannerMemory",
@@ -29335,7 +29809,7 @@
       "parent": "SqlBase<Pool, SqlOracleOptions>",
       "file": "src/oracle.ts",
       "source": "workspaces/oracle/src/oracle.ts",
-      "line": 240
+      "line": 248
     },
     {
       "name": "SqlPostgres",
@@ -29347,7 +29821,7 @@
       "parent": "SqlBase<Pool, SqlPostgresOptions>",
       "file": "src/postgres.ts",
       "source": "workspaces/postgres/src/postgres.ts",
-      "line": 92
+      "line": 99
     },
     {
       "name": "SqlSqlite",
@@ -29359,7 +29833,7 @@
       "parent": "SqlBase<DatabaseSync, SqlSqliteOptions>",
       "file": "src/sqlite.ts",
       "source": "workspaces/sqlite/src/sqlite.ts",
-      "line": 72
+      "line": 78
     },
     {
       "name": "TimeseriesMemory",
@@ -36070,6 +36544,22 @@
       "params": []
     },
     {
+      "fqn": "leyyo.file.chunked.ChunkedUploadCorruptError",
+      "kind": "error",
+      "name": "ChunkedUploadCorruptError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunked-upload-corrupt.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The stored bytes of the upload do not match its length {{lengthBytes}}",
+      "params": [
+        "lengthBytes"
+      ]
+    },
+    {
       "fqn": "leyyo.file.chunked.ChunkedUploadLimitError",
       "kind": "error",
       "name": "ChunkedUploadLimitError",
@@ -36098,6 +36588,22 @@
       "parent": "NotFoundError",
       "message": "The chunked upload was not found",
       "params": []
+    },
+    {
+      "fqn": "leyyo.file.chunked.ChunkedUploadStalledError",
+      "kind": "error",
+      "name": "ChunkedUploadStalledError",
+      "package": "@leyyo/file-chunked",
+      "repo": "file-mono",
+      "source": "workspaces/chunked/src/errors/chunked-upload-stalled.error.ts",
+      "line": 9,
+      "status": 504,
+      "isInherited": true,
+      "parent": "GatewayTimeoutError",
+      "message": "The chunked upload made no progress for {{stallMs}} ms",
+      "params": [
+        "stallMs"
+      ]
     },
     {
       "fqn": "leyyo.file.chunked.ChunkedUploadState",
@@ -36517,6 +37023,579 @@
       ]
     },
     {
+      "fqn": "leyyo.flow.code.CodeFailedError",
+      "kind": "error",
+      "name": "CodeFailedError",
+      "package": "@leyyo/flow-code",
+      "repo": "flow-mono",
+      "source": "workspaces/code/src/errors/code-failed.error.ts",
+      "line": 5,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The code failed with {{name}}: {{reason}}",
+      "params": [
+        "name",
+        "reason"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.code.CodeLimitError",
+      "kind": "error",
+      "name": "CodeLimitError",
+      "package": "@leyyo/flow-code",
+      "repo": "flow-mono",
+      "source": "workspaces/code/src/errors/code-limit.error.ts",
+      "line": 5,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The code was stopped at its {{limit}} limit",
+      "params": [
+        "limit"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.ConnectorKind",
+      "kind": "literal",
+      "name": "ConnectorKind",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/literals.ts",
+      "line": 10,
+      "values": [
+        "trigger",
+        "action",
+        "transform",
+        "logic"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.FlowCallDepthError",
+      "kind": "error",
+      "name": "FlowCallDepthError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/flow-call-depth.error.ts",
+      "line": 5,
+      "parent": "BaseError",
+      "message": "The run {{id}} calls flows deeper than {{maxCallDepth}}",
+      "params": [
+        "id",
+        "maxCallDepth"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.FlowEngineConfig",
+      "kind": "config",
+      "name": "FlowEngineConfig",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/config/flow-engine.config.ts",
+      "line": 8,
+      "prefix": "FLOW_ENGINE"
+    },
+    {
+      "fqn": "leyyo.flow.engine.PortKind",
+      "kind": "literal",
+      "name": "PortKind",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/literals.ts",
+      "line": 11,
+      "values": [
+        "positive",
+        "negative",
+        "neutral",
+        "warning",
+        "error"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.RunCancelledError",
+      "kind": "error",
+      "name": "RunCancelledError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/run-cancelled.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The run {{id}} was cancelled",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.RunChangedError",
+      "kind": "error",
+      "name": "RunChangedError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/run-changed.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The run {{id}} changed since revision {{revision}}",
+      "params": [
+        "id",
+        "revision"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.RunStatus",
+      "kind": "literal",
+      "name": "RunStatus",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/literals.ts",
+      "line": 12,
+      "values": [
+        "running",
+        "waiting",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.RunStepLimitError",
+      "kind": "error",
+      "name": "RunStepLimitError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/run-step-limit.error.ts",
+      "line": 5,
+      "parent": "BaseError",
+      "message": "The run {{id}} took more than {{maxSteps}} steps",
+      "params": [
+        "id",
+        "maxSteps"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.RunTakeOverLimitError",
+      "kind": "error",
+      "name": "RunTakeOverLimitError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/run-take-over-limit.error.ts",
+      "line": 8,
+      "parent": "BaseError",
+      "message": "The run {{id}} was taken over more than {{maxTakeOvers}} times",
+      "params": [
+        "id",
+        "maxTakeOvers"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.StepTimeoutError",
+      "kind": "error",
+      "name": "StepTimeoutError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/step-timeout.error.ts",
+      "line": 8,
+      "parent": "BaseError",
+      "message": "The step {{step}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "timeoutMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskAnsweredError",
+      "kind": "error",
+      "name": "TaskAnsweredError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/task-answered.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "{{user}} answered the task {{id}} already",
+      "params": [
+        "user",
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskChangedError",
+      "kind": "error",
+      "name": "TaskChangedError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/task-changed.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The task {{id}} changed since revision {{revision}}",
+      "params": [
+        "id",
+        "revision"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskClosedError",
+      "kind": "error",
+      "name": "TaskClosedError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/task-closed.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The task {{id}} is {{status}}",
+      "params": [
+        "id",
+        "status"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskLogKind",
+      "kind": "literal",
+      "name": "TaskLogKind",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/literals.ts",
+      "line": 14,
+      "values": [
+        "opened",
+        "claimed",
+        "released",
+        "delegated",
+        "answered",
+        "snoozed",
+        "reminded",
+        "escalated",
+        "done",
+        "expired",
+        "cancelled"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskNotAssignedError",
+      "kind": "error",
+      "name": "TaskNotAssignedError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/task-not-assigned.error.ts",
+      "line": 5,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "The task {{id}} is not assigned to {{user}}",
+      "params": [
+        "id",
+        "user"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskNotFoundError",
+      "kind": "error",
+      "name": "TaskNotFoundError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/task-not-found.error.ts",
+      "line": 5,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "The task {{id}} does not exist",
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskRequesterError",
+      "kind": "error",
+      "name": "TaskRequesterError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/task-requester.error.ts",
+      "line": 5,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "{{user}} asked for the task {{id}} and may not answer it",
+      "params": [
+        "user",
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskStatus",
+      "kind": "literal",
+      "name": "TaskStatus",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/literals.ts",
+      "line": 13,
+      "values": [
+        "open",
+        "done",
+        "expired",
+        "cancelled"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.entity.BlueprintPublishedError",
+      "kind": "error",
+      "name": "BlueprintPublishedError",
+      "package": "@leyyo/flow-entity",
+      "repo": "flow-mono",
+      "source": "workspaces/entity/src/errors/blueprint-published.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The flow {{flow}} is {{status}}; save a new version instead",
+      "params": [
+        "flow",
+        "status"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.entity.BlueprintStatus",
+      "kind": "literal",
+      "name": "BlueprintStatus",
+      "package": "@leyyo/flow-entity",
+      "repo": "flow-mono",
+      "source": "workspaces/entity/src/literals.ts",
+      "line": 6,
+      "values": [
+        "draft",
+        "published",
+        "archived"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.entity.FlowBlueprintRecord",
+      "kind": "entity",
+      "name": "FlowBlueprintRecord",
+      "package": "@leyyo/flow-entity",
+      "repo": "flow-mono",
+      "source": "workspaces/entity/src/entity-blueprint-store.ts",
+      "line": 28,
+      "model": {
+        "isolation": [],
+        "lookup": {},
+        "ref": [],
+        "relations": [],
+        "enums": [],
+        "search": {
+          "high": [],
+          "middle": []
+        },
+        "filterable": [
+          "status",
+          "fqn",
+          "version"
+        ],
+        "sortable": [
+          "version"
+        ]
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "status",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "fqn",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "version",
+          "type": "leyyo.core.Integer",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "blueprint",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "samples",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.entity.FlowTableRecord",
+      "kind": "entity",
+      "name": "FlowTableRecord",
+      "package": "@leyyo/flow-entity",
+      "repo": "flow-mono",
+      "source": "workspaces/entity/src/entity-table-store.ts",
+      "line": 15,
+      "model": {
+        "isolation": [],
+        "lookup": {},
+        "ref": [],
+        "relations": [],
+        "enums": [],
+        "search": {
+          "high": [],
+          "middle": []
+        },
+        "filterable": [],
+        "sortable": []
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "table",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.entity.FlowTaskRecord",
+      "kind": "entity",
+      "name": "FlowTaskRecord",
+      "package": "@leyyo/flow-entity",
+      "repo": "flow-mono",
+      "source": "workspaces/entity/src/entity-task-store.ts",
+      "line": 32,
+      "model": {
+        "isolation": [],
+        "lookup": {},
+        "ref": [],
+        "relations": [],
+        "enums": [],
+        "search": {
+          "high": [],
+          "middle": []
+        },
+        "filterable": [
+          "status",
+          "users",
+          "roles",
+          "groups",
+          "isolationKey"
+        ],
+        "sortable": []
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "status",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "users",
+          "type": "string[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "roles",
+          "type": "string[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "groups",
+          "type": "string[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "openedAt",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "task",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "isolation",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isolationKey",
+          "type": "string",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.entity.StateChangeDeniedError",
+      "kind": "error",
+      "name": "StateChangeDeniedError",
+      "package": "@leyyo/flow-entity",
+      "repo": "flow-mono",
+      "source": "workspaces/entity/src/errors/state-change-denied.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The {{field}} of {{entity}} {{id}} changes only through its state machine",
+      "params": [
+        "field",
+        "entity",
+        "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.expression.ExpressionFailedError",
+      "kind": "error",
+      "name": "ExpressionFailedError",
+      "package": "@leyyo/flow-expression",
+      "repo": "flow-mono",
+      "source": "workspaces/expression/src/errors/expression-failed.error.ts",
+      "line": 5,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The expression failed at {{position}}: {{reason}}",
+      "params": [
+        "position",
+        "reason"
+      ]
+    },
+    {
       "fqn": "leyyo.flow.FlowSettings",
       "kind": "settings",
       "name": "FlowSettings",
@@ -36591,6 +37670,322 @@
         "machine",
         "from",
         "to"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaEarlyReply",
+      "kind": "entity",
+      "name": "SagaEarlyReply",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/saga-reply.ts",
+      "line": 22,
+      "model": {
+        "isolation": [],
+        "lookup": {},
+        "ref": [],
+        "relations": [],
+        "enums": [],
+        "search": {
+          "high": [],
+          "middle": []
+        },
+        "filterable": [
+          "keptAt"
+        ],
+        "sortable": []
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "reply",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "keptAt",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaRun",
+      "kind": "entity",
+      "name": "SagaRun",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/saga-run.ts",
+      "line": 88,
+      "model": {
+        "isolation": [],
+        "lookup": {},
+        "ref": [],
+        "relations": [],
+        "enums": [],
+        "search": {
+          "high": [],
+          "middle": []
+        },
+        "filterable": [
+          "saga",
+          "status",
+          "leaseUntil",
+          "closedAt",
+          "waitKey",
+          "waitUntil",
+          "deadline"
+        ],
+        "sortable": [
+          "leaseUntil"
+        ]
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "saga",
+          "type": "string",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "status",
+          "type": "leyyo.flow.saga.SagaStatus",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "step",
+          "type": "leyyo.core.Integer",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "steps",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "data",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "isolation",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "results",
+          "type": "unknown",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "error",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "compensationError",
+          "type": "unknown",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "attempts",
+          "type": "leyyo.core.Integer",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "owner",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "leaseUntil",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "closedAt",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "closeNote",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "waitKey",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "waitUntil",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "deadline",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "finishedAt",
+          "type": "string | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaRunNotFailedError",
+      "kind": "error",
+      "name": "SagaRunNotFailedError",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/errors/saga-run-not-failed.error.ts",
+      "line": 5,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The run {{id}} of the saga {{saga}} is {{status}}, not failed",
+      "params": [
+        "id",
+        "saga",
+        "status"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaSettings",
+      "kind": "settings",
+      "name": "SagaSettings",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/saga.settings.ts",
+      "line": 8
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaStatus",
+      "kind": "literal",
+      "name": "SagaStatus",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/literals.ts",
+      "line": 7,
+      "values": [
+        "running",
+        "waiting",
+        "compensating",
+        "completed",
+        "compensated",
+        "failed"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaStepTimeoutError",
+      "kind": "error",
+      "name": "SagaStepTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/errors/saga-step-timeout.error.ts",
+      "line": 9,
+      "parent": "BaseError",
+      "message": "The step {{step}} of the saga {{saga}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "saga",
+        "timeoutMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaTimeoutError",
+      "kind": "error",
+      "name": "SagaTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/errors/saga-timeout.error.ts",
+      "line": 5,
+      "parent": "BaseError",
+      "message": "The saga {{saga}} took longer than {{timeoutMs}} ms",
+      "params": [
+        "saga",
+        "timeoutMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.saga.SagaWaitTimeoutError",
+      "kind": "error",
+      "name": "SagaWaitTimeoutError",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "source": "workspaces/saga/src/errors/saga-wait-timeout.error.ts",
+      "line": 5,
+      "parent": "BaseError",
+      "message": "The step {{step}} of the saga {{saga}} waited longer than {{timeoutMs}} ms",
+      "params": [
+        "step",
+        "saga",
+        "timeoutMs"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.temporal.ReplyNotTakenError",
+      "kind": "error",
+      "name": "ReplyNotTakenError",
+      "package": "@leyyo/flow-saga-temporal",
+      "repo": "flow-mono",
+      "source": "workspaces/saga-temporal/src/errors/reply-not-taken.error.ts",
+      "line": 8,
+      "status": 503,
+      "isInherited": true,
+      "parent": "ServiceUnavailableError",
+      "message": "No run waits for the reply of the job {{jobId}} yet",
+      "params": [
+        "jobId"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.temporal.WorkflowClosedError",
+      "kind": "error",
+      "name": "WorkflowClosedError",
+      "package": "@leyyo/flow-saga-temporal",
+      "repo": "flow-mono",
+      "source": "workspaces/saga-temporal/src/errors/workflow-closed.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Temporal closed the workflow {{id}}: {{status}}",
+      "params": [
+        "id",
+        "status"
       ]
     },
     {

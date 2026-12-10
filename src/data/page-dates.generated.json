@@ -236,8 +236,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-07",
-      "at": 1796641057
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -291,7 +291,7 @@
       "title": "Getting started",
       "published": "2026-11-22",
       "updated": "2026-12-10",
-      "at": 1796864848
+      "at": 1796864938
     },
     "/glossary/": {
       "title": "Glossary",
@@ -452,8 +452,8 @@
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796642877
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-config/": {
       "title": "Measured: Config",
@@ -518,14 +518,14 @@
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796642877
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -536,8 +536,8 @@
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -548,8 +548,8 @@
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796642877
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -578,20 +578,20 @@
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -602,8 +602,8 @@
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
@@ -638,8 +638,8 @@
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
@@ -650,8 +650,8 @@
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
@@ -662,8 +662,8 @@
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/measured-testing/": {
       "title": "Measured: Tests a team writes",
@@ -704,8 +704,8 @@
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",
       "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796642877
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/migrate/": {
       "title": "Migrations and seeds",
@@ -734,8 +734,8 @@
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322988
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -765,7 +765,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-10",
-      "at": 1796863560
+      "at": 1796866123
     },
     "/packages/": {
       "title": "Packages",
@@ -836,8 +836,8 @@
     "/records/": {
       "title": "Records",
       "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796641805
+      "updated": "2026-12-10",
+      "at": 1796866123
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
