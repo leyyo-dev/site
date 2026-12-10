@@ -243,13 +243,13 @@
       "title": "Environment keys",
       "published": "2026-11-22",
       "updated": "2026-12-10",
-      "at": 1796860825
+      "at": 1796860894
     },
     "/error-catalog/": {
       "title": "Error catalog",
       "published": "2026-11-22",
       "updated": "2026-12-10",
-      "at": 1796860825
+      "at": 1796860894
     },
     "/error-classes/": {
       "title": "Errors",
@@ -387,7 +387,7 @@
       "title": "Literal catalog",
       "published": "2026-11-22",
       "updated": "2026-12-10",
-      "at": 1796860825
+      "at": 1796860894
     },
     "/literals/": {
       "title": "Literals",
@@ -765,7 +765,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-10",
-      "at": 1796860231
+      "at": 1796863421
     },
     "/packages/": {
       "title": "Packages",
@@ -891,7 +891,7 @@
       "title": "Serverless functions",
       "published": "2026-11-30",
       "updated": "2026-12-10",
-      "at": 1796860825
+      "at": 1796860894
     },
     "/settings/": {
       "title": "Settings",
