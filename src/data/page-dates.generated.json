@@ -509,6 +509,12 @@
       "updated": "2026-12-04",
       "at": 1796334700
     },
+    "/measured-first-minute/": {
+      "title": "Measured: The first minute of a serverless function",
+      "published": "2026-12-07",
+      "updated": "2026-12-10",
+      "at": 1796897368
+    },
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
@@ -519,7 +525,7 @@
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796866198
+      "at": 1796897368
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -543,7 +549,7 @@
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796866285
+      "at": 1796897368
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -635,11 +641,23 @@
       "updated": "2026-12-10",
       "at": 1796866198
     },
+    "/measured-slow-client/": {
+      "title": "Measured: A slow client",
+      "published": "2026-12-07",
+      "updated": "2026-12-10",
+      "at": 1796897368
+    },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
       "updated": "2026-12-10",
       "at": 1796866198
+    },
+    "/measured-sse/": {
+      "title": "Measured: Server-sent events with a slow reader",
+      "published": "2026-12-07",
+      "updated": "2026-12-10",
+      "at": 1796897368
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
