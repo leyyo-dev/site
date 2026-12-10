@@ -237,7 +237,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -453,7 +453,7 @@
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-config/": {
       "title": "Measured: Config",
@@ -509,23 +509,17 @@
       "updated": "2026-12-04",
       "at": 1796334700
     },
-    "/measured-first-minute/": {
-      "title": "Measured: The first minute of a serverless function",
-      "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796642877
-    },
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -537,7 +531,7 @@
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -549,7 +543,7 @@
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866285
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -579,19 +573,19 @@
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -603,7 +597,7 @@
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
@@ -639,31 +633,19 @@
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
-    },
-    "/measured-slow-client/": {
-      "title": "Measured: A slow client",
-      "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796642877
+      "at": 1796866198
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
-    },
-    "/measured-sse/": {
-      "title": "Measured: Server-sent events with a slow reader",
-      "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796642877
+      "at": 1796866198
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/measured-testing/": {
       "title": "Measured: Tests a team writes",
@@ -705,7 +687,7 @@
       "title": "Measured: Save to running: the watch loop",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/migrate/": {
       "title": "Migrations and seeds",
@@ -735,7 +717,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -765,7 +747,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/packages/": {
       "title": "Packages",
@@ -837,7 +819,7 @@
       "title": "Records",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796866123
+      "at": 1796866198
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",

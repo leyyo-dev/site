@@ -167,4 +167,26 @@ function run(workspace, rootTitle) {
 }
 
 const results = Object.entries(TOPICS).map(([workspace, rootTitle]) => run(workspace, rootTitle));
+
+/**
+ * A topic whose README still says RESULTS-PENDING has no numbers to show, so its page is not
+ * published (the user, 2026-12-10): the page file is `src/pages/_measured-<workspace>.astro`
+ * (Astro routes no file that starts with `_`) and the sidebar has no entry for it. When the topic
+ * is measured, rename the file back and add the entry again; this check says which way is due.
+ */
+for (const workspace of Object.keys(TOPICS)) {
+  const data = path.join(SITE, 'src', 'data', `measured-${workspace}.generated.json`);
+  if (!fs.existsSync(data)) continue;
+  const isPending = fs.readFileSync(data, 'utf8').includes('RESULTS-PENDING');
+  const shown = path.join(SITE, 'src', 'pages', `measured-${workspace}.astro`);
+  const hidden = path.join(SITE, 'src', 'pages', `_measured-${workspace}.astro`);
+  if (isPending && fs.existsSync(shown)) {
+    console.error(`measured-${workspace}: the README says RESULTS-PENDING; hide the page (rename it to _measured-${workspace}.astro, drop its sidebar entry)`);
+    results.push(false);
+  }
+  if (!isPending && fs.existsSync(hidden)) {
+    console.error(`measured-${workspace}: the README has its results; show the page (rename _measured-${workspace}.astro back, add its sidebar entry)`);
+    results.push(false);
+  }
+}
 if (results.includes(false)) process.exit(1);
