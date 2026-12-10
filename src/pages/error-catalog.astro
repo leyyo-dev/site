@@ -11,6 +11,7 @@ import { lineTool } from '../data/versions';
 import catalogs from '../data/catalogs.generated.json';
 import Kind from '../components/Kind.astro';
 import { deprecationTool as dep } from '../data/deprecations';
+import { sinceTool } from '../data/since';
 
 type ErrorRow = (typeof catalogs.errors)[number];
 
@@ -99,6 +100,9 @@ const searchOf = (e: ErrorRow): string =>
                         name={dep.textOf(deprecation)}
                         href={`/o-${e.fqn}/#deprecated`}
                       />
+                    )}
+                    {e.fqn !== undefined && sinceTool.markOf(e.fqn) !== undefined && (
+                      <span class="ly-since">{sinceTool.markOf(e.fqn)}</span>
                     )}
                   </td>
                   <td>{s.text}</td>

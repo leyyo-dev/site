@@ -793,3 +793,12 @@ code {
   font-size: var(--sl-text-sm);
   color: var(--sl-color-gray-3);
 }
+
+/* Since (site-28): when an object, a key or a value appeared, in the catalogs; only after the baseline. */
+.ly-since {
+  margin-inline-start: 0.35rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 400;
+  color: var(--sl-color-gray-3);
+  white-space: nowrap;
+}

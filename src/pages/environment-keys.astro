@@ -12,6 +12,7 @@ import CatalogFilter from '../components/CatalogFilter.astro';
 import { lineTool } from '../data/versions';
 import catalogs from '../data/catalogs.generated.json';
 import { deprecationTool as dep } from '../data/deprecations';
+import { sinceTool } from '../data/since';
 
 type Section = (typeof catalogs.configs)[number];
 type Field = Section['fields'][number];
@@ -86,6 +87,9 @@ const searchOf = (c: Section, f: Field): string =>
                 href={`/o-${c.fqn}/#deprecated`}
               />
             )}
+            {c.fqn !== undefined && sinceTool.markOf(c.fqn) !== undefined && (
+              <span class="ly-since">{sinceTool.markOf(c.fqn)}</span>
+            )}
             {c.prefix !== '' && (
               <span class="ly-csub">
                 {' '}
@@ -116,6 +120,10 @@ const searchOf = (c: Section, f: Field): string =>
                           href={`/o-${c.fqn}/#${dep.markOf(c.fqn, f.name)!.anchor}`}
                         />
                       )}
+                      {c.fqn !== undefined &&
+                        sinceTool.memberMarkOf(c.fqn, f.name) !== undefined && (
+                          <span class="ly-since">{sinceTool.memberMarkOf(c.fqn, f.name)}</span>
+                        )}
                     </td>
                     <td>
                       <code>{f.type}</code>

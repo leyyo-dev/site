@@ -11,6 +11,7 @@ import { KINDS } from '../components/kinds';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { referenceTool as ref, type RefEnvKey, type Removal } from '../data/reference';
 import { deprecationTool as dep } from '../data/deprecations';
+import { sinceTool } from '../data/since';
 import '../styles/reference.css';
 
 export function getStaticPaths() {
@@ -33,6 +34,9 @@ const { env, removal } = Astro.props;
 const f = env.field;
 const section = env.section;
 const initial = f.initial?.replace(/\s+/g, ' ');
+// When the field appeared, when that is after the baseline (site-28).
+const sinceMark =
+  section.fqn === undefined ? undefined : sinceTool.memberMarkOf(section.fqn, f.name);
 // The deprecation of the section, of the field and of its old keys (site-28).
 const deprecations = ref.envDeprecations(env);
 const others = section.fields.filter((x) => x.env !== undefined && x.env !== env.key);
@@ -114,6 +118,12 @@ const headings = [
         </a>
       )}
     </dd>
+    {sinceMark !== undefined && (
+      <>
+        <dt>Since</dt>
+        <dd>{sinceMark.replace(/^since /, '')}</dd>
+      </>
+    )}
     {deprecations.length > 0 && (
       <>
         <dt>Deprecated</dt>

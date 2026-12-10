@@ -12,6 +12,7 @@ import { lineTool } from '../data/versions';
 import catalogs from '../data/catalogs.generated.json';
 import Kind from '../components/Kind.astro';
 import { deprecationTool as dep } from '../data/deprecations';
+import { sinceTool } from '../data/since';
 
 type Literal = (typeof catalogs.literals)[number];
 
@@ -19,6 +20,12 @@ const line = lineTool.current;
 const literals = catalogs.literals as readonly Literal[];
 /** The values a row shows; the page of the literal has them all (184 language codes). */
 const SHOWN = 8;
+/** The values of a literal that came after the baseline (site-28), as `draft (since 2.1), …`. */
+const newValuesOf = (l: Literal): string | undefined => {
+  if (!('fqn' in l) || l.fqn === undefined) return undefined;
+  const marks = [...sinceTool.valuesOf(l.fqn, l.values)];
+  return marks.length === 0 ? undefined : marks.map(([v, mark]) => `${v} (${mark})`).join(', ');
+};
 const packages = [...new Set(literals.map((l) => l.package))];
 const groups = packages.map((p) => ({
   id: p.replace(/[@/]/g, '-').replace(/^-/, ''),
@@ -94,6 +101,12 @@ const searchOf = (l: Literal): string =>
                           name={`deprecated values: ${[...dep.valuesOf(l.fqn).keys()].join(', ')}`}
                           href={`/o-${l.fqn}/#values`}
                         />
+                      )}
+                      {sinceTool.markOf(l.fqn) !== undefined && (
+                        <span class="ly-since">{sinceTool.markOf(l.fqn)}</span>
+                      )}
+                      {newValuesOf(l) !== undefined && (
+                        <span class="ly-since">new values: {newValuesOf(l)}</span>
                       )}
                     </>
                   ) : (

@@ -58,7 +58,7 @@ export const SERVERLESS_SECTIONS: readonly PiiSink[] = [
     summary:
       'A function platform has no port: it calls a handler with one request and takes one answer. To Leyyo that is one more provider of the HTTP server area, next to `node:http`, Fastify and Express: `AwsLambdaProvider` of `@leyyo/server-aws` (API Gateway REST APIs, HTTP APIs, function URLs and Application Load Balancers), `AzureFunctionsProvider` of `@leyyo/server-azure` (the v4 programming model) and `GoogleFunctionsProvider` of `@leyyo/server-gcp` (Cloud Run functions, through the Functions Framework). All three extend `HttpFunctionProvider` of `@leyyo/server`, which holds the router and answers a `FunctionRequest` with `dispatch`: the same routes, input pipeline, errors and answers as a listening server, read by the server’s own body and query readers, so a request reads the same on a pod and on a function. The controllers, DTOs, services and data sources of the application do not change; only the entry module does. The three packages are marked experimental (no stability promise yet) and serve HTTP calls themselves: a queue or a topic of the platform that calls a function goes through the trigger of its broker driver (the three trigger sections below), and a fourth provider, `FetchProvider` of `@leyyo/server-fetch`, answers a standard `Request` (its section below).',
     examples: [],
-    nest: 'The NestJS application is built on Express or Fastify and wrapped by a package of its own (`@codegenie/serverless-express`, `@fastify/aws-lambda`) that turns an event into a fake socket request; one wrapper per platform, each with its own gaps.',
+    nest: 'The NestJS application stays an Express or Fastify application and is wrapped by a separate package (`@codegenie/serverless-express`, `@fastify/aws-lambda`) that turns the event into a mock request for it; the docs show AWS Lambda only.',
   },
   {
     id: 'aws',
@@ -108,7 +108,7 @@ out('no such route', { statusCode: missing.statusCode, name: JSON.parse(missing.
 await lifecycle.stop(); // hide`,
       },
     ],
-    nest: '`serverlessExpress({ app: expressApp })` around a NestJS application created in a `bootstrap()` of your own and cached in a module variable by hand; the request id of Lambda reaches the logs only if you copy it.',
+    nest: '`serverlessExpress({ app: expressApp })` around a NestJS application created in a `bootstrap()` of your own and cached in a module variable by hand; the Lambda context is read with the wrapper’s `getCurrentInvoke()`, and putting its request id on the log lines is your code.',
   },
   {
     id: 'aws-events',
@@ -163,7 +163,7 @@ out('a route that does not exist, on the ALB', lost.statusDescription);
 await lifecycle.stop(); // hide`,
       },
     ],
-    nest: 'The wrapper package guesses the event source; a new front end (a function URL, an ALB with multi-value headers) waits for the wrapper to learn it.',
+    nest: 'The wrapper maps the event sources it knows (API Gateway v1 and v2, ALB, Lambda@Edge, VPC Lattice); any other needs a `getRequest`/`getResponse` mapping of your own.',
   },
   {
     id: 'aws-sqs',
@@ -192,7 +192,7 @@ AwsLambdaProvider.create().http({ contextPath: 'orders-api' }).attach();
 export const handler = AwsLambdaProvider.handler({ triggers: [lambdaSqs.trigger()] });`,
       },
     ],
-    nest: 'A second handler written by hand for the queue: it parses the SQS records and the SNS envelope itself, calls a service taken out of the application context, and builds `batchItemFailures` by hand.',
+    nest: 'Either a second handler written by hand on a standalone application context (no guards, pipes or interceptors there), parsing the SQS records and the SNS envelope and building `batchItemFailures` itself, or the wrapper’s `eventSourceRoutes`, which POSTs the whole event to a route of the application.',
   },
   {
     id: 'azure-service-bus',
@@ -293,7 +293,7 @@ out('Correlation-Id', (answer.headers as Record<string, string>)['Correlation-Id
 await lifecycle.stop(); // hide`,
       },
     ],
-    nest: '`@nestjs/azure-func-http` wraps the Express application in one function; it follows the older programming model and its own release pace.',
+    nest: '`@nestjs/azure-func-http` wraps the Express application in one function of the `function.json` model; its request for the v4 programming model has been open since July 2022.',
   },
   {
     id: 'gcp',
@@ -322,7 +322,7 @@ GoogleFunctionsProvider.register(); // 'leyyo-http'
 //   --entry-point leyyo-http --region europe-west4`,
       },
     ],
-    nest: 'The Express instance of the NestJS application exported as the function, created in a promise of your own; the framework’s body parsers run before Nest, with their own error pages.',
+    nest: 'The NestJS docs show no Google Cloud code; the usual way is the Express instance of the application exported as the function, created once in a promise of your own.',
   },
   {
     id: 'fetch',
@@ -356,7 +356,7 @@ const server = Bun.serve({ port: 7200, fetch: (request) => handler(request) });
 // export default { fetch: FetchProvider.handler() };`,
       },
     ],
-    nest: 'A NestJS application is an Express or Fastify server on a port; a platform that hands over a `Request` needs an adapter of your own between the two.',
+    nest: 'NestJS has two HTTP adapters, Express and Fastify, both on Node’s request and response objects; for a platform that hands over a `Request` it has no adapter of its own, so the bridge between the two is yours.',
   },
   {
     id: 'cold-start',
@@ -419,7 +419,7 @@ out('a later call', await call('req-4'));
 await lifecycle.stop(); // hide`,
       },
     ],
-    nest: 'A module-level `let cachedServer` and an `if (!cachedServer)` in the handler, written by hand; two calls that arrive during the first bootstrap each start one unless the promise is cached too, and every module of the application is built at the start whether the call needs it or not.',
+    nest: 'A module-level `let server` and `server ?? (await bootstrap())` in the handler, written by hand; on a platform that sends concurrent calls to one instance, two first calls each bootstrap unless the promise is cached instead. Modules load eagerly by default; `LazyModuleLoader` loads one on demand by hand, and not its controllers.',
   },
   {
     id: 'limits',
@@ -429,7 +429,7 @@ await lifecycle.stop(); // hide`,
     summary:
       'A function lives for a call, and some parts of a service need a process that stays. An answer is sent whole (except by the fetch provider, which streams; its section above): a stream (`@EventStream`, a handler that returns an async iterable, a download) is read to its end within `requestTimeoutMs` and sent as one body, held in memory and bounded by the platform’s answer size (6 MB on AWS Lambda, 32 MiB on Cloud Run functions); an `@EventStream` route is warned of when it is mounted (`leyyo.http.event.stream.buffered`), and an endless one is stopped with 504 `StreamBufferTimeoutError`. Serve event streams and large files from a listening server, or hand out a signed link to the storage. There is no socket to upgrade, so WebSocket and gRPC servers stay on pods. Nothing listens between calls: a broker consumer, a queue worker or an MQTT subscription needs a long-running process; a function can still send (produce a message, add a job) from a call. A queue or a topic of the platform that calls the function is another matter: the triggers of the broker drivers take it (the trigger sections above). Timers do not run while an instance is frozen, so the loops and retries of `backgroundWork`, the scheduler’s jobs and delayed jobs must not be planned on a function’s own timers: run them on a pod, or from a platform cron through the scheduled entry point (/scheduled-entry-point/). The platforms have no `waitUntil`, and Lambda freezes the instance as soon as the handler has answered, so the providers wait for the work a call deferred (`asl.defer`, `backgroundWork.defer`) before they hand the answer over: 2 seconds by default (`SERVER_AWS_SETTLE_MS`, `SERVER_AZURE_SETTLE_MS`, `SERVER_GCP_SETTLE_MS`, or `settleMs` of the setup; `0` waits for nothing), on Lambda never past the time the invocation has left. Work slower than that is left running and no longer holds the answer: it may finish at the next call, or never. What must happen is awaited before the answer or handed to a queue or the outbox; the work after the answer page (/work-after-the-answer/) has the hosts. The platform ends an instance without a signal, so shutdown hooks are not guaranteed to run: nothing a function must keep may wait for shutdown. The three providers take HTTP calls only; an SQS, EventBridge, Service Bus or Pub/Sub trigger that calls a function directly has no handler of Leyyo’s yet. And the runtimes are Node.js: an edge runtime without Node.js (Cloudflare Workers) has no HTTP server provider yet (the edge runtimes page, /edge-runtimes/, says what runs there today).',
     examples: [],
-    nest: 'The same limits, found one by one in production: `@nestjs/schedule` timers that never fire on a frozen instance, a WebSocket gateway that never connects, an SSE route that hangs until the gateway times out; nothing warns of them at start.',
+    nest: 'The same limits hold, and the NestJS serverless page names none of them: `@nestjs/schedule` timers on an instance that is frozen between calls, a WebSocket gateway, an SSE route behind a wrapper that answers once the response has ended; no check at the start reports them.',
   },
   {
     id: 'runtimes',
@@ -438,7 +438,7 @@ await lifecycle.stop(); // hide`,
     summary:
       'Leyyo needs Node.js 24 or later (`engines` of every package). AWS Lambda runs it as the managed runtime `nodejs24.x`. Azure Functions 4.x runs Node.js 24 on Linux (Flex Consumption, Premium, Dedicated) and on Windows, there as a 64-bit process; the Linux Consumption plan stops at Node.js 22 and cannot run Leyyo. Cloud Run functions run it as the runtime `nodejs24` (`--runtime nodejs24`). The READMEs of the three packages carry the dates of each runtime and the day they were checked. On an older runtime the first call warns `leyyo.server.platform.node`, with the platform, its version and what it offers; the call is still answered. `@leyyo/server-aws` runs its tests on Lambda’s own Node.js 24 image through the runtime interface emulator (a route under the context path, a missing route as 404, an invalid input as 422; 2026-12-03); a real Lambda account has not run them yet. Two things that run showed. Lambda sets `TZ` in its POSIX form (`:UTC`), which `@leyyo/core` reads from 2.0.152 on; before, a function failed at its start with a time zone error, so the provider needs that version. And a function states its environment like any service: with no `DEPLOY_ENV` or `NODE_ENV` it counts as production, where a route that states no security is closed and answers 500; state the environment, or the security of the routes (`@Public` for one open on purpose). An upload kept in temp files (`@UploadStorage`) goes to the platform’s temp folder, `/tmp`, which Cloud Run functions keep in memory: there it counts against the memory of the function.',
     examples: [],
-    nest: 'The runtime is picked for NestJS and for the wrapper package apiece; nothing warns when the platform runs an older one than the code was built for.',
+    nest: 'NestJS and the wrapper package each state their own Node.js range.',
   },
 ];
 
