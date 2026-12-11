@@ -787,7 +787,7 @@ ${STOP}`,
     level: 'extend',
     label: 'Sets, references and links: an index of your own',
     summary:
-      'The pieces cache-aside is built of are public, for a cache of another shape: `addToSet` and `members` keep sets of strings (the keys that belong to a record); `addRefs(ref, keys, ttl)` keeps a reference set of full keys; `setLinked({ target, links, ref, value })` writes a value, links that hold its full key and the reference of those links together; `follow(link)` reads the value a link points to and drops a link whose target is gone; `purge(refs, keys)` removes reference sets with every key they hold. On one Redis server each of the last three is one atomic script; on a cluster and elsewhere they take steps.',
+      'The pieces cache-aside is built of are public, for a cache of another shape: `setIfAbsent(key, value, ttl)` writes only a missing key (`SET NX EX` on Redis, `add` on Memcached), so one of concurrent callers wins; `addToSet` and `members` keep sets of strings (the keys that belong to a record); `addRefs(ref, keys, ttl)` keeps a reference set of full keys; `setLinked({ target, links, ref, value })` writes a value, links that hold its full key and the reference of those links together; `follow(link)` reads the value a link points to and drops a link whose target is gone; `purge(refs, keys)` removes reference sets with every key they hold. On one Redis server each of the last three is one atomic script; on a cluster and elsewhere they take steps.',
     examples: [
       {
         id: 'cache-primitives',

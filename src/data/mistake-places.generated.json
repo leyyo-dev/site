@@ -18,8 +18,7 @@
           "broker-d268"
         ],
         "drivers": [
-          "broker-d270",
-          "broker-d272"
+          "broker-d270"
         ],
         "retries": [
           "broker-d277"
@@ -37,7 +36,9 @@
           "broker-d366"
         ]
       },
-      "rest": []
+      "rest": [
+        "broker-d272"
+      ]
     },
     "bucket": {
       "sections": {
@@ -151,23 +152,12 @@
       "sections": {
         "fqn-in-code": [
           "common-d1206"
+        ],
+        "fqn": [
+          "common-d1209"
         ]
       },
       "rest": []
-    },
-    "types": {
-      "sections": {
-        "generics": [
-          "common-d1209"
-        ],
-        "checks": [
-          "common-d1216"
-        ]
-      },
-      "rest": [
-        "common-d1218",
-        "common-d1220"
-      ]
     },
     "literals": {
       "sections": {
@@ -190,6 +180,17 @@
         ]
       },
       "rest": []
+    },
+    "types": {
+      "sections": {
+        "checks": [
+          "common-d1216"
+        ]
+      },
+      "rest": [
+        "common-d1218",
+        "common-d1220"
+      ]
     },
     "rules": {
       "sections": {
@@ -446,7 +447,6 @@
     "entity": {
       "sections": {
         "events": [
-          "entity-d521",
           "entity-d523"
         ],
         "define": [
@@ -645,8 +645,9 @@
         "drivers": [
           "queue-d168"
         ],
-        "retries": [
-          "queue-d169"
+        "errors": [
+          "queue-d169",
+          "queue-d181"
         ],
         "push": [
           "queue-d170",
@@ -663,9 +664,6 @@
         ],
         "operations": [
           "queue-d179"
-        ],
-        "errors": [
-          "queue-d181"
         ],
         "scheduling": [
           "queue-d217"
@@ -872,7 +870,6 @@
     "email-d245": "Amazon SES and Yandex Postbox with the AWS credential chain (2026-11-21)",
     "email-d258": "A mail library loaded only when the service sends (2026-11-27)",
     "email-d260": "A mail library loaded only when the service sends (2026-11-27)",
-    "entity-d521": "A transactional outbox (2026-11-02, claims 2026-11-15)",
     "entity-d523": "Events of the caller in the record's transaction (2026-11-18)",
     "entity-d525": "Workers that are safe to run twice (2026-11-02)",
     "entity-d527": "Search fed from the outbox (2026-11-08)",

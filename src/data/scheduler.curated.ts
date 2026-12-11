@@ -278,7 +278,7 @@ import { locks } from '@leyyo/lock';
 import { LockRecords } from '@leyyo/lock-records';
 import { BaseScheduler, Scheduler, scheduler } from '@leyyo/scheduler';
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
-import { SchedulerRecords, type RecordsSchedulerStore } from '@leyyo/scheduler-records';
+import { SchedulerRecords } from '@leyyo/scheduler-records';
 
 const FQN = defineNamespace('velo.fleet');
 
@@ -300,7 +300,7 @@ await MemoryRecordStore.create('main').attach().connect(); // hide
 // PostgresRecordStore.create().database('main').attach(); the record store of the repositories
 const store = SchedulerRecords.create()
   .configure({ store: 'main', shouldCreateCollections: true })
-  .attach() as RecordsSchedulerStore; // the pods share its tables
+  .attach(); // the pods share its tables
 const timing = ManualSchedulerProvider.create().attach(); // CronerProvider.create().attach() in production
 LockRecords.create().configure({ store: 'main' }).attach(); // a running job holds scheduler:running:<job> here
 scheduler.mount({ jobs: [RebalanceScheduler] }); // hide
@@ -418,11 +418,11 @@ try {
         code: `// scripts/scheduler-schema.ts
 import { config, envSource } from '@leyyo/core'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
-import { SchedulerRecords, type RecordsSchedulerStore } from '@leyyo/scheduler-records';
+import { SchedulerRecords } from '@leyyo/scheduler-records';
 
 config.load({ sources: [envSource({ env: {} })] }); // hide
 await MemoryRecordStore.create('main').attach().connect(); // hide
-const store = SchedulerRecords.create().configure({ store: 'main' }).attach() as RecordsSchedulerStore;
+const store = SchedulerRecords.create().configure({ store: 'main' }).attach();
 // the dry run
 out('plan', await store.planSchema());
 // what a deploy step runs; shouldCreateCollections: true does it at open
@@ -620,7 +620,7 @@ schedulers.attachMemory('main', { memory: { reason: 'an example' } }); // hide
 
 const FQN = defineNamespace('velo.reports');
 
-const alive = setInterval(() => undefined, 1_000); // hide
+const alive = setTimeout(() => undefined, 60_000); // hide
 // hide-start
 const exportRentals = (signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => signal.addEventListener('abort', () => resolve()));
@@ -637,7 +637,7 @@ class ExportScheduler extends BaseScheduler<{ done: boolean }> {
 
 const run = await scheduler.trigger(ExportScheduler).finished;
 out('run', { status: run.status, error: run.error?.name });
-clearInterval(alive); // hide`,
+clearTimeout(alive); // hide`,
       },
       {
         id: 'scheduler-limits-cancel',
@@ -653,7 +653,7 @@ schedulers.attachMemory('main', { memory: { reason: 'an example' } }); // hide
 
 const FQN = defineNamespace('velo.fleet');
 
-const alive = setInterval(() => undefined, 1_000); // hide
+const alive = setTimeout(() => undefined, 60_000); // hide
 // hide-start
 const recountStation = (signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => signal.addEventListener('abort', () => resolve()));
@@ -675,7 +675,7 @@ await scheduler.cancel(recount.runId, { reason: 'wrong station', by: 'ops' });
 
 const run = await recount.finished;
 out('run', { status: run.status, triggeredBy: run.triggeredBy, cancelledBy: run.cancelledBy });
-clearInterval(alive); // hide`,
+clearTimeout(alive); // hide`,
       },
     ],
     nest: 'A `@Cron` method that runs too long goes on; there is no timeout, no cancel and no wait at shutdown beyond `enableShutdownHooks` and the code you write in `onModuleDestroy`.',

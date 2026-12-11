@@ -14,20 +14,20 @@
     "/api-docs/": {
       "title": "OpenAPI and AsyncAPI documents",
       "published": "2026-11-22",
-      "updated": "2026-11-30",
-      "at": 1796063903
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/behind-a-gateway/": {
       "title": "Behind a gateway",
       "published": "2026-11-22",
-      "updated": "2026-12-02",
-      "at": 1796211307
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
-      "updated": "2026-12-07",
-      "at": 1796626299
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/bucket/": {
       "title": "Object storage",
@@ -44,8 +44,8 @@
     "/cache/": {
       "title": "Caches",
       "published": "2026-11-22",
-      "updated": "2026-11-26",
-      "at": 1795677416
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/call-context/": {
       "title": "Call context",
@@ -110,8 +110,8 @@
     "/common-mistakes/": {
       "title": "Common mistakes",
       "published": "2026-11-22",
-      "updated": "2026-12-07",
-      "at": 1796626299
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/config/": {
       "title": "Config",
@@ -146,8 +146,8 @@
     "/data-sources/": {
       "title": "How data sources work",
       "published": "2026-11-25",
-      "updated": "2026-11-27",
-      "at": 1795783814
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -236,8 +236,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -254,8 +254,8 @@
     "/error-classes/": {
       "title": "Errors",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796338649
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/extend/": {
       "title": "Overview",
@@ -428,8 +428,8 @@
     "/logging/": {
       "title": "Logging",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796336575
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/manifest/": {
       "title": "The manifest of a package",
@@ -764,8 +764,8 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/packages/": {
       "title": "Packages",
@@ -824,14 +824,14 @@
     "/queues/": {
       "title": "Job queues",
       "published": "2026-11-22",
-      "updated": "2026-12-07",
-      "at": 1796626299
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/reading-headers/": {
       "title": "Reading headers",
       "published": "2026-11-22",
-      "updated": "2026-12-02",
-      "at": 1796211307
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/records/": {
       "title": "Records",
@@ -872,8 +872,8 @@
     "/scheduler/": {
       "title": "Scheduled jobs",
       "published": "2026-11-25",
-      "updated": "2026-12-07",
-      "at": 1796641805
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/search/": {
       "title": "Search engines",
@@ -932,8 +932,8 @@
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",
       "published": "2026-11-22",
-      "updated": "2026-11-25",
-      "at": 1795617129
+      "updated": "2026-12-11",
+      "at": 1797000815
     },
     "/support-policy/": {
       "title": "Support policy",

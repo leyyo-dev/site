@@ -70,7 +70,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'Polymorphic, PolymorphicOptions',
-        what: 'a relation to a record of any entity, stored as `{ entity, id }` (`RecordRef`), e.g. what a notification is about: `@Polymorphic()`. The record is in the owner’s isolation or global; going in it must exist, going out it gets the lookup of its record. It follows nothing (historical) and a deleted record leaves it as it is',
+        what: "a relation to a record of any entity, stored as `{ entity, id }` (`RecordRef`), e.g. what a notification is about: `@Polymorphic()`. The record is in the owner’s isolation or global; going in it must exist, going out it gets the lookup of its record. It follows nothing (historical) and a deleted record leaves it as it is. `@Polymorphic({ role: 'parent' })` stores the parent’s URN (`velo:shop:Order:42`) in one text field instead, and its `onDelete` is `cascade` by default",
       },
       {
         name: 'PlainId',

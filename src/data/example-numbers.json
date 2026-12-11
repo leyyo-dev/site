@@ -1756,7 +1756,7 @@
       }
     },
     "stereotypes": {
-      "next": 11,
+      "next": 12,
       "examples": {
         "stereotypes-fqn": { "n": 1 },
         "stereotypes-roles": { "n": 2 },
@@ -1767,7 +1767,8 @@
         "stereotypes-fqn-twice": { "n": 7 },
         "stereotypes-roles-dto": { "n": 8 },
         "stereotypes-fqn-valid": { "n": 9 },
-        "stereotypes-namespace-derive": { "n": 10 }
+        "stereotypes-namespace-derive": { "n": 10 },
+        "stereotypes-urn": { "n": 11 }
       }
     },
     "templates": {

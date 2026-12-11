@@ -20,6 +20,24 @@
         "code": "\"leyyo.core.fqn.duplicated\""
       }
     ],
+    "stereotypes-urn": [
+      {
+        "label": "urn",
+        "code": "\"velo:shop:Order:42\""
+      },
+      {
+        "label": "imported",
+        "code": "\"velo:shop:Order:TR%3A42\""
+      },
+      {
+        "label": "partsOf",
+        "code": "[\n  \"TR:42\"\n]"
+      },
+      {
+        "label": "parse",
+        "code": "{\n  \"fqn\": \"velo.shop.Order\",\n  \"parts\": [\n    \"42\"\n  ]\n}"
+      }
+    ],
     "stereotypes-roles": [
       {
         "label": "RentalService",

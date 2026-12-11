@@ -18,7 +18,7 @@ export const STEREOTYPES_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'Namespaces and FQNs',
     summary:
-      "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Name')` names everything else the package defines: a class under a name other than its own, and what a function defines by FQN (`registry.define({ fqn: FQN.of('Audited') })`, `defineLiteral(BikeKindItems, FQN.of('BikeKind'))`, `defineUnit(FQN.of('ReportsUnit'), ...)`, `token(FQN.of('Rates'))`); `FQN.sub('billing')` gives a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once (`leyyo.core.fqn.duplicated`), and a name that is not dotted identifier segments, such as `Rental Service` or a namespace ending with a dot, is `leyyo.core.fqn.invalid`.",
+      "Everything a project defines has a fully qualified name in its namespace: `velo.shop.RentalService`, `velo.shop.BikeTakenError`. The namespace is defined once, in `src/namespace.ts` (`export const FQN = defineNamespace('velo.shop')`), and the package names what it defines only from it, never by hand: a class decorator takes the namespace and adds the class name itself (`@Fqn(FQN)`, `@ErrorDef(FQN, { message })`, `@Config(FQN, { prefix })`, `@Settings(FQN)`). `FQN.of('Name')` names everything else the package defines: a class under a name other than its own, and what a function defines by FQN (`registry.define({ fqn: FQN.of('Audited') })`, `defineLiteral(BikeKindItems, FQN.of('BikeKind'))`, `defineUnit(FQN.of('ReportsUnit'), ...)`, `token(FQN.of('Rates'))`); `FQN.sub('billing')` gives a narrower namespace, which a decorator takes the same way. `FQN.of` returns an `FqnName`, a branded string, so an API can ask for a name made from a namespace rather than any text; at run time it is a plain string. Strings stay only for finding what others defined: `findByFqn('velo.shop.billing.InvoiceService')`, a type expression (`List<velo.shop.RentalLine>`), the key of a settings file. The namespace never leaves its package (no module re-exports `FQN`); another package reads an FQN from the class with `getFqn(cls)`. An FQN is what lasts: errors cross services by it, config sections and settings are found by it, texts are keyed by it, a type expression names a class by it, and it survives a rename of the file or the class’s minifying. One FQN, one target: a second one fails at once (`leyyo.core.fqn.duplicated`), and a name that is not dotted identifier segments, such as `Rental Service` or a namespace ending with a dot, is `leyyo.core.fqn.invalid`.\n\n**URNs.** A record or a type is named across services by a URN: the segments of its FQN joined with `:`, then its parts, with no `urn:` in front. `urnTool.of('velo.shop.Order', 42)` is `velo:shop:Order:42`. A colon is always a break between segments, so a part is percent-encoded: a `:` inside an id is `%3A` (as are `%`, `?`, `#`, spaces and `/`), a `Date` is its timestamp in milliseconds, a boolean `1` or `0`, a `bigint` its digits. `urnTool.partsOf(urn, fqn)` gives the parts of a URN of a known FQN, decoded; `urnTool.parse(urn)` finds the FQN itself, the longest prefix that is a registered FQN. An FQN that is not well formed is `leyyo.core.urn.invalid-fqn`.",
     examples: [
       {
         id: 'stereotypes-fqn',
@@ -69,6 +69,32 @@ try {
 } catch (e) {
   out('e.code', (e as DeveloperError).code);
 }`,
+      },
+      {
+        id: 'stereotypes-urn',
+        title: 'One text that names an order in every service',
+        intro:
+          'A comment, a notification and an audit line each point at "order 42 of the shop". A URN says it in one text, made from the FQN and the id; an id with a colon in it never splits, and the reader gets the FQN and the id back.',
+        kind: 'run',
+        logs: false,
+        code: `// src/orders/order-urn.ts
+import { defineNamespace, Fqn, urnTool } from '@leyyo/core';
+
+const FQN = defineNamespace('velo.shop');
+
+@Fqn(FQN)
+class Order {}
+
+const urn = urnTool.of('velo.shop.Order', 42);
+out('urn', urn);
+
+// an id from the marketplace, with a colon of its own
+const imported = urnTool.of('velo.shop.Order', 'TR:42');
+out('imported', imported);
+out('partsOf', urnTool.partsOf(imported, 'velo.shop.Order'));
+
+// the reader knows no FQN: the longest prefix that is a registered one
+out('parse', urnTool.parse(urn));`,
       },
     ],
     nest: 'A class is known by its name and its import path; two classes of one name in two modules are told apart only by the module they are provided in.',
