@@ -23,7 +23,7 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/entity',
-    what: 'entities, repositories, refs and lookups, isolation, the trash, the outbox and its relay, the workers. `@leyyo/record` and `@leyyo/document` are peers, installed beside it (`npm install @leyyo/core @leyyo/record @leyyo/document @leyyo/entity`), also on a SQL store: the check of a caller’s regular expressions (`linearPattern`) is shared with the document stores, and it loads no driver',
+    what: 'entities, repositories, refs and lookups, isolation, the trash, the outbox (its relay is the one of `@leyyo/outbox`, set up from the subpath `@leyyo/entity/outbox`), the workers. `@leyyo/record` and `@leyyo/document` are peers, installed beside it (`npm install @leyyo/core @leyyo/record @leyyo/document @leyyo/entity`), also on a SQL store: the check of a caller’s regular expressions (`linearPattern`) is shared with the document stores, and it loads no driver',
   },
   {
     pkg: '@leyyo/entity/testing',

@@ -451,18 +451,17 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `import { delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
 import { EmailHost } from '@leyyo/email'; // hide
 import { emailSchedule, type EmailSendData } from '@leyyo/email/delayed';
 import { EmailMemory } from '@leyyo/email/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const memory = EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach(); // hide
-delayedJobs.use(memoryDelayedStore()); // hide
+delayedJobs.attachMemory(); // hide
 const app = await testKit.app({ classes: [EmailHost] }); // hide
 
 // src/billing/invoice-mail.service.ts
-const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called delayedJobs.use(recordsDelayedStore({ store: 'main' }))
+const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called DelayedRecords.create().configure({ store: 'main' }).attach()
 
 function scheduleInvoiceMail(invoiceId: string, rider: string, pdf: Uint8Array) {
   return emailSchedule.send(
@@ -498,14 +497,13 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `import { delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
 import { EmailHost } from '@leyyo/email'; // hide
 import { emailSchedule } from '@leyyo/email/delayed';
 import { EmailMemory } from '@leyyo/email/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 EmailMemory.create().configure({ from: 'Velo <noreply@velo.example>' }).attach(); // hide
-delayedJobs.use(memoryDelayedStore()); // hide
+delayedJobs.attachMemory(); // hide
 const app = await testKit.app({ classes: [EmailHost] }); // hide
 
 // src/rentals/return-reminder.service.ts

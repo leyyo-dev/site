@@ -513,7 +513,7 @@
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796913056
+      "at": 1796913124
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -549,7 +549,7 @@
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796913056
+      "at": 1796913124
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -645,7 +645,7 @@
       "title": "Measured: A slow client",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796913056
+      "at": 1796913124
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
@@ -657,7 +657,7 @@
       "title": "Measured: Server-sent events with a slow reader",
       "published": "2026-12-07",
       "updated": "2026-12-10",
-      "at": 1796913056
+      "at": 1796913124
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",

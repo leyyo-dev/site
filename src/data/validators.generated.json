@@ -101,7 +101,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  issue: string & leyyo.IsByteLength<{ max: 255 }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"issue\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsByteLength\",\n        \"options\": {\n          \"max\": 255\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"issue\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsByteLength\",\n          \"options\": {\n            \"max\": 255\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -443,7 +443,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  issue: string & leyyo.NoEmptyLines;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"issue\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.NoEmptyLines\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"issue\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.NoEmptyLines\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -465,7 +465,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  text: string & leyyo.MinLines<2>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"text\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.MinLines\",\n        \"options\": 2\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"text\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.MinLines\",\n          \"options\": 2\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -487,7 +487,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  text: string & leyyo.MaxLines<10>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"text\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.MaxLines\",\n        \"options\": 10\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"text\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.MaxLines\",\n          \"options\": 10\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -509,7 +509,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  text: string & leyyo.MinWords<3>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"text\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.MinWords\",\n        \"options\": 3\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"text\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.MinWords\",\n          \"options\": 3\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -531,7 +531,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  issue: string & leyyo.MaxWords<50>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"issue\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.MaxWords\",\n        \"options\": 50\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"issue\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.MaxWords\",\n          \"options\": 50\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -553,7 +553,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  givenName: string & leyyo.IsAlpha<{ locale: 'tr-TR' }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"givenName\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsAlpha\",\n        \"options\": {\n          \"locale\": \"tr-TR\"\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"givenName\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsAlpha\",\n          \"options\": {\n            \"locale\": \"tr-TR\"\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -575,7 +575,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  frameNumber: string & leyyo.IsAlphanumeric;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"frameNumber\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsAlphanumeric\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"frameNumber\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsAlphanumeric\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -639,7 +639,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  id: string & leyyo.IsLowercase;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"id\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsLowercase\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"id\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsLowercase\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -661,7 +661,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface CityDto {\n  country: string & leyyo.IsUppercase;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"country\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsUppercase\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"country\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsUppercase\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -712,7 +712,7 @@
         "code": "import type { Cased, leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  id: Cased<'kebab'>; // or string & leyyo.IsCase<'kebab'>\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"id\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.text.IsCase\",\n        \"options\": \"kebab\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"id\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.text.IsCase\",\n          \"options\": \"kebab\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -970,7 +970,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { MinDate } from '@leyyo/rule-validator';\n\ninterface RentalDto {\n  startedAt: Date;\n}\n\ndefineShape<RentalDto>('velo.rental.Rental', {\n  startedAt: [MinDate(new Date('2026-01-01'))],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"startedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.MinDate\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"startedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.MinDate\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -993,7 +993,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { MaxDate } from '@leyyo/rule-validator';\n\ninterface RentalDto {\n  endedAt: Date;\n}\n\ndefineShape<RentalDto>('velo.rental.Rental', {\n  endedAt: [MaxDate(new Date('2026-12-31'))],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"endedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.MaxDate\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"endedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.MaxDate\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1015,7 +1015,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  pickupAt: Date & leyyo.After<{ amount: 1; unit: 'hour' }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"pickupAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.After\",\n        \"options\": {\n          \"amount\": 1,\n          \"unit\": \"hour\"\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"pickupAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.After\",\n          \"options\": {\n            \"amount\": 1,\n            \"unit\": \"hour\"\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1037,7 +1037,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  birthDate: Date & leyyo.Before<{ amount: 18; unit: 'year' }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"birthDate\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.Before\",\n        \"options\": {\n          \"amount\": 18,\n          \"unit\": \"year\"\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"birthDate\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.Before\",\n          \"options\": {\n            \"amount\": 18,\n            \"unit\": \"year\"\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1059,7 +1059,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RepairTicketDto {\n  bookedAt: Date & leyyo.InRange<{ part: 'day-of-week'; between: [1, 5] }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"bookedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.InRange\",\n        \"options\": {\n          \"part\": \"day-of-week\",\n          \"between\": [\n            1,\n            5\n          ]\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"bookedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.InRange\",\n          \"options\": {\n            \"part\": \"day-of-week\",\n            \"between\": [\n              1,\n              5\n            ]\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1081,7 +1081,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  startedAt: Date & leyyo.NotInRange<{ part: 'hour'; between: [0, 6] }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"startedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.NotInRange\",\n        \"options\": {\n          \"part\": \"hour\",\n          \"between\": [\n            0,\n            6\n          ]\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"startedAt\": {\n    \"type\": \"string\",\n    \"format\": \"date-time\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.NotInRange\",\n          \"options\": {\n            \"part\": \"hour\",\n            \"between\": [\n              0,\n              6\n            ]\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1107,7 +1107,7 @@
         "code": "import type { IsoDate, leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  birthDate: IsoDate;\n  birthDateAsSent: string & leyyo.IsIsoDate;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"birthDate\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))$\",\n    \"format\": \"date\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.rule.ToIsoDate\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"birthDateAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))$\",\n    \"format\": \"date\"\n  }\n}"
+        "code": "{\n  \"birthDate\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))$\",\n    \"format\": \"date\",\n    \"x-leyyo\": {\n      \"pipes\": [\n        {\n          \"pipe\": \"leyyo.rule.ToIsoDate\",\n          \"mode\": \"beforeValidate\"\n        }\n      ]\n    }\n  },\n  \"birthDateAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))$\",\n    \"format\": \"date\"\n  }\n}"
       },
       "graphql": {
         "emits": "description",
@@ -1178,7 +1178,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { IsTimeZone } from '@leyyo/caller-geo';\n\ninterface CityDto {\n  timeZone: string;\n}\n\ndefineShape<CityDto>('velo.branches.City', {\n  timeZone: [IsTimeZone()],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"timeZone\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.caller.IsTimeZone\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"timeZone\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.caller.IsTimeZone\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1352,7 +1352,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { IsInstanceOf } from '@leyyo/rule-validator';\n\ninterface BrandDto {\n  logo: unknown;\n}\n\ndefineShape<BrandDto>('velo.catalog.Brand', {\n  logo: [IsInstanceOf([Uint8Array])],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"logo\": {\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsInstanceOf\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"logo\": {\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsInstanceOf\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1375,7 +1375,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { NotInstanceOf } from '@leyyo/rule-validator';\n\ninterface OrderDto {\n  note: unknown;\n}\n\ndefineShape<OrderDto>('velo.orders.Order', {\n  note: [NotInstanceOf([Promise])],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"note\": {\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.NotInstanceOf\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"note\": {\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.NotInstanceOf\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1641,6 +1641,28 @@
       }
     },
     {
+      "fqn": "leyyo.core.Transitions",
+      "name": "Transitions",
+      "package": "@leyyo/core",
+      "targets": [
+        "field"
+      ],
+      "decorator": "import { Field, Transitions } from '@leyyo/core';\n\nclass EstimateDto {\n  @Field('string')\n  @Transitions({ draft: ['sent'], sent: ['done', 'draft'], done: [] })\n  status!: string;\n}",
+      "interface": {
+        "form": "shape",
+        "note": "No type or tag can say it: the `defineShape` form.",
+        "code": "import { defineShape, Transitions } from '@leyyo/core';\n\ninterface EstimateDto {\n  status: string;\n}\n\ndefineShape<EstimateDto>('velo.workshop.Estimate', {\n  status: [Transitions({ draft: ['sent'], sent: ['done', 'draft'], done: [] })],\n});"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"status\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"transitions\": {\n        \"draft\": [\n          \"sent\"\n        ],\n        \"sent\": [\n          \"done\",\n          \"draft\"\n        ],\n        \"done\": []\n      }\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input EstimateInput {\n  status: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.flow.fsm.IsState",
       "name": "IsState",
       "package": "@leyyo/flow-fsm",
@@ -1654,7 +1676,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { IsState, stateMachines } from '@leyyo/flow-fsm';\n\nconst repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', object>()({\n  name: 'velo.workshop.RepairStatus',\n  states: ['open', 'in-progress', 'done'],\n  initial: 'open',\n  transitions: { open: { 'in-progress': true }, 'in-progress': { done: true } },\n});\n\ninterface RepairTicketDto {\n  status: string;\n}\n\ndefineShape<RepairTicketDto>('velo.workshop.RepairTicket', {\n  status: [IsState(() => repairMachine)],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"status\": {\n    \"type\": \"string\",\n    \"enum\": [\n      \"open\",\n      \"in-progress\",\n      \"done\"\n    ],\n    \"x-leyyo-state-machine\": \"velo.workshop.RepairStatus\"\n  }\n}"
+        "code": "{\n  \"status\": {\n    \"type\": \"string\",\n    \"enum\": [\n      \"open\",\n      \"in-progress\",\n      \"done\"\n    ],\n    \"x-leyyo\": {\n      \"stateMachine\": \"velo.workshop.RepairStatus\"\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1680,7 +1702,7 @@
         "code": "import type { Email, leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  email: Email;\n  emailAsSent: string & leyyo.Email;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"email\": {\n    \"type\": \"string\",\n    \"format\": \"email\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.core.ToEmail\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"emailAsSent\": {\n    \"type\": \"string\",\n    \"format\": \"email\"\n  }\n}"
+        "code": "{\n  \"email\": {\n    \"type\": \"string\",\n    \"format\": \"email\",\n    \"x-leyyo\": {\n      \"pipes\": [\n        {\n          \"pipe\": \"leyyo.core.ToEmail\",\n          \"mode\": \"beforeValidate\"\n        }\n      ]\n    }\n  },\n  \"emailAsSent\": {\n    \"type\": \"string\",\n    \"format\": \"email\"\n  }\n}"
       },
       "graphql": {
         "emits": "scalar and description",
@@ -1780,7 +1802,7 @@
         "code": "import type { Uuid, leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  id: Uuid<{ version: 4 }>;\n  idAsSent: string & leyyo.IsUuid<{ version: 4 }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"id\": {\n    \"type\": \"string\",\n    \"pattern\": \"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$\",\n    \"format\": \"uuid\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.rule.ToUuid\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"idAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$\",\n    \"format\": \"uuid\"\n  }\n}"
+        "code": "{\n  \"id\": {\n    \"type\": \"string\",\n    \"pattern\": \"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$\",\n    \"format\": \"uuid\",\n    \"x-leyyo\": {\n      \"pipes\": [\n        {\n          \"pipe\": \"leyyo.rule.ToUuid\",\n          \"mode\": \"beforeValidate\"\n        }\n      ]\n    }\n  },\n  \"idAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$\",\n    \"format\": \"uuid\"\n  }\n}"
       },
       "graphql": {
         "emits": "description",
@@ -1830,7 +1852,7 @@
         "code": "import type { PhoneNumber, leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  phone: PhoneNumber;\n  phoneAsSent: string & leyyo.IsPhoneNumber;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"phone\": {\n    \"type\": \"string\",\n    \"pattern\": \"^\\\\+[1-9]\\\\d{6,14}$\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.rule.ToPhoneNumber\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"phoneAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^\\\\+[1-9]\\\\d{6,14}$\"\n  }\n}"
+        "code": "{\n  \"phone\": {\n    \"type\": \"string\",\n    \"pattern\": \"^\\\\+[1-9]\\\\d{6,14}$\",\n    \"x-leyyo\": {\n      \"pipes\": [\n        {\n          \"pipe\": \"leyyo.rule.ToPhoneNumber\",\n          \"mode\": \"beforeValidate\"\n        }\n      ]\n    }\n  },\n  \"phoneAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^\\\\+[1-9]\\\\d{6,14}$\"\n  }\n}"
       },
       "graphql": {
         "emits": "description",
@@ -1855,7 +1877,7 @@
         "code": "import type { Iban, leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  iban: Iban<{ countries: ['TR', 'DE'] }>;\n  ibanAsSent: string & leyyo.IsIban<{ countries: ['TR', 'DE'] }>;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"iban\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Z]{2}\\\\d{2}[A-Z0-9]{11,30}$\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.rule.ToIban\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"ibanAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Z]{2}\\\\d{2}[A-Z0-9]{11,30}$\"\n  }\n}"
+        "code": "{\n  \"iban\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Z]{2}\\\\d{2}[A-Z0-9]{11,30}$\",\n    \"x-leyyo\": {\n      \"pipes\": [\n        {\n          \"pipe\": \"leyyo.rule.ToIban\",\n          \"mode\": \"beforeValidate\"\n        }\n      ]\n    }\n  },\n  \"ibanAsSent\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Z]{2}\\\\d{2}[A-Z0-9]{11,30}$\"\n  }\n}"
       },
       "graphql": {
         "emits": "description",
@@ -1951,7 +1973,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { IsCountry } from '@leyyo/caller-geo';\n\ninterface CityDto {\n  country: string;\n}\n\ndefineShape<CityDto>('velo.branches.City', {\n  country: [IsCountry()],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"country\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.caller.IsCountry\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"country\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.caller.IsCountry\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -1998,7 +2020,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { IsCurrency } from '@leyyo/caller-geo';\n\ninterface OrderDto {\n  currency: string;\n}\n\ndefineShape<OrderDto>('velo.orders.Order', {\n  currency: [IsCurrency()],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"currency\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.caller.IsCurrency\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"currency\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.caller.IsCurrency\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2048,7 +2070,7 @@
         "code": "import type { LocaleTag, leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  language: LocaleTag; // or string & leyyo.IsLocale\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"language\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsLocale\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"language\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsLocale\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2074,7 +2096,7 @@
         "code": "import type { DecimalText, leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  creditLimit: DecimalText; // or string & leyyo.IsDecimal\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"creditLimit\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsDecimal\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"creditLimit\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsDecimal\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2175,7 +2197,7 @@
         "code": "import type { RgbColor, leyyo } from '@leyyo/rule-types';\n\ninterface ColourDto {\n  rgb: RgbColor; // or string & leyyo.IsRgbColor\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"rgb\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsRgbColor\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"rgb\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsRgbColor\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2201,7 +2223,7 @@
         "code": "import type { Imei, leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  trackerImei: Imei; // or string & leyyo.IsImei\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"trackerImei\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsImei\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"trackerImei\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsImei\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2227,7 +2249,7 @@
         "code": "import type { Isrc, leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  promoSoundtrackIsrc: Isrc; // or string & leyyo.IsIsrc\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"promoSoundtrackIsrc\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsIsrc\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"promoSoundtrackIsrc\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsIsrc\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2253,7 +2275,7 @@
         "code": "import type { Issn, leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  magazineIssn: Issn; // or string & leyyo.IsIssn\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"magazineIssn\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsIssn\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"magazineIssn\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsIssn\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2279,7 +2301,7 @@
         "code": "import type { LatLong, leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  position: LatLong; // or string & leyyo.IsLatLong\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"position\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsLatLong\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"position\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsLatLong\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2380,7 +2402,7 @@
         "code": "import type { MediaType, leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  logoType: MediaType; // or string & leyyo.IsMimeType\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"logoType\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsMimeType\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"logoType\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsMimeType\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2431,7 +2453,7 @@
         "code": "import type { PassportNumber, leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  passportNumber: PassportNumber<{ country: 'TR' }>; // or string & leyyo.IsPassportNumber<{ country: 'TR' }>\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"passportNumber\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsPassportNumber\",\n        \"options\": {\n          \"country\": \"TR\"\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"passportNumber\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsPassportNumber\",\n          \"options\": {\n            \"country\": \"TR\"\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2457,7 +2479,7 @@
         "code": "import type { SemVer, leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  firmware: SemVer; // or string & leyyo.IsSemVer\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"firmware\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsSemVer\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"firmware\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsSemVer\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2484,7 +2506,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  unlockCode: string & leyyo.IsBase32;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"unlockCode\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsBase32\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"unlockCode\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsBase32\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2511,7 +2533,7 @@
         "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  shortId: string & leyyo.IsBase58;\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"shortId\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsBase58\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"shortId\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsBase58\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2588,7 +2610,7 @@
         "code": "import type { DataUri, leyyo } from '@leyyo/rule-types';\n\ninterface BrandDto {\n  logoUri: DataUri; // or string & leyyo.IsDataUri\n}"
       },
       "jsonSchema": {
-        "code": "{\n  \"logoUri\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.rule.IsDataUri\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"logoUri\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsDataUri\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2748,7 +2770,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { MediaTypeIn } from '@leyyo/file-upload';\n\ninterface BikeModelDto {\n  photoType: string;\n}\n\ndefineShape<BikeModelDto>('velo.catalog.BikeModel', {\n  photoType: [MediaTypeIn({ allow: ['image/*'], ban: ['image/svg+xml'] })],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"photoType\": {\n    \"type\": \"string\",\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.file.upload.MediaTypeIn\",\n        \"options\": {\n          \"allow\": [\n            \"image/*\"\n          ],\n          \"ban\": [\n            \"image/svg+xml\"\n          ]\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"photoType\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.file.upload.MediaTypeIn\",\n          \"options\": {\n            \"allow\": [\n              \"image/*\"\n            ],\n            \"ban\": [\n              \"image/svg+xml\"\n            ]\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2771,7 +2793,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { ImageDimensions } from '@leyyo/file-upload';\n\ninterface BikeModelDto {\n  photoSize: unknown;\n}\n\ndefineShape<BikeModelDto>('velo.catalog.BikeModel', {\n  photoSize: [ImageDimensions({ minWidth: 800, maxWidth: 4096, ratio: 1.5 })],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"photoSize\": {\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.file.upload.ImageDimensions\",\n        \"options\": {\n          \"minWidth\": 800,\n          \"maxWidth\": 4096,\n          \"ratio\": 1.5\n        }\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"photoSize\": {\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.file.upload.ImageDimensions\",\n          \"options\": {\n            \"minWidth\": 800,\n            \"maxWidth\": 4096,\n            \"ratio\": 1.5\n          }\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",
@@ -2793,7 +2815,7 @@
         "code": "import { defineShape } from '@leyyo/core';\nimport { IsVirusFree } from '@leyyo/scanner';\n\ninterface RepairTicketDto {\n  photoScan: unknown;\n}\n\ndefineShape<RepairTicketDto>('velo.workshop.RepairTicket', {\n  photoScan: [IsVirusFree()],\n});"
       },
       "jsonSchema": {
-        "code": "{\n  \"photoScan\": {\n    \"x-leyyo-rules\": [\n      {\n        \"rule\": \"leyyo.scanner.IsVirusFree\"\n      }\n    ]\n  }\n}"
+        "code": "{\n  \"photoScan\": {\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.scanner.IsVirusFree\"\n        }\n      ]\n    }\n  }\n}"
       },
       "graphql": {
         "emits": "nothing",

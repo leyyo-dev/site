@@ -681,13 +681,24 @@
         },
         {
           "name": "@leyyo/caller-testing",
-          "description": "Test helpers of the Leyyo caller middleware: the memory idempotency store and the shared idempotency and session store tests on Vitest",
+          "description": "Test helpers of the Leyyo caller middleware: the shared idempotency and session store tests on Vitest",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
             "caller",
             "testing",
             "memory-store"
+          ]
+        },
+        {
+          "name": "@leyyo/caller-types",
+          "description": "Types of the Leyyo caller packages, for Node.js and front ends alike: currency codes and the exchange currencies",
+          "type": "x-js-component",
+          "stability": "stable",
+          "tags": [
+            "caller",
+            "types",
+            "currency"
           ]
         }
       ]
@@ -1131,6 +1142,17 @@
             "swagger",
             "swagger-ui"
           ]
+        },
+        {
+          "name": "@leyyo/doc-types",
+          "description": "Types of the Leyyo API documents, for Node.js and front ends alike: the x-leyyo keyword of JSON Schema, the widgets and the layouts of forms",
+          "type": "x-js-component",
+          "stability": "stable",
+          "tags": [
+            "doc",
+            "types",
+            "json-schema"
+          ]
         }
       ]
     },
@@ -1573,6 +1595,18 @@
             "chunked",
             "resumable",
             "tus"
+          ]
+        },
+        {
+          "name": "@leyyo/file-chunked-files",
+          "description": "The store of chunked uploads on the file system: uploads and their chunks in a folder, durable across restarts and kills, for a service without a database (pods share it only on a shared volume)",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "file",
+            "upload",
+            "chunked",
+            "files"
           ]
         },
         {
@@ -2514,7 +2548,7 @@
         },
         {
           "name": "@leyyo/lock-testing",
-          "description": "The shared tests of the lock packages of the Leyyo platform, on Vitest (lockStoreSuite), a memory store and a fake clock: a dev dependency of tests, never of production code",
+          "description": "The shared tests of the lock packages of the Leyyo platform, on Vitest (lockStoreSuite) and a fake clock: a dev dependency of tests, never of production code",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -2823,6 +2857,18 @@
             "outbox",
             "transactional-outbox",
             "relay"
+          ]
+        },
+        {
+          "name": "@leyyo/outbox-document",
+          "description": "The outbox of the Leyyo platform on a document store of @leyyo/document: MongoDB, Couchbase, Cosmos DB, DynamoDB, Firestore, written in the caller's transaction",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "outbox",
+            "document",
+            "mongodb",
+            "couchbase"
           ]
         },
         {
@@ -4937,6 +4983,18 @@
             "webhook",
             "receiver",
             "signature",
+            "idempotency"
+          ]
+        },
+        {
+          "name": "@leyyo/webhook-receiver-records",
+          "description": "The durable store of webhook ids of @leyyo/webhook-receiver on the system records of @leyyo/record: a message runs once across every pod, on any record store",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "webhook",
+            "receiver",
+            "records",
             "idempotency"
           ]
         },

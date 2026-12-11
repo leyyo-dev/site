@@ -29,8 +29,10 @@ const inline = (text: string) => partsOf(text);
 
 /** The developer errors of `@leyyo/webhook`. */
 const DEVELOPER_ERRORS: readonly string[] = [
-  'leyyo.webhook.no-store',
-  'leyyo.webhook.store-set',
+  'leyyo.webhook.name-taken',
+  'leyyo.webhook.invalid-name',
+  'leyyo.webhook.unknown',
+  'leyyo.webhook.memory-refused',
   'leyyo.webhook.invalid-input',
   'leyyo.webhook.no-http-client',
   'leyyo.webhook.unguarded-http-client',

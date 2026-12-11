@@ -286,7 +286,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Where the ids are kept',
     summary:
-      'By default the ids live in a memory store of the pod (`memoryWebhookIdStore()`), made on the first route that needs one and shared by its routes; it keeps at most 100,000 ids and drops the oldest first. That serves one pod. With several pods a repeat may reach another pod, so the application gives every route the same store in `ids`, on Redis or a table. `@leyyo/webhook-receiver` ships no shared store: unlike the sender’s store, which keeps its records on the record store through `@leyyo/webhook-records`, the receiver’s ids are not on that record layer (0.1.6), so the application writes the store itself. A `WebhookIdStore` has three methods. `claim(key, ttlMs)` takes an id for a call for at most `ttlMs`, the `runningMs` of the route (then another try may take it, e.g. after the pod died) and answers what it found, a `WebhookIdState` (`WebhookIdStateItems`): `claimed` (new, now this call’s), `running` (another call handles it) or `done` (handled already). It must be atomic: of two calls at once, one gets `claimed` (`SET key running NX PX ttlMs` on Redis, an insert on a unique key in a table). `complete(key, keepMs)` marks it handled for `keepMs`; `release(key)` frees it after the handler failed. `keepMs` of the decorator sets how long a done id is kept (`WEBHOOK_KEEP_MS`, 86400000, by default): longer than the sender retries; `runningMs` defaults to `WEBHOOK_RUNNING_MS` (300000). `ids: false` turns it off, so every call runs (a route for the test calls of a sender, say). Every scheme uses the store (since 0.1.5; `stripe` and `slack` by the hash of their signature, before that not at all), and one store shared by several routes dedupes a delivery across them, as the key has no path.',
+      "The ids live in a store of `webhookReceivers`, attached by name; a route names its store in `ids` (`main` by default). Without an attached `main`, a route on it makes a memory one (`webhookReceivers.attachMemory(name?, { memory: { reason } }?)`, `memoryWebhookIdStore()`): it keeps at most 100,000 ids and drops the oldest first, and it serves one pod, since with several pods a message may run once per pod. So a memory store is a developer warning in `development` and `test` (`leyyo.webhook.receiver.memory`) and stops the start elsewhere (`leyyo.webhook.receiver.memory-refused`) unless a reason is given: `memory: { reason }` or `WEBHOOK_RECEIVER_MEMORY_REASON`. For several pods, `WebhookReceiverRecords.create().configure({ store: 'main' }).attach()` of `@leyyo/webhook-receiver-records` keeps the ids on the system records of `@leyyo/record`, on any record store: one store for every pod, so a message runs once across them. A store of your own goes to `webhookReceivers.attach(name, store)`; `webhookReceivers.get(name?)` answers a store, `find(name?)` without making one. `WebhookReceiverHost` opens the stores with the checks of the start and checks the names the routes use: an unknown one is `leyyo.webhook.receiver.unknown`, a taken name `leyyo.webhook.receiver.name-taken`, a name that is not kebab-case `leyyo.webhook.receiver.invalid-name`, an `ids` that is no name `leyyo.webhook.receiver.invalid-ids`. A `WebhookIdStore` has a `name` and three methods (and `open` and `stop` when it needs them). `claim(key, ttlMs)` takes an id for a call for at most `ttlMs`, the `runningMs` of the route (then another try may take it, e.g. after the pod died) and answers what it found, a `WebhookIdState` (`WebhookIdStateItems`): `claimed` (new, now this call’s), `running` (another call handles it) or `done` (handled already). It must be atomic: of two calls at once, one gets `claimed` (`SET key running NX PX ttlMs` on Redis, an insert on a unique key in a table). `complete(key, keepMs)` marks it handled for `keepMs`; `release(key)` frees it after the handler failed. `keepMs` of the decorator sets how long a done id is kept (`WEBHOOK_KEEP_MS`, 86400000, by default): longer than the sender retries; `runningMs` defaults to `WEBHOOK_RUNNING_MS` (300000). `ids: false` turns it off, so every call runs (a route for the test calls of a sender, say). Every scheme uses the store (since 0.1.5; `stripe` and `slack` by the hash of their signature, before that not at all), and one store shared by several routes dedupes a delivery across them, as the key has no path.",
     examples: [
       {
         id: 'webhook-receivers-stores',
@@ -298,12 +298,13 @@ await app.stop(); // hide`,
         code: `// src/hooks/velo-ids.store.ts
 ${IMPORTS}
 import { webhookSignature } from '@leyyo/webhook-signature';
-import { memoryWebhookIdStore, VerifyWebhook, type WebhookIdStore } from '@leyyo/webhook-receiver';
+import { memoryWebhookIdStore, VerifyWebhook, webhookReceivers, type WebhookIdStore } from '@leyyo/webhook-receiver';
 
 // In production one store on Redis that every pod shares; here it wraps the memory store
 const kept = memoryWebhookIdStore();
 const asked: string[] = [];
 const veloIds: WebhookIdStore = {
+  name: 'velo-ids',
   async claim(key, ttlMs) {
     const state = await kept.claim(key, ttlMs); // SET key running NX PX ttlMs
     asked.push(\`claim \${key} for \${ttlMs} ms: \${state}\`);
@@ -319,6 +320,9 @@ const veloIds: WebhookIdStore = {
   },
 };
 
+// src/main.ts: the store of ids every route uses unless it names another
+webhookReceivers.attach('main', veloIds);
+
 // src/hooks/velo-hooks.controller.ts
 const FQN = defineNamespace('insurer.hooks');
 const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
@@ -326,7 +330,7 @@ const VELO_SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 @HttpApi('/hooks')
 class VeloHooksApi {
   @Post('/velo')
-  @VerifyWebhook({ secrets: [VELO_SECRET], ids: veloIds, keepMs: 7 * 86_400_000, runningMs: 15 * 60_000 })
+  @VerifyWebhook({ secrets: [VELO_SECRET], keepMs: 7 * 86_400_000, runningMs: 15 * 60_000 })
   @Input('unknown')
   @Output('undefined')
   @Status(204)
@@ -597,7 +601,7 @@ export const WEBHOOK_RECEIVERS_MEMBERS: readonly { member: string; does: string 
   },
   {
     member: 'memoryWebhookIdStore()',
-    does: 'a new memory store of one pod, at most 100,000 keys, the oldest dropped first: the default of `ids`, and for tests',
+    does: 'a new memory store of one pod, at most 100,000 keys, the oldest dropped first: what `webhookReceivers.attachMemory()` attaches, and for tests',
   },
   {
     member: 'WebhookIdState, WebhookIdStateItems',

@@ -33,7 +33,7 @@
       },
       {
         "label": "problems",
-        "code": "[\n  {\n    \"key\": \"SQL_SQLITE_FILE\",\n    \"problem\": \"Expected leyyo.core.PlainText at $.file, got undefined\",\n    \"section\": \"leyyo.sql.sqlite.SqlSqliteConfig\",\n    \"hint\": \"Config values are read as text (environment, files) and cast to the type of their field once, at start.\",\n    \"fix\": \"Set SQL_SQLITE_FILE to a value of leyyo.core.PlainText, or leave it unset for the field's default.\"\n  }\n]"
+        "code": "[\n  {\n    \"key\": \"SQL_SQLITE_FILE\",\n    \"problem\": \"Expected leyyo.core.PlainText at $.file, got undefined\",\n    \"section\": \"leyyo.sql.sqlite.SqlSqliteConfig\",\n    \"hint\": \"Config values are read as text (environment, files) and cast to the type of their field once, at start.\",\n    \"fix\": \"Set SQL_SQLITE_FILE to a value of leyyo.core.PlainText.\"\n  }\n]"
       }
     ],
     "data-sources-memory": [

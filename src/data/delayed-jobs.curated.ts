@@ -39,27 +39,26 @@ const ROUNDS =
   '`runDue(later(...))` runs one round of the runner as if that much time had passed; in the app the runner of every pod runs one every second. The jobs wait in the memory store here (hidden); `main.ts` attaches the records store.';
 
 /**
- * The test application of most examples (hidden): the memory store of `@leyyo/delayed/testing`,
+ * The test application of most examples (hidden): the memory store (`delayedJobs.attachMemory()`),
  * where `main.ts` attaches the records store. `classes: []` keeps the runner's host out, so only
  * `runDue` runs rounds.
  */
 const appOf = (
   settings = '',
-): string => `// main.ts: delayedJobs.use(recordsDelayedStore({ store: 'main' }))${
+): string => `// main.ts: DelayedRecords.create().configure({ store: 'main' }).attach()${
   settings === '' ? '' : `\n// settings: { "leyyo.delayed.DelayedSettings": ${settings} }`
 }
 // hide-start
 const app = await testKit.app({
   classes: [],${settings === '' ? '' : `\n  settings: { 'leyyo.delayed.DelayedSettings': ${settings} },`}
   setup: () => {
-    delayedJobs.use(memoryDelayedStore());
+    delayedJobs.attachMemory();
   },
 });
 // hide-end`;
 
 /** The harness imports of most examples (hidden). */
-const HARNESS = `import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
-import { testKit } from '@leyyo/test'; // hide`;
+const HARNESS = `import { testKit } from '@leyyo/test'; // hide`;
 
 export const DELAYED_JOBS_SECTIONS: readonly PiiSink[] = [
   {
@@ -68,7 +67,7 @@ export const DELAYED_JOBS_SECTIONS: readonly PiiSink[] = [
     principles: ['convention-over-configuration'],
     label: 'A job that runs once, later',
     summary:
-      'Some work belongs to a moment that is hours or days away: remind a customer of an unpaid invoice in three days, release a reserved bike at 18:00, send a mail tomorrow at nine. Why not `setTimeout`: the timer lives in one process, so a deploy or a restart forgets it, and with five pods each one keeps its own. Why not a queue’s delay: SQS delays at most 15 minutes, BullMQ keeps its delayed jobs in a Redis that must then be kept like a database, and no queue knows the records a job is about. So a delayed job of `@leyyo/delayed` waits in a store the application attaches once, `delayedJobs.use(store)` (a second store is `leyyo.delayed.store-set`): it survives restarts, one pod claims it when it is due, and when it ran it is removed. The job is a class with `@DelayedJob(options?)` that extends `BaseDelayedJob<D>` and writes `run(ctx)`, where `D` is its data. `@DelayedJob` takes no FQN; a job is known by its class’s FQN, so the class carries `@Fqn(FQN)` of its namespace: the store keeps that name, never a function, so the pod that runs the job finds the class even when another pod scheduled it (two classes with one FQN are `leyyo.delayed.duplicate-job`, and a class without `@DelayedJob` is refused when it is scheduled, `leyyo.delayed.not-a-job`). The options are `maxAttempts` (the tries before the job is parked, at least 1, else `leyyo.delayed.invalid-job`) and `description`, for people only. A job class is injectable like a service, and its `run` is a handler in an `event` context: `messaging.system` is `delayed`, `destination` the job and `messageId` the job’s id. `run` gets a `DelayedJobContext`: `job` (the FQN), `jobId`, `key`, `attempt` (1 for the first try), `runAt`, `data` (as JSON gives it back: a `Date` comes back as text) and `signal`.',
+      "Some work belongs to a moment that is hours or days away: remind a customer of an unpaid invoice in three days, release a reserved bike at 18:00, send a mail tomorrow at nine. Why not `setTimeout`: the timer lives in one process, so a deploy or a restart forgets it, and with five pods each one keeps its own. Why not a queue’s delay: SQS delays at most 15 minutes, BullMQ keeps its delayed jobs in a Redis that must then be kept like a database, and no queue knows the records a job is about. So a delayed job of `@leyyo/delayed` waits in the store `main`, which the application attaches once, `DelayedRecords.create().configure({ store: 'main' }).attach()` of `@leyyo/delayed-records` (a name attached before is `leyyo.delayed.name-taken`): it survives restarts, one pod claims it when it is due, and when it ran it is removed. The job is a class with `@DelayedJob(options?)` that extends `BaseDelayedJob<D>` and writes `run(ctx)`, where `D` is its data. `@DelayedJob` takes no FQN; a job is known by its class’s FQN, so the class carries `@Fqn(FQN)` of its namespace: the store keeps that name, never a function, so the pod that runs the job finds the class even when another pod scheduled it (two classes with one FQN are `leyyo.delayed.duplicate-job`, and a class without `@DelayedJob` is refused when it is scheduled, `leyyo.delayed.not-a-job`). The options are `maxAttempts` (the tries before the job is parked, at least 1, else `leyyo.delayed.invalid-job`) and `description`, for people only. A job class is injectable like a service, and its `run` is a handler in an `event` context: `messaging.system` is `delayed`, `destination` the job and `messageId` the job’s id. `run` gets a `DelayedJobContext`: `job` (the FQN), `jobId`, `key`, `attempt` (1 for the first try), `runAt`, `data` (as JSON gives it back: a `Date` comes back as text) and `signal`.",
     examples: [
       {
         id: 'delayed-first',
@@ -366,6 +365,7 @@ await app.stop(); // hide`,
         code: `// src/billing/partner-statement.job.ts
 import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
+import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
 ${HARNESS}
 
 const FQN = defineNamespace('velo.billing');
@@ -379,10 +379,10 @@ class PartnerStatementJob extends BaseDelayedJob<{ partnerId: string; month: str
   }
 }
 
-// main.ts: delayedJobs.use(recordsDelayedStore({ store: 'main' }))
+// main.ts: DelayedRecords.create().configure({ store: 'main' }).attach()
 // hide-start
 const store = memoryDelayedStore();
-const app = await testKit.app({ classes: [], setup: () => { delayedJobs.use(store); } });
+const app = await testKit.app({ classes: [], setup: () => { delayedJobs.attach('main', store); } });
 // hide-end
 const { id } = await delayedJobs.schedule(PartnerStatementJob, { delayMs: 0, data: { partnerId: 'p-7', month: '2026-11' } });
 
@@ -456,7 +456,7 @@ await app.stop(); // hide`,
     principles: ['12f-3'],
     label: 'The runner, its settings and metrics',
     summary:
-      'Where does a job run? In whichever pod claims it: every pod runs a runner, started by `DelayedHost` when the application is ready and stopped when it drains: the drain waits at most 5 seconds for the running jobs, after their signals were aborted. Without a store and without a job class it starts nothing; a job class without a store stops the start (`leyyo.delayed.no-store`). Each round runs at most `batchSize` due jobs (`runAt` passed, not claimed, not parked), the oldest first, at most `concurrency` of them at a time; it claims only as many as it has free workers and claims again as they free up, so a claimed job starts at once and never waits in line while its claim runs out (a round used to claim the whole batch, and past a few seconds a job the claims of the last ones ran out and another pod took them too); after a full batch the next round starts at once, else after `intervalMs`. Five pods share the due jobs this way: a pod claims a job before it runs it, so one pod runs it. The precision is the interval, a second by default; below a second, use a queue. `delayedJobs.runDue(at?)` runs one round by hand and answers a `DueRound`, the count by outcome: in tests, with `at` hours ahead. A platform that keeps no process running calls `tick` instead (next section). The settings are `DelayedSettings`, `{ "leyyo.delayed.DelayedSettings": { ... } }`, changeable while it runs: `isTimed` (`true`: the runner keeps a timer of its own; read when it starts), `intervalMs` (1000), `batchSize` (100), `concurrency` (10), `leaseMs` (60000), `maxAttempts` (10), `retryMs` (1000). `delayedMetrics` counts `delayed_jobs_total` by `job` and `outcome` and measures `delayed_jobs_lag_seconds` by `job` (now minus `runAt` when a try starts), once a metrics package is plugged into the core.',
+      'Where does a job run? In whichever pod claims it: every pod runs a runner, started by `DelayedHost` when the application is ready and stopped when it drains: the drain waits at most 5 seconds for the running jobs, after their signals were aborted. Without a store and without a job class it starts nothing; a job class without a store runs on a memory `main` (the stores section below). Each round runs at most `batchSize` due jobs (`runAt` passed, not claimed, not parked), the oldest first, at most `concurrency` of them at a time; it claims only as many as it has free workers and claims again as they free up, so a claimed job starts at once and never waits in line while its claim runs out (a round used to claim the whole batch, and past a few seconds a job the claims of the last ones ran out and another pod took them too); after a full batch the next round starts at once, else after `intervalMs`. Five pods share the due jobs this way: a pod claims a job before it runs it, so one pod runs it. The precision is the interval, a second by default; below a second, use a queue. `delayedJobs.runDue(at?)` runs one round by hand and answers a `DueRound`, the count by outcome: in tests, with `at` hours ahead. A platform that keeps no process running calls `tick` instead (next section). The settings are `DelayedSettings`, `{ "leyyo.delayed.DelayedSettings": { ... } }`, changeable while it runs: `isTimed` (`true`: the runner keeps a timer of its own; read when it starts), `intervalMs` (1000), `batchSize` (100), `concurrency` (10), `leaseMs` (60000), `maxAttempts` (10), `retryMs` (1000). `delayedMetrics` counts `delayed_jobs_total` by `job` and `outcome` and measures `delayed_jobs_lag_seconds` by `job` (now minus `runAt` when a try starts), once a metrics package is plugged into the core.',
     examples: [
       {
         id: 'delayed-batch',
@@ -502,9 +502,9 @@ await app.stop(); // hide`,
         kind: 'code',
         code: `// main.ts
 import { delayedJobs } from '@leyyo/delayed';
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { DelayedRecords } from '@leyyo/delayed-records';
 
-delayedJobs.use(recordsDelayedStore({ store: 'main' })); // the record store the repositories already use
+DelayedRecords.create().configure({ store: 'main' }).attach(); // the record store the repositories already use
 delayedJobs.hook({ finished: (e) => audit.write(e) }); // every try: ran, skipped (with its reason), failed, parked, cancelled
 
 // settings: changeable while it runs
@@ -519,12 +519,12 @@ delayedJobs.hook({ finished: (e) => audit.write(e) }); // every try: ran, skippe
     principles: ['12f-9'],
     label: 'Without a long-running process',
     summary:
-      'A function or an edge isolate keeps no process between calls, so a timer of the runner would die with the call. There, set `isTimed` of `DelayedSettings` to `false`: the runner still opens its store (and makes its schema, below) when the application starts, but keeps no timer. The platform’s scheduled trigger (a Workers `scheduled` handler, the entry of a Kubernetes CronJob) calls only `scheduledRounds.run({ at, cron, deadline, waitUntil })` of `@leyyo/core` (the scheduled entry point page), which runs the rounds of every package: `DelayedHost` adds the round `leyyo.delayed` at bootstrap and removes it at shutdown, and the round runs `delayedJobs.tick({ deadline })`. It acts only with `isTimed: false`, and only from the start of the runner until its drain; with `true`, the default, the runner’s own timer runs the rounds and the round does nothing. The claims use the time the round runs, not the planned time of the tick, so a job that came due between the two runs now. `tick` runs rounds, as the timer would, until one finds less than a batch (`batchSize`) or `deadline` has passed, and answers what they did, summed into one `DueRound`. The deadline is checked between rounds, so a round that started finishes: give a deadline that leaves a round’s time before the trigger’s own limit (25 seconds of a 30-second function, say). The jobs that come due after it, and those left by a deadline, wait for the next trigger, so the trigger’s period is the precision, often a minute; below that, use a queue. `at` is the time the rounds claim at, now by default; a test gives it hours ahead, as with `runDue`. A test calls `tick` itself, as below; `runDue` stays the single round of a test.',
+      'A function or an edge isolate keeps no process between calls, so a timer of the runner would die with the call. There, set `isTimed` of `DelayedSettings` to `false`: the runner still opens its store (and makes its schema, below) when the application starts, but keeps no timer. The platform’s scheduled trigger (a Workers `scheduled` handler, the entry of a Kubernetes CronJob) calls only `scheduledRounds.run({ at, cron, deadline, waitUntil })` of `@leyyo/core` (the scheduled entry point page), which runs the rounds of every package: `DelayedHost` adds the round `leyyo.delayed` at bootstrap and removes it at shutdown, and the round runs `delayedJobs.tick({ deadline })`. It acts only with `isTimed: false`, and only from the start of the runner until its drain; with `true`, the default, the runner’s own timer runs the rounds and the round does nothing. The claims use the time the round runs, not the planned time of the tick, so a job that came due between the two runs now. `tick` runs rounds, as the timer would, until one finds less than a batch (`batchSize`) or `deadline` has passed, and answers what they did, summed into one `DueRound`. A deadline that has passed keeps a round from claiming and starting jobs, and a job that started finishes and counts: give a deadline that leaves a round’s time before the trigger’s own limit (25 seconds of a 30-second function, say). The jobs that come due after it, and those left by a deadline, wait for the next trigger, so the trigger’s period is the precision, often a minute; below that, use a queue. `at` is the time the rounds claim at, now by default; a test gives it hours ahead, as with `runDue`. A test calls `tick` itself, as below; `runDue` stays the single round of a test.',
     examples: [
       {
         id: 'delayed-tick',
         title: 'Hold expiries on a platform that keeps no process',
-        intro: `Velo’s partner kiosks run on functions, which live only while a call runs. A round takes two jobs. The first cron call runs rounds until one finds less than two; the second, whose deadline has passed, runs one round and leaves the rest to the third. The jobs wait in the memory store here (hidden).`,
+        intro: `Velo’s partner kiosks run on functions, which live only while a call runs. A round takes two jobs. The first cron call runs rounds until one finds less than two; the second, whose deadline has passed, runs none and leaves them to the third. The jobs wait in the memory store here (hidden).`,
         kind: 'run',
         logs: false,
         code: `// src/kiosk/hold-expiry.job.ts
@@ -596,7 +596,7 @@ export default {
     principles: ['solid-d'],
     label: 'The stores: memory or records',
     summary:
-      "Two stores come with the packages. `memoryDelayedStore()` of `@leyyo/delayed/testing` keeps the jobs in the process: a restart loses them and no other pod sees them, so it is for tests and scripts, never for an application. The store of an application is `recordsDelayedStore({ store: 'main' })` of `@leyyo/delayed-records`: it keeps the jobs as system records of `@leyyo/record` on the record store the repositories already use, so delayed jobs run on every database the record stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. It replaced `@leyyo/delayed-sql` and `@leyyo/delayed-document` on 2026-12-02, which are gone; moving from them is a section below. There is no Redis store, on purpose: a lost job is a job that never runs, and a lost tie is a job that runs although its record is gone, so the jobs live in a database that keeps its data. Pods that run rounds at once never take the same job: the due jobs are claimed with `claimDue` of the record layer, `FOR UPDATE SKIP LOCKED` on PostgreSQL and MySQL, `READPAST` on SQL Server, else a loop by revision, and a job whose pod died is taken again when its claim ends. The claim writes the runner’s token and the end of the claim; the try is counted by a second write, at the revision the claim returned, before any job of the round runs, so a pod that dies between the two writes leaves the try uncounted but never ran the job either. Every other change (a new time, a cancel, a retry, a park, the removal after a run) is a write or a remove at the revision read; a change that lost a race reads again, five times in all, then fails with the `ConflictError` of the last one. Why the claim is not a lock of `@leyyo/lock`: claiming a job, counting its try, holding it and writing how it ended are writes of the job’s own record, fenced by the claim’s token. A lock would be a second record per job, so a claim would need two writes that can part (a lock without its job, a job claimed without a lock), and its fence would guard nothing the token does not guard already.",
+      "The jobs wait in the store `main` (`delayedJobs.getStore()`; `findStore()` answers `undefined` where none is attached), and two stores come with the packages. The memory store, `delayedJobs.attachMemory()`, keeps the jobs of one process and loses them on restart, so it is for tests only: without an attached `main` one is made when the jobs first need it, in `development` and `test` with the developer warning `leyyo.delayed.memory`, elsewhere refused (`leyyo.delayed.memory-refused`) unless a reason is given (`delayedJobs.attachMemory('main', { memory: { reason } })` or `DELAYED_MEMORY_REASON`). The store of an application is `DelayedRecords.create().configure({ store: 'main' }).attach()` of `@leyyo/delayed-records`, which hands its store to `delayedJobs.attach(name, store)`, what the setups call and what attaches a store of your own: it keeps the jobs as system records of `@leyyo/record` on the record store the repositories already use, so delayed jobs run on every database the record stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. It replaced `@leyyo/delayed-sql` and `@leyyo/delayed-document` on 2026-12-02, which are gone; moving from them is a section below. There is no Redis store, on purpose: a lost job is a job that never runs, and a lost tie is a job that runs although its record is gone, so the jobs live in a database that keeps its data. Pods that run rounds at once never take the same job: the due jobs are claimed with `claimDue` of the record layer, `FOR UPDATE SKIP LOCKED` on PostgreSQL and MySQL, `READPAST` on SQL Server, else a loop by revision, and a job whose pod died is taken again when its claim ends. The claim writes the runner’s token and the end of the claim; the try is counted by a second write, at the revision the claim returned, before any job of the round runs, so a pod that dies between the two writes leaves the try uncounted but never ran the job either. Every other change (a new time, a cancel, a retry, a park, the removal after a run) is a write or a remove at the revision read; a change that lost a race reads again, five times in all, then fails with the `ConflictError` of the last one. Why the claim is not a lock of `@leyyo/lock`: claiming a job, counting its try, holding it and writing how it ended are writes of the job’s own record, fenced by the claim’s token. A lock would be a second record per job, so a claim would need two writes that can part (a lock without its job, a job claimed without a lock), and its fence would guard nothing the token does not guard already.",
     examples: [
       {
         id: 'delayed-records-jobs',
@@ -608,7 +608,8 @@ export default {
         code: `// src/billing/late-fee.job.ts
 import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { DelayedRecords } from '@leyyo/delayed-records';
+import type { RecordsDelayedStore } from '@leyyo/delayed-records';
 import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -623,13 +624,12 @@ class LateFeeJob extends BaseDelayedJob<{ invoiceId: string; feeEur: number }> {
 }
 
 // main.ts: PostgresRecordStore.create().database('main').attach(); the record store of the repositories
-const store = recordsDelayedStore({ store: 'main' }); // main.ts: delayedJobs.use(store)
+const store = DelayedRecords.create().configure({ store: 'main' }).attach() as RecordsDelayedStore; // main.ts
 // hide-start
 const app = await testKit.app({
   classes: [RecordStoreHost],
   setup: () => {
     MemoryRecordStore.create('main').attach();
-    delayedJobs.use(store);
   },
 });
 await store.applySchema();
@@ -658,7 +658,7 @@ await app.stop(); // hide`,
     principles: ['solid-d', 'fail-fast'],
     label: 'The records store: what to attach',
     summary:
-      "`recordsDelayedStore({ store, clockRefreshMs, shouldCreateCollections })` (`RecordsDelayedStoreOptions`) takes the record store by its name, `main` when left out, never a driver: the application attaches the record store as it does for its repositories (`PostgresRecordStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the jobs follow. The service installs `@leyyo/delayed-records` next to `@leyyo/delayed`, `@leyyo/entity` and `@leyyo/record`, and `main.ts` calls `delayedJobs.use(recordsDelayedStore({ store: 'main' }))` once. The store’s `name`, in the logs, is `records:{store}`. `open()`, which the runner calls when the application starts, finds the record store and checks that it has a clock and `claimDue`, as every record store but ClickHouse has: a record store that is not attached stops the start with `leyyo.record.store.not-found`, one without the clock or the claim with `leyyo.record.store.no-capability`. These are the developer errors of `@leyyo/entity`; the store has none of its own. `store.jobs` and `store.refs` are its two collections (`RecordCollection`), for a script that reads them. Why on the record layer rather than SQL and document code of its own, as before: one claim, one clock and one write order on every database, the same ones the scheduler, the webhooks and the locks use, and one package to keep instead of two with eight SQL dialects and a CAS loop between them. The package is experimental (2.0.0): no stability promise yet.",
+      "`DelayedRecords.create().configure({ store, clockRefreshMs, shouldCreateCollections }).attach()` (`DelayedRecordsOptions`) takes the record store by its name, never a driver, and attaches the store `main` of `delayedJobs` itself, answering it: the application attaches the record store as it does for its repositories (`PostgresRecordStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the jobs follow. The service installs `@leyyo/delayed-records` next to `@leyyo/delayed`, `@leyyo/entity` and `@leyyo/record`, and `main.ts` calls `DelayedRecords.create().configure({ store: 'main' }).attach()` once. The store’s `name`, in the logs, is `records:{store}`. `open()`, which the runner calls when the application starts, finds the record store and checks that it has a clock and `claimDue`, as every record store but ClickHouse has: a record store that is not attached stops the start with `leyyo.record.store.not-found`, one without the clock or the claim with `leyyo.record.store.no-capability`. These are the developer errors of `@leyyo/entity`; the store has none of its own. `jobs` and `refs` of the store (`RecordsDelayedStore`) are its two collections (`RecordCollection`), for a script that reads them. Why on the record layer rather than SQL and document code of its own, as before: one claim, one clock and one write order on every database, the same ones the scheduler, the webhooks and the locks use, and one package to keep instead of two with eight SQL dialects and a CAS loop between them. The package is experimental (2.0.0): no stability promise yet.",
     examples: [
       {
         id: 'delayed-records-not-found',
@@ -670,17 +670,19 @@ await app.stop(); // hide`,
         code: `// src/main.ts
 import type { DeveloperError } from '@leyyo/core';
 import { config, envSource } from '@leyyo/core'; // hide
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { delayedJobs } from '@leyyo/delayed'; // hide
+import { DelayedRecords } from '@leyyo/delayed-records';
 import { recordStores } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 
 if (!config.isLoaded) config.load({ sources: [envSource({ env: {} })] }); // hide
 await MemoryRecordStore.create('main').attach().connect(); // hide
 try {
-  await recordsDelayedStore({ store: 'dunning' }).open(); // what the runner does when the application starts
+  await DelayedRecords.create().configure({ store: 'dunning' }).attach().open(); // what the runner does when the application starts
 } catch (e) {
   out('error', (e as DeveloperError).code);
 }
+delayedJobs.$testReset(); // hide
 recordStores.$testReset(); // hide`,
       },
     ],
@@ -702,7 +704,7 @@ recordStores.$testReset(); // hide`,
     principles: ['12f-12', '12f-10'],
     label: 'The schema: one deploy step',
     summary:
-      'The two collections of the records store and their indexes are the schema step `delayed` of `@leyyo/core` (`schemaSteps`), next to the steps of the other packages that keep data (`entity`, ...). The record layer adds a step of its own for the same two collections, `records.delayed.main` (the namespace and the record store), as it does for every record collection (the system records of the entity page); `leyyo run core.schema` runs both, and the second finds everything made.\n\n**Two ways to make it.** It is made in one of two ways, as the record stores’ schema is. At the start: before the runner opens its store it makes them, when `schemaSteps.isOnStart` says so: `DELAYED_SCHEMA_ON_START` (`DelayedSchemaConfig`) for delayed jobs alone, else `SCHEMA_ON_START` of the core for every package, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`, so a developer never makes them by hand. As a deploy step: in staging and production a Kubernetes Job or an init container runs `leyyo run core.schema` (`--dry-run` prints the plan, `--step records.delayed.main` only this step) before the new version starts, with a database user allowed to change the schema. Why not at start in production: the application’s own database user should not be allowed to change the schema, and ten pods starting at once would all try to make the same tables.\n\n**The check when a version starts.** The step must have run before the new version starts: `open` of the records store starts its two collections, and the record layer checks there that each table and its indexes exist, so a version started without them stops its start with `leyyo.record.missing-collection`, naming the table and the missing indexes (the system records of the entity page), instead of starting and meeting the database’s own error at its first schedule. Couchbase, Cosmos DB, DynamoDB and Firestore have no such check yet: there the first schedule still meets the missing collection. Where pods do make them together, the store holds: on PostgreSQL the second `CREATE TABLE IF NOT EXISTS` may fail on the catalog while the first runs, so a failed creation runs again, three times in all, and finds what the other pod made. The dry run prints `delayed --dry-run: nothing changed` and the lines of the plan; the run prints `delayed: ensured` once the collections and their indexes exist.\n\n**The start setting.** A small service that makes its collections at start everywhere sets `DELAYED_SCHEMA_ON_START=true`. `true` makes it at start anywhere. `false` keeps a start from making it anywhere, in development too: neither the runner’s step nor `open` of the records store makes the two collections (the store hands the key to the record layer), so a developer who tries the deploy step on a laptop sets it, runs `leyyo run core.schema`, and a start before the step stops with `leyyo.record.missing-collection`. A run of `leyyo run` never makes it at start. Making it again leaves what exists, on any number of pods.\n\n**The schema of a store.** A store has it as `planSchema()` (one line per collection with its indexes) and `applySchema()` (`ensure()` of the record layer); `delayedJobs.planSchema()` and `delayedJobs.applySchema()` call those of the attached store, and a store without a schema of its own (the memory store) has neither, so nothing is made and no config is read. `recordsDelayedStore({ shouldCreateCollections: true })` still makes it whenever the store opens, before that check, whatever the environment: for a test or a small service only.',
+      'The two collections of the records store and their indexes are the schema step `delayed` of `@leyyo/core` (`schemaSteps`), next to the steps of the other packages that keep data (`entity`, ...). The record layer adds a step of its own for the same two collections, `records.delayed.main` (the namespace and the record store), as it does for every record collection (the system records of the entity page); `leyyo run core.schema` runs both, and the second finds everything made.\n\n**Two ways to make it.** It is made in one of two ways, as the record stores’ schema is. At the start: before the runner opens its store it makes them, when `schemaSteps.isOnStart` says so: `DELAYED_SCHEMA_ON_START` (`DelayedSchemaConfig`) for delayed jobs alone, else `SCHEMA_ON_START` of the core for every package, else on when `DEPLOY_ENV` is `development` or `test` and off in `staging` and `production`, so a developer never makes them by hand. As a deploy step: in staging and production a Kubernetes Job or an init container runs `leyyo run core.schema` (`--dry-run` prints the plan, `--step records.delayed.main` only this step) before the new version starts, with a database user allowed to change the schema. Why not at start in production: the application’s own database user should not be allowed to change the schema, and ten pods starting at once would all try to make the same tables.\n\n**The check when a version starts.** The step must have run before the new version starts: `open` of the records store starts its two collections, and the record layer checks there that each table and its indexes exist, so a version started without them stops its start with `leyyo.record.missing-collection`, naming the table and the missing indexes (the system records of the entity page), instead of starting and meeting the database’s own error at its first schedule. Couchbase, Cosmos DB, DynamoDB and Firestore have no such check yet: there the first schedule still meets the missing collection. Where pods do make them together, the store holds: on PostgreSQL the second `CREATE TABLE IF NOT EXISTS` may fail on the catalog while the first runs, so a failed creation runs again, three times in all, and finds what the other pod made. The dry run prints `delayed --dry-run: nothing changed` and the lines of the plan; the run prints `delayed: ensured` once the collections and their indexes exist.\n\n**The start setting.** A small service that makes its collections at start everywhere sets `DELAYED_SCHEMA_ON_START=true`. `true` makes it at start anywhere. `false` keeps a start from making it anywhere, in development too: neither the runner’s step nor `open` of the records store makes the two collections (the store hands the key to the record layer), so a developer who tries the deploy step on a laptop sets it, runs `leyyo run core.schema`, and a start before the step stops with `leyyo.record.missing-collection`. A run of `leyyo run` never makes it at start. Making it again leaves what exists, on any number of pods.\n\n**The schema of a store.** A store has it as `planSchema()` (one line per collection with its indexes) and `applySchema()` (`ensure()` of the record layer); `delayedJobs.planSchema()` and `delayedJobs.applySchema()` call those of the attached store, and a store without a schema of its own (the memory store) has neither, so nothing is made and no config is read. `DelayedRecords.create().configure({ shouldCreateCollections: true }).attach()` still makes it whenever the store opens, before that check, whatever the environment: for a test or a small service only.',
     examples: [
       {
         id: 'delayed-schema-step',
@@ -714,7 +716,7 @@ recordStores.$testReset(); // hide`,
         code: `// what leyyo run core.schema --step records.delayed.main does
 import { schemaSteps } from '@leyyo/core';
 import { delayedJobs } from '@leyyo/delayed';
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { DelayedRecords } from '@leyyo/delayed-records';
 import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -725,7 +727,7 @@ const app = await testKit.app({
   config: { DEPLOY_ENV: 'production' },
   setup: () => {
     MemoryRecordStore.create('main').attach();
-    delayedJobs.use(recordsDelayedStore({ store: 'main' }));
+    DelayedRecords.create().configure({ store: 'main' }).attach();
   },
 });
 // hide-end
@@ -758,7 +760,7 @@ await app.stop(); // hide`,
         code: `// src/kiosk/hold-release.job.ts
 import { defineNamespace, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs, type DelayedJobContext } from '@leyyo/delayed';
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { DelayedRecords } from '@leyyo/delayed-records';
 import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -775,12 +777,11 @@ class HoldReleaseJob extends BaseDelayedJob<{ bike: string }> {
 }
 
 // hide-start
-const store = recordsDelayedStore({ store: 'main', clockRefreshMs: 0 });
+const store = DelayedRecords.create().configure({ store: 'main', clockRefreshMs: 0 }).attach();
 const app = await testKit.app({
   classes: [RecordStoreHost],
   setup: () => {
     MemoryRecordStore.create('main').clock(() => Date.now() + 10 * MINUTE).attach();
-    delayedJobs.use(store);
   },
 });
 await store.applySchema();
@@ -815,9 +816,9 @@ await app.stop(); // hide`,
         source: 'delayed-mono workspaces/records/README.md "Moving from 0.x"',
         kind: 'code',
         code: `// scripts/move-delayed-jobs.ts: the runners of the old version are stopped, core.schema has run
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { DelayedRecords } from '@leyyo/delayed-records';
 
-const store = recordsDelayedStore({ store: 'main' });
+const store = DelayedRecords.create().configure({ store: 'main' }).attach();
 await store.open();
 const now = await store.now();
 // sql.query: the driver the service has, giving rows as objects
@@ -908,7 +909,7 @@ const outcomes = new Map<string, string>(); // what the jobs dashboard shows
 const app = await testKit.app({
   setup: () => {
     MemoryRecordStore.create().attach();
-    delayedJobs.use(memoryDelayedStore());
+    delayedJobs.attachMemory('main', { memory: { reason: 'an example of the site' } });
     delayedJobs.hook({ finished: (e) => { outcomes.set(String(e.key), e.reason ?? e.outcome); } });
   },
 });
@@ -969,7 +970,7 @@ const outcomes = new Map<string, string>(); // what the jobs dashboard shows
 const app = await testKit.app({
   classes: [],
   setup: () => {
-    delayedJobs.use(memoryDelayedStore());
+    delayedJobs.attachMemory();
     delayedJobs.hook({ finished: (e) => { outcomes.set(String(e.key), e.reason ?? e.outcome); } });
   },
 });
@@ -1007,7 +1008,7 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'The jobs of a removed record, cancelled at once',
     summary:
-      'A job tied to a record that was removed waits until its time and is skipped then (`record-removed`). That is enough for what the jobs do; what it costs is room: a reminder a month away keeps its row for a month. `RecordRemovedCanceller` of `@leyyo/delayed-entity` cancels such jobs as soon as the record is removed for good. A record in the trash keeps its jobs, since a recover before their time lets them run, and the check still skips them if it is in the trash when they are due. It is optional and changes no outcome a job would have; a job that already started finishes. It hears `{entity}.record-removed` of every entity this service keeps or reads (`lookupSources`), also of those added after it started: `start()` (in `@OnReady`) needs the topics from the hub of `@leyyo/core` in mode `shared`, so one pod of the service takes each event, and `stop()` (in `@OnDrain`) drops them; `topics` lists them. Without a broker the outbox relay hands it the events: `new OutboxRelay({ handlers: [canceller] })`, as it is an `OutboxHandler`. A store that fails rejects its `handle`, so the event comes again. It finds the jobs by the references each job keeps: `refsOf(data)` of `BaseDelayedJob` gives them when the job is scheduled (none in the base; it is called on the prototype, so it reads only the data), the store keeps them with the job (`refs` of `DelayedJobRecord`), and `findByRef(ref)` of the store gives the ids of the jobs of a reference: the collection `leyyo_delayed_job_refs` of the records store, a scan in the memory store. `EntityDelayedJob` gives the references of its `records`, made by `recordTies.refOf(record)`: `{entity}|{isolation}|{id}`, the isolation values sorted by name, the same for a tie and for an event of the record: `velo.contracts.Contract||c-1` without isolation, `velo.contracts.Contract|region=eu,tenant=velo-tr|c-9` with it. `delayedJobs.cancelByRef(ref)` cancels the waiting jobs of a reference and answers how many it cancelled; a job of your own that writes `refsOf` with `recordTies.refOf` is cancelled the same way. A store without `findByRef` (one of your own that leaves it out) cancels nothing, and its jobs are skipped at their time.',
+      'A job tied to a record that was removed waits until its time and is skipped then (`record-removed`). That is enough for what the jobs do; what it costs is room: a reminder a month away keeps its row for a month. `RecordRemovedCanceller` of `@leyyo/delayed-entity` cancels such jobs as soon as the record is removed for good. A record in the trash keeps its jobs, since a recover before their time lets them run, and the check still skips them if it is in the trash when they are due. It is optional and changes no outcome a job would have; a job that already started finishes. It hears `{entity}.record-removed` of every entity this service keeps or reads (`lookupSources`), also of those added after it started: `start()` (in `@OnReady`) needs the topics from the hub of `@leyyo/core` in mode `shared`, so one pod of the service takes each event, and `stop()` (in `@OnDrain`) drops them; `topics` lists them. Without a broker the outbox relay hands it the events: `EntityOutbox.create().configure({ handlers: [canceller] }).attach()` of `@leyyo/entity/outbox` (the relay is the one of `@leyyo/outbox`, started by its `OutboxHost`), as it is an `OutboxHandler`. A store that fails rejects its `handle`, so the event comes again. It finds the jobs by the references each job keeps: `refsOf(data)` of `BaseDelayedJob` gives them when the job is scheduled (none in the base; it is called on the prototype, so it reads only the data), the store keeps them with the job (`refs` of `DelayedJobRecord`), and `findByRef(ref)` of the store gives the ids of the jobs of a reference: the collection `leyyo_delayed_job_refs` of the records store, a scan in the memory store. `EntityDelayedJob` gives the references of its `records`, made by `recordTies.refOf(record)`: `{entity}|{isolation}|{id}`, the isolation values sorted by name, the same for a tie and for an event of the record: `velo.contracts.Contract||c-1` without isolation, `velo.contracts.Contract|region=eu,tenant=velo-tr|c-9` with it. `delayedJobs.cancelByRef(ref)` cancels the waiting jobs of a reference and answers how many it cancelled; a job of your own that writes `refsOf` with `recordTies.refOf` is cancelled the same way. A store without `findByRef` (one of your own that leaves it out) cancels nothing, and its jobs are skipped at their time.',
     examples: [
       {
         id: 'delayed-removed',
@@ -1020,7 +1021,8 @@ await app.stop(); // hide`,
 import { defineNamespace, Field, Fqn } from '@leyyo/core';
 import { BaseDelayedJob, DelayedJob, delayedJobs } from '@leyyo/delayed';
 import { EntityDelayedJob, RecordRemovedCanceller, recordTies, type TiedJobData } from '@leyyo/delayed-entity';
-import { Entity, OutboxRelay, Repo } from '@leyyo/entity';
+import { Entity, Repo } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 ${HARNESS}
@@ -1063,7 +1065,7 @@ class DepositReturnJob extends BaseDelayedJob<{ contractId: string }> {
 const app = await testKit.app({
   setup: () => {
     MemoryRecordStore.create().attach();
-    delayedJobs.use(memoryDelayedStore());
+    delayedJobs.attachMemory('main', { memory: { reason: 'an example of the site' } });
   },
 });
 // hide-end
@@ -1078,11 +1080,11 @@ const deposit = await delayedJobs.schedule(DepositReturnJob, { delayMs: 14 * 24 
 jobs.set('deposit:c-1', deposit.id);
 out('refs', (await delayedJobs.find(jobs.get('renewal:c-1')!))?.refs);
 
-const relay = new OutboxRelay({ handlers: [new RecordRemovedCanceller()] }); // main.ts: canceller.start() in @OnReady, with a broker
-await drainOutbox(relay); // hide
+const outbox = EntityOutbox.create().configure({ handlers: [new RecordRemovedCanceller()] }).attach(); // main.ts: canceller.start() in @OnReady, with a broker
+await drainOutbox(outbox); // hide
 await contracts.remove('c-1');
 await contracts.trash('c-2');
-await drainOutbox(relay); // hide
+await drainOutbox(outbox); // hide
 
 const waiting = async () => {
   const left: string[] = [];
@@ -1202,7 +1204,7 @@ await delayedJobs.reschedule(sms.id, { runAt: '2026-11-27T10:00:00+03:00' }); //
     level: 'scale',
     label: 'Testing a job',
     summary:
-      'A test schedules the job and runs a round at a time it chooses, `runDue(at)` with `at` hours ahead: nothing waits, and nothing runs unless the test asks for a round. `memoryDelayedStore()` of `@leyyo/delayed/testing` is a store of one process for tests: each call gives a new, empty store, and it loses its jobs on restart, so an application never runs on it. `delayedJobs.$testReset()` forgets the store, the hooks and the known jobs (the resets of `testResets` call it, so `app.stop()` of a test application and `testKit.reset()` do too). The testing entry holds only the memory store and loads no Vitest, so a script and an application’s test kit take it too, as the examples of this page do; the shared suite of the stores, which loads Vitest, is `@leyyo/delayed-testing`. Where a test should run the claim and the clock of production, give `delayedJobs` the records store on `MemoryRecordStore` of `@leyyo/record/testing`, with `shouldCreateCollections: true`: `.clock(fn)` of the memory record store moves the store’s clock by hand, and `recordStores.$testReset()` forgets the record stores between tests. The records store passes the shared suite on the memory record store and, in its own tests, on PostgreSQL, MySQL, MongoDB and Couchbase; SQL Server, Oracle, Cosmos DB, Firestore and DynamoDB are not run yet. A check (`findSkipReason`) is tested by its outcome, which the round counts and the hook hears with its reason.',
+      'A test schedules the job and runs a round at a time it chooses, `runDue(at)` with `at` hours ahead: nothing waits, and nothing runs unless the test asks for a round. `delayedJobs.attachMemory()` attaches the memory store, or a test leaves it out: without an attached `main` a test makes the memory one by itself. It keeps one process’s jobs and loses them on restart; it is for tests only. `memoryDelayedStore()` of `@leyyo/delayed/testing` makes one without attaching it, as the shared suite takes it. `delayedJobs.$testReset()` forgets the store, the hooks and the known jobs (the resets of `testResets` call it, so `app.stop()` of a test application and `testKit.reset()` do too). The testing entry holds only the memory store and loads no Vitest, so a script and an application’s test kit take it too, as the examples of this page do; the shared suite of the stores, which loads Vitest, is `@leyyo/delayed-testing`. Where a test should run the claim and the clock of production, give `delayedJobs` the records store on `MemoryRecordStore` of `@leyyo/record/testing`, with `shouldCreateCollections: true`: `.clock(fn)` of the memory record store moves the store’s clock by hand, and `recordStores.$testReset()` forgets the record stores between tests. The records store passes the shared suite on the memory record store and, in its own tests, on PostgreSQL, MySQL, MongoDB and Couchbase; SQL Server, Oracle, Cosmos DB, Firestore and DynamoDB are not run yet. A check (`findSkipReason`) is tested by its outcome, which the round counts and the hook hears with its reason.',
     examples: [
       {
         id: 'delayed-test',
@@ -1214,13 +1216,12 @@ await delayedJobs.reschedule(sms.id, { runAt: '2026-11-27T10:00:00+03:00' }); //
 import { afterEach, beforeEach, describe, test } from 'vitest';
 import { strict as assert } from 'node:assert';
 import { delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing';
 import { InvoiceReminderJob } from '../src/invoice-reminder.job.ts';
 
 const HOUR = 3_600_000;
 const later = (ms: number): Date => new Date(Date.now() + ms);
 
-beforeEach(() => delayedJobs.use(memoryDelayedStore()));
+beforeEach(() => delayedJobs.attachMemory());
 afterEach(() => delayedJobs.$testReset());
 
 describe('invoice reminder', () => {
@@ -1248,7 +1249,7 @@ import { afterEach, beforeAll, beforeEach } from 'vitest';
 import { config } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing';
 import { delayedJobs } from '@leyyo/delayed';
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { DelayedRecords } from '@leyyo/delayed-records';
 import { recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing';
 
@@ -1259,7 +1260,7 @@ beforeAll(() => {
 beforeEach(async () => {
   recordStores.$testReset();
   await MemoryRecordStore.create('main').attach().connect();
-  delayedJobs.use(recordsDelayedStore({ store: 'main', shouldCreateCollections: true }));
+  DelayedRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();
 });
 afterEach(() => delayedJobs.$testReset());`,
         result:
@@ -1372,7 +1373,7 @@ const app = await testKit.app({
   classes: [RecordStoreHost],
   setup: () => {
     MemoryRecordStore.create().attach();
-    delayedJobs.use(memoryDelayedStore());
+    delayedJobs.attachMemory();
     delayedJobs.hook({ finished: (e) => { out('job', { job: e.job, key: e.key, outcome: e.outcome }); } });
   },
 });
@@ -1412,7 +1413,7 @@ await app.stop(); // hide`,
         logs: false,
         code: `// what the runner asks of a store
 import { delayedJobs, type DelayedJobRecord } from '@leyyo/delayed';
-import { recordsDelayedStore } from '@leyyo/delayed-records';
+import { DelayedRecords } from '@leyyo/delayed-records';
 import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -1426,13 +1427,12 @@ const record: DelayedJobRecord = {
   createdAt: at('06:00:00').toISOString(),
   attempt: 0,
 };
-const store = recordsDelayedStore({ store: 'main', shouldCreateCollections: true });
+const store = DelayedRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();
 // hide-start
 const app = await testKit.app({
   classes: [RecordStoreHost],
   setup: () => {
     MemoryRecordStore.create('main').attach();
-    delayedJobs.use(store);
   },
 });
 // hide-end
@@ -1483,7 +1483,7 @@ delayedStoreSuite('cassandra', async () => {
 export const DELAYED_JOBS_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'delayedJobs',
-    does: '`use`, `hook`, `schedule`, `reschedule`, `cancel`, `cancelByRef`, `find`, `listParked`, `runDue`, `tick`, `start`, `stop`, `planSchema`, `applySchema`, `isConfigured`; its type is `DelayedJobs`',
+    does: '`attach`, `attachMemory`, `getStore`, `findStore`, `hook`, `schedule`, `reschedule`, `cancel`, `cancelByRef`, `find`, `listParked`, `runDue`, `tick`, `start`, `stop`, `planSchema`, `applySchema`, `isConfigured`; its type is `DelayedJobs`',
   },
   {
     name: 'DelayedJob',
@@ -1560,15 +1560,15 @@ export const DELAYED_JOBS_MEMBERS: readonly { name: string; does: string }[] = [
   { name: 'ParkedPage', does: 'what `listParked` of a store answers: `items`, `total`' },
   {
     name: 'memoryDelayedStore',
-    does: '`@leyyo/delayed/testing`: a store of one process, for tests and scripts; loads no Vitest',
+    does: '`@leyyo/delayed/testing`: makes a memory store without attaching it (`delayedJobs.attachMemory()` attaches one); for tests only; loads no Vitest',
   },
   {
     name: 'delayedStoreSuite',
     does: '`@leyyo/delayed-testing`: the tests every store passes; loads Vitest',
   },
   {
-    name: 'recordsDelayedStore',
-    does: '`@leyyo/delayed-records`: the store on the system records of a record store, with `RecordsDelayedStoreOptions` (`store`, `clockRefreshMs`, `shouldCreateCollections`); it answers a `RecordsDelayedStore` (`jobs`, `refs`, `now`, `planSchema`, `applySchema`, `findByRef`)',
+    name: 'DelayedRecords',
+    does: '`@leyyo/delayed-records`: the setup of the store on the system records of a record store: `DelayedRecords.create(name?).configure(options).attach()`, with `DelayedRecordsOptions` (`store`, `clockRefreshMs`, `shouldCreateCollections`); `attach()` hands the store (a `RecordsDelayedStore`: `jobs`, `refs`, `now`, `planSchema`, `applySchema`, `findByRef`) to `delayedJobs.attach` and answers it',
   },
   {
     name: 'DELAYED_RECORDS_NAMESPACE',

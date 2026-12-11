@@ -2,11 +2,11 @@
  * The distributed locks page (`/locks/`), in four parts: what it is (the packages, the members, the
  * errors, the settings); one pod at a time, taking and releasing a lock, work longer than a lease;
  * a lost lock and the fence token, the clock of the store, choosing a store, a holder that died;
- * testing; a store of your own. The examples run on the memory store of `@leyyo/lock-testing`, on
+ * testing; a store of your own. The examples run on the memory store of `@leyyo/lock`, on
  * `@leyyo/lock-records` over `MemoryRecordStore` of `@leyyo/record/testing` and on
  * `@leyyo/sql-sqlite` in memory (nothing to install). Each example's code is run as it is by
  * `npm run examples:generate locks` (`commands/examples.cjs`), each in a process of its own (the
- * store of `locks` is one per process); its outputs go into `locks.generated.json`.
+ * stores of `locks` are one set per process); its outputs go into `locks.generated.json`.
  *
  * The page draws the examples `natural` (`src/components/natural.ts`): each `out('label', expr);`
  * is shown as `console.log(expr);`, so an example reads as an application's code, one scenario
@@ -28,22 +28,21 @@ export const LOCKS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'One pod at a time',
     summary:
-      "A service runs on several pods, and some work must run on one of them at a time: the nightly invoice run, the relay of an outbox, a migration, the last bike of a station that two desks rent at once. A lock is a lease on a key that every pod asks the same store for: one holder at a time, a lease that ends by itself when its holder dies, and a **fence**, a number that rises with every holder. The application attaches the store once in `main.ts`, `locks.use(recordsLockStore({ store: 'main' }))` (a second store is `leyyo.lock.store-set`; a lock without one is `leyyo.lock.no-store`), and `LockHost` opens it when the application is ready and stops the renewals at shutdown. `tryAcquire(key, { leaseMs })` answers the lease, or `undefined` when another holder has the key, so a pod that came second skips the work instead of waiting. Leyyo’s own packages hold such locks too: on the records store the scheduler keeps a job that cannot overlap apart with the lock `scheduler:running:<job>`, taken after the run’s claim and renewed every beat, so a service with such jobs attaches a lock store even when its own code never calls `locks`. A key names the thing the lock guards, 1 to 191 characters (`leyyo.lock.invalid-key`): `billing:nightly-invoices`, `bike:b-17`. Why not a `SELECT ... FOR UPDATE`: it holds a transaction and a connection for as long as the work runs, and gives no fence; why not Redlock: it gives no fence either, and measures the lease with the clock of every pod. The packages are experimental (0.1.0): no stability promise yet.",
+      "A service runs on several pods, and some work must run on one of them at a time: the nightly invoice run, the relay of an outbox, a migration, the last bike of a station that two desks rent at once. A lock is a lease on a key that every pod asks the same store for: one holder at a time, a lease that ends by itself when its holder dies, and a **fence**, a number that rises with every holder. The application attaches the store once in `main.ts`, `LockRecords.create().configure({ store: 'main' }).attach()`, under a name (`main` by default; a taken name is `leyyo.lock.name-taken`). Without an attached `main` the first lock makes a memory one: in `development` and `test` with the developer warning `leyyo.lock.memory`, elsewhere refused (`leyyo.lock.memory-refused`) unless a reason is given (`LOCK_MEMORY_REASON`), since every pod would hold its own locks. `LockHost` opens the store when the application is ready and stops the renewals at shutdown. `tryAcquire(key, { leaseMs })` answers the lease, or `undefined` when another holder has the key, so a pod that came second skips the work instead of waiting. Leyyo’s own packages hold such locks too: on the records store the scheduler keeps a job that cannot overlap apart with the lock `scheduler:running:<job>`, taken after the run’s claim and renewed every beat, so a service with such jobs attaches a lock store even when its own code never calls `locks`. A key names the thing the lock guards, 1 to 191 characters (`leyyo.lock.invalid-key`): `billing:nightly-invoices`, `bike:b-17`. Why not a `SELECT ... FOR UPDATE`: it holds a transaction and a connection for as long as the work runs, and gives no fence; why not Redlock: it gives no fence either, and measures the lease with the clock of every pod. The packages are experimental (0.1.0): no stability promise yet.",
     examples: [
       {
         id: 'locks-nightly',
         title: 'The nightly invoices, sent once with three pods',
         intro:
-          'Billing scales to three pods at night, and the cron of each one fires at 02:00. The first week every rider got three invoices. Now the run takes a lock first, and the pods that come second leave it to the one that holds it. The memory store of `@leyyo/lock-testing` stands for the records store here.',
+          'Billing scales to three pods at night, and the cron of each one fires at 02:00. The first week every rider got three invoices. Now the run takes a lock first, and the pods that come second leave it to the one that holds it. The memory store of `@leyyo/lock` stands for the records store here.',
         kind: 'run',
         code: `import { logger } from '@leyyo/core';
 import { LockHost } from '@leyyo/lock'; // hide
 import { locks } from '@leyyo/lock';
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// src/main.ts: locks.use(recordsLockStore({ store: 'main' }));
-const app = await testKit.app({ classes: [LockHost], setup: () => { locks.use(memoryLockStore()); } }); // hide
+// src/main.ts: LockRecords.create().configure({ store: 'main' }).attach();
+const app = await testKit.app({ classes: [LockHost], setup: () => { locks.attachMemory('main', { memory: { reason: 'an example' } }); } }); // hide
 const log = logger.named('velo.billing');
 
 // src/billing/nightly-invoices.job.ts: every pod runs it at 02:00
@@ -84,11 +83,10 @@ ${LOGS}`,
         code: `import { logger } from '@leyyo/core';
 import { LockHost } from '@leyyo/lock'; // hide
 import { LockHeldError, locks } from '@leyyo/lock';
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
-// src/main.ts: locks.use(recordsLockStore({ store: 'main' }));
-const app = await testKit.app({ classes: [LockHost], setup: () => { locks.use(memoryLockStore()); } }); // hide
+// src/main.ts: LockRecords.create().configure({ store: 'main' }).attach();
+const app = await testKit.app({ classes: [LockHost], setup: () => { locks.attachMemory('main', { memory: { reason: 'an example' } }); } }); // hide
 const log = logger.named('velo.rentals');
 
 // src/rentals/rental.service.ts
@@ -126,12 +124,11 @@ ${LOGS}`,
         code: `import { logger } from '@leyyo/core';
 import { LockHost } from '@leyyo/lock'; // hide
 import { locks } from '@leyyo/lock';
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { setTimeout as sleep } from 'node:timers/promises';
 
-// src/main.ts: locks.use(recordsLockStore({ store: 'main' }));
-const app = await testKit.app({ classes: [LockHost], setup: () => { locks.use(memoryLockStore()); } }); // hide
+// src/main.ts: LockRecords.create().configure({ store: 'main' }).attach();
+const app = await testKit.app({ classes: [LockHost], setup: () => { locks.attachMemory('main', { memory: { reason: 'an example' } }); } }); // hide
 const log = logger.named('velo.billing');
 const pending = Array.from({ length: 8 }, (_, i) => \`batch-\${i + 1}\`); // hide
 
@@ -173,15 +170,15 @@ ${LOGS}`,
         code: `import { logger } from '@leyyo/core';
 import { LockHost } from '@leyyo/lock'; // hide
 import { LockLostError, locks } from '@leyyo/lock';
-import { fakeLockClock, memoryLockStore } from '@leyyo/lock-testing'; // hide
+import { fakeLockClock } from '@leyyo/lock-testing'; // hide
 import { SqlHost } from '@leyyo/sql'; // hide
 import { sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const clock = fakeLockClock(); // hide
-// src/main.ts: locks.use(recordsLockStore({ store: 'main' }));
-const app = await testKit.app({ classes: [LockHost, SqlHost], setup: () => { locks.use(memoryLockStore({ clock })); SqlSqlite.create().configure({ file: ':memory:' }).attach(); } }); // hide
+// src/main.ts: LockRecords.create().configure({ store: 'main' }).attach();
+const app = await testKit.app({ classes: [LockHost, SqlHost], setup: () => { locks.attachMemory('main', { clock, memory: { reason: 'an example' } }); SqlSqlite.create().configure({ file: ':memory:' }).attach(); } }); // hide
 const db = sqls.get();
 await db.execute('CREATE TABLE invoices (id TEXT PRIMARY KEY, closed_by TEXT, fence INTEGER NOT NULL)'); // hide
 await db.execute("INSERT INTO invoices VALUES ('42', NULL, 0)"); // hide
@@ -227,13 +224,13 @@ ${LOGS}`,
         kind: 'run',
         logs: false,
         code: `import { locks } from '@leyyo/lock';
-import { fakeLockClock, memoryLockStore } from '@leyyo/lock-testing';
+import { fakeLockClock } from '@leyyo/lock-testing';
 import { testKit } from '@leyyo/test'; // hide
 
 // test/billing/nightly-invoices.test.ts
 const clock = fakeLockClock();
 const app = await testKit.app({ classes: [] }); // hide
-locks.use(memoryLockStore({ clock })); // the test's own store, on a clock it moves
+locks.attachMemory('main', { clock }); // the test's own store, on a clock it moves
 
 const first = await locks.tryAcquire('billing:nightly-invoices'); // a lease of 30 s
 out('while it holds', await locks.tryAcquire('billing:nightly-invoices')); // → undefined
@@ -252,7 +249,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Choosing a store',
     summary:
-      'The application attaches a store on what it already has, and names it. `recordsLockStore({ store, clockRefreshMs })` of `@leyyo/lock-records` keeps one record per key in the collection `lock.leases` of a record store (`main` when left out), written `leyyo_lock_leases` (the prefix is `RECORD_TABLE_PREFIX` of `@leyyo/record`): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, whichever the entities of the service live in, with no driver of its own. A record holds `{ fence, heldUntil }`, and every change is a write at the revision it read, so of many pods one writes and the others read the key again (three times at most) or give up. A release sets `heldUntil` to 0 and keeps the record, so the next fence is above every fence the key had. Why on the record store rather than a table per database: one lease rule and one clock rule on every database the service runs on, and the store’s own clock wherever the database has one (above). `cacheLockStore(ref)` of `@leyyo/lock-cache` takes the key with `SET NX PX` in a script on a Redis connection of `@leyyo/cache-redis` or `@leyyo/cache-ioredis`, a single server or a cluster; memory and Memcached run no scripts (`leyyo.lock.cache.unsupported-driver`). Why Redis is fine here although it is only a cache that may run without disk: a restart that loses the locks only frees a key early, the next holder’s fence counts the time of the server and is above the lost holder’s, so a fenced resource refuses the old holder, which learns it at its next renewal. It is not safe when the server’s clock may go back across a restart, or when a lock must outlive a restart of its store; those locks belong in the records store. The collection is made by `leyyo run core.schema` in the deploy: by the step `lock`, and by `records.lock.main`, the step the record layer adds for every record collection (the system records of the entity page); whichever runs second finds it made. In development and test the start makes it, and so does a start wherever `LOCK_SCHEMA_ON_START=true` (or `SCHEMA_ON_START=true`, for every package) says so; `false` keeps a start from making it, in development too, both in `LockHost` and in `open` of the records store. A records store whose record store is not attached stops the start (`leyyo.record.store.not-found`), and so does one on a store without a clock, ClickHouse (`leyyo.record.store.no-capability`), and one whose collection is missing, where the record layer can ask the database (`leyyo.record.missing-collection`, the system records of the entity page).',
+      "The application attaches each store with the setup of its package, on what it already has, under a name (`main` by default). `LockRecords.create(name?).configure({ store, collection?, clockRefreshMs? }).attach()` of `@leyyo/lock-records` keeps one record per key in the collection `lock.leases` of the record store it names, written `leyyo_lock_leases` (the prefix is `RECORD_TABLE_PREFIX` of `@leyyo/record`): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, whichever the entities of the service live in, with no driver of its own. A record holds `{ fence, heldUntil }`, and every change is a write at the revision it read, so of many pods one writes and the others read the key again (three times at most) or give up. A release sets `heldUntil` to 0 and keeps the record, so the next fence is above every fence the key had. Why on the record store rather than a table per database: one lease rule and one clock rule on every database the service runs on, and the store’s own clock wherever the database has one (above). `LockCache.create(name?).configure({ cache }).attach()` of `@leyyo/lock-cache` (`cache` is a name in cache, a DI token or the connection itself) takes the key with `SET NX PX` in a script on a Redis connection of `@leyyo/cache-redis` or `@leyyo/cache-ioredis`, a single server or a cluster; memory and Memcached run no scripts (`leyyo.lock.cache.unsupported-driver`). Why Redis is fine here although it is only a cache that may run without disk: a restart that loses the locks only frees a key early, the next holder’s fence counts the time of the server and is above the lost holder’s, so a fenced resource refuses the old holder, which learns it at its next renewal. It is not safe when the server’s clock may go back across a restart, or when a lock must outlive a restart of its store; those locks belong in the records store. `locks.acquire`, `tryAcquire` and `withLock` use `main`; `locks.get('audit')` gives the locks of another store, and `renew`, `release`, `check` and `keepAlive` of `locks` go to the store that gave the lease. Another name never attached is `leyyo.lock.unknown`, a name that is not kebab-case `leyyo.lock.invalid-name`; a setup configured twice or attached without `configure` is `leyyo.lock.{records|cache}.configured` / `.not-configured`. The collection is made by `leyyo run core.schema` in the deploy: by the step `lock`, and by `records.lock.main`, the step the record layer adds for every record collection (the system records of the entity page); whichever runs second finds it made. In development and test the start makes it, and so does a start wherever `LOCK_SCHEMA_ON_START=true` (or `SCHEMA_ON_START=true`, for every package) says so; `false` keeps a start from making it, in development too, both in `LockHost` and in `open` of the records store. A records store whose record store is not attached stops the start (`leyyo.record.store.not-found`), and so does one on a store without a clock, ClickHouse (`leyyo.record.store.no-capability`), and one whose collection is missing, where the record layer can ask the database (`leyyo.record.missing-collection`, the system records of the entity page).",
     examples: [
       {
         id: 'locks-stores-schema',
@@ -264,14 +261,14 @@ await app.stop(); // hide`,
         code: `import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { locks } from '@leyyo/lock';
-import { recordsLockStore } from '@leyyo/lock-records';
+import { LockRecords } from '@leyyo/lock-records';
 import { testKit } from '@leyyo/test'; // hide
 
 // src/main.ts
 const app = await testKit.app({ classes: [RecordStoreHost], setup: () => { // hide
 MemoryRecordStore.create().attach(); // hide
 // PostgresRecordStore.create().database('main').attach(); the record store of the invoices
-locks.use(recordsLockStore({ store: 'main' }));
+LockRecords.create().configure({ store: 'main' }).attach();
 } }); // hide
 
 // leyyo run core.schema --dry-run
@@ -283,11 +280,15 @@ await app.stop(); // hide`,
         title: 'The two stores, attached in main.ts',
         intro: 'One of them, on what the service has already.',
         kind: 'code',
-        code: `// src/main.ts: on the record store 'main' the repositories already use
-locks.use(recordsLockStore({ store: 'main' }));
+        code: `// src/main.ts
+import { LockCache } from '@leyyo/lock-cache';
+import { LockRecords } from '@leyyo/lock-records';
+
+// on the record store 'main' the repositories already use
+LockRecords.create().configure({ store: 'main' }).attach();
 
 // or on a Redis connection of @leyyo/cache
-locks.use(cacheLockStore('main'));`,
+LockCache.create().configure({ cache: 'main' }).attach();`,
       },
     ],
     nest: 'Redlock on Redis, or a table and its statements written by hand per service.',
@@ -311,13 +312,13 @@ locks.use(cacheLockStore('main'));`,
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { LockHost } from '@leyyo/lock'; // hide
 import { locks } from '@leyyo/lock';
-import { recordsLockStore } from '@leyyo/lock-records'; // hide
+import { LockRecords } from '@leyyo/lock-records'; // hide
 import { fakeLockClock } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const mongoClock = fakeLockClock(Date.now()); // hide
-// src/main.ts: locks.use(recordsLockStore({ store: 'main' }));
-const app = await testKit.app({ classes: [RecordStoreHost, LockHost], setup: () => { MemoryRecordStore.create().clock(() => mongoClock.now()).attach(); locks.use(recordsLockStore({ clockRefreshMs: 0 })); } }); // hide
+// src/main.ts: LockRecords.create().configure({ store: 'main' }).attach();
+const app = await testKit.app({ classes: [RecordStoreHost, LockHost], setup: () => { MemoryRecordStore.create().clock(() => mongoClock.now()).attach(); LockRecords.create().configure({ store: 'main', clockRefreshMs: 0 }).attach(); } }); // hide
 const sync = { leaseMs: 30_000 };
 await locks.tryAcquire('fleet:photo-sync', sync); // the pod that was killed in the deploy
 
@@ -337,7 +338,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Testing with @leyyo/lock-testing',
     summary:
-      '`@leyyo/lock-testing` is a dev dependency of tests only. `memoryLockStore({ clock? })` holds the locks of one process in memory: for tests and scripts, never for an application of several pods, since each pod would hold its own. `fakeLockClock(start?)` moves only with `advance(ms)`, so a lease ends in a test without waiting for it; the memory store takes it. The main entry needs no Vitest, so a script or the test kit of an application can take the memory store; `lockStoreSuite` under `@leyyo/lock-testing/suite` is the shared suite every store passes (below). Between tests, `testResets.$testRun()` of `@leyyo/core` forgets the store of `locks`, so each test attaches its own.',
+      "`@leyyo/lock-testing` is a dev dependency of tests only: a fake clock and the shared tests every lock store passes. The memory store is in `@leyyo/lock` (`locks.attachMemory()`, `memoryLockStore()`): it holds the locks of one process, never for an application of several pods, since each pod would hold its own. `fakeLockClock(start?)` moves only with `advance(ms)`, so a lease ends in a test without waiting for it; the memory store takes it (`locks.attachMemory('main', { clock })`). The main entry needs no Vitest, so a script or the test kit of an application can take the fake clock; `lockStoreSuite` under `@leyyo/lock-testing/suite` is the shared suite every store passes (below). Between tests, `testResets.$testRun()` of `@leyyo/core` forgets the stores of `locks`, so each test attaches its own.",
     examples: [
       {
         id: 'locks-testing',
@@ -347,13 +348,13 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `import { LockHeldError, locks } from '@leyyo/lock';
-import { fakeLockClock, memoryLockStore } from '@leyyo/lock-testing';
+import { fakeLockClock } from '@leyyo/lock-testing';
 import { testKit } from '@leyyo/test'; // hide
 
 // test/rentals/rent-bike.test.ts
 const clock = fakeLockClock();
 const app = await testKit.app({ classes: [] }); // hide
-locks.use(memoryLockStore({ clock })); // the test's own store, on a clock it moves
+locks.attachMemory('main', { clock }); // the test's own store, on a clock it moves
 
 await locks.acquire('bike:b-17', { leaseMs: 10_000 }); // desk 1, which never released
 const second = await locks.acquire('bike:b-17').catch((e: unknown) => e);
@@ -372,16 +373,16 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'A store of your own',
     summary:
-      'A store the platform has none for (etcd, ZooKeeper, a cloud lock service) implements `LockStore` of `@leyyo/lock`: `name` for the logs, `open()` (resolves what it is plugged into, once, before the first use), `acquire(key, leaseMs)` (the new fence, or `undefined` when another holder has the key), `renew(key, fence, leaseMs)` and `release(key, fence)` (`false` when the fence no longer holds the key; a release keeps the fence of the key), `holder(key)` (the fence that holds the key now), and, when it has a table or a collection of its own, `planSchema()` and `applySchema()` for the schema step. Every method is atomic for its key across pods, every fence is above every fence the key had, and a lease is measured by the clock of the store; a store with no clock it can read takes a `LockClock` (`now()` in milliseconds, only differences count) and measures with it, as the memory store does. A store on a database the record stores already reach needs none of this: `@leyyo/lock-records` is such a store, a few calls on the system records of `@leyyo/record`. `locks` gives it the rest: the waits, the renewal loop, the deadline on the monotonic clock, the errors and the lifecycle. `lockStoreSuite(name, create, { leaseMs? })` of `@leyyo/lock-testing/suite` is the suite every store passes: acquire, contention, expiry by the clock of the store, renew, release, stale fences refused, many acquirers with one winner, rising fences. `create` gives `{ store, advance? }`; without `advance` the suite waits real time, with leases of 600 ms.',
+      'A store the platform has none for (etcd, ZooKeeper, a cloud lock service) implements `LockStore` of `@leyyo/lock`, and the application attaches it with `locks.attach(name, store)`: `name` for the logs, `open()` (resolves what it is plugged into, once, before the first use), `acquire(key, leaseMs)` (the new fence, or `undefined` when another holder has the key), `renew(key, fence, leaseMs)` and `release(key, fence)` (`false` when the fence no longer holds the key; a release keeps the fence of the key), `holder(key)` (the fence that holds the key now), and, when it has a table or a collection of its own, `planSchema()` and `applySchema()` for the schema step. Every method is atomic for its key across pods, every fence is above every fence the key had, and a lease is measured by the clock of the store; a store with no clock it can read takes a `LockClock` (`now()` in milliseconds, only differences count) and measures with it, as the memory store does. A store on a database the record stores already reach needs none of this: `@leyyo/lock-records` is such a store, a few calls on the system records of `@leyyo/record`. `locks` gives it the rest: the waits, the renewal loop, the deadline on the monotonic clock, the errors and the lifecycle. `lockStoreSuite(name, create, { leaseMs? })` of `@leyyo/lock-testing/suite` is the suite every store passes: acquire, contention, expiry by the clock of the store, renew, release, stale fences refused, many acquirers with one winner, rising fences. `create` gives `{ store, advance? }`; without `advance` the suite waits real time, with leases of 600 ms.',
     examples: [
       {
         id: 'locks-own-store',
         title: 'The shape of a store',
         intro:
-          'Velo’s parent company keeps its coordination in etcd, and the platform team wants the locks there too. What the store writes; the memory store of `@leyyo/lock-testing` is a complete one to read.',
+          'Velo’s parent company keeps its coordination in etcd, and the platform team wants the locks there too. What the store writes; the memory store of `@leyyo/lock` is a complete one to read.',
         kind: 'code',
         code: `// src/etcd-lock-store.ts
-import type { LockStore } from '@leyyo/lock';
+import { locks, type LockStore } from '@leyyo/lock';
 
 class EtcdLockStore implements LockStore {
   readonly name = 'etcd:main';
@@ -394,6 +395,9 @@ class EtcdLockStore implements LockStore {
   async holder(key: string): Promise<number | undefined> { /* the fence that holds it now */ }
 }
 
+// src/main.ts
+locks.attach('main', new EtcdLockStore());
+
 // test/etcd-lock-store.test.ts: the tests every store passes
 lockStoreSuite('etcd', async () => ({ store: await openedEtcdStore() }));`,
       },
@@ -404,7 +408,18 @@ lockStoreSuite('etcd', async () => ({ store: await openedEtcdStore() }));`,
 
 /** What `locks` offers. */
 export const LOCKS_MEMBERS: readonly { member: string; does: string }[] = [
-  { member: 'use(store)', does: 'attaches the store, once, in the setup of the application' },
+  {
+    member: 'attach(name, store)',
+    does: 'adds a store of your own under a name; the setups of the store packages (`LockRecords`, `LockCache`) call it',
+  },
+  {
+    member: 'attachMemory(name?, { clock?, memory? })',
+    does: 'adds a memory store; outside `development` and `test` it needs `memory: { reason }` or `LOCK_MEMORY_REASON`',
+  },
+  {
+    member: 'get(name?)',
+    does: 'the locks of a store, `main` by default; another name never attached is `leyyo.lock.unknown`',
+  },
   {
     member: 'acquire(key, { leaseMs, waitMs })',
     does: 'the lease; waits up to `waitMs` (0 by default), else `LockHeldError`',
@@ -437,18 +452,18 @@ export const LOCKS_MEMBERS: readonly { member: string; does: string }[] = [
 export const LOCKS_PACKAGES: readonly { pkg: string; what: string }[] = [
   {
     pkg: '@leyyo/lock',
-    what: '`locks`, `LockHost`, the store contract (`LockStore`, `LockClock`), `LockHeldError`, `LockLostError`, `LockSettings`',
+    what: '`locks`, `LockHost`, the store contract (`LockStore`, `LockClock`), the memory store (`locks.attachMemory()`, `memoryLockStore()`), `LockHeldError`, `LockLostError`, `LockSettings`',
   },
   {
     pkg: '@leyyo/lock-records',
-    what: 'the collection `lock.leases` (`leyyo_lock_leases`) on any record store, through `@leyyo/record`, by revision, measured by the store’s clock',
+    what: '`LockRecords`: the collection `lock.leases` (`leyyo_lock_leases`) on any record store, through `@leyyo/record`, by revision, measured by the store’s clock',
   },
   {
     pkg: '@leyyo/lock-cache',
-    what: 'Redis `SET NX PX` and scripts, on a connection of `@leyyo/cache`',
+    what: '`LockCache`: Redis `SET NX PX` and scripts, on a connection of `@leyyo/cache`',
   },
   {
     pkg: '@leyyo/lock-testing',
-    what: 'the memory store, the fake clock and `lockStoreSuite` (`/suite`, on Vitest); a dev dependency of tests only',
+    what: 'the fake clock and `lockStoreSuite` (`/suite`, on Vitest); a dev dependency of tests only',
   },
 ];

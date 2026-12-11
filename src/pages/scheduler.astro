@@ -33,7 +33,7 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/scheduler',
-    what: '`@Scheduler`, `BaseScheduler`, the engine `scheduler`, `SchedulerHost`, the store, hook, extension and command contracts, the memory store, `SchedulerConfig`, `schedulerMetrics`, `cronCall`; `@leyyo/lock` is its peer, for the overlap lock on a store without a check of its own',
+    what: '`@Scheduler`, `BaseScheduler`, the engine `scheduler`, `SchedulerHost`, the store, hook, extension and command contracts, the stores by name (`schedulers`), the memory store, `SchedulerConfig`, `schedulerMetrics`, `cronCall`; `@leyyo/lock` is its peer, for the overlap lock on a store without a check of its own',
   },
   {
     pkg: '@leyyo/scheduler/testing',
@@ -57,7 +57,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/scheduler-records',
-    what: '`recordsSchedulerStore({ store })`: the store on the system records of `@leyyo/record`, on any record store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB); the jobs that cannot overlap hold a lock of `@leyyo/lock` in the lock store the application attaches; experimental',
+    what: '`SchedulerRecords`: the setup of the store on the system records of `@leyyo/record`, on any record store (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB); the jobs that cannot overlap hold a lock of `@leyyo/lock` in the lock store the application attaches; experimental',
   },
   {
     pkg: '@leyyo/scheduler-broker',
@@ -73,7 +73,7 @@ const PACKAGES = [
 const PLUGS = [
   {
     plugged: 'nothing',
-    adds: 'the jobs run on their patterns in the process; the history and the controls are in memory',
+    adds: 'the jobs run on their patterns in the process; the history and the controls are in memory (outside development and test only with a stated reason, `SCHEDULER_MEMORY_REASON`)',
     without: '',
   },
   {
@@ -123,8 +123,15 @@ const DEV_ERRORS = [
   },
   {
     key: 'overlap-without-lock-store',
-    when: 'a job that cannot overlap on a store without an overlap check (the records store) and no lock store attached (`locks.use(...)`), at start',
+    when: 'a job that cannot overlap on a store without an overlap check (the records store) and no lock store attached (`LockRecords`, `LockCache`), at start',
   },
+  {
+    key: 'memory-refused',
+    when: 'the memory store outside `development` and `test` without a reason (`SCHEDULER_MEMORY_REASON`), at start',
+  },
+  { key: 'name-taken', when: 'a store attached under a name attached before' },
+  { key: 'records.configured', when: '`configure` of `SchedulerRecords` called twice' },
+  { key: 'records.not-configured', when: '`attach()` of `SchedulerRecords` without `configure`' },
   { key: 'plug-not-found', when: 'a plug named by a name with nothing behind it' },
   { key: 'plug-wrong-kind', when: 'a plug given as a token or an object of another kind' },
   { key: 'http.no-authorize', when: '`httpSchedulerApi()` without `authorize`' },
@@ -480,8 +487,9 @@ const errors = catalogs.errors.filter((e) => e.package.startsWith('@leyyo/schedu
         <code>CronerSetup</code> (<code>CronerSetupOptions</code>), <code>NodeCronSetup</code> (
         <code>NodeCronSetupOptions</code>, node-cron’s <code>TaskOptions</code>,{' '}
         <code>ScheduledTask</code>, <code>NodeCron</code>), <code>K8sCronJobSetup</code>; the
-        store’s <code>RecordsSchedulerStoreOptions</code> and <code>RecordsSchedulerStore</code>;
-        the plugs’ <code>PlugRef</code>, <code>PlugFactory</code>, <code>PlugKind</code>.
+        store’s <code>SchedulerRecordsOptions</code>, <code>RecordsSchedulerStoreOptions</code> and
+        <code>RecordsSchedulerStore</code>; the plugs’ <code>PlugRef</code>,{' '}
+        <code>PlugFactory</code>, <code>PlugKind</code>.
       </li>
       <li>
         Extending: <code>SchedulerEngine</code> (the type of <code>scheduler</code>),{' '}

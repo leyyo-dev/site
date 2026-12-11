@@ -100,6 +100,21 @@
       }
     },
     {
+      "key": "leyyo.entity.OutboxSettings",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.92",
+      "movedTo": "leyyo.outbox.OutboxSettings",
+      "last": {
+        "fqn": "leyyo.entity.OutboxSettings",
+        "kind": "settings",
+        "name": "OutboxSettings",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/outbox.settings.ts",
+        "line": 7
+      }
+    },
+    {
       "key": "leyyo.entity.PairKey",
       "package": "@leyyo/entity",
       "removedIn": "2.0.59",
@@ -1013,6 +1028,73 @@
       }
     },
     {
+      "key": "leyyo.caller.idempotency.no-store",
+      "package": "@leyyo/caller-idempotency",
+      "removedIn": "0.1.15",
+      "last": {
+        "key": "leyyo.caller.idempotency.no-store",
+        "kind": "error",
+        "message": "@Idempotent is used ({classes.join(', ')}), but idempotency has no store",
+        "hint": "The answers of idempotent routes are kept in a store the application attaches; without one every call with an Idempotency-Key would fail with 500.",
+        "fix": "Attach a store at startup, before the start ends: idempotency.use(store).",
+        "packages": [
+          "@leyyo/caller-idempotency"
+        ],
+        "sites": [
+          {
+            "repo": "caller-mono",
+            "file": "workspaces/idempotency/src/idempotency.host.ts",
+            "line": 30,
+            "message": "@Idempotent is used ({classes.join(', ')}), but idempotency has no store"
+          },
+          {
+            "repo": "caller-mono",
+            "file": "workspaces/idempotency/src/idempotency.ts",
+            "line": 570,
+            "message": "An idempotent route was called, but idempotency has no store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "caller-t358",
+            "name": "@Idempotent without a store fails the start, before the first call",
+            "package": "@leyyo/caller-idempotency",
+            "repo": "caller-mono",
+            "file": "workspaces/idempotency/test/idempotency.test.ts",
+            "line": 481
+          }
+        ],
+        "example": "test('[caller-t358] @Idempotent without a store fails the start, before the first call', async () => {\n  config.load({ sources: [testTool.source({})] });\n  const error = await testTool.rejectionOf(testTool.lifecycle([IdempotencyHost]).start());\n  testMatch.error({ code: 'leyyo.caller.idempotency.no-store' })(error);\n  idempotency.use(memoryIdempotencyStore());\n  const run = testTool.lifecycle([IdempotencyHost]);\n  await run.start();\n  await run.stop();\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.caller.idempotency.store-set",
+      "package": "@leyyo/caller-idempotency",
+      "removedIn": "0.1.15",
+      "last": {
+        "key": "leyyo.caller.idempotency.store-set",
+        "kind": "error",
+        "message": "Idempotency has a store already",
+        "hint": "One store keeps the keys of the process, so every pod asks the same one.",
+        "fix": "Call idempotency.use(store) once, in the setup of the application.",
+        "packages": [
+          "@leyyo/caller-idempotency"
+        ],
+        "sites": [
+          {
+            "repo": "caller-mono",
+            "file": "workspaces/idempotency/src/idempotency.ts",
+            "line": 164,
+            "message": "Idempotency has a store already"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.delayed.document.not-found",
       "package": "@leyyo/delayed-document",
       "removedIn": "its last version",
@@ -1123,6 +1205,49 @@
         ],
         "tests": [],
         "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.no-store",
+      "package": "@leyyo/delayed",
+      "removedIn": "0.1.23",
+      "last": {
+        "key": "leyyo.delayed.no-store",
+        "kind": "error",
+        "message": "Delayed jobs have no store",
+        "hint": "Delayed jobs wait in a store the application attaches, so they survive restarts and run once across pods.",
+        "fix": "import { recordsDelayedStore } from '@leyyo/delayed-records';\ndelayedJobs.use(recordsDelayedStore({ store: 'main' }));\nIn a test: delayedJobs.use(memoryDelayedStore()) of @leyyo/delayed/testing.",
+        "packages": [
+          "@leyyo/delayed"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/base/src/delayed-jobs.ts",
+            "line": 868,
+            "message": "Delayed jobs have no store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "delayed-t30",
+            "name": "refuses a class that is not a delayed job, and works only with a store",
+            "package": "@leyyo/delayed",
+            "repo": "delayed-mono",
+            "file": "workspaces/base/test/delayed-jobs.test.ts",
+            "line": 277
+          },
+          {
+            "id": "delayed-t34",
+            "name": "refuses to start without a store while job classes exist",
+            "package": "@leyyo/delayed",
+            "repo": "delayed-mono",
+            "file": "workspaces/base/test/delayed-jobs.test.ts",
+            "line": 329
+          }
+        ],
+        "example": "});\n\ntest('[delayed-t30] refuses a class that is not a delayed job, and works only with a store', async () => {\n  const error = await testTool.rejectionOf(\n    delayedJobs.schedule(NotAJob, { delayMs: 0, data: undefined }),\n  );\n  assert.equal((error as DeveloperError).code, 'leyyo.delayed.not-a-job');\n  delayedJobs.$testReset();\n  const noStore = await testTool.rejectionOf(\n    delayedJobs.schedule(GreetJob, { delayMs: 0, data: { name: 'x' } }),\n  );\n  assert.equal((noStore as DeveloperError).code, 'leyyo.delayed.no-store');",
         "mistakes": []
       }
     },
@@ -1279,6 +1404,41 @@
         ],
         "tests": [],
         "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.delayed.store-set",
+      "package": "@leyyo/delayed",
+      "removedIn": "0.1.23",
+      "last": {
+        "key": "leyyo.delayed.store-set",
+        "kind": "error",
+        "message": "The store of delayed jobs is set already",
+        "hint": "Delayed jobs wait in one store per process, given once before the application starts.",
+        "fix": "Call delayedJobs.use(store) once, in the setup of the application.",
+        "packages": [
+          "@leyyo/delayed"
+        ],
+        "sites": [
+          {
+            "repo": "delayed-mono",
+            "file": "workspaces/base/src/delayed-jobs.ts",
+            "line": 233,
+            "message": "The store of delayed jobs is set already"
+          }
+        ],
+        "tests": [
+          {
+            "id": "delayed-t31",
+            "name": "takes one store only",
+            "package": "@leyyo/delayed",
+            "repo": "delayed-mono",
+            "file": "workspaces/base/test/delayed-jobs.test.ts",
+            "line": 289
+          }
+        ],
+        "example": "});\n\ntest('[delayed-t31] takes one store only', () => {\n  assert.throws(\n    () => {\n      delayedJobs.use(memoryDelayedStore());\n    },\n    (e: unknown) => e instanceof DeveloperError && e.code === 'leyyo.delayed.store-set',\n  );",
         "mistakes": []
       }
     },
@@ -2821,6 +2981,41 @@
       }
     },
     {
+      "key": "leyyo.file.chunked.no-store",
+      "package": "@leyyo/file-chunked",
+      "removedIn": "0.2.15",
+      "last": {
+        "key": "leyyo.file.chunked.no-store",
+        "kind": "error",
+        "message": "The chunked uploader \"{_name}\" has no store",
+        "hint": "The sessions and the chunks live in a database every pod shares; the next chunk may reach another pod.",
+        "fix": "ChunkedUploader.create('{_name}').store(recordsChunkStore({ store: 'main' })).attach()",
+        "packages": [
+          "@leyyo/file-chunked"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked/src/chunked-uploader.ts",
+            "line": 509,
+            "message": "The chunked uploader \"{_name}\" has no store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t25",
+            "name": "needs a store, takes each method once, a kebab-case name, and a name once",
+            "package": "@leyyo/file-chunked",
+            "repo": "file-mono",
+            "file": "workspaces/chunked/test/setup.test.ts",
+            "line": 29
+          }
+        ],
+        "example": "test('[file-t25] needs a store, takes each method once, a kebab-case name, and a name once', () => {\n  assert.equal(\n    keyOf(testTool.errorOf(() => ChunkedUploader.create('a').attach())),\n    'leyyo.file.chunked.no-store',\n  );\n  const twice = ChunkedUploader.create('b').store(memoryChunkStore());\n  assert.equal(\n    keyOf(testTool.errorOf(() => twice.store(memoryChunkStore()))),\n    'leyyo.file.chunked.setup-repeated',\n  );\n  assert.equal(\n    keyOf(testTool.errorOf(() => ChunkedUploader.create('Not Kebab'))),\n    'leyyo.file.chunked.invalid-name',\n  );\n  twice.attach();\n  assert.equal(keyOf(testTool.errorOf(() => twice.attach())), 'leyyo.file.chunked.attached');\n  const again = ChunkedUploader.create('b').store(memoryChunkStore());\n  assert.equal(keyOf(testTool.errorOf(() => again.attach())), 'leyyo.file.chunked.name-taken');\n  const zero = ChunkedUploader.create('c')\n    .store(memoryChunkStore())\n    .options({ maxActivePerCaller: 0 });\n  assert.equal(keyOf(testTool.errorOf(() => zero.attach())), 'leyyo.file.chunked.invalid-option');\n});",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.file.chunked.sql.missing-table",
       "package": "@leyyo/file-chunked-sql",
       "removedIn": "its last version",
@@ -2956,6 +3151,73 @@
           }
         ],
         "example": "test('[file-t32] a name no connection has, or a value that is no connection, is a developer error', async () => {\n  const missing = await testTool.rejectionOf(sqlChunkStore('nowhere').open());\n  assert.equal((missing as DeveloperError).code, 'leyyo.file.chunked.sql.not-found');\n  const wrong = await testTool.rejectionOf(sqlChunkStore({} as unknown as SqlBase).open());\n  assert.equal((wrong as DeveloperError).code, 'leyyo.file.chunked.sql.wrong-kind');\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.http.signed-link.no-store",
+      "package": "@leyyo/server",
+      "removedIn": "2.0.94",
+      "last": {
+        "key": "leyyo.http.signed-link.no-store",
+        "kind": "error",
+        "message": "{shown} of {checked.where} takes links made for one use, but no store of signed links is attached",
+        "hint": "A link made for one use is marked used in a store before the handler runs; without a store it could be followed twice, so the route is closed.",
+        "fix": "signedLinks.use(sqlSignedLinkStore('main')) of @leyyo/server-link-sql, or documentSignedLinkStore('main') of @leyyo/server-link-document, before the start.",
+        "packages": [
+          "@leyyo/server"
+        ],
+        "sites": [
+          {
+            "repo": "server-mono",
+            "file": "workspaces/base/src/server/route-checks.ts",
+            "line": 300,
+            "message": "{shown} of {checked.where} takes links made for one use, but no store of signed links is attached"
+          },
+          {
+            "repo": "server-mono",
+            "file": "workspaces/base/src/server/signed-links.ts",
+            "line": 139,
+            "message": "A link made for one use needs a store of signed links"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.http.signed-link.store-set",
+      "package": "@leyyo/server",
+      "removedIn": "2.0.94",
+      "last": {
+        "key": "leyyo.http.signed-link.store-set",
+        "kind": "error",
+        "message": "The store of signed links is attached twice",
+        "hint": "The marks of used links live in one store; a second one would let a link used in the first work again.",
+        "fix": "Call signedLinks.use(store) once, where the application is set up.",
+        "packages": [
+          "@leyyo/server"
+        ],
+        "sites": [
+          {
+            "repo": "server-mono",
+            "file": "workspaces/base/src/server/signed-links.ts",
+            "line": 66,
+            "message": "The store of signed links is attached twice"
+          }
+        ],
+        "tests": [
+          {
+            "id": "server-t359",
+            "name": "a link for one use needs an end and a parameter cannot be named once; a second store is refused",
+            "package": "@leyyo/server",
+            "repo": "server-mono",
+            "file": "workspaces/base/test/signed-url.test.ts",
+            "line": 363
+          }
+        ],
+        "example": "  test('[server-t359] a link for one use needs an end and a parameter cannot be named once; a second store is refused', async () => {\n    signedLinks.use(memorySignedLinkStore());\n    await ready();\n    const codeOf = (run: () => unknown): string | undefined =>\n      (testTool.errorOf(run) as DeveloperError | undefined)?.code;\n    assert.equal(\n      codeOf(() =>\n        signedRoutes.url([AccountController, 'confirm'], { email: EMAIL }, { once: true }),\n      ),\n      'leyyo.http.signed-url.once-without-end',\n    );\n    assert.equal(\n      codeOf(() => signedRoutes.url([AccountController, 'confirm'], { email: EMAIL, once: 'x' })),\n      'leyyo.http.signed-url.reserved-param',\n    );\n    assert.equal(\n      codeOf(() => {\n        signedLinks.use(memorySignedLinkStore());\n      }),\n      'leyyo.http.signed-link.store-set',\n    );\n  });\n});",
         "mistakes": []
       }
     },
@@ -3168,6 +3430,48 @@
       }
     },
     {
+      "key": "leyyo.lock.no-store",
+      "package": "@leyyo/lock",
+      "removedIn": "2.0.4",
+      "last": {
+        "key": "leyyo.lock.no-store",
+        "kind": "error",
+        "message": "Locks have no store",
+        "hint": "Locks are held in a store the application attaches, so every pod asks the same one.",
+        "fix": "import { recordsLockStore } from '@leyyo/lock-records';\nlocks.use(recordsLockStore({ store: 'main' }));\nIn a test: locks.use(memoryLockStore()) of @leyyo/lock-testing.",
+        "packages": [
+          "@leyyo/lock"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/base/src/locks.ts",
+            "line": 575,
+            "message": "Locks have no store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "lock-t25",
+            "name": "withLock throws LockLostError after work that lost its lock",
+            "package": "@leyyo/lock",
+            "repo": "lock-mono",
+            "file": "workspaces/base/test/locks.test.ts",
+            "line": 162
+          }
+        ],
+        "example": "  test('[lock-t18] refuses a bad key, a bad lease and a missing store with developer errors', async () => {\n    await assert.rejects(locks.acquire('a'), testMatch.error({ code: 'leyyo.lock.no-store' }));\n    attach();\n    await assert.rejects(locks.acquire(''), testMatch.error({ code: 'leyyo.lock.invalid-key' }));\n    await assert.rejects(\n      locks.acquire('x'.repeat(192)),\n      testMatch.error({ code: 'leyyo.lock.invalid-key' }),\n    );\n    await assert.rejects(\n      locks.acquire('a', { leaseMs: 0 }),\n      testMatch.error({ code: 'leyyo.lock.invalid-time' }),\n    );\n    assert.throws(\n      () => {\n        locks.use(memoryLockStore());\n      },\n      testMatch.error({ code: 'leyyo.lock.store-set' }),\n    );\n  });\n});\n\ndescribe('a stale holder', () => {\n  test('[lock-t19] renew, release and check with a lease whose key another holder took throw LockLostError and abort its signal', async () => {\n    const { clock } = attach();\n    const stale = await locks.acquire('a', { leaseMs: 1000 });\n    await locks.check(stale);\n    clock.advance(1500);\n    const current = await locks.acquire('a', { leaseMs: 1000 });\n    assert.ok(current.fence > stale.fence);\n    await assert.rejects(locks.check(stale), LockLostError);\n// …",
+        "mistakes": [
+          {
+            "repo": "lock-mono",
+            "title": "One holder at a time, and a stale holder cannot write (2026-12-02)",
+            "id": "lock-d39",
+            "text": "trusting the lock without the fence: work that lost its lock still ran; withLock throws LockLostError, and only a fenced write keeps it from landing"
+          }
+        ]
+      }
+    },
+    {
       "key": "leyyo.lock.sql.missing-table",
       "package": "@leyyo/lock-sql",
       "removedIn": "its last version",
@@ -3313,6 +3617,90 @@
         "tests": [],
         "example": null,
         "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.lock.store-set",
+      "package": "@leyyo/lock",
+      "removedIn": "2.0.4",
+      "last": {
+        "key": "leyyo.lock.store-set",
+        "kind": "error",
+        "message": "Locks have a store already",
+        "hint": "One store holds the locks of the process, so every holder of a key asks the same one.",
+        "fix": "Call locks.use(store) once, in the setup of the application.",
+        "packages": [
+          "@leyyo/lock"
+        ],
+        "sites": [
+          {
+            "repo": "lock-mono",
+            "file": "workspaces/base/src/locks.ts",
+            "line": 193,
+            "message": "Locks have a store already"
+          }
+        ],
+        "tests": [
+          {
+            "id": "lock-t25",
+            "name": "withLock throws LockLostError after work that lost its lock",
+            "package": "@leyyo/lock",
+            "repo": "lock-mono",
+            "file": "workspaces/base/test/locks.test.ts",
+            "line": 162
+          }
+        ],
+        "example": "  test('[lock-t18] refuses a bad key, a bad lease and a missing store with developer errors', async () => {\n    await assert.rejects(locks.acquire('a'), testMatch.error({ code: 'leyyo.lock.no-store' }));\n    attach();\n    await assert.rejects(locks.acquire(''), testMatch.error({ code: 'leyyo.lock.invalid-key' }));\n    await assert.rejects(\n      locks.acquire('x'.repeat(192)),\n      testMatch.error({ code: 'leyyo.lock.invalid-key' }),\n    );\n    await assert.rejects(\n      locks.acquire('a', { leaseMs: 0 }),\n      testMatch.error({ code: 'leyyo.lock.invalid-time' }),\n    );\n    assert.throws(\n      () => {\n        locks.use(memoryLockStore());\n      },\n      testMatch.error({ code: 'leyyo.lock.store-set' }),\n    );\n  });\n});\n\ndescribe('a stale holder', () => {\n  test('[lock-t19] renew, release and check with a lease whose key another holder took throw LockLostError and abort its signal', async () => {\n    const { clock } = attach();\n    const stale = await locks.acquire('a', { leaseMs: 1000 });\n    await locks.check(stale);\n    clock.advance(1500);\n    const current = await locks.acquire('a', { leaseMs: 1000 });\n    assert.ok(current.fence > stale.fence);\n    await assert.rejects(locks.check(stale), LockLostError);\n// …",
+        "mistakes": [
+          {
+            "repo": "lock-mono",
+            "title": "One holder at a time, and a stale holder cannot write (2026-12-02)",
+            "id": "lock-d39",
+            "text": "trusting the lock without the fence: work that lost its lock still ran; withLock throws LockLostError, and only a fenced write keeps it from landing"
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.protect.no-store",
+      "package": "@leyyo/protect",
+      "removedIn": "2.0.20",
+      "last": {
+        "key": "leyyo.protect.no-store",
+        "kind": "error",
+        "message": "Data protection has no key store",
+        "hint": "The keys of the ring are shared by every pod through a store; without one there is nothing to load or keep keys in.",
+        "fix": "Set it where the application sets up its stores: dataProtection.configure({ store: new EntityKeyStore() }) (@leyyo/protect-entity), or MemoryKeyStore of @leyyo/protect/testing in tests.",
+        "packages": [
+          "@leyyo/protect"
+        ],
+        "sites": [
+          {
+            "repo": "protect-mono",
+            "file": "workspaces/base/src/key-ring.ts",
+            "line": 442,
+            "message": "Data protection has no key store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "protect-t34",
+            "name": "a ring without a store is a developer error",
+            "package": "@leyyo/protect",
+            "repo": "protect-mono",
+            "file": "workspaces/base/test/protect.test.ts",
+            "line": 533
+          }
+        ],
+        "example": "  test('[protect-t34] a ring without a store is a developer error', async () => {\n    assert.equal(await testTool.rejectionCodeOf(keyRing.refresh()), 'leyyo.protect.no-store');\n  });\n});\n\ndescribe('the host', () => {",
+        "mistakes": [
+          {
+            "repo": "common-mono",
+            "title": "A data protection key ring",
+            "id": "common-d1283",
+            "text": null
+          }
+        ]
       }
     },
     {
@@ -3837,6 +4225,41 @@
       }
     },
     {
+      "key": "leyyo.server.route.signed.storeless",
+      "package": "@leyyo/server",
+      "removedIn": "2.0.94",
+      "last": {
+        "key": "leyyo.server.route.signed.storeless",
+        "kind": "warning",
+        "message": "{shown} of {checked.where} takes links made for one use, but no store of signed links is attached",
+        "hint": "A link made for one use is marked used in a store before the handler runs; without a store it could be followed twice, so the route is closed.",
+        "fix": "signedLinks.use(sqlSignedLinkStore('main')) of @leyyo/server-link-sql, or documentSignedLinkStore('main') of @leyyo/server-link-document, before the start.",
+        "packages": [
+          "@leyyo/server"
+        ],
+        "sites": [
+          {
+            "repo": "server-mono",
+            "file": "workspaces/base/src/server/route-checks.ts",
+            "line": 300,
+            "message": "{shown} of {checked.where} takes links made for one use, but no store of signed links is attached"
+          }
+        ],
+        "tests": [
+          {
+            "id": "server-t358",
+            "name": "a route for one use without a store is closed with a developer warning",
+            "package": "@leyyo/server",
+            "repo": "server-mono",
+            "file": "workspaces/base/test/signed-url.test.ts",
+            "line": 335
+          }
+        ],
+        "example": "test('[server-t358] a route for one use without a store is closed with a developer warning', async () => {\n  const warned = vi.spyOn(developerWarnings, 'warn');\n  onTestFinished(() => {\n    warned.mockRestore();\n  });\n  const memory = await ready();\n  assert.ok(warned.mock.calls.some((c) => c[0] === 'leyyo.server.route.signed.storeless'));\n  confirmed = 0;\n  assert.equal((await follow(memory, confirmLink())).status, 500);\n  assert.equal(confirmed, 0);\n});",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.sms.acs.insecure-endpoint",
       "package": "@leyyo/sms-acs",
       "removedIn": "0.1.15",
@@ -3980,6 +4403,41 @@
           }
         ],
         "example": "test('[webhook-t74] an unknown store, another kind of object, or a use before open is a developer error', async () => {\n  await assert.rejects(\n    documentWebhookStore('nope').open(),\n    testMatch.error({ code: 'leyyo.webhook.document.not-found' }),\n  );\n  await assert.rejects(\n    documentWebhookStore({} as never).open(),\n    testMatch.error({ code: 'leyyo.webhook.document.wrong-kind' }),\n  );\n  await memory('unopened');\n  assert.equal(\n    await testTool.rejectionCodeOf(() => documentWebhookStore('unopened').findMessage('m')),\n    'leyyo.webhook.document.not-open',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.no-store",
+      "package": "@leyyo/webhook",
+      "removedIn": "0.1.16",
+      "last": {
+        "key": "leyyo.webhook.no-store",
+        "kind": "error",
+        "message": "Webhooks have no store",
+        "hint": "Endpoints, messages and deliveries are kept in a store the application attaches, so they survive restarts and are sent once across pods.",
+        "fix": "import { recordsWebhookStore } from '@leyyo/webhook-records';\nwebhooks.use(recordsWebhookStore({ store: 'main' }));\nIn a test: webhooks.use(memoryWebhookStore()) of @leyyo/webhook/testing.",
+        "packages": [
+          "@leyyo/webhook"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/base/src/webhook-store-holder.ts",
+            "line": 51,
+            "message": "Webhooks have no store"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t58",
+            "name": "a second store, or a call without one, is a developer error",
+            "package": "@leyyo/webhook",
+            "repo": "webhook-mono",
+            "file": "workspaces/base/test/webhooks.test.ts",
+            "line": 802
+          }
+        ],
+        "example": "test('[webhook-t58] a second store, or a call without one, is a developer error', async () => {\n  const second = testTool.errorOf(() => {\n    webhooks.use(memoryWebhookStore());\n  }) as DeveloperError;\n  assert.equal(second.code, 'leyyo.webhook.store-set');\n  webhooks.$testReset();\n  assert.equal(webhooks.isConfigured, false);\n  await webhooks.start();\n  assert.equal(await testTool.rejectionCodeOf(webhooks.emit(paid())), 'leyyo.webhook.no-store');\n  assert.equal(\n    await testTool.rejectionCodeOf(webhookEndpoints.find('ep_1')),\n    'leyyo.webhook.no-store',\n  );\n});",
         "mistakes": []
       }
     },
@@ -4146,6 +4604,41 @@
           }
         ],
         "example": "  test('[webhook-t67] an unknown connection, another kind of object, or a use before open is a developer error', async () => {\n    await assert.rejects(\n      sqlWebhookStore('nope').open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.not-found' }),\n    );\n    await assert.rejects(\n      sqlWebhookStore({} as never).open(),\n      testMatch.error({ code: 'leyyo.webhook.sql.wrong-kind' }),\n    );\n    assert.equal(\n      await testTool.rejectionCodeOf(() =>\n        sqlWebhookStore(`webhook-${String(count)}`).findEndpoint('ep'),\n      ),\n      'leyyo.webhook.sql.not-open',\n    );\n  });\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.webhook.store-set",
+      "package": "@leyyo/webhook",
+      "removedIn": "0.1.16",
+      "last": {
+        "key": "leyyo.webhook.store-set",
+        "kind": "error",
+        "message": "The store of webhooks is set already",
+        "hint": "Webhooks are kept in one store per process, given once before the application starts.",
+        "fix": "Call webhooks.use(store) once, in the setup of the application.",
+        "packages": [
+          "@leyyo/webhook"
+        ],
+        "sites": [
+          {
+            "repo": "webhook-mono",
+            "file": "workspaces/base/src/webhook-store-holder.ts",
+            "line": 38,
+            "message": "The store of webhooks is set already"
+          }
+        ],
+        "tests": [
+          {
+            "id": "webhook-t58",
+            "name": "a second store, or a call without one, is a developer error",
+            "package": "@leyyo/webhook",
+            "repo": "webhook-mono",
+            "file": "workspaces/base/test/webhooks.test.ts",
+            "line": 802
+          }
+        ],
+        "example": "test('[webhook-t58] a second store, or a call without one, is a developer error', async () => {\n  const second = testTool.errorOf(() => {\n    webhooks.use(memoryWebhookStore());\n  }) as DeveloperError;\n  assert.equal(second.code, 'leyyo.webhook.store-set');\n  webhooks.$testReset();\n  assert.equal(webhooks.isConfigured, false);\n  await webhooks.start();\n  assert.equal(await testTool.rejectionCodeOf(webhooks.emit(paid())), 'leyyo.webhook.no-store');\n  assert.equal(\n    await testTool.rejectionCodeOf(webhookEndpoints.find('ep_1')),\n    'leyyo.webhook.no-store',\n  );\n});",
         "mistakes": []
       }
     }

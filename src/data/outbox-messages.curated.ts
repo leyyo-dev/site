@@ -19,6 +19,7 @@ import type { PiiSink } from './pii.curated.ts';
 const appOf = (classes: string, more = ''): string => `// hide-start
 const app = await testKit.app({
   classes: [SqlHost, BrokerHost, OutboxHost${classes === '' ? '' : `, ${classes}`}],
+  config: { OUTBOX_SCHEMA_ON_START: 'true' },
   setup: () => {
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
     BrokerMemory.configure({}).attach();
@@ -166,25 +167,23 @@ import { FakeHttpClientProvider } from '@leyyo/http/testing'; // hide
 import { OutboxHost, outboxes } from '@leyyo/outbox';
 import { OutboxSql } from '@leyyo/outbox-sql';
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
-import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 import { SqlHost, sqls } from '@leyyo/sql';
 import { SqlSqlite } from '@leyyo/sql-sqlite';
 import { testKit } from '@leyyo/test'; // hide
 import { webhookEndpoints, webhooks } from '@leyyo/webhook';
-import { memoryWebhookStore } from '@leyyo/webhook/testing'; // hide
 
 // hide-start
 let fake!: FakeHttpClientProvider;
 const app = await testKit.app({
   classes: [SqlHost, OutboxHost],
-  config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
+  config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64'), OUTBOX_SCHEMA_ON_START: 'true' },
   setup: async () => {
-    dataProtection.configure({ store: new MemoryKeyStore() });
+    dataProtection.attachMemory('main', { memory: { reason: 'an example' } });
     await keyRing.refresh();
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
     OutboxSql.create().configure({ sql: 'main' }).attach();
     fake = FakeHttpClientProvider.create().client({ timeoutMs: 1000 }).attach();
-    webhooks.use(memoryWebhookStore());
+    webhooks.attachMemory('main', { memory: { reason: 'an example' } });
   },
 });
 const db = sqls.get();
@@ -574,6 +573,7 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 const app = await testKit.app({
   classes: [SqlHost, BrokerHost, OutboxHost],
+  config: { OUTBOX_SCHEMA_ON_START: 'true' },
   setup: () => {
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
     BrokerMemory.configure({}).attach();

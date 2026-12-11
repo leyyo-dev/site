@@ -24,14 +24,13 @@ import { AUTH_CLAIMS, asl, defineNamespace, Fqn } from '@leyyo/core';
 import { CALL_REQUEST } from '@leyyo/core'; // hide
 import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
-import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 import { Authenticate } from '@leyyo/security';
 import { CredentialsInvalidError, PlainSecurityProvider } from '@leyyo/security'; // hide
 import { Controller } from '@leyyo/server';
 import { HttpServerHost } from '@leyyo/server'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { webhooks } from '@leyyo/webhook'; // hide
-import { memoryWebhookReceiver, memoryWebhookStore } from '@leyyo/webhook/testing'; // hide
+import { memoryWebhookReceiver } from '@leyyo/webhook/testing'; // hide
 import { WebhookControllers } from '@leyyo/webhook-http';`;
 
 /**
@@ -80,10 +79,10 @@ const app = await testKit.app({
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
   settings: { 'leyyo.webhook.WebhookSettings': { jitter: 0 } },
   setup: async () => {
-    dataProtection.configure({ store: new MemoryKeyStore() });
+    dataProtection.attachMemory('main', { memory: { reason: 'an example' } });
     await keyRing.refresh();
     MemoryHttpClientProvider.create().client({ timeoutMs: 1000 }).handle(receiver.handle).attach();
-    webhooks.use(memoryWebhookStore());
+    webhooks.attachMemory('main', { memory: { reason: 'an example' } });
   },
 });
 const request = async (line: string, body?: unknown, org = 'org-velo') => {

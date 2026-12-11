@@ -83,6 +83,7 @@ out('overrides', overrides);`,
         code: `// node_modules/@acme/stations/cleanup.scheduler.ts
 import { Overridable, Overrider } from '@leyyo/core';
 import { BaseScheduler, Scheduler, scheduler, SchedulerHost } from '@leyyo/scheduler';
+import { schedulers } from '@leyyo/scheduler'; // hide
 import { ManualSchedulerProvider } from '@leyyo/scheduler/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
@@ -109,6 +110,7 @@ const app = await testKit.app({
   classes: [SchedulerHost, CleanupScheduler, MyCleanupScheduler],
   setup: () => {
     timing = ManualSchedulerProvider.create().attach();
+    schedulers.attachMemory('main', { memory: { reason: 'an example' } });
   },
 });
 timing.tick('CleanupScheduler', new Date('2026-12-02T04:00:00.000Z'));

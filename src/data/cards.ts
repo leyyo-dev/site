@@ -2164,7 +2164,7 @@ export class Supplier {
           file: 'main.ts',
           lang: 'ts',
           code: `// once; PROTECT_MASTER_KEYS comes from the secrets
-dataProtection.configure({ store: new EntityKeyStore() });`,
+ProtectEntity.create().configure({ store: 'main' }).attach();`,
         },
       ],
       result:
@@ -2752,8 +2752,9 @@ create(input: RefundRequest): Promise<Refund> { ... }
                 email:
                   type: string
                   format: email
-                  x-leyyo-pipes:
-                    - { pipe: leyyo.core.ToEmail, mode: beforeValidate }
+                  x-leyyo:
+                    pipes:
+                      - { pipe: leyyo.core.ToEmail, mode: beforeValidate }
                 quantity:
                   type: integer
                   minimum: 1
@@ -2765,8 +2766,9 @@ create(input: RefundRequest): Promise<Refund> { ... }
                 iban:
                   type: string
                   pattern: ^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$
-                  x-leyyo-pipes:
-                    - { pipe: leyyo.rule.ToIban, mode: beforeValidate }
+                  x-leyyo:
+                    pipes:
+                      - { pipe: leyyo.rule.ToIban, mode: beforeValidate }
               required: [email, quantity, reason, iban]
       responses:
         '201':
@@ -2899,16 +2901,18 @@ create(input: CreateReview): Promise<Review> { ... }`,
                   pattern: ^(?!\\s)(?![\\s\\S]*\\s$)
                   allOf:
                     - pattern: ^[^\\n\\r]*$
-                  x-leyyo-rules:
-                    - { rule: leyyo.rule.MaxWords, options: 8 }
+                  x-leyyo:
+                    rules:
+                      - { rule: leyyo.rule.MaxWords, options: 8 }
                 body:
                   type: string
                   pattern: ^[^\\t]*$
-                  x-leyyo-rules:
-                    - { rule: leyyo.rule.MinWords, options: 5 }
-                    - { rule: leyyo.rule.MaxWords, options: 50 }
-                    - { rule: leyyo.rule.MaxLines, options: 5 }
-                    - { rule: leyyo.rule.NoEmptyLines }
+                  x-leyyo:
+                    rules:
+                      - { rule: leyyo.rule.MinWords, options: 5 }
+                      - { rule: leyyo.rule.MaxWords, options: 50 }
+                      - { rule: leyyo.rule.MaxLines, options: 5 }
+                      - { rule: leyyo.rule.NoEmptyLines }
               required: [title, body]
       responses:
         '201':
@@ -3484,10 +3488,9 @@ export class StockCountScheduler extends BaseScheduler {
         {
           file: 'main.ts',
           lang: 'ts',
-          code: `CronerProvider.create()
-  .scheduler({ store: recordsSchedulerStore({ store: 'main', shouldCreateCollections: true }) })
-  .attach();
-locks.use(recordsLockStore({ store: 'main' })); // a job that cannot overlap holds its lock here`,
+          code: `SchedulerRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();
+CronerProvider.create().attach();
+LockRecords.create().configure({ store: 'main' }).attach(); // a job that cannot overlap holds its lock here`,
         },
         {
           file: 'two replicas, samples-t18',
@@ -3559,8 +3562,8 @@ export class WebhookProcessor extends WorkerHost {
           file: 'main.ts',
           lang: 'ts',
           code: `UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // guards addresses
-dataProtection.configure({ store: new EntityKeyStore() }); // the secrets, encrypted
-webhooks.use(recordsWebhookStore({ store: 'main' }));`,
+ProtectEntity.create().configure({ store: 'main' }).attach(); // the secrets, encrypted
+WebhookRecords.create().configure({ store: 'main' }).attach();`,
         },
         {
           file: 'emitted twice',

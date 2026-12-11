@@ -611,7 +611,7 @@ out('screen', screen);`,
     level: 'scale',
     label: 'Current or historical: when the source changes',
     summary:
-      'The ids of a ref can change: a brand moves to another country. Each relation says what its owners do: `current` follows the source (a bike shows its brand’s country of today), `historical` keeps it as it was written (a sale keeps the brand’s country of the day it was sold, which is what its invoice and its taxes were based on). A change of a ref leaves `{entity}.ref-changed` in the outbox, and `EntityWorker` rewrites the records that store it on a `current` path, in the background, batch by batch; a `historical` path is never touched. The entity gives the default (facts `historical`, master data `current`), a field overrides it. On this page the worker runs as a handler of an `OutboxRelay`, which a service runs in the background and the example drains by hand.',
+      'The ids of a ref can change: a brand moves to another country. Each relation says what its owners do: `current` follows the source (a bike shows its brand’s country of today), `historical` keeps it as it was written (a sale keeps the brand’s country of the day it was sold, which is what its invoice and its taxes were based on). A change of a ref leaves `{entity}.ref-changed` in the outbox, and `EntityWorker` rewrites the records that store it on a `current` path, in the background, batch by batch; a `historical` path is never touched. The entity gives the default (facts `historical`, master data `current`), a field overrides it. On this page the worker runs as a handler of the outbox (`EntityOutbox` of `@leyyo/entity/outbox`), whose relay a service runs in the background and the example drains by hand.',
     examples: [
       {
         id: 'refs-current',
@@ -620,7 +620,8 @@ out('screen', screen);`,
           'Corvelli was bought by a Danish group, and the catalog team moved it. The fleet should show Denmark from now on, but the sale of last spring was an Italian bike, and its invoice must keep saying so.',
         kind: 'run',
         logs: false,
-        code: `${IMPORTS.replace('Relation, Repo }', 'OutboxRelay, Relation, Repo, EntityWorker }')}
+        code: `${IMPORTS.replace('Relation, Repo }', 'Relation, Repo, EntityWorker }')}
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
 
 ${MODEL}
@@ -642,7 +643,7 @@ ${SETUP}
 ${REPOS}
 const sales = new (class extends Repo<Sale> { constructor() { super(Sale, { collection: 'sales', ids: 'given' }); } })(); // hide
 // src/main.ts: the relay hands the outbox to the worker, in the background
-const relay = new OutboxRelay({ handlers: [new EntityWorker()] });
+const relay = EntityOutbox.create().configure({ handlers: [new EntityWorker()] }).attach();
 // hide-start
 await bikes.insert({ id: 'VX-1042', frameNo: 'VX-1042', brand: { id: 'corvelli' } });
 await sales.insert({ id: 'S-1', brand: { id: 'corvelli' } });

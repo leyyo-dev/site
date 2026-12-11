@@ -9,7 +9,7 @@
       "removeIn": "3.0",
       "use": "@Deprecated of @leyyo/core",
       "file": "workspaces/base/src/decorators.ts",
-      "line": 84,
+      "line": 313,
       "isDecorated": true,
       "isTagged": true
     }

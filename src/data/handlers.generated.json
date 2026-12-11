@@ -47,7 +47,7 @@
       },
       {
         "label": "live.body.name",
-        "code": "\"leyyo.core.InternalError\""
+        "code": "\"leyyo.core.GatewayTimeoutError\""
       },
       {
         "label": "logged",

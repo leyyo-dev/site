@@ -46,16 +46,17 @@ const OTEL_START = `OTEL_EXPORTER_OTLP_ENDPOINT=https://otel-collector:4318 \\
 
 /** The three limits of the stop, for a service with a scheduler on its defaults. */
 const STOP_LIMITS = `INFRA_DRAIN_DELAY_MS=5000          # readiness fails, the load balancer moves on
-INFRA_FORCE_EXIT_AFTER_MS=65000    # the stop may take this long after the delay
-LIFECYCLE_STOP_TIMEOUT_MS=65000    # the drain hooks are cut here
-# and the pod: terminationGracePeriodSeconds above 70`;
+INFRA_FORCE_EXIT_AFTER_MS=85000    # the stop may take this long after the delay
+LIFECYCLE_STOP_TIMEOUT_MS=85000    # the drain hooks are cut here
+# and the pod: terminationGracePeriodSeconds above 90`;
 
 /** The environment of the pod, every key this service now reads; secrets from the secret store. */
 const CHECKLIST_ENV = `# who and where
 DEPLOY_ENV=production
-# the stop (a scheduler needs 60 s to drain)
-INFRA_FORCE_EXIT_AFTER_MS=65000
-LIFECYCLE_STOP_TIMEOUT_MS=65000
+SCHEDULER_MEMORY_REASON=one-pod    # the runs in memory; with several pods SchedulerRecords instead
+# the stop (a scheduler needs 80 s to drain)
+INFRA_FORCE_EXIT_AFTER_MS=85000
+LIFECYCLE_STOP_TIMEOUT_MS=85000
 # the probes and the metrics
 INFRA_METRICS_TOKEN=<secret>
 # the traces
@@ -160,7 +161,11 @@ PROTECT_MASTER_KEYS=<secret>`;
     service as a pod would, with <code>DEPLOY_ENV=production</code> in the environment. A variable
     already in the environment wins over the one of <code>.env</code>, so the rest of{' '}
     <code>.env</code> still fills the connections. The metrics get a token of their own, random here
-    (the next steps start it the same way):
+    (the next steps start it the same way). The scheduler of this tutorial still keeps its runs in
+    memory, which a service refuses outside development and test, since every pod would run every
+    job; <code>SCHEDULER_MEMORY_REASON</code> states why it is fine here (one pod). With several
+    pods, attach <code>SchedulerRecords</code> of <code>@leyyo/scheduler-records</code> instead, as
+    the events tutorial shows:
   </p>
   <Code code={PRODUCTION_START} lang="bash" />
   <p>
@@ -270,7 +275,7 @@ PROTECT_MASTER_KEYS=<secret>`;
   <Code code={shell('tp-shutdown', 2)} lang="bash" />
   <p>
     The lines of the start and the stop (their times and ids cut). The start already warned: the
-    scheduler of the events tutorial says that its drain may take 60 seconds (it waits for a running
+    scheduler of the events tutorial says that its drain may take 80 seconds (it waits for a running
     job), and the process is killed 10 seconds after the delay (
     <Kind kind="env" name="INFRA_FORCE_EXIT_AFTER_MS" />
     ). A stop in the middle of a nightly run would exit with 1 and leave the run behind:

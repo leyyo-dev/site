@@ -782,10 +782,22 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     nestNote: '@IsEmpty takes only "", null and undefined; "  " and [] fail',
   },
   {
+    fqn: 'leyyo.core.Transitions',
+    family: 'general',
+    checks:
+      'One of the states of a transition map, given as data only (every state a key with the states it may move to; a final state has none); the schema carries the map as `x-leyyo.transitions`, and an update of `@leyyo/entity` refuses a move the map does not have.',
+    example: {
+      dto: 'velo.workshop.Estimate',
+      field: 'status',
+      type: 'string',
+      args: "{ draft: ['sent'], sent: ['done', 'draft'], done: [] }",
+    },
+  },
+  {
     fqn: 'leyyo.flow.fsm.IsState',
     family: 'general',
     checks:
-      "One of the states of a state machine (not the move: that is the machine's); the API documents name the machine (`x-leyyo-state-machine`).",
+      "One of the states of a state machine (not the move: that is the machine's); the API documents name the machine (`x-leyyo.stateMachine`).",
     example: {
       dto: 'velo.workshop.RepairTicket',
       field: 'status',

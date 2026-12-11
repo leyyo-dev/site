@@ -45,7 +45,7 @@
   },
   "common#13": {
     "source": "common-mono/workspaces/core/test/propagation.test.ts",
-    "code": "const shop = defineAslRules<{ tenant: string; userId: string }>('velo.shop.Context', {\n  tenant: { type: 'leyyo.core.PlainText', propagate: true },\n  userId: { type: 'leyyo.core.PlainText', pii: true },\n});\n\n// In the pricing service, called by the rentals service:\nconst prices = (): string => `prices of ${shop.tenant ?? 'nobody'}`;"
+    "code": "const shop = defineAslRules<{ tenant: string; userId: string }>('velo.shop.Context', {\n  tenant: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 36 },\n  userId: { type: 'leyyo.core.PlainText', pii: true },\n});\n\n// In the pricing service, called by the rentals service:\nconst prices = (): string => `prices of ${shop.tenant ?? 'nobody'}`;"
   },
   "common#2": {
     "source": "common-mono/workspaces/core/test/fixtures/no-modules/order.service.ts",
@@ -61,7 +61,7 @@
   },
   "common#5": {
     "source": "common-mono/workspaces/core/test/propagation.test.ts",
-    "code": "const caller = defineAslRules<CallerFields>('velo.orders.Caller', {\n  branchId: { type: 'leyyo.core.PlainText', setOnce: true, propagate: true },\n  userName: { type: 'leyyo.core.PlainText', pii: true },\n});\n\ncaller.set('branchId', 'velo-istanbul'); // in the authentication\nconst branchId = caller.branchId; // anywhere in the call"
+    "code": "const caller = defineAslRules<CallerFields>('velo.orders.Caller', {\n  branchId: { type: 'leyyo.core.PlainText', setOnce: true, propagate: true, maxLength: 36 },\n  userName: { type: 'leyyo.core.PlainText', pii: true },\n});\n\ncaller.set('branchId', 'velo-istanbul'); // in the authentication\nconst branchId = caller.branchId; // anywhere in the call"
   },
   "common#6": {
     "source": "common-mono/workspaces/core/test/rule.test.ts",
@@ -85,7 +85,7 @@
   },
   "doc#2": {
     "source": "doc-mono/workspaces/openapi/test/openapi.test.ts",
-    "code": "{\n  \"email\": {\n    \"type\": \"string\",\n    \"format\": \"email\",\n    \"x-leyyo-pipes\": [\n      {\n        \"pipe\": \"leyyo.core.ToEmail\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"emailAsSent\": {\n    \"type\": \"string\",\n    \"format\": \"email\"\n  }\n}"
+    "code": "{\n  \"email\": {\n    \"type\": \"string\",\n    \"format\": \"email\",\n    \"x-leyyo\": {\n      \"pipes\": [\n        {\n          \"pipe\": \"leyyo.core.ToEmail\",\n          \"mode\": \"beforeValidate\"\n        }\n      ]\n    }\n  },\n  \"emailAsSent\": {\n    \"type\": \"string\",\n    \"format\": \"email\"\n  }\n}"
   },
   "doc#3": {
     "source": "doc-mono/workspaces/openapi/test/openapi.test.ts",
@@ -121,7 +121,7 @@
   },
   "entity#6": {
     "source": "entity-mono/workspaces/base/test/outbox.test.ts",
-    "code": "entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));"
+    "code": "EntityOutbox.create().configure({ broker: 'main' }).attach(); // OutboxHost starts its relay"
   },
   "entity#7": {
     "source": "entity-mono/workspaces/base/test/repo.test.ts",
@@ -157,7 +157,7 @@
   },
   "protect#1": {
     "source": "protect-mono/workspaces/entity/test/entity-key-store.test.ts",
-    "code": "dataProtection.configure({ store: new EntityKeyStore() });"
+    "code": "ProtectEntity.create().configure({ store: 'main' }).attach();"
   },
   "rule#1": {
     "source": "rule-mono/workspaces/types/test/types.test.ts",

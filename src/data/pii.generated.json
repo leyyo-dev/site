@@ -71,11 +71,11 @@
     "openapi-fields": [
       {
         "label": "email",
-        "code": "{\n  \"type\": \"string\",\n  \"x-pii\": true,\n  \"format\": \"email\",\n  \"x-leyyo-pipes\": [\n    {\n      \"pipe\": \"leyyo.core.ToEmail\",\n      \"mode\": \"beforeValidate\"\n    }\n  ]\n}"
+        "code": "{\n  \"type\": \"string\",\n  \"x-leyyo\": {\n    \"pii\": true,\n    \"pipes\": [\n      {\n        \"pipe\": \"leyyo.core.ToEmail\",\n        \"mode\": \"beforeValidate\"\n      }\n    ]\n  },\n  \"format\": \"email\"\n}"
       },
       {
         "label": "apiKey",
-        "code": "{\n  \"type\": \"string\",\n  \"minLength\": 1,\n  \"format\": \"password\",\n  \"x-pii\": true,\n  \"writeOnly\": true\n}"
+        "code": "{\n  \"type\": \"string\",\n  \"minLength\": 1,\n  \"format\": \"password\",\n  \"x-leyyo\": {\n    \"pii\": true\n  },\n  \"writeOnly\": true\n}"
       }
     ],
     "context-log": [

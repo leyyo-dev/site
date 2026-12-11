@@ -58,7 +58,7 @@ const STOP_DEV = [
 ].join('; ');
 
 /** The environment of a server, as the page's start shows it. */
-const PRODUCTION = 'DEPLOY_ENV=production LOG_FORMAT=json';
+const PRODUCTION = 'DEPLOY_ENV=production LOG_FORMAT=json SCHEDULER_MEMORY_REASON=one-pod';
 
 /**
  * Builds the application and starts it as a server does: `node dist/main.js` with the
@@ -269,12 +269,11 @@ const main = (step: MainStep): string => {
       ? "import { hub, lifecycle } from '@leyyo/core';"
       : "import { lifecycle } from '@leyyo/core';",
     ...(isLogs ? ["import { hubAreas } from '@leyyo/app-hub';"] : []),
-    isLogs
-      ? "import { brokerHookTransport, brokers } from '@leyyo/broker';"
-      : "import { brokers } from '@leyyo/broker';",
+    ...(isLogs ? ["import { brokerHookTransport, brokers } from '@leyyo/broker';"] : []),
     "import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';",
     "import { caller } from '@leyyo/caller';",
-    "import { entityContext, entityLoops, OutboxRelay } from '@leyyo/entity';",
+    "import { entityContext } from '@leyyo/entity';",
+    "import { EntityOutbox } from '@leyyo/entity/outbox';",
     "import { PostgresRecordStore } from '@leyyo/record-postgres';",
     ...(isLogs ? ["import { logLevels } from '@leyyo/log-levels';"] : []),
     "import { dataProtection } from '@leyyo/protect';",
@@ -325,7 +324,7 @@ const main = (step: MainStep): string => {
     'entityContext.use({ user: () => caller.userId, client: () => caller.clientId });',
     'BrokerKafka.create().configure(BROKER_KAFKA_CONFIG).attach(); // BROKER_KAFKA_*',
     '// Sends the events of the outbox to Kafka, from the start until the drain.',
-    'entityLoops.add(new OutboxRelay({ broker: brokers.get() }));',
+    "EntityOutbox.create().configure({ broker: 'main' }).attach();",
     'QueuePgboss.create()',
     '  .configure(QUEUE_PGBOSS_CONFIG) // QUEUE_PGBOSS_*',
     '  // pg-boss keeps the key of a job only on an exclusive queue.',
@@ -340,7 +339,7 @@ const main = (step: MainStep): string => {
     '// The secret, the issuers and the audiences of the tokens come from SECURITY_JWT_*.',
     'VeloSecurityProvider.create().attach();',
     '// The keys of data protection, wrapped by PROTECT_MASTER_KEYS, in the database of the service.',
-    'dataProtection.configure({ store: new SqlKeyStore() });',
+    "dataProtection.attach('main', new SqlKeyStore());",
     ...(isLogs
       ? [
           '// Levels per logger: LOG_LEVELS_RULES at the start, the hub while running.',

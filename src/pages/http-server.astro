@@ -90,6 +90,22 @@ const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
     initial: '60000',
     text: 'A stream whose client stops reading is stopped after this; `0` never.',
   },
+  SERVER_EVENT_STREAM_WRITE_STALL_MS: {
+    initial: '5000',
+    text: 'The shorter limit of server-sent events: a reader that stops reading is cut after this and reconnects; `0` leaves event streams to `SERVER_STREAM_WRITE_STALL_MS`.',
+  },
+  SERVER_EVENT_STREAM_MAX_QUEUED_BYTES: {
+    initial: '1048576',
+    text: 'How far behind a reader of a push source (`@EventStream({ source: "push" })`) may be before it is cut at once; `0` turns the queue off.',
+  },
+  SERVER_LOOP_HOLD_WARN_MS: {
+    initial: '1000',
+    text: 'Warns `the event loop was held` when one synchronous piece of work held the process this long, with the routes that ran; `0` turns the watch off.',
+  },
+  SERVER_SIGNED_LINK_MEMORY_REASON: {
+    initial: 'none',
+    text: 'Lets the marks of one-time signed links stay in memory outside development and test; without a reason such a route is closed.',
+  },
   SERVER_SHOULD_CLOSE_UNSECURED_ROUTES: {
     initial: 'true',
     text: 'Close the routes without security or `@Public` in production and staging.',

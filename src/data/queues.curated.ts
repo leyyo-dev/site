@@ -744,6 +744,7 @@ import { testKit } from '@leyyo/test'; // hide
 const mails: unknown[] = [];
 const app = await testKit.app({
   classes: [SqlHost, QueueHost, OutboxHost],
+  config: { OUTBOX_SCHEMA_ON_START: 'true' }, // hide
   setup: () => {
     SqlSqlite.create().configure({ file: ':memory:' }).attach();
     QueueMemory.configure({}).attach();

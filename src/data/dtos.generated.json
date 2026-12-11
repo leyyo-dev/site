@@ -59,7 +59,7 @@
     "dtos-extra-strict": [
       {
         "label": "refused",
-        "code": "[\n  \"Expected nothing at $.starz, got number\"\n]"
+        "code": "[\n  \"Expected nothing at $.starz, got number (unknown field)\"\n]"
       }
     ],
     "dtos-reflection": [

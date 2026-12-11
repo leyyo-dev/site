@@ -145,7 +145,7 @@
       },
       {
         "label": "ExchangeCurrencyItems",
-        "code": "[\n  \"try\",\n  \"usd\",\n  \"eur\",\n  \"inr\"\n]"
+        "code": "[\n  \"TRY\",\n  \"USD\",\n  \"EUR\",\n  \"INR\"\n]"
       }
     ],
     "headers-geo-validators": [

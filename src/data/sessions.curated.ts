@@ -15,10 +15,12 @@ import type { PiiSink } from './pii.curated.ts';
  * The hidden harness of the examples: the test application and `newCaller`, a browser (or a
  * client) that keeps the cookies it is given, newest wins, and sends them back. `caller.jar` is
  * its cookie store; `ip` is the address it calls from. `setup` is code the test
- * application runs before it starts (the stores of an example).
+ * application runs before it starts (the stores of an example). The examples run as a production
+ * application does (no `DEPLOY_ENV`), so a memory store is given its reason: the session one by
+ * `CALLER_SESSION_MEMORY_REASON` here, the others where they are attached.
  */
 const CALLER = (classes: string, config = '{}', setup = '') => `// hide-start
-const app = await testKit.app({ classes: [${classes}, HttpServerHost], config: ${config}${setup === '' ? '' : `, setup: () => { ${setup} }`} });
+const app = await testKit.app({ classes: [${classes}, HttpServerHost], config: { CALLER_SESSION_MEMORY_REASON: 'an example', ...${config} }${setup === '' ? '' : `, setup: () => { ${setup} }`} });
 interface Sent {
   headers?: Record<string, string>;
   body?: unknown;
@@ -47,7 +49,7 @@ export const SESSIONS_SECTIONS: readonly PiiSink[] = [
     principles: ['secure-by-default'],
     label: '@CallerCookie: cookies read, signed and set safely',
     summary:
-      '`@CallerCookie` reads the `Cookie` header: `plain` holds every cookie, `signed` the ones whose signature a secret of `CALLER_COOKIE_SECRETS` verifies (newest first, so a secret rotates without logging anyone out). `cookieJar.set` writes a cookie with the safe defaults, `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, filling only what the cookie does not say itself; `setSigned` signs it, or encrypts it with the key ring of `@leyyo/protect` when that is set up. A signed cookie someone changed is simply not in `signed`, while `plain` still holds every cookie as it came (`cart` with its signature, `s:b-17.…`). What the middleware read stays in the call as `HTTP_COOKIES` (`ctx.get(HTTP_COOKIES)`, the same as `cookieJar.read(ctx)`); `cookieJar.clear(ctx, name)` deletes a cookie in the browser (an empty value with `Max-Age=0`), and `cookieJar.defaults` are the attributes a cookie gets. The defaults come from `CALLER_COOKIE_*`: `CALLER_COOKIE_SAME_SITE` takes one of `CookieSameSiteItems` (`lax`, `strict`, `none`); a cookie with `SameSite=None` always gets `Secure`, from the defaults or from a call, even one that passed `secure: false`, since browsers drop it otherwise, `CALLER_COOKIE_IS_SECURE=false` is only for a developer machine on plain HTTP, `CALLER_COOKIE_PATH` and `CALLER_COOKIE_DOMAIN` fill those two; with `CALLER_COOKIE=off` a cookie set through `cookieJar` still gets the safe defaults, never weaker ones.',
+      "`@CallerCookie` reads the `Cookie` header: `plain` holds every cookie, `signed` the ones whose signature a secret of `CALLER_COOKIE_SECRETS` verifies (newest first, so a secret rotates without logging anyone out). `cookieJar.set` writes a cookie with the safe defaults, `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, filling only what the cookie does not say itself; `setSigned` signs it, or encrypts it with the key ring of `@leyyo/protect` when that is set up. A signed cookie someone changed is simply not in `signed`, while `plain` still holds every cookie as it came (`cart` with its signature, `s:b-17.…`). What the middleware read stays in the call as `HTTP_COOKIES` (`ctx.get(HTTP_COOKIES)`, the same as `cookieJar.read(ctx)`); `cookieJar.clear(ctx, name)` deletes a cookie in the browser (an empty value with `Max-Age=0`), and `cookieJar.defaults` are the attributes a cookie gets. The defaults come from `CALLER_COOKIE_*`: `CALLER_COOKIE_SAME_SITE` takes one of `CookieSameSiteItems` (`lax`, `strict`, `none`); a cookie with `SameSite=None` always gets `Secure`, from the defaults or from a call, even one that passed `secure: false`, since browsers drop it otherwise, `CALLER_COOKIE_IS_SECURE=false` is only for a developer machine on plain HTTP, `CALLER_COOKIE_PATH` and `CALLER_COOKIE_DO'main'` fill those two; with `CALLER_COOKIE=off` a cookie set through `cookieJar` still gets the safe defaults, never weaker ones.",
     examples: [
       {
         id: 'sessions-cookie',
@@ -227,20 +229,20 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'Where sessions are kept: memory or records',
     summary:
-      "Two stores come with the packages. By default sessions are kept in the memory of the process (`sessionStores.memory()`): fine for tests and one instance on a developer machine, warned about once anywhere else, since the instances do not share them and a restart loses them. It keeps at most `CALLER_SESSION_MAX_RECORDS` (100,000); when full, the session written longest ago (the one that ends first) is evicted, counted in `evicted` and warned about at most once a minute: below, the second and third browsers keep their carts and the first finds an empty one. The store of an application is `recordsSessionStore({ store: 'main' })` of `@leyyo/caller-session-records`: it keeps the sessions as system records of `@leyyo/record` on the record store the service already has, so sessions run on every database the record stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. It replaced the document store of `@leyyo/caller-session` (`sessionStores.document(collection)`, with its `SessionCollection` and `SessionQuery`) on 2026-12-02, which is gone; moving from it is a section below. How to choose: the records store on the record store of the service, always; the memory store in tests and on a developer machine. Why no Redis store: a session is data that must survive, a sign-in or a cart, and a Redis that runs without disk loses every one of them at its next restart; a cache in front of the records store may only be cache-aside, the database holding the only copy that survives. The session of a call is `HTTP_SESSION` in its handler context, which `sessions.of(ctx)` reads.",
+      "Two stores come with the packages, and the middleware uses the one attached as `main`. Without an attached `main`, a memory store is made at the first call with a session (`sessions.attachMemory(name?, { maxRecords?, memory? })` attaches one by hand, and `sessionStores.memory()` makes one without attaching it, for a test): fine for tests and one instance on a developer machine, since the instances do not share its sessions and a restart loses them. So at its first use it runs in `development` and `test` with a developer warning (`leyyo.caller.session.memory`), and elsewhere (`DEPLOY_ENV`) only with a reason, `attachMemory('main', { memory: { reason } })` or `CALLER_SESSION_MEMORY_REASON`; without one the call fails with `leyyo.caller.session.memory-refused`. It keeps at most `CALLER_SESSION_MAX_RECORDS` (100,000); when full, the session written longest ago (the one that ends first) is evicted, counted in `evicted` and warned about at most once a minute: below, the second and third browsers keep their carts and the first finds an empty one. The store of an application is `SessionRecords.create().configure({ store: 'main' }).attach()` of `@leyyo/caller-session-records`: it keeps the sessions as system records of `@leyyo/record` on the record store the service already has, so sessions run on every database the record stores run on (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore, DynamoDB) without a driver of their own. `sessions.attach(name, store)` takes a `SessionStore` of your own, `sessions.get(name?)` answers an attached one, and a name attached twice is `leyyo.caller.session.name-taken`. It replaced the document store of `@leyyo/caller-session` (`sessionStores.document(collection)`, with its `SessionCollection` and `SessionQuery`) on 2026-12-02, which is gone; moving from it is a section below. How to choose: the records store on the record store of the service, always; the memory store in tests and on a developer machine. Why no Redis store: a session is data that must survive, a sign-in or a cart, and a Redis that runs without disk loses every one of them at its next restart; a cache in front of the records store may only be cache-aside, the database holding the only copy that survives. The session of a call is `HTTP_SESSION` in its handler context, which `sessions.of(ctx)` reads.",
     examples: [
       {
         id: 'sessions-store',
         title: 'What a full memory store does to the oldest cart',
         intro:
-          "Before Velo moved sessions to the database, someone asked what happens when the memory store fills up during a campaign. Here the store holds two sessions and three riders pick a bike each: the oldest session is pushed out, counted, and its rider finds an empty cart. In production `sessions.useStore(recordsSessionStore({ store: 'main' }))` keeps them in a table every instance shares.",
+          "Before Velo moved sessions to the database, someone asked what happens when the memory store fills up during a campaign. Here the store holds two sessions and three riders pick a bike each: the oldest session is pushed out, counted, and its rider finds an empty cart. In production `SessionRecords.create().configure({ store: 'main' }).attach()` keeps them in a table every instance shares.",
         kind: 'run',
         logs: false,
         code: `// src/main.ts
 import { Field, Input, NoInput, Output, type HandlerContext } from '@leyyo/core';
 import { Get, Path, Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { CallerSession, HTTP_SESSION, sessions, sessionStores } from '@leyyo/caller-session';
+import { CallerSession, HTTP_SESSION, sessions } from '@leyyo/caller-session';
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
@@ -275,8 +277,7 @@ class CartController {
   }
 }
 
-const store = sessionStores.memory({ maxRecords: 2 }); // 100,000 by default
-sessions.useStore(store);
+const store = sessions.attachMemory('main', { maxRecords: 2 }); // 100,000 by default
 ${CALLER('CartController', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }")}
 const [ayse, mehmet, zeynep] = [newCaller(), newCaller(), newCaller()]; // hide
 
@@ -298,7 +299,7 @@ await app.stop(); // hide`,
     principles: ['solid-d', 'fail-fast'],
     label: 'The records store: what to attach',
     summary:
-      "`recordsSessionStore({ store, clockRefreshMs })` (`RecordsSessionStoreOptions`) takes the record store by its name, `main` when left out, never a driver: the application attaches the record store as it does for its repositories (`PostgresRecordStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the sessions follow. The service installs `@leyyo/caller-session-records` next to `@leyyo/caller-session`, `@leyyo/entity` and `@leyyo/record`, and `main.ts` calls `sessions.useStore(store)` once. `await store.open()` at bootstrap, after the record store connects, finds the record store and checks that it has a clock and `expire`, so a store that is missing fails the start. In development and test it then makes the table and its index itself, before its check, so on a fresh database a developer needs neither the command nor a call of `ensure()`. In staging and production the deploy made them, with `leyyo run core.schema`: the record layer adds the step `records.caller.main` for the collection, with no code in the service (the system records of the entity page). There `open()` only checks that they exist, and a missing one stops the start with `leyyo.record.missing-collection`; the first use finds the store and checks its clock and expiry, without the table check. A record store that is not attached is `leyyo.record.store.not-found`, one without the clock or the expiry `leyyo.record.store.no-capability`: the developer errors of `@leyyo/entity`, the store has none of its own. `await store.ensure()` makes the table and its index by hand, for a script; never on every connect. The sessions are one collection, `caller.sessions`, written `leyyo_caller_sessions` (the prefix is `RECORD_TABLE_PREFIX` of `@leyyo/record`): a record’s key is the session id, its body `{ data, expiresAt, createdAt }`, the values of the session, the time it ends (the TTL field of the collection, indexed as `ttl`) and the time it was made. `store.records` is that collection (`RecordCollection`), for a script that reads it, and the store’s `name`, in the logs, is `records:{store}`. Every write goes by revision: a new session is an `insertIfAbsent`, and an update is written at the revision read and only while a live record is there, so a session that ended, or that a sign-out destroyed at the same moment, is never made again. A write that lost to another call of the same session is read and written again after a short random wait, ten times in all, so the last writer wins as on the memory store. Why on the record layer rather than on a document collection, as before: one clock, one expiry and one write order on every database, the same ones the locks, the delayed jobs and the idempotent answers use, and SQL databases next to the document ones. The package is experimental (2.0.1): no stability promise yet.",
+      "`SessionRecords.create().configure({ store, clockRefreshMs }).attach()` (`SessionRecordsOptions`) takes the record store by its name, never a driver: the application attaches the record store as it does for its repositories (`PostgresRecordStore.create().database('main').attach()`, a MongoDB or a Couchbase one alike), and the sessions follow. The service installs `@leyyo/caller-session-records` next to `@leyyo/caller-session`, `@leyyo/entity` and `@leyyo/record`, and `main.ts` calls it once: `attach()` hands the store to `sessions` as `main` (`sessions.attach('main', store)`), the one the middleware uses, and returns it. `await store.open()` at bootstrap, after the record store connects, finds the record store and checks that it has a clock and `expire`, so a store that is missing fails the start. In development and test it then makes the table and its index itself, before its check, so on a fresh database a developer needs neither the command nor a call of `ensure()`. In staging and production the deploy made them, with `leyyo run core.schema`: the record layer adds the step `records.caller.main` for the collection, with no code in the service (the system records of the entity page). There `open()` only checks that they exist, and a missing one stops the start with `leyyo.record.missing-collection`; the first use finds the store and checks its clock and expiry, without the table check. A record store that is not attached is `leyyo.record.store.not-found`, one without the clock or the expiry `leyyo.record.store.no-capability`: the developer errors of `@leyyo/record`. The setup adds its own: a second `configure` is `leyyo.caller.session.records.configured`, an `attach()` without it `leyyo.caller.session.records.not-configured`, and a name attached before `leyyo.caller.session.name-taken`. `await store.ensure()` makes the table and its index by hand, for a script; never on every connect. The sessions are one collection, `caller.sessions`, written `leyyo_caller_sessions` (the prefix is `RECORD_TABLE_PREFIX` of `@leyyo/record`): a record’s key is the session id, its body `{ data, expiresAt, createdAt }`, the values of the session, the time it ends (the TTL field of the collection, indexed as `ttl`) and the time it was made. `store.records` is that collection (`RecordCollection`), for a script that reads it, and the store’s `name`, in the logs, is `records:{store}`. Every write goes by revision: a new session is an `insertIfAbsent`, and an update is written at the revision read and only while a live record is there, so a session that ended, or that a sign-out destroyed at the same moment, is never made again. A write that lost to another call of the same session is read and written again after a short random wait, ten times in all, so the last writer wins as on the memory store. Why on the record layer rather than on a document collection, as before: one clock, one expiry and one write order on every database, the same ones the locks, the delayed jobs and the idempotent answers use, and SQL databases next to the document ones. The package is experimental (2.0.1): no stability promise yet.",
     examples: [
       {
         id: 'sessions-store-records',
@@ -314,7 +315,7 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { CallerSession, sessions } from '@leyyo/caller-session';
-import { recordsSessionStore } from '@leyyo/caller-session-records';
+import { SessionRecords } from '@leyyo/caller-session-records';
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
@@ -349,8 +350,7 @@ class CartController {
 }
 
 // src/main.ts: PostgresRecordStore.create().database('main').attach(); the record store of the rentals
-const store = recordsSessionStore({ store: 'main' });
-sessions.useStore(store);
+const store = SessionRecords.create().configure({ store: 'main' }).attach();
 ${CALLER('CartController, RecordStoreHost', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11' }", "MemoryRecordStore.create('main').attach();")}
 // at bootstrap, after the record store connects: makes the table in development and test,
 // then checks it; in production a missing store or table fails the start
@@ -392,7 +392,7 @@ import { Controller, HttpServerHost } from '@leyyo/server';
 import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { CallerSession, sessions } from '@leyyo/caller-session';
-import { recordsSessionStore } from '@leyyo/caller-session-records';
+import { SessionRecords } from '@leyyo/caller-session-records';
 import { fakeLockClock } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
@@ -430,8 +430,7 @@ class CartController {
 const MINUTE = 60_000;
 const postgresClock = fakeLockClock(Date.now()); // hide
 // src/main.ts; .env: CALLER_SESSION_TTL_MS=900000 (fifteen minutes)
-const store = recordsSessionStore({ store: 'main', clockRefreshMs: 0 });
-sessions.useStore(store);
+const store = SessionRecords.create().configure({ store: 'main', clockRefreshMs: 0 }).attach();
 ${CALLER('CartController, RecordStoreHost', "{ CALLER_COOKIE_SECRETS: 'k2-2026-11', CALLER_SESSION_TTL_MS: 900_000 }", "MemoryRecordStore.create('main').clock(() => postgresClock.now()).attach();")}
 await store.ensure(); // hide
 const kiosk = newCaller(); // hide
@@ -467,9 +466,9 @@ await app.stop(); // hide`,
         kind: 'code',
         code: `// src/tasks/move-sessions.ts: the schema step has run, the new version takes no calls yet
 import { documents } from '@leyyo/document';
-import { recordsSessionStore, type SessionRecordBody } from '@leyyo/caller-session-records';
+import { SessionRecords, type SessionRecordBody } from '@leyyo/caller-session-records';
 
-const store = recordsSessionStore({ store: 'main' });
+const store = SessionRecords.create().configure({ store: 'main' }).attach();
 await store.open();
 const now = await store.now();
 const old = documents.get().collection('sessions'); // the collection the document store was given
@@ -500,7 +499,7 @@ for (let offset = 0; ; offset += PAGE) {
     principles: ['solid-d', 'solid-l'],
     label: 'A session store of your own, and the shared suite',
     summary:
-      'A store the platform has none for implements `SessionStore` of `@leyyo/caller-session`: `get(id)` (the session, or `undefined`; an ended one may be answered too, the middleware checks), `set(id, record)` (writes it, replacing what was there), `update(id, record)` (writes only while the store still has the session and answers whether it did, so one another call destroyed is never made again), `destroy(id)`, and three optional members: `sweep(now, limit)` deletes the sessions that ended before `now`, at most `limit` (`CALLER_SESSION_SWEEP_BATCH`, 1,000) per sweep, and a store without it must expire its records itself (a TTL of the database); `now()` is the store’s clock (the store’s clock, above); `isProcessLocal` says the store lives in one process, which the middleware warns about once outside a local run. A record is `{ data, expiresAt, createdAt? }` (`SessionRecord`), the times in milliseconds since the epoch. `sessionStoreSuite(name, open, { ttlMs? })` under `@leyyo/caller-testing/suite` (it needs Vitest, and `@leyyo/caller-session` as a peer) is the suite every store passes, the memory store and the records store among them (on the memory record store and, when their keys are set, on PostgreSQL, MySQL, MongoDB and Couchbase): a session read back as it was written, `set` replacing, `update` never making a session, a destroyed one staying gone, an ended one absent or ended, the sweep taking only the ended ones, nested JSON values kept, many writes of one session at the same moment with one winner and no failure, and a clock in milliseconds. `open` gives `{ store, advance? }`, a new and empty store for each test; without `advance` the suite waits real time, with sessions of 600 ms (`ttlMs`), and it takes its times from the store’s `now()` when the store has one. In the tests of an application nothing needs to be attached: the memory store is the default, and `sessionStores.memory({ maxRecords })` gives one to look into (`size`, `evicted`).',
+      "A store the platform has none for implements `SessionStore` of `@leyyo/caller-session`: `get(id)` (the session, or `undefined`; an ended one may be answered too, the middleware checks), `set(id, record)` (writes it, replacing what was there), `update(id, record)` (writes only while the store still has the session and answers whether it did, so one another call destroyed is never made again), `destroy(id)`, and three optional members: `sweep(now, limit)` deletes the sessions that ended before `now`, at most `limit` (`CALLER_SESSION_SWEEP_BATCH`, 1,000) per sweep, and a store without it must expire its records itself (a TTL of the database); `now()` is the store’s clock (the store’s clock, above); `isProcessLocal` says the store lives in one process. The application attaches it as the store the middleware uses, `sessions.attach('main', store)`. A record is `{ data, expiresAt, createdAt? }` (`SessionRecord`), the times in milliseconds since the epoch. `sessionStoreSuite(name, open, { ttlMs? })` under `@leyyo/caller-testing/suite` (it needs Vitest, and `@leyyo/caller-session` as a peer) is the suite every store passes, the memory store and the records store among them (on the memory record store and, when their keys are set, on PostgreSQL, MySQL, MongoDB and Couchbase): a session read back as it was written, `set` replacing, `update` never making a session, a destroyed one staying gone, an ended one absent or ended, the sweep taking only the ended ones, nested JSON values kept, many writes of one session at the same moment with one winner and no failure, and a clock in milliseconds. `open` gives `{ store, advance? }`, a new and empty store for each test; without `advance` the suite waits real time, with sessions of 600 ms (`ttlMs`), and it takes its times from the store’s `now()` when the store has one. In the tests of an application nothing needs to be attached: without an attached `main` a memory store is made at the first call with a session, and `sessions.attachMemory('main', { maxRecords })` gives one to look into (`size`, `evicted`).",
     examples: [
       {
         id: 'sessions-store-suite',
@@ -993,7 +992,7 @@ await app.stop(); // hide`,
     principles: ['retry-backoff'],
     label: '@Idempotent: a retried request runs once',
     summary:
-      'A client that sent a `POST` and lost the answer can not tell whether it ran, so it sends it again. `@Idempotent()` of `@leyyo/caller-idempotency` on a route (or a controller) makes that retry safe: the client puts a key of its own in the `Idempotency-Key` header (IETF draft), the same key on every retry of one request, a new one for the next. The first call with a key runs, and its answer is kept: the status the handler set, the headers of `CALLER_IDEMPOTENCY_KEPT_HEADERS` (`Location`, `ETag`, `Content-Disposition` and a few more; not `Set-Cookie` by default, so a session is not handed out twice, but a list that names it keeps and replays it: leave it out) and the body. A repeat with the same body and route parameters does not run the handler; it gets that answer again, with `Idempotent-Replayed: true`, the key as it came, and `Cache-Status: leyyo-idempotency; hit` (RFC 9211). A 4xx is kept the same way, so a refused request stays refused (its text in the language of the repeat), while a 5xx frees the key, so the retry runs again. The same key with another body or other route parameters is 422 `IdempotencyKeyReusedError`: a key stands for one request, and an app that reuses one has a bug the server should not hide. Without a key the route runs as usual; `@Idempotent({ required: true })` refuses it with 400 `IdempotencyKeyMissingError`, and a key that is empty, longer than 255 characters or not printable ASCII is 400 `IdempotencyKeyInvalidError`. The key is read from the header only, quoted as the draft writes it (`"6f1c…"`) or bare. The application attaches where the answers are kept, `idempotency.use(store)`, and a lock store, `locks.use(...)` (below). Why the client makes the key: only the client knows that two sends are one intent; the server sees two equal bodies either way, and two riders may well rent the same bike model one after the other. It is not the idempotency key a payment driver sends to its provider: that one keeps the provider from charging twice, this one keeps your route from running twice.',
+      "A client that sent a `POST` and lost the answer can not tell whether it ran, so it sends it again. `@Idempotent()` of `@leyyo/caller-idempotency` on a route (or a controller) makes that retry safe: the client puts a key of its own in the `Idempotency-Key` header (IETF draft), the same key on every retry of one request, a new one for the next. The first call with a key runs, and its answer is kept: the status the handler set, the headers of `CALLER_IDEMPOTENCY_KEPT_HEADERS` (`Location`, `ETag`, `Content-Disposition` and a few more; not `Set-Cookie` by default, so a session is not handed out twice, but a list that names it keeps and replays it: leave it out) and the body. A repeat with the same body and route parameters does not run the handler; it gets that answer again, with `Idempotent-Replayed: true`, the key as it came, and `Cache-Status: leyyo-idempotency; hit` (RFC 9211). A 4xx is kept the same way, so a refused request stays refused (its text in the language of the repeat), while a 5xx frees the key, so the retry runs again. The same key with another body or other route parameters is 422 `IdempotencyKeyReusedError`: a key stands for one request, and an app that reuses one has a bug the server should not hide. Without a key the route runs as usual; `@Idempotent({ required: true })` refuses it with 400 `IdempotencyKeyMissingError`, and a key that is empty, longer than 255 characters or not printable ASCII is 400 `IdempotencyKeyInvalidError`. The key is read from the header only, quoted as the draft writes it (`\"6f1c…\"`) or bare. The application attaches where the answers are kept, `IdempotencyRecords.create().configure({ store: 'main' }).attach()`, and a lock store, `LockRecords.create().configure({ store: 'main' }).attach()` (below). Why the client makes the key: only the client knows that two sends are one intent; the server sees two equal bodies either way, and two riders may well rent the same bike model one after the other. It is not the idempotency key a payment driver sends to its provider: that one keeps the provider from charging twice, this one keeps your route from running twice.",
     examples: [
       {
         id: 'sessions-idempotency',
@@ -1007,9 +1006,7 @@ import { Field, Input, Output, type HandlerContext } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HTTP_RESPONSE, HttpServerHost } from '@leyyo/server';
 import { idempotency, Idempotent } from '@leyyo/caller-idempotency';
-import { memoryIdempotencyStore } from '@leyyo/caller-testing'; // hide
 import { locks } from '@leyyo/lock'; // hide
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
@@ -1040,8 +1037,8 @@ class RentalController {
   }
 }
 
-// src/main.ts: idempotency.use(recordsIdempotencyStore({ store: 'main' })); locks.use(recordsLockStore({ store: 'main' }));
-${CALLER('RentalController', '{}', 'idempotency.use(memoryIdempotencyStore()); locks.use(memoryLockStore());')}
+// src/main.ts: IdempotencyRecords.create().configure({ store: 'main' }).attach(); LockRecords.create().configure({ store: 'main' }).attach();
+${CALLER('RentalController', '{}', "idempotency.attachMemory('main', { memory: { reason: 'an example' } }); locks.attachMemory('main', { memory: { reason: 'an example' } });")}
 const riderApp = newCaller(); // hide
 
 const ride = { headers: { 'Idempotency-Key': '6f1c2e0a-9b7d-4c1e-8a52-3f0d9e7b1c44' }, body: { bikeId: 'b-17' } };
@@ -1066,9 +1063,7 @@ import { Field, Input, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { idempotency, Idempotent } from '@leyyo/caller-idempotency'; // hide
-import { memoryIdempotencyStore } from '@leyyo/caller-testing'; // hide
 import { locks } from '@leyyo/lock'; // hide
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
@@ -1096,7 +1091,7 @@ class RentalController {
   }
 }
 
-${CALLER('RentalController', '{}', 'idempotency.use(memoryIdempotencyStore()); locks.use(memoryLockStore());')}
+${CALLER('RentalController', '{}', "idempotency.attachMemory('main', { memory: { reason: 'an example' } }); locks.attachMemory('main', { memory: { reason: 'an example' } });")}
 const riderApp = newCaller(); // hide
 const key = { 'Idempotency-Key': '6f1c2e0a-9b7d-4c1e-8a52-3f0d9e7b1c44' };
 
@@ -1129,9 +1124,7 @@ import { Field, Input, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { idempotency, Idempotent } from '@leyyo/caller-idempotency'; // hide
-import { memoryIdempotencyStore } from '@leyyo/caller-testing'; // hide
 import { locks } from '@leyyo/lock'; // hide
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
@@ -1162,7 +1155,7 @@ class RentalController {
   }
 }
 
-${CALLER('RentalController', '{}', 'idempotency.use(memoryIdempotencyStore()); locks.use(memoryLockStore());')}
+${CALLER('RentalController', '{}', "idempotency.attachMemory('main', { memory: { reason: 'an example' } }); locks.attachMemory('main', { memory: { reason: 'an example' } });")}
 const riderApp = newCaller(); // hide
 const ride = { headers: { 'Idempotency-Key': '9a3e5c71-2d48-4b0f-b6e1-7c2f8d4a9e10' }, body: { bikeId: 'b-17' } };
 
@@ -1203,9 +1196,7 @@ import { Field, Input, Output } from '@leyyo/core';
 import { OnJob, QueueHost, Worker, queues } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing'; // hide
 import { idempotency, Idempotent } from '@leyyo/caller-idempotency';
-import { memoryIdempotencyStore } from '@leyyo/caller-testing'; // hide
 import { locks } from '@leyyo/lock'; // hide
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 class ChargeRide {
@@ -1229,8 +1220,8 @@ class RideChargeWorker {
   }
 }
 
-// src/main.ts: idempotency.use(recordsIdempotencyStore({ store: 'main' })); locks.use(recordsLockStore({ store: 'main' }));
-const app = await testKit.app({ classes: [QueueHost, RideChargeWorker], setup: () => { QueueMemory.configure({}).attach(); idempotency.use(memoryIdempotencyStore()); locks.use(memoryLockStore()); } }); // hide
+// src/main.ts: IdempotencyRecords.create().configure({ store: 'main' }).attach(); LockRecords.create().configure({ store: 'main' }).attach();
+const app = await testKit.app({ classes: [QueueHost, RideChargeWorker], setup: () => { QueueMemory.configure({}).attach(); idempotency.attachMemory('main', { memory: { reason: 'an example' } }); locks.attachMemory('main', { memory: { reason: 'an example' } }); } }); // hide
 
 // src/rentals/rental.service.ts: the ride ended
 const job = { data: { rentalId: 'r-4101', amountCents: 450 }, headers: { 'idempotency-key': 'charge-r-4101' } };
@@ -1256,9 +1247,7 @@ import { OnJob, QueueHost, Worker, queues } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing'; // hide
 import type { IdempotencyKey, Integer, PlainText } from '@leyyo/rule-types';
 import { idempotency, Idempotent } from '@leyyo/caller-idempotency';
-import { memoryIdempotencyStore } from '@leyyo/caller-testing'; // hide
 import { locks } from '@leyyo/lock'; // hide
-import { memoryLockStore } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const FQN = defineNamespace('velo.payments');
@@ -1283,7 +1272,7 @@ export class RefundWorker {
 }
 // compiled-end
 
-const app = await testKit.app({ classes: [QueueHost, RefundWorker], setup: () => { QueueMemory.configure({}).attach(); idempotency.use(memoryIdempotencyStore()); locks.use(memoryLockStore()); } }); // hide
+const app = await testKit.app({ classes: [QueueHost, RefundWorker], setup: () => { QueueMemory.configure({}).attach(); idempotency.attachMemory('main', { memory: { reason: 'an example' } }); locks.attachMemory('main', { memory: { reason: 'an example' } }); } }); // hide
 // what the bridge adds: a body, no headers
 const job = { data: { requestId: 'desk-2291', rentalId: 'r-4101', amountCents: 450 } };
 await queues.get().add('payments.refund-ride', job);
@@ -1303,7 +1292,7 @@ await app.stop(); // hide`,
     principles: ['single-source'],
     label: 'Where the answers are kept',
     summary:
-      'There is no default store: an idempotent route called before `idempotency.use(store)` is the developer error `leyyo.caller.idempotency.no-store`, and a second `use` is `leyyo.caller.idempotency.store-set`. In production the store is `recordsIdempotencyStore({ store })` of `@leyyo/caller-idempotency-records`: one collection, `caller.idempotency` (written `leyyo_caller_idempotency`, the prefix is `RECORD_TABLE_PREFIX`), on the system records of `@leyyo/record`, on the record store the service already has (`main` when left out): PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, with no driver of its own. Every write goes by revision and every time by the store’s clock (its offset kept `clockRefreshMs`, 10 s), so the pods agree on when an answer ends. `leyyo run core.schema` makes the collection in the deploy (the step `records.caller.main` of the record layer, the same one as the sessions’), and in development and test the store makes it itself before its check, at the loop’s start or at `open()`, which idempotency calls before the first idempotent call, so on a fresh database a developer needs neither the command nor a call of `ensure()`; `await store.ensure()` does it by hand, for a script. In staging and production both only check that it is there: a missing table or index stops the start of the application (through `entityLoops`), or the first idempotent call where the store is in no loop, with `leyyo.record.missing-collection` (the system records of the entity page), and a start that stops starts no loop; `entityLoops.add(store)` removes the ended records every `expireEveryMs` (10 minutes) while the application runs, and on a platform cron each tick removes them once. An ended record reads as absent at once, removed or not; the removal only frees space. `memoryIdempotencyStore()` of `@leyyo/caller-testing` is for tests and scripts: each pod would keep its own keys and a restart loses them. How to choose: the records store on the record store of the service, always; the memory store in tests. Why no Redis store: answers are data that must survive, and a Redis that runs without disk loses them at its next restart, when a retry would run a payment again. The packages are experimental (0.1): no stability promise yet.',
+      "`@Idempotent` uses the store attached as `main`; a name attached twice is the developer error `leyyo.caller.idempotency.name-taken`. In production the application attaches it with `IdempotencyRecords.create().configure({ store })` and `attach()` of `@leyyo/caller-idempotency-records` (a second `configure` is `leyyo.caller.idempotency.records.configured`, an `attach()` without it `leyyo.caller.idempotency.records.not-configured`): one collection, `caller.idempotency` (written `leyyo_caller_idempotency`, the prefix is `RECORD_TABLE_PREFIX`), on the system records of `@leyyo/record`, on the record store the service already has, by its name: PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Couchbase, Cosmos DB, Firestore or DynamoDB, with no driver of its own. Every write goes by revision and every time by the store’s clock (its offset kept `clockRefreshMs`, 10 s), so the pods agree on when an answer ends. `leyyo run core.schema` makes the collection in the deploy (the step `records.caller.main` of the record layer, the same one as the sessions’), and in development and test the store makes it itself before its check, at the loop’s start or at `open()`, which idempotency calls before the first idempotent call, so on a fresh database a developer needs neither the command nor a call of `ensure()`; `await store.ensure()` does it by hand, for a script. In staging and production both only check that it is there: a missing table or index stops the start of the application (through `entityLoops`), or the first idempotent call where the store is in no loop, with `leyyo.record.missing-collection` (the system records of the entity page), and a start that stops starts no loop; `attach()` hands the store to `idempotency` and adds it to `entityLoops` of `@leyyo/entity`, which removes the ended records every `expireEveryMs` (10 minutes) while the application runs, and on a platform cron each tick removes them once. An ended record reads as absent at once, removed or not; the removal only frees space. `idempotency.attach(name, store)` takes an `IdempotencyStore` of your own, and `idempotency.get(name?)` answers an attached one. Without an attached `main`, a memory store is made when it is first needed (`idempotency.attachMemory(name?, { clock?, maxRecords?, memory? })` attaches one by hand): it is lost on a restart and not shared by the pods, so in `development` and `test` it runs with a developer warning (`leyyo.caller.idempotency.memory`), elsewhere (`DEPLOY_ENV`) only with a reason, `attachMemory('main', { memory: { reason } })` or `CALLER_IDEMPOTENCY_MEMORY_REASON`; without one it is `leyyo.caller.idempotency.memory-refused`, which stops the start when `@Idempotent` is used (`IdempotencyHost` checks the setup) instead of the first call with a key. How to choose: the records store on the record store of the service, always; the memory store in tests. Why no Redis store: answers are data that must survive, and a Redis that runs without disk loses them at its next restart, when a retry would run a payment again. The packages are experimental (0.1): no stability promise yet.",
     examples: [
       {
         id: 'sessions-idempotency-store',
@@ -1316,13 +1305,12 @@ await app.stop(); // hide`,
 import { Field, Input, Output } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
-import { entityLoops } from '@leyyo/entity';
 import { RecordStoreHost } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
-import { idempotency, Idempotent } from '@leyyo/caller-idempotency';
-import { recordsIdempotencyStore } from '@leyyo/caller-idempotency-records';
+import { Idempotent } from '@leyyo/caller-idempotency';
+import { IdempotencyRecords } from '@leyyo/caller-idempotency-records';
 import { locks } from '@leyyo/lock'; // hide
-import { fakeLockClock, memoryLockStore } from '@leyyo/lock-testing'; // hide
+import { fakeLockClock } from '@leyyo/lock-testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';
 
@@ -1352,11 +1340,10 @@ class WalletController {
 }
 
 const postgresClock = fakeLockClock(Date.now()); // hide
-// src/main.ts
-const answers = recordsIdempotencyStore({ store: 'main', clockRefreshMs: 0 }); // the record store the rentals use
-idempotency.use(answers);
-entityLoops.add(answers); // checks the table at the start, then removes the ended answers every 10 minutes
-${CALLER('WalletController, RecordStoreHost', '{}', 'MemoryRecordStore.create().clock(() => postgresClock.now()).attach(); locks.use(memoryLockStore());')}
+// src/main.ts: the record store the rentals use; attach() also adds the store to entityLoops,
+// which checks the table at the start, then removes the ended answers every 10 minutes
+IdempotencyRecords.create().configure({ store: 'main', clockRefreshMs: 0 }).attach();
+${CALLER('WalletController, RecordStoreHost', '{}', "MemoryRecordStore.create().clock(() => postgresClock.now()).attach(); locks.attachMemory('main', { memory: { reason: 'an example' } });")}
 const riderApp = newCaller(); // hide
 const topUp = { headers: { 'Idempotency-Key': 'c41d7e2b-5f90-4a8e-9b3c-1e6d2f7a8b05' }, body: { eur: 20 } };
 
@@ -1378,7 +1365,7 @@ await app.stop(); // hide`,
     principles: ['solid-d'],
     label: 'A store of your own, and testing',
     summary:
-      'A store the platform has none for implements `IdempotencyStore` of `@leyyo/caller-idempotency`: `name` for the logs, `open()` (once, before the first use), `now()` (the store’s clock in milliseconds), `get(key)` (the value and its revision, or `undefined`), `insert(key, value, ttlMs)` when there is none (the new revision, or `undefined` when a live record is there), `update(key, revision, value, ttlMs)` and `remove(key, revision)` only while the revision is the same. Keys are SHA-256 digests in hex, values plain JSON objects the store never reads into; every write is atomic for its key across pods (of many `insert`s one wins), and a record lives `ttlMs` from its last write by the store’s clock, an ended one absent for every method. The contract is that small so a store of records with a revision and an expiry can carry it; a store on a database the record stores already reach needs none of it, `@leyyo/caller-idempotency-records` is a few calls on `@leyyo/record`. `idempotencyStoreSuite(name, open, { ttlMs? })` under `@leyyo/caller-testing/suite` (it needs Vitest) is the suite every store passes; `open` gives `{ store, advance? }`, and without `advance` it waits real time, with records of 600 ms. For the tests of an application, `memoryIdempotencyStore({ clock?, maxRecords? })` of `@leyyo/caller-testing` keeps the keys in memory (10,000 at most, the oldest goes first), with `size`, `keys()` and `peek(key)` to look at what reached it, and `memoryLockStore()` of `@leyyo/lock-testing` holds the running calls; between tests `testResets.$testRun()` of `@leyyo/core` forgets the store, so each test attaches its own.',
+      "A store the platform has none for implements `IdempotencyStore` of `@leyyo/caller-idempotency`: `name` for the logs, `open()` (once, before the first use), `now()` (the store’s clock in milliseconds), `get(key)` (the value and its revision, or `undefined`), `insert(key, value, ttlMs)` when there is none (the new revision, or `undefined` when a live record is there), `update(key, revision, value, ttlMs)` and `remove(key, revision)` only while the revision is the same. Keys are SHA-256 digests in hex, values plain JSON objects the store never reads into; every write is atomic for its key across pods (of many `insert`s one wins), and a record lives `ttlMs` from its last write by the store’s clock, an ended one absent for every method. The contract is that small so a store of records with a revision and an expiry can carry it; a store on a database the record stores already reach needs none of it, `@leyyo/caller-idempotency-records` is a few calls on `@leyyo/record`. `idempotencyStoreSuite(name, open, { ttlMs? })` under `@leyyo/caller-testing/suite` (it needs Vitest) is the suite every store passes; `open` gives `{ store, advance? }`, and without `advance` it waits real time, with records of 600 ms. The application attaches a store of its own with `idempotency.attach('main', store)`. For the tests of an application, `idempotency.attachMemory('main', { clock?, maxRecords? })` keeps the keys in memory (10,000 at most, the oldest goes first) and answers the store, with `size`, `keys()` and `peek(key)` to look at what reached it (`memoryIdempotencyStore()` of `@leyyo/caller-idempotency` makes one without attaching it, e.g. for the suite), and `locks.attachMemory()` of `@leyyo/lock` holds the running calls; between tests `testResets.$testRun()` of `@leyyo/core` forgets the store, so each test attaches its own.",
     examples: [
       {
         id: 'sessions-idempotency-own-store',

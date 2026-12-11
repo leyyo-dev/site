@@ -297,12 +297,10 @@ const main = (step: MainStep): string => {
   return [
     '// Starts the application: `npm run dev` while you work, `npm start` for the built one.',
     "import { lifecycle } from '@leyyo/core';",
-    ...(isEvents ? ["import { brokers } from '@leyyo/broker';"] : []),
     "import { BROKER_KAFKA_CONFIG, BrokerKafka } from '@leyyo/broker-kafka';",
     "import { caller } from '@leyyo/caller';",
-    isEvents
-      ? "import { entityContext, entityLoops, OutboxRelay } from '@leyyo/entity';"
-      : "import { entityContext } from '@leyyo/entity';",
+    "import { entityContext } from '@leyyo/entity';",
+    ...(isEvents ? ["import { EntityOutbox } from '@leyyo/entity/outbox';"] : []),
     "import { PostgresRecordStore } from '@leyyo/record-postgres';",
     "import { dataProtection } from '@leyyo/protect';",
     "import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';",
@@ -340,7 +338,7 @@ const main = (step: MainStep): string => {
     ...(isEvents
       ? [
           '// Sends the events of the outbox to Kafka, from the start until the drain.',
-          'entityLoops.add(new OutboxRelay({ broker: brokers.get() }));',
+          "EntityOutbox.create().configure({ broker: 'main' }).attach();",
         ]
       : []),
     'QueuePgboss.create()',
@@ -357,7 +355,7 @@ const main = (step: MainStep): string => {
     '// The secret, the issuers and the audiences of the tokens come from SECURITY_JWT_*.',
     'VeloSecurityProvider.create().attach();',
     '// The keys of data protection, wrapped by PROTECT_MASTER_KEYS, in the database of the service.',
-    'dataProtection.configure({ store: new SqlKeyStore() });',
+    "dataProtection.attach('main', new SqlKeyStore());",
     '',
     'await lifecycle.start();',
     '',
@@ -699,7 +697,8 @@ const FLEET_TEST = `import { strict as assert } from 'node:assert';
 import { describe, test } from 'vitest';
 import { brokers } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing';
-import { InvalidFilterError, OutboxRelay, RevisionConflictError } from '@leyyo/entity';
+import { InvalidFilterError, RevisionConflictError } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing';
 import { MemoryRecordStore } from '@leyyo/record/testing';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
@@ -717,6 +716,7 @@ import { as, attachSecurity, SECURITY_CONFIG } from './security.ts';
 
 describe('the fleet as entities', () => {
   // The entities on the memory store, the events on the memory broker: no container.
+  let outbox: ReturnType<EntityOutbox['attach']>;
   const app = vitestKit.useTestApp({
     config: {
       SQL_SQLITE_FILE: ':memory:',
@@ -728,13 +728,14 @@ describe('the fleet as entities', () => {
       SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach();
       MemoryRecordStore.create().attach();
       BrokerMemory.create().configure({}).attach();
+      outbox = EntityOutbox.create().configure({ broker: 'main' }).attach();
       attachSecurity();
     },
   });
   const bus = (): BrokerMemory => brokers.get() as BrokerMemory;
   /** Sends what the writes left in the outbox; the listeners handle it before it answers. */
   const relay = (): Promise<void> =>
-    drainOutbox(new OutboxRelay({ broker: bus() }), () => bus().drain());
+    drainOutbox(outbox, () => bus().drain());
 
   test('a bike keeps its brand as a ref, and a list filters on its country', async () => {
     const desk = await as('desk');

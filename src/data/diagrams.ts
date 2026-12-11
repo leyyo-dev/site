@@ -111,7 +111,7 @@ export const DIAGRAMS: readonly Diagram[] = [
     actors: [
       { id: 'service', label: 'Rentals service' },
       { id: 'db', label: 'Database' },
-      { id: 'relay', label: 'OutboxRelay (any pod)' },
+      { id: 'relay', label: 'the relay of @leyyo/outbox (any pod)' },
       { id: 'broker', label: 'Broker' },
       { id: 'billing', label: 'Billing' },
     ],

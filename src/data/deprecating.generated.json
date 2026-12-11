@@ -185,17 +185,17 @@
       },
       {
         "label": "Rental",
-        "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    },\n    \"hold\": {\n      \"enum\": [\n        \"active\",\n        \"on-hold\",\n        \"legacy-hold\"\n      ],\n      \"description\": \"Deprecated values: \\\"legacy-hold\\\" (since 2.4, removed in 3.0; use on-hold).\",\n      \"x-deprecated-values\": [\n        {\n          \"value\": \"legacy-hold\",\n          \"since\": \"2.4\",\n          \"removeIn\": \"3.0\",\n          \"use\": \"on-hold\"\n        }\n      ]\n    },\n    \"street\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"deprecated\": true\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"hold\"\n  ]\n}"
+        "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n    },\n    \"hold\": {\n      \"enum\": [\n        \"active\",\n        \"on-hold\",\n        \"legacy-hold\"\n      ],\n      \"description\": \"Deprecated values: \\\"legacy-hold\\\" (since 2.4, removed in 3.0; use on-hold).\",\n      \"x-leyyo\": {\n        \"deprecatedValues\": [\n          {\n            \"value\": \"legacy-hold\",\n            \"since\": \"2.4\",\n            \"removeIn\": \"3.0\",\n            \"use\": \"on-hold\"\n          }\n        ]\n      }\n    },\n    \"street\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"deprecated\": true\n    }\n  },\n  \"required\": [\n    \"id\",\n    \"hold\"\n  ]\n}"
       }
     ],
     "deprecating-asyncapi": [
       {
         "label": "BillingListener.created",
-        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-created\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-created/messages/rentals.rental-created\"\n    }\n  ],\n  \"x-leyyo-group\": \"rentals.billing\",\n  \"deprecated\": true\n}"
+        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-created\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-created/messages/rentals.rental-created\"\n    }\n  ],\n  \"x-leyyo\": {\n    \"group\": \"rentals.billing\"\n  },\n  \"deprecated\": true\n}"
       },
       {
         "label": "LegacyListener.ended",
-        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-ended\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-ended/messages/rentals.rental-ended\"\n    }\n  ],\n  \"x-leyyo-group\": \"rentals.legacy\"\n}"
+        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-ended\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-ended/messages/rentals.rental-ended\"\n    }\n  ],\n  \"x-leyyo\": {\n    \"group\": \"rentals.legacy\"\n  }\n}"
       }
     ],
     "deprecating-build": [

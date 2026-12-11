@@ -19,7 +19,7 @@
     "brokers-listeners-interface": [
       {
         "label": "refused",
-        "code": "[\n  \"$.bikeId: Expected leyyo.core.PlainText at $.bikeId, got string\",\n  \"$.hours: Must be an integer of at least 1\"\n]"
+        "code": "[\n  \"$.bikeId: Expected leyyo.core.PlainText at $.bikeId, got string (empty)\",\n  \"$.hours: Must be an integer of at least 1\"\n]"
       },
       {
         "label": "log line (info)",

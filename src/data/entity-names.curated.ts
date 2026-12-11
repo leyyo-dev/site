@@ -164,7 +164,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'RELATION_KEYWORD',
-        what: 'the keyword of a relation field in its JSON Schema (OpenAPI, AsyncAPI, `schemaOf` of `@leyyo/doc`): `x-leyyo-relation: { target, kind, role }`',
+        what: 'the keyword of a relation field in its JSON Schema (OpenAPI, AsyncAPI, `schemaOf` of `@leyyo/doc`): `x-leyyo.relation: { target, kind, role }`',
       },
       {
         name: 'EntityField',
@@ -301,7 +301,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'EntityLoops',
-        what: 'the type of `entityLoops`: the loops the lifecycle starts when the application is ready and stops when it drains, e.g. `entityLoops.add(new OutboxRelay({ broker }))`. Opt-in: a loop not added there is started and stopped by the application',
+        what: 'the type of `entityLoops`: the loops the lifecycle starts when the application is ready and stops when it drains, e.g. `entityLoops.add(new EntityWorker())`. Opt-in: a loop not added there is started and stopped by the application',
       },
       {
         name: 'BulkStalledError',

@@ -178,7 +178,7 @@ await asl.run('http', () => permissions());`,
     id: 'across',
     label: 'Across services',
     summary:
-      'A field marked `propagate` (the language, a tenant) travels to the services the call reaches, in the W3C `baggage` header that the clients of leyyo (`HttpClient` and `GrpcClient` for a service of the same system, never for a third party; brokers) write on their own through `propagation.toHeaders`: one entry per field, its FQN as the key and its value as percent-encoded JSON. A standard header is used because one header serves HTTP calls and the headers of messages alike, and OpenTelemetry shares it. Only marked fields travel, and personal data never does: a field marked both `pii` and `propagate` is refused when the rule set is defined (`leyyo.core.asl.propagate-pii`). On the other side a server calls `propagation.fromInbound` as a call starts, and the values are a suggestion: nothing is trusted by default, so the baggage is read only from a kind of call the service trusts (its transport’s `isBaggageTrusted`, or `PROPAGATION_TRUSTED_KINDS`), and a local set replaces an incoming value, even of a `setOnce` field; only then is the field frozen.',
+      'A field marked `propagate` (the language, a tenant) travels to the services the call reaches, in the W3C `baggage` header that the clients of leyyo (`HttpClient` and `GrpcClient` for a service of the same system, never for a third party; brokers) write on their own through `propagation.toHeaders`: one entry per field, its FQN as the key and its value as percent-encoded JSON. A standard header is used because one header serves HTTP calls and the headers of messages alike, and OpenTelemetry shares it. Only marked fields travel, and personal data never does: a field marked both `pii` and `propagate` is refused when the rule set is defined (`leyyo.core.asl.propagate-pii`). Every propagated field is bounded, since it ends up in a header: a text by `maxLength` and a list or a map by `maxItems` in its rule, numbers, flags, dates and enums by their type. At start the worst case of all propagated fields, counted in header bytes, must fit `PROPAGATION_MAX_BYTES` (4096 by default): a field without a bound is `leyyo.core.propagation.unbounded`, a sum past the budget `leyyo.core.propagation.over-budget`, and a value past its limit is refused when set (`leyyo.core.asl.over-limit`). `propagation.onOutbound(callback)` runs a callback first in every `toHeaders`, so a package can make a field only when a call leaves. On the other side a server calls `propagation.fromInbound` as a call starts, and the values are a suggestion: nothing is trusted by default, so the baggage is read only from a kind of call the service trusts (its transport’s `isBaggageTrusted`, or `PROPAGATION_TRUSTED_KINDS`), and a local set replaces an incoming value, even of a `setOnce` field; only then is the field frozen.',
     examples: [
       {
         id: 'asl-across',
@@ -193,8 +193,8 @@ import { asl, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
 const FQN = defineNamespace('velo.shop');
 
 const travel = defineAslRules<{ locale: string; tenant: string; userId: string }>(FQN.of('TravelContext'), {
-  locale: { type: 'leyyo.core.PlainText', propagate: true },
-  tenant: { type: 'leyyo.core.PlainText', propagate: true, setOnce: true },
+  locale: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 35 },
+  tenant: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 36, setOnce: true },
   userId: { type: 'leyyo.core.PlainText', pii: true }, // never leaves the service
 });
 
@@ -219,8 +219,8 @@ import { asl, defineAslRules, defineNamespace, propagation } from '@leyyo/core';
 const FQN = defineNamespace('velo.billing');
 
 const travel = defineAslRules<{ locale: string; tenant: string }>(FQN.of('TravelContext'), {
-  locale: { type: 'leyyo.core.PlainText', propagate: true },
-  tenant: { type: 'leyyo.core.PlainText', propagate: true, setOnce: true },
+  locale: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 35 },
+  tenant: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 36, setOnce: true },
 });
 
 // the headers of the shop's request
@@ -293,6 +293,7 @@ await app.stop(); // hide`,
         code: `// src/fleet/battery-check.scheduler.ts
 import { callHandler, defineNamespace, Fqn } from '@leyyo/core';
 import { BaseScheduler, Scheduler } from '@leyyo/scheduler';
+import { schedulers } from '@leyyo/scheduler'; // hide
 import { schedulerTesting } from '@leyyo/scheduler/testing'; // hide
 
 const FQN = defineNamespace('velo.fleet');
@@ -305,6 +306,7 @@ class BatteryCheckScheduler extends BaseScheduler<{ source?: string }> {
   }
 }
 
+schedulers.attachMemory('main', { memory: { reason: 'an example' } }); // hide
 const run = await schedulerTesting.run(BatteryCheckScheduler); // hide
 out('run.result', run.result);`,
       },
@@ -453,7 +455,7 @@ import { asl, aslInboundFilter, defineAslRules, defineNamespace, propagation } f
 const FQN = defineNamespace('velo.shop');
 
 const branch = defineAslRules<{ tenant: string }>(FQN.of('BranchContext'), {
-  tenant: { type: 'leyyo.core.PlainText', propagate: true },
+  tenant: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 36 },
 });
 
 const BRANCHES = ['izmir', 'berlin'];

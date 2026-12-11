@@ -102,7 +102,7 @@ import { asl, correlation, defineAslRules, defineNamespace, propagation } from '
 const FQN = defineNamespace('velo.shop');
 
 const shop = defineAslRules<{ tenant: string }>(FQN.of('CarryContext'), {
-  tenant: { type: 'leyyo.core.PlainText', propagate: true },
+  tenant: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 36 },
 });
 
 const headers: Record<string, string> = { accept: 'application/json' }; // the shop's own header

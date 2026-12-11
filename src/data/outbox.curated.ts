@@ -389,7 +389,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'The relay',
     summary:
-      "`OutboxRelay` reads the oldest events, sends each and deletes it once sent: to a broker (`new OutboxRelay({ broker: brokers.get('main') })`, every event on its own topic with the URN as its key, so a partitioned broker keeps a record’s events in one partition), or, in a service without a broker, to handlers in the same process (`{ handlers: [worker, feeder] }`, each an `OutboxHandler`), one after the other. `entityLoops.add(relay)` hands it to the lifecycle: started when the application is ready, stopped when it drains; it runs a round, waits `OutboxSettings.intervalMs` (1 s) when it found less than a batch, and runs again. `relay.runOnce()` is one round and answers how many events it sent; the next round finds nothing left. Delivery is at least once: a pod that dies after the send and before the delete sends the event again, so a handler is written to take the same event twice (a receipt keyed by the rental, a counter that remembers what it counted). Which pod runs it? Every pod may: a relay claims each event before it sends it, so two relays never send one event (see order and claims).",
+      "The relay of `@leyyo/outbox` reads the oldest events, sends each and deletes it once sent. `EntityOutbox.create().configure({ ... }).attach()`, from the subpath `@leyyo/entity/outbox`, sets up the outbox `main` of the repositories: to a broker (`{ broker: 'main' }`, named, loaded with the first event, or given; every event on its own topic with the URN as its key, so a partitioned broker keeps a record’s events in one partition), or, in a service without a broker, to handlers in the same process (`{ handlers: [worker, feeder] }`, each an `OutboxHandler`), one after the other. `OutboxHost` of `@leyyo/outbox` puts the outboxes into the lifecycle: it starts the relays once the start succeeded and stops them at drain; a relay waits `OutboxSettings.intervalMs` (1 s) between rounds when nothing was due. `outbox.runOnce()` sends one batch by hand and answers how many events it sent; the next round finds nothing left. `outboxes.get('main').tick(deadline)` sends batches for a platform cron. Delivery is at least once: a pod that dies after the send and before the delete sends the event again, so a handler is written to take the same event twice (a receipt keyed by the rental, a counter that remembers what it counted). Which pod runs it? Every pod may: a relay claims each event before it sends it, so two relays never send one event (see order and claims).",
     examples: [
       {
         id: 'outbox-handlers',
@@ -400,7 +400,8 @@ await app.stop(); // hide`,
         logs: false,
         code: `// src/main.ts
 import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
+import { Entity, Repo, type OutboxHandler } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
@@ -417,9 +418,9 @@ const rides = new RideRepo();
 await rides.insert({ id: 'ride-7', bike: 'b-17', status: 'open' });
 await rides.update('ride-7', { status: 'closed' }, { revision: 1, events: [{ topic: 'velo.rental.rental-closed', data: { minutes: 25 } }] });
 
-// In the app: entityLoops.add(relay), and the lifecycle runs a round every second
-const relay = new OutboxRelay({ handlers: [receipts, stats] }); // later: { broker: brokers.get('main') }
-const sentCount = await relay.runOnce();
+// In the app OutboxHost of @leyyo/outbox starts the relay, and it runs a round every second
+const outbox = EntityOutbox.create().configure({ handlers: [receipts, stats] }).attach(); // later: { broker: 'main' }
+const sentCount = await outbox.runOnce();
 out('sentCount', sentCount);
 out('handled', handled);
 await app.stop(); // hide`,
@@ -468,18 +469,19 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'A send that fails',
     summary:
-      'Two kinds of failure, told apart by the error. An unavailable broker or handler (`ServiceUnavailableError`) stops the round: the round throws it, nothing is wrong with the events, so none counts a failure (their `attempts` stay 0) and they all wait for the next round; an hour of broker outage never parks a healthy event. Any other failure is the event’s own: it counts `attempts`, keeps the name of the error in `failure` and waits until `retryAt` (`OutboxSettings.retryMs`, 1 s, doubling up to 5 minutes), while the round goes on with the events of other records. The later events of its record wait behind it, so a consumer never sees an update of a trip before its creation. After `OutboxSettings.maxAttempts` (10) failures the event is parked (`parkedAt`) and logged as an error: it stays in the outbox, is never sent again, and the events of its record go on; an operator removes `parkedAt` to send it once more.',
+      'Two kinds of failure, told apart by the error. An unavailable broker or handler (`ServiceUnavailableError`) stops the round: the round throws it, nothing is wrong with the events, so none counts a failure (their `attempts` stay 0) and they all wait for the next round; an hour of broker outage never parks a healthy event. Any other failure is the event’s own: it counts `attempts`, keeps the name of the error in `failure` and waits until `retryAt` (`OutboxSettings` of `@leyyo/outbox`: `retryMs`, 1 s, doubling up to 5 minutes), while the round goes on with the events of other records. The later events of its record wait behind it, so a consumer never sees an update of a trip before its creation. After `OutboxSettings.maxAttempts` (10) failures the event is parked (`parkedAt`) and logged as an error: it stays in the outbox and holds the later events of its record until an operator removes `parkedAt`, while the events of other records flow. A `DeveloperError` (a mistake in the code or its setup) parks it at the first failure, since a retry would not fix it, and so does an error with a client status (4xx) other than 408, 409, 423, 425 and 429, since the target refuses the message as it is.',
     examples: [
       {
         id: 'outbox-failures',
-        title: 'One rejected event must not hold up the rest',
+        title: 'A rejected event, and the update that waits behind it',
         intro:
-          'Billing had no tariff yet for a new e-bike model and rejected the trip’s "created" event. The trip’s update waited behind it, so billing never saw an update of a trip it did not know. With `maxAttempts: 2` the second rejection parks the event for a person, and the update goes out.',
+          'Billing had no tariff yet for a new e-bike model and rejected the trip’s "created" event. The trip’s update waited behind it, so billing never saw an update of a trip it did not know. With `maxAttempts: 2` the second rejection parks the event for a person; the update keeps waiting behind it until someone removes `parkedAt`, and the events of other trips go on.',
         kind: 'run',
         logs: false,
         code: `// src/billing/billing.handler.ts
 import { ConflictError, defineNamespace, Field } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
+import { Entity, Repo, type OutboxHandler } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -501,13 +503,13 @@ ${OUTBOX_APP}
 const trips = new TripRepo();
 await trips.insert({ id: 'trip-3', bike: 'b-17', status: 'open' });
 await trips.update('trip-3', { status: 'closed' }, { revision: 1 });
-const relay = new OutboxRelay({ handlers: [billing], retryMs: 5, maxAttempts: 2 });
+const outbox = EntityOutbox.create().configure({ handlers: [billing], retryMs: 5, maxAttempts: 2 }).attach();
 
-out('first round', await relay.runOnce());
+out('first round', await outbox.runOnce());
 out('waiting', (await outboxEvents()).map((e) => ({ topic: e['topic'], attempts: e['attempts'], failure: e['failure'] })));
 
 await new Promise((resolve) => setTimeout(resolve, 20)); // hide
-out('second round', await relay.runOnce());
+out('second round', await outbox.runOnce());
 out('parked', (await outboxEvents()).filter((e) => e['parkedAt'] !== undefined).map((e) => e['topic']));
 out('billed', billed);
 await app.stop(); // hide`,
@@ -521,7 +523,8 @@ await app.stop(); // hide`,
         logs: false,
         code: `// src/billing/billing.handler.ts
 import { defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
+import { Entity, Repo, type OutboxHandler } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
@@ -538,10 +541,10 @@ const billing: OutboxHandler = {
 ${OUTBOX_APP}
 const tours = new TourRepo();
 await tours.insert({ id: 'tour-8', bike: 'b-18', status: 'open' });
-const relay = new OutboxRelay({ handlers: [billing] });
+const outbox = EntityOutbox.create().configure({ handlers: [billing] }).attach();
 
 try {
-  await relay.runOnce();
+  await outbox.runOnce();
 } catch (e) {
   out('error', (e as Error).name);
 }
@@ -904,7 +907,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Mistakes',
     summary:
-      'Mistakes in the code fail at once with a developer error, a kebab-case key and a hint, never later in production. A relay sends to a broker or to handlers, one of them (`An outbox relay sends to a broker or to handlers in the process, one of them`). An event topic is the caller’s own, dotted lowercase kebab-case, never starting with `leyyo.` (the platform’s own topics live there) and never ending in `.dlq` (the broker refuses those). A saga needs steps (`The saga velo.rental.Empty has no steps`), each with a kebab-case name of its own (`Charge Card` is `Invalid name in a step of the saga ...`) and a `run` or a `waitFor`, never both (a `waitFor` with an event name, a key function and a `timeoutMs` from 1 when given; an `awaitReply` only beside a `run`, with a `timeoutMs` from 1 when given), and a saga `timeoutMs` is a whole number from 1; its FQN gives its topics, so one that gives no valid topic is refused when it is defined (`leyyo.rental.Mine cannot name a saga`), and so is a second saga of the same FQN.',
+      'Mistakes in the code fail at once with a developer error, a kebab-case key and a hint, never later in production. An entity outbox sends to a broker or to handlers, one of them (`leyyo.entity.outbox.invalid-target`: `An entity outbox sends to a broker or to handlers in the process, one of them`). An event topic is the caller’s own, dotted lowercase kebab-case, never starting with `leyyo.` (the platform’s own topics live there) and never ending in `.dlq` (the broker refuses those). A saga needs steps (`The saga velo.rental.Empty has no steps`), each with a kebab-case name of its own (`Charge Card` is `Invalid name in a step of the saga ...`) and a `run` or a `waitFor`, never both (a `waitFor` with an event name, a key function and a `timeoutMs` from 1 when given; an `awaitReply` only beside a `run`, with a `timeoutMs` from 1 when given), and a saga `timeoutMs` is a whole number from 1; its FQN gives its topics, so one that gives no valid topic is refused when it is defined (`leyyo.rental.Mine cannot name a saga`), and so is a second saga of the same FQN.',
     examples: [
       {
         id: 'outbox-mistakes',
@@ -1266,31 +1269,35 @@ npx vitest run                                         the suite is skipped`,
     level: 'extend',
     label: 'The packages',
     summary:
-      '`@leyyo/entity` holds the outbox: `OutboxRelay`, `OutboxSettings`, `entityLoops`, the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every record store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run and one delayer contract for their waits and deadlines (`sagas.use({ delayer })`, `delayedDelayer` of `@leyyo/flow-entity` in production); each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default). `@leyyo/flow-saga-temporal` (0.1.6, since 2026-11-26; skip 0.1.3, which does not load from its build) runs the same sagas on Temporal; it needs `@leyyo/core`, `@leyyo/cqrs`, `@leyyo/flow-saga` 2.0.22 or later (the first that types `awaitReply`; the peer range says so since 0.1.6, 0.1.5 declared 2.0.21, the first with `sagaMetrics` public, and 0.1.4 2.0.19) and `@temporalio/activity`, `client`, `common`, `proto`, `worker` and `workflow` 1.27 or later, all peers (see the same sagas on Temporal).',
+      '`@leyyo/entity` holds the outbox of the repositories: its setup `EntityOutbox` (the subpath `@leyyo/entity/outbox`), the event types (`OutboxEvent`, `RecordOutboxEvent`, `EntityEventData`), on every record store with transactions (the document stores, SQL, the memory store of its tests). `@leyyo/outbox` holds the relay that sends it, `OutboxSettings`, `outboxes` and `OutboxHost`, which starts the relays with the application. `@leyyo/flow-saga` holds `sagas.define`, the driver, the run entity `leyyo.flow.saga.SagaRun`, `SagaSettings` and `SagaHost` (the repository of the runs at bootstrap); it needs `@leyyo/cqrs` for the commands, `@leyyo/entity` for the runs, `@leyyo/flow` for the recovery (`FlowHost`, `flowRecoveries`, `FlowSettings`) and `@leyyo/util-retry` for the waits between tries (all peers). It lives in leyyo/flow-mono next to the state machines of `@leyyo/flow-fsm`; it was `@leyyo/saga` until 2026-11-25, with the same API and its FQNs, developer error keys and text keys under `leyyo.saga.` instead of `leyyo.flow.saga.`. The flow engine of `@leyyo/flow-engine` lives there too: the sagas share `@leyyo/flow` with it, one recovery host for both kinds of run and one delayer contract for their waits and deadlines (`sagas.use({ delayer })`, `delayedDelayer` of `@leyyo/flow-entity` in production); each keeps its own run record and model. `sagas.configure({ store, collection, outboxCollection })` before the start moves the runs to another store or collection (`main`, `saga_runs`, `outbox` by default). `@leyyo/flow-saga-temporal` (0.1.6, since 2026-11-26; skip 0.1.3, which does not load from its build) runs the same sagas on Temporal; it needs `@leyyo/core`, `@leyyo/cqrs`, `@leyyo/flow-saga` 2.0.22 or later (the first that types `awaitReply`; the peer range says so since 0.1.6, 0.1.5 declared 2.0.21, the first with `sagaMetrics` public, and 0.1.4 2.0.19) and `@temporalio/activity`, `client`, `common`, `proto`, `worker` and `workflow` 1.27 or later, all peers (see the same sagas on Temporal).',
     examples: [],
   },
 ];
 
 /** The settings of the relay and of the sagas, in the application’s settings (`assets/settings`). */
 export const OUTBOX_SETTINGS: readonly { name: string; value: string; does: string }[] = [
-  { name: 'leyyo.entity.OutboxSettings.batchSize', value: '100', does: 'events per round' },
   {
-    name: 'leyyo.entity.OutboxSettings.intervalMs',
-    value: '1000',
-    does: 'the wait after a round that found less than a batch',
+    name: 'leyyo.outbox.OutboxSettings.batchSize',
+    value: '100',
+    does: 'messages a relay claims per round',
   },
   {
-    name: 'leyyo.entity.OutboxSettings.retryMs',
+    name: 'leyyo.outbox.OutboxSettings.intervalMs',
+    value: '1000',
+    does: 'the wait between rounds when nothing was due',
+  },
+  {
+    name: 'leyyo.outbox.OutboxSettings.retryMs',
     value: '1000',
     does: 'the first wait after an event failed, doubling up to 5 minutes',
   },
   {
-    name: 'leyyo.entity.OutboxSettings.maxAttempts',
+    name: 'leyyo.outbox.OutboxSettings.maxAttempts',
     value: '10',
     does: 'failures before an event is parked',
   },
   {
-    name: 'leyyo.entity.OutboxSettings.leaseMs',
+    name: 'leyyo.outbox.OutboxSettings.leaseMs',
     value: '60000',
     does: 'how long a relay holds the event it sends',
   },

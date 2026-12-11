@@ -35,8 +35,10 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   {
     pkg: '@leyyo/delayed',
     keys: [
-      'leyyo.delayed.no-store',
-      'leyyo.delayed.store-set',
+      'leyyo.delayed.name-taken',
+      'leyyo.delayed.invalid-name',
+      'leyyo.delayed.unknown',
+      'leyyo.delayed.memory-refused',
       'leyyo.delayed.not-a-job',
       'leyyo.delayed.duplicate-job',
       'leyyo.delayed.invalid-job',
@@ -67,11 +69,11 @@ const DEVELOPER_ERRORS: readonly { pkg: string; keys: readonly string[] }[] = [
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
     reason someone wrote it. They run as they are shown, in memory, nothing to install: the memory
-    store of <code>@leyyo/delayed/testing</code>, and the memory record store of{' '}
-    <code>@leyyo/entity</code> where the records store is shown and for jobs tied to records. Time
-    is moved by hand: a round runs at a time hours ahead and nothing waits. A<code>// →</code>{' '}
-    comment shows what a line printed when the examples were run; a longer value is shown under the
-    code.
+    store of <code>@leyyo/delayed</code> (<code>delayedJobs.attachMemory()</code>), and the memory
+    record store of <code>@leyyo/entity</code> where the records store is shown and for jobs tied to
+    records. Time is moved by hand: a round runs at a time hours ahead and nothing waits. A
+    <code>// →</code> comment shows what a line printed when the examples were run; a longer value
+    is shown under the code.
   </p>
 
   <PartedSections sections={DELAYED_JOBS_SECTIONS} outputs={outputs} page="delayed-jobs" natural>

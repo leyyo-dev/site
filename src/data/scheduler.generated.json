@@ -51,7 +51,7 @@
       },
       {
         "label": "fix",
-        "code": "\"Attach one in the setup, before the scheduler starts: import { locks } from '@leyyo/lock'; then locks.use(recordsLockStore({ store: 'main' })) of @leyyo/lock-records (a record store, the one of the scheduler's records does), or locks.use(cacheLockStore('main')) of @leyyo/lock-cache (Redis). Or let the jobs overlap: @Scheduler({ canOverlap: true }).\""
+        "code": "\"Attach one in the setup, before the scheduler starts: import { locks } from '@leyyo/lock'; then LockRecords.create().configure({ store: 'main' }).attach() of @leyyo/lock-records (a record store, the one of the scheduler's records does), or LockCache.create().configure({ cache: 'main' }).attach() of @leyyo/lock-cache (Redis). Or let the jobs overlap: @Scheduler({ canOverlap: true }).\""
       }
     ],
     "scheduler-records-plan": [
@@ -159,7 +159,7 @@
       },
       {
         "label": "drainBudgetMs",
-        "code": "60000"
+        "code": "80000"
       }
     ],
     "scheduler-own-provider": [

@@ -59,15 +59,13 @@ import './files.controller.ts';`;
 
 const MAIN_CHUNKED = `// src/main.ts
 import { ChunkedUploader } from '@leyyo/file-chunked';
-import { recordsChunkStore } from '@leyyo/file-chunked-records';
+import { ChunkedRecords } from '@leyyo/file-chunked-records';
 import './contract.controller.ts';
 
 // The chunks of an upload wait in the record store (PostgreSQL) until the last one came; the
 // file goes to the hook.
-ChunkedUploader.create()
-  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))
-  .hook('main')
-  .attach();`;
+ChunkedRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();
+ChunkedUploader.create().hook('main').attach();`;
 
 const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Location of the answer`;
 ---

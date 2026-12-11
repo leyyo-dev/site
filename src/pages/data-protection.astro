@@ -39,7 +39,7 @@ const PACKAGES = [
   },
   {
     pkg: '@leyyo/protect-entity',
-    what: '`EntityKeyStore`: the keys as records of `leyyo.protect.ProtectionKey` in a record store of `@leyyo/entity`; `EntityKeyStoreHost` orders the bootstrap',
+    what: '`ProtectEntity`: the keys as records of `leyyo.protect.ProtectionKey` in a record store of `@leyyo/entity`; `EntityKeyStoreHost` orders the bootstrap',
   },
 ];
 
@@ -95,11 +95,11 @@ const SETTING_MEANS: Record<string, string> = {
   headings={partHeadings(DATA_PROTECTION_SECTIONS)}
 >
   <p>
-    The examples run in memory: <code>MemoryKeyStore</code> of <code>@leyyo/protect/testing</code>{' '}
-    and the memory record store of <code>@leyyo/record/testing</code> stand for the database, and a
-    master key is made for each run. The examples run as they are shown; a<code>// →</code> comment
-    shows what a line printed when they were run, and a longer value is shown next to the code. No
-    payload, key or time is printed, since they change at every run.
+    The examples run in memory: <code>dataProtection.attachMemory()</code> and the memory record
+    store of <code>@leyyo/record/testing</code> stand for the database, and a master key is made for
+    each run. The examples run as they are shown; a<code>// →</code> comment shows what a line
+    printed when they were run, and a longer value is shown next to the code. No payload, key or
+    time is printed, since they change at every run.
   </p>
 
   <PartedSections
@@ -252,8 +252,8 @@ const SETTING_MEANS: Record<string, string> = {
     <p class="ly-small">
       <code>dataProtection</code> is a <code>DataProtection</code>, <code>keyRing</code> a{' '}
       <code>KeyRing</code>; the options of <code>protect</code> and <code>sign</code> are a{' '}
-      <code>ProtectOptions</code>. <code>new EntityKeyStore(options)</code> takes an{' '}
-      <code>EntityKeyStoreOptions</code> (<code>store</code>, <code>collection</code>). Both{' '}
+      <code>ProtectOptions</code>. <code>ProtectEntity.create().configure(options)</code> takes a{' '}
+      <code>ProtectEntityOptions</code> (<code>store</code>, <code>collection</code>). Both{' '}
       <code>dataProtection.$testReset()</code> and <code>keyRing.$testReset()</code> forget the
       store and the keys, for tests only; <code>testResets.$testRun()</code> of{' '}
       <code>@leyyo/core</code> calls them.

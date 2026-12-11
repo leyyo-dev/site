@@ -175,10 +175,10 @@
     "fsm-openapi": [
       {
         "label": "the state field",
-        "code": "{\n  \"type\": \"string\",\n  \"minLength\": 1,\n  \"enum\": [\n    \"available\",\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ],\n  \"x-leyyo-state-machine\": \"velo.partners.BikeState\"\n}"
+        "code": "{\n  \"type\": \"string\",\n  \"minLength\": 1,\n  \"enum\": [\n    \"available\",\n    \"rented\",\n    \"in-repair\",\n    \"retired\"\n  ],\n  \"x-leyyo\": {\n    \"stateMachine\": \"velo.partners.BikeState\"\n  }\n}"
       },
       {
-        "label": "components.x-leyyo-state-machines",
+        "label": "components.x-leyyo.stateMachines",
         "code": "{\n  \"velo.partners.BikeState\": {\n    \"states\": [\n      \"available\",\n      \"rented\",\n      \"in-repair\",\n      \"retired\"\n    ],\n    \"initial\": \"available\",\n    \"transitions\": {\n      \"available\": {\n        \"rented\": {\n          \"guard\": \"isCharged\",\n          \"action\": \"addRental\"\n        },\n        \"in-repair\": true,\n        \"retired\": true\n      },\n      \"rented\": {\n        \"available\": true\n      },\n      \"in-repair\": {\n        \"available\": {\n          \"action\": \"charge\"\n        }\n      }\n    }\n  }\n}"
       },
       {

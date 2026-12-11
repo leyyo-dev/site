@@ -214,7 +214,7 @@ const main = (step: 'jwt' | 'permissions' | 'protect'): string => {
     ...(isProtect
       ? [
           '// The keys of data protection, wrapped by PROTECT_MASTER_KEYS, in the database of the service.',
-          'dataProtection.configure({ store: new SqlKeyStore() });',
+          "dataProtection.attach('main', new SqlKeyStore());",
         ]
       : []),
     '',
@@ -717,7 +717,6 @@ export class RentalsRemote extends RentalsApi {}
 const SECURITY_HELPERS = `// What the tests share for security: the keys they sign and verify with, the setup of src/main.ts
 // with the key ring in memory, and the options of a call made as one of the people.
 import { dataProtection } from '@leyyo/protect';
-import { MemoryKeyStore } from '@leyyo/protect/testing';
 import type { TestCallOptions } from '@leyyo/test';
 import { VeloSecurityProvider } from '../src/velo-security.provider.ts';
 import { tokenOf, type Person } from './tokens.ts';
@@ -739,7 +738,7 @@ export const SECURITY_CONFIG = {
 /** Attaches the security of Velo and data protection, as src/main.ts does, with keys in memory. */
 export function attachSecurity(): void {
   VeloSecurityProvider.create().attach();
-  dataProtection.configure({ store: new MemoryKeyStore() });
+  dataProtection.attachMemory();
 }
 
 /** The person's token, signed with the keys of the tests. */

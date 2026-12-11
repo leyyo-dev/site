@@ -11,7 +11,7 @@
       },
       {
         "label": "the text log",
-        "code": "[\n  \" ERROR  velo.shop.Main  the start failed\",\n  \"  leyyo.core.DeveloperError [leyyo.core.provider.invalid-name, developer]: Provider technology and name must be kebab-case: stdout, Shop_Log\",\n  \"    why:   Provider names are part of labels and lookups (provider.get(Class, name)); kebab-case keeps them one form everywhere.\",\n  \"    fix:   Give the setup a kebab-case name, e.g. XProvider.named('orders-admin'); a provider class passes a kebab-case technology to super(tech, name).\",\n  \"    docs:  https://leyyo.dev/e-leyyo.core.provider.invalid-name/\"\n]"
+        "code": "[\n  \" ERROR  velo.shop.Main  the start failed\",\n  \"  leyyo.core.DeveloperError [leyyo.core.provider.invalid-name, developer]: Provider technology and name must be kebab-case: stdout, Shop_Log\",\n  \"    hint:  Provider names are part of labels and lookups (provider.get(Class, name)); kebab-case keeps them one form everywhere.\",\n  \"    fix:   Give the setup a kebab-case name, e.g. XProvider.named('orders-admin'); a provider class passes a kebab-case technology to super(tech, name).\",\n  \"    docs:  https://leyyo.dev/e-leyyo.core.provider.invalid-name/\"\n]"
       }
     ],
     "dev-errors-answered": [
@@ -47,7 +47,7 @@
     "dev-errors-todo": [
       {
         "label": ".TODO.md",
-        "code": "[\n  \"## <time> leyyo.core.DeveloperError: No permission rental:refund is defined\",\n  \"```json\",\n  \"{\",\n  \"  \\\"permission\\\": \\\"rental:refund\\\",\",\n  \"  \\\"hint\\\": \\\"A route asks for a permission that no role grants.\\\",\",\n  \"  \\\"fix\\\": \\\"Add rental:refund to a role of the IAM, or ask for another permission.\\\",\"\n]"
+        "code": "[\n  \"## <time> DeveloperWarning: SpringFees writes no member of FeeService\",\n  \"See https://leyyo.dev/e-leyyo.core.override.empty/\",\n  \"- Key: `leyyo.core.override.empty`\",\n  \"- Where: ../../../../../private/var/folders/yd/kbdblmps5md8cls0b5cmzlzh0000gn/T/leyyo-examples-dev-errors-run-rKHUiN/examples.mjs:254\",\n  \"- Hint: An overrider replaces its target everywhere.\",\n  \"- Fix:\"\n]"
       }
     ],
     "dev-errors-own": [

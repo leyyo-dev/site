@@ -827,7 +827,7 @@ const FQN = defineNamespace('velo.shop');
 
 // The tenant travels with the call, and to every service it calls
 const callTenant = defineAslRules<{ tenantId: string }>(FQN.of('CallTenant'), {
-  tenantId: { type: 'leyyo.core.PlainText', propagate: true },
+  tenantId: { type: 'leyyo.core.PlainText', propagate: true, maxLength: 36 },
 });
 
 const tenantDef = defineCallerEnricher(FQN.of('CallerTenant'), (ctx) => {

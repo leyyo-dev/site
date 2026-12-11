@@ -21,7 +21,7 @@
       },
       {
         "label": "billing",
-        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-started\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-started/messages/rentals.rental-started\"\n    }\n  ],\n  \"x-leyyo-group\": \"rentals-service.billing\",\n  \"bindings\": {\n    \"kafka\": {\n      \"groupId\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"rentals-service.billing\"\n        ]\n      },\n      \"bindingVersion\": \"0.5.0\"\n    }\n  }\n}"
+        "code": "{\n  \"action\": \"receive\",\n  \"channel\": {\n    \"$ref\": \"#/channels/rentals.rental-started\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/rentals.rental-started/messages/rentals.rental-started\"\n    }\n  ],\n  \"x-leyyo\": {\n    \"group\": \"rentals-service.billing\"\n  },\n  \"bindings\": {\n    \"kafka\": {\n      \"groupId\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"rentals-service.billing\"\n        ]\n      },\n      \"bindingVersion\": \"0.5.0\"\n    }\n  }\n}"
       },
       {
         "label": "message.headers",
@@ -35,7 +35,7 @@
       },
       {
         "label": "rentalUpdated",
-        "code": "{\n  \"action\": \"send\",\n  \"channel\": {\n    \"$ref\": \"#/channels/ws\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/ws/messages/ws.rental.record-updated\"\n    }\n  ],\n  \"x-leyyo-message-type\": \"rental.record-updated\",\n  \"x-leyyo-plug\": \"live\",\n  \"x-leyyo-topic\": true,\n  \"x-leyyo-permission\": {\n    \"action\": \"list\",\n    \"resource\": \"velo.rentals.Rental\"\n  },\n  \"x-leyyo-isolation\": [\n    \"tenant\"\n  ],\n  \"summary\": \"A record changed: its id and revision, with its position in the envelope for since\"\n}"
+        "code": "{\n  \"action\": \"send\",\n  \"channel\": {\n    \"$ref\": \"#/channels/ws\"\n  },\n  \"messages\": [\n    {\n      \"$ref\": \"#/channels/ws/messages/ws.rental.record-updated\"\n    }\n  ],\n  \"x-leyyo\": {\n    \"permission\": {\n      \"action\": \"list\",\n      \"resource\": \"velo.rentals.Rental\"\n    },\n    \"isolation\": [\n      \"tenant\"\n    ],\n    \"messageType\": \"rental.record-updated\",\n    \"plug\": \"live\",\n    \"topic\": true\n  },\n  \"summary\": \"A record changed: its id and revision, with its position in the envelope for since\"\n}"
       }
     ],
     "api-docs-serving": [
@@ -79,7 +79,7 @@
     "api-docs-validators": [
       {
         "label": "schema",
-        "code": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$ref\": \"#/$defs/velo.accounts.SignUp\",\n  \"$defs\": {\n    \"velo.accounts.SignUp\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"email\": {\n          \"type\": \"string\",\n          \"x-pii\": true,\n          \"format\": \"email\",\n          \"x-leyyo-pipes\": [\n            {\n              \"pipe\": \"leyyo.core.ToEmail\",\n              \"mode\": \"beforeValidate\"\n            }\n          ]\n        },\n        \"name\": {\n          \"type\": \"string\",\n          \"minLength\": 2\n        },\n        \"age\": {\n          \"type\": \"integer\",\n          \"minimum\": 16,\n          \"maximum\": 99\n        },\n        \"cities\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\",\n            \"minLength\": 2\n          }\n        },\n        \"about\": {\n          \"type\": \"string\",\n          \"minLength\": 1,\n          \"x-leyyo-rules\": [\n            {\n              \"rule\": \"leyyo.rule.MaxWords\",\n              \"options\": 30\n            }\n          ]\n        },\n        \"password\": {\n          \"type\": \"string\",\n          \"minLength\": 12,\n          \"format\": \"password\",\n          \"x-pii\": true,\n          \"writeOnly\": true\n        }\n      },\n      \"required\": [\n        \"email\",\n        \"name\",\n        \"age\",\n        \"cities\",\n        \"password\"\n      ]\n    }\n  }\n}"
+        "code": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$ref\": \"#/$defs/velo.accounts.SignUp\",\n  \"$defs\": {\n    \"velo.accounts.SignUp\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"email\": {\n          \"type\": \"string\",\n          \"x-leyyo\": {\n            \"pii\": true,\n            \"pipes\": [\n              {\n                \"pipe\": \"leyyo.core.ToEmail\",\n                \"mode\": \"beforeValidate\"\n              }\n            ]\n          },\n          \"format\": \"email\"\n        },\n        \"name\": {\n          \"type\": \"string\",\n          \"minLength\": 2\n        },\n        \"age\": {\n          \"type\": \"integer\",\n          \"minimum\": 16,\n          \"maximum\": 99\n        },\n        \"cities\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\",\n            \"minLength\": 2\n          }\n        },\n        \"about\": {\n          \"type\": \"string\",\n          \"minLength\": 1,\n          \"x-leyyo\": {\n            \"rules\": [\n              {\n                \"rule\": \"leyyo.rule.MaxWords\",\n                \"options\": 30\n              }\n            ]\n          }\n        },\n        \"password\": {\n          \"type\": \"string\",\n          \"minLength\": 12,\n          \"format\": \"password\",\n          \"x-leyyo\": {\n            \"pii\": true\n          },\n          \"writeOnly\": true\n        }\n      },\n      \"required\": [\n        \"email\",\n        \"name\",\n        \"age\",\n        \"cities\",\n        \"password\"\n      ]\n    }\n  }\n}"
       }
     ],
     "api-docs-generics": [
@@ -89,7 +89,7 @@
       },
       {
         "label": "rentalList",
-        "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"$ref\": \"#/components/schemas/velo.rentals.RentalRow\"\n      }\n    },\n    \"pagination\": {\n      \"$ref\": \"#/components/schemas/leyyo.http.HttpPagination\"\n    }\n  },\n  \"required\": [\n    \"items\",\n    \"pagination\"\n  ]\n}"
+        "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"$ref\": \"#/components/schemas/velo.rentals.RentalRow\"\n      }\n    },\n    \"pagination\": {\n      \"$ref\": \"#/components/schemas/leyyo.http.HttpPagination\"\n    },\n    \"actions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\",\n        \"minLength\": 1\n      }\n    }\n  },\n  \"required\": [\n    \"items\",\n    \"pagination\"\n  ]\n}"
       },
       {
         "label": "rentalSlice",

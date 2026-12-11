@@ -263,7 +263,7 @@ const MAIN_LINKS = swap('src/main.ts', [
 const MAIN_CHUNKED = swap('src/main.ts', [
   [
     "import { dataProtection } from '@leyyo/protect';\n",
-    "import { ChunkedUploader } from '@leyyo/file-chunked';\nimport { recordsChunkStore } from '@leyyo/file-chunked-records';\nimport { dataProtection } from '@leyyo/protect';\n",
+    "import { ChunkedUploader } from '@leyyo/file-chunked';\nimport { ChunkedRecords } from '@leyyo/file-chunked-records';\nimport { dataProtection } from '@leyyo/protect';\n",
   ],
   [
     "import './files.controller.ts';\n",
@@ -271,7 +271,7 @@ const MAIN_CHUNKED = swap('src/main.ts', [
   ],
   [
     'VeloFileHook.create().attach();\n',
-    "VeloFileHook.create().attach();\n// The chunks of an upload wait in the record store (PostgreSQL) until the last one came; the\n// file goes to the hook.\nChunkedUploader.create()\n  .store(recordsChunkStore({ store: 'main', shouldCreateCollections: true }))\n  .hook('main')\n  .attach();\n",
+    "VeloFileHook.create().attach();\n// The chunks of an upload wait in the record store (PostgreSQL) until the last one came; the\n// file goes to the hook.\nChunkedRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();\nChunkedUploader.create().hook('main').attach();\n",
   ],
 ]);
 
@@ -692,8 +692,7 @@ import { join } from 'node:path';
 import { afterAll, describe, test } from 'vitest';
 import { BucketFs } from '@leyyo/bucket-fs';
 import { MemoryRecordStore } from '@leyyo/record/testing';
-import { ChunkedUploader } from '@leyyo/file-chunked';
-import { memoryChunkStore } from '@leyyo/file-chunked/testing';
+import { ChunkedUploader, chunkStores } from '@leyyo/file-chunked';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import '@leyyo/sql-migrate';
@@ -750,7 +749,8 @@ describe('photos and documents', () => {
         })
         .attach();
       VeloFileHook.create().attach();
-      ChunkedUploader.create().store(memoryChunkStore()).hook('main').attach();
+      chunkStores.attachMemory();
+      ChunkedUploader.create().hook('main').attach();
       attachSecurity();
     },
   });
@@ -802,7 +802,7 @@ describe('photos and documents', () => {
     const page = '<!doctype html><script>steal()</script>';
     const sent = await report(new File([page], 'invoice.png', { type: 'image/png' }));
     assert.equal(sent.status, 422);
-    assert.equal(((await sent.json()) as { name: string }).name, 'leyyo.core.ValidationError');
+    assert.equal(((await sent.json()) as { name: string }).name, 'leyyo.http.UploadContentMismatchError');
   });
 
   test('a contract goes up in chunks, and goes on after a cut', async () => {

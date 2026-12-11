@@ -37,13 +37,13 @@ const command = (id: string, index: number): string => `$ ${TUTORIAL_SHOWN[id]?.
 
 /** What production runs and attaches beyond the steps (not run here). */
 const PRODUCTION = `// src/main.ts: a cache for the repositories, and the worker that keeps the refs current
-import { brokers } from '@leyyo/broker';
 import { CACHE_REDIS_CONFIG, CacheRedis } from '@leyyo/cache-redis';
-import { EntityWorker, entityLoops, OutboxRelay } from '@leyyo/entity';
+import { EntityWorker, entityLoops } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 
 CacheRedis.create().configure(CACHE_REDIS_CONFIG).attach(); // CACHE_REDIS_*
 entityLoops.add(new EntityWorker()); // refs of a changed brand, the purge of the trash
-entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
+EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sent by the relay of @leyyo/outbox
 
 // a deploy step, once per version, with a user that may change the schema:
 //   leyyo run core.schema`;
@@ -344,9 +344,9 @@ entityLoops.add(new OutboxRelay({ broker: brokers.get() })); // the relay last
   </p>
   <Code code={shell('tb-events', 1)} lang="bash" />
   <p>
-    <code>OutboxRelay</code> sends them to Kafka, oldest first, each record's events in the order
-    they were written; <code>entityLoops</code> starts it when the application is ready and stops it
-    when it drains. The rentals listen to{' '}
+    The relay of <code>@leyyo/outbox</code> sends them to Kafka, oldest first, each record's events
+    in the order they were written; <code>OutboxHost</code> starts it when the application is ready
+    and stops it when it drains. The rentals listen to{' '}
     <Kind kind="event" name="velo.rentals.bike.record-updated" />: a bike sent to the workshop while
     a rider has it out is a call the desk has to make.
   </p>

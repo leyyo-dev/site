@@ -9,9 +9,10 @@
  * `@leyyo/entity`; testing with the memory store and the memory receiver. The stores are on
  * `/webhook-stores/`, the routes on `/webhook-routes/`.
  *
- * The examples run in memory: the memory store and the memory receiver of `@leyyo/webhook/testing`
- * behind `MemoryHttpClientProvider` of `@leyyo/http/testing`, and `MemoryKeyStore` of
- * `@leyyo/protect/testing` with a fixed master key. The page draws them `natural`
+ * The examples run in memory: the memory store (`webhooks.attachMemory()`) and the memory receiver
+ * of `@leyyo/webhook/testing`
+ * behind `MemoryHttpClientProvider` of `@leyyo/http/testing`, and the memory key store of
+ * `@leyyo/protect` (`dataProtection.attachMemory()`) with a fixed master key. The page draws them `natural`
  * (`src/components/natural.ts`): that harness, the answers of the partner's server and the rounds
  * of the sender (`webhooks.runDue(at)`, which `WebhookHost` runs every second in a service) are
  * hidden, and each intro says what they stand for. Rounds run at fixed times (`ROUND`, in the
@@ -27,9 +28,8 @@ import type { PiiSink } from './pii.curated.ts';
 /** The imports of the harness, hidden on the page. */
 const BASE = `import { MemoryHttpClientProvider } from '@leyyo/http/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
-import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
-import { memoryWebhookReceiver, memoryWebhookStore } from '@leyyo/webhook/testing'; // hide`;
+import { memoryWebhookReceiver } from '@leyyo/webhook/testing'; // hide`;
 
 /**
  * The test application of the examples, hidden: the key ring of `@leyyo/protect` (the secrets of
@@ -45,10 +45,10 @@ const app = await testKit.app({
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64')${config} },
   settings: { 'leyyo.webhook.WebhookSettings': { jitter: 0${settings} } },
   setup: async () => {
-    dataProtection.configure({ store: new MemoryKeyStore() });
+    dataProtection.attachMemory('main', { memory: { reason: 'an example' } });
     await keyRing.refresh();
     MemoryHttpClientProvider.create().client({ timeoutMs: 1000 }).handle(receiver.handle).attach();
-    webhooks.use(memoryWebhookStore());
+    webhooks.attachMemory('main', { memory: { reason: 'an example' } });
   },
 });
 const reply = (status: number, headers: Record<string, string> = {}, body = '') => ({ status, headers, body: new TextEncoder().encode(body) });
@@ -65,7 +65,7 @@ export const WEBHOOKS_SECTIONS: readonly PiiSink[] = [
     principles: ['secure-by-default', 'solid-d'],
     label: 'A first webhook',
     summary:
-      'A webhook is an HTTP call a service makes to a URL one of its users registered, when something happens on its side: an invoice was paid, a rental ended. The receivers are outside the system, speak only HTTP, are slow or down for hours, and each has its own URL, event types and secret, so neither a broker nor a job queue fits; `@leyyo/webhook` keeps them in a store, sends them, tries them again and lets them be replayed. Three things are attached once at startup, all peers of the package: a store (`webhooks.use(recordsWebhookStore({ store: \'main\' }))` of `@leyyo/webhook-records`, on the record store the repositories already use; a second `use` is `leyyo.webhook.store-set`, a call without one `leyyo.webhook.no-store`), an HTTP client provider that guards addresses (undici, axios, got or superagent of `@leyyo/http-*`; the calls go through the provider of the `http-client` area, never through a socket of the package) and `@leyyo/protect`, which keeps the signing secrets of the endpoints encrypted (purpose `leyyo.webhook.endpoint-secret`), so a dump of the store signs for no one. `WebhookHost` puts the sender into the lifecycle: it starts when the application gets ready and stops, waiting up to 5 s for its round, when it drains. Then a user registers an endpoint with `webhookEndpoints.create(...)` and gets its secret (`whsec_…`, 50 characters) once, the service calls `webhooks.emit(...)` when the event happens (`outcome: \'added\'` and the number of deliveries), and the sender sends a signed `POST` of `{ "type", "timestamp", "data" }` to the URL as it was registered, its query included, with the headers `webhook-id` (the message id), `webhook-timestamp`, `webhook-signature`, `content-type` and `user-agent`; the receiver checks it with the secret it was given, as any Standard Webhooks library does.',
+      'A webhook is an HTTP call a service makes to a URL one of its users registered, when something happens on its side: an invoice was paid, a rental ended. The receivers are outside the system, speak only HTTP, are slow or down for hours, and each has its own URL, event types and secret, so neither a broker nor a job queue fits; `@leyyo/webhook` keeps them in a store, sends them, tries them again and lets them be replayed. Three things are attached once at startup, all peers of the package: a store (`WebhookRecords.create().configure({ store: \'main\' }).attach()` of `@leyyo/webhook-records`, on the record store the repositories already use; it is attached under the name `main`, a taken name is `leyyo.webhook.name-taken`, and without an attached `main` the first call that needs it makes a memory store, refused outside `development` and `test` unless a reason is given), an HTTP client provider that guards addresses (undici, axios, got or superagent of `@leyyo/http-*`; the calls go through the provider of the `http-client` area, never through a socket of the package) and `@leyyo/protect`, which keeps the signing secrets of the endpoints encrypted (purpose `leyyo.webhook.endpoint-secret`), so a dump of the store signs for no one. `WebhookHost` puts the sender into the lifecycle: it starts when the application gets ready and stops, waiting up to 5 s for its round, when it drains. Then a user registers an endpoint with `webhookEndpoints.create(...)` and gets its secret (`whsec_…`, 50 characters) once, the service calls `webhooks.emit(...)` when the event happens (`outcome: \'added\'` and the number of deliveries), and the sender sends a signed `POST` of `{ "type", "timestamp", "data" }` to the URL as it was registered, its query included, with the headers `webhook-id` (the message id), `webhook-timestamp`, `webhook-signature`, `content-type` and `user-agent`; the receiver checks it with the secret it was given, as any Standard Webhooks library does.',
     examples: [
       {
         id: 'webhooks-first',
@@ -113,17 +113,17 @@ ${STOP}`,
         code: `// src/main.ts
 import { UndiciProvider } from '@leyyo/http-undici';
 import { dataProtection } from '@leyyo/protect';
-import { EntityKeyStore } from '@leyyo/protect-entity';
+import { ProtectEntity } from '@leyyo/protect-entity';
 import { PostgresRecordStore } from '@leyyo/record-postgres';
 import { SqlPostgres } from '@leyyo/sql-postgres';
 import { webhooks } from '@leyyo/webhook';
-import { recordsWebhookStore } from '@leyyo/webhook-records';
+import { WebhookRecords } from '@leyyo/webhook-records';
 
 SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // the connection 'main'
 PostgresRecordStore.create().database('main').attach(); // the record store 'main' of the repositories
 UndiciProvider.create().client({ timeoutMs: 15_000 }).attach(); // connects only to public addresses
-dataProtection.configure({ store: new EntityKeyStore() }); // the key ring of the secrets
-webhooks.use(recordsWebhookStore({ store: 'main' })); // endpoints, messages, deliveries, attempts`,
+ProtectEntity.create().configure({ store: 'main' }).attach(); // the key ring of the secrets
+WebhookRecords.create().configure({ store: 'main' }).attach(); // endpoints, messages, deliveries, attempts`,
         result:
           'At the ready stage `WebhookHost` makes the schema where the environment says so, opens the store, checks the HTTP client provider and starts the sender: `started { store: "records:main", isTimed: true }`.',
       },
@@ -512,10 +512,8 @@ ${STOP}`,
 import type { DeveloperError } from '@leyyo/core';
 import { FetchProvider } from '@leyyo/http-fetch';
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
-import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { WebhookHost, webhooks } from '@leyyo/webhook'; // hide
-import { memoryWebhookStore } from '@leyyo/webhook/testing'; // hide
 
 try {
 // hide-start
@@ -524,11 +522,11 @@ try {
     config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
     settings: { 'leyyo.webhook.WebhookSettings': { isTimed: false } },
     setup: async () => {
-      dataProtection.configure({ store: new MemoryKeyStore() });
+      dataProtection.attachMemory('main', { memory: { reason: 'an example' } });
       await keyRing.refresh();
 // hide-end
   FetchProvider.create().client({ timeoutMs: 15_000 }).attach(); // can't guard addresses
-  webhooks.use(memoryWebhookStore()); // hide
+  webhooks.attachMemory('main', { memory: { reason: 'an example' } }); // hide
 // hide-start
     },
   });
@@ -623,14 +621,14 @@ export default {
         logs: false,
         code: `// src/billing/invoice.entity.ts
 import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, OutboxRelay, Repo, type OutboxHandler } from '@leyyo/entity';
+import { Entity, Repo, type OutboxHandler } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox'; // hide
+import { outboxes } from '@leyyo/outbox'; // hide
 import { RecordStoreHost } from '@leyyo/record'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect'; // hide
-import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 import { webhookEndpoints, webhooks } from '@leyyo/webhook';
-import { memoryWebhookStore } from '@leyyo/webhook/testing'; // hide
 
 const FQN = defineNamespace('velo.billing');
 
@@ -659,16 +657,16 @@ const app = await testKit.app({
   config: { PROTECT_MASTER_KEYS: Buffer.alloc(32, 7).toString('base64') },
   setup: async () => {
     MemoryRecordStore.create().attach();
-    dataProtection.configure({ store: new MemoryKeyStore() });
+    dataProtection.attachMemory('main', { memory: { reason: 'an example' } });
     await keyRing.refresh();
-    webhooks.use(memoryWebhookStore());
+    webhooks.attachMemory('main', { memory: { reason: 'an example' } });
   },
 });
 await webhookEndpoints.create({ owner: 'org-velo', url: 'https://hooks.acme.example/in', types: ['invoices.*'] });
 // hide-end
 
-// src/billing/invoice-webhooks.handler.ts: the relay's handler, added in main.ts
-// (entityLoops.add(new OutboxRelay({ handlers: [toWebhooks] })))
+// src/billing/invoice-webhooks.handler.ts: the relay's handler, set up in main.ts
+// (EntityOutbox.create().configure({ handlers: [toWebhooks] }).attach() of @leyyo/entity/outbox)
 const toWebhooks: OutboxHandler = {
   handle: async (topic, data) => {
     if (topic !== 'velo.billing.invoice-paid') return;
@@ -697,7 +695,8 @@ const invoice = await invoices.insert({ org: 'org-velo', status: 'open', amountE
 const id = invoice['id'] as string;
 await markPaid(invoices, id);
 
-await new OutboxRelay({ handlers: [toWebhooks] }).runOnce(); // the relay's loop, once
+EntityOutbox.create().configure({ handlers: [toWebhooks] }).attach(); // hide
+await outboxes.get().runOnce(); // the relay's round, once
 await toWebhooks.handle('velo.billing.invoice-paid', { invoiceId: id, org: 'org-velo', amountEur: 49.9 }); // delivered again
 ${STOP}`,
       },
@@ -737,7 +736,7 @@ webhook_delivery_duration_seconds_count 2`,
     principles: ['dry'],
     label: 'Testing',
     summary:
-      "`@leyyo/webhook/testing` loads no Vitest, so a script or the test kit can take it. `memoryWebhookStore()` is a store of one process (never for an application: every pod would keep its own records and lose them on restart). `memoryWebhookReceiver()` (`MemoryWebhookReceiver`) is a receiver without a network: hand its `handle` to `MemoryHttpClientProvider.create().client(...).handle(receiver.handle).attach()` of `@leyyo/http/testing`; it keeps every call in `calls` (`ReceivedWebhook`: `url`, `headers` in lower case, `body` as text), answers what `answer(call)` gives (200 by default; a status, headers such as `Retry-After`, a body, a delay, or a thrown error of `@leyyo/http`), checks a call's signature with `verify(call, secrets, endpointId?)` as a real receiver would (public keys need the endpoint's id), and `reset()` forgets the calls and answers 200 again. The sender's clock is the `at` of `runDue` and `tick`, so the schedule, the pause and the disable run in a test without waiting; set `jitter: 0` for exact waits. `webhooks.$testReset()` forgets the store and the hooks and stops the sender, and `testResets` of `@leyyo/core` runs it with the reset of `webhookMetrics` when the test application stops. A store of another package runs the shared tests, `webhookStoreSuite(name, create)` of `@leyyo/webhook-testing` (it loads Vitest), as shown on Webhook stores (`/webhook-stores/`).",
+      "`@leyyo/webhook/testing` loads no Vitest, so a script or the test kit can take it. `webhooks.attachMemory()` keeps the records in the process: one pod, lost on restart (never for an application; outside `development` and `test` it is refused, `leyyo.webhook.memory-refused`, unless a reason is given: `memory: { reason }` or `WEBHOOK_MEMORY_REASON`). `memoryWebhookReceiver()` (`MemoryWebhookReceiver`) is a receiver without a network: hand its `handle` to `MemoryHttpClientProvider.create().client(...).handle(receiver.handle).attach()` of `@leyyo/http/testing`; it keeps every call in `calls` (`ReceivedWebhook`: `url`, `headers` in lower case, `body` as text), answers what `answer(call)` gives (200 by default; a status, headers such as `Retry-After`, a body, a delay, or a thrown error of `@leyyo/http`), checks a call's signature with `verify(call, secrets, endpointId?)` as a real receiver would (public keys need the endpoint's id), and `reset()` forgets the calls and answers 200 again. The sender's clock is the `at` of `runDue` and `tick`, so the schedule, the pause and the disable run in a test without waiting; set `jitter: 0` for exact waits. `webhooks.$testReset()` forgets the stores and the hooks and stops the sender, and `testResets` of `@leyyo/core` runs it with the reset of `webhookMetrics` when the test application stops. A store of another package runs the shared tests, `webhookStoreSuite(name, create)` of `@leyyo/webhook-testing` (it loads Vitest), as shown on Webhook stores (`/webhook-stores/`).",
     examples: [
       {
         id: 'webhooks-test',
@@ -748,10 +747,9 @@ webhook_delivery_duration_seconds_count 2`,
 import { strict as assert } from 'node:assert';
 import { MemoryHttpClientProvider } from '@leyyo/http/testing';
 import { dataProtection, keyRing } from '@leyyo/protect';
-import { MemoryKeyStore } from '@leyyo/protect/testing';
 import { testKit } from '@leyyo/test';
 import { webhookEndpoints, webhooks } from '@leyyo/webhook';
-import { memoryWebhookReceiver, memoryWebhookStore } from '@leyyo/webhook/testing';
+import { memoryWebhookReceiver } from '@leyyo/webhook/testing';
 import { RentalService } from '../src/rental.service';
 
 describe('rental webhooks', () => {
@@ -762,10 +760,10 @@ describe('rental webhooks', () => {
       config: { PROTECT_MASTER_KEYS: TEST_MASTER_KEY }, // 32 bytes in base64, made for the tests
       settings: { 'leyyo.webhook.WebhookSettings': { jitter: 0 } },
       setup: async () => {
-        dataProtection.configure({ store: new MemoryKeyStore() });
+        dataProtection.attachMemory();
         await keyRing.refresh();
         MemoryHttpClientProvider.create().client({ timeoutMs: 1000 }).handle(receiver.handle).attach();
-        webhooks.use(memoryWebhookStore());
+        webhooks.attachMemory();
       },
     });
     const { secret } = await webhookEndpoints.create({ owner: 'org-1', url: 'https://hooks.example.com/in', types: ['rentals.*'] });
@@ -788,7 +786,7 @@ describe('rental webhooks', () => {
 export const WEBHOOKS_MEMBERS: readonly { name: string; does: string }[] = [
   {
     name: 'webhooks',
-    does: '`use`, `hook`, `emit`, `replay`, `findMessage`, `findDelivery`, `listDeliveries`, `listAttempts`, `runDue`, `tick`, `start`, `stop`, `planSchema`, `applySchema`, `publicKeys`, `isConfigured`, `$testReset`; its type is `Webhooks`',
+    does: '`attach`, `attachMemory`, `get`, `find`, `names`, `hook`, `emit`, `replay`, `findMessage`, `findDelivery`, `listDeliveries`, `listAttempts`, `runDue`, `tick`, `start`, `stop`, `planSchema`, `applySchema`, `publicKeys`, `isConfigured`, `$testReset`; its type is `Webhooks`',
   },
   {
     name: 'webhookEndpoints',
@@ -891,7 +889,7 @@ export const WEBHOOKS_MEMBERS: readonly { name: string; does: string }[] = [
   },
   {
     name: 'memoryWebhookStore',
-    does: '`@leyyo/webhook/testing`: a store of one process, for tests and scripts; loads no Vitest',
+    does: '`@leyyo/webhook/testing`: the memory store, for the shared tests of the stores; loads no Vitest',
   },
   {
     name: 'memoryWebhookReceiver',

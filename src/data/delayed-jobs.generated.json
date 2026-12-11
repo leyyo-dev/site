@@ -137,11 +137,11 @@
       },
       {
         "label": "lateTrigger",
-        "code": "{\n  \"ran\": 2,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+        "code": "{\n  \"ran\": 0,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
       },
       {
         "label": "nextTrigger",
-        "code": "{\n  \"ran\": 1,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
+        "code": "{\n  \"ran\": 3,\n  \"skipped\": 0,\n  \"failed\": 0,\n  \"parked\": 0,\n  \"cancelled\": 0\n}"
       }
     ],
     "delayed-records-jobs": [

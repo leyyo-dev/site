@@ -96,7 +96,7 @@ import { PostgresRecordStore } from '@leyyo/record-postgres';
 import { QUEUE_PGBOSS_CONFIG, QueuePgboss } from '@leyyo/queue-pgboss';
 import { CronerProvider } from '@leyyo/scheduler-croner';
 import { httpSchedulerApi } from '@leyyo/scheduler-http';
-import { recordsSchedulerStore } from '@leyyo/scheduler-records';
+import { SchedulerRecords } from '@leyyo/scheduler-records';
 import { SQL_POSTGRES_CONFIG, SqlPostgres } from '@leyyo/sql-postgres';
 
 BrokerKafka.create()
@@ -109,10 +109,10 @@ QueuePgboss.create()
   .attach();
 SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // SQL_POSTGRES_*
 PostgresRecordStore.create().database('main').attach(); // the record store 'main', on it
+// One run per time across the pods, and a lasting history: leyyo_scheduler_runs and _controls.
+SchedulerRecords.create().configure({ store: 'main' }).attach();
 CronerProvider.create()
   .scheduler({
-    // One run per time across the pods, and a lasting history: leyyo_scheduler_runs and _controls.
-    store: recordsSchedulerStore({ store: 'main' }),
     extensions: [httpSchedulerApi({ authorize: (call, ctx) => ctx.find(AUTH_SCHEME) === 'jwt' })],
   })
   .attach();`;

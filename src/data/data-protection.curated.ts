@@ -3,7 +3,7 @@
  * `@leyyo/protect-entity`. Protectors by purpose (AES-256-GCM with a key per message from
  * HKDF-SHA256), signatures, the key ring kept in a store and wrapped by master keys, its rotation,
  * revocation and master key rotation, the entity key store, the packages that use it, and a store
- * of your own. The examples run in memory: `MemoryKeyStore` of `@leyyo/protect/testing` and
+ * of your own. The examples run in memory: `dataProtection.attachMemory()` and
  * `MemoryRecordStore` of `@leyyo/record/testing`, a master key made at each run. Each runs in a
  * process of its own (`node commands/examples.cjs data-protection`, `isolate`); their outputs go
  * into `data-protection.generated.json` without payloads, keys or times: lengths, ids and
@@ -18,10 +18,10 @@ import type { PiiSink } from './pii.curated.ts';
  * The setup of every example: a master key made for the run, the memory store, the ring loaded.
  * Hidden in the natural display; the comment line says what an application does instead.
  */
-const SETUP = `// src/main.ts: dataProtection.configure({ store: new EntityKeyStore() }), PROTECT_MASTER_KEYS from the secrets
+const SETUP = `// src/main.ts: ProtectEntity.create().configure({ store: 'main' }).attach(), PROTECT_MASTER_KEYS from the secrets
 // hide-start
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
-dataProtection.configure({ store: new MemoryKeyStore() });
+dataProtection.attachMemory('main', { memory: { reason: 'an example' } });
 await keyRing.refresh(); // what ProtectionHost does at bootstrap
 // hide-end`;
 
@@ -29,8 +29,7 @@ await keyRing.refresh(); // what ProtectionHost does at bootstrap
 const SETUP_IMPORTS = `import { randomBytes } from 'node:crypto'; // hide
 import { config } from '@leyyo/core'; // hide
 import { testTool } from '@leyyo/core/testing'; // hide
-import { keyRing } from '@leyyo/protect'; // hide
-import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide`;
+import { keyRing } from '@leyyo/protect'; // hide`;
 
 export const DATA_PROTECTION_SECTIONS: readonly PiiSink[] = [
   {
@@ -197,7 +196,7 @@ try {
     principles: ['12f-3', 'fail-fast'],
     label: 'Setting it up',
     summary:
-      'Three things: the package, a key store and the master keys. `PROTECT_MASTER_KEYS` (`ProtectConfig`, a secret, read on first use) lists master keys, 32 random bytes each in base64 (`openssl rand -base64 32`), newest first, separated by `;`. `dataProtection.configure({ store })` sets where the keys of the ring are kept, shared by every pod: `new EntityKeyStore()` of `@leyyo/protect-entity` in an application, `MemoryKeyStore` of `@leyyo/protect/testing` in tests. `ProtectionHost` joins the lifecycle when the package is imported: it loads the ring at bootstrap (the first key is made at once, active at once), refreshes it every `refreshMs` from the ready stage and stops at the drain. Without a store the load fails with `leyyo.protect.no-store`, and a master key that is not 32 bytes with `leyyo.protect.invalid-master-key`. Before the load nothing can be protected (`leyyo.protect.not-ready`); protect in handlers and later stages, or `await keyRing.refresh()` in a script. `dataProtection.isConfigured` tells whether a store is set (the packages that use protection check it at start), `isReady` whether the ring is loaded. A setup mistake fails the bootstrap with a developer error that names the key and the fix, never with the value of a master key.',
+      "Three things: the package, a key store and the master keys. `PROTECT_MASTER_KEYS` (`ProtectConfig`, a secret, read on first use) lists master keys, 32 random bytes each in base64 (`openssl rand -base64 32`), newest first, separated by `;`. The key ring reads the key store `main` (`dataProtection.get()`), where the keys of the ring are kept, shared by every pod: `ProtectEntity.create().configure({ store: 'main' }).attach()` of `@leyyo/protect-entity` attaches it in an application, `dataProtection.attach('main', store)` a store of the application's own, `dataProtection.attachMemory()` (or `attach('main', new MemoryKeyStore())` of `@leyyo/protect/testing`) a memory one in tests. `ProtectionHost` joins the lifecycle when the package is imported: it loads the ring at bootstrap (the first key is made at once, active at once), refreshes it every `refreshMs` from the ready stage and stops at the drain. Without an attached store the ring keeps its keys in memory: in `development` and `test` with a developer warning, elsewhere refused at bootstrap (`leyyo.protect.memory-refused`) unless a reason is given, `dataProtection.attachMemory('main', { memory: { reason } })` or `PROTECT_MEMORY_REASON`, since memory keys are gone when the pod ends, and with them every cookie, field and link protected with them, and every pod has keys of its own. A master key that is not 32 bytes fails the load with `leyyo.protect.invalid-master-key`. Before the load nothing can be protected (`leyyo.protect.not-ready`); protect in handlers and later stages, or `await keyRing.refresh()` in a script. `dataProtection.isConfigured` tells whether a `main` store is attached (the packages that use protection check it at start), `isReady` whether the ring is loaded. A setup mistake fails the bootstrap with a developer error that names the key and the fix, never with the value of a master key.",
     examples: [
       {
         id: 'protect-setup',
@@ -211,7 +210,7 @@ import { config, DeveloperError } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect';
-import { EntityKeyStore } from '@leyyo/protect-entity';
+import { ProtectEntity } from '@leyyo/protect-entity';
 
 // hide-start
 const memory = MemoryRecordStore.create().attach();
@@ -219,7 +218,7 @@ await memory.connect();
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
 // hide-end
 // scripts/encrypt-ibans.ts
-dataProtection.configure({ store: new EntityKeyStore() });
+ProtectEntity.create().configure({ store: 'main' }).attach();
 const ibans = dataProtection.forPurpose('velo.billing.iban');
 
 try {
@@ -239,12 +238,11 @@ out('defaultKey', keyRing.defaultKey?.id);`,
           'In a service there is no script to await: the key store goes where the application sets up its stores, and the master key comes from the secret store of the deployment.',
         kind: 'code',
         code: `// src/main.ts
-import { dataProtection } from '@leyyo/protect';
-import { EntityKeyStore } from '@leyyo/protect-entity';
+import { ProtectEntity } from '@leyyo/protect-entity';
 
 // PROTECT_MASTER_KEYS=<openssl rand -base64 32>, from the secret store of the deployment
 // (a local .env on a developer machine, never committed)
-dataProtection.configure({ store: new EntityKeyStore() }); // store 'main', collection protection_keys`,
+ProtectEntity.create().configure({ store: 'main' }).attach(); // store 'main', collection protection_keys`,
         result:
           'At bootstrap the record stores open, then the ring is loaded from them (its first key made when the collection is empty); cookies, CSRF tokens, `@Encrypted` fields and signed links of the service are protected from then on.',
       },
@@ -363,7 +361,6 @@ import { config } from '@leyyo/core'; // hide
 import { testTool } from '@leyyo/core/testing'; // hide
 import type { DeveloperError } from '@leyyo/core';
 import { dataProtection, keyRing } from '@leyyo/protect';
-import { MemoryKeyStore } from '@leyyo/protect/testing'; // hide
 
 // hide-start
 const deploy = async (...keys: string[]): Promise<void> => {
@@ -373,7 +370,7 @@ const deploy = async (...keys: string[]): Promise<void> => {
 };
 const [a, b, c] = [1, 2, 3].map(() => randomBytes(32).toString('base64')) as [string, string, string];
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: a })] });
-dataProtection.configure({ store: new MemoryKeyStore() });
+dataProtection.attachMemory('main', { memory: { reason: 'an example' } });
 await keyRing.refresh();
 // hide-end
 // src/billing/customer-iban.ts
@@ -404,7 +401,7 @@ out('iban', ibans.unprotect(iban));`,
     level: 'scale',
     label: 'The keys in the record store',
     summary:
-      "`@leyyo/protect-entity` keeps the ring in the application's own database, next to its data: every key is a record of the entity `leyyo.protect.ProtectionKey` (`ProtectionKey`, its shape `ProtectionKeyRecord`: `id`, `madeAt`, `activatesAt`, `expiresAt`, `revokedAt`, `revokeReason`, `masterId`, `wrapped`), in any record store of `@leyyo/entity` (MongoDB, Couchbase, PostgreSQL, ...). `new EntityKeyStore({ store, collection })` takes the record store by name (`main`) and the collection (`protection_keys`); `leyyo run entity.schema` plans the collection like any entity's. The record id is the key id, given by the ring (`ids: 'given'`), so two pods that make the same key insert the same id and the unique id lets one in: `insert` answers `false` instead of throwing, and that pod loads the other key. The key's own creation time is `madeAt`, since `createdAt` is the repository's: the record also carries the repository's `createdAt`, `createdBy`, `updatedAt` and `updatedBy`. The ring is read page by page with consistent reads, so a key written a moment ago by another pod is seen. `EntityKeyStoreHost` joins the lifecycle when the package is imported and orders the bootstrap: the record stores open (`RecordStoreHost`) before the ring is loaded (`ProtectionHost`). The records have no soft delete: a key is never trashed.",
+      "`@leyyo/protect-entity` keeps the ring in the application's own database, next to its data: every key is a record of the entity `leyyo.protect.ProtectionKey` (`ProtectionKey`, its shape `ProtectionKeyRecord`: `id`, `madeAt`, `activatesAt`, `expiresAt`, `revokedAt`, `revokeReason`, `masterId`, `wrapped`), in any record store of `@leyyo/entity` (MongoDB, Couchbase, PostgreSQL, ...). `ProtectEntity.create().configure({ store, collection }).attach()` takes the record store by name (`main`) and the collection (`protection_keys`), and attaches the key store as `main`, the one the key ring reads (`ProtectEntity.create(name)` names it otherwise); `configure` is called once (`leyyo.protect.entity.configured`), before `attach` (`leyyo.protect.entity.not-configured`), and a name attached twice is `leyyo.protect.name-taken`. `attach` makes the repository of the keys, so `leyyo run entity.schema` plans the collection like any entity's. The record id is the key id, given by the ring (`ids: 'given'`), so two pods that make the same key insert the same id and the unique id lets one in: `insert` answers `false` instead of throwing, and that pod loads the other key. The key's own creation time is `madeAt`, since `createdAt` is the repository's: the record also carries the repository's `createdAt`, `createdBy`, `updatedAt` and `updatedBy`. The ring is read page by page with consistent reads, so a key written a moment ago by another pod is seen. `EntityKeyStoreHost` joins the lifecycle when the package is imported and orders the bootstrap: the record stores (`RecordStoreHost`) and the entity schema (`EntitySchemaHost`) come before the ring is loaded (`ProtectionHost`). The records have no soft delete: a key is never trashed.",
     examples: [
       {
         id: 'protect-entity-store',
@@ -417,8 +414,8 @@ out('iban', ibans.unprotect(iban));`,
 import { config } from '@leyyo/core'; // hide
 import { testTool } from '@leyyo/core/testing'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
-import { dataProtection, keyRing } from '@leyyo/protect';
-import { EntityKeyStore } from '@leyyo/protect-entity';
+import { keyRing } from '@leyyo/protect'; // hide
+import { ProtectEntity } from '@leyyo/protect-entity';
 
 // hide-start
 const memory = MemoryRecordStore.create().attach();
@@ -426,8 +423,7 @@ await memory.connect();
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
 // hide-end
 // src/main.ts
-const store = new EntityKeyStore(); // { store: 'main', collection: 'protection_keys' }
-dataProtection.configure({ store });
+const store = ProtectEntity.create().configure({ store: 'main' }).attach(); // collection protection_keys
 await keyRing.refresh(); // hide
 
 // Key 2 is due, and two pods try to store it at the same moment
@@ -459,8 +455,8 @@ import { config, defineNamespace, Field } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing'; // hide
 import { Encrypted, Entity, entityContext, Repo } from '@leyyo/entity';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
-import { dataProtection, keyRing } from '@leyyo/protect';
-import { EntityKeyStore } from '@leyyo/protect-entity';
+import { keyRing } from '@leyyo/protect'; // hide
+import { ProtectEntity } from '@leyyo/protect-entity';
 
 // src/namespace.ts
 const FQN = defineNamespace('velo.billing');
@@ -484,7 +480,7 @@ const memory = MemoryRecordStore.create().attach();
 await memory.connect();
 entityContext.use({ user: () => 'u-emma', language: () => 'en', isolation: { tenant: () => 'velo-istanbul' } });
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] });
-dataProtection.configure({ store: new EntityKeyStore() });
+ProtectEntity.create().configure({ store: 'main' }).attach();
 await keyRing.refresh();
 // hide-end
 // src/billing/customer.repo.ts
@@ -508,7 +504,7 @@ out('in the database, a payload of', \`\${String(stored['iban']).length} charact
           'Velo’s session cookie used to be signed but readable. Once data protection is set up, the cookie jar finds it and encrypts; the handlers stay as they were.',
         kind: 'code',
         code: `// src/main.ts
-dataProtection.configure({ store: new EntityKeyStore() });
+ProtectEntity.create().configure({ store: 'main' }).attach();
 
 // src/sessions/session.middleware.ts
 cookieJar.setSigned(ctx, 'sid', sessionId); // encrypted: caller.cookie > sid
@@ -554,7 +550,7 @@ cookieJar.getSigned(ctx, 'sid');            // undefined when changed, foreign, 
     principles: ['solid-d'],
     label: 'A key store of your own',
     summary:
-      'Any place that several pods share can keep the ring: a class implementing `ProtectionKeyStore` with `list()` (every `StoredProtectionKey`: a `ProtectionKeyInfo` and its `wrapped` key), `insert(key)` (adds it when no key has its id yet: `true`, else `false`, atomically, since two pods may insert the same id at once) and `update(id, changes)` (a `ProtectionKeyChanges`: `revokedAt`, `revokeReason`, or `wrapped` and `masterId` after a rewrap). The store is never asked to delete a key and never sees a key in clear. A store on another pool that must open first orders itself before `ProtectionHost` with a host of its own, as `EntityKeyStoreHost` does. `MemoryKeyStore` of `@leyyo/protect/testing` keeps them in memory, shared by every ring of the process, with `records` showing what a real store would hold.',
+      "Any place that several pods share can keep the ring: a class implementing `ProtectionKeyStore` with `list()` (every `StoredProtectionKey`: a `ProtectionKeyInfo` and its `wrapped` key), `insert(key)` (adds it when no key has its id yet: `true`, else `false`, atomically, since two pods may insert the same id at once) and `update(id, changes)` (a `ProtectionKeyChanges`: `revokedAt`, `revokeReason`, or `wrapped` and `masterId` after a rewrap). The store is never asked to delete a key and never sees a key in clear. A store on another pool that must open first orders itself before `ProtectionHost` with a host of its own, as `EntityKeyStoreHost` does. The application attaches it with `dataProtection.attach('main', store)`. `MemoryKeyStore` of `@leyyo/protect/testing` keeps them in memory, shared by every ring of the process, with `records` showing what a real store would hold.",
     examples: [
       {
         id: 'protect-own-store',
@@ -594,7 +590,7 @@ class VaultKeyStore implements ProtectionKeyStore {
 config.load({ sources: [testTool.source({ PROTECT_MASTER_KEYS: randomBytes(32).toString('base64') })] }); // hide
 // src/main.ts
 const vault = new VaultKeyStore();
-dataProtection.configure({ store: vault });
+dataProtection.attach('main', vault);
 await keyRing.refresh(); // what ProtectionHost does at bootstrap
 out('first load', vault.calls.splice(0));
 
@@ -638,8 +634,8 @@ master id = base64url(HKDF-SHA256(master key, info = "leyyo.protect.v1.master-id
 /** What `dataProtection`, a `Protector` and `keyRing` do. */
 export const DATA_PROTECTION_MEMBERS: readonly { member: string; does: string }[] = [
   {
-    member: 'dataProtection.configure({ store })',
-    does: 'sets the `ProtectionKeyStore` of the ring (`DataProtectionOptions`), before the application starts',
+    member: "dataProtection.attach('main', store), attachMemory(), get()",
+    does: 'attaches a `ProtectionKeyStore` of your own as `main`, the store the key ring reads, or a memory one; `get()` answers it',
   },
   {
     member: 'dataProtection.forPurpose(purpose)',
@@ -647,7 +643,7 @@ export const DATA_PROTECTION_MEMBERS: readonly { member: string; does: string }[
   },
   {
     member: 'dataProtection.isConfigured, isReady, keyRing',
-    does: 'whether a store is set, whether the ring is loaded; the ring itself',
+    does: 'whether a `main` store is attached, whether the ring is loaded; the ring itself',
   },
   {
     member: 'protector.protect(text, { ttlMs | expiresAt }), unprotect(payload)',
@@ -690,7 +686,10 @@ export const DATA_PROTECTION_MEMBERS: readonly { member: string; does: string }[
 /** The developer errors of `@leyyo/protect`, by key. */
 export const DATA_PROTECTION_DEV_ERRORS: readonly { key: string; when: string }[] = [
   { key: 'not-ready', when: 'protecting, unprotecting or signing before the ring was loaded' },
-  { key: 'no-store', when: 'loading the ring without `dataProtection.configure({ store })`' },
+  {
+    key: 'memory-refused',
+    when: 'a memory key store outside `development` and `test` without a reason (`PROTECT_MEMORY_REASON`)',
+  },
   { key: 'no-master-key', when: '`PROTECT_MASTER_KEYS` is empty' },
   {
     key: 'invalid-master-key',

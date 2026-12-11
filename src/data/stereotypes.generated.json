@@ -51,11 +51,11 @@
     "stereotypes-report": [
       {
         "label": "services",
-        "code": "16"
+        "code": "17"
       },
       {
         "label": "errors",
-        "code": "206"
+        "code": "216"
       },
       {
         "label": "fleetErrors",

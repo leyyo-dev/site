@@ -384,18 +384,17 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `import { delayedJobs } from '@leyyo/delayed';
-import { memoryDelayedStore } from '@leyyo/delayed/testing'; // hide
 import { SmsHost } from '@leyyo/sms'; // hide
 import { smsSchedule } from '@leyyo/sms/delayed';
 import { SmsMemory } from '@leyyo/sms/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 
 const memory = SmsMemory.create().configure({ from: 'Velo' }).attach(); // hide
-delayedJobs.use(memoryDelayedStore()); // hide
+delayedJobs.attachMemory(); // hide
 const app = await testKit.app({ classes: [SmsHost] }); // hide
 
 // src/rentals/rental-reminder.service.ts
-const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called delayedJobs.use(recordsDelayedStore({ store: 'main' }))
+const HOUR = 60 * 60 * 1000; // the jobs wait in the database: main.ts called DelayedRecords.create().configure({ store: 'main' }).attach()
 
 function remindBeforeEnd(rental: { id: string; phone: string; hours: number }) {
   return smsSchedule.send(

@@ -43,11 +43,11 @@
       },
       {
         "label": "crm",
-        "code": "[\n  {\n    \"method\": \"POST\",\n    \"url\": \"https://crm.example.com/api/contacts\",\n    \"body\": {\n      \"email\": \"ayse@velo.test\"\n    },\n    \"isEventId\": true,\n    \"isIdempotencyKey\": true\n  }\n]"
+        "code": "[]"
       },
       {
         "label": "await outboxes.get().stats()",
-        "code": "{\n  \"backlog\": 0,\n  \"parked\": 0\n}"
+        "code": "{\n  \"backlog\": 1,\n  \"parked\": 0\n}"
       }
     ],
     "outbox-messages-memory": [
@@ -85,7 +85,7 @@
     "outbox-messages-order": [
       {
         "label": "map",
-        "code": "[\n  \"b-21 left the station\"\n]"
+        "code": "[\n  \"b-21 left the station\",\n  \"b-17 left the station\",\n  \"b-17 arrived\"\n]"
       },
       {
         "label": "map",
@@ -111,7 +111,7 @@
       },
       {
         "label": "await outbox.stats()",
-        "code": "{\n  \"backlog\": 0,\n  \"parked\": 2\n}"
+        "code": "{\n  \"backlog\": 1,\n  \"parked\": 1\n}"
       },
       {
         "label": "await outbox.stats()",
@@ -135,7 +135,7 @@
       },
       {
         "label": "await outboxes.planSchema()",
-        "code": "[\n  \"CREATE TABLE IF NOT EXISTS leyyo_outbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, id VARCHAR(36) NOT NULL UNIQUE, outbox VARCHAR(63) NOT NULL, target VARCHAR(63) NOT NULL, connection VARCHAR(255) NOT NULL, destination VARCHAR(255) NOT NULL, payload TEXT NOT NULL, order_key VARCHAR(255), correlation_id VARCHAR(255), created_at BIGINT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, retry_at BIGINT, parked_at BIGINT, failure VARCHAR(255), claimed_by VARCHAR(36), claimed_until BIGINT)\",\n  \"CREATE INDEX IF NOT EXISTS ix_leyyo_outbox_outbox_seq ON leyyo_outbox (outbox, seq)\",\n  \"CREATE INDEX IF NOT EXISTS ix_leyyo_outbox_outbox_order_key ON leyyo_outbox (outbox, order_key, seq)\",\n  \"CREATE TABLE IF NOT EXISTS reports_outbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, id VARCHAR(36) NOT NULL UNIQUE, outbox VARCHAR(63) NOT NULL, target VARCHAR(63) NOT NULL, connection VARCHAR(255) NOT NULL, destination VARCHAR(255) NOT NULL, payload TEXT NOT NULL, order_key VARCHAR(255), correlation_id VARCHAR(255), created_at BIGINT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, retry_at BIGINT, parked_at BIGINT, failure VARCHAR(255), claimed_by VARCHAR(36), claimed_until BIGINT)\",\n  \"CREATE INDEX IF NOT EXISTS ix_reports_outbox_outbox_seq ON reports_outbox (outbox, seq)\",\n  \"CREATE INDEX IF NOT EXISTS ix_reports_outbox_outbox_order_key ON reports_outbox (outbox, order_key, seq)\"\n]"
+        "code": "[]"
       }
     ]
   }

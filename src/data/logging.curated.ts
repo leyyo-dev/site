@@ -945,6 +945,10 @@ export const LOG_ENV_NOTES: Readonly<Record<string, { initial: string; text: str
   LOG_MAX_KEYS: { initial: '100', text: 'Keys of one object.' },
   LOG_MAX_DEPTH: { initial: '10', text: 'Levels of nesting.' },
   LOG_MAX_LINE: { initial: '65536', text: 'Characters of the fields of a line as JSON.' },
+  LOG_LEVELS_CALL: {
+    initial: 'none',
+    text: 'Levels for the calls that match fields of the context: `tenant:42|44=debug;user.id:7,tenant:42=trace@0.5` (`@0.5` holds a rule for half of the matching calls). These rules have no end.',
+  },
   LOG_LEVELS_RULES: {
     initial: 'none',
     text: 'Levels by name or prefix: `velo.shop.*=debug;velo.shop.PriceService=trace` (`@leyyo/log-levels`).',

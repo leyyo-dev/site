@@ -157,7 +157,7 @@ try {
     level: 'build',
     label: 'Relations: refs stored, lookups shown',
     summary:
-      "A relation goes in as `{ id }`, and the repository stores the related record’s ref with it: its id and the ids of what it marks `inRef`, read from the source at the write, so a list filters and groups by them without a join. Reading without joins is the first goal of the entity layer: it is what lets the same repository run on a document store, where a join does not exist, and on SQL; a ref that starts as `{ id }` can grow to `{ id, country: { id } }` later without breaking its readers. The trade-offs are on the refs page.\n\n**What a view shows.** Going out, `viewOf` and `views` fill every ref with the lookup of its source (`{ id, name, icon?, color?, url? }`, the same keys for every entity, texts in the caller’s language), one read per target for a whole list. A source that is gone shows as `{ id, name: '?id' }`: a view never fails because of a relation, and never tells a deleted record from one that never existed. `mode: 'current'` keeps a stored ref current when its source changes; `historical` keeps it as it was, an order line keeps the product as it was sold.\n\n**A target with no source.** A relation whose target has neither a repository in the service nor a remote (`lookupSources.remote(...)`) fails the start with `leyyo.entity.no-lookup-source`: `EntitySourceHost` checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook and the loads they deferred, so the remotes and repositories registered by the bootstrap and ready hooks of every class are there whatever the order of the classes, and a missing repository shows at the start, never on a user’s first call; the error names the entity, the field and the target, and the usual fix is to import the repository module in `src/main.ts`.\n\n**The kind of a relation.** The kind of a relation follows from what is stored and is never an option, so two sources can never disagree: `@Relation` alone is `many-to-one`, with `@Unique()` on the field (without `with`) `one-to-one`, with `isMany: true` `many-to-many`. The one-to-many side is not stored, the many side holds the ref; `@Inverse(() => Order, 'company') orders` on `Company` names it for documents and diagrams, with no `@Field` (nothing writes, reads or filters it), and the start refuses one whose target field is no relation back (`leyyo.entity.invalid-inverse`).\n\n**Parent or peer.** `role: 'parent' | 'peer'` (`peer` by default) says, seen from the record that holds the relation, whether its target owns it: a `parent` defaults `onDelete` to `cascade` and `mode` to `current` (the options given win) and is single (`isMany` with it is `leyyo.entity.invalid-role`, since a record of many owners would go to the trash with any one of them); a parent relation to the same entity is a tree. The kind and the role are in the definition (`relation.kind`, `relation.role`), the graph’s edges, the models announced to the entity hooks, the manifest of `leyyo gen` (with the inverse sides) and the JSON Schema of the field, `x-leyyo-relation: { target, kind, role }`, so OpenAPI and AsyncAPI show them with no extra work, also in a DTO mapped from the entity.",
+      "A relation goes in as `{ id }`, and the repository stores the related record’s ref with it: its id and the ids of what it marks `inRef`, read from the source at the write, so a list filters and groups by them without a join. Reading without joins is the first goal of the entity layer: it is what lets the same repository run on a document store, where a join does not exist, and on SQL; a ref that starts as `{ id }` can grow to `{ id, country: { id } }` later without breaking its readers. The trade-offs are on the refs page.\n\n**What a view shows.** Going out, `viewOf` and `views` fill every ref with the lookup of its source (`{ id, name, icon?, color?, url? }`, the same keys for every entity, texts in the caller’s language), one read per target for a whole list. A source that is gone shows as `{ id, name: '?id' }`: a view never fails because of a relation, and never tells a deleted record from one that never existed. `mode: 'current'` keeps a stored ref current when its source changes; `historical` keeps it as it was, an order line keeps the product as it was sold.\n\n**A target with no source.** A relation whose target has neither a repository in the service nor a remote (`lookupSources.remote(...)`) fails the start with `leyyo.entity.no-lookup-source`: `EntitySourceHost` checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook and the loads they deferred, so the remotes and repositories registered by the bootstrap and ready hooks of every class are there whatever the order of the classes, and a missing repository shows at the start, never on a user’s first call; the error names the entity, the field and the target, and the usual fix is to import the repository module in `src/main.ts`.\n\n**The kind of a relation.** The kind of a relation follows from what is stored and is never an option, so two sources can never disagree: `@Relation` alone is `many-to-one`, with `@Unique()` on the field (without `with`) `one-to-one`, with `isMany: true` `many-to-many`. The one-to-many side is not stored, the many side holds the ref; `@Inverse(() => Order, 'company') orders` on `Company` names it for documents and diagrams, with no `@Field` (nothing writes, reads or filters it), and the start refuses one whose target field is no relation back (`leyyo.entity.invalid-inverse`).\n\n**Parent or peer.** `role: 'parent' | 'peer'` (`peer` by default) says, seen from the record that holds the relation, whether its target owns it: a `parent` defaults `onDelete` to `cascade` and `mode` to `current` (the options given win) and is single (`isMany` with it is `leyyo.entity.invalid-role`, since a record of many owners would go to the trash with any one of them); a parent relation to the same entity is a tree. The kind and the role are in the definition (`relation.kind`, `relation.role`), the graph’s edges, the models announced to the entity hooks, the manifest of `leyyo gen` (with the inverse sides) and the JSON Schema of the field, `x-leyyo.relation: { target, kind, role }`, so OpenAPI and AsyncAPI show them with no extra work, also in a DTO mapped from the entity.",
     examples: [
       {
         id: 'entity-relations',
@@ -246,7 +246,7 @@ out('after.brand', after['brand']);`,
           "For a review of the sales model the reviewer asked which side of each relation is “many”, and where an order’s lines are. The answer was in the developers’ heads, and every line-like relation spelled `onDelete: 'cascade', mode: 'current'` by hand. Now the line says its order is its parent, the order names its lines, and the kinds follow from what is stored.",
         kind: 'code',
         result:
-          "`OrderLine.order` is `many-to-one` with the role `parent`, so it cascades to the trash and follows its order’s ref without saying so; `OrderLine.product` is `many-to-one`, a `peer`; `Order.lines` is the `one-to-many` side, stored nowhere. The JSON Schema of `order` in the OpenAPI document carries `x-leyyo-relation: { target: 'velo.sales.Order', kind: 'many-to-one', role: 'parent' }`.",
+          "`OrderLine.order` is `many-to-one` with the role `parent`, so it cascades to the trash and follows its order’s ref without saying so; `OrderLine.product` is `many-to-one`, a `peer`; `Order.lines` is the `one-to-many` side, stored nowhere. The JSON Schema of `order` in the OpenAPI document carries `x-leyyo.relation: { target: 'velo.sales.Order', kind: 'many-to-one', role: 'parent' }`.",
         code: `// src/sales/order.entity.ts
 import { defineNamespace, Field } from '@leyyo/core';
 import { Entity, Inverse, Relation } from '@leyyo/entity';
@@ -309,7 +309,8 @@ ${HARNESS}
 import { Readable } from 'node:stream';
 import { fileHooks } from '@leyyo/file';
 import { FileHookMemory } from '@leyyo/file/testing';
-import { EntityWorker, OutboxRelay } from '@leyyo/entity';
+import { EntityWorker } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing';
 // hide-end
 
@@ -330,8 +331,8 @@ class Bike {
 
 // hide-start
 FileHookMemory.create().attach();
-const relay = new OutboxRelay({ handlers: [new EntityWorker({ purgesTrash: false })] });
-const settle = () => drainOutbox(relay);
+const outbox = EntityOutbox.create().configure({ handlers: [new EntityWorker({ purgesTrash: false })] }).attach();
+const settle = () => drainOutbox(outbox);
 const upload = (name: string): Promise<FileLookup> => fileHooks.get().save(Readable.from([Buffer.from('jpeg')]), { name, mimeType: 'image/jpeg' });
 // hide-end
 ${SETUP}
@@ -1218,17 +1219,18 @@ try {
     level: 'scale',
     label: 'Every write leaves its event',
     summary:
-      'Every write of every entity leaves an event in the outbox, in the transaction of the write, on a topic of its entity: `{entity}.record-created`, `.record-updated` (with the fields that changed and the values of `@InHistory` fields), `.record-trashed`, `.record-recovered`, `.record-removed`. `OutboxRelay` sends them to a broker, or to handlers in the process, oldest first, each claimed so two pods never send one at once; a caller adds events of its own to a write (`events`), in the same transaction. A record is never saved without its event, and an event never goes out for a write that was rolled back. An event keeps the correlation id of the call that wrote it (`correlationId` of its outbox row, missing for a write outside a call), and the relay sends it in a context of that id, so the history and the other services see the request that made the change; on a broker it also carries its own id in the `event-id` header (`EVENT_ID_HEADER`), so a consumer can drop a second copy by the event itself. A delete or ref event that misses a value of its entity’s isolation is skipped by `EntityWorker` with a warning (`an event without the isolation of its entity is skipped`): its jobs would otherwise reach the owners of every tenant.\n\n**An area’s own records, with the write.** An area writes its own records with the record, all or none, through `alongside`: work of the caller run in the write’s transaction, after the record and its events. It joins with a `RecordCollection` of the same record store: `orders.insert(order, { alongside: (tx) => jobs.join(tx).insertIfAbsent(key, job) })`, the same for `update`, `replace` and `upsert`. It runs again with each try of an unconditional `update`, and also when the change leaves the record as it is.',
+      "Every write of every entity leaves an event in the outbox, in the transaction of the write, on a topic of its entity: `{entity}.record-created`, `.record-updated` (with the fields that changed and the values of `@InHistory` fields), `.record-trashed`, `.record-recovered`, `.record-removed`. The relay of `@leyyo/outbox` sends them to a broker, or to handlers in the process (`EntityOutbox.create().configure({ broker: 'main' } | { handlers: [...] }).attach()` from the subpath `@leyyo/entity/outbox`), oldest first, each claimed so two pods never send one at once; a caller adds events of its own to a write (`events`), in the same transaction. A record is never saved without its event, and an event never goes out for a write that was rolled back. An event keeps the correlation id of the call that wrote it (`correlationId` of its outbox row, missing for a write outside a call), and the relay sends it in a context of that id, so the history and the other services see the request that made the change; on a broker it also carries its own id in the `event-id` header (`EVENT_ID_HEADER`), so a consumer can drop a second copy by the event itself. A delete or ref event that misses a value of its entity’s isolation is skipped by `EntityWorker` with a warning (`an event without the isolation of its entity is skipped`): its jobs would otherwise reach the owners of every tenant.\n\n**An area’s own records, with the write.** An area writes its own records with the record, all or none, through `alongside`: work of the caller run in the write’s transaction, after the record and its events. It joins with a `RecordCollection` of the same record store: `orders.insert(order, { alongside: (tx) => jobs.join(tx).insertIfAbsent(key, job) })`, the same for `update`, `replace` and `upsert`. It runs again with each try of an unconditional `update`, and also when the change leaves the record as it is.",
     examples: [
       {
         id: 'entity-events',
         title: 'Everything that happened to a bike, told to whoever listens',
         intro:
-          'The maintenance team wanted to know when a bike goes from `ready` to `rented`, without the fleet code calling them. Every write already leaves its event in the outbox, in the same transaction, so none is lost and none is sent for a write that was rolled back. Here there is no broker: a handler of the relay gets them, in the order they were written; a service runs the relay in the background, the page drains it once.',
+          'The maintenance team wanted to know when a bike goes from `ready` to `rented`, without the fleet code calling them. Every write already leaves its event in the outbox, in the same transaction, so none is lost and none is sent for a write that was rolled back. Here there is no broker: a handler of the outbox gets them, in the order they were written; a service runs the relay in the background, the page drains it once.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, InHistory, OutboxRelay, Repo } from '@leyyo/entity';
+import { Entity, InHistory, Repo } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
 ${HARNESS}
 
@@ -1260,17 +1262,19 @@ await bikes.update(bike.id, { status: 'rented' });
 await bikes.trash(bike.id);
 
 // src/maintenance/bike-events.handler.ts
-const relay = new OutboxRelay({
-  handlers: [
-    {
-      handle: async (topic, data) => {
-        const { fields, values } = data as { fields?: string[]; values?: Record<string, unknown> };
-        out('event', { topic, fields, values });
+const outbox = EntityOutbox.create()
+  .configure({
+    handlers: [
+      {
+        handle: async (topic, data) => {
+          const { fields, values } = data as { fields?: string[]; values?: Record<string, unknown> };
+          out('event', { topic, fields, values });
+        },
       },
-    },
-  ],
-});
-await drainOutbox(relay); // hide`,
+    ],
+  })
+  .attach();
+await drainOutbox(outbox); // hide`,
       },
       {
         id: 'entity-event-correlation',
@@ -1282,7 +1286,8 @@ await drainOutbox(relay); // hide`,
         code: `import { asl, defineNamespace, Field } from '@leyyo/core';
 import { BrokerHost, brokers } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing'; // hide
-import { Entity, OutboxRelay, Repo } from '@leyyo/entity';
+import { Entity, Repo } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox'; // hide
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
 ${HARNESS}
@@ -1331,7 +1336,7 @@ await asl.run('http', () => {
   asl.setCorrelationId('req-42'); // hide
   return rentals.insert({ bikeId: 'b-17' });
 });
-await drainOutbox(new OutboxRelay({ broker: brokers.get('main') })); // hide
+await drainOutbox(EntityOutbox.create().configure({ broker: 'main' }).attach()); // hide
 for (let i = 0; i < 200 && !isHeard; i++) await new Promise((resolve) => setTimeout(resolve, 5)); // hide
 await app.stop(); // hide`,
       },
@@ -1438,26 +1443,27 @@ entityLoops.add(new EntityWorker());`,
     level: 'scale',
     label: 'The loops of a service',
     summary:
-      'Some work of the entities runs in the background: `OutboxRelay` sends the outbox, `EntityWorker` keeps `current` refs current and cascades a trash (`onDelete`), `EntitySearchFeeder` feeds the search engine, `EntityLookupListener` clears the lookup caches of every pod when a lookup changes. `entityLoops.add(...)` hands them to the lifecycle: started when the application is ready, stopped when it drains, the relay last. With a broker the worker and the feeder take their events through the hub, one pod per event; without one they are handlers of the relay. Lookups are read once per target and kept 5 minutes per pod (`RelationSettings`), or shared through a cache connection. The waits of the loops (the relay’s between two rounds, the worker’s between two trash purges) run on `backgroundWork` of `@leyyo/core`: timers that never keep a Node.js process alive, and on an edge runtime waits that are due at the next call or tick (`backgroundWork.runDue`; the work after the answer page). Without a loop of its own, a platform cron runs the relay and the trash purge: `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds` of `@leyyo/core` at bootstrap (and removes it at shutdown), so every `scheduledRounds.run({ at, cron, deadline, waitUntil })` (a Workers `scheduled` handler, a Kubernetes CronJob; the scheduled entry point page) calls `entityLoops.tick(deadline)`. It runs `tick(deadline)` of every loop added that has one (`EntityLoop.tick` is optional: the feeder and the lookup listener have none), in the order added, each after the one before; no loop is ticked once `deadline` passed, and a failed tick is logged (`an entity loop failed its tick`) while the others still run. A loop that runs its own loop (started) does nothing at a tick, so one process never does the work twice. `relay.tick(deadline)` sends batches (`runOnce`) until one sends fewer than the batch size and returns how many events went, starting no batch after the deadline (an unavailable broker or handler stops it and is thrown, as by `runOnce`); `worker.tick(deadline)` purges expired trash (`purgeTrash`) when `TrashSettings.intervalMs` passed since the last tick that purged, starting no repository after the deadline, and does nothing with `purgesTrash: false`; the bulk jobs of the events still come from the hub (`worker.start()`) or from the relay.',
+      "Some work of the entities runs in the background: the relay of `@leyyo/outbox` sends the outbox, `EntityWorker` keeps `current` refs current and cascades a trash (`onDelete`), `EntitySearchFeeder` feeds the search engine, `EntityLookupListener` clears the lookup caches of every pod when a lookup changes. `entityLoops.add(...)` hands the worker, the feeder or the lookup listener to the lifecycle: started when the application is ready, in the order added, and stopped when it drains, the last added first. The relay is set up from the subpath `@leyyo/entity/outbox`, `EntityOutbox.create().configure({ broker: 'main' }).attach()` (the outbox `main`), and started by `OutboxHost` of `@leyyo/outbox`. With a broker the worker and the feeder take their events through the hub, one pod per event; without one they are handlers of the outbox (`EntityOutbox.create().configure({ handlers: [feeder, worker] }).attach()`). Lookups are read once per target and kept 5 minutes per pod (`RelationSettings`), or shared through a cache connection. The waits of the loops (the worker’s between two trash purges) run on `backgroundWork` of `@leyyo/core`: timers that never keep a Node.js process alive, and on an edge runtime waits that are due at the next call or tick (`backgroundWork.runDue`; the work after the answer page). Without a loop of its own, a platform cron runs the trash purge (and the relay through `outboxes.get('main').tick(deadline)` of `@leyyo/outbox`): `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds` of `@leyyo/core` at bootstrap (and removes it at shutdown), so every `scheduledRounds.run({ at, cron, deadline, waitUntil })` (a Workers `scheduled` handler, a Kubernetes CronJob; the scheduled entry point page) calls `entityLoops.tick(deadline)`. It runs `tick(deadline)` of every loop added that has one (`EntityLoop.tick` is optional: the feeder and the lookup listener have none), in the order added, each after the one before; no loop is ticked once `deadline` passed, and a failed tick is logged (`an entity loop failed its tick`) while the others still run. A loop that runs its own loop (started) does nothing at a tick, so one process never does the work twice. `worker.tick(deadline)` purges expired trash (`purgeTrash`) when `TrashSettings.intervalMs` passed since the last tick that purged, starting no repository after the deadline, and does nothing with `purgesTrash: false`; the bulk jobs of the events still come from the hub (`worker.start()`) or from the relay, as its handler.",
     examples: [
       {
         id: 'entity-workers',
         title: 'The background work of the fleet service, started and stopped with it',
         intro:
-          'Four loops run beside the requests of the fleet service. They join the lifecycle in one place; the order matters, since the relay is added last and so stopped first: it stops sending before the handlers it feeds stop.',
+          'Three loops run beside the requests of the fleet service and join the lifecycle in one place. The outbox is set up next to them; `OutboxHost` of `@leyyo/outbox` starts its relay with the application and stops it at drain.',
         kind: 'code',
         result:
-          'started in this order when the application is ready, stopped the other way round when it drains',
+          'the loops are started in this order when the application is ready and stopped the other way round when it drains',
         code: `// src/main.ts
 import { brokerHubTopics, brokers } from '@leyyo/broker';
 import { hub } from '@leyyo/core';
-import { EntityLookupListener, EntitySearchFeeder, EntityWorker, entityLoops, OutboxRelay } from '@leyyo/entity';
+import { EntityLookupListener, EntitySearchFeeder, EntityWorker, entityLoops } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 
 hub.useTopics(brokerHubTopics(brokers.get('main')));
 entityLoops.add(new EntityWorker());
 entityLoops.add(new EntitySearchFeeder());
 entityLoops.add(new EntityLookupListener());
-entityLoops.add(new OutboxRelay({ broker: brokers.get('main') }));
+EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox main; OutboxHost starts its relay
 
 // assets/settings/default.json: lookups shared by the pods, a lookup change sent to every pod
 // { "leyyo.entity.RelationSettings": { "sharedLookupCache": "lookups", "lookupEvents": true } }`,
@@ -1499,7 +1505,7 @@ class Customer {
 }
 
 // src/main.ts
-dataProtection.configure({ store: new EntityKeyStore() }); // @leyyo/protect, @leyyo/protect-entity
+ProtectEntity.create().configure({ store: 'main' }).attach(); // @leyyo/protect, @leyyo/protect-entity
 
 // src/audit/audit.service.ts: an auditor, with the permission velo.billing.Customer:across
 const all = customers.across({ isolations: [{ tenant: 'velo-istanbul' }, { tenant: 'velo-kobenhavn' }] });
@@ -1872,7 +1878,8 @@ out('document', { name, nickname, email, lockPin, emergency }); // the fields of
         logs: false,
         code: `// src/workshop/mechanic.entity.ts
 import { callRunner, callScope, defineNamespace, Field, fieldGuard, ROLES } from '@leyyo/core';
-import { Entity, entities, EntitySearchFeeder, OutboxRelay, Repo, Search, searchIndexHook } from '@leyyo/entity';
+import { Entity, entities, EntitySearchFeeder, Repo, Search, searchIndexHook } from '@leyyo/entity';
+import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
 import { SearchMemory } from '@leyyo/search';
 import { CanView, fieldAccess } from '@leyyo/security';
@@ -1906,14 +1913,14 @@ fieldGuard.use(fieldAccess); // the field rules of @leyyo/security
 const engine = SearchMemory.create().configure({}).attach();
 await engine.connect(); // hide
 entities.hook(searchIndexHook(engine));
-const relay = new OutboxRelay({ handlers: [new EntitySearchFeeder()] });
+const outbox = EntityOutbox.create().configure({ handlers: [new EntitySearchFeeder()] }).attach();
 
 ${SETUP}
 const mechanics = new MechanicRepo();
 // hide-start
 await mechanics.insert({ name: 'Selin Demir', payBand: 'gold' });
 await mechanics.insert({ name: 'Murat Gold', payBand: 'silver' });
-await drainOutbox(relay);
+await drainOutbox(outbox);
 // hide-end
 
 // GET /mechanics?query=gold

@@ -15,7 +15,7 @@
       },
       {
         "label": "mistakes",
-        "code": "[\n  \"Expected 'hourly' | 'daily' at $.kind, got string\",\n  \"Expected leyyo.core.Integer | null at $.maxHours, got number\",\n  \"Expected leyyo.core.PlainText at $.extras[0], got string\",\n  \"Expected [leyyo.core.Integer, leyyo.core.Integer] at $.openHours, got array\"\n]"
+        "code": "[\n  \"Expected 'hourly' | 'daily' at $.kind, got string\",\n  \"Expected leyyo.core.Integer | null at $.maxHours, got number\",\n  \"Expected leyyo.core.PlainText at $.extras[0], got string (empty)\",\n  \"Expected [leyyo.core.Integer, leyyo.core.Integer] at $.openHours, got array (expected 2 items, got 1)\"\n]"
       }
     ],
     "types-expressions-interface": [
@@ -55,7 +55,7 @@
       },
       {
         "label": "refused",
-        "code": "[\n  \"Expected velo.shop.CityBike | velo.shop.CargoBike at $.bike.type, got string\"\n]"
+        "code": "[\n  \"Expected velo.shop.CityBike | velo.shop.CargoBike at $.bike.type, got string (type must be one of \\\"city\\\", \\\"cargo\\\")\"\n]"
       }
     ],
     "types-unions-interface": [

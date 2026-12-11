@@ -30,8 +30,8 @@ const inline = (text: string) => partsOf(text);
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
     reason someone wrote it. They run as they are shown, against the packages: the memory store of
-    <code>@leyyo/lock-testing</code> or the memory record store stands for the database or Redis
-    (every store takes the same calls), and the lines that start the application are left out, since
+    <code>@leyyo/lock</code> or the memory record store stands for the database or Redis (every
+    store takes the same calls), and the lines that start the application are left out, since
     <code>main.ts</code> does that. A <code>// →</code> comment shows what a line printed; a longer
     value or a log line is shown under the code.
   </p>
@@ -47,8 +47,8 @@ const inline = (text: string) => partsOf(text);
       databases, with no stability promise yet. Job queues, the scheduler and delayed jobs keep
       claims of their own for their jobs; a lock is for the other work that one pod at a time must
       do. <code>@Idempotent</code> routes of <code>@leyyo/caller-idempotency</code> hold a call that
-      still runs with a lease of <code>locks</code>, and keep its answer in
-      <code>recordsIdempotencyStore()</code> of <code>@leyyo/caller-idempotency-records</code>, on
+      still runs with a lease of <code>locks</code>, and keep its answer in the store{' '}
+      <code>IdempotencyRecords</code> of <code>@leyyo/caller-idempotency-records</code> attaches, on
       the system records of the same record store as the locks.
     </p>
 
@@ -89,7 +89,8 @@ const inline = (text: string) => partsOf(text);
       The settings, changeable while the application runs: <code>leaseMs</code> (30000) and
       <code>retryMs</code> (100) of <code>leyyo.lock.LockSettings</code>.
       <code>LOCK_SCHEMA_ON_START</code> (by default <code>SCHEMA_ON_START</code> of the core) makes
-      the collection at the start.
+      the collection at the start; <code>LOCK_MEMORY_REASON</code> lets a memory store run outside
+      development and test.
     </p>
   </PartedSections>
 

@@ -1137,7 +1137,7 @@ export const RELATIONS: readonly Relation[] = [
     a: '/state-machines/#documents',
     b: '/api-docs/#validators',
     about:
-      'a state field names its machine (x-leyyo-state-machine) and the document carries the machine once, with the output of a run',
+      'a state field names its machine (x-leyyo.stateMachine) and the document carries the machine once, with the output of a run',
   },
   {
     a: '/flow-engine/#describe',
