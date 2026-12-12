@@ -62,6 +62,7 @@ const TOPICS = {
   'hung-downstream': 'A downstream service that hangs',
   'slow-client': 'A slow client (nvl-60)',
   'sse': 'Server-sent events with a slow reader (nvl-65)',
+  soak: 'A soak test: an hour of steady load',
   'build-cost': 'The cost of building',
 };
 const isCheck = process.argv.includes('--check');

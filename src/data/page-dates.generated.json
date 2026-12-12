@@ -647,6 +647,12 @@
       "updated": "2026-12-10",
       "at": 1796913124
     },
+    "/measured-soak/": {
+      "title": "Measured: A soak test: an hour of steady load",
+      "published": "2026-12-12",
+      "updated": "2026-12-12",
+      "at": 1797062401
+    },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",

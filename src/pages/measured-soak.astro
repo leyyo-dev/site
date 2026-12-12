@@ -1,0 +1,15 @@
+---
+/**
+ * "A soak test: an hour of steady load, measured against NestJS" (`/measured-soak/`): a measured topic of leyyo/nest-vs-leyyo-mono, its README as it is
+ * (`src/components/MeasuredReadme.astro`). Nothing runs at build time.
+ */
+import MeasuredReadme from '../components/MeasuredReadme.astro';
+import MEASURED from '../data/measured-soak.generated.json';
+---
+
+<MeasuredReadme
+  title="A soak test: an hour of steady load, measured against NestJS"
+  description="The same small shop API answers a steady request mix for an hour, on NestJS 12 and on Leyyo: does the memory of the process grow."
+  workspace="soak"
+  data={MEASURED}
+/>

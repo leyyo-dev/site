@@ -165,6 +165,7 @@ export default defineConfig({
                 { label: 'A downstream service that hangs', link: '/measured-hung-downstream/' },
                 { label: 'A slow client', link: '/measured-slow-client/' },
                 { label: 'Server-sent events with a slow reader', link: '/measured-sse/' },
+                { label: 'A soak test: an hour of steady load', link: '/measured-soak/' },
                 { label: 'The cost of building', link: '/measured-build-cost/' },
               ],
             },
