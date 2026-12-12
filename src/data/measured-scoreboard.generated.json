@@ -7264,7 +7264,7 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "cut after 2.4 s and 4.5 s vs 29.9 s",
+      "figure": "cut after 2.5 s and 4.4 s vs 29.9 s",
       "tests": "nvl-t921, nvl-t926, nvl-t931"
     },
     {
@@ -7303,7 +7303,7 @@
       "nestRow": "nest-fastify",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "cut after 315 s vs open after 400 s",
+      "figure": "cut after 314.9 s vs open after 400.1 s",
       "tests": "nvl-t929"
     },
     {
@@ -7316,7 +7316,7 @@
       "nestRow": "-",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "74.9 s and 315 s vs 89.9 s and 329.9 s",
+      "figure": "74.9 s and 314.9 s vs 89.9 to 90 s and 329.9 s",
       "tests": "-"
     },
     {
@@ -7329,7 +7329,20 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "106.7 to 111.7 vs 112.7 to 122 MB",
+      "figure": "107.8 to 113.8 vs 116.3 to 127.7 MB",
+      "tests": "-"
+    },
+    {
+      "id": "slow-client-retained-heap",
+      "topic": "slow-client",
+      "title": "A slow client",
+      "page": "/measured-slow-client/",
+      "criterion": "`heapUsed` once the clients left, after two forced collections",
+      "leyyoRow": "-",
+      "nestRow": "nest-express, nest-fastify",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "38 vs 42.3 to 42.8 and 45.8 to 46.2 MB",
       "tests": "-"
     },
     {
@@ -7340,9 +7353,9 @@
       "criterion": "RSS while a whole answer is held unread, against Fastify",
       "leyyoRow": "-",
       "nestRow": "nest-fastify",
-      "ahead": "leyyo",
-      "margin": "slight",
-      "figure": "15.5 vs 19.2 MB",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "differs between today's runs: 15.5 vs 19.2 MB at 12:15, 16.7 vs 13.5 MB at 17:01, 16.2 vs 11.9 MB at 17:58",
       "tests": "-"
     },
     {
@@ -7353,9 +7366,9 @@
       "criterion": "RSS of a connection with slow headers, against Fastify",
       "leyyoRow": "-",
       "nestRow": "nest-fastify",
-      "ahead": "leyyo",
-      "margin": "slight",
-      "figure": "9.2 vs 10.5 kB",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "differs between today's runs: 9.2 vs 10.5 kB at 12:15, 9.9 vs 11 kB overlapping at 17:01, 10.1 vs 10.8 kB at 17:58",
       "tests": "-"
     },
     {
@@ -7376,12 +7389,12 @@
       "topic": "slow-client",
       "title": "A slow client",
       "page": "/measured-slow-client/",
-      "criterion": "a normal request (16 of 16 comparisons)",
+      "criterion": "a normal request (16 comparisons)",
       "leyyoRow": "-",
       "nestRow": "nest-express, nest-fastify",
       "ahead": "equal",
       "margin": "-",
-      "figure": "NestJS median lower on fourteen, 0.02 to 0.14 ms, overlapping",
+      "figure": "differs between today's runs: NestJS ahead on 0, 11 and 5 of 16 at 12:15, 17:01 and 17:58, by up to 0.18 ms",
       "tests": "-"
     },
     {
@@ -7459,7 +7472,7 @@
       "nestRow": "nest-fastify",
       "ahead": "equal",
       "margin": "-",
-      "figure": "9.9 vs 9.6 kB, overlapping",
+      "figure": "differs between today's runs: 9.9 vs 9.6 kB overlapping at 12:15, 9.9 vs 10.4 kB at 17:01, 9.4 vs 10.8 kB at 17:58",
       "tests": "-"
     },
     {
@@ -7472,7 +7485,7 @@
       "nestRow": "nest-express",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "15.5 vs 13.2 MB",
+      "figure": "16.2 vs 12.7 MB",
       "tests": "-"
     },
     {
@@ -7485,20 +7498,7 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "equal",
       "margin": "-",
-      "figure": "0.4 vs 0.4 and 0.5 MB medians, overlapping",
-      "tests": "-"
-    },
-    {
-      "id": "slow-client-process-after-catalog",
-      "topic": "slow-client",
-      "title": "A slow client",
-      "page": "/measured-slow-client/",
-      "criterion": "the process once the catalog was answered, rows of slow headers and silent connections",
-      "leyyoRow": "-",
-      "nestRow": "nest-express, nest-fastify",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "305.6 to 317.7 vs 228.8 to 236.5 and 224.8 to 246.8 MB",
+      "figure": "4 MB of buffers on all three; RSS per client -0.3 vs 2.8 and 0.3 MB follows the heap",
       "tests": "-"
     },
     {

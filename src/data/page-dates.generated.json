@@ -513,7 +513,7 @@
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
       "updated": "2026-12-12",
-      "at": 1797083003
+      "at": 1797083067
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -645,13 +645,13 @@
       "title": "Measured: A slow client",
       "published": "2026-12-07",
       "updated": "2026-12-12",
-      "at": 1797083003
+      "at": 1797089556
     },
     "/measured-soak/": {
       "title": "Measured: A soak test: an hour of steady load",
       "published": "2026-12-12",
       "updated": "2026-12-12",
-      "at": 1797083003
+      "at": 1797089556
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",

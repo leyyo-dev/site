@@ -7,4 +7,4 @@
 export const MEASURED_README_REPO = 'https://github.com/leyyo-dev/nest-vs-leyyo-mono';
 
 /** The commit the READMEs were copied at. */
-export const MEASURED_README_COMMIT = 'a743e1b';
+export const MEASURED_README_COMMIT = 'fe33b43';
