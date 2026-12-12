@@ -446,20 +446,20 @@
     "/measured-api-docs/": {
       "title": "Measured: API documents",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-config/": {
       "title": "Measured: Config",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
@@ -470,8 +470,8 @@
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796337952
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -500,8 +500,8 @@
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
@@ -536,8 +536,8 @@
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -596,14 +596,14 @@
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-12",
+      "at": 1797074773
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
@@ -705,7 +705,7 @@
       "title": "Measured against NestJS",
       "published": "2026-11-26",
       "updated": "2026-12-12",
-      "at": 1797064276
+      "at": 1797064343
     },
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",

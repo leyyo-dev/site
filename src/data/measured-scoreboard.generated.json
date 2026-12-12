@@ -437,10 +437,10 @@
       "criterion": "the fix the case-5 error gives",
       "leyyoRow": "-",
       "nestRow": "-",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "only its lazyRef form runs vs forwardRef on both sides runs",
-      "tests": "nvl-t102"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "the accessor it names runs vs forwardRef on both sides runs",
+      "tests": "nvl-t100, nvl-t102"
     },
     {
       "id": "cycles-error-chain",
@@ -491,7 +491,7 @@
       "nestRow": "-",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "stops at import, line of emitted file vs TS1238 at compile with file and line",
+      "figure": "stops at import, line of the source vs TS1238 at compile with file and line",
       "tests": "nvl-t107"
     },
     {
@@ -554,9 +554,9 @@
       "criterion": "the same, in the log",
       "leyyoRow": "leyyo-output",
       "nestRow": "nest",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "type mismatch 21 levels deep, no circle vs path of the circle",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "path of the circle, a fix and a key vs path of the circle",
       "tests": "nvl-t118"
     },
     {
@@ -3754,7 +3754,7 @@
       "nestRow": "nest-idempotency",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "two reasons, one message without a fix vs one option named by the refusal",
+      "figure": "two reasons, both named by the refusal vs one option named by the refusal",
       "tests": "nvl-t575"
     },
     {
@@ -7511,7 +7511,7 @@
       "nestRow": "nest-tsc, nest-swc-type-check",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "build passes, start fails vs build fails, offers the name",
+      "figure": "build passes, start fails, offers the name vs build fails, offers the name",
       "tests": "nvl-t980"
     },
     {
@@ -7522,9 +7522,9 @@
       "criterion": "the same against SWC alone",
       "leyyoRow": "-",
       "nestRow": "nest-swc",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "build passes, no start vs build passes, no start",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "build passes, no start, offers the name vs build passes, no start",
       "tests": "nvl-t980"
     },
     {
