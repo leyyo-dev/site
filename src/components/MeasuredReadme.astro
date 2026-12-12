@@ -7,6 +7,7 @@
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import MarkdownText from './MarkdownText.astro';
+import MeasuredScoreboard from './MeasuredScoreboard.astro';
 import { MEASURED_README_COMMIT, MEASURED_README_REPO } from '../data/measured-readme';
 
 interface Section {
@@ -49,6 +50,8 @@ const source = `${MEASURED_README_REPO}/tree/main/workspaces/${workspace}`;
     what follows is its README as it is, with the rows where NestJS is ahead or equal. It is not a
     page of wins.
   </p>
+
+  <MeasuredScoreboard topic={workspace} />
 
   <h2 id="glance">At a glance</h2>
   <MarkdownText text={data.glance} />

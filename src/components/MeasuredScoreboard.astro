@@ -1,0 +1,220 @@
+---
+/**
+ * The scoreboard of the NestJS comparison, as the measurements' own README says it
+ * (`measured-scoreboard.generated.json`: one row per criterion, who is ahead, by how much and the
+ * deciding figure), with the site's weights (`src/data/measured-weights.ts`).
+ *
+ * Without `topic`: one line per topic, heaviest first, counting the rows each side is ahead in and
+ * by how much, then the counts per weight. With `topic`: every row of that topic.
+ */
+import SCOREBOARD from '../data/measured-scoreboard.generated.json';
+import { partsOf } from './inline';
+import {
+  MEASURED_ROW_WEIGHTS,
+  MEASURED_TOPIC_WEIGHTS,
+  MEASURED_WEIGHT_SCALE,
+  type MeasuredWeight,
+} from '../data/measured-weights';
+
+interface Props {
+  /** The workspace of one topic; all topics when left out. */
+  readonly topic?: string;
+}
+
+interface Row {
+  readonly id: string;
+  readonly topic: string;
+  readonly title: string;
+  readonly page: string | null;
+  readonly criterion: string;
+  readonly leyyoRow: string;
+  readonly nestRow: string;
+  readonly ahead: string;
+  /** How big the difference is: `-` when equal, else `slight`, `clear` or `large`. */
+  readonly margin: string;
+  readonly figure: string;
+  readonly tests: string;
+}
+
+const { topic } = Astro.props;
+const all = SCOREBOARD.rows as readonly Row[];
+const topics = [...new Set(all.map((r) => r.topic))];
+const unweighted = topics.filter((t) => MEASURED_TOPIC_WEIGHTS[t] === undefined);
+if (unweighted.length > 0)
+  throw new TypeError(
+    `scoreboard topics without a weight in MEASURED_TOPIC_WEIGHTS: ${unweighted.join(', ')}`,
+  );
+const stale = [
+  ...Object.keys(MEASURED_TOPIC_WEIGHTS).filter((t) => !topics.includes(t)),
+  ...Object.keys(MEASURED_ROW_WEIGHTS).filter((id) => !all.some((r) => r.id === id)),
+];
+if (stale.length > 0)
+  throw new TypeError(
+    `measured weights name what the scoreboard does not have: ${stale.join(', ')}`,
+  );
+
+const weightOf = (r: Row): MeasuredWeight =>
+  MEASURED_ROW_WEIGHTS[r.id] ?? (MEASURED_TOPIC_WEIGHTS[r.topic] as MeasuredWeight);
+const MARGIN_ORDER: readonly string[] = ['large', 'clear', 'slight', '-'];
+const weights: readonly MeasuredWeight[] = [3, 2, 1];
+const AHEAD: Readonly<Record<string, string>> = { leyyo: 'Leyyo', nest: 'NestJS', equal: 'equal' };
+
+/** The rows of one side, with their margins, largest first: "3 (2 large, 1 clear)". */
+const countOf = (rows: readonly Row[], ahead: string): string => {
+  const of = rows.filter((r) => r.ahead === ahead);
+  const parts = MARGIN_ORDER.filter((m) => m !== '-')
+    .map((m) => [m, of.filter((r) => r.margin === m).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([m, n]) => `${n} ${m}`);
+  return of.length === 0
+    ? '0'
+    : ahead === 'equal'
+      ? `${of.length}`
+      : `${of.length} (${parts.join(', ')})`;
+};
+
+const rows = all
+  .filter((r) => r.topic === topic)
+  .toSorted(
+    (a, b) =>
+      weightOf(b) - weightOf(a) || MARGIN_ORDER.indexOf(a.margin) - MARGIN_ORDER.indexOf(b.margin),
+  );
+const lines = topics
+  .map((t) => ({ topic: t, rows: all.filter((r) => r.topic === t) }))
+  .map((l) => ({
+    ...l,
+    page: l.rows[0]?.page ?? null,
+    weight: MEASURED_TOPIC_WEIGHTS[l.topic] as MeasuredWeight,
+  }))
+  .toSorted((a, b) => b.weight - a.weight);
+const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weightOf(r) === w);
+---
+
+{topic === undefined && lines.length > 0 && (
+  <div class="ly-sb">
+    <table>
+      <thead>
+        <tr>
+          <th>Weight</th>
+          <th>Topic</th>
+          <th>Leyyo ahead</th>
+          <th>NestJS ahead</th>
+          <th>Equal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((l) => (
+          <tr>
+            <td class="ly-sb-weight" title={MEASURED_WEIGHT_SCALE[l.weight]}>
+              {l.weight}
+            </td>
+            <td>{l.page === null ? l.rows[0]?.title : <a href={l.page}>{l.rows[0]?.title}</a>}</td>
+            <td>{countOf(l.rows, 'leyyo')}</td>
+            <td>{countOf(l.rows, 'nest')}</td>
+            <td>{countOf(l.rows, 'equal')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <ul class="ly-sb-counts">
+      {weights.map((w) => (
+        <li>
+          <strong>Weight {w}</strong> ({MEASURED_WEIGHT_SCALE[w]}):{' '}
+          {`Leyyo ahead in ${countOf(atWeight(w), 'leyyo')}, NestJS ahead in ${countOf(atWeight(w), 'nest')}, equal in ${countOf(atWeight(w), 'equal')} of the rows.`}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+{topic !== undefined && rows.length > 0 && (
+  <div class="ly-sb">
+    <table>
+      <thead>
+        <tr>
+          <th>Weight</th>
+          <th>Criterion</th>
+          <th>Ahead</th>
+          <th>Measured</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <td class="ly-sb-weight" title={MEASURED_WEIGHT_SCALE[weightOf(r)]}>
+              {weightOf(r)}
+            </td>
+            <td>
+              {partsOf(r.criterion).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+              {(r.leyyoRow !== '-' || r.nestRow !== '-') && (
+                <span class="ly-sb-rows">
+                  {r.leyyoRow === '-' ? 'leyyo' : r.leyyoRow} vs{' '}
+                  {r.nestRow === '-' ? 'nest' : r.nestRow}
+                </span>
+              )}
+            </td>
+            <td>
+              <span class={`ly-mv-verdict ly-mv-${r.ahead}`}>{AHEAD[r.ahead]}</span>
+              {r.margin !== '-' && <span class="ly-sb-margin">{r.margin}</span>}
+            </td>
+            <td>
+              {partsOf(r.figure).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
+              <span class="ly-sb-tests">{r.tests}</span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+{(topic === undefined ? lines.length > 0 : rows.length > 0) && (
+  <p class="ly-sb-note">
+    Who is ahead, by how much and the figures are the measurements’ own. The margin: for a number
+    the worse side against the better one (slight below 1.5×, clear to 3×, large from 3×); for a
+    behavior large when one side answers wrong, loses data or fails, clear when it needs more code
+    or answers clearly worse, slight when only the form differs. The weight is this site’s reading
+    of how much a topic matters (3: a risk in production, 2: the cost of running, 1: the time of the
+    developer): an opinion, not a measurement, so there is no total score.
+  </p>
+)}
+
+<style>
+  .ly-sb table {
+    width: 100%;
+  }
+  .ly-sb-weight {
+    text-align: center;
+    font-weight: 600;
+  }
+  .ly-sb-rows,
+  .ly-sb-tests,
+  .ly-sb-margin {
+    display: block;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-sb-note {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-sb :global(.ly-mv-verdict) {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    border: 1px solid currentColor;
+  }
+  .ly-sb :global(.ly-mv-leyyo) {
+    color: var(--sl-color-green-high);
+    background: var(--sl-color-green-low);
+  }
+  .ly-sb :global(.ly-mv-equal) {
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
+  }
+  .ly-sb :global(.ly-mv-nest) {
+    color: var(--sl-color-red-high);
+    background: var(--sl-color-red-low);
+  }
+</style>

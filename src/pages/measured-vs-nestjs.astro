@@ -10,6 +10,8 @@ import { Code } from '@astrojs/starlight/components';
 import { partsOf } from '../components/inline';
 import Kind from '../components/Kind.astro';
 import SeeAlso from '../components/SeeAlso.astro';
+import MeasuredScoreboard from '../components/MeasuredScoreboard.astro';
+import SCOREBOARD from '../data/measured-scoreboard.generated.json';
 import { MEASURED_TOPICS, MEASURED_VERDICTS } from '../data/measured-vs-nestjs';
 
 const inline = (text: string) => partsOf(text);
@@ -26,6 +28,9 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
       'The same web shop on NestJS 12 and on leyyo, the same requests sent to both, and what each answered: the pitfalls that held, the ones that did not, and where NestJS is ahead.',
   }}
   headings={[
+    ...(SCOREBOARD.rows.length > 0
+      ? [{ depth: 2, slug: 'scoreboard', text: 'The scoreboard' }]
+      : []),
     { depth: 2, slug: 'how', text: 'How it was measured' },
     { depth: 2, slug: 'results', text: 'The results at a glance' },
     ...MEASURED_TOPICS.flatMap((t) => [
@@ -42,6 +47,18 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
     GitHub and Reddit. Some held. Some did not hold on NestJS 12, and the page says so. In two
     places leyyo had a defect, one fixed since; the page shows both.
   </p>
+
+  {SCOREBOARD.rows.length > 0 && (
+    <>
+      <h2 id="scoreboard">The scoreboard</h2>
+      <p>
+        Every measured topic in one line, heaviest first: in how many of its criteria each side came
+        out ahead, and by how much. Each topic links to its page, which opens with its criteria one
+        by one, the figure that decided each, and then the measurement in full.
+      </p>
+      <MeasuredScoreboard />
+    </>
+  )}
 
   <h2 id="how">How it was measured</h2>
   <ul>

@@ -190,4 +190,89 @@ for (const workspace of Object.keys(TOPICS)) {
     results.push(false);
   }
 }
+/**
+ * The scoreboard of the root README (between `<!-- scoreboard:start -->` and
+ * `<!-- scoreboard:end -->`, asked of the measurements' owner on 2026-12-12): one row per criterion,
+ * who is ahead and the deciding figure. The site's table at the top of the comparison is built from
+ * it; the weights are the site's own (`src/data/measured-weights.ts`).
+ */
+function scoreboard() {
+  const OUT = path.join(SITE, 'src', 'data', 'measured-scoreboard.generated.json');
+  const start = ROOT.indexOf('<!-- scoreboard:start -->');
+  const end = ROOT.indexOf('<!-- scoreboard:end -->');
+  const cells = (line) =>
+    line
+      .trim()
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split(/(?<!\\)\|/)
+      .map((c) => c.trim().replace(/\\\|/g, '|'));
+  const rows = [];
+  const problems = [];
+  if (start >= 0 && end > start) {
+    const lines = ROOT.slice(start, end).split('\n').filter((l) => l.trim().startsWith('|'));
+    const head = cells(lines[0] ?? '').map((c) => c.toLowerCase());
+    const want = ['id', 'topic', 'criterion', 'leyyo row', 'nestjs row', 'ahead', 'margin', 'figure', 'tests'];
+    if (want.some((w, i) => head[i] !== w)) problems.push('scoreboard: the columns are not ' + want.join(', '));
+    for (const line of lines.slice(2)) {
+      const [id, topic, criterion, leyyoRow, nestRow, ahead, margin, figure, tests] = cells(line);
+      if (!['leyyo', 'nest', 'equal'].includes(ahead)) problems.push(`scoreboard: ${id} has Ahead ${ahead}`);
+      if (!['-', 'slight', 'clear', 'large'].includes(margin) || (ahead === 'equal') !== (margin === '-'))
+        problems.push(`scoreboard: ${id} has Margin ${margin} with Ahead ${ahead}`);
+      if (rows.some((r) => r.id === id)) problems.push(`scoreboard: ${id} twice`);
+      const page = fs.existsSync(path.join(SITE, 'src', 'pages', `measured-${topic}.astro`))
+        ? `/measured-${topic}/`
+        : (TOPIC_PAGES[topic] ?? null);
+      const title = (TOPICS[topic] ?? TOPIC_TITLES[topic] ?? topic).replace(/\s*\(nvl-\d+\)$/, '');
+      rows.push({ id, topic, title, page, criterion, leyyoRow, nestRow, ahead, margin, figure, tests });
+    }
+  }
+  for (const p of problems) console.error(p);
+  const text = JSON.stringify({ rows }, null, 2) + '\n';
+  if (isCheck) {
+    if (fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text) return problems.length === 0;
+    console.error('measured-scoreboard.generated.json is not up to date: run node commands/measured-readme.cjs');
+    return false;
+  }
+  fs.writeFileSync(OUT, text);
+  console.log(`wrote ${rows.length} scoreboard rows into src/data/measured-scoreboard.generated.json`);
+  return problems.length === 0;
+}
+
+/** The names of the topics that are not in `TOPICS` (sections of /measured-vs-nestjs/, cold start). */
+const TOPIC_TITLES = {
+  validation: 'Validation of the input',
+  'output-routes': 'Answers and routes',
+  di: 'Dependency injection',
+  websocket: 'WebSocket',
+  messaging: 'Messaging on Kafka',
+  cron: 'Cron on several replicas',
+  shutdown: 'Shutdown',
+  interceptor: 'Interceptors and guards',
+  cqrs: 'In-process events (CQRS)',
+  graphql: 'GraphQL',
+  lazy: 'Lazy loading',
+  'lazy-curve': 'Where lazy loading pays',
+  'cold-start': 'Cold start at 50 and at 200 routes',
+  cycles: 'Circular dependencies',
+};
+
+/** Topics whose page is not `/measured-<workspace>/`. */
+const TOPIC_PAGES = {
+  lazy: '/measured-lazy-loading/',
+  'lazy-curve': '/measured-lazy-loading/',
+  // The first topics are sections of /measured-vs-nestjs/ itself.
+  validation: '/measured-vs-nestjs/#validation',
+  'output-routes': '/measured-vs-nestjs/#output-routes',
+  di: '/measured-vs-nestjs/#injection',
+  websocket: '/measured-vs-nestjs/#websocket',
+  messaging: '/measured-vs-nestjs/#messaging',
+  cron: '/measured-vs-nestjs/#cron',
+  shutdown: '/measured-vs-nestjs/#shutdown',
+  interceptor: '/measured-vs-nestjs/#interceptors',
+  cqrs: '/measured-vs-nestjs/#events',
+  graphql: '/measured-vs-nestjs/#graphql',
+};
+results.push(scoreboard());
+
 if (results.includes(false)) process.exit(1);

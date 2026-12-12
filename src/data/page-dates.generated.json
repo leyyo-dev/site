@@ -651,7 +651,7 @@
       "title": "Measured: A soak test: an hour of steady load",
       "published": "2026-12-12",
       "updated": "2026-12-12",
-      "at": 1797062401
+      "at": 1797062461
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
@@ -704,8 +704,8 @@
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",
       "published": "2026-11-26",
-      "updated": "2026-12-02",
-      "at": 1796237475
+      "updated": "2026-12-12",
+      "at": 1797064276
     },
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",
