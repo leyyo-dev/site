@@ -169,11 +169,12 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
 {(topic === undefined ? lines.length > 0 : rows.length > 0) && (
   <p class="ly-sb-note">
     Who is ahead, by how much and the figures are the measurements’ own. The margin: for a number
-    the worse side against the better one (slight below 1.5×, clear to 3×, large from 3×); for a
-    behavior large when one side answers wrong, loses data or fails, clear when it needs more code
-    or answers clearly worse, slight when only the form differs. The weight is this site’s reading
-    of how much a topic matters (3: a risk in production, 2: the cost of running, 1: the time of the
-    developer): an opinion, not a measurement, so there is no total score.
+    the worse side against the better one (slight below 1.5×, clear to 3×, large from 3×), or the
+    gap itself when the better side is 0 (slight below 5 ms or 5 MB, clear below 50, large from 50);
+    for a behavior large when one side answers wrong, loses data or fails, clear when it needs more
+    code or answers clearly worse, slight when only the form differs. The weight is this site’s
+    reading of how much a topic matters (3: a risk in production, 2: the cost of running, 1: the
+    time of the developer): an opinion, not a measurement, so there is no total score.
   </p>
 )}
 

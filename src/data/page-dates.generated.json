@@ -447,19 +447,19 @@
       "title": "Measured: API documents",
       "published": "2026-12-03",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-config/": {
       "title": "Measured: Config",
       "published": "2026-12-03",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
@@ -471,7 +471,7 @@
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -501,7 +501,7 @@
       "title": "Measured: Own decorators",
       "published": "2026-12-03",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
@@ -512,8 +512,8 @@
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
-      "updated": "2026-12-10",
-      "at": 1796913124
+      "updated": "2026-12-12",
+      "at": 1797083003
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -537,7 +537,7 @@
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -597,13 +597,13 @@
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
       "updated": "2026-12-12",
-      "at": 1797074773
+      "at": 1797074830
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
@@ -644,14 +644,14 @@
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
       "published": "2026-12-07",
-      "updated": "2026-12-10",
-      "at": 1796913124
+      "updated": "2026-12-12",
+      "at": 1797083003
     },
     "/measured-soak/": {
       "title": "Measured: A soak test: an hour of steady load",
       "published": "2026-12-12",
       "updated": "2026-12-12",
-      "at": 1797062461
+      "at": 1797083003
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",

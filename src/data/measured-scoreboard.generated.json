@@ -4252,6 +4252,19 @@
       "tests": "-"
     },
     {
+      "id": "signup-email-outbox-forgotten",
+      "topic": "signup-email",
+      "title": "An e-mail after sign-up",
+      "page": "/measured-signup-email/",
+      "criterion": "the line that attaches the outbox forgotten",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "warned in development, refused in production vs not run",
+      "tests": "nvl-t621"
+    },
+    {
       "id": "signup-email-not-waiting",
       "topic": "signup-email",
       "title": "An e-mail after sign-up",
@@ -5851,6 +5864,19 @@
       "tests": "nvl-t10, nvl-t11, nvl-t12, nvl-t79, nvl-t80"
     },
     {
+      "id": "lazy-start",
+      "topic": "lazy",
+      "title": "Lazy loading",
+      "page": "/measured-lazy-loading/",
+      "criterion": "start, plain builds, quiet machine",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "136 vs 195 ms (lazy); 282 vs 334 ms (eager)",
+      "tests": "nvl-t10, nvl-t11, nvl-t12, nvl-t79, nvl-t80"
+    },
+    {
       "id": "lazy-rss",
       "topic": "lazy",
       "title": "Lazy loading",
@@ -5886,8 +5912,60 @@
       "nestRow": "nest",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "71.5 vs 42.4 ms",
+      "figure": "61 vs 38 ms",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74"
+    },
+    {
+      "id": "lazy-curve-start",
+      "topic": "lazy-curve",
+      "title": "Where lazy loading pays",
+      "page": "/measured-lazy-loading/",
+      "criterion": "start, five of eleven pairs (the other six equal through one slow Leyyo run)",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "129 vs 189 ms (areas, lazy); 364 vs 426 ms (areas, eager)",
+      "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74, nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87"
+    },
+    {
+      "id": "lazy-curve-payouts-first-run",
+      "topic": "lazy-curve",
+      "title": "Where lazy loading pays",
+      "page": "/measured-lazy-loading/",
+      "criterion": "the first run of the synchronous payouts job, eager rows",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "1.8 vs 0.0 ms",
+      "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87"
+    },
+    {
+      "id": "lazy-curve-daily-report-eager",
+      "topic": "lazy-curve",
+      "title": "Where lazy loading pays",
+      "page": "/measured-lazy-loading/",
+      "criterion": "the first daily-report run, eager rows",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "4.5 vs 3.7 ms",
+      "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87"
+    },
+    {
+      "id": "lazy-curve-first-runs-workers",
+      "topic": "lazy-curve",
+      "title": "Where lazy loading pays",
+      "page": "/measured-lazy-loading/",
+      "criterion": "the first reminders, payouts and daily-report runs, worker job rows",
+      "leyyoRow": "leyyo-isolated",
+      "nestRow": "nest-worker-threads, nest-piscina",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "15.1 vs 12.3 ms; 26.5 vs 24.4 ms; 26.1 vs 24.5 ms",
+      "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87"
     },
     {
       "id": "lazy-curve-first-reminders",
@@ -5897,9 +5975,9 @@
       "criterion": "the first reminders run on `scheduler.lazy`",
       "leyyoRow": "leyyo-lazy",
       "nestRow": "nest-lazy",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "16.1 vs 13.9 ms",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "15.0 vs 12.4 ms medians, overlapping",
       "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87"
     },
     {
@@ -5912,7 +5990,46 @@
       "nestRow": "nest-lazy",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "181 vs 161 MB",
+      "figure": "166 vs 150 MB",
+      "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74"
+    },
+    {
+      "id": "lazy-curve-rss-week-workers",
+      "topic": "lazy-curve",
+      "title": "Where lazy loading pays",
+      "page": "/measured-lazy-loading/",
+      "criterion": "RSS after a week of the areas, worker rows",
+      "leyyoRow": "leyyo-isolated",
+      "nestRow": "nest-worker-threads, nest-piscina",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "258 vs 240 and 242 MB",
+      "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74"
+    },
+    {
+      "id": "lazy-curve-rss-week-eager",
+      "topic": "lazy-curve",
+      "title": "Where lazy loading pays",
+      "page": "/measured-lazy-loading/",
+      "criterion": "RSS after a week of the areas, eager rows",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "214 vs 228 MB",
+      "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74"
+    },
+    {
+      "id": "lazy-curve-start-and-calls-eager",
+      "topic": "lazy-curve",
+      "title": "Where lazy loading pays",
+      "page": "/measured-lazy-loading/",
+      "criterion": "start plus the twenty first calls, eager rows",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "425 vs 463 ms",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74"
     },
     {
@@ -5925,7 +6042,7 @@
       "nestRow": "nest-lazy",
       "ahead": "equal",
       "margin": "-",
-      "figure": "within the spread",
+      "figure": "320 vs 283 ms medians, overlapping",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74"
     },
     {
@@ -5959,12 +6076,12 @@
       "topic": "lazy-curve",
       "title": "Where lazy loading pays",
       "page": "/measured-lazy-loading/",
-      "criterion": "the first job runs",
+      "criterion": "the first job runs, lazy rows",
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "equal",
       "margin": "-",
-      "figure": "within the spread",
+      "figure": "NestJS medians lower, overlapping",
       "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87"
     },
     {
@@ -5990,7 +6107,7 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "512 µs vs 232 µs and 359 µs (as built)",
+      "figure": "397 µs vs 212 µs and 243 µs (as built)",
       "tests": "-"
     },
     {
@@ -6003,7 +6120,20 @@
       "nestRow": "nest-express",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "135 vs 124 MB",
+      "figure": "134 vs 123 MB",
+      "tests": "-"
+    },
+    {
+      "id": "cold-start-heap-200-express",
+      "topic": "cold-start",
+      "title": "Cold start at 50 and at 200 routes",
+      "page": null,
+      "criterion": "heap at 200 routes as built against Express, after the start and after every route",
+      "leyyoRow": "-",
+      "nestRow": "nest-express",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "27.1 vs 26.5 MB; 29.5 vs 28.0 MB",
       "tests": "-"
     },
     {
@@ -6016,7 +6146,7 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "25.2 to 26.1 vs 14.4 to 15.3 ms and 10.6 to 10.7 ms",
+      "figure": "19.0 to 19.3 vs 14.3 to 15.0 ms and 11.4 ms",
       "tests": "-"
     },
     {
@@ -6029,7 +6159,7 @@
       "nestRow": "-",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "31 to 61 ms vs 72 to 108 ms",
+      "figure": "28 to 53 ms vs 56 to 79 ms",
       "tests": "-"
     },
     {
@@ -6042,7 +6172,7 @@
       "nestRow": "-",
       "ahead": "nest",
       "margin": "large",
-      "figure": "1.9 vs 0.5 MB",
+      "figure": "2.0 vs 0.5 MB",
       "tests": "-"
     },
     {
@@ -6050,12 +6180,12 @@
       "topic": "cold-start",
       "title": "Cold start at 50 and at 200 routes",
       "page": null,
-      "criterion": "start at 200 routes against Express, built and bundled",
+      "criterion": "bundled start at 200 routes against Express",
       "leyyoRow": "-",
       "nestRow": "nest-express",
       "ahead": "equal",
       "margin": "-",
-      "figure": "272 vs 248 ms; 183 vs 186 ms",
+      "figure": "153 vs 158 ms",
       "tests": "-"
     },
     {
@@ -6068,7 +6198,20 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "171 vs 237 and 274 ms",
+      "figure": "146 vs 198 and 230 ms",
+      "tests": "-"
+    },
+    {
+      "id": "cold-start-start-200-built",
+      "topic": "cold-start",
+      "title": "Cold start at 50 and at 200 routes",
+      "page": null,
+      "criterion": "start at 200 routes as built",
+      "leyyoRow": "-",
+      "nestRow": "nest-express, nest-fastify",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "206 vs 230 and 267 ms",
       "tests": "-"
     },
     {
@@ -6076,12 +6219,12 @@
       "topic": "cold-start",
       "title": "Cold start at 50 and at 200 routes",
       "page": null,
-      "criterion": "bundled starts against Fastify",
+      "criterion": "bundled start at 50 routes",
       "leyyoRow": "-",
-      "nestRow": "nest-fastify",
+      "nestRow": "nest-express, nest-fastify",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "140 vs 193 ms; 186 vs 220 ms",
+      "figure": "118 vs 142 and 166 ms",
       "tests": "-"
     },
     {
@@ -6094,7 +6237,33 @@
       "nestRow": "nest-express",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "1.8 to 2.0 vs 4.1 to 5.4 ms",
+      "figure": "1.6 to 1.8 vs 3.4 to 4.4 ms",
+      "tests": "-"
+    },
+    {
+      "id": "cold-start-first-post-fastify",
+      "topic": "cold-start",
+      "title": "Cold start at 50 and at 200 routes",
+      "page": null,
+      "criterion": "the first `POST` against Fastify (3 of 4 cells)",
+      "leyyoRow": "-",
+      "nestRow": "nest-fastify",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "1.6 to 1.8 vs 2.3 to 2.4 ms",
+      "tests": "-"
+    },
+    {
+      "id": "cold-start-heap-after-start",
+      "topic": "cold-start",
+      "title": "Cold start at 50 and at 200 routes",
+      "page": null,
+      "criterion": "heap after the start (7 of 8 cells)",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "1.1 to 7.1 MB lower; 27.1 vs 26.5 MB at 200 routes as built against Express",
       "tests": "-"
     },
     {
@@ -6185,7 +6354,7 @@
       "nestRow": "nest-lazy",
       "ahead": "equal",
       "margin": "-",
-      "figure": "NestJS medians 3 to 10 ms lower, overlapping",
+      "figure": "NestJS medians 2 to 7 ms lower, overlapping",
       "tests": "-"
     },
     {
@@ -6193,12 +6362,12 @@
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
       "page": "/measured-first-minute/",
-      "criterion": "p99 of the minute (3 of 6 comparisons)",
+      "criterion": "p99 of the minute, bundled eager row",
       "leyyoRow": "-",
       "nestRow": "-",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "4.24 vs 2.88 ms (bundled eager)",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "2.98 vs 2.42 ms, overlapping",
       "tests": "-"
     },
     {
@@ -6206,12 +6375,12 @@
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
       "page": "/measured-first-minute/",
-      "criterion": "first call of an area, plain eager row",
+      "criterion": "first call of an area, eager row",
       "leyyoRow": "leyyo",
       "nestRow": "nest",
       "ahead": "nest",
       "margin": "large",
-      "figure": "3.5 to 13.5 vs 0.9 to 2.7 ms",
+      "figure": "8.5 to 12.1 vs 1.6 to 3.0 ms (plain); 8.4 to 10.9 vs 1.9 to 3.0 ms (bundled)",
       "tests": "-"
     },
     {
@@ -6224,7 +6393,59 @@
       "nestRow": "nest",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "207 vs 189 MB at 60 s",
+      "figure": "209 vs 184 MB at 60 s",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-rss-eager-plain",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "RSS of the plain eager row at 60 s",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "208 vs 195 MB",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-first-area-lazy-bundle",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "first call of an area, lazy rows from a bundle",
+      "leyyoRow": "leyyo-lazy",
+      "nestRow": "nest-lazy",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "17.1 vs 14.0 ms (p99 at 1 s)",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-answering-1s-bundle",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "time answering at 1 s, bundled `@Lazy()` row",
+      "leyyoRow": "leyyo-lazy",
+      "nestRow": "nest-lazy",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "227 vs 217 ms",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-bundling-lazy",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "what bundling does to a lazy row",
+      "leyyoRow": "leyyo-lazy",
+      "nestRow": "nest-lazy",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "32 to 44 ms slower on `/ping` and rentals vs 15 to 69 ms faster on three of four",
       "tests": "-"
     },
     {
@@ -6237,7 +6458,7 @@
       "nestRow": "-",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "385 to 395 vs 448 to 463 ms (eager)",
+      "figure": "351 to 361 vs 409 to 422 ms (eager)",
       "tests": "-"
     },
     {
@@ -6245,12 +6466,51 @@
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
       "page": "/measured-first-minute/",
-      "criterion": "time answering at 1 s, plain `@Lazy()` row",
+      "criterion": "time answering at 1 s, plain rows",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "220 vs 275 ms (`@Lazy()`); 400 vs 449 ms (eager)",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-waking-bundle-eager",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "waking request from a bundle, eager row, admin",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "231 vs 251 ms (`/ping`, rentals, billing equal)",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-heap-plain",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "heap as plain files",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "0.8 to 1.4 MB lower at 60 s",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-rss-lazy-1s",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "RSS of the plain lazy rows at 1 s",
       "leyyoRow": "leyyo-lazy",
       "nestRow": "nest-lazy",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "252 vs 319 ms",
+      "figure": "118 and 116 vs 123 MB",
       "tests": "-"
     },
     {
@@ -6290,6 +6550,58 @@
       "ahead": "nest",
       "margin": "large",
       "figure": "4.5 to 17.1 vs 1.2 to 3.9 ms",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-vcpu-bundling-lazy",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "one vCPU: what bundling gives a lazy row",
+      "leyyoRow": "leyyo-lazy",
+      "nestRow": "nest-lazy",
+      "ahead": "nest",
+      "margin": "clear",
+      "figure": "admin only vs 170 to 443 ms on all four",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-vcpu-rss-bundle",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "one vCPU: RSS at 60 s from a bundle",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "3 to 9 MB higher",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-vcpu-rss-lazy-plain",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "one vCPU: RSS at 60 s, plain lazy rows",
+      "leyyoRow": "leyyo-lazy",
+      "nestRow": "nest-lazy",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "5 to 8 MB higher",
+      "tests": "-"
+    },
+    {
+      "id": "first-minute-vcpu-waking-lazy",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "one vCPU: waking request of the lazy rows as plain files",
+      "leyyoRow": "leyyo-lazy",
+      "nestRow": "nest-lazy",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "163 to 243 ms lower (252 to 568 vs 435 to 781 ms)",
       "tests": "-"
     },
     {
@@ -6349,7 +6661,7 @@
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
       "page": "/measured-first-minute/",
-      "criterion": "time answering at 1, 10, 30, 60 s (23 of 24)",
+      "criterion": "time answering at 1, 10, 30, 60 s (20 of 24)",
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "equal",
@@ -6367,7 +6679,7 @@
       "nestRow": "-",
       "ahead": "equal",
       "margin": "-",
-      "figure": "within the spread",
+      "figure": "NestJS median lower in four, 0.02 to 0.30 ms, overlapping",
       "tests": "-"
     },
     {
@@ -6375,12 +6687,12 @@
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
       "page": "/measured-first-minute/",
-      "criterion": "p99 at 60 s (3 of 6)",
+      "criterion": "p99 at 60 s (6 of 6)",
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "equal",
       "margin": "-",
-      "figure": "within the spread",
+      "figure": "NestJS median lower in five, overlapping",
       "tests": "-"
     },
     {
@@ -6388,7 +6700,7 @@
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
       "page": "/measured-first-minute/",
-      "criterion": "RSS at 60 s (5 of 6)",
+      "criterion": "RSS at 60 s, lazy rows (4 of 6)",
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "equal",
@@ -6401,12 +6713,12 @@
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
       "page": "/measured-first-minute/",
-      "criterion": "first call of an area, lazy rows",
+      "criterion": "first call of an area, plain lazy rows",
       "leyyoRow": "leyyo-lazy",
       "nestRow": "nest-lazy",
       "ahead": "equal",
       "margin": "-",
-      "figure": "within the spread",
+      "figure": "47.5 and 48.9 vs 51.8 ms, overlapping",
       "tests": "-"
     },
     {
@@ -6952,7 +7264,7 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "cut after 2.5 s and 4.4 s vs 29.9 to 30 s",
+      "figure": "cut after 2.4 s and 4.5 s vs 29.9 s",
       "tests": "nvl-t921, nvl-t926, nvl-t931"
     },
     {
@@ -6965,7 +7277,7 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "cut after 60.5 s vs held after 150 s",
+      "figure": "cut after 60.1 s vs held after 150 s",
       "tests": "nvl-t922, nvl-t927, nvl-t932"
     },
     {
@@ -7017,7 +7329,33 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "104.9 to 109.7 vs 114 to 124.1 MB",
+      "figure": "106.7 to 111.7 vs 112.7 to 122 MB",
+      "tests": "-"
+    },
+    {
+      "id": "slow-client-unread-answer-rss-fastify",
+      "topic": "slow-client",
+      "title": "A slow client",
+      "page": "/measured-slow-client/",
+      "criterion": "RSS while a whole answer is held unread, against Fastify",
+      "leyyoRow": "-",
+      "nestRow": "nest-fastify",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "15.5 vs 19.2 MB",
+      "tests": "-"
+    },
+    {
+      "id": "slow-client-headers-rss-fastify",
+      "topic": "slow-client",
+      "title": "A slow client",
+      "page": "/measured-slow-client/",
+      "criterion": "RSS of a connection with slow headers, against Fastify",
+      "leyyoRow": "-",
+      "nestRow": "nest-fastify",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "9.2 vs 10.5 kB",
       "tests": "-"
     },
     {
@@ -7038,12 +7376,12 @@
       "topic": "slow-client",
       "title": "A slow client",
       "page": "/measured-slow-client/",
-      "criterion": "a normal request (8 of 16 comparisons)",
+      "criterion": "a normal request (16 of 16 comparisons)",
       "leyyoRow": "-",
       "nestRow": "nest-express, nest-fastify",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "0.38 to 0.43 vs 0.21 to 0.36 ms",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "NestJS median lower on fourteen, 0.02 to 0.14 ms, overlapping",
       "tests": "-"
     },
     {
@@ -7121,7 +7459,7 @@
       "nestRow": "nest-fastify",
       "ahead": "equal",
       "margin": "-",
-      "figure": "9.2 vs 10.4 kB, overlapping",
+      "figure": "9.9 vs 9.6 kB, overlapping",
       "tests": "-"
     },
     {
@@ -7129,12 +7467,12 @@
       "topic": "slow-client",
       "title": "A slow client",
       "page": "/measured-slow-client/",
-      "criterion": "RSS while a whole answer is held unread",
+      "criterion": "RSS while a whole answer is held unread, against Express",
       "leyyoRow": "-",
-      "nestRow": "nest-express, nest-fastify",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "19.8 vs 16.9 and 20.5 MB, overlapping",
+      "nestRow": "nest-express",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "15.5 vs 13.2 MB",
       "tests": "-"
     },
     {
@@ -7147,7 +7485,7 @@
       "nestRow": "nest-express, nest-fastify",
       "ahead": "equal",
       "margin": "-",
-      "figure": "0.2 vs 4 and 4.2 MB medians, overlapping",
+      "figure": "0.4 vs 0.4 and 0.5 MB medians, overlapping",
       "tests": "-"
     },
     {
@@ -7155,12 +7493,12 @@
       "topic": "slow-client",
       "title": "A slow client",
       "page": "/measured-slow-client/",
-      "criterion": "the process once the catalog was answered, against Express",
+      "criterion": "the process once the catalog was answered, rows of slow headers and silent connections",
       "leyyoRow": "-",
-      "nestRow": "nest-express",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "212 to 221 MB vs 212 to 240 MB",
+      "nestRow": "nest-express, nest-fastify",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "305.6 to 317.7 vs 228.8 to 236.5 and 224.8 to 246.8 MB",
       "tests": "-"
     },
     {
@@ -7433,7 +7771,7 @@
       "nestRow": "nest-express",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "307 vs 176 MiB",
+      "figure": "310 (2026-12-12) vs 176 MiB (2026-12-11)",
       "tests": "-"
     },
     {
@@ -7459,7 +7797,7 @@
       "nestRow": "nest-express",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "+3.7 vs +48.9 MiB an hour",
+      "figure": "+6.0 (2026-12-12) vs +48.9 MiB an hour (2026-12-11)",
       "tests": "-"
     },
     {
@@ -7485,7 +7823,7 @@
       "nestRow": "nest-express",
       "ahead": "equal",
       "margin": "-",
-      "figure": "22.2 to 24.2 vs 26.0 to 27.7 MiB, flat",
+      "figure": "25.0 to 20.9 (2026-12-12) vs 26.0 to 27.7 MiB (2026-12-11), flat",
       "tests": "-"
     },
     {
