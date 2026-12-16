@@ -82,6 +82,7 @@ const PAGES = {
   isolated: { curated: 'isolated.curated.ts', sections: 'ISOLATED_SECTIONS', noun: 'isolated workers' },
   'host-root': { curated: 'host-root.curated.ts', sections: 'HOST_ROOT_SECTIONS', noun: 'host-root files', isolate: true },
   'after-answer': { curated: 'after-answer.curated.ts', sections: 'AFTER_ANSWER_SECTIONS', noun: 'work after the answer', isolate: true },
+  'error-reports': { curated: 'error-reports.curated.ts', sections: 'ERROR_REPORTS_SECTIONS', noun: 'error reports', isolate: true },
   scheduled: { curated: 'scheduled.curated.ts', sections: 'SCHEDULED_SECTIONS', noun: 'scheduled entry point', isolate: true },
   deprecating: { curated: 'deprecating.curated.ts', sections: 'DEPRECATING_SECTIONS', noun: 'deprecating an API', isolate: true },
   types: { curated: 'types.curated.ts', sections: 'TYPES_SECTIONS', noun: 'types' },

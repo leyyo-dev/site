@@ -49,10 +49,11 @@ export const GROUPS: readonly Group[] = [
     isEstablished: false,
     idea: 'Errors are designed like the rest of the code: every kind is a class with a status and params, every mistake of the code or its setup tells where, why and how to fix it, and a failure can be heard and watched from outside.',
     platform:
-      'Error classes told apart by name across services, texts in the caller’s language, developer errors and warnings that guide, the error catalog of every package, groups for alerts, watched errors on the hub.',
+      'Error classes told apart by name across services, texts in the caller’s language, developer errors and warnings that guide, the error catalog of every package, groups for alerts, watched errors on the hub, reports to an outside tracker (Sentry or a target of your own).',
     pages: [
       { link: '/error-classes/', label: 'Errors' },
       { link: '/developer-errors/', label: 'Developer errors and warnings' },
+      { link: '/error-reports/', label: 'Error reports' },
       { link: '/pitfalls/', label: 'Developer pitfalls' },
     ],
     planned: [],

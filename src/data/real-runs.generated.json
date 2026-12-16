@@ -1,4 +1,24 @@
 {
+  "@leyyo/broker-gcp": [
+    {
+      "target": "Pub/Sub emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
+      "kind": "emulator",
+      "date": "2026-12-16",
+      "result": "pass",
+      "tests": 14,
+      "repo": "broker-mono"
+    }
+  ],
+  "@leyyo/document-couchbase": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-16",
+      "result": "pass",
+      "tests": 39,
+      "repo": "document-mono"
+    }
+  ],
   "@leyyo/server-aws": [
     {
       "target": "AWS Lambda Node.js 24 runtime (public.ecr.aws/lambda/nodejs:24, runtime interface emulator)",
@@ -7,6 +27,26 @@
       "result": "pass",
       "tests": 2,
       "repo": "server-mono"
+    }
+  ],
+  "@leyyo/widecolumn-azure": [
+    {
+      "target": "Azurite 3.38.0 (mcr.microsoft.com/azure-storage/azurite, Table)",
+      "kind": "emulator",
+      "date": "2026-12-16",
+      "result": "pass",
+      "tests": 43,
+      "repo": "widecolumn-mono"
+    }
+  ],
+  "@leyyo/widecolumn-bigtable": [
+    {
+      "target": "Bigtable emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
+      "kind": "emulator",
+      "date": "2026-12-16",
+      "result": "pass",
+      "tests": 37,
+      "repo": "widecolumn-mono"
     }
   ]
 }

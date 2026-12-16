@@ -550,6 +550,16 @@
         "entity-views": { "n": 53 }
       }
     },
+    "error-reports": {
+      "next": 6,
+      "examples": {
+        "error-reports-which": { "n": 1 },
+        "error-reports-rules": { "n": 2 },
+        "error-reports-report": { "n": 3 },
+        "error-reports-sentry": { "n": 4 },
+        "error-reports-hub": { "n": 5 }
+      }
+    },
     "errors": {
       "next": 27,
       "examples": {
@@ -1836,7 +1846,7 @@
       }
     },
     "timeseries": {
-      "next": 16,
+      "next": 17,
       "examples": {
         "timeseries-connect": { "n": 1 },
         "timeseries-buckets": { "n": 2 },
@@ -1852,7 +1862,8 @@
         "timeseries-drivers": { "n": 12 },
         "timeseries-operations": { "n": 13 },
         "timeseries-own-driver": { "n": 14 },
-        "timeseries-large-windows": { "n": 15, "gone": true }
+        "timeseries-large-windows": { "n": 15, "gone": true },
+        "timeseries-policies": { "n": 16 }
       }
     },
     "together": {

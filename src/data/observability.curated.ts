@@ -69,7 +69,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Metrics',
     summary:
-      'The Prometheus endpoint (`/infra/metrics`) has the requests the HTTP server answered, the operations of the drivers (`cache_requests_total`, ...) and the metrics of your own, made through `metricFactory` of the core, so a package measures without depending on a metrics library. Names follow `<area>_<name>_<unit>` and the service is a label, so one query covers every service. The endpoint needs a token (`INFRA_METRICS_TOKEN`) unless the process runs on a developer machine (`IS_LOCAL=true`, as in the example) or states `DEPLOY_ENV=development`; a process with neither `DEPLOY_ENV` nor `NODE_ENV` counts as production, and its start logs a warning.',
+      'The Prometheus endpoint (`/infra/metrics`) has the requests the HTTP server answered, the operations of the drivers (`cache_requests_total`, ...) and the metrics of your own, made through `metricFactory` of the core, so a package measures without depending on a metrics library. Names follow `<area>_<name>_<unit>` and the service is a label, so one query covers every service. The endpoint needs a token (`INFRA_METRICS_TOKEN`) unless the process runs on a developer machine (`IS_LOCAL=true`, as in the example) or states `DEPLOY_ENV=development`; a process with neither `DEPLOY_ENV` nor `NODE_ENV` counts as production, and its start logs a warning. With `@leyyo/app-otel`, `OTEL_METRICS_EXPORTER=otlp` sends the same metrics to the Collector too: every `OTEL_METRIC_EXPORT_INTERVAL` the registry is read and exported as sums, gauges and histograms, so no metric is defined twice and both sides show the same values; the stop sends them one last time.',
     examples: [
       {
         id: 'observability-metrics',

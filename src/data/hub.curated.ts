@@ -146,7 +146,7 @@ await central.deliver(channel, signed); // replayed by the tester`,
     level: 'scale',
     label: 'Errors the central application watches',
     summary:
-      'With `hubAreas.errors()` and `HUB_ERRORS_CAN_WATCH=true`, the central application names the errors it wants to hear of (`errors.watch-changed`: an FQN, a prefix `velo.shop.*`, or `*`), and every pod sends each such error up as it is created, as `errors.raised`: its name, message and params as they leave the service (never its sensitive values), the pod and the correlation id. A flood never floods the hub: the first error of a name goes up at once, the others of its window (`HUB_ERRORS_WINDOW_MS`, 10 s by default) are counted and sent as one message with `count` and `firstAt`, at most `HUB_ERRORS_MAX_PER_SECOND` (20) messages a second over all names.',
+      'With `hubAreas.errors()` and `HUB_ERRORS_CAN_WATCH=true`, the central application names the errors it wants to hear of (`errors.watch-changed`: an FQN, a prefix `velo.shop.*`, or `*`), and every pod sends each such error up as it is created, as `errors.raised`: its name, message and params as they leave the service (never its sensitive values), the pod and the correlation id. A flood never floods the hub: the first error of a name goes up at once, the others of its window (`HUB_ERRORS_WINDOW_MS`, 10 s by default) are counted and sent as one message with `count` and `firstAt`, at most `HUB_ERRORS_MAX_PER_SECOND` (20) messages a second over all names. A watched name is an error’s FQN, a prefix ending with `.*` (which covers the prefix itself too) or `*`, read by `nameMatcher` of `@leyyo/core` like the logger levels and the error reports; the area `error-reports` changes which errors go to an outside tracker the same way.',
     examples: [
       {
         id: 'hub-watched',
@@ -466,6 +466,13 @@ export const HUB_AREAS: readonly {
     on: '`HUB_LOGGER_CAN_SET_LEVELS`',
   },
   {
+    area: 'error-reports',
+    setup: '`hubAreas.errorReports(errorReports)`',
+    up: 'nothing',
+    down: 'the names of the errors reported to the outside tracker',
+    on: '`HUB_ERROR_REPORTS_CAN_SET_RULES`',
+  },
+  {
     area: 'errors',
     setup: '`hubAreas.errors()`',
     up: 'the watched errors as they are created',
@@ -542,6 +549,22 @@ export const HUB_ENV_NOTES: Readonly<Record<string, { initial: string; text: str
     text: 'An own key of the logger area, when another publisher sends it.',
   },
   HUB_LOGGER_PREVIOUS_SIGNING_KEY: { initial: 'none', text: 'Its key before, during a rotation.' },
+  HUB_ERROR_REPORTS_SHOULD_FETCH_ON_START: {
+    initial: 'true',
+    text: 'Take the rules of the error reports set centrally when a pod starts.',
+  },
+  HUB_ERROR_REPORTS_CAN_SET_RULES: {
+    initial: 'false',
+    text: 'Let the central application choose which errors go to the outside tracker (`@leyyo/error`); off, the channel is not listened to.',
+  },
+  HUB_ERROR_REPORTS_SIGNING_KEY: {
+    initial: 'none',
+    text: 'An own key of the error reports area.',
+  },
+  HUB_ERROR_REPORTS_PREVIOUS_SIGNING_KEY: {
+    initial: 'none',
+    text: 'Its key before, during a rotation.',
+  },
   HUB_ERRORS_SHOULD_FETCH_ON_START: {
     initial: 'true',
     text: 'Take the watched errors when a pod starts.',

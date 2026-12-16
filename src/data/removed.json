@@ -60,6 +60,27 @@
       }
     },
     {
+      "key": "leyyo.doc.Deprecated",
+      "package": "@leyyo/doc",
+      "removedIn": "2.0.51",
+      "movedTo": "leyyo.core.Deprecated",
+      "last": {
+        "fqn": "leyyo.doc.Deprecated",
+        "kind": "decorator",
+        "name": "Deprecated",
+        "package": "@leyyo/doc",
+        "repo": "doc-mono",
+        "source": "workspaces/base/src/decorators.ts",
+        "line": 57,
+        "targets": [
+          "class",
+          "method",
+          "field",
+          "accessor"
+        ]
+      }
+    },
+    {
       "key": "leyyo.entity.EntityConnectionScope",
       "package": "@leyyo/entity",
       "removedIn": "2.0.75",
@@ -1095,6 +1116,32 @@
       }
     },
     {
+      "key": "leyyo.config.server.invalid-answer",
+      "package": "@leyyo/app-config-client",
+      "removedIn": "2.0.19",
+      "last": {
+        "key": "leyyo.config.server.invalid-answer",
+        "kind": "error",
+        "message": "The config server answered something that is not the values of a service",
+        "hint": "The answer is ConfigServerValues of @leyyo/app-types: { version, config, settings }.",
+        "fix": "Point the HTTP client at the config server, or fix the answer of the server.",
+        "packages": [
+          "@leyyo/app-config-client"
+        ],
+        "sites": [
+          {
+            "repo": "app-mono",
+            "file": "workspaces/config-client/src/config-server.ts",
+            "line": 151,
+            "message": "The config server answered something that is not the values of a service"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.delayed.document.not-found",
       "package": "@leyyo/delayed-document",
       "removedIn": "its last version",
@@ -1589,6 +1636,41 @@
           }
         ],
         "example": "  test('[entity-t233] refuses a key given twice, an unknown key and a field that is not a text', () => {\n    assert.equal(\n      testTool.codeOf(() => {\n        @Entity('test.pair.Twice', { pair: { icon: () => 'x' } })\n        class Twice {\n          @Field('leyyo.core.PlainText') @InPair('icon') icon!: string;\n        }\n        return entityMeta.of(Twice);\n      }),\n      'leyyo.entity.invalid-pair',\n    );\n    assert.equal(\n      testTool.codeOf(() => InPair('badge' as 'icon')),\n      'leyyo.entity.invalid-pair',\n    );\n    @Entity('test.pair.NotText')\n    class NotText {\n      @Field('leyyo.core.Integer') @InPair('color') color!: number;\n    }\n    assert.equal(\n      testTool.codeOf(() => {\n        entityMeta.verify([NotText]);\n      }),\n      'leyyo.entity.invalid-pair-field',\n    );\n  });\n});\n\ndescribe('pairs', () => {",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.issues.invalid-path",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.113",
+      "last": {
+        "key": "leyyo.entity.issues.invalid-path",
+        "kind": "error",
+        "message": "{path} is not a field path",
+        "hint": "A field error names its field by a JSON path from the record, as the input pipeline does.",
+        "fix": "issues.add('$.couponCode', error), or issues.add('couponCode', error).",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/field-issues.ts",
+            "line": 99,
+            "message": "{path} is not a field path"
+          }
+        ],
+        "tests": [
+          {
+            "id": "entity-t613",
+            "name": "a field path must start at the record",
+            "package": "@leyyo/entity",
+            "repo": "entity-mono",
+            "file": "workspaces/base/test/field-issues.test.ts",
+            "line": 148
+          }
+        ],
+        "example": "  test('[entity-t613] a field path must start at the record', async () => {\n    class BadPathRepo extends Repo {\n      constructor() {\n        super(Basket, { collection: 'baskets', name: 'bad-path-basket' });\n      }\n      protected override beforeInsert(_doc: EntityDocument, issues: FieldIssues): Promise<void> {\n        issues.add('$couponCode', new InvalidCouponError({ code: 'x' }));\n        return Promise.resolve();\n      }\n    }\n    repositories.$testReset();\n    const error = await testTool.rejectionOf(new BadPathRepo().insert({ note: 'x' }));\n    assert.ok(error instanceof DeveloperError);\n    assert.equal(error.code, 'leyyo.entity.issues.invalid-path');\n    repositories.$testReset();\n    baskets = new BasketRepo();\n  });\n});\n\ndescribe('ids', () => {",
         "mistakes": []
       }
     },
@@ -3155,6 +3237,48 @@
       }
     },
     {
+      "key": "leyyo.flow.saga.late-configure",
+      "package": "@leyyo/flow-saga",
+      "removedIn": "2.0.38",
+      "last": {
+        "key": "leyyo.flow.saga.late-configure",
+        "kind": "error",
+        "message": "sagas.configure is called after the repository of the runs was made",
+        "hint": "The repository of the runs is made once, at the bootstrap of the application (SagaHost) or at the first start of a saga, with the storage set before.",
+        "fix": "Call sagas.configure({ store: 'orders' }) where the application sets up its stores, before it starts.",
+        "packages": [
+          "@leyyo/flow-saga"
+        ],
+        "sites": [
+          {
+            "repo": "flow-mono",
+            "file": "workspaces/saga/src/run-store.ts",
+            "line": 64,
+            "message": "sagas.configure is called after the repository of the runs was made"
+          }
+        ],
+        "tests": [
+          {
+            "id": "saga-t30",
+            "name": "the storage is set before the repository of the runs is made",
+            "package": "@leyyo/flow-saga",
+            "repo": "flow-mono",
+            "file": "workspaces/saga/test/saga.test.ts",
+            "line": 651
+          }
+        ],
+        "example": "  test('[saga-t30] the storage is set before the repository of the runs is made', () => {\n    sagas.configure({ collection: 'order_saga_runs' });\n    assert.equal(sagas.runs.storage.collection, 'order_saga_runs');\n    assert.equal(\n      testTool.codeOf(() => {\n        sagas.configure({ collection: 'other' });\n      }),\n      'leyyo.flow.saga.late-configure',\n    );\n  });\n});\n\ndescribe('waits and deadlines', () => {\n  const DAY = 86_400_000;\n  const scheduled: [string, string][] = [];\n  const later = (ms: number): string => new Date(Date.now() + ms).toISOString();\n\n  /** A bank transfer: the stock is reserved, the saga waits for the money, then ships. */\n  function definePayByTransfer(timeoutMs?: number): Saga<PlaceOrderData> {\n    sagas.use({\n      delayer: {\n        schedule: (runId, at) => {\n          scheduled.push([runId, at]);\n          return Promise.resolve();\n        },\n      },\n    });\n    return sagas.define<PlaceOrderData>({\n      fqn: 'velo.sales.PayByTransfer',\n      ...(timeoutMs === undefined ? {} : { timeoutMs }),\n// …",
+        "mistakes": [
+          {
+            "repo": "flow-mono",
+            "title": "Saga definitions checked at startup",
+            "id": "saga-d34",
+            "text": null
+          }
+        ]
+      }
+    },
+    {
       "key": "leyyo.http.signed-link.no-store",
       "package": "@leyyo/server",
       "removedIn": "2.0.94",
@@ -4640,6 +4764,22 @@
         ],
         "example": "test('[webhook-t58] a second store, or a call without one, is a developer error', async () => {\n  const second = testTool.errorOf(() => {\n    webhooks.use(memoryWebhookStore());\n  }) as DeveloperError;\n  assert.equal(second.code, 'leyyo.webhook.store-set');\n  webhooks.$testReset();\n  assert.equal(webhooks.isConfigured, false);\n  await webhooks.start();\n  assert.equal(await testTool.rejectionCodeOf(webhooks.emit(paid())), 'leyyo.webhook.no-store');\n  assert.equal(\n    await testTool.rejectionCodeOf(webhookEndpoints.find('ep_1')),\n    'leyyo.webhook.no-store',\n  );\n});",
         "mistakes": []
+      }
+    }
+  ],
+  "ledger": [
+    {
+      "key": "leyyo.doc.Deprecated",
+      "package": "@leyyo/doc",
+      "removedIn": "2.0.48",
+      "last": {
+        "fqn": "leyyo.doc.Deprecated",
+        "kind": "method",
+        "since": "2.0.17",
+        "removeIn": "3.0",
+        "use": "@Deprecated of @leyyo/core",
+        "package": "@leyyo/doc",
+        "repo": "doc-mono"
       }
     }
   ]

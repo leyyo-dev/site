@@ -3,13 +3,13 @@
     "timeseries-connect": [
       {
         "label": "series",
-        "code": "[\n  {\n    \"tags\": {},\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 92\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:10:00.000Z\"),\n        \"value\": 85\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:20:00.000Z\"),\n        \"value\": 77\n      }\n    ]\n  }\n]"
+        "code": "[\n  {\n    \"field\": \"level\",\n    \"tags\": {},\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 92\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:10:00.000Z\"),\n        \"value\": 85\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:20:00.000Z\"),\n        \"value\": 77\n      }\n    ]\n  }\n]"
       }
     ],
     "timeseries-buckets": [
       {
         "label": "chart",
-        "code": "[\n  {\n    \"tags\": {\n      \"shop\": \"kadikoy\"\n    },\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 58\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:15:00.000Z\"),\n        \"value\": 51\n      }\n    ]\n  },\n  {\n    \"tags\": {\n      \"shop\": \"moda\"\n    },\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 64\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:30:00.000Z\"),\n        \"value\": 49\n      }\n    ]\n  }\n]"
+        "code": "[\n  {\n    \"field\": \"level\",\n    \"tags\": {\n      \"shop\": \"kadikoy\"\n    },\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 58\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:15:00.000Z\"),\n        \"value\": 51\n      }\n    ]\n  },\n  {\n    \"field\": \"level\",\n    \"tags\": {\n      \"shop\": \"moda\"\n    },\n    \"points\": [\n      {\n        \"time\": new Date(\"2026-11-22T08:00:00.000Z\"),\n        \"value\": 64\n      },\n      {\n        \"time\": new Date(\"2026-11-22T08:30:00.000Z\"),\n        \"value\": 49\n      }\n    ]\n  }\n]"
       }
     ],
     "timeseries-tags-fields": [

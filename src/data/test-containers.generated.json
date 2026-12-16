@@ -1185,6 +1185,20 @@
       ]
     },
     {
+      "name": "ly-upstash",
+      "profile": "upstash",
+      "image": "hiett/serverless-redis-http:latest",
+      "ports": [
+        {
+          "host": "38079",
+          "what": "the REST API of Upstash Redis (-> 80 in the container)"
+        }
+      ],
+      "usedBy": [
+        "cache-mono"
+      ]
+    },
+    {
       "name": "ly-victoria-metrics",
       "profile": "victoria-metrics",
       "image": "victoriametrics/victoria-metrics:latest",

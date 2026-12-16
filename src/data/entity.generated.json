@@ -227,7 +227,7 @@
     "entity-hooks": [
       {
         "label": "fields",
-        "code": "[\n  {\n    \"path\": \"$.bikes\",\n    \"message\": \"Expected leyyo.core.Integer | undefined at $.bikes, got string\"\n  },\n  {\n    \"path\": \"$.couponCode\",\n    \"message\": \"The coupon SPRING24 is not valid\"\n  },\n  {\n    \"path\": \"$.helmets\",\n    \"message\": \"Only 5 left\"\n  }\n]"
+        "code": "[\n  {\n    \"path\": \"$.bikes\",\n    \"message\": \"Expected leyyo.core.Integer at $.bikes, got string\"\n  },\n  {\n    \"path\": \"$.couponCode\",\n    \"message\": \"The coupon SPRING24 is not valid\"\n  },\n  {\n    \"path\": \"$.helmets\",\n    \"message\": \"Only 5 left\"\n  }\n]"
       }
     ],
     "entity-events": [
@@ -267,7 +267,7 @@
     "entity-internal-paths": [
       {
         "label": "indexes",
-        "code": "[\n  {\n    \"name\": \"ix_folders_tenant_id\",\n    \"fields\": [\n      \"tenant.id\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_trash_id\",\n    \"fields\": [\n      \"_trashId\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_moving\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.moving\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_auth.moving\",\n        \"op\": \"eq\",\n        \"values\": [\n          true\n        ]\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_owner\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.owner\"\n    ]\n  }\n]"
+        "code": "[\n  {\n    \"name\": \"ix_folders_tenant_id\",\n    \"fields\": [\n      \"tenant.id\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_trash_id\",\n    \"fields\": [\n      \"_trashId\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_updated_at_id\",\n    \"fields\": [\n      \"tenant.id\",\n      \"updatedAt\",\n      \"id\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_trashId\",\n        \"op\": \"not-undefined\"\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_moving\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.moving\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_auth.moving\",\n        \"op\": \"eq\",\n        \"values\": [\n          true\n        ]\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_owner\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.owner\"\n    ]\n  }\n]"
       }
     ],
     "entity-actions": [

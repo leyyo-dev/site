@@ -98,6 +98,14 @@ const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
     initial: '1048576',
     text: 'How far behind a reader of a push source (`@EventStream({ source: "push" })`) may be before it is cut at once; `0` turns the queue off.',
   },
+  SERVER_PORT: {
+    initial: '8040',
+    text: 'The port, when the setup gives none (`.http({ port })`); without it `PORT`, the key Kubernetes, Cloud Run and most platforms set.',
+  },
+  SERVER_SHOULD_WARM_UP: {
+    initial: 'false',
+    text: 'Makes the controllers and what they inject once the server listens, one route per turn of the event loop, so the first calls find them made; off by default, since a function platform would wait for it on the request that wakes it.',
+  },
   SERVER_LOOP_HOLD_WARN_MS: {
     initial: '1000',
     text: 'Warns `the event loop was held` when one synchronous piece of work held the process this long, with the routes that ran; `0` turns the watch off.',

@@ -27,6 +27,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/support-policy/': 'Support policy',
   '/changelog/': 'Changelog',
   '/error-classes/': 'Errors',
+  '/error-reports/': 'Error reports',
   '/developer-errors/': 'Developer errors and warnings',
   '/pitfalls/': 'Developer pitfalls',
   '/dtos/': 'DTOs',
@@ -144,6 +145,32 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/error-reports/#what',
+    b: '/error-classes/#define',
+    about: 'the error classes are the core’s; the reports only send what they describe',
+  },
+  {
+    a: '/error-reports/#report',
+    b: '/personal-data/#errors',
+    about: 'a report is masked as a log line is: @Pii, @Secret and the PII keys',
+  },
+  {
+    a: '/error-reports/#hub',
+    b: '/hub/#watched',
+    about: 'the area error-reports: the rules of running services changed from one place',
+  },
+  {
+    a: '/error-reports/#what',
+    b: '/health-metrics-traces/#traces',
+    about:
+      'trackers that take OTLP need no target; a report carries the trace and span of its call',
+  },
+  {
+    a: '/error-reports/#which',
+    b: '/developer-errors/#answered',
+    about: 'a developer error is always reported, whatever its status and the rules',
+  },
   {
     a: '/email/#send',
     b: '/templates/#engine',

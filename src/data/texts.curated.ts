@@ -203,7 +203,7 @@ out("stateText('full')", stateText('full')); // still the application's`,
     level: 'scale',
     label: 'Every text of a root',
     summary:
-      '`texts.entries(root)` lists every text of a root in the language of the call: the labels of a literal’s values for a select box, the texts of an entity for a form. Each comes from the best language of the fallback chain, so with a chain that ends in the default language (`texts.useFallback`, which `@leyyo/i18n-locale` sets) a list stays complete while a translation is in progress; without one it holds only what is translated. `texts.languages` tells which languages have files.',
+      '`texts.entries(root)` lists every text of a root in the language of the call: the labels of a literal’s values for a select box, the texts of an entity for a form. Each comes from the best language of the fallback chain, so with a chain that ends in the default language (`texts.useFallback`, which `@leyyo/i18n-locale` sets) a list stays complete while a translation is in progress; without one it holds only what is translated. `texts.languages` tells which languages have files. A text value is always a string: there are no plural texts in this phase, neither ICU MessageFormat nor an object of forms per plural category. A text that differs by a count is written as Mustache conditions over the count (`{{#isOne}}...{{/isOne}}`), with the count’s cases given by the caller.',
     examples: [
       {
         id: 'texts-entries',

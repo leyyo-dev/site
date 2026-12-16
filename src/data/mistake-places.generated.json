@@ -17,15 +17,13 @@
         "lazy-listeners": [
           "broker-d268"
         ],
-        "drivers": [
-          "broker-d270"
+        "connect": [
+          "broker-d270",
+          "broker-d279",
+          "broker-d283"
         ],
         "retries": [
           "broker-d277"
-        ],
-        "connect": [
-          "broker-d279",
-          "broker-d283"
         ],
         "connection-scope": [
           "broker-d363",

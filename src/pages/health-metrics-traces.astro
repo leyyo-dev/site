@@ -77,6 +77,12 @@ const ENV_NOTES: Readonly<Record<string, string>> = {
   OTEL_EXPORTER_OTLP_TRACES_TIMEOUT: 'The same, for the traces only.',
   OTEL_TRACES_SAMPLER: '`always_on`, `always_off`, `traceidratio`, `parentbased_*`.',
   OTEL_TRACES_SAMPLER_ARG: 'The ratio of the `traceidratio` samplers.',
+  OTEL_METRICS_EXPORTER:
+    '`otlp` sends the metrics of the Prometheus endpoint to the Collector too (`none` by default, unlike the spec); the endpoint stays.',
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:
+    'The full URL of the metrics, over the endpoint (`{endpoint}/v1/metrics`).',
+  OTEL_EXPORTER_OTLP_METRICS_TIMEOUT: 'The same time limit, for the metrics only.',
+  OTEL_METRIC_EXPORT_INTERVAL: 'Milliseconds between two exports of the metrics (60000).',
   OTEL_INSECURE_REASON:
     'A Leyyo key: the reason a plain `http://` Collector off the machine is allowed, an exception from the transport policy.',
   OTEL_INSECURE: 'The group of the exception; its reason is `OTEL_INSECURE_REASON`.',

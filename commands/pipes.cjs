@@ -272,7 +272,15 @@ async function main(isCheck) {
   linkPackages(map, 'leyyo-pipes');
   const curatedModule = await import(pathToFileURL(CURATED).href);
   const curated = new Map(curatedModule.CURATED_PIPES.map((c) => [c.fqn, c]));
-  const found = new Map(publicRules(map, 'pipe').map((p) => [p.fqn, p]));
+  // A pipe with several modes (the text pipes since rule-227: on input, or in the answer where a
+  // use says so) has no `mode` in its manifest record; its card shows the default, the first of
+  // its modes (`modes` once the manifest records them), which for the text pipes is the input.
+  const found = new Map(
+    publicRules(map, 'pipe').map((p) => [
+      p.fqn,
+      p.mode === undefined ? { ...p, mode: p.modes?.[0] ?? 'beforeValidate' } : p,
+    ]),
+  );
   const problems = [];
   for (const fqn of found.keys()) {
     if (!curated.has(fqn)) problems.push(`${fqn}: a public pipe with no entry in ${path.relative(SITE, CURATED)}`);

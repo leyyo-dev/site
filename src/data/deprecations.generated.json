@@ -1,17 +1,3 @@
 {
-  "deprecations": [
-    {
-      "fqn": "leyyo.doc.Deprecated",
-      "kind": "method",
-      "package": "@leyyo/doc",
-      "repo": "doc-mono",
-      "since": "2.0.17",
-      "removeIn": "3.0",
-      "use": "@Deprecated of @leyyo/core",
-      "file": "workspaces/base/src/decorators.ts",
-      "line": 313,
-      "isDecorated": true,
-      "isTagged": true
-    }
-  ]
+  "deprecations": []
 }

@@ -52,6 +52,9 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'draft-ietf-httpapi-ratelimit-headers-12',
       'W3C Fetch Metadata Request Headers',
       'W3C User-Agent Client Hints',
+      'RFC 5789',
+      'RFC 6585',
+      'RFC 7396',
     ],
     pages: {
       'draft-ietf-httpapi-ratelimit-headers-12': '/cookies-sessions-limits/',
@@ -116,10 +119,14 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'Standard Webhooks v1',
       'RFC 6890',
       'RFC 4291',
+      'RFC 2765',
       'RFC 6177',
       'RFC 8410',
       'RFC 8017',
       'AWS Signature Version 4',
+      'RFC 7523',
+      'RFC 8037',
+      'RFC 4513',
     ],
   },
   {
@@ -140,6 +147,8 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'Unicode',
       'PCRE',
       'XML 1.0 (Fifth Edition)',
+      'RFC 4180',
+      'ECMA-376',
     ],
   },
   {
@@ -193,6 +202,7 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'RFC 9051',
       'RFC 4511',
       'POSIX (IEEE 1003.1)',
+      'RFC 4217',
     ],
   },
   {

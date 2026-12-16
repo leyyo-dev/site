@@ -143,7 +143,7 @@
       },
       {
         "label": "log line (warn)",
-        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Connections\",\n  \"message\": \"connection down\",\n  \"fields\": {\n    \"area\": \"broker\",\n    \"connection\": \"main\",\n    \"required\": true\n  },\n  \"error\": {\n    \"name\": \"leyyo.broker.BrokerUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"Broker main is unavailable (publish)\",\n    \"params\": {\n      \"broker\": \"main\",\n      \"op\": \"publish\"\n    }\n  }\n}"
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Connections\",\n  \"message\": \"connection down\",\n  \"fields\": {\n    \"area\": \"broker\",\n    \"connection\": \"main\",\n    \"required\": true\n  },\n  \"error\": {\n    \"name\": \"leyyo.broker.BrokerUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"Broker main is unavailable (publish)\",\n    \"params\": {\n      \"connection\": \"main\",\n      \"driver\": \"memory\",\n      \"op\": \"publish\"\n    }\n  }\n}"
       },
       {
         "label": "log line (warn)",

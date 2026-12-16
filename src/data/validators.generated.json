@@ -1647,11 +1647,11 @@
       "targets": [
         "field"
       ],
+      "tag": "leyyo.Transitions",
       "decorator": "import { Field, Transitions } from '@leyyo/core';\n\nclass EstimateDto {\n  @Field('string')\n  @Transitions({ draft: ['sent'], sent: ['done', 'draft'], done: [] })\n  status!: string;\n}",
       "interface": {
-        "form": "shape",
-        "note": "No type or tag can say it: the `defineShape` form.",
-        "code": "import { defineShape, Transitions } from '@leyyo/core';\n\ninterface EstimateDto {\n  status: string;\n}\n\ndefineShape<EstimateDto>('velo.workshop.Estimate', {\n  status: [Transitions({ draft: ['sent'], sent: ['done', 'draft'], done: [] })],\n});"
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface EstimateDto {\n  status: string & leyyo.Transitions<{ draft: ['sent']; sent: ['done', 'draft']; done: [] }>;\n}"
       },
       "jsonSchema": {
         "code": "{\n  \"status\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"transitions\": {\n        \"draft\": [\n          \"sent\"\n        ],\n        \"sent\": [\n          \"done\",\n          \"draft\"\n        ],\n        \"done\": []\n      }\n    }\n  }\n}"
@@ -1882,6 +1882,31 @@
       "graphql": {
         "emits": "description",
         "code": "input SupplierInput {\n  \"\"\"Pattern /^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$/\"\"\"\n  iban: String!\n\n  \"\"\"Pattern /^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$/\"\"\"\n  ibanAsSent: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsTckn",
+      "name": "IsTckn",
+      "package": "@leyyo/rule-validator",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Tckn",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsTckn",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsTckn } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string')\n  @IsTckn()\n  citizenNumber!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Tckn, leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  citizenNumber: Tckn; // or string & leyyo.IsTckn\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"citizenNumber\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[1-9][0-9]{10}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input PersonInput {\n  \"\"\"Pattern /^[1-9][0-9]{10}$/\"\"\"\n  citizenNumber: String!\n}"
       }
     },
     {
@@ -2661,6 +2686,30 @@
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
         "code": "input PersonInput {\n  email: String\n  phone: String\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.CompareFields",
+      "name": "CompareFields",
+      "package": "@leyyo/rule-validator",
+      "targets": [
+        "field",
+        "class"
+      ],
+      "tag": "leyyo.CompareFields",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { CompareFields } from '@leyyo/rule-validator';\n\n@CompareFields({ field: 'endedAt', op: 'gt', other: 'startedAt' })\nclass RentalDto {\n  @Field('string | undefined')\n  endedAt?: string;\n\n  @Field('string | undefined')\n  startedAt?: string;\n}",
+      "interface": {
+        "form": "tag",
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto extends leyyo.CompareFields<{ field: 'endedAt'; op: 'gt'; other: 'startedAt' }> {\n  endedAt?: string;\n  startedAt?: string;\n}"
+      },
+      "jsonSchema": {
+        "note": "The OpenAPI document shows no part of a rule on a class: @leyyo/doc reads the rules of fields only. On a field of an object type the validator gives this part:",
+        "code": "{}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input RentalInput {\n  endedAt: String\n  startedAt: String\n}"
       }
     },
     {

@@ -1,0 +1,74 @@
+{
+  "outputs": {
+    "error-reports-which": [
+      {
+        "label": "a 503",
+        "code": "true"
+      },
+      {
+        "label": "the same error again",
+        "code": "false"
+      },
+      {
+        "label": "an error made from it",
+        "code": "false"
+      },
+      {
+        "label": "a 409 no rule chooses",
+        "code": "false"
+      },
+      {
+        "label": "a developer error answered with 409",
+        "code": "true"
+      },
+      {
+        "label": "what went",
+        "code": "[\n  {\n    \"name\": \"leyyo.core.BaseError\",\n    \"status\": 503,\n    \"isServerError\": true,\n    \"isDeveloperError\": false\n  },\n  {\n    \"name\": \"leyyo.core.DeveloperError\",\n    \"status\": 409,\n    \"isServerError\": false,\n    \"isDeveloperError\": true\n  }\n]"
+      }
+    ],
+    "error-reports-rules": [
+      {
+        "label": "the rules",
+        "code": "{\n  \"include\": [\n    \"velo.invoice.*\",\n    \"velo.auth.LoginRefusedError\"\n  ],\n  \"exclude\": [\n    \"velo.invoice.InvoiceMissingError\"\n  ]\n}"
+      },
+      {
+        "label": "velo.invoice.InvoiceLockedError",
+        "code": "true"
+      },
+      {
+        "label": "velo.invoice.InvoiceMissingError",
+        "code": "false"
+      },
+      {
+        "label": "velo.invoice (the prefix itself)",
+        "code": "true"
+      },
+      {
+        "label": "velo.invoices.X (another part)",
+        "code": "false"
+      },
+      {
+        "label": "velo.auth.LoginRefusedError",
+        "code": "true"
+      },
+      {
+        "label": "velo.order.OrderLockedError (no match)",
+        "code": "false"
+      }
+    ],
+    "error-reports-report": [
+      {
+        "label": "the report",
+        "code": "{\n  \"name\": \"leyyo.core.BaseError\",\n  \"message\": \"Mail to a***@example.com failed with [Redacted]\",\n  \"params\": {\n    \"email\": \"a***@example.com\",\n    \"token\": \"[Redacted]\",\n    \"invoiceId\": 7\n  },\n  \"status\": 503,\n  \"isServerError\": true,\n  \"service\": \"rentals\"\n}"
+      },
+      {
+        "label": "the address or the token anywhere in it",
+        "code": "false"
+      },
+      {
+        "label": "the stack starts with a frame",
+        "code": "true"
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Writes `src/data/test-coverage.generated.json`, the coverage of every package that
- * `/package-status/` shows (site-32), from `dist/leyyo.coverage.json` of each built package. The
+ * `/package-status/` shows (site-32), from `coverage/leyyo.coverage.json` of each package (written by `leyyo-build coverage` and `leyyo publish`; gitignored). The
  * package writes that file with `leyyo-build coverage` of `@leyyo/build` after its last build, from
  * the `json-summary` reporter of Vitest, next to `dist/leyyo.manifest.json`, so the numbers are those
  * of the version that was published. A package without the file shows no coverage (a publish that
@@ -29,7 +29,10 @@ function main(isCheck) {
   const out = {};
   const problems = [];
   for (const [pkg, folder] of [...workspaces()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    const file = path.join(folder, 'dist', 'leyyo.coverage.json');
+    const file = path.join(folder, 'coverage', 'leyyo.coverage.json');
+    // A private workspace is never published (an application, an example, a test-only workspace),
+    // so the package lists of the site leave it out (the user, 2026-12-16).
+    if (JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8')).private === true) continue;
     if (!fs.existsSync(file)) continue;
     let data;
     try {

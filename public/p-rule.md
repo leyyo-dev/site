@@ -89,7 +89,7 @@ class SearchQuery {
 - The order is not a matter of decorator order: `Split` always runs before the cast, `Unique`
   after it, before the validators.
 - A pipe never surprises a caller that keeps the original input; the tests check idempotence.
-- The document shows what the server does to a value (`x-leyyo-pipes`), on the side it does it.
+- The document shows what the server does to a value (`x-leyyo.pipes`), on the side it does it.
 
 **Why it is shaped this way.** The mode is the pipe's own, not an option of each use (the old
 `dir`), since a pipe that works on the raw text makes no sense after the cast. `Multiply` and

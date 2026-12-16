@@ -59,7 +59,7 @@
         }
       ],
       "group": "messaging",
-      "sees": 0
+      "sees": 1
     },
     {
       "rule": "Apollo Federation 2",
@@ -99,7 +99,7 @@
         }
       ],
       "group": "api",
-      "sees": 2
+      "sees": 3
     },
     {
       "rule": "AWS Signature Version 4",
@@ -163,7 +163,7 @@
         }
       ],
       "group": "locale",
-      "sees": 10
+      "sees": 11
     },
     {
       "rule": "Crockford's Base32",
@@ -175,7 +175,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 0
+      "sees": 1
     },
     {
       "rule": "Elastic Common Schema 8.11",
@@ -223,7 +223,7 @@
         }
       ],
       "group": "compliance",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "FIPS 180-4",
@@ -287,7 +287,7 @@
         }
       ],
       "group": "http",
-      "sees": 1
+      "sees": 3
     },
     {
       "rule": "GDPR",
@@ -359,7 +359,7 @@
         }
       ],
       "group": "api",
-      "sees": 3
+      "sees": 4
     },
     {
       "rule": "GraphQL over HTTP",
@@ -371,7 +371,7 @@
         }
       ],
       "group": "api",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "GraphQL over WebSocket",
@@ -426,10 +426,6 @@
       "description": "gRPC calls from browsers, served on the HTTP server.",
       "packages": [
         {
-          "name": "grpc",
-          "repo": "grpc-mono"
-        },
-        {
           "name": "grpc-connect",
           "repo": "grpc-mono"
         },
@@ -440,14 +436,10 @@
         {
           "name": "server",
           "repo": "server-mono"
-        },
-        {
-          "name": "server-fastify",
-          "repo": "server-mono"
         }
       ],
       "group": "api",
-      "sees": 0
+      "sees": 3
     },
     {
       "rule": "HTML Living Standard (Server-Sent Events)",
@@ -471,7 +463,7 @@
         }
       ],
       "group": "http",
-      "sees": 0
+      "sees": 4
     },
     {
       "rule": "IANA Time Zone Database",
@@ -494,6 +486,10 @@
           "repo": "caller-mono"
         },
         {
+          "name": "caller-types",
+          "repo": "caller-mono"
+        },
+        {
           "name": "core",
           "repo": "common-mono"
         },
@@ -507,7 +503,7 @@
         }
       ],
       "group": "locale",
-      "sees": 12
+      "sees": 14
     },
     {
       "rule": "IEEE 754",
@@ -523,7 +519,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 0
+      "sees": 3
     },
     {
       "rule": "ISO 639-1",
@@ -583,7 +579,7 @@
         }
       ],
       "group": "locale",
-      "sees": 9
+      "sees": 11
     },
     {
       "rule": "ISO 3901",
@@ -647,7 +643,7 @@
         }
       ],
       "group": "locale",
-      "sees": 10
+      "sees": 12
     },
     {
       "rule": "ISO 8601",
@@ -747,7 +743,7 @@
         }
       ],
       "group": "locale",
-      "sees": 81
+      "sees": 86
     },
     {
       "rule": "ISO 9362",
@@ -943,7 +939,7 @@
         }
       ],
       "group": "api",
-      "sees": 4
+      "sees": 6
     },
     {
       "rule": "MQTT 3.1.1 / 5.0",
@@ -967,7 +963,7 @@
         }
       ],
       "group": "messaging",
-      "sees": 0
+      "sees": 4
     },
     {
       "rule": "NIST SP 800-38D",
@@ -1011,7 +1007,7 @@
         }
       ],
       "group": "api",
-      "sees": 6
+      "sees": 7
     },
     {
       "rule": "OpenID Connect Core",
@@ -1043,7 +1039,7 @@
         }
       ],
       "group": "security",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "OpenTelemetry Semantic Conventions",
@@ -1095,7 +1091,7 @@
         }
       ],
       "group": "observability",
-      "sees": 6
+      "sees": 9
     },
     {
       "rule": "OTLP",
@@ -1111,7 +1107,7 @@
         }
       ],
       "group": "observability",
-      "sees": 2
+      "sees": 4
     },
     {
       "rule": "PCI DSS 4.0.1",
@@ -1155,7 +1151,7 @@
         }
       ],
       "group": "compliance",
-      "sees": 0
+      "sees": 4
     },
     {
       "rule": "PCRE",
@@ -1171,7 +1167,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 0
+      "sees": 3
     },
     {
       "rule": "POSIX (IEEE 1003.1)",
@@ -1214,128 +1210,16 @@
           "repo": "app-mono"
         },
         {
-          "name": "app-otel",
-          "repo": "app-mono"
-        },
-        {
-          "name": "broker",
-          "repo": "broker-mono"
-        },
-        {
-          "name": "bucket",
-          "repo": "bucket-mono"
-        },
-        {
-          "name": "cache",
-          "repo": "cache-mono"
-        },
-        {
-          "name": "columnar",
-          "repo": "columnar-mono"
-        },
-        {
-          "name": "cqrs",
-          "repo": "cqrs-mono"
-        },
-        {
-          "name": "document",
-          "repo": "document-mono"
-        },
-        {
-          "name": "graphdb",
-          "repo": "graphdb-mono"
-        },
-        {
-          "name": "grpc",
-          "repo": "grpc-mono"
-        },
-        {
-          "name": "http",
-          "repo": "http-mono"
-        },
-        {
-          "name": "legacy",
-          "repo": "legacy-mono"
-        },
-        {
-          "name": "llm",
-          "repo": "llm-mono"
-        },
-        {
-          "name": "mqtt",
-          "repo": "mqtt-mono"
-        },
-        {
-          "name": "orm",
-          "repo": "orm-mono"
-        },
-        {
-          "name": "orm-mikroorm",
-          "repo": "orm-mono"
-        },
-        {
-          "name": "orm-mongoose",
-          "repo": "orm-mono"
-        },
-        {
-          "name": "orm-prisma",
-          "repo": "orm-mono"
-        },
-        {
-          "name": "orm-sequelize",
-          "repo": "orm-mono"
-        },
-        {
-          "name": "orm-typeorm",
-          "repo": "orm-mono"
-        },
-        {
-          "name": "pubsub",
-          "repo": "pubsub-mono"
-        },
-        {
-          "name": "queue",
-          "repo": "queue-mono"
-        },
-        {
-          "name": "scheduler",
-          "repo": "scheduler-mono"
-        },
-        {
-          "name": "search",
-          "repo": "search-mono"
-        },
-        {
-          "name": "server",
-          "repo": "server-mono"
-        },
-        {
-          "name": "sql",
-          "repo": "sql-mono"
-        },
-        {
-          "name": "timeseries",
-          "repo": "timeseries-mono"
+          "name": "core",
+          "repo": "common-mono"
         },
         {
           "name": "timeseries-victoria",
           "repo": "timeseries-mono"
-        },
-        {
-          "name": "vector",
-          "repo": "vector-mono"
-        },
-        {
-          "name": "websocket",
-          "repo": "websocket-mono"
-        },
-        {
-          "name": "widecolumn",
-          "repo": "widecolumn-mono"
         }
       ],
       "group": "observability",
-      "sees": 0
+      "sees": 4
     },
     {
       "rule": "Protocol Buffers (proto3)",
@@ -1371,7 +1255,7 @@
         }
       ],
       "group": "compliance",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "RFC 1123",
@@ -1558,6 +1442,18 @@
       "sees": 3
     },
     {
+      "rule": "RFC 2765",
+      "description": "IPv4-translated IPv6 addresses (`::ffff:0:192.0.2.1`, 2.1), read as their IPv4 address.",
+      "packages": [
+        {
+          "name": "caller",
+          "repo": "caller-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
       "rule": "RFC 3986",
       "description": "URI syntax: request targets with empty or dot segments (also percent-encoded) are refused; path parameters are percent-encoded and decoded; the canonical path and query of a signed link; the percent-encoding of Alibaba Cloud's form bodies; the canonical query of Amazon Pay's signature. A query-only relative reference (`?limit=20&offset=40`, 5.2) as the target of the `next`/`prev` links of a list.",
       "packages": [
@@ -1610,6 +1506,30 @@
       "sees": 1
     },
     {
+      "rule": "RFC 4180",
+      "description": "CSV: the export of a list as comma-separated values, fields quoted when they hold a comma, a quote or a line break.",
+      "packages": [
+        {
+          "name": "file-download",
+          "repo": "file-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 4217",
+      "description": "FTP over TLS: explicit FTPS (`AUTH TLS`) off loopback, implicit FTPS.",
+      "packages": [
+        {
+          "name": "legacy-ftp",
+          "repo": "legacy-mono"
+        }
+      ],
+      "group": "messaging",
+      "sees": 2
+    },
+    {
       "rule": "RFC 4291",
       "description": "IPv6 addressing: the text forms of an address (2.2) and its 64-bit interface id (2.5.1), so a rate limit counts an IPv6 caller by its /64 (`CALLER_LIMIT_IPV6_PREFIX`); IPv4-mapped addresses (2.5.5.2) are counted as their IPv4 address.",
       "packages": [
@@ -1632,6 +1552,18 @@
       ],
       "group": "messaging",
       "sees": 1
+    },
+    {
+      "rule": "RFC 4513",
+      "description": "LDAP authentication and StartTLS: an `ldap://` connection off loopback upgrades before it binds.",
+      "packages": [
+        {
+          "name": "legacy-ldap",
+          "repo": "legacy-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 2
     },
     {
       "rule": "RFC 4647",
@@ -1714,6 +1646,18 @@
       "sees": 1
     },
     {
+      "rule": "RFC 5789",
+      "description": "PATCH: a body of a media type the route does not take is 415 with `Accept-Patch` naming the ones it does.",
+      "packages": [
+        {
+          "name": "entity-http",
+          "repo": "entity-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 1
+    },
+    {
       "rule": "RFC 5737",
       "description": "Reserved IP addresses (`192.0.2.0/24`) in generated samples.",
       "packages": [
@@ -1791,7 +1735,7 @@
         }
       ],
       "group": "http",
-      "sees": 4
+      "sees": 5
     },
     {
       "rule": "RFC 6455",
@@ -1828,6 +1772,22 @@
       ],
       "group": "messaging",
       "sees": 1
+    },
+    {
+      "rule": "RFC 6585",
+      "description": "428 Precondition Required: a write without a revision on an entity that requires one.",
+      "packages": [
+        {
+          "name": "entity",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-http",
+          "repo": "entity-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 2
     },
     {
       "rule": "RFC 6648",
@@ -1934,6 +1894,22 @@
       "sees": 5
     },
     {
+      "rule": "RFC 7396",
+      "description": "JSON Merge Patch: a PATCH body of `application/merge-patch+json` merged into the stored record (`Repo.merge`); `null` clears a field by its type, objects merge, arrays and relations replace.",
+      "packages": [
+        {
+          "name": "entity",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-http",
+          "repo": "entity-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 2
+    },
+    {
       "rule": "RFC 7515",
       "description": "JWS: tokens signed by a key of the key set chosen by `kid`, never `alg: none`, unknown `crit` refused.",
       "packages": [
@@ -1987,7 +1963,19 @@
         }
       ],
       "group": "security",
-      "sees": 0
+      "sees": 3
+    },
+    {
+      "rule": "RFC 7523",
+      "description": "JWT bearer grant: the service account of Gmail signs a JWT for its access token.",
+      "packages": [
+        {
+          "name": "email-gmail",
+          "repo": "email-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
     },
     {
       "rule": "RFC 7617",
@@ -2046,6 +2034,18 @@
       "sees": 3
     },
     {
+      "rule": "RFC 8037",
+      "description": "EdDSA (Ed25519) keys and signatures in JOSE: an algorithm the JWT verifier takes from a key set.",
+      "packages": [
+        {
+          "name": "security-jwt",
+          "repo": "security-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
+    },
+    {
       "rule": "RFC 8176",
       "description": "Sign-in method values (`amr`: `mfa`, `hwk`, `otp`) a rule may require.",
       "packages": [
@@ -2091,7 +2091,7 @@
         }
       ],
       "group": "security",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "RFC 8414",
@@ -2139,7 +2139,7 @@
         }
       ],
       "group": "security",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "RFC 8941",
@@ -2235,7 +2235,7 @@
         }
       ],
       "group": "http",
-      "sees": 44
+      "sees": 45
     },
     {
       "rule": "RFC 9325",
@@ -2299,7 +2299,7 @@
     },
     {
       "rule": "RFC 9113",
-      "description": "HTTP/2, the transport of gRPC and of the Bedrock event streams.",
+      "description": "HTTP/2, the transport of gRPC.",
       "packages": [
         {
           "name": "grpc",
@@ -2308,14 +2308,10 @@
         {
           "name": "grpc-connect",
           "repo": "grpc-mono"
-        },
-        {
-          "name": "llm-bedrock",
-          "repo": "llm-mono"
         }
       ],
       "group": "http",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "RFC 9396",
@@ -2398,10 +2394,6 @@
       "description": "Versions of packages and of calling apps, and their ranges.",
       "packages": [
         {
-          "name": "caller",
-          "repo": "caller-mono"
-        },
-        {
           "name": "caller-app",
           "repo": "caller-mono"
         },
@@ -2410,16 +2402,12 @@
           "repo": "cli-mono"
         },
         {
-          "name": "rule-assert",
-          "repo": "rule-mono"
-        },
-        {
           "name": "rule-format",
           "repo": "rule-mono"
         }
       ],
       "group": "identifiers",
-      "sees": 0
+      "sees": 4
     },
     {
       "rule": "Standard Webhooks v1",
@@ -2435,7 +2423,7 @@
         }
       ],
       "group": "security",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "Unicode",
@@ -2446,20 +2434,20 @@
           "repo": "document-mono"
         },
         {
-          "name": "entity-mssql",
-          "repo": null
+          "name": "record-mssql",
+          "repo": "record-mono"
         },
         {
-          "name": "entity-mysql",
-          "repo": null
+          "name": "record-mysql",
+          "repo": "record-mono"
         },
         {
-          "name": "entity-postgres",
-          "repo": null
+          "name": "record-postgres",
+          "repo": "record-mono"
         },
         {
-          "name": "entity-sql",
-          "repo": null
+          "name": "record-sql",
+          "repo": "record-mono"
         },
         {
           "name": "search",
@@ -2475,7 +2463,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 0
+      "sees": 8
     },
     {
       "rule": "Unicode TR35 (CLDR)",
@@ -2487,11 +2475,11 @@
         }
       ],
       "group": "locale",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "W3C Baggage",
-      "description": "Context fields carried by calls and messages in the `baggage` header, read only when trusted.",
+      "description": "Context fields carried by calls and messages in the `baggage` header (8192 bytes at most), read only from a service or a trusted network.",
       "packages": [
         {
           "name": "app-otel",
@@ -2619,7 +2607,7 @@
         }
       ],
       "group": "observability",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "W3C Content Security Policy",
@@ -2631,7 +2619,7 @@
         }
       ],
       "group": "http",
-      "sees": 0
+      "sees": 1
     },
     {
       "rule": "W3C Trace Context",
@@ -2703,7 +2691,7 @@
         }
       ],
       "group": "http",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "RFC 9116",
@@ -2727,7 +2715,7 @@
         }
       ],
       "group": "api",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "RFC 9745",
@@ -2779,7 +2767,7 @@
         }
       ],
       "group": "api",
-      "sees": 0
+      "sees": 1
     },
     {
       "rule": "llms.txt (llmstxt.org)",
@@ -2791,7 +2779,7 @@
         }
       ],
       "group": "api",
-      "sees": 0
+      "sees": 2
     },
     {
       "rule": "RFC 5829",
@@ -2803,7 +2791,7 @@
         }
       ],
       "group": "http",
-      "sees": 0
+      "sees": 1
     },
     {
       "rule": "RFC 8288",
@@ -2936,6 +2924,18 @@
       ],
       "group": "http",
       "sees": 4
+    },
+    {
+      "rule": "ECMA-376",
+      "description": "Office Open XML: the SpreadsheetML (`.xlsx`) of an export (ISO/IEC 29500).",
+      "packages": [
+        {
+          "name": "file-xlsx",
+          "repo": "file-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 1
     },
     {
       "rule": "ECMA-402",

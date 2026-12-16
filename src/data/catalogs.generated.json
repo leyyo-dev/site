@@ -116,6 +116,18 @@
       ]
     },
     {
+      "name": "ConfigServerAnswerError",
+      "fqn": "leyyo.config.ConfigServerAnswerError",
+      "package": "@leyyo/app-config-client",
+      "parent": "BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "The config server answered something that is not the values of {{service}}",
+      "params": [
+        "service"
+      ]
+    },
+    {
       "name": "ConfigServerUnavailableError",
       "fqn": "leyyo.config.ConfigServerUnavailableError",
       "package": "@leyyo/app-config-client",
@@ -124,6 +136,17 @@
       "isInherited": true,
       "message": "The config server cannot be reached",
       "params": []
+    },
+    {
+      "name": "LocalEventTimeoutError",
+      "fqn": "leyyo.events.LocalEventTimeoutError",
+      "package": "@leyyo/app-events",
+      "parent": "BaseError",
+      "message": "A listener of {{event}} did not finish within {{timeoutMs}} ms",
+      "params": [
+        "event",
+        "timeoutMs"
+      ]
     },
     {
       "name": "HealthCheckTimeoutError",
@@ -151,9 +174,9 @@
       "fqn": "leyyo.broker.BrokerAuthenticationError",
       "package": "@leyyo/broker",
       "parent": "BaseError",
-      "message": "Broker {{broker}} refused the credentials or a grant ({{op}})",
+      "message": "Broker {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -164,10 +187,10 @@
       "parent": "UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "A message of {{topic}} on broker {{broker}} has an invalid data-version",
+      "message": "A message of {{topic}} on broker {{connection}} has an invalid data-version",
       "params": [
         "topic",
-        "broker"
+        "connection"
       ]
     },
     {
@@ -177,10 +200,10 @@
       "parent": "LoopDetectedError",
       "status": 508,
       "isInherited": true,
-      "message": "A message of {{topic}} on broker {{broker}} came {{deliveries}} times without being handled",
+      "message": "A message of {{topic}} on broker {{connection}} came {{deliveries}} times without being handled",
       "params": [
         "topic",
-        "broker",
+        "connection",
         "deliveries"
       ]
     },
@@ -191,9 +214,9 @@
       "parent": "ContentTooLargeError",
       "status": 413,
       "isInherited": true,
-      "message": "Broker {{broker}} refused a message as too large ({{op}})",
+      "message": "Broker {{connection}} refused a message as too large ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -204,9 +227,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Broker {{broker}} refused the call: a limit was reached ({{op}})",
+      "message": "Broker {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -217,10 +240,10 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "The replay of {{topic}} on broker {{broker}} has ended; the dead letter stays",
+      "message": "The replay of {{topic}} on broker {{connection}} has ended; the dead letter stays",
       "params": [
         "topic",
-        "broker"
+        "connection"
       ]
     },
     {
@@ -230,9 +253,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Broker {{broker}} did not finish the call in time ({{op}})",
+      "message": "Broker {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -243,9 +266,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Broker {{broker}} is unavailable ({{op}})",
+      "message": "Broker {{connection}} is unavailable ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -292,9 +315,9 @@
       "fqn": "leyyo.bucket.BucketAuthenticationError",
       "package": "@leyyo/bucket",
       "parent": "BaseError",
-      "message": "Bucket {{bucket}} refused the credentials or a right ({{op}})",
+      "message": "Bucket {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -305,9 +328,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Bucket {{bucket}} already has an object of this key ({{op}})",
+      "message": "Bucket {{connection}} already has an object of this key ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -318,9 +341,9 @@
       "parent": "BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "Bucket {{bucket}} refused the {{field}} of the call ({{op}})",
+      "message": "Bucket {{connection}} refused the {{field}} of the call ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "field",
         "op"
       ]
@@ -330,9 +353,9 @@
       "fqn": "leyyo.bucket.BucketNotFoundError",
       "package": "@leyyo/bucket",
       "parent": "BaseError",
-      "message": "Bucket {{bucket}} does not exist in the storage ({{op}})",
+      "message": "Bucket {{connection}} does not exist in the storage ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -343,9 +366,9 @@
       "parent": "NotFoundError",
       "status": 404,
       "isInherited": true,
-      "message": "Bucket {{bucket}} has no object of this key ({{op}})",
+      "message": "Bucket {{connection}} has no object of this key ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -356,9 +379,9 @@
       "parent": "ContentTooLargeError",
       "status": 413,
       "isInherited": true,
-      "message": "Bucket {{bucket}} has an object larger than {{maxBytes}} bytes to read ({{op}})",
+      "message": "Bucket {{connection}} has an object larger than {{maxBytes}} bytes to read ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "maxBytes",
         "op"
       ]
@@ -370,9 +393,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Bucket {{bucket}} refused the request: a limit was reached ({{op}})",
+      "message": "Bucket {{connection}} refused the request: a limit was reached ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -383,9 +406,9 @@
       "parent": "RangeNotSatisfiableError",
       "status": 416,
       "isInherited": true,
-      "message": "Bucket {{bucket}} cannot give this range of the object ({{op}})",
+      "message": "Bucket {{connection}} cannot give this range of the object ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -404,9 +427,9 @@
       "fqn": "leyyo.bucket.BucketStorageError",
       "package": "@leyyo/bucket",
       "parent": "BaseError",
-      "message": "Bucket {{bucket}} failed ({{op}})",
+      "message": "Bucket {{connection}} failed ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -417,9 +440,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Bucket {{bucket}} did not finish the request in time ({{op}})",
+      "message": "Bucket {{connection}} did not finish the request in time ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -430,9 +453,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Bucket {{bucket}} is unavailable ({{op}})",
+      "message": "Bucket {{connection}} is unavailable ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -443,9 +466,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Cache {{cache}} could not write a key that other writers kept changing ({{op}})",
+      "message": "Cache {{connection}} could not write a key that other writers kept changing ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -456,9 +479,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Cache {{cache}} refused the command: a limit was reached ({{op}})",
+      "message": "Cache {{connection}} refused the command: a limit was reached ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -467,9 +490,9 @@
       "fqn": "leyyo.cache.CacheServerError",
       "package": "@leyyo/cache",
       "parent": "BaseError",
-      "message": "Cache {{cache}} refused the command ({{op}})",
+      "message": "Cache {{connection}} refused the command ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -480,9 +503,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Cache {{cache}} did not answer in {{timeoutMs}} ms ({{op}})",
+      "message": "Cache {{connection}} did not answer in {{timeoutMs}} ms ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "timeoutMs",
         "op"
       ]
@@ -494,9 +517,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Cache {{cache}} is unavailable ({{op}})",
+      "message": "Cache {{connection}} is unavailable ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -602,6 +625,18 @@
       ]
     },
     {
+      "name": "UnknownOriginError",
+      "fqn": "leyyo.caller.UnknownOriginError",
+      "package": "@leyyo/caller-origin",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "Calls from {{host}} are not allowed here",
+      "params": [
+        "host"
+      ]
+    },
+    {
       "name": "CliCommandError",
       "fqn": "leyyo.cli.CliCommandError",
       "package": "@leyyo/cli",
@@ -628,9 +663,9 @@
       "fqn": "leyyo.columnar.ColumnarAuthenticationError",
       "package": "@leyyo/columnar",
       "parent": "BaseError",
-      "message": "Columnar database {{database}} refused the credentials or a right ({{op}})",
+      "message": "Columnar database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -641,9 +676,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Columnar database {{database}} stopped the statement for a conflict ({{op}})",
+      "message": "Columnar database {{connection}} stopped the statement for a conflict ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -652,9 +687,9 @@
       "fqn": "leyyo.columnar.ColumnarDatabaseError",
       "package": "@leyyo/columnar",
       "parent": "BaseError",
-      "message": "Columnar database {{database}} failed ({{op}})",
+      "message": "Columnar database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -663,9 +698,9 @@
       "fqn": "leyyo.columnar.ColumnarQueryError",
       "package": "@leyyo/columnar",
       "parent": "BaseError",
-      "message": "Columnar database {{database}} could not run the statement ({{op}})",
+      "message": "Columnar database {{connection}} could not run the statement ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -676,9 +711,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Columnar database {{database}} refused the statement: a limit was reached ({{op}})",
+      "message": "Columnar database {{connection}} refused the statement: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -689,9 +724,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Columnar database {{database}} did not finish the statement in time ({{op}})",
+      "message": "Columnar database {{connection}} did not finish the statement in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -702,9 +737,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Columnar database {{database}} is unavailable ({{op}})",
+      "message": "Columnar database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -1448,9 +1483,9 @@
       "fqn": "leyyo.document.DocumentAuthenticationError",
       "package": "@leyyo/document",
       "parent": "BaseError",
-      "message": "Document store {{store}} refused the credentials ({{op}})",
+      "message": "Document store {{connection}} refused the credentials ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -1474,9 +1509,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Document store {{store}} stopped the call for a conflicting write ({{op}})",
+      "message": "Document store {{connection}} stopped the call for a conflicting write ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -1539,9 +1574,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Document store {{store}} refused the call: a limit was reached ({{op}})",
+      "message": "Document store {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -1564,9 +1599,9 @@
       "parent": "UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "Document store {{store}} stopped a regular expression at the match limit of its engine ({{op}})",
+      "message": "Document store {{connection}} stopped a regular expression at the match limit of its engine ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -1614,9 +1649,9 @@
       "fqn": "leyyo.document.DocumentStoreError",
       "package": "@leyyo/document",
       "parent": "BaseError",
-      "message": "Document store {{store}} failed ({{op}})",
+      "message": "Document store {{connection}} failed ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -1627,9 +1662,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Document store {{store}} did not finish the call in time ({{op}})",
+      "message": "Document store {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -1640,9 +1675,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Document store {{store}} is unavailable ({{op}})",
+      "message": "Document store {{connection}} is unavailable ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -1961,6 +1996,19 @@
       ]
     },
     {
+      "name": "ReservedIdError",
+      "fqn": "leyyo.entity.ReservedIdError",
+      "package": "@leyyo/entity",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": true,
+      "message": "{{id}} is a reserved id of {{entity}}: only a seed creates its record",
+      "params": [
+        "id",
+        "entity"
+      ]
+    },
+    {
       "name": "RevisionConflictError",
       "fqn": "leyyo.entity.RevisionConflictError",
       "package": "@leyyo/entity",
@@ -2051,6 +2099,19 @@
       "message": "The worker stops; the job of {{entity}} is left for later",
       "params": [
         "entity"
+      ]
+    },
+    {
+      "name": "PatchMediaTypeError",
+      "fqn": "leyyo.entity.http.PatchMediaTypeError",
+      "package": "@leyyo/entity-http",
+      "parent": "UnsupportedMediaTypeError",
+      "status": 415,
+      "isInherited": true,
+      "message": "PATCH takes no {{mediaType}} body; send one of {{accepted}}",
+      "params": [
+        "mediaType",
+        "accepted"
       ]
     },
     {
@@ -2698,9 +2759,9 @@
       "fqn": "leyyo.graphdb.GraphAuthenticationError",
       "package": "@leyyo/graphdb",
       "parent": "BaseError",
-      "message": "Graph database {{database}} refused the credentials or a grant ({{op}})",
+      "message": "Graph database {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2711,9 +2772,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Graph database {{database}} stopped the query for a conflict ({{op}})",
+      "message": "Graph database {{connection}} stopped the query for a conflict ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2724,9 +2785,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Graph database {{database}} rejected the query: a constraint failed ({{op}})",
+      "message": "Graph database {{connection}} rejected the query: a constraint failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2735,9 +2796,9 @@
       "fqn": "leyyo.graphdb.GraphDatabaseError",
       "package": "@leyyo/graphdb",
       "parent": "BaseError",
-      "message": "Graph database {{database}} failed ({{op}})",
+      "message": "Graph database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2746,9 +2807,9 @@
       "fqn": "leyyo.graphdb.GraphQueryError",
       "package": "@leyyo/graphdb",
       "parent": "BaseError",
-      "message": "Graph database {{database}} could not run the query ({{op}})",
+      "message": "Graph database {{connection}} could not run the query ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2759,9 +2820,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Graph database {{database}} refused the operation: a limit was reached ({{op}})",
+      "message": "Graph database {{connection}} refused the operation: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2772,9 +2833,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Graph database {{database}} did not finish the operation in time ({{op}})",
+      "message": "Graph database {{connection}} did not finish the operation in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2785,9 +2846,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Graph database {{database}} is unavailable ({{op}})",
+      "message": "Graph database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -2822,6 +2883,49 @@
       "params": [
         "field",
         "expected"
+      ]
+    },
+    {
+      "name": "PersistedQueryMismatchError",
+      "fqn": "leyyo.graphql.PersistedQueryMismatchError",
+      "package": "@leyyo/graphql",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The query does not have the hash sent with it",
+      "params": []
+    },
+    {
+      "name": "PersistedQueryNotFoundError",
+      "fqn": "leyyo.graphql.PersistedQueryNotFoundError",
+      "package": "@leyyo/graphql",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "PersistedQueryNotFound",
+      "params": []
+    },
+    {
+      "name": "PersistedQueryNotSupportedError",
+      "fqn": "leyyo.graphql.PersistedQueryNotSupportedError",
+      "package": "@leyyo/graphql",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "PersistedQueryNotSupported",
+      "params": []
+    },
+    {
+      "name": "QueryTooCostlyError",
+      "fqn": "leyyo.graphql.QueryTooCostlyError",
+      "package": "@leyyo/graphql",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The operation costs {{cost}}; at most {{maxCost}} is allowed",
+      "params": [
+        "cost",
+        "maxCost"
       ]
     },
     {
@@ -3461,9 +3565,9 @@
       "fqn": "leyyo.mqtt.MqttAuthenticationError",
       "package": "@leyyo/mqtt",
       "parent": "BaseError",
-      "message": "MQTT {{mqtt}} refused the credentials or a grant ({{op}})",
+      "message": "MQTT {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -3474,11 +3578,11 @@
       "parent": "ContentTooLargeError",
       "status": 413,
       "isInherited": true,
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{mqtt}}",
+      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
       "params": [
         "bytes",
         "limitBytes",
-        "mqtt"
+        "connection"
       ]
     },
     {
@@ -3488,9 +3592,9 @@
       "parent": "ForbiddenError",
       "status": 403,
       "isInherited": true,
-      "message": "MQTT {{mqtt}} refused a message",
+      "message": "MQTT {{connection}} refused a message",
       "params": [
-        "mqtt"
+        "connection"
       ]
     },
     {
@@ -3500,9 +3604,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "MQTT {{mqtt}} refused the call: a limit was reached ({{op}})",
+      "message": "MQTT {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -3513,9 +3617,9 @@
       "parent": "ForbiddenError",
       "status": 403,
       "isInherited": true,
-      "message": "MQTT {{mqtt}} refused the subscription to {{filter}}",
+      "message": "MQTT {{connection}} refused the subscription to {{filter}}",
       "params": [
-        "mqtt",
+        "connection",
         "filter"
       ]
     },
@@ -3526,9 +3630,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "MQTT {{mqtt}} did not finish the call in time ({{op}})",
+      "message": "MQTT {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -3539,9 +3643,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "MQTT {{mqtt}} is unavailable ({{op}})",
+      "message": "MQTT {{connection}} is unavailable ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -3776,6 +3880,16 @@
       ]
     },
     {
+      "name": "ProtectedTextMalformedError",
+      "fqn": "leyyo.protect.ProtectedTextMalformedError",
+      "package": "@leyyo/protect",
+      "parent": "BaseError",
+      "message": "A text given to the purpose {{purpose}} is not well-formed",
+      "params": [
+        "purpose"
+      ]
+    },
+    {
       "name": "ProtectionKeyNotFoundError",
       "fqn": "leyyo.protect.ProtectionKeyNotFoundError",
       "package": "@leyyo/protect",
@@ -3802,9 +3916,9 @@
       "fqn": "leyyo.pubsub.PubsubAuthenticationError",
       "package": "@leyyo/pubsub",
       "parent": "BaseError",
-      "message": "Pub/sub {{pubsub}} refused the credentials or a grant ({{op}})",
+      "message": "Pub/sub {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -3815,11 +3929,11 @@
       "parent": "ContentTooLargeError",
       "status": 413,
       "isInherited": true,
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{pubsub}}",
+      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
       "params": [
         "bytes",
         "limitBytes",
-        "pubsub"
+        "connection"
       ]
     },
     {
@@ -3829,9 +3943,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Pub/sub {{pubsub}} refused the call: a limit was reached ({{op}})",
+      "message": "Pub/sub {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -3842,9 +3956,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Pub/sub {{pubsub}} did not finish the call in time ({{op}})",
+      "message": "Pub/sub {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -3855,9 +3969,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Pub/sub {{pubsub}} is unavailable ({{op}})",
+      "message": "Pub/sub {{connection}} is unavailable ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -3866,9 +3980,9 @@
       "fqn": "leyyo.queue.QueueAuthenticationError",
       "package": "@leyyo/queue",
       "parent": "BaseError",
-      "message": "Queue connection {{queue}} refused the credentials or a grant ({{op}})",
+      "message": "Queue connection {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -3877,9 +3991,9 @@
       "fqn": "leyyo.queue.QueueBatchError",
       "package": "@leyyo/queue",
       "parent": "BaseError",
-      "message": "Queue connection {{queue}} failed some jobs of a batch ({{op}})",
+      "message": "Queue connection {{connection}} failed some jobs of a batch ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -3903,9 +4017,9 @@
       "parent": "BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "Queue connection {{queue}} refused jobs as they were sent ({{op}})",
+      "message": "Queue connection {{connection}} refused jobs as they were sent ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -3916,9 +4030,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Queue connection {{queue}} refused the call: a limit was reached ({{op}})",
+      "message": "Queue connection {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -3929,10 +4043,20 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Queue connection {{queue}} did not finish the call in time ({{op}})",
+      "message": "Queue connection {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
+      ]
+    },
+    {
+      "name": "QueueTryFailedError",
+      "fqn": "leyyo.queue.QueueTryFailedError",
+      "package": "@leyyo/queue",
+      "parent": "BaseError",
+      "message": "{{reason}}",
+      "params": [
+        "reason"
       ]
     },
     {
@@ -3942,9 +4066,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Queue connection {{queue}} is unavailable ({{op}})",
+      "message": "Queue connection {{connection}} is unavailable ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -3955,10 +4079,10 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "The worker of queue {{name}} on connection {{queue}} stopped",
+      "message": "The worker of queue {{name}} on connection {{connection}} stopped",
       "params": [
         "name",
-        "queue"
+        "connection"
       ]
     },
     {
@@ -4005,9 +4129,9 @@
       "fqn": "leyyo.record.StoreFailedError",
       "package": "@leyyo/record",
       "parent": "BaseError",
-      "message": "Record store {{store}} failed ({{op}})",
+      "message": "Record store {{connection}} failed ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -4031,9 +4155,9 @@
       "parent": "UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "Record store {{store}} stopped a regular expression at its limit ({{op}})",
+      "message": "Record store {{connection}} stopped a regular expression at its limit ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -4044,9 +4168,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Record store {{store}} is unavailable ({{op}})",
+      "message": "Record store {{connection}} is unavailable ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -4290,9 +4414,9 @@
       "fqn": "leyyo.search.SearchAuthenticationError",
       "package": "@leyyo/search",
       "parent": "BaseError",
-      "message": "Search engine {{engine}} refused the credentials or a grant ({{op}})",
+      "message": "Search engine {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -4301,9 +4425,9 @@
       "fqn": "leyyo.search.SearchEngineError",
       "package": "@leyyo/search",
       "parent": "BaseError",
-      "message": "Search engine {{engine}} failed ({{op}})",
+      "message": "Search engine {{connection}} failed ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -4325,9 +4449,9 @@
       "fqn": "leyyo.search.SearchQueryError",
       "package": "@leyyo/search",
       "parent": "BaseError",
-      "message": "Search engine {{engine}} could not run the call ({{op}})",
+      "message": "Search engine {{connection}} could not run the call ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -4338,9 +4462,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Search engine {{engine}} refused the call: a limit was reached ({{op}})",
+      "message": "Search engine {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -4376,9 +4500,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Search engine {{engine}} did not finish the call in time ({{op}})",
+      "message": "Search engine {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -4389,9 +4513,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Search engine {{engine}} is unavailable ({{op}})",
+      "message": "Search engine {{connection}} is unavailable ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -4811,6 +4935,19 @@
       ]
     },
     {
+      "name": "UploadCountError",
+      "fqn": "leyyo.http.UploadCountError",
+      "package": "@leyyo/server",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "The field {{field}} takes at most {{maxCount}} files",
+      "params": [
+        "field",
+        "maxCount"
+      ]
+    },
+    {
       "name": "UploadTooLargeError",
       "fqn": "leyyo.http.UploadTooLargeError",
       "package": "@leyyo/server",
@@ -5145,9 +5282,9 @@
       "fqn": "leyyo.timeseries.TimeseriesAuthenticationError",
       "package": "@leyyo/timeseries",
       "parent": "BaseError",
-      "message": "Time series database {{database}} refused the credentials or a grant ({{op}})",
+      "message": "Time series database {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5156,9 +5293,9 @@
       "fqn": "leyyo.timeseries.TimeseriesDatabaseError",
       "package": "@leyyo/timeseries",
       "parent": "BaseError",
-      "message": "Time series database {{database}} failed ({{op}})",
+      "message": "Time series database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5167,9 +5304,9 @@
       "fqn": "leyyo.timeseries.TimeseriesQueryError",
       "package": "@leyyo/timeseries",
       "parent": "BaseError",
-      "message": "Time series database {{database}} refused the query or the points ({{op}})",
+      "message": "Time series database {{connection}} refused the query or the points ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5180,9 +5317,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Time series database {{database}} refused the call: a limit was reached ({{op}})",
+      "message": "Time series database {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5193,9 +5330,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Time series database {{database}} did not finish the call in time ({{op}})",
+      "message": "Time series database {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5204,9 +5341,9 @@
       "fqn": "leyyo.timeseries.TimeseriesTooManyRowsError",
       "package": "@leyyo/timeseries",
       "parent": "TimeseriesQueryError",
-      "message": "Time series database {{database}} gave more than {{maxRows}} rows ({{op}})",
+      "message": "Time series database {{connection}} gave more than {{maxRows}} rows ({{op}})",
       "params": [
-        "database",
+        "connection",
         "maxRows",
         "op"
       ]
@@ -5218,9 +5355,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Time series database {{database}} is unavailable ({{op}})",
+      "message": "Time series database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5242,9 +5379,9 @@
       "fqn": "leyyo.vector.VectorAuthenticationError",
       "package": "@leyyo/vector",
       "parent": "BaseError",
-      "message": "Vector store {{store}} refused the credentials or a grant ({{op}})",
+      "message": "Vector store {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -5253,9 +5390,9 @@
       "fqn": "leyyo.vector.VectorDatabaseError",
       "package": "@leyyo/vector",
       "parent": "BaseError",
-      "message": "Vector store {{store}} failed ({{op}})",
+      "message": "Vector store {{connection}} failed ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -5264,9 +5401,9 @@
       "fqn": "leyyo.vector.VectorQueryError",
       "package": "@leyyo/vector",
       "parent": "BaseError",
-      "message": "Vector store {{store}} could not run the call ({{op}})",
+      "message": "Vector store {{connection}} could not run the call ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -5277,9 +5414,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Vector store {{store}} refused the call: a limit was reached ({{op}})",
+      "message": "Vector store {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -5290,9 +5427,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Vector store {{store}} did not finish the call in time ({{op}})",
+      "message": "Vector store {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -5303,9 +5440,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Vector store {{store}} is unavailable ({{op}})",
+      "message": "Vector store {{connection}} is unavailable ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -5575,9 +5712,9 @@
       "fqn": "leyyo.widecolumn.WidecolumnAuthenticationError",
       "package": "@leyyo/widecolumn",
       "parent": "BaseError",
-      "message": "Wide-column database {{database}} refused the credentials or a right ({{op}})",
+      "message": "Wide-column database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5586,9 +5723,9 @@
       "fqn": "leyyo.widecolumn.WidecolumnDatabaseError",
       "package": "@leyyo/widecolumn",
       "parent": "BaseError",
-      "message": "Wide-column database {{database}} failed ({{op}})",
+      "message": "Wide-column database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5597,9 +5734,9 @@
       "fqn": "leyyo.widecolumn.WidecolumnQueryError",
       "package": "@leyyo/widecolumn",
       "parent": "BaseError",
-      "message": "Wide-column database {{database}} could not run the operation ({{op}})",
+      "message": "Wide-column database {{connection}} could not run the operation ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5610,9 +5747,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "Wide-column database {{database}} refused the operation: a limit was reached ({{op}})",
+      "message": "Wide-column database {{connection}} refused the operation: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5623,9 +5760,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "Wide-column database {{database}} did not finish the operation in time ({{op}})",
+      "message": "Wide-column database {{connection}} did not finish the operation in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5636,9 +5773,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "Wide-column database {{database}} is unavailable ({{op}})",
+      "message": "Wide-column database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     }
@@ -5771,6 +5908,44 @@
         {
           "name": "previousSigningKey",
           "env": "HUB_CONFIG_PREVIOUS_SIGNING_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        }
+      ]
+    },
+    {
+      "name": "HubErrorReportsConfig",
+      "fqn": "leyyo.hub.HubErrorReportsConfig",
+      "package": "@leyyo/app-hub",
+      "prefix": "HUB_ERROR_REPORTS",
+      "fields": [
+        {
+          "name": "shouldFetchOnStart",
+          "env": "HUB_ERROR_REPORTS_SHOULD_FETCH_ON_START",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "canSetRules",
+          "env": "HUB_ERROR_REPORTS_CAN_SET_RULES",
+          "type": "boolean",
+          "initial": "false",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "signingKey",
+          "env": "HUB_ERROR_REPORTS_SIGNING_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "previousSigningKey",
+          "env": "HUB_ERROR_REPORTS_PREVIOUS_SIGNING_KEY",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": true
@@ -6063,6 +6238,36 @@
           "isSecret": false
         },
         {
+          "name": "metricsExporter",
+          "env": "OTEL_METRICS_EXPORTER",
+          "type": "leyyo.otel.OtelMetricsExporter",
+          "initial": "'none'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "exporterOtlpMetricsEndpoint",
+          "env": "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "exporterOtlpMetricsTimeout",
+          "env": "OTEL_EXPORTER_OTLP_METRICS_TIMEOUT",
+          "type": "number | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "metricExportInterval",
+          "env": "OTEL_METRIC_EXPORT_INTERVAL",
+          "type": "number",
+          "initial": "60_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "insecure",
           "env": "OTEL_INSECURE",
           "type": "TransportInsecureConfig",
@@ -6141,6 +6346,13 @@
           "name": "eventLedger",
           "env": "BROKER_EVENT_LEDGER",
           "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "cloudEvents",
+          "env": "BROKER_CLOUD_EVENTS",
+          "type": "leyyo.broker.CloudEventsMode | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -8766,6 +8978,65 @@
       ]
     },
     {
+      "name": "CacheUpstashConfig",
+      "fqn": "leyyo.cache.upstash.CacheUpstashConfig",
+      "package": "@leyyo/cache-upstash",
+      "isNamed": true,
+      "prefix": "CACHE_UPSTASH",
+      "fields": [
+        {
+          "name": "url",
+          "env": "CACHE_UPSTASH_URL",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "token",
+          "env": "CACHE_UPSTASH_TOKEN",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "prefix",
+          "env": "CACHE_UPSTASH_PREFIX",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "commandTimeoutMs",
+          "env": "CACHE_UPSTASH_COMMAND_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "CACHE_DEFAULT_COMMAND_TIMEOUT_MS",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "CACHE_UPSTASH_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "CACHE_UPSTASH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "CACHE_UPSTASH_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "CallerQueryConfig",
       "fqn": "leyyo.caller.CallerQueryConfig",
       "package": "@leyyo/caller",
@@ -8905,6 +9176,14 @@
           "initial": "[]",
           "isOptional": false,
           "isSecret": true
+        },
+        {
+          "name": "shouldReadUnboundSignatures",
+          "env": "CALLER_COOKIE_SHOULD_READ_UNBOUND_SIGNATURES",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -8959,6 +9238,14 @@
           "env": "CALLER_CSRF_CROSS_SITE_ORIGINS",
           "type": "List<leyyo.core.PlainText>",
           "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "shouldCheckOrigin",
+          "env": "CALLER_CSRF_SHOULD_CHECK_ORIGIN",
+          "type": "boolean",
+          "initial": "true",
           "isOptional": false,
           "isSecret": false
         }
@@ -9267,6 +9554,14 @@
         {
           "name": "shouldRefuse",
           "env": "CALLER_ORIGIN_SHOULD_REFUSE",
+          "type": "boolean",
+          "initial": "false",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "shouldAllowOnlyKnown",
+          "env": "CALLER_ORIGIN_SHOULD_ALLOW_ONLY_KNOWN",
           "type": "boolean",
           "initial": "false",
           "isOptional": false,
@@ -12746,6 +13041,89 @@
       ]
     },
     {
+      "name": "ErrorReportsConfig",
+      "fqn": "leyyo.error.ErrorReportsConfig",
+      "package": "@leyyo/error",
+      "prefix": "ERROR",
+      "fields": [
+        {
+          "name": "include",
+          "env": "ERROR_INCLUDE",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "exclude",
+          "env": "ERROR_EXCLUDE",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxPerSecond",
+          "env": "ERROR_MAX_PER_SECOND",
+          "type": "leyyo.core.Integer",
+          "initial": "10",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "flushTimeoutMs",
+          "env": "ERROR_FLUSH_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "2000",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SentryConfig",
+      "fqn": "leyyo.error.sentry.SentryConfig",
+      "package": "@leyyo/error-sentry",
+      "prefix": "ERROR_SENTRY",
+      "fields": [
+        {
+          "name": "dsn",
+          "env": "ERROR_SENTRY_DSN",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "environment",
+          "env": "ERROR_SENTRY_ENVIRONMENT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "release",
+          "env": "ERROR_SENTRY_RELEASE",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "ERROR_SENTRY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "ERROR_SENTRY_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "ChunkedMemoryConfig",
       "fqn": "leyyo.file.chunked.ChunkedMemoryConfig",
       "package": "@leyyo/file-chunked",
@@ -13551,6 +13929,14 @@
           "isSecret": false
         },
         {
+          "name": "maxCost",
+          "env": "GRAPHQL_MAX_COST",
+          "type": "leyyo.core.Integer",
+          "initial": "10_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "maxTokens",
           "env": "GRAPHQL_MAX_TOKENS",
           "type": "leyyo.core.Integer",
@@ -13570,6 +13956,22 @@
           "env": "GRAPHQL_SHOULD_CLOSE_UNSECURED_HANDLERS",
           "type": "boolean",
           "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "persistedQueries",
+          "env": "GRAPHQL_PERSISTED_QUERIES",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "persistedMaxQueries",
+          "env": "GRAPHQL_PERSISTED_MAX_QUERIES",
+          "type": "leyyo.core.Integer",
+          "initial": "1000",
           "isOptional": false,
           "isSecret": false
         }
@@ -15328,6 +15730,51 @@
       ]
     },
     {
+      "name": "LogOtelConfig",
+      "fqn": "leyyo.log.LogOtelConfig",
+      "package": "@leyyo/log-otel",
+      "prefix": "LOG_OTEL",
+      "fields": [
+        {
+          "name": "endpoint",
+          "env": "LOG_OTEL_ENDPOINT",
+          "type": "leyyo.core.PlainText",
+          "initial": "DEFAULT_LOG_OTEL_ENDPOINT",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "headers",
+          "env": "LOG_OTEL_HEADERS",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "timeoutMs",
+          "env": "LOG_OTEL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "DEFAULT_LOG_OTEL_TIMEOUT_MS",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "LOG_OTEL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "LOG_OTEL_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "LogPinoConfig",
       "fqn": "leyyo.log.LogPinoConfig",
       "package": "@leyyo/log-pino",
@@ -15431,6 +15878,13 @@
           "name": "listeners",
           "env": "MQTT_LISTENERS",
           "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "cloudEvents",
+          "env": "MQTT_CLOUD_EVENTS",
+          "type": "leyyo.mqtt.CloudEventsMode | undefined",
           "isOptional": true,
           "isSecret": false
         }
@@ -20488,6 +20942,14 @@
       "prefix": "SERVER",
       "fields": [
         {
+          "name": "port",
+          "env": "SERVER_PORT",
+          "type": "leyyo.core.Integer",
+          "initial": "8040",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "isBaggageTrusted",
           "env": "SERVER_IS_BAGGAGE_TRUSTED",
           "type": "boolean | undefined",
@@ -20531,6 +20993,14 @@
           "env": "SERVER_LOOP_HOLD_WARN_MS",
           "type": "leyyo.core.Integer",
           "initial": "1000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "shouldWarmUp",
+          "env": "SERVER_SHOULD_WARM_UP",
+          "type": "boolean",
+          "initial": "false",
           "isOptional": false,
           "isSecret": false
         },
@@ -23664,6 +24134,21 @@
       ]
     },
     {
+      "name": "UuidConfig",
+      "fqn": "leyyo.util.uuid.UuidConfig",
+      "package": "@leyyo/util-uuid",
+      "prefix": "UUID",
+      "fields": [
+        {
+          "name": "reservedDigits",
+          "env": "UUID_RESERVED_DIGITS",
+          "type": "number | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "VectorConfig",
       "fqn": "leyyo.vector.VectorConfig",
       "package": "@leyyo/vector",
@@ -25486,6 +25971,13 @@
           "isSecret": false
         },
         {
+          "name": "lookupMissTtlMs",
+          "type": "leyyo.core.Integer",
+          "initial": "300_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "lookupEvents",
           "type": "boolean",
           "initial": "false",
@@ -25939,6 +26431,15 @@
       ]
     },
     {
+      "name": "OtelMetricsExporter",
+      "fqn": "leyyo.otel.OtelMetricsExporter",
+      "package": "@leyyo/app-otel",
+      "values": [
+        "none",
+        "otlp"
+      ]
+    },
+    {
       "name": "OtelSampler",
       "fqn": "leyyo.otel.OtelSampler",
       "package": "@leyyo/app-otel",
@@ -25958,6 +26459,16 @@
       "values": [
         "process",
         "request"
+      ]
+    },
+    {
+      "name": "CloudEventsMode",
+      "fqn": "leyyo.broker.CloudEventsMode",
+      "package": "@leyyo/broker",
+      "values": [
+        "off",
+        "binary",
+        "structured"
       ]
     },
     {
@@ -26092,6 +26603,16 @@
         "user",
         "client",
         "session"
+      ]
+    },
+    {
+      "name": "RateLimitRedisLibrary",
+      "fqn": "leyyo.caller.RateLimitRedisLibrary",
+      "package": "@leyyo/caller-limit",
+      "values": [
+        "ioredis",
+        "node-redis",
+        "upstash"
       ]
     },
     {
@@ -26851,6 +27372,7 @@
         "refsOf",
         "refsByCode",
         "ref",
+        "rollupsOf",
         "filter",
         "report",
         "trash",
@@ -27236,6 +27758,16 @@
       ]
     },
     {
+      "name": "CloudEventsMode",
+      "fqn": "leyyo.mqtt.CloudEventsMode",
+      "package": "@leyyo/mqtt",
+      "values": [
+        "off",
+        "binary",
+        "structured"
+      ]
+    },
+    {
       "name": "MqttConnectionScope",
       "fqn": "leyyo.mqtt.MqttConnectionScope",
       "package": "@leyyo/mqtt",
@@ -27252,6 +27784,17 @@
         "json",
         "text",
         "binary"
+      ]
+    },
+    {
+      "name": "SubscriberStatus",
+      "fqn": "leyyo.mqtt.SubscriberStatus",
+      "package": "@leyyo/mqtt",
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
       ]
     },
     {
@@ -27456,6 +27999,17 @@
       "values": [
         "process",
         "request"
+      ]
+    },
+    {
+      "name": "SubscriberStatus",
+      "fqn": "leyyo.pubsub.SubscriberStatus",
+      "package": "@leyyo/pubsub",
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
       ]
     },
     {
@@ -28228,6 +28782,16 @@
       "package": "@leyyo/core",
       "providers": [
         {
+          "name": "ConsoleWriterProvider",
+          "package": "@leyyo/log-console",
+          "native": "ConsoleTarget"
+        },
+        {
+          "name": "OtelWriterProvider",
+          "package": "@leyyo/log-otel",
+          "native": "LoggerProvider | undefined"
+        },
+        {
           "name": "PinoWriterProvider",
           "package": "@leyyo/log-pino",
           "native": "DestinationStream"
@@ -28286,6 +28850,11 @@
       "providers": [
         {
           "name": "PlainSecurityProvider",
+          "package": "@leyyo/security",
+          "native": "undefined"
+        },
+        {
+          "name": "TestSecurityProvider",
           "package": "@leyyo/security",
           "native": "undefined"
         },
@@ -28379,7 +28948,7 @@
       "parent": "BrokerBase<KafkaClient, BrokerKafkaOptions>",
       "file": "src/kafka.ts",
       "source": "workspaces/kafka/src/kafka.ts",
-      "line": 123
+      "line": 125
     },
     {
       "name": "BrokerNats",
@@ -28391,7 +28960,7 @@
       "parent": "BrokerBase<NatsClient, BrokerNatsOptions>",
       "file": "src/nats.ts",
       "source": "workspaces/nats/src/nats.ts",
-      "line": 140
+      "line": 145
     },
     {
       "name": "BrokerRabbitmq",
@@ -28403,7 +28972,7 @@
       "parent": "BrokerBase<RabbitMqClient, BrokerRabbitmqOptions>",
       "file": "src/rabbitmq.ts",
       "source": "workspaces/rabbitmq/src/rabbitmq.ts",
-      "line": 93
+      "line": 94
     },
     {
       "name": "BucketMemory",
@@ -28439,7 +29008,7 @@
       "parent": "BucketBase<BlobServiceClient, BucketAzureOptions, BucketAzureConf>",
       "file": "src/azure.ts",
       "source": "workspaces/azure/src/azure.ts",
-      "line": 152
+      "line": 153
     },
     {
       "name": "BucketB2",
@@ -28475,7 +29044,7 @@
       "parent": "BucketBase<BucketFsNative, O>",
       "file": "src/fs.ts",
       "source": "workspaces/fs/src/fs.ts",
-      "line": 225
+      "line": 226
     },
     {
       "name": "BucketGarage",
@@ -28499,7 +29068,7 @@
       "parent": "BucketBase<Storage, BucketGcsOptions>",
       "file": "src/gcs.ts",
       "source": "workspaces/gcs/src/gcs.ts",
-      "line": 130
+      "line": 136
     },
     {
       "name": "BucketGridfs",
@@ -28511,7 +29080,7 @@
       "parent": "BucketBase<BucketGridfsClient, BucketGridfsOptions>",
       "file": "src/gridfs.ts",
       "source": "workspaces/gridfs/src/gridfs.ts",
-      "line": 116
+      "line": 143
     },
     {
       "name": "BucketMinio",
@@ -28619,7 +29188,7 @@
       "parent": "CacheBase<MemcacheClient, CacheMemcachedOptions>",
       "file": "src/memcached.ts",
       "source": "workspaces/memcached/src/memcached.ts",
-      "line": 70
+      "line": 72
     },
     {
       "name": "CacheRedis",
@@ -28632,6 +29201,18 @@
       "file": "src/redis.ts",
       "source": "workspaces/redis/src/redis.ts",
       "line": 125
+    },
+    {
+      "name": "CacheUpstash",
+      "package": "@leyyo/cache-upstash",
+      "repo": "cache-mono",
+      "area": "cache",
+      "direction": "outbound",
+      "doc": "A cache connection to Upstash Redis over its REST API (HTTP), through `@upstash/redis`: `CacheUpstash.create().configure(CACHE_UPSTASH_CONFIG).attach()` reads `CACHE_UPSTASH_*`, `.configure({ url, token, prefix })` takes the options.",
+      "parent": "CacheBase<Redis, CacheUpstashOptions>",
+      "file": "src/upstash.ts",
+      "source": "workspaces/upstash/src/upstash.ts",
+      "line": 48
     },
     {
       "name": "ColumnarBigquery",
@@ -28667,7 +29248,7 @@
       "parent": "ColumnarBase<DatabricksSession, ColumnarDatabricksOptions, ColumnarDatabricksConf>",
       "file": "src/databricks.ts",
       "source": "workspaces/databricks/src/databricks.ts",
-      "line": 151
+      "line": 154
     },
     {
       "name": "ColumnarDruid",
@@ -28691,7 +29272,7 @@
       "parent": "ColumnarBase<DuckDBConnection, ColumnarDuckdbOptions>",
       "file": "src/duckdb.ts",
       "source": "workspaces/duckdb/src/duckdb.ts",
-      "line": 78
+      "line": 82
     },
     {
       "name": "ColumnarPinot",
@@ -28787,7 +29368,7 @@
       "parent": "DocumentBase<Firestore, DocumentFirestoreOptions>",
       "file": "src/firestore.ts",
       "source": "workspaces/firestore/src/firestore.ts",
-      "line": 200
+      "line": 203
     },
     {
       "name": "DocumentMongodb",
@@ -28799,7 +29380,7 @@
       "parent": "DocumentBase<MongoClient, DocumentMongodbOptions>",
       "file": "src/mongodb.ts",
       "source": "workspaces/mongodb/src/mongodb.ts",
-      "line": 231
+      "line": 222
     },
     {
       "name": "EmailMemory",
@@ -29051,7 +29632,7 @@
       "parent": "GraphdbBase<MemoryGraph, GraphdbMemoryOptions>",
       "file": "src/testing/memory.ts",
       "source": "workspaces/base/src/testing/memory.ts",
-      "line": 447
+      "line": 448
     },
     {
       "name": "GraphdbArango",
@@ -29171,7 +29752,7 @@
       "parent": "LegacyBase<ImapFlow, LegacyImapOptions>",
       "file": "src/imap.ts",
       "source": "workspaces/imap/src/imap.ts",
-      "line": 165
+      "line": 164
     },
     {
       "name": "LegacyImapMemory",
@@ -29267,7 +29848,7 @@
       "parent": "LegacyBase<Client, O>",
       "file": "src/ssh.ts",
       "source": "workspaces/ssh/src/ssh.ts",
-      "line": 126
+      "line": 127
     },
     {
       "name": "LegacySshMemory",
@@ -29351,7 +29932,7 @@
       "parent": "LlmBase<Mistral, LlmMistralOptions>",
       "file": "src/mistral.ts",
       "source": "workspaces/mistral/src/mistral.ts",
-      "line": 99
+      "line": 100
     },
     {
       "name": "LlmOllama",
@@ -29411,7 +29992,7 @@
       "parent": "MqttBase<mqtt5.Mqtt5Client, MqttAwsOptions, MqttAwsConf>",
       "file": "src/aws.ts",
       "source": "workspaces/aws/src/aws.ts",
-      "line": 113
+      "line": 114
     },
     {
       "name": "MqttJs",
@@ -29423,7 +30004,7 @@
       "parent": "MqttBase<MqttClient, MqttJsOptions>",
       "file": "src/js.ts",
       "source": "workspaces/js/src/js.ts",
-      "line": 106
+      "line": 107
     },
     {
       "name": "NewsqlCockroachdb",
@@ -29495,7 +30076,7 @@
       "parent": "PaymentBase<HttpClient, PaymentAdyenOptions>",
       "file": "src/adyen.ts",
       "source": "workspaces/adyen/src/adyen.ts",
-      "line": 142
+      "line": 145
     },
     {
       "name": "PaymentAmazonpay",
@@ -29687,7 +30268,7 @@
       "parent": "PubsubBase<NatsConnection, PubsubNatsOptions>",
       "file": "src/nats.ts",
       "source": "workspaces/nats/src/nats.ts",
-      "line": 90
+      "line": 92
     },
     {
       "name": "PubsubPostgres",
@@ -29747,7 +30328,7 @@
       "parent": "QueueBase<RedisClient, QueueBullmqOptions>",
       "file": "src/bullmq.ts",
       "source": "workspaces/bullmq/src/bullmq.ts",
-      "line": 157
+      "line": 151
     },
     {
       "name": "QueuePgboss",
@@ -29915,7 +30496,7 @@
       "parent": "SearchBase<ManticoreClient, SearchManticoreOptions>",
       "file": "src/manticore.ts",
       "source": "workspaces/manticore/src/manticore.ts",
-      "line": 124
+      "line": 125
     },
     {
       "name": "SearchMeili",
@@ -30311,7 +30892,7 @@
       "parent": "TimeseriesBase<MemoryStore, TimeseriesMemoryOptions>",
       "file": "src/testing/memory.ts",
       "source": "workspaces/base/src/testing/memory.ts",
-      "line": 124
+      "line": 159
     },
     {
       "name": "TimeseriesInflux",
@@ -30323,7 +30904,7 @@
       "parent": "TimeseriesBase<InfluxDBClient, TimeseriesInfluxOptions>",
       "file": "src/influx.ts",
       "source": "workspaces/influx/src/influx.ts",
-      "line": 100
+      "line": 110
     },
     {
       "name": "TimeseriesMongo",
@@ -30335,7 +30916,7 @@
       "parent": "TimeseriesBase<mongodb.Db, TimeseriesMongoOptions>",
       "file": "src/mongo.ts",
       "source": "workspaces/mongo/src/mongo.ts",
-      "line": 97
+      "line": 98
     },
     {
       "name": "TimeseriesPostgres",
@@ -30347,7 +30928,7 @@
       "parent": "TimeseriesBase<PgPool, TimeseriesPostgresOptions>",
       "file": "src/postgres.ts",
       "source": "workspaces/postgres/src/postgres.ts",
-      "line": 105
+      "line": 107
     },
     {
       "name": "TimeseriesQuest",
@@ -30359,7 +30940,7 @@
       "parent": "TimeseriesBase<QuestClients, TimeseriesQuestOptions>",
       "file": "src/quest.ts",
       "source": "workspaces/quest/src/quest.ts",
-      "line": 119
+      "line": 125
     },
     {
       "name": "TimeseriesRedis",
@@ -30371,7 +30952,7 @@
       "parent": "TimeseriesBase<RedisClient, TimeseriesRedisOptions>",
       "file": "src/redis.ts",
       "source": "workspaces/redis/src/redis.ts",
-      "line": 95
+      "line": 117
     },
     {
       "name": "TimeseriesVictoria",
@@ -30383,7 +30964,7 @@
       "parent": "TimeseriesBase<HttpClient, TimeseriesVictoriaOptions, TimeseriesVictoriaConf>",
       "file": "src/victoria.ts",
       "source": "workspaces/victoria/src/victoria.ts",
-      "line": 106
+      "line": 107
     },
     {
       "name": "VectorMemory",
@@ -30663,9 +31244,9 @@
       "source": "workspaces/base/src/errors/broker-authentication.error.ts",
       "line": 9,
       "parent": "BaseError",
-      "message": "Broker {{broker}} refused the credentials or a grant ({{op}})",
+      "message": "Broker {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -30676,7 +31257,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/config/broker.config.ts",
-      "line": 11,
+      "line": 12,
       "prefix": "BROKER"
     },
     {
@@ -30686,7 +31267,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 11,
       "values": [
         "process",
         "request"
@@ -30703,10 +31284,10 @@
       "status": 422,
       "isInherited": true,
       "parent": "UnprocessableContentError",
-      "message": "A message of {{topic}} on broker {{broker}} has an invalid data-version",
+      "message": "A message of {{topic}} on broker {{connection}} has an invalid data-version",
       "params": [
         "topic",
-        "broker"
+        "connection"
       ]
     },
     {
@@ -30720,10 +31301,10 @@
       "status": 508,
       "isInherited": true,
       "parent": "LoopDetectedError",
-      "message": "A message of {{topic}} on broker {{broker}} came {{deliveries}} times without being handled",
+      "message": "A message of {{topic}} on broker {{connection}} came {{deliveries}} times without being handled",
       "params": [
         "topic",
-        "broker",
+        "connection",
         "deliveries"
       ]
     },
@@ -30738,9 +31319,9 @@
       "status": 413,
       "isInherited": true,
       "parent": "ContentTooLargeError",
-      "message": "Broker {{broker}} refused a message as too large ({{op}})",
+      "message": "Broker {{connection}} refused a message as too large ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -30755,9 +31336,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Broker {{broker}} refused the call: a limit was reached ({{op}})",
+      "message": "Broker {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -30772,10 +31353,10 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "The replay of {{topic}} on broker {{broker}} has ended; the dead letter stays",
+      "message": "The replay of {{topic}} on broker {{connection}} has ended; the dead letter stays",
       "params": [
         "topic",
-        "broker"
+        "connection"
       ]
     },
     {
@@ -30789,9 +31370,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Broker {{broker}} did not finish the call in time ({{op}})",
+      "message": "Broker {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
       ]
     },
@@ -30806,10 +31387,24 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Broker {{broker}} is unavailable ({{op}})",
+      "message": "Broker {{connection}} is unavailable ({{op}})",
       "params": [
-        "broker",
+        "connection",
         "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.CloudEventsMode",
+      "kind": "literal",
+      "name": "CloudEventsMode",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 14,
+      "values": [
+        "off",
+        "binary",
+        "structured"
       ]
     },
     {
@@ -30819,7 +31414,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 11,
+      "line": 12,
       "values": [
         "ok",
         "retried",
@@ -30834,7 +31429,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 12,
+      "line": 13,
       "values": [
         "running",
         "starting",
@@ -30849,7 +31444,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 13,
+      "line": 15,
       "values": [
         "pull",
         "push"
@@ -31030,7 +31625,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 14,
+      "line": 16,
       "values": [
         "in-process",
         "single-try"
@@ -31078,9 +31673,9 @@
       "source": "workspaces/base/src/bucket-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Bucket {{bucket}} refused the credentials or a right ({{op}})",
+      "message": "Bucket {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31105,9 +31700,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "Bucket {{bucket}} already has an object of this key ({{op}})",
+      "message": "Bucket {{connection}} already has an object of this key ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31135,9 +31730,9 @@
       "status": 400,
       "isInherited": true,
       "parent": "BadRequestError",
-      "message": "Bucket {{bucket}} refused the {{field}} of the call ({{op}})",
+      "message": "Bucket {{connection}} refused the {{field}} of the call ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "field",
         "op"
       ]
@@ -31151,9 +31746,9 @@
       "source": "workspaces/base/src/bucket-not-found.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Bucket {{bucket}} does not exist in the storage ({{op}})",
+      "message": "Bucket {{connection}} does not exist in the storage ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31168,9 +31763,9 @@
       "status": 404,
       "isInherited": true,
       "parent": "NotFoundError",
-      "message": "Bucket {{bucket}} has no object of this key ({{op}})",
+      "message": "Bucket {{connection}} has no object of this key ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31185,9 +31780,9 @@
       "status": 413,
       "isInherited": true,
       "parent": "ContentTooLargeError",
-      "message": "Bucket {{bucket}} has an object larger than {{maxBytes}} bytes to read ({{op}})",
+      "message": "Bucket {{connection}} has an object larger than {{maxBytes}} bytes to read ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "maxBytes",
         "op"
       ]
@@ -31203,9 +31798,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Bucket {{bucket}} refused the request: a limit was reached ({{op}})",
+      "message": "Bucket {{connection}} refused the request: a limit was reached ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31220,9 +31815,9 @@
       "status": 416,
       "isInherited": true,
       "parent": "RangeNotSatisfiableError",
-      "message": "Bucket {{bucket}} cannot give this range of the object ({{op}})",
+      "message": "Bucket {{connection}} cannot give this range of the object ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31252,9 +31847,9 @@
       "source": "workspaces/base/src/bucket-storage.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Bucket {{bucket}} failed ({{op}})",
+      "message": "Bucket {{connection}} failed ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31269,9 +31864,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Bucket {{bucket}} did not finish the request in time ({{op}})",
+      "message": "Bucket {{connection}} did not finish the request in time ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31286,9 +31881,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Bucket {{bucket}} is unavailable ({{op}})",
+      "message": "Bucket {{connection}} is unavailable ({{op}})",
       "params": [
-        "bucket",
+        "connection",
         "op"
       ]
     },
@@ -31581,9 +32176,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "Cache {{cache}} could not write a key that other writers kept changing ({{op}})",
+      "message": "Cache {{connection}} could not write a key that other writers kept changing ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -31611,9 +32206,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Cache {{cache}} refused the command: a limit was reached ({{op}})",
+      "message": "Cache {{connection}} refused the command: a limit was reached ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -31626,9 +32221,9 @@
       "source": "workspaces/base/src/errors/cache-server.error.ts",
       "line": 9,
       "parent": "BaseError",
-      "message": "Cache {{cache}} refused the command ({{op}})",
+      "message": "Cache {{connection}} refused the command ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -31643,9 +32238,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Cache {{cache}} did not answer in {{timeoutMs}} ms ({{op}})",
+      "message": "Cache {{connection}} did not answer in {{timeoutMs}} ms ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "timeoutMs",
         "op"
       ]
@@ -31675,9 +32270,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Cache {{cache}} is unavailable ({{op}})",
+      "message": "Cache {{connection}} is unavailable ({{op}})",
       "params": [
-        "cache",
+        "connection",
         "op"
       ]
     },
@@ -31710,6 +32305,16 @@
       "source": "workspaces/redis/src/config/redis.config.ts",
       "line": 32,
       "prefix": "CACHE_REDIS"
+    },
+    {
+      "fqn": "leyyo.cache.upstash.CacheUpstashConfig",
+      "kind": "config",
+      "name": "CacheUpstashConfig",
+      "package": "@leyyo/cache-upstash",
+      "repo": "cache-mono",
+      "source": "workspaces/upstash/src/config/upstash.config.ts",
+      "line": 33,
+      "prefix": "CACHE_UPSTASH"
     },
     {
       "fqn": "leyyo.caller.Caller",
@@ -31962,7 +32567,7 @@
       "package": "@leyyo/caller-idempotency",
       "repo": "caller-mono",
       "source": "workspaces/idempotency/src/config/idempotency.config.ts",
-      "line": 11,
+      "line": 17,
       "prefix": "CALLER_IDEMPOTENCY"
     },
     {
@@ -32002,7 +32607,7 @@
       "package": "@leyyo/caller-origin",
       "repo": "caller-mono",
       "source": "workspaces/origin/src/check.ts",
-      "line": 8
+      "line": 9
     },
     {
       "fqn": "leyyo.caller.CallerOriginConfig",
@@ -32076,7 +32681,7 @@
       "package": "@leyyo/caller-csrf",
       "repo": "caller-mono",
       "source": "workspaces/csrf/src/errors/cross-site-request.error.ts",
-      "line": 10,
+      "line": 12,
       "status": 403,
       "isInherited": true,
       "parent": "ForbiddenError",
@@ -32328,7 +32933,7 @@
       "package": "@leyyo/caller-limit",
       "repo": "caller-mono",
       "source": "workspaces/limit/src/literals.ts",
-      "line": 8,
+      "line": 9,
       "values": [
         "by-ip",
         "skip",
@@ -32342,12 +32947,26 @@
       "package": "@leyyo/caller-limit",
       "repo": "caller-mono",
       "source": "workspaces/limit/src/literals.ts",
-      "line": 7,
+      "line": 8,
       "values": [
         "ip",
         "user",
         "client",
         "session"
+      ]
+    },
+    {
+      "fqn": "leyyo.caller.RateLimitRedisLibrary",
+      "kind": "literal",
+      "name": "RateLimitRedisLibrary",
+      "package": "@leyyo/caller-limit",
+      "repo": "caller-mono",
+      "source": "workspaces/limit/src/literals.ts",
+      "line": 10,
+      "values": [
+        "ioredis",
+        "node-redis",
+        "upstash"
       ]
     },
     {
@@ -32358,6 +32977,22 @@
       "repo": "caller-mono",
       "source": "workspaces/geo/src/literals.ts",
       "line": 19
+    },
+    {
+      "fqn": "leyyo.caller.UnknownOriginError",
+      "kind": "error",
+      "name": "UnknownOriginError",
+      "package": "@leyyo/caller-origin",
+      "repo": "caller-mono",
+      "source": "workspaces/origin/src/errors/unknown-origin.error.ts",
+      "line": 9,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "Calls from {{host}} are not allowed here",
+      "params": [
+        "host"
+      ]
     },
     {
       "fqn": "leyyo.cli.CliCommandError",
@@ -32557,9 +33192,9 @@
       "source": "workspaces/base/src/errors/columnar-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Columnar database {{database}} refused the credentials or a right ({{op}})",
+      "message": "Columnar database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -32584,9 +33219,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "Columnar database {{database}} stopped the statement for a conflict ({{op}})",
+      "message": "Columnar database {{connection}} stopped the statement for a conflict ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -32612,9 +33247,9 @@
       "source": "workspaces/base/src/errors/columnar-database.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Columnar database {{database}} failed ({{op}})",
+      "message": "Columnar database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -32627,9 +33262,9 @@
       "source": "workspaces/base/src/errors/columnar-query.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Columnar database {{database}} could not run the statement ({{op}})",
+      "message": "Columnar database {{connection}} could not run the statement ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -32644,9 +33279,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Columnar database {{database}} refused the statement: a limit was reached ({{op}})",
+      "message": "Columnar database {{connection}} refused the statement: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -32661,9 +33296,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Columnar database {{database}} did not finish the statement in time ({{op}})",
+      "message": "Columnar database {{connection}} did not finish the statement in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -32678,9 +33313,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Columnar database {{database}} is unavailable ({{op}})",
+      "message": "Columnar database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -32862,6 +33497,22 @@
       ]
     },
     {
+      "fqn": "leyyo.config.ConfigServerAnswerError",
+      "kind": "error",
+      "name": "ConfigServerAnswerError",
+      "package": "@leyyo/app-config-client",
+      "repo": "app-mono",
+      "source": "workspaces/config-client/src/config-server-answer.error.ts",
+      "line": 9,
+      "status": 502,
+      "isInherited": true,
+      "parent": "BadGatewayError",
+      "message": "The config server answered something that is not the values of {{service}}",
+      "params": [
+        "service"
+      ]
+    },
+    {
       "fqn": "leyyo.config.ConfigServerUnavailableError",
       "kind": "error",
       "name": "ConfigServerUnavailableError",
@@ -32895,7 +33546,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 422,
+      "line": 444,
       "targets": [
         "class"
       ]
@@ -32907,7 +33558,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 134,
+      "line": 138,
       "fields": [
         {
           "name": "stage",
@@ -32968,7 +33619,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 46,
+      "line": 47,
       "fields": [
         {
           "name": "name",
@@ -33081,7 +33732,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 120,
+      "line": 124,
       "fields": [
         {
           "name": "command",
@@ -33128,7 +33779,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/common.config.ts",
-      "line": 58,
+      "line": 63,
       "prefix": ""
     },
     {
@@ -33331,7 +33982,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 356,
+      "line": 378,
       "targets": [
         "class"
       ]
@@ -33382,7 +34033,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/errors/error-def.ts",
-      "line": 60,
+      "line": 65,
       "targets": [
         "class"
       ]
@@ -33404,7 +34055,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 482,
+      "line": 504,
       "targets": [
         "field"
       ]
@@ -33430,7 +34081,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 479,
+      "line": 501,
       "targets": [
         "field"
       ]
@@ -33470,7 +34121,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 310,
+      "line": 332,
       "targets": [
         "field"
       ]
@@ -33548,7 +34199,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 485,
+      "line": 507,
       "targets": [
         "field"
       ]
@@ -33653,7 +34304,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 406,
+      "line": 428,
       "targets": [
         "class"
       ]
@@ -34192,7 +34843,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/asl/call.ctx.ts",
-      "line": 76,
+      "line": 80,
       "fields": [
         {
           "name": "system",
@@ -34372,7 +35023,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 111,
+      "line": 130,
       "targets": [
         "method"
       ]
@@ -34397,7 +35048,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 143,
+      "line": 162,
       "targets": [
         "method"
       ]
@@ -34409,7 +35060,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 119,
+      "line": 138,
       "targets": [
         "method"
       ]
@@ -34421,7 +35072,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 135,
+      "line": 154,
       "targets": [
         "method"
       ]
@@ -34433,7 +35084,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 151,
+      "line": 170,
       "targets": [
         "method"
       ]
@@ -34445,7 +35096,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/lifecycle/hooks.ts",
-      "line": 127,
+      "line": 146,
       "targets": [
         "method"
       ]
@@ -34738,7 +35389,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 425,
+      "line": 447,
       "targets": [
         "field"
       ]
@@ -34788,7 +35439,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/middleware.ts",
-      "line": 310,
+      "line": 315,
       "targets": [
         "class",
         "method"
@@ -34840,7 +35491,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 419,
+      "line": 441,
       "targets": [
         "class"
       ]
@@ -35137,7 +35788,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 488,
+      "line": 510,
       "targets": [
         "field"
       ]
@@ -35448,28 +36099,13 @@
       "line": 16
     },
     {
-      "fqn": "leyyo.doc.Deprecated",
-      "kind": "decorator",
-      "name": "Deprecated",
-      "package": "@leyyo/doc",
-      "repo": "doc-mono",
-      "source": "workspaces/base/src/decorators.ts",
-      "line": 57,
-      "targets": [
-        "class",
-        "method",
-        "field",
-        "accessor"
-      ]
-    },
-    {
       "fqn": "leyyo.doc.Description",
       "kind": "decorator",
       "name": "Description",
       "package": "@leyyo/doc",
       "repo": "doc-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 38,
+      "line": 36,
       "targets": [
         "class",
         "method",
@@ -35484,7 +36120,7 @@
       "package": "@leyyo/doc",
       "repo": "doc-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 46,
+      "line": 44,
       "targets": [
         "class",
         "field",
@@ -35508,7 +36144,7 @@
       "package": "@leyyo/doc",
       "repo": "doc-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 30,
+      "line": 28,
       "targets": [
         "method"
       ]
@@ -35520,7 +36156,7 @@
       "package": "@leyyo/doc",
       "repo": "doc-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 65,
+      "line": 55,
       "targets": [
         "class",
         "method"
@@ -35551,7 +36187,7 @@
       "package": "@leyyo/doc",
       "repo": "doc-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 278,
+      "line": 281,
       "targets": [
         "class",
         "field",
@@ -35613,9 +36249,9 @@
       "source": "workspaces/base/src/errors/document-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Document store {{store}} refused the credentials ({{op}})",
+      "message": "Document store {{connection}} refused the credentials ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -35657,9 +36293,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "Document store {{store}} stopped the call for a conflicting write ({{op}})",
+      "message": "Document store {{connection}} stopped the call for a conflicting write ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -35798,9 +36434,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Document store {{store}} refused the call: a limit was reached ({{op}})",
+      "message": "Document store {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -35831,9 +36467,9 @@
       "status": 422,
       "isInherited": true,
       "parent": "UnprocessableContentError",
-      "message": "Document store {{store}} stopped a regular expression at the match limit of its engine ({{op}})",
+      "message": "Document store {{connection}} stopped a regular expression at the match limit of its engine ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -35897,9 +36533,9 @@
       "source": "workspaces/base/src/errors/document-store.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Document store {{store}} failed ({{op}})",
+      "message": "Document store {{connection}} failed ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -35914,9 +36550,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Document store {{store}} did not finish the call in time ({{op}})",
+      "message": "Document store {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -35931,9 +36567,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Document store {{store}} is unavailable ({{op}})",
+      "message": "Document store {{connection}} is unavailable ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -36086,7 +36722,7 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-invalid.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 400,
       "isInherited": true,
       "parent": "BadRequestError",
@@ -36404,7 +37040,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 373,
+      "line": 392,
       "targets": [
         "class"
       ]
@@ -36442,7 +37078,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/entity-schema.host.ts",
-      "line": 9,
+      "line": 10,
       "prefix": "ENTITY_SCHEMA"
     },
     {
@@ -36545,6 +37181,7 @@
         "refsOf",
         "refsByCode",
         "ref",
+        "rollupsOf",
         "filter",
         "report",
         "trash",
@@ -36560,13 +37197,42 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.http.PatchMedia",
+      "kind": "check",
+      "name": "PatchMediaCheck",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "source": "workspaces/http/src/patch-media.ts",
+      "line": 113,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.http.PatchMediaTypeError",
+      "kind": "error",
+      "name": "PatchMediaTypeError",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "source": "workspaces/http/src/patch-media-type.error.ts",
+      "line": 11,
+      "status": 415,
+      "isInherited": true,
+      "parent": "UnsupportedMediaTypeError",
+      "message": "PATCH takes no {{mediaType}} body; send one of {{accepted}}",
+      "params": [
+        "mediaType",
+        "accepted"
+      ]
+    },
+    {
       "fqn": "leyyo.entity.http.RevisionPreconditionError",
       "kind": "error",
       "name": "RevisionPreconditionError",
       "package": "@leyyo/entity-http",
       "repo": "entity-mono",
       "source": "workspaces/http/src/revision-precondition.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 412,
       "isInherited": true,
       "parent": "PreconditionFailedError",
@@ -36856,13 +37522,30 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.ReservedIdError",
+      "kind": "error",
+      "name": "ReservedIdError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/reserved-id.error.ts",
+      "line": 10,
+      "status": 403,
+      "isInherited": true,
+      "parent": "ForbiddenError",
+      "message": "{{id}} is a reserved id of {{entity}}: only a seed creates its record",
+      "params": [
+        "id",
+        "entity"
+      ]
+    },
+    {
       "fqn": "leyyo.entity.RevisionConflictError",
       "kind": "error",
       "name": "RevisionConflictError",
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/errors/revision-conflict.error.ts",
-      "line": 5,
+      "line": 8,
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
@@ -37077,13 +37760,48 @@
       ]
     },
     {
+      "fqn": "leyyo.error.ErrorReportsConfig",
+      "kind": "config",
+      "name": "ErrorReportsConfig",
+      "package": "@leyyo/error",
+      "repo": "error-mono",
+      "source": "workspaces/base/src/config/error-reports.config.ts",
+      "line": 8,
+      "prefix": "ERROR"
+    },
+    {
+      "fqn": "leyyo.error.sentry.SentryConfig",
+      "kind": "config",
+      "name": "SentryConfig",
+      "package": "@leyyo/error-sentry",
+      "repo": "error-mono",
+      "source": "workspaces/sentry/src/config/sentry.config.ts",
+      "line": 9,
+      "prefix": "ERROR_SENTRY"
+    },
+    {
+      "fqn": "leyyo.events.LocalEventTimeoutError",
+      "kind": "error",
+      "name": "LocalEventTimeoutError",
+      "package": "@leyyo/app-events",
+      "repo": "app-mono",
+      "source": "workspaces/events/src/local-event-timeout.error.ts",
+      "line": 9,
+      "parent": "BaseError",
+      "message": "A listener of {{event}} did not finish within {{timeoutMs}} ms",
+      "params": [
+        "event",
+        "timeoutMs"
+      ]
+    },
+    {
       "fqn": "leyyo.events.OnLocalEvent",
       "kind": "decorator",
       "name": "OnLocalEvent",
       "package": "@leyyo/app-events",
       "repo": "app-mono",
       "source": "workspaces/events/src/local-events.ts",
-      "line": 216,
+      "line": 256,
       "targets": [
         "method"
       ]
@@ -38720,9 +39438,9 @@
       "source": "workspaces/base/src/graph-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Graph database {{database}} refused the credentials or a grant ({{op}})",
+      "message": "Graph database {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -38737,9 +39455,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "Graph database {{database}} stopped the query for a conflict ({{op}})",
+      "message": "Graph database {{connection}} stopped the query for a conflict ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -38754,9 +39472,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "Graph database {{database}} rejected the query: a constraint failed ({{op}})",
+      "message": "Graph database {{connection}} rejected the query: a constraint failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -38769,9 +39487,9 @@
       "source": "workspaces/base/src/graph-database.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Graph database {{database}} failed ({{op}})",
+      "message": "Graph database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -38807,9 +39525,9 @@
       "source": "workspaces/base/src/graph-query.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Graph database {{database}} could not run the query ({{op}})",
+      "message": "Graph database {{connection}} could not run the query ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -38824,9 +39542,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Graph database {{database}} refused the operation: a limit was reached ({{op}})",
+      "message": "Graph database {{connection}} refused the operation: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -38841,9 +39559,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Graph database {{database}} did not finish the operation in time ({{op}})",
+      "message": "Graph database {{connection}} did not finish the operation in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -38858,9 +39576,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Graph database {{database}} is unavailable ({{op}})",
+      "message": "Graph database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -39040,7 +39758,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 149,
+      "line": 166,
       "targets": [
         "method"
       ]
@@ -39052,7 +39770,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 191,
+      "line": 235,
       "targets": [
         "class"
       ]
@@ -39064,7 +39782,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 140,
+      "line": 157,
       "targets": [
         "method"
       ]
@@ -39076,7 +39794,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 235,
+      "line": 279,
       "targets": [
         "class"
       ]
@@ -39088,7 +39806,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 137,
+      "line": 154,
       "targets": [
         "method"
       ]
@@ -39100,7 +39818,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 99,
+      "line": 115,
       "targets": [
         "class"
       ]
@@ -39112,7 +39830,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 143,
+      "line": 160,
       "targets": [
         "method"
       ]
@@ -39124,7 +39842,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 214,
+      "line": 258,
       "targets": [
         "class"
       ]
@@ -39172,6 +39890,65 @@
       "params": [
         "field",
         "expected"
+      ]
+    },
+    {
+      "fqn": "leyyo.graphql.PersistedQueryMismatchError",
+      "kind": "error",
+      "name": "PersistedQueryMismatchError",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "source": "workspaces/base/src/persisted-query-mismatch.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The query does not have the hash sent with it",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.graphql.PersistedQueryNotFoundError",
+      "kind": "error",
+      "name": "PersistedQueryNotFoundError",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "source": "workspaces/base/src/persisted-query-not-found.error.ts",
+      "line": 7,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "PersistedQueryNotFound",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.graphql.PersistedQueryNotSupportedError",
+      "kind": "error",
+      "name": "PersistedQueryNotSupportedError",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "source": "workspaces/base/src/persisted-query-not-supported.error.ts",
+      "line": 7,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "PersistedQueryNotSupported",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.graphql.QueryTooCostlyError",
+      "kind": "error",
+      "name": "QueryTooCostlyError",
+      "package": "@leyyo/graphql",
+      "repo": "graphql-mono",
+      "source": "workspaces/base/src/query-too-costly.error.ts",
+      "line": 5,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The operation costs {{cost}}; at most {{maxCost}} is allowed",
+      "params": [
+        "cost",
+        "maxCost"
       ]
     },
     {
@@ -39374,9 +40151,25 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 138,
+      "line": 146,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.grpc.GrpcErrorFilter",
+      "kind": "decorator",
+      "name": "GrpcErrorFilter",
+      "package": "@leyyo/grpc",
+      "repo": "grpc-mono",
+      "source": "workspaces/base/src/server/error-filters.ts",
+      "line": 58,
+      "targets": [
+        "class",
+        "method"
+      ],
+      "contexts": [
+        "grpc"
       ]
     },
     {
@@ -39386,7 +40179,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 174,
+      "line": 182,
       "targets": [
         "method"
       ]
@@ -39463,7 +40256,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/testing/suite-grpc.ts",
-      "line": 40,
+      "line": 41,
       "fields": [
         {
           "name": "tenantId",
@@ -39774,7 +40567,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 127,
+      "line": 142,
       "targets": [
         "field",
         "accessor"
@@ -39820,7 +40613,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 159,
+      "line": 163,
       "targets": [
         "class"
       ]
@@ -39832,7 +40625,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 120,
+      "line": 135,
       "targets": [
         "field",
         "accessor"
@@ -39849,7 +40642,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 106,
+      "line": 108,
       "targets": [
         "method"
       ],
@@ -39874,7 +40667,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 102,
+      "line": 106,
       "targets": [
         "method"
       ]
@@ -39916,7 +40709,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 208,
+      "line": 210,
       "targets": [
         "method"
       ]
@@ -39945,7 +40738,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 94,
+      "line": 96,
       "targets": [
         "method"
       ],
@@ -39968,7 +40761,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 113,
+      "line": 128,
       "targets": [
         "field",
         "accessor"
@@ -39986,7 +40779,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 64,
+      "line": 66,
       "targets": [
         "class"
       ]
@@ -40459,7 +41252,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list.ts",
-      "line": 135,
+      "line": 137,
       "fields": [
         {
           "name": "limit",
@@ -40486,7 +41279,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 103,
+      "line": 105,
       "targets": [
         "method"
       ],
@@ -40499,7 +41292,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 99,
+      "line": 114,
       "targets": [
         "field",
         "accessor"
@@ -40519,7 +41312,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 97,
+      "line": 99,
       "targets": [
         "method"
       ],
@@ -40532,7 +41325,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 100,
+      "line": 102,
       "targets": [
         "method"
       ],
@@ -40545,7 +41338,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 106,
+      "line": 121,
       "targets": [
         "field",
         "accessor"
@@ -40576,7 +41369,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 82,
+      "line": 86,
       "targets": [
         "class"
       ]
@@ -40619,7 +41412,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 114,
+      "line": 118,
       "targets": [
         "method"
       ]
@@ -40631,7 +41424,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 279,
+      "line": 282,
       "targets": [
         "method"
       ]
@@ -40716,9 +41509,25 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 123,
+      "line": 125,
       "targets": [
         "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.StreamBody",
+      "kind": "decorator",
+      "name": "StreamBody",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "source": "workspaces/base/src/server/stream-body.ts",
+      "line": 4,
+      "targets": [
+        "class",
+        "method"
+      ],
+      "contexts": [
+        "http"
       ]
     },
     {
@@ -40760,7 +41569,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 325,
+      "line": 328,
       "targets": [
         "method"
       ],
@@ -40773,7 +41582,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 90,
+      "line": 94,
       "targets": [
         "method"
       ]
@@ -40871,7 +41680,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 134,
+      "line": 149,
       "targets": [
         "field",
         "accessor"
@@ -40893,6 +41702,23 @@
         "field",
         "detected",
         "declared"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.UploadCountError",
+      "kind": "error",
+      "name": "UploadCountError",
+      "package": "@leyyo/server",
+      "repo": "server-mono",
+      "source": "workspaces/base/src/server/errors/upload-count.error.ts",
+      "line": 5,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "The field {{field}} takes at most {{maxCount}} files",
+      "params": [
+        "field",
+        "maxCount"
       ]
     },
     {
@@ -41010,7 +41836,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 148,
+      "line": 150,
       "targets": [
         "method"
       ]
@@ -41024,6 +41850,16 @@
       "source": "workspaces/hub/src/config/hub-config.config.ts",
       "line": 4,
       "prefix": "HUB_CONFIG"
+    },
+    {
+      "fqn": "leyyo.hub.HubErrorReportsConfig",
+      "kind": "config",
+      "name": "HubErrorReportsConfig",
+      "package": "@leyyo/app-hub",
+      "repo": "app-mono",
+      "source": "workspaces/hub/src/config/hub-error-reports.config.ts",
+      "line": 4,
+      "prefix": "HUB_ERROR_REPORTS"
     },
     {
       "fqn": "leyyo.hub.HubErrorsConfig",
@@ -42058,6 +42894,16 @@
       "prefix": "LOG_LEVELS"
     },
     {
+      "fqn": "leyyo.log.LogOtelConfig",
+      "kind": "config",
+      "name": "LogOtelConfig",
+      "package": "@leyyo/log-otel",
+      "repo": "log-mono",
+      "source": "workspaces/otel/src/config/otel.config.ts",
+      "line": 15,
+      "prefix": "LOG_OTEL"
+    },
+    {
       "fqn": "leyyo.log.LogPinoConfig",
       "kind": "config",
       "name": "LogPinoConfig",
@@ -42141,6 +42987,20 @@
       "prefix": "MQTT_AWS"
     },
     {
+      "fqn": "leyyo.mqtt.CloudEventsMode",
+      "kind": "literal",
+      "name": "CloudEventsMode",
+      "package": "@leyyo/mqtt",
+      "repo": "mqtt-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 10,
+      "values": [
+        "off",
+        "binary",
+        "structured"
+      ]
+    },
+    {
       "fqn": "leyyo.mqtt.js.MqttJsConfig",
       "kind": "config",
       "name": "MqttJsConfig",
@@ -42159,9 +43019,9 @@
       "source": "workspaces/base/src/errors/mqtt-authentication.error.ts",
       "line": 9,
       "parent": "BaseError",
-      "message": "MQTT {{mqtt}} refused the credentials or a grant ({{op}})",
+      "message": "MQTT {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -42207,7 +43067,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/config/mqtt.config.ts",
-      "line": 11,
+      "line": 12,
       "prefix": "MQTT"
     },
     {
@@ -42217,7 +43077,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 11,
       "values": [
         "process",
         "request"
@@ -42230,7 +43090,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 12,
       "values": [
         "json",
         "text",
@@ -42248,11 +43108,11 @@
       "status": 413,
       "isInherited": true,
       "parent": "ContentTooLargeError",
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{mqtt}}",
+      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
       "params": [
         "bytes",
         "limitBytes",
-        "mqtt"
+        "connection"
       ]
     },
     {
@@ -42262,7 +43122,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 74,
+      "line": 77,
       "targets": [
         "class"
       ]
@@ -42278,9 +43138,9 @@
       "status": 403,
       "isInherited": true,
       "parent": "ForbiddenError",
-      "message": "MQTT {{mqtt}} refused a message",
+      "message": "MQTT {{connection}} refused a message",
       "params": [
-        "mqtt"
+        "connection"
       ]
     },
     {
@@ -42294,9 +43154,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "MQTT {{mqtt}} refused the call: a limit was reached ({{op}})",
+      "message": "MQTT {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -42323,9 +43183,9 @@
       "status": 403,
       "isInherited": true,
       "parent": "ForbiddenError",
-      "message": "MQTT {{mqtt}} refused the subscription to {{filter}}",
+      "message": "MQTT {{connection}} refused the subscription to {{filter}}",
       "params": [
-        "mqtt",
+        "connection",
         "filter"
       ]
     },
@@ -42340,9 +43200,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "MQTT {{mqtt}} did not finish the call in time ({{op}})",
+      "message": "MQTT {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -42357,9 +43217,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "MQTT {{mqtt}} is unavailable ({{op}})",
+      "message": "MQTT {{connection}} is unavailable ({{op}})",
       "params": [
-        "mqtt",
+        "connection",
         "op"
       ]
     },
@@ -42382,9 +43242,24 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/publisher.ts",
-      "line": 82,
+      "line": 85,
       "targets": [
         "method"
+      ]
+    },
+    {
+      "fqn": "leyyo.mqtt.SubscriberStatus",
+      "kind": "literal",
+      "name": "SubscriberStatus",
+      "package": "@leyyo/mqtt",
+      "repo": "mqtt-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 13,
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
       ]
     },
     {
@@ -42810,8 +43685,21 @@
       "package": "@leyyo/app-otel",
       "repo": "app-mono",
       "source": "workspaces/otel/src/config/otel.config.ts",
-      "line": 10,
+      "line": 11,
       "prefix": "OTEL"
+    },
+    {
+      "fqn": "leyyo.otel.OtelMetricsExporter",
+      "kind": "literal",
+      "name": "OtelMetricsExporter",
+      "package": "@leyyo/app-otel",
+      "repo": "app-mono",
+      "source": "workspaces/otel/src/literals.ts",
+      "line": 8,
+      "values": [
+        "none",
+        "otlp"
+      ]
     },
     {
       "fqn": "leyyo.otel.OtelSampler",
@@ -42820,7 +43708,7 @@
       "package": "@leyyo/app-otel",
       "repo": "app-mono",
       "source": "workspaces/otel/src/literals.ts",
-      "line": 6,
+      "line": 7,
       "values": [
         "always_on",
         "always_off",
@@ -43445,6 +44333,20 @@
       ]
     },
     {
+      "fqn": "leyyo.protect.ProtectedTextMalformedError",
+      "kind": "error",
+      "name": "ProtectedTextMalformedError",
+      "package": "@leyyo/protect",
+      "repo": "protect-mono",
+      "source": "workspaces/base/src/errors/protected-text-malformed.error.ts",
+      "line": 11,
+      "parent": "BaseError",
+      "message": "A text given to the purpose {{purpose}} is not well-formed",
+      "params": [
+        "purpose"
+      ]
+    },
+    {
       "fqn": "leyyo.protect.ProtectionKey",
       "kind": "entity",
       "name": "ProtectionKey",
@@ -43631,9 +44533,9 @@
       "source": "workspaces/base/src/errors/pubsub-authentication.error.ts",
       "line": 9,
       "parent": "BaseError",
-      "message": "Pub/sub {{pubsub}} refused the credentials or a grant ({{op}})",
+      "message": "Pub/sub {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -43654,7 +44556,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 6,
+      "line": 7,
       "values": [
         "process",
         "request"
@@ -43671,11 +44573,11 @@
       "status": 413,
       "isInherited": true,
       "parent": "ContentTooLargeError",
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{pubsub}}",
+      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
       "params": [
         "bytes",
         "limitBytes",
-        "pubsub"
+        "connection"
       ]
     },
     {
@@ -43689,9 +44591,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Pub/sub {{pubsub}} refused the call: a limit was reached ({{op}})",
+      "message": "Pub/sub {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -43706,9 +44608,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Pub/sub {{pubsub}} did not finish the call in time ({{op}})",
+      "message": "Pub/sub {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -43723,9 +44625,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Pub/sub {{pubsub}} is unavailable ({{op}})",
+      "message": "Pub/sub {{connection}} is unavailable ({{op}})",
       "params": [
-        "pubsub",
+        "connection",
         "op"
       ]
     },
@@ -43750,6 +44652,21 @@
       "line": 124,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.pubsub.SubscriberStatus",
+      "kind": "literal",
+      "name": "SubscriberStatus",
+      "package": "@leyyo/pubsub",
+      "repo": "pubsub-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "running",
+        "starting",
+        "paused",
+        "down"
       ]
     },
     {
@@ -43869,9 +44786,9 @@
       "source": "workspaces/base/src/errors/queue-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Queue connection {{queue}} refused the credentials or a grant ({{op}})",
+      "message": "Queue connection {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -43884,9 +44801,9 @@
       "source": "workspaces/base/src/errors/queue-batch.error.ts",
       "line": 9,
       "parent": "BaseError",
-      "message": "Queue connection {{queue}} failed some jobs of a batch ({{op}})",
+      "message": "Queue connection {{connection}} failed some jobs of a batch ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -43941,9 +44858,9 @@
       "status": 400,
       "isInherited": true,
       "parent": "BadRequestError",
-      "message": "Queue connection {{queue}} refused jobs as they were sent ({{op}})",
+      "message": "Queue connection {{connection}} refused jobs as they were sent ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -43958,9 +44875,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Queue connection {{queue}} refused the call: a limit was reached ({{op}})",
+      "message": "Queue connection {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -43975,10 +44892,24 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Queue connection {{queue}} did not finish the call in time ({{op}})",
+      "message": "Queue connection {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.queue.QueueTryFailedError",
+      "kind": "error",
+      "name": "QueueTryFailedError",
+      "package": "@leyyo/queue",
+      "repo": "queue-mono",
+      "source": "workspaces/base/src/errors/queue-try-failed.error.ts",
+      "line": 9,
+      "parent": "BaseError",
+      "message": "{{reason}}",
+      "params": [
+        "reason"
       ]
     },
     {
@@ -43992,9 +44923,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Queue connection {{queue}} is unavailable ({{op}})",
+      "message": "Queue connection {{connection}} is unavailable ({{op}})",
       "params": [
-        "queue",
+        "connection",
         "op"
       ]
     },
@@ -44009,10 +44940,10 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "The worker of queue {{name}} on connection {{queue}} stopped",
+      "message": "The worker of queue {{name}} on connection {{connection}} stopped",
       "params": [
         "name",
-        "queue"
+        "connection"
       ]
     },
     {
@@ -44139,9 +45070,9 @@
       "source": "workspaces/base/src/store/errors/store-failed.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Record store {{store}} failed ({{op}})",
+      "message": "Record store {{connection}} failed ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -44173,9 +45104,9 @@
       "status": 422,
       "isInherited": true,
       "parent": "UnprocessableContentError",
-      "message": "Record store {{store}} stopped a regular expression at its limit ({{op}})",
+      "message": "Record store {{connection}} stopped a regular expression at its limit ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -44190,9 +45121,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Record store {{store}} is unavailable ({{op}})",
+      "message": "Record store {{connection}} is unavailable ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -44236,8 +45167,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 163,
-      "mode": "beforeValidate"
+      "line": 169
     },
     {
       "fqn": "leyyo.rule.AppendStart",
@@ -44246,8 +45176,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 153,
-      "mode": "beforeValidate"
+      "line": 159
     },
     {
       "fqn": "leyyo.rule.BanKeysAny",
@@ -44303,7 +45232,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 152,
+      "line": 158,
       "message": "Must be between {{min}} and {{max}}",
       "params": [
         "min",
@@ -44336,6 +45265,25 @@
       "params": [
         "char",
         "index"
+      ]
+    },
+    {
+      "fqn": "leyyo.rule.CompareFields",
+      "kind": "validator",
+      "name": "CompareFields",
+      "package": "@leyyo/rule-validator",
+      "repo": "rule-mono",
+      "source": "workspaces/validator/src/compare.ts",
+      "line": 320,
+      "message": "Field {{field}} must be {{relation}} field {{other}}",
+      "params": [
+        "field",
+        "relation",
+        "other"
+      ],
+      "targets": [
+        "field",
+        "class"
       ]
     },
     {
@@ -44384,8 +45332,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 123,
-      "mode": "beforeValidate"
+      "line": 129
     },
     {
       "fqn": "leyyo.rule.CropMax",
@@ -44457,7 +45404,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 189,
+      "line": 195,
       "message": "Must be {{expected}}",
       "params": [
         "expected"
@@ -44480,8 +45427,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 97,
-      "mode": "beforeValidate"
+      "line": 103
     },
     {
       "fqn": "leyyo.rule.Floor",
@@ -44510,7 +45456,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 108,
+      "line": 114,
       "message": "Must be greater than {{limit}}",
       "params": [
         "limit"
@@ -44523,7 +45469,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 119,
+      "line": 125,
       "message": "Must be {{limit}} or greater",
       "params": [
         "limit"
@@ -44600,7 +45546,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 21,
+      "line": 22,
       "message": "Must be Base32",
       "params": []
     },
@@ -44611,7 +45557,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 41,
+      "line": 42,
       "message": "Must be Base58",
       "params": []
     },
@@ -44622,7 +45568,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 54,
+      "line": 55,
       "message": "Must be Base64",
       "params": []
     },
@@ -44633,7 +45579,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 202,
+      "line": 205,
       "message": "Must be a BIC",
       "params": []
     },
@@ -44658,7 +45604,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 281,
+      "line": 326,
       "message": "Must be a card number",
       "params": []
     },
@@ -44691,7 +45637,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 95,
+      "line": 96,
       "message": "Must be a data URI",
       "params": []
     },
@@ -44759,7 +45705,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 248,
+      "line": 251,
       "message": "Must be a domain name",
       "params": []
     },
@@ -44783,7 +45729,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/encoding.ts",
-      "line": 80,
+      "line": 81,
       "message": "Must be hexadecimal",
       "params": []
     },
@@ -44805,7 +45751,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 244,
+      "line": 289,
       "message": "Must be an IBAN",
       "params": []
     },
@@ -44816,7 +45762,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 176,
+      "line": 179,
       "message": "Must be an IMEI",
       "params": []
     },
@@ -44827,7 +45773,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 210,
+      "line": 216,
       "message": "Must be one of {{values}}",
       "params": [
         "values"
@@ -44853,7 +45799,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 154,
+      "line": 162,
       "message": "Must be an IP address",
       "params": []
     },
@@ -44864,7 +45810,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 192,
+      "line": 237,
       "message": "Must be a date as YYYY-MM-DD",
       "params": []
     },
@@ -44875,7 +45821,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 225,
+      "line": 270,
       "message": "Must be a date and time as ISO 8601 in UTC",
       "params": []
     },
@@ -44886,7 +45832,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 207,
+      "line": 252,
       "message": "Must be a time as HH:MM:SS",
       "params": []
     },
@@ -44897,7 +45843,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 144,
+      "line": 147,
       "message": "Must be an ISRC",
       "params": []
     },
@@ -44908,7 +45854,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 153,
+      "line": 156,
       "message": "Must be an ISSN",
       "params": []
     },
@@ -44974,7 +45920,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 278,
+      "line": 281,
       "message": "Must be a MAC address",
       "params": []
     },
@@ -44985,7 +45931,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 132,
+      "line": 135,
       "message": "Must be a MIME type",
       "params": []
     },
@@ -45040,7 +45986,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 220,
+      "line": 223,
       "message": "Must be a passport number of {{country}}",
       "params": [
         "country"
@@ -45053,7 +45999,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 173,
+      "line": 181,
       "message": "Must be a phone number in the E.164 form",
       "params": []
     },
@@ -45086,8 +46032,19 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/identifier.ts",
-      "line": 119,
+      "line": 122,
       "message": "Must be a semantic version",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.rule.IsTckn",
+      "kind": "validator",
+      "name": "IsTckn",
+      "package": "@leyyo/rule-validator",
+      "repo": "rule-mono",
+      "source": "workspaces/validator/src/format.ts",
+      "line": 218,
+      "message": "Must be a Turkish citizen number",
       "params": []
     },
     {
@@ -45098,10 +46055,8 @@
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
       "line": 219,
-      "message": "Must have no white space at the {{side}}",
-      "params": [
-        "side"
-      ]
+      "message": "Must have no white space at the start or the end",
+      "params": []
     },
     {
       "fqn": "leyyo.rule.IsUppercase",
@@ -45121,7 +46076,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 131,
+      "line": 133,
       "message": "Must be a UUID",
       "params": []
     },
@@ -45132,7 +46087,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 130,
+      "line": 136,
       "message": "Must be less than {{limit}}",
       "params": [
         "limit"
@@ -45145,7 +46100,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 141,
+      "line": 147,
       "message": "Must be {{limit}} or less",
       "params": [
         "limit"
@@ -45158,8 +46113,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 65,
-      "mode": "beforeValidate"
+      "line": 71
     },
     {
       "fqn": "leyyo.rule.Matches",
@@ -45233,7 +46187,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 292,
+      "line": 297,
       "message": "Must have at most {{max}} lines",
       "params": [
         "max"
@@ -45246,7 +46200,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 312,
+      "line": 317,
       "message": "Must have at most {{max}} words",
       "params": [
         "max"
@@ -45311,7 +46265,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 282,
+      "line": 287,
       "message": "Must have at least {{min}} lines",
       "params": [
         "min"
@@ -45324,7 +46278,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 302,
+      "line": 307,
       "message": "Must have at least {{min}} words",
       "params": [
         "min"
@@ -45337,7 +46291,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 251,
+      "line": 256,
       "message": "Must have more than one line",
       "params": []
     },
@@ -45358,7 +46312,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 275,
+      "line": 280,
       "message": "Must not contain empty lines",
       "params": []
     },
@@ -45384,7 +46338,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 259,
+      "line": 264,
       "message": "Must not contain tabs",
       "params": []
     },
@@ -45395,7 +46349,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 169,
+      "line": 175,
       "message": "Must not be between {{min}} and {{max}}",
       "params": [
         "min",
@@ -45510,7 +46464,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 199,
+      "line": 205,
       "message": "Must not be {{unexpected}}",
       "params": [
         "unexpected"
@@ -45523,7 +46477,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/compare.ts",
-      "line": 223,
+      "line": 229,
       "message": "Must not be one of {{values}}",
       "params": [
         "values"
@@ -45610,7 +46564,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 267,
+      "line": 272,
       "message": "Must not contain white space",
       "params": []
     },
@@ -45621,8 +46575,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 143,
-      "mode": "beforeValidate"
+      "line": 149
     },
     {
       "fqn": "leyyo.rule.PadStart",
@@ -45631,8 +46584,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 133,
-      "mode": "beforeValidate"
+      "line": 139
     },
     {
       "fqn": "leyyo.rule.RemoveItems",
@@ -45661,8 +46613,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 173,
-      "mode": "beforeValidate"
+      "line": 179
     },
     {
       "fqn": "leyyo.rule.Replace",
@@ -45671,8 +46622,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 87,
-      "mode": "beforeValidate"
+      "line": 93
     },
     {
       "fqn": "leyyo.rule.RequiresAny",
@@ -45735,7 +46685,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/string.ts",
-      "line": 243,
+      "line": 248,
       "message": "Must be a single line",
       "params": []
     },
@@ -45789,8 +46739,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 183,
-      "mode": "beforeValidate"
+      "line": 189
     },
     {
       "fqn": "leyyo.rule.StripLow",
@@ -45809,8 +46758,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 113,
-      "mode": "beforeValidate"
+      "line": 119
     },
     {
       "fqn": "leyyo.rule.ToIban",
@@ -45869,8 +46817,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 35,
-      "mode": "beforeValidate"
+      "line": 41
     },
     {
       "fqn": "leyyo.rule.TrimSide",
@@ -45934,8 +46881,7 @@
       "package": "@leyyo/rule-pipe",
       "repo": "rule-mono",
       "source": "workspaces/pipe/src/string.ts",
-      "line": 76,
-      "mode": "beforeValidate"
+      "line": 82
     },
     {
       "fqn": "leyyo.scanner.aws.ScannerAwsConfig",
@@ -46603,7 +47549,7 @@
       "package": "@leyyo/scheduler",
       "repo": "scheduler-mono",
       "source": "workspaces/base/src/job.ts",
-      "line": 213,
+      "line": 221,
       "targets": [
         "class"
       ]
@@ -46865,9 +47811,9 @@
       "source": "workspaces/base/src/search-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Search engine {{engine}} refused the credentials or a grant ({{op}})",
+      "message": "Search engine {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -46916,9 +47862,9 @@
       "source": "workspaces/base/src/search-engine.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Search engine {{engine}} failed ({{op}})",
+      "message": "Search engine {{connection}} failed ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -47012,9 +47958,9 @@
       "source": "workspaces/base/src/search-query.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Search engine {{engine}} could not run the call ({{op}})",
+      "message": "Search engine {{connection}} could not run the call ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -47029,9 +47975,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Search engine {{engine}} refused the call: a limit was reached ({{op}})",
+      "message": "Search engine {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -47079,9 +48025,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Search engine {{engine}} did not finish the call in time ({{op}})",
+      "message": "Search engine {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -47096,9 +48042,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Search engine {{engine}} is unavailable ({{op}})",
+      "message": "Search engine {{connection}} is unavailable ({{op}})",
       "params": [
-        "engine",
+        "connection",
         "op"
       ]
     },
@@ -47444,7 +48390,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/gates.ts",
-      "line": 258,
+      "line": 260,
       "targets": [
         "method"
       ],
@@ -47509,7 +48455,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/policy.ts",
-      "line": 103,
+      "line": 100,
       "targets": [
         "class"
       ]
@@ -47537,7 +48483,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/security.ts",
-      "line": 306,
+      "line": 289,
       "targets": [
         "class",
         "method"
@@ -48708,9 +49654,9 @@
       "source": "workspaces/base/src/timeseries-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Time series database {{database}} refused the credentials or a grant ({{op}})",
+      "message": "Time series database {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -48746,9 +49692,9 @@
       "source": "workspaces/base/src/timeseries-database.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Time series database {{database}} failed ({{op}})",
+      "message": "Time series database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -48761,9 +49707,9 @@
       "source": "workspaces/base/src/timeseries-query.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Time series database {{database}} refused the query or the points ({{op}})",
+      "message": "Time series database {{connection}} refused the query or the points ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -48778,9 +49724,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Time series database {{database}} refused the call: a limit was reached ({{op}})",
+      "message": "Time series database {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -48795,9 +49741,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Time series database {{database}} did not finish the call in time ({{op}})",
+      "message": "Time series database {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -48810,9 +49756,9 @@
       "source": "workspaces/base/src/timeseries-too-many-rows.error.ts",
       "line": 11,
       "parent": "TimeseriesQueryError",
-      "message": "Time series database {{database}} gave more than {{maxRows}} rows ({{op}})",
+      "message": "Time series database {{connection}} gave more than {{maxRows}} rows ({{op}})",
       "params": [
-        "database",
+        "connection",
         "maxRows",
         "op"
       ]
@@ -48828,9 +49774,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Time series database {{database}} is unavailable ({{op}})",
+      "message": "Time series database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -48851,7 +49797,7 @@
       "package": "@leyyo/util-circuit",
       "repo": "util-mono",
       "source": "workspaces/circuit/src/errors/circuit-open.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
@@ -48969,10 +49915,20 @@
       "package": "@leyyo/util-remote",
       "repo": "util-mono",
       "source": "workspaces/remote/src/remote-services.ts",
-      "line": 101,
+      "line": 122,
       "targets": [
         "class"
       ]
+    },
+    {
+      "fqn": "leyyo.util.uuid.UuidConfig",
+      "kind": "config",
+      "name": "UuidConfig",
+      "package": "@leyyo/util-uuid",
+      "repo": "util-mono",
+      "source": "workspaces/uuid/src/config/uuid.config.ts",
+      "line": 5,
+      "prefix": "UUID"
     },
     {
       "fqn": "leyyo.vector.aws.VectorAwsConfig",
@@ -49141,9 +50097,9 @@
       "source": "workspaces/base/src/vector-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Vector store {{store}} refused the credentials or a grant ({{op}})",
+      "message": "Vector store {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -49179,9 +50135,9 @@
       "source": "workspaces/base/src/vector-database.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Vector store {{store}} failed ({{op}})",
+      "message": "Vector store {{connection}} failed ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -49241,9 +50197,9 @@
       "source": "workspaces/base/src/vector-query.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Vector store {{store}} could not run the call ({{op}})",
+      "message": "Vector store {{connection}} could not run the call ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -49258,9 +50214,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Vector store {{store}} refused the call: a limit was reached ({{op}})",
+      "message": "Vector store {{connection}} refused the call: a limit was reached ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -49275,9 +50231,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Vector store {{store}} did not finish the call in time ({{op}})",
+      "message": "Vector store {{connection}} did not finish the call in time ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -49292,9 +50248,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Vector store {{store}} is unavailable ({{op}})",
+      "message": "Vector store {{connection}} is unavailable ({{op}})",
       "params": [
-        "store",
+        "connection",
         "op"
       ]
     },
@@ -49942,7 +50898,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 207,
+      "line": 212,
       "targets": [
         "method"
       ]
@@ -49954,7 +50910,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 203,
+      "line": 208,
       "targets": [
         "method"
       ]
@@ -49966,7 +50922,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 211,
+      "line": 216,
       "targets": [
         "method"
       ]
@@ -49978,7 +50934,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 182,
+      "line": 187,
       "targets": [
         "method"
       ]
@@ -50068,9 +51024,25 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 174,
+      "line": 179,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.websocket.WsErrorFilter",
+      "kind": "decorator",
+      "name": "WsErrorFilter",
+      "package": "@leyyo/websocket",
+      "repo": "websocket-mono",
+      "source": "workspaces/base/src/ws/error-filters.ts",
+      "line": 54,
+      "targets": [
+        "class",
+        "method"
+      ],
+      "contexts": [
+        "ws"
       ]
     },
     {
@@ -50188,9 +51160,9 @@
       "source": "workspaces/base/src/errors/widecolumn-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Wide-column database {{database}} refused the credentials or a right ({{op}})",
+      "message": "Wide-column database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -50226,9 +51198,9 @@
       "source": "workspaces/base/src/errors/widecolumn-database.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "Wide-column database {{database}} failed ({{op}})",
+      "message": "Wide-column database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -50241,9 +51213,9 @@
       "source": "workspaces/base/src/errors/widecolumn-query.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "Wide-column database {{database}} could not run the operation ({{op}})",
+      "message": "Wide-column database {{connection}} could not run the operation ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -50258,9 +51230,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "Wide-column database {{database}} refused the operation: a limit was reached ({{op}})",
+      "message": "Wide-column database {{connection}} refused the operation: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -50275,9 +51247,9 @@
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "Wide-column database {{database}} did not finish the operation in time ({{op}})",
+      "message": "Wide-column database {{connection}} did not finish the operation in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -50292,9 +51264,9 @@
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "Wide-column database {{database}} is unavailable ({{op}})",
+      "message": "Wide-column database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     }

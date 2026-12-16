@@ -92,7 +92,11 @@ function plan(v, curated, tag, format) {
   const call = `@${v.name}(${ex.args ?? ''})`;
   const dto = { fqn: ex.dto, name: dtoOf(ex.dto) };
   if (ex.type === 'class') {
-    const names = value;
+    // the keys of the class: the names a key rule lists, or the fields a comparison names
+    // (`{ field, op, other }` of CompareFields, one or a list)
+    const names = (Array.isArray(value) ? value : [value]).flatMap((n) =>
+      typeof n === 'string' ? [n] : [n.field, n.other],
+    );
     return { kind: 'class', call, names, tag, typeArg, dto };
   }
   const tsType = format ? PRIMITIVE_TS[format.primitive] : TS_TYPES[ex.type];

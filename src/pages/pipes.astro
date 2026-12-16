@@ -166,6 +166,15 @@ const altsOf = (c: Card): { name: string; text: string }[] => {
     strength checks, or a slug from a title that passed its own.
   </p>
   <p>
+    A pipe may allow more than one mode. The text pipes (<code>Trim</code>, <code>Lowercase</code>,
+    <code>Uppercase</code>, <code>Replace</code>, <code>PadStart</code> and the others) run on input
+    by default and, where a use says so, on the copy that is sent instead:{' '}
+    <code>{"@Uppercase(undefined, { mode: 'response' })"}</code>. The other pipes keep their one
+    mode, and a mode a pipe does not allow is a developer error where the decorator is written (
+    <code>leyyo.core.pipe.mode-not-allowed</code>): a <code>Default</code> has no meaning in an
+    answer. The cards below show each pipe in its default mode.
+  </p>
+  <p>
     In NestJS a <code>@Transform</code> of class-transformer runs on the way in (with the
     <code>transform</code> option of <code>ValidationPipe</code>) and again on the way out (with
     <code>ClassSerializerInterceptor</code>), unless it says <code>toClassOnly</code> or

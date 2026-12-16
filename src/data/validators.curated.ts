@@ -897,6 +897,15 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     zod: 'z.iban()',
   },
   {
+    fqn: 'leyyo.rule.IsTckn',
+    family: 'format',
+    checks:
+      'A Turkish citizen number (T.C. kimlik numarası): eleven digits, the first not 0, with right check digits. It says nothing about whether the number was given to anyone.',
+    example: { dto: 'velo.people.Person', field: 'citizenNumber', type: 'string' },
+    cv: "@IsIdentityCard('TR')",
+    nestNote: 'zod has none; a .refine() with the check digits written by hand',
+  },
+  {
     fqn: 'leyyo.rule.IsCardNumber',
     family: 'format',
     checks: 'A payment card number, 12-19 digits, Luhn.',
@@ -1150,6 +1159,19 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
       field: 'contact',
       type: 'class',
       args: "['email', 'phone']",
+    },
+    nestNote: 'none; a custom class-level validator, or a .refine() on the zod object',
+  },
+  {
+    fqn: 'leyyo.rule.CompareFields',
+    family: 'cross-field',
+    checks:
+      'Two fields of one object compared: equal, or in order (`eq`, `gt`, ...). A field left out passes; values of two kinds fail; the first comparison that fails names its fields.',
+    example: {
+      dto: 'velo.rental.Rental',
+      field: 'period',
+      type: 'class',
+      args: "{ field: 'endedAt', op: 'gt', other: 'startedAt' }",
     },
     nestNote: 'none; a custom class-level validator, or a .refine() on the zod object',
   },

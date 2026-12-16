@@ -1,0 +1,51 @@
+---
+/**
+ * The error reports page: `@leyyo/error` and `@leyyo/error-sentry` of leyyo/error-mono, which send
+ * the errors of a service to an outside tracker. The examples are in
+ * `src/data/error-reports.curated.ts`; their outputs are in
+ * `src/data/error-reports.generated.json`, written by `npm run examples:generate error-reports`
+ * by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/error-reports.generated.json';
+import { ERROR_REPORTS_SECTIONS } from '../data/error-reports.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Error reports',
+    description: `How a ${line.label} service sends its errors to an outside tracker: every 5xx and developer error, the 4xx its name rules choose, masked, with the call's context; Sentry, or a target of your own.`,
+  }}
+  headings={ERROR_REPORTS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <code>@leyyo/error</code> sends the errors of a service to an outside error tracker, and{' '}
+    <code>@leyyo/error-sentry</code> is its Sentry target. The error classes themselves are part of{' '}
+    <code>@leyyo/core</code> and have <a href="/error-classes/">a page of their own</a>. Each
+    example is a small piece of a bike rental app, Velo. It runs as it is shown, against the
+    packages, with a target that keeps the reports instead of a tracker; a <code>// →</code> comment
+    shows what a line printed, and a longer value is shown under the code.
+  </p>
+
+  {ERROR_REPORTS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="error-reports" natural />
+  ))}
+
+  <p class="ly-note">
+    NestJS and Sentry are projects of their own authors; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

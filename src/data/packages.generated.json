@@ -161,7 +161,8 @@
           "stability": "stable",
           "tags": [
             "broker",
-            "kafka"
+            "kafka",
+            "node-only"
           ]
         },
         {
@@ -193,7 +194,8 @@
           "stability": "stable",
           "tags": [
             "broker",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -317,7 +319,8 @@
             "storage",
             "object-storage",
             "gridfs",
-            "mongodb"
+            "mongodb",
+            "node-only"
           ]
         },
         {
@@ -387,7 +390,8 @@
             "object-storage",
             "file-system",
             "sftp",
-            "ssh"
+            "ssh",
+            "node-only"
           ]
         },
         {
@@ -411,7 +415,8 @@
           "stability": "stable",
           "tags": [
             "bucket",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -459,7 +464,8 @@
           "stability": "experimental",
           "tags": [
             "cache",
-            "redis"
+            "redis",
+            "node-only"
           ]
         },
         {
@@ -479,7 +485,8 @@
           "stability": "stable",
           "tags": [
             "cache",
-            "redis"
+            "redis",
+            "node-only"
           ]
         },
         {
@@ -489,7 +496,19 @@
           "stability": "stable",
           "tags": [
             "cache",
-            "testing"
+            "testing",
+            "node-only"
+          ]
+        },
+        {
+          "name": "@leyyo/cache-upstash",
+          "description": "The Upstash Redis driver of the Leyyo cache: a named connection to Upstash Redis over its REST API",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "cache",
+            "redis",
+            "upstash"
           ]
         }
       ]
@@ -687,7 +706,8 @@
           "tags": [
             "caller",
             "testing",
-            "memory-store"
+            "memory-store",
+            "node-only"
           ]
         },
         {
@@ -712,7 +732,9 @@
           "description": "The leyyo-build bin of a Leyyo package: writes its static manifest (dist/leyyo.manifest.json) at the end of its build, and its GraphQL SDL (dist/schema.graphql) when it asks for it",
           "type": "x-be-component",
           "stability": "stable",
-          "tags": []
+          "tags": [
+            "node-only"
+          ]
         },
         {
           "name": "@leyyo/cli",
@@ -722,7 +744,8 @@
           "tags": [
             "cli",
             "monorepo",
-            "publish"
+            "publish",
+            "node-only"
           ]
         },
         {
@@ -733,7 +756,8 @@
           "tags": [
             "eslint",
             "eslint-plugin",
-            "eslintplugin"
+            "eslintplugin",
+            "node-only"
           ]
         },
         {
@@ -743,7 +767,8 @@
           "stability": "stable",
           "tags": [
             "manifest",
-            "ts-morph"
+            "ts-morph",
+            "node-only"
           ]
         },
         {
@@ -753,7 +778,8 @@
           "stability": "stable",
           "tags": [
             "cli",
-            "bin"
+            "bin",
+            "node-only"
           ]
         },
         {
@@ -761,7 +787,9 @@
           "description": "JSON schemas (draft 2020-12) of the Leyyo files (texts, settings, cluster.yaml) for completion in VS Code and IntelliJ; leyyo editor maps them",
           "type": "x-be-component",
           "stability": "stable",
-          "tags": []
+          "tags": [
+            "node-only"
+          ]
         },
         {
           "name": "@leyyo/cli-ts",
@@ -769,6 +797,7 @@
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
+            "node-only",
             "typescript-plugin",
             "language-service"
           ]
@@ -781,7 +810,8 @@
           "tags": [
             "create",
             "scaffold",
-            "monorepo"
+            "monorepo",
+            "node-only"
           ]
         }
       ]
@@ -892,7 +922,8 @@
           "tags": [
             "columnar",
             "database",
-            "duckdb"
+            "duckdb",
+            "node-only"
           ]
         },
         {
@@ -948,7 +979,8 @@
           "stability": "stable",
           "tags": [
             "columnar",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -1078,7 +1110,8 @@
           "stability": "stable",
           "tags": [
             "delayed",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -1188,7 +1221,8 @@
           "stability": "experimental",
           "tags": [
             "document",
-            "couchbase"
+            "couchbase",
+            "node-only"
           ]
         },
         {
@@ -1232,7 +1266,8 @@
           "stability": "experimental",
           "tags": [
             "document",
-            "mongodb"
+            "mongodb",
+            "node-only"
           ]
         },
         {
@@ -1242,7 +1277,8 @@
           "stability": "stable",
           "tags": [
             "document",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -1327,7 +1363,8 @@
             "email",
             "gmail",
             "google-workspace",
-            "http"
+            "http",
+            "node-only"
           ]
         },
         {
@@ -1372,7 +1409,8 @@
             "email",
             "oracle",
             "oci",
-            "email-delivery"
+            "email-delivery",
+            "node-only"
           ]
         },
         {
@@ -1439,7 +1477,8 @@
           "tags": [
             "email",
             "smtp",
-            "nodemailer"
+            "nodemailer",
+            "node-only"
           ]
         },
         {
@@ -1473,7 +1512,8 @@
           "stability": "stable",
           "tags": [
             "email",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -1542,7 +1582,8 @@
           "stability": "stable",
           "tags": [
             "entity",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -1565,6 +1606,34 @@
             "authorization",
             "entity",
             "acl"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "error-mono",
+      "description": "Error reporting of the Leyyo platform for Node.js: chosen errors of the calls go, masked, to an outside error tracker (Sentry first) or an error server of your own",
+      "packages": [
+        {
+          "name": "@leyyo/error",
+          "description": "Error reporting of the Leyyo platform: chosen errors of the calls go, masked, with the call context, to a replaceable target (an outside tracker or an error server); not the error classes, which live in @leyyo/core",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "errors",
+            "error-reports",
+            "error-tracking"
+          ]
+        },
+        {
+          "name": "@leyyo/error-sentry",
+          "description": "The Sentry driver of the Leyyo error reporting: the reports of @leyyo/error as Sentry events, @sentry/node loaded on first use",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "errors",
+            "sentry",
+            "error-tracking"
           ]
         }
       ]
@@ -1666,7 +1735,8 @@
           "stability": "stable",
           "tags": [
             "file",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -1944,7 +2014,8 @@
           "stability": "stable",
           "tags": [
             "graphdb",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -2018,7 +2089,8 @@
           "tags": [
             "grpc",
             "connect",
-            "provider"
+            "provider",
+            "node-only"
           ]
         },
         {
@@ -2029,7 +2101,8 @@
           "tags": [
             "grpc",
             "grpc-js",
-            "provider"
+            "provider",
+            "node-only"
           ]
         },
         {
@@ -2039,7 +2112,8 @@
           "stability": "stable",
           "tags": [
             "grpc",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -2050,7 +2124,8 @@
           "tags": [
             "grpc",
             "grpc-web",
-            "connect"
+            "connect",
+            "node-only"
           ]
         }
       ]
@@ -2104,7 +2179,8 @@
           "tags": [
             "http",
             "http-client",
-            "axios"
+            "axios",
+            "node-only"
           ]
         },
         {
@@ -2126,7 +2202,8 @@
           "tags": [
             "http",
             "http-client",
-            "got"
+            "got",
+            "node-only"
           ]
         },
         {
@@ -2160,7 +2237,8 @@
           "tags": [
             "http",
             "http-client",
-            "superagent"
+            "superagent",
+            "node-only"
           ]
         },
         {
@@ -2170,7 +2248,8 @@
           "stability": "stable",
           "tags": [
             "http",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -2181,7 +2260,8 @@
           "tags": [
             "http",
             "http-client",
-            "undici"
+            "undici",
+            "node-only"
           ]
         }
       ]
@@ -2261,7 +2341,8 @@
           "stability": "stable",
           "tags": [
             "i18n",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -2286,7 +2367,9 @@
           "description": "The base of the Leyyo legacy connections (SFTP, SSH, FTP, LDAP, SOAP, IMAP): lifecycle, pool, setup, errors and the shared file types",
           "type": "x-be-component",
           "stability": "stable",
-          "tags": []
+          "tags": [
+            "node-only"
+          ]
         },
         {
           "name": "@leyyo/legacy-ftp",
@@ -2297,7 +2380,8 @@
             "legacy",
             "ftp",
             "ftps",
-            "file-transfer"
+            "file-transfer",
+            "node-only"
           ]
         },
         {
@@ -2309,7 +2393,8 @@
             "legacy",
             "imap",
             "mail",
-            "mailbox"
+            "mailbox",
+            "node-only"
           ]
         },
         {
@@ -2321,7 +2406,8 @@
             "legacy",
             "ldap",
             "directory",
-            "active-directory"
+            "active-directory",
+            "node-only"
           ]
         },
         {
@@ -2333,7 +2419,8 @@
             "legacy",
             "sftp",
             "ssh",
-            "file-transfer"
+            "file-transfer",
+            "node-only"
           ]
         },
         {
@@ -2346,7 +2433,8 @@
             "soap",
             "wsdl",
             "web-services",
-            "ws-security"
+            "ws-security",
+            "node-only"
           ]
         },
         {
@@ -2358,7 +2446,8 @@
             "legacy",
             "ssh",
             "exec",
-            "remote-command"
+            "remote-command",
+            "node-only"
           ]
         }
       ]
@@ -2471,7 +2560,8 @@
           "tags": [
             "llm",
             "ai",
-            "ollama"
+            "ollama",
+            "node-only"
           ]
         },
         {
@@ -2504,7 +2594,8 @@
           "stability": "stable",
           "tags": [
             "llm",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -2553,7 +2644,8 @@
           "stability": "stable",
           "tags": [
             "lock",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -2562,6 +2654,18 @@
       "repo": "log-mono",
       "description": "Log providers of the Leyyo platform for Node.js: writers and schemas",
       "packages": [
+        {
+          "name": "@leyyo/log-console",
+          "description": "The console log writer of the Leyyo platform: lines to the console by level, for runtimes without process.stdout",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "log",
+            "console",
+            "edge",
+            "provider"
+          ]
+        },
         {
           "name": "@leyyo/log-ecs",
           "description": "Leyyo log schema for Elastic: Elastic Common Schema lines and the Elasticsearch index template",
@@ -2585,13 +2689,26 @@
           ]
         },
         {
+          "name": "@leyyo/log-otel",
+          "description": "Leyyo log writer to OpenTelemetry logs: every line over OTLP, joined to the span of its call",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "log",
+            "opentelemetry",
+            "otlp",
+            "node-only"
+          ]
+        },
+        {
           "name": "@leyyo/log-pino",
           "description": "Leyyo log writer on pino: lines in the active schema, written through pino and its transports",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
             "log",
-            "pino"
+            "pino",
+            "node-only"
           ]
         },
         {
@@ -2656,7 +2773,8 @@
           "tags": [
             "mqtt",
             "broker",
-            "aedes"
+            "aedes",
+            "node-only"
           ]
         },
         {
@@ -2687,7 +2805,8 @@
           "stability": "stable",
           "tags": [
             "mqtt",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -2729,7 +2848,8 @@
             "newsql",
             "database",
             "spanner",
-            "gcp"
+            "gcp",
+            "node-only"
           ]
         },
         {
@@ -2803,7 +2923,8 @@
             "odm",
             "mongoose",
             "mongodb",
-            "database"
+            "database",
+            "node-only"
           ]
         },
         {
@@ -2827,7 +2948,8 @@
             "orm",
             "sequelize",
             "sql",
-            "database"
+            "database",
+            "node-only"
           ]
         },
         {
@@ -2891,7 +3013,8 @@
           "stability": "stable",
           "tags": [
             "outbox",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -3082,7 +3205,8 @@
           "stability": "stable",
           "tags": [
             "payment",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -3168,7 +3292,8 @@
           "stability": "experimental",
           "tags": [
             "pubsub",
-            "redis"
+            "redis",
+            "node-only"
           ]
         },
         {
@@ -3178,7 +3303,8 @@
           "stability": "stable",
           "tags": [
             "pubsub",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -3216,7 +3342,8 @@
           "tags": [
             "queue",
             "bullmq",
-            "redis"
+            "redis",
+            "node-only"
           ]
         },
         {
@@ -3227,7 +3354,8 @@
           "tags": [
             "queue",
             "pg-boss",
-            "postgres"
+            "postgres",
+            "node-only"
           ]
         },
         {
@@ -3249,7 +3377,8 @@
           "stability": "stable",
           "tags": [
             "queue",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -3283,7 +3412,8 @@
           "stability": "experimental",
           "tags": [
             "record",
-            "couchbase"
+            "couchbase",
+            "node-only"
           ]
         },
         {
@@ -3323,7 +3453,8 @@
           "stability": "experimental",
           "tags": [
             "record",
-            "mongodb"
+            "mongodb",
+            "node-only"
           ]
         },
         {
@@ -3334,7 +3465,8 @@
           "tags": [
             "record",
             "mssql",
-            "sqlserver"
+            "sqlserver",
+            "node-only"
           ]
         },
         {
@@ -3354,7 +3486,8 @@
           "stability": "experimental",
           "tags": [
             "record",
-            "oracle"
+            "oracle",
+            "node-only"
           ]
         },
         {
@@ -3385,7 +3518,8 @@
           "stability": "stable",
           "tags": [
             "record",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -3448,6 +3582,17 @@
             "sanitize",
             "xss",
             "nosql-injection"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-standard",
+          "description": "Standard Schema for the Leyyo platform: any schema library with ~standard.validate, its issues as validation errors of @leyyo/core",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "rule",
+            "standard-schema",
+            "validation"
           ]
         },
         {
@@ -3543,7 +3688,8 @@
           "stability": "stable",
           "tags": [
             "scanner",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -3635,7 +3781,8 @@
           "stability": "stable",
           "tags": [
             "scheduler",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -3686,7 +3833,8 @@
           "tags": [
             "search",
             "full-text-search",
-            "couchbase"
+            "couchbase",
+            "node-only"
           ]
         },
         {
@@ -3778,7 +3926,8 @@
             "search",
             "full-text-search",
             "mongodb",
-            "atlas-search"
+            "atlas-search",
+            "node-only"
           ]
         },
         {
@@ -3824,7 +3973,8 @@
             "search",
             "full-text-search",
             "redis",
-            "redisearch"
+            "redisearch",
+            "node-only"
           ]
         },
         {
@@ -3845,7 +3995,8 @@
           "stability": "stable",
           "tags": [
             "search",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -3961,7 +4112,8 @@
           "tags": [
             "server",
             "express",
-            "provider"
+            "provider",
+            "node-only"
           ]
         },
         {
@@ -3972,7 +4124,8 @@
           "tags": [
             "server",
             "fastify",
-            "provider"
+            "provider",
+            "node-only"
           ]
         },
         {
@@ -4032,7 +4185,8 @@
           "tags": [
             "http",
             "node-http",
-            "provider"
+            "provider",
+            "node-only"
           ]
         },
         {
@@ -4054,7 +4208,8 @@
           "stability": "stable",
           "tags": [
             "server",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -4252,7 +4407,8 @@
           "stability": "stable",
           "tags": [
             "sms",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -4349,7 +4505,8 @@
           "tags": [
             "sql",
             "database",
-            "mssql"
+            "mssql",
+            "node-only"
           ]
         },
         {
@@ -4371,7 +4528,8 @@
           "tags": [
             "sql",
             "database",
-            "oracle"
+            "oracle",
+            "node-only"
           ]
         },
         {
@@ -4393,7 +4551,8 @@
           "tags": [
             "sql",
             "database",
-            "sqlite"
+            "sqlite",
+            "node-only"
           ]
         },
         {
@@ -4403,7 +4562,8 @@
           "stability": "stable",
           "tags": [
             "sql",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]
@@ -4546,7 +4706,8 @@
           "tags": [
             "timeseries",
             "database",
-            "mongodb"
+            "mongodb",
+            "node-only"
           ]
         },
         {
@@ -4581,7 +4742,8 @@
             "timeseries",
             "database",
             "redis",
-            "redistimeseries"
+            "redistimeseries",
+            "node-only"
           ]
         },
         {
@@ -4591,7 +4753,8 @@
           "stability": "stable",
           "tags": [
             "timeseries",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -4794,7 +4957,8 @@
           "tags": [
             "vector",
             "database",
-            "couchbase"
+            "couchbase",
+            "node-only"
           ]
         },
         {
@@ -4864,7 +5028,8 @@
             "vector",
             "database",
             "mongodb",
-            "atlas"
+            "atlas",
+            "node-only"
           ]
         },
         {
@@ -4909,7 +5074,8 @@
           "tags": [
             "vector",
             "database",
-            "redis"
+            "redis",
+            "node-only"
           ]
         },
         {
@@ -4921,7 +5087,8 @@
             "vector",
             "database",
             "sqlite",
-            "sqlite-vec"
+            "sqlite-vec",
+            "node-only"
           ]
         },
         {
@@ -4931,7 +5098,8 @@
           "stability": "stable",
           "tags": [
             "vector",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -5028,7 +5196,8 @@
           "stability": "stable",
           "tags": [
             "webhook",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -5095,7 +5264,8 @@
           "stability": "stable",
           "tags": [
             "websocket",
-            "testing"
+            "testing",
+            "node-only"
           ]
         },
         {
@@ -5159,7 +5329,8 @@
             "database",
             "bigtable",
             "google-cloud",
-            "gcp"
+            "gcp",
+            "node-only"
           ]
         },
         {
@@ -5172,7 +5343,8 @@
             "database",
             "cassandra",
             "scylladb",
-            "keyspaces"
+            "keyspaces",
+            "node-only"
           ]
         },
         {
@@ -5207,7 +5379,8 @@
           "stability": "stable",
           "tags": [
             "widecolumn",
-            "testing"
+            "testing",
+            "node-only"
           ]
         }
       ]

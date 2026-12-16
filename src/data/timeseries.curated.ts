@@ -388,6 +388,50 @@ await app.stop(); // hide`,
     nest: 'A lock in another store, or none: two pods downsampling at once write each bucket twice.',
   },
   {
+    id: 'policies',
+    level: 'scale',
+    label: 'Retention and downsampling, as migration steps',
+    summary:
+      "How long points stay and which coarser series the database keeps are steps of a migration, versioned and reviewed with the rest of the database, never options of a connection. `timeseriesPolicies` of `@leyyo/timeseries-migrate` sets them, in each database’s own way. `retain(db, { measurement?, keepMs })` has the database drop older points; `keepMs: 0` keeps them for ever, and running it again replaces the retention. `downsample(db, { measurement, into, fields, fn, everyMs, tags, keepMs? })` has the database keep buckets of `everyMs` (aligned to the epoch) of each field in the measurement `into`, with `fn` (`avg`, `min`, `max`, `sum`, `count`, `first`, `last`); `range({ measurement: 'charge_1h' })` reads them like any measurement. `tags` says what the buckets keep: `'all'` keeps every series apart, a list keeps those tags and aggregates the series that differ only in the others. Running it again leaves an existing `into` as it is; a changed rule is a new `into`.\n\n**Checked first, never silent.** A wrong value (a negative `keepMs`, `into` equal to `measurement`, no fields, a tag that is no label name) is the developer error `leyyo.timeseries.invalid-policy`, before anything reaches the database. A driver or a server that cannot hold a policy fails the step, which stays unrecorded, with a developer error whose hint says why and whose fix says what to do instead: `leyyo.timeseries.no-retention`, `leyyo.timeseries.no-downsampling`, `leyyo.timeseries.retention-scope`, `leyyo.timeseries.downsampling-tags`.\n\n**Per driver.** Redis: `TS.ALTER ... RETENTION` per measurement, kept for series made later, and `TS.CREATERULE` per series (`tags: 'all'` only). PostgreSQL on TimescaleDB: `add_retention_policy` and a continuous aggregate (`tags` a list); without TimescaleDB neither. QuestDB: the table’s TTL in whole hours and a materialized view. InfluxDB 3: a retention of the whole database in whole seconds (no `measurement`), no downsampling. MongoDB: `expireAfterSeconds` per measurement, no downsampling. VictoriaMetrics refuses both (its retention is a server flag). The memory driver only records them (`store.retentions()`, `store.downsamplings()`), for tests.",
+    examples: [
+      {
+        id: 'timeseries-policies',
+        title: 'Raw charge readings for 30 days, hourly averages for a year',
+        intro:
+          'The charging stations of Velo write a reading every few seconds. The dashboard of last year needs hourly averages per station, not every reading.',
+        source: 'timeseries-mono workspaces/migrate/README.md "Retention and downsampling"',
+        kind: 'code',
+        code: `// src/migrations/0003-charge-policies.ts
+import { timeseriesMigrations, timeseriesPolicies } from '@leyyo/timeseries-migrate';
+
+const DAY = 86_400_000;
+
+timeseriesMigrations.define({
+  connection: 'main',
+  version: 3,
+  name: 'charge-policies',
+  up: async (db) => {
+    // Raw readings for 30 days.
+    await timeseriesPolicies.retain(db, { measurement: 'charge', keepMs: 30 * DAY });
+    // Hourly averages per station for a year.
+    await timeseriesPolicies.downsample(db, {
+      measurement: 'charge',
+      into: 'charge_1h',
+      fields: ['kwh', 'voltage'],
+      fn: 'avg',
+      everyMs: 3_600_000,
+      tags: ['station'],
+      keepMs: 365 * DAY,
+    });
+  },
+});`,
+        result:
+          'On TimescaleDB: a retention policy on charge and a continuous aggregate charge_1h. On MongoDB the step fails with leyyo.timeseries.no-downsampling and stays unrecorded.',
+      },
+    ],
+    nest: 'Retention and continuous aggregates written as SQL or shell per database, outside the application.',
+  },
+  {
     id: 'query',
     level: 'scale',
     label: 'Queries in the database’s language',
