@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Leyyo",
-  "description": "A TypeScript platform for Node.js services: standard decorators, dependency injection without modules, DTOs with types and rules, error classes told apart by name, config from the environment, and one contract for every data source, transport and HTTP framework.",
+  "description": "A TypeScript framework for Node.js services: standard decorators, dependency injection without modules, DTOs with types and rules, error classes told apart by name, config from the environment, and one contract for every data source, transport and HTTP framework.",
   "rules": [
     "Tell errors apart by their class, never by a code: throw an error class with a status and params, and catch it with instanceof.",
     "Lists take limit and offset in the query and answer { items, pagination }; searches, filters and sorts go in the body of POST .../filter.",

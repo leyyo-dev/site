@@ -245,7 +245,7 @@ function main() {
   const index = [
     '# Leyyo',
     '',
-    '> A TypeScript platform for Node.js services: decorators, providers and rules for HTTP, data, events, security and the rest of a service, documented from running code.',
+    '> A TypeScript framework for Node.js services: decorators, providers and rules for HTTP, data, events, security and the rest of a service, documented from running code.',
     '',
     `Every page of ${ORIGIN} has a Markdown twin at its address with \`.md\` (\`${ORIGIN}/sql/\` -> \`${ORIGIN}/sql.md\`).`,
     '',

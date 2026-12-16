@@ -38,7 +38,7 @@ export default defineConfig({
     }),
     starlight({
       title: 'Leyyo',
-      description: 'Thin core, growing edges. A TypeScript platform for Node.js services.',
+      description: 'Thin core, growing edges. A TypeScript framework for Node.js services.',
       logo: {
         light: './src/assets/leyyo-logo-light.svg',
         dark: './src/assets/leyyo-logo-dark.svg',
