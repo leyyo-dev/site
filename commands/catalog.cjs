@@ -42,6 +42,20 @@ function workspaces() {
 }
 
 /**
+ * The workspaces the lists of the site show: without the private ones (`"private": true`: an
+ * application, an example, a test-only workspace), which are never published (the user,
+ * 2026-12-16). Linking and running still use `workspaces()`.
+ */
+function publicWorkspaces() {
+  const map = new Map();
+  for (const [name, dir] of workspaces()) {
+    const json = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    if (json.private !== true) map.set(name, dir);
+  }
+  return map;
+}
+
+/**
  * Makes every `@leyyo/*` import resolve to its own repository: a folder of links
  * (`node_modules/@leyyo/x` → the workspace), from which the import is resolved again. Other
  * imports resolve as usual, from the repository of the importing file; `graphql` from
@@ -185,6 +199,7 @@ module.exports = {
   RULE_TYPES,
   dtoOf,
   workspaces,
+  publicWorkspaces,
   linkPackages,
   publicRules,
   manifestEntries,

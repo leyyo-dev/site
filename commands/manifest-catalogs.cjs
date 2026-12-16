@@ -37,6 +37,7 @@ const {
   SITE,
   LEYYO,
   workspaces,
+  publicWorkspaces,
   linkPackages,
   manifestEntries,
   fail,
@@ -383,10 +384,10 @@ function driverAreaOf({ pkg, entry }, drivers, folders, seen = new Set()) {
 }
 
 async function main(isCheck) {
-  const all = manifestEntries(workspaces());
+  const all = manifestEntries(publicWorkspaces());
   const runtime = await runtimeFields(all.filter((x) => x.entry.kind === 'config'));
   const live = runtime.fields;
-  const folders = workspaces();
+  const folders = publicWorkspaces();
   const named = namedAreas(folders);
   // A migrate package of an area runs migrations; it is no driver.
   const isNamedConfig = (pkg) =>

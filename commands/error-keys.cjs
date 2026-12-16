@@ -45,6 +45,27 @@ function sourcesOf(dir, out = []) {
   return out;
 }
 
+const privateCache = new Map();
+/**
+ * Whether a file belongs to a private package (`"private": true` in its nearest package.json: an
+ * application, an example), which is never published, so its keys are not listed (the user,
+ * 2026-12-16). A monorepo root is private too, but its sources live in its workspaces.
+ */
+function isPrivateFile(file) {
+  let dir = path.dirname(file);
+  while (dir.startsWith(LEYYO) && dir !== LEYYO) {
+    if (privateCache.has(dir)) return privateCache.get(dir);
+    const json = path.join(dir, 'package.json');
+    if (fs.existsSync(json)) {
+      const found = JSON.parse(fs.readFileSync(json, 'utf8')).private === true;
+      privateCache.set(dir, found);
+      return found;
+    }
+    dir = path.dirname(dir);
+  }
+  return false;
+}
+
 const packageCache = new Map();
 /** The `@leyyo/*` package a file belongs to: its nearest package.json. */
 function packageOf(file) {
@@ -188,6 +209,7 @@ function scan() {
     const root = path.join(LEYYO, repo);
     if (SKIP.has(repo) || repo.startsWith('.') || !fs.statSync(root).isDirectory() || !fs.existsSync(path.join(root, 'package.json'))) continue;
     for (const file of sourcesOf(root).sort()) {
+      if (isPrivateFile(file)) continue;
       const text = fs.readFileSync(file, 'utf8');
       if (!/Developer(Error|Warning)|setupError|developerWarnings|hint|fix/.test(text)) continue;
       const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);

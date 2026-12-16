@@ -1011,26 +1011,6 @@
       "line": 65
     },
     {
-      "name": "hashOf",
-      "call": "OrderBook#hashOf",
-      "package": "@leyyo/nest-vs-leyyo-shared",
-      "repo": "nest-vs-leyyo-mono",
-      "signature": "(password: string) => string",
-      "doc": "The hash of a password, as a sign-up keeps it.",
-      "file": "workspaces/shared/src/shop-data.ts",
-      "line": 100
-    },
-    {
-      "name": "hashOf",
-      "call": "ShopData#hashOf",
-      "package": "@leyyo/nest-vs-leyyo-shared",
-      "repo": "nest-vs-leyyo-mono",
-      "signature": "(password: string) => string",
-      "doc": "The hash of a password, as a sign-up keeps it.",
-      "file": "workspaces/shared/src/shop-data.ts",
-      "line": 100
-    },
-    {
       "name": "heldOf",
       "call": "unionMembers.heldOf",
       "package": "@leyyo/core",
@@ -2951,16 +2931,6 @@
       "line": 593
     },
     {
-      "name": "ruleOf",
-      "call": "errorWatchRegistry.ruleOf",
-      "package": "@leyyo/playbook-hook",
-      "repo": "playbook-mono",
-      "signature": "(service: string, name: string) => ErrorRule | undefined",
-      "doc": "The rule a raised error of a service follows.",
-      "file": "workspaces/hook/src/error-watch/error-watch-registry.ts",
-      "line": 316
-    },
-    {
       "name": "rulesOf",
       "call": "rulesOf",
       "package": "@leyyo/core",
@@ -3169,16 +3139,6 @@
       "doc": "The statement label of a SQL query.",
       "file": "workspaces/base/src/metrics.ts",
       "line": 64
-    },
-    {
-      "name": "stateOf",
-      "call": "loggerRegistry.stateOf",
-      "package": "@leyyo/playbook-hook",
-      "repo": "playbook-mono",
-      "signature": "(service?: string) => { version: number; levels: Record<string, LogLevel>; }",
-      "doc": "The whole state of a service, the answer of `logger.levels`.",
-      "file": "workspaces/hook/src/logger/logger-registry.ts",
-      "line": 241
     },
     {
       "name": "statusOf",
@@ -3599,16 +3559,6 @@
       "doc": "One warning per object of `removed` that went before its `removeIn`.",
       "file": "workspaces/build/src/removed-ledger.ts",
       "line": 63
-    },
-    {
-      "name": "watchOf",
-      "call": "errorWatchRegistry.watchOf",
-      "package": "@leyyo/playbook-hook",
-      "repo": "playbook-mono",
-      "signature": "(service?: string) => { version: number; on: string[]; off: string[]; }",
-      "doc": "The whole watch of a service, the answer of `errors.watched`.",
-      "file": "workspaces/hook/src/error-watch/error-watch-registry.ts",
-      "line": 338
     }
   ]
 }

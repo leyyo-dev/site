@@ -14032,76 +14032,6 @@
       ]
     },
     {
-      "name": "HistoryConfig",
-      "fqn": "leyyo.history.service.HistoryConfig",
-      "package": "@leyyo/history-service",
-      "prefix": "HISTORY",
-      "fields": [
-        {
-          "name": "entities",
-          "env": "HISTORY_ENTITIES",
-          "type": "List<leyyo.core.PlainText>",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "fromBeginning",
-          "env": "HISTORY_FROM_BEGINNING",
-          "type": "boolean",
-          "initial": "true",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "brokerDriver",
-          "env": "HISTORY_BROKER_DRIVER",
-          "type": "leyyo.history.service.HistoryBrokerDriver",
-          "initial": "'kafka'",
-          "isOptional": false,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "name": "PrjConfig",
-      "fqn": "leyyo.history.service.PrjConfig",
-      "package": "@leyyo/history-service",
-      "prefix": "PRJ",
-      "fields": [
-        {
-          "name": "contextPath",
-          "env": "PRJ_CONTEXT_PATH",
-          "type": "leyyo.core.PlainText",
-          "initial": "'history-service'",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "subDomain",
-          "env": "PRJ_SUB_DOMAIN",
-          "type": "leyyo.core.PlainText | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "host",
-          "env": "PRJ_HOST",
-          "type": "leyyo.core.PlainText",
-          "initial": "'0.0.0.0'",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "port",
-          "env": "PRJ_PORT",
-          "type": "leyyo.core.Integer",
-          "initial": "7252",
-          "isOptional": false,
-          "isSecret": false
-        }
-      ]
-    },
-    {
       "name": "HttpClientDefaultConfig",
       "fqn": "leyyo.http.HttpClientDefaultConfig",
       "package": "@leyyo/http",
@@ -17884,30 +17814,6 @@
           "name": "insecure",
           "env": "PAYMENT_WECHATPAY_INSECURE",
           "type": "TransportInsecureConfig",
-          "isOptional": false,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "name": "PlaygroundConfig",
-      "fqn": "leyyo.playground.PlaygroundConfig",
-      "package": "@leyyo/playground",
-      "prefix": "PLAYGROUND",
-      "fields": [
-        {
-          "name": "greeting",
-          "env": "PLAYGROUND_GREETING",
-          "type": "leyyo.core.PlainText",
-          "initial": "'Hello from Leyyo'",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "volume",
-          "env": "PLAYGROUND_VOLUME",
-          "type": "leyyo.core.Integer",
-          "initial": "5",
           "isOptional": false,
           "isSecret": false
         }
@@ -27560,16 +27466,6 @@
       "fqn": "leyyo.history.HistoryEvent",
       "package": "@leyyo/history-contracts",
       "values": []
-    },
-    {
-      "name": "HistoryBrokerDriver",
-      "fqn": "leyyo.history.service.HistoryBrokerDriver",
-      "package": "@leyyo/history-service",
-      "values": [
-        "kafka",
-        "nats",
-        "rabbitmq"
-      ]
     },
     {
       "name": "DurationKind",
@@ -40495,52 +40391,6 @@
       ]
     },
     {
-      "fqn": "leyyo.history.service.HistoryBrokerDriver",
-      "kind": "literal",
-      "name": "HistoryBrokerDriver",
-      "package": "@leyyo/history-service",
-      "repo": "history-mono",
-      "source": "workspaces/service/src/literals.ts",
-      "line": 7,
-      "values": [
-        "kafka",
-        "nats",
-        "rabbitmq"
-      ]
-    },
-    {
-      "fqn": "leyyo.history.service.HistoryConfig",
-      "kind": "config",
-      "name": "HistoryConfig",
-      "package": "@leyyo/history-service",
-      "repo": "history-mono",
-      "source": "workspaces/service/src/config/history.config.ts",
-      "line": 6,
-      "prefix": "HISTORY"
-    },
-    {
-      "fqn": "leyyo.history.service.HistoryController",
-      "kind": "controller",
-      "name": "HistoryController",
-      "package": "@leyyo/history-service",
-      "repo": "history-mono",
-      "source": "workspaces/service/src/history/history.controller.ts",
-      "line": 9,
-      "parent": "HistoryApi",
-      "routes": [],
-      "contract": "HistoryApi"
-    },
-    {
-      "fqn": "leyyo.history.service.PrjConfig",
-      "kind": "config",
-      "name": "PrjConfig",
-      "package": "@leyyo/history-service",
-      "repo": "history-mono",
-      "source": "workspaces/service/src/config/prj.config.ts",
-      "line": 5,
-      "prefix": "PRJ"
-    },
-    {
       "fqn": "leyyo.http.AwsLambdaConfig",
       "kind": "config",
       "name": "AwsLambdaConfig",
@@ -44282,16 +44132,6 @@
       "source": "workspaces/wechatpay/src/config/wechatpay.config.ts",
       "line": 53,
       "prefix": "PAYMENT_WECHATPAY"
-    },
-    {
-      "fqn": "leyyo.playground.PlaygroundConfig",
-      "kind": "config",
-      "name": "PlaygroundConfig",
-      "package": "@leyyo/playground",
-      "repo": "common-mono",
-      "source": "workspaces/playground/src/playground.config.ts",
-      "line": 5,
-      "prefix": "PLAYGROUND"
     },
     {
       "fqn": "leyyo.protect.ProtectConfig",

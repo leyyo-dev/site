@@ -213,7 +213,7 @@ function main() {
           tests.push({ id: t.id, name: t.name, suite: t.suite, file: rel, line: t.line, isDeveloper: t.isDeveloper });
         }
       }
-      if (tests.length > 0) packages.push({ name: json.name, repo: name, tests });
+      if (tests.length > 0) packages.push({ name: json.name, repo: name, tests, isPrivate: json.private === true });
     }
     for (const s of useCasesOf(repo)) useCases.push({ repo: name, id: s.id, title: s.title, isPlanned: s.isPlanned, slug: s.id ?? slugOf(s.title), line: s.line, labels: s.labels, links: s.links, body: s.body.join('\n').trim() });
     if (fs.existsSync(path.join(repo, 'docs', 'use-cases.md'))) intros.set(name, introOf(repo));
@@ -246,6 +246,14 @@ function main() {
       t.isMistakeCandidate = t.kind === 'internal' && (t.isDeveloper || /^(refuses|rejects|fails|throws|warns|stops)\b/i.test(t.name));
       delete t.isDeveloper;
     }
+  }
+  // A private package (an application, an example) is never published, so its tests are not
+  // listed (the user, 2026-12-16); only those a use case names stay, as the proof of that use case.
+  for (let index = packages.length - 1; index >= 0; index -= 1) {
+    const p = packages[index];
+    if (p.isPrivate) p.tests = p.tests.filter((t) => t.kind !== 'internal');
+    delete p.isPrivate;
+    if (p.tests.length === 0) packages.splice(index, 1);
   }
   const total = packages.reduce((s, p) => s + p.tests.length, 0);
   // An id given twice in a package (a numbering mistake of its tests) cannot be linked.

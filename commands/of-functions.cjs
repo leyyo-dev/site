@@ -25,7 +25,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { SITE, workspaces, writeOrCheck } = require('./catalog.cjs');
+const { SITE, publicWorkspaces, writeOrCheck } = require('./catalog.cjs');
 
 const ts = require(path.join(SITE, 'node_modules', 'typescript'));
 const OUT = path.join(SITE, 'src', 'data', 'of-functions.generated.json');
@@ -65,7 +65,7 @@ function docOf(symbol, checker) {
 
 function main(isCheck) {
   const byRepo = new Map();
-  for (const [pkg, folder] of workspaces()) {
+  for (const [pkg, folder] of publicWorkspaces()) {
     const repo = path.relative(LEYYO, folder).split(path.sep)[0];
     byRepo.set(repo, [...(byRepo.get(repo) ?? []), [pkg, folder]]);
   }

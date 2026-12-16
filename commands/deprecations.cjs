@@ -36,7 +36,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { SITE, LEYYO, workspaces, writeOrCheck, fail } = require('./catalog.cjs');
+const { SITE, LEYYO, publicWorkspaces, writeOrCheck, fail } = require('./catalog.cjs');
 const removedLedger = require('./removed.cjs');
 
 const GENERATED = path.join(SITE, 'src', 'data', 'deprecations.generated.json');
@@ -152,7 +152,7 @@ function ledgerRows(previous, removed) {
 
 function main() {
   const isCheck = process.argv.includes('--check');
-  const { deprecations, removed } = collect(workspaces());
+  const { deprecations, removed } = collect(publicWorkspaces());
   const ledger = removedLedger.load();
   const rows = ledgerRows(ledger.ledger ?? [], removed);
   if (rows.length > 0) ledger.ledger = rows;
