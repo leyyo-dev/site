@@ -3656,9 +3656,9 @@
       "parent": "SqlQuotaError",
       "status": 429,
       "isInherited": true,
-      "message": "NewSQL database {{database}} refused the statement: a limit was reached ({{op}})",
+      "message": "NewSQL database {{connection}} refused the statement: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -4672,6 +4672,18 @@
       "params": []
     },
     {
+      "name": "PlainTextCredentialsError",
+      "fqn": "leyyo.security.PlainTextCredentialsError",
+      "package": "@leyyo/security",
+      "parent": "ForbiddenError",
+      "status": 403,
+      "isInherited": false,
+      "message": "The {{scheme}} credentials came over plain HTTP; send them over HTTPS",
+      "params": [
+        "scheme"
+      ]
+    },
+    {
       "name": "PolicyDeniedError",
       "fqn": "leyyo.security.PolicyDeniedError",
       "package": "@leyyo/security",
@@ -5147,9 +5159,9 @@
       "fqn": "leyyo.sql.SqlAuthenticationError",
       "package": "@leyyo/sql",
       "parent": "BaseError",
-      "message": "SQL database {{database}} refused the credentials or a right ({{op}})",
+      "message": "SQL database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5158,9 +5170,9 @@
       "fqn": "leyyo.sql.SqlDatabaseError",
       "package": "@leyyo/sql",
       "parent": "BaseError",
-      "message": "SQL database {{database}} failed ({{op}})",
+      "message": "SQL database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5171,9 +5183,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "SQL database {{database}} stopped the statement for a deadlock ({{op}})",
+      "message": "SQL database {{connection}} stopped the statement for a deadlock ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5184,9 +5196,9 @@
       "parent": "ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "SQL database {{database}} rejected the statement: the key is taken ({{op}})",
+      "message": "SQL database {{connection}} rejected the statement: the key is taken ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5197,9 +5209,9 @@
       "parent": "UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "SQL database {{database}} rejected the statement: a constraint failed ({{op}})",
+      "message": "SQL database {{connection}} rejected the statement: a constraint failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5208,9 +5220,9 @@
       "fqn": "leyyo.sql.SqlQueryError",
       "package": "@leyyo/sql",
       "parent": "BaseError",
-      "message": "SQL database {{database}} could not run the statement ({{op}})",
+      "message": "SQL database {{connection}} could not run the statement ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5221,9 +5233,9 @@
       "parent": "TooManyRequestsError",
       "status": 429,
       "isInherited": true,
-      "message": "SQL database {{database}} refused the statement: a limit was reached ({{op}})",
+      "message": "SQL database {{connection}} refused the statement: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5232,9 +5244,9 @@
       "fqn": "leyyo.sql.SqlRaisedError",
       "package": "@leyyo/sql",
       "parent": "BaseError",
-      "message": "SQL database {{database}} raised an error ({{op}})",
+      "message": "SQL database {{connection}} raised an error ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5245,9 +5257,9 @@
       "parent": "GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "SQL database {{database}} did not finish the statement in time ({{op}})",
+      "message": "SQL database {{connection}} did not finish the statement in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -5258,9 +5270,9 @@
       "parent": "ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "SQL database {{database}} is unavailable ({{op}})",
+      "message": "SQL database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -9125,6 +9137,54 @@
       ]
     },
     {
+      "name": "CallerCacheConfig",
+      "fqn": "leyyo.caller.CallerCacheConfig",
+      "package": "@leyyo/caller-cache",
+      "prefix": "CALLER_CACHE",
+      "fields": [
+        {
+          "name": "ttlMs",
+          "env": "CALLER_CACHE_TTL_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "60_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxAgeSeconds",
+          "env": "CALLER_CACHE_MAX_AGE_SECONDS",
+          "type": "leyyo.core.Integer",
+          "initial": "0",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "maxEntries",
+          "env": "CALLER_CACHE_MAX_ENTRIES",
+          "type": "leyyo.core.Integer",
+          "initial": "1_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "cacheName",
+          "env": "CALLER_CACHE_CACHE_NAME",
+          "type": "leyyo.core.PlainText",
+          "initial": "'leyyo'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "keptHeaders",
+          "env": "CALLER_CACHE_KEPT_HEADERS",
+          "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "CallerCookieConfig",
       "fqn": "leyyo.caller.CallerCookieConfig",
       "package": "@leyyo/caller-cookie",
@@ -11082,6 +11142,79 @@
         {
           "name": "insecure",
           "env": "DOCUMENT_COUCHBASE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "DocumentCouchdbConfig",
+      "fqn": "leyyo.document.couchdb.DocumentCouchdbConfig",
+      "package": "@leyyo/document-couchdb",
+      "isNamed": true,
+      "prefix": "DOCUMENT_COUCHDB",
+      "fields": [
+        {
+          "name": "url",
+          "env": "DOCUMENT_COUCHDB_URL",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "username",
+          "env": "DOCUMENT_COUCHDB_USERNAME",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "DOCUMENT_COUCHDB_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "database",
+          "env": "DOCUMENT_COUCHDB_DATABASE",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "scanLimit",
+          "env": "DOCUMENT_COUCHDB_SCAN_LIMIT",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "DOCUMENT_COUCHDB_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "requestTimeoutMs",
+          "env": "DOCUMENT_COUCHDB_REQUEST_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "DOCUMENT_COUCHDB_DEFAULT_REQUEST_TIMEOUT_MS",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "DOCUMENT_COUCHDB_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "DOCUMENT_COUCHDB_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -20654,6 +20787,13 @@
           "initial": "'api'",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "plainTextReason",
+          "env": "SECURITY_BASIC_PLAIN_TEXT_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
         }
       ]
     },
@@ -20853,6 +20993,13 @@
           "type": "leyyo.core.Integer",
           "initial": "8040",
           "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "internalPort",
+          "env": "SERVER_INTERNAL_PORT",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -21684,18 +21831,32 @@
           "isSecret": false
         },
         {
+          "name": "apiKey",
+          "env": "SMS_INFOBIP_API_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
           "name": "username",
           "env": "SMS_INFOBIP_USERNAME",
-          "type": "leyyo.core.PlainText",
-          "isOptional": false,
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
           "name": "password",
           "env": "SMS_INFOBIP_PASSWORD",
-          "type": "leyyo.core.PlainText",
-          "isOptional": false,
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
           "isSecret": true
+        },
+        {
+          "name": "shouldUseToken",
+          "env": "SMS_INFOBIP_SHOULD_USE_TOKEN",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
         },
         {
           "name": "notifyUrl",
@@ -22312,6 +22473,13 @@
           "isSecret": false
         },
         {
+          "name": "encoding",
+          "env": "SMS_TELNYX_ENCODING",
+          "type": "'auto' | 'gsm7' | 'ucs2' | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "baseUrl",
           "env": "SMS_TELNYX_BASE_URL",
           "type": "leyyo.core.PlainText | undefined",
@@ -22773,6 +22941,138 @@
           "env": "SQL_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SqlFirebirdConfig",
+      "fqn": "leyyo.sql.firebird.SqlFirebirdConfig",
+      "package": "@leyyo/sql-firebird",
+      "isNamed": true,
+      "prefix": "SQL_FIREBIRD",
+      "fields": [
+        {
+          "name": "host",
+          "env": "SQL_FIREBIRD_HOST",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "port",
+          "env": "SQL_FIREBIRD_PORT",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "database",
+          "env": "SQL_FIREBIRD_DATABASE",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "SQL_FIREBIRD_USER",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "SQL_FIREBIRD_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "pool.min",
+          "env": "SQL_FIREBIRD_POOL_MIN",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "pool.max",
+          "env": "SQL_FIREBIRD_POOL_MAX",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "pool.idleTimeoutMs",
+          "env": "SQL_FIREBIRD_POOL_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "pool.acquireTimeoutMs",
+          "env": "SQL_FIREBIRD_POOL_ACQUIRE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "10000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "connectTimeoutMs",
+          "env": "SQL_FIREBIRD_CONNECT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "10000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "statementTimeoutMs",
+          "env": "SQL_FIREBIRD_STATEMENT_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "300000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "streamIdleTimeoutMs",
+          "env": "SQL_FIREBIRD_STREAM_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "60000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "ssl",
+          "env": "SQL_FIREBIRD_SSL",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SQL_FIREBIRD_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SQL_FIREBIRD_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "pool",
+          "env": "SQL_FIREBIRD_POOL",
+          "type": "SqlPoolConfig",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SQL_FIREBIRD_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -27501,6 +27801,15 @@
       ]
     },
     {
+      "name": "OidcClientAuth",
+      "fqn": "leyyo.http.OidcClientAuth",
+      "package": "@leyyo/http",
+      "values": [
+        "basic",
+        "post"
+      ]
+    },
+    {
       "name": "TextCatalogType",
       "fqn": "leyyo.i18n.TextCatalogType",
       "package": "@leyyo/i18n",
@@ -27889,6 +28198,35 @@
       ]
     },
     {
+      "name": "PlatformKind",
+      "fqn": "leyyo.platform.PlatformKind",
+      "package": "@leyyo/platform",
+      "values": [
+        "function",
+        "edge",
+        "runtime",
+        "container"
+      ]
+    },
+    {
+      "name": "PlatformSupport",
+      "fqn": "leyyo.platform.PlatformSupport",
+      "package": "@leyyo/platform",
+      "values": [
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "name": "DeliveryMode",
+      "fqn": "leyyo.pubsub.DeliveryMode",
+      "package": "@leyyo/pubsub",
+      "values": [
+        "pull",
+        "push"
+      ]
+    },
+    {
       "name": "PubsubConnectionScope",
       "fqn": "leyyo.pubsub.PubsubConnectionScope",
       "package": "@leyyo/pubsub",
@@ -27983,6 +28321,12 @@
     {
       "name": "HashEncoding",
       "fqn": "leyyo.rule.HashEncoding",
+      "package": "@leyyo/rule-format",
+      "values": []
+    },
+    {
+      "name": "MetricKind",
+      "fqn": "leyyo.rule.MetricKind",
       "package": "@leyyo/rule-format",
       "values": []
     },
@@ -28280,7 +28624,8 @@
         "supports",
         "mandatory",
         "never",
-        "not-supported"
+        "not-supported",
+        "nested"
       ]
     },
     {
@@ -28637,6 +28982,20 @@
           "package": "@leyyo/server-azure"
         },
         {
+          "name": "CloudflareWorkersProvider",
+          "package": "@leyyo/server-cloudflare"
+        },
+        {
+          "name": "ElysiaNodeProvider",
+          "package": "@leyyo/server-elysia",
+          "native": "Elysia"
+        },
+        {
+          "name": "ElysiaProvider",
+          "package": "@leyyo/server-elysia",
+          "native": "AnyElysia"
+        },
+        {
           "name": "ExpressProvider",
           "package": "@leyyo/server-express",
           "native": "Express"
@@ -28653,6 +29012,21 @@
         {
           "name": "GoogleFunctionsProvider",
           "package": "@leyyo/server-gcp"
+        },
+        {
+          "name": "HonoNodeProvider",
+          "package": "@leyyo/server-hono",
+          "native": "Hono<HonoNodeEnv>"
+        },
+        {
+          "name": "HonoProvider",
+          "package": "@leyyo/server-hono",
+          "native": "Hono<HonoEnv>"
+        },
+        {
+          "name": "KoaProvider",
+          "package": "@leyyo/server-koa",
+          "native": "Koa"
         },
         {
           "name": "NodeHttpProvider",
@@ -29241,6 +29615,18 @@
       "file": "src/couchbase.ts",
       "source": "workspaces/couchbase/src/couchbase.ts",
       "line": 138
+    },
+    {
+      "name": "DocumentCouchdb",
+      "package": "@leyyo/document-couchdb",
+      "repo": "document-mono",
+      "area": "document",
+      "direction": "outbound",
+      "doc": "A document store on Apache CouchDB 3, through Apache's `nano`: `DocumentCouchdb.create().configure(DOCUMENT_COUCHDB_CONFIG).attach()` reads `DOCUMENT_COUCHDB_*`, `.configure({ url, username, password, database })` takes the options.",
+      "parent": "DocumentBase<ServerScope, DocumentCouchdbOptions>",
+      "file": "src/couchdb.ts",
+      "source": "workspaces/couchdb/src/couchdb.ts",
+      "line": 165
     },
     {
       "name": "DocumentDynamodb",
@@ -30592,11 +30978,11 @@
       "repo": "sms-mono",
       "area": "sms",
       "direction": "outbound",
-      "doc": "Infobip over its SMS API (`POST /sms/3/messages`), through `HttpClient` of `@leyyo/http`, without the SDK: one message with every recipient as a destination, and Basic authentication of an Infobip user (Infobip's `App` API keys need an `Authorization` scheme `HttpClient` does not write).",
+      "doc": "Infobip over its SMS API (`POST /sms/3/messages`), through `HttpClient` of `@leyyo/http`, without the SDK: one message with every recipient as a destination, authenticated with an API key (`Authorization: App <key>`, the client's `signer`) or Basic of an Infobip user, or with a `Bearer` token traded for that user (`shouldUseToken`; `oidcClientCredentials` of `@leyyo/http` with `clientAuth: 'post'`, kept until it expires).",
       "parent": "SmsBase<HttpClient, SmsInfobipOptions>",
       "file": "src/infobip.ts",
       "source": "workspaces/infobip/src/infobip.ts",
-      "line": 110
+      "line": 114
     },
     {
       "name": "SmsMobildev",
@@ -30620,7 +31006,7 @@
       "parent": "SmsBase<HttpClient, SmsMutlucellOptions>",
       "file": "src/mutlucell.ts",
       "source": "workspaces/mutlucell/src/mutlucell.ts",
-      "line": 109
+      "line": 106
     },
     {
       "name": "SmsNetgsm",
@@ -30632,7 +31018,7 @@
       "parent": "SmsBase<HttpClient, SmsNetgsmOptions>",
       "file": "src/netgsm.ts",
       "source": "workspaces/netgsm/src/netgsm.ts",
-      "line": 147
+      "line": 144
     },
     {
       "name": "SmsPlivo",
@@ -30704,7 +31090,7 @@
       "parent": "SmsBase<HttpClient, SmsVerimorOptions>",
       "file": "src/verimor.ts",
       "source": "workspaces/verimor/src/verimor.ts",
-      "line": 132
+      "line": 129
     },
     {
       "name": "SmsVonage",
@@ -30717,6 +31103,18 @@
       "file": "src/vonage.ts",
       "source": "workspaces/vonage/src/vonage.ts",
       "line": 108
+    },
+    {
+      "name": "SqlFirebird",
+      "package": "@leyyo/sql-firebird",
+      "repo": "sql-mono",
+      "area": "sql",
+      "direction": "mixed",
+      "doc": "A Firebird database through a node-firebird pool, on the wire protocol in pure JavaScript (no client library on the machine): `SqlFirebird.create().configure(SQL_FIREBIRD_CONFIG).attach()` reads `SQL_FIREBIRD_*`, `.configure({ host, database, user, password })` takes the options.",
+      "parent": "SqlBase<ConnectionPool, SqlFirebirdOptions>",
+      "file": "src/firebird.ts",
+      "source": "workspaces/firebird/src/firebird.ts",
+      "line": 196
     },
     {
       "name": "SqlMssql",
@@ -30764,7 +31162,7 @@
       "parent": "SqlBase<Pool, SqlPostgresOptions>",
       "file": "src/postgres.ts",
       "source": "workspaces/postgres/src/postgres.ts",
-      "line": 124
+      "line": 135
     },
     {
       "name": "SqlSqlite",
@@ -30776,7 +31174,7 @@
       "parent": "SqlBase<DatabaseSync, SqlSqliteOptions>",
       "file": "src/sqlite.ts",
       "source": "workspaces/sqlite/src/sqlite.ts",
-      "line": 78
+      "line": 81
     },
     {
       "name": "TimeseriesMemory",
@@ -30844,11 +31242,10 @@
       "repo": "timeseries-mono",
       "area": "timeseries",
       "direction": "outbound",
-      "doc": "Time series in Redis (RedisTimeSeries, built into Redis 8): `TimeseriesRedis.create().configure(TIMESERIES_REDIS_CONFIG).attach()` reads `TIMESERIES_REDIS_*`, `.configure({ url })` takes the options.",
       "parent": "TimeseriesBase<RedisClient, TimeseriesRedisOptions>",
       "file": "src/redis.ts",
       "source": "workspaces/redis/src/redis.ts",
-      "line": 117
+      "line": 129
     },
     {
       "name": "TimeseriesVictoria",
@@ -32213,6 +32610,18 @@
       "prefix": "CACHE_UPSTASH"
     },
     {
+      "fqn": "leyyo.caller.CacheResponse",
+      "kind": "interceptor",
+      "name": "CacheResponse",
+      "package": "@leyyo/caller-cache",
+      "repo": "caller-mono",
+      "source": "workspaces/cache/src/interceptor.ts",
+      "line": 4,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
       "fqn": "leyyo.caller.Caller",
       "kind": "asl",
       "name": "caller",
@@ -32415,6 +32824,16 @@
       "prefix": "CALLER_APP"
     },
     {
+      "fqn": "leyyo.caller.CallerCacheConfig",
+      "kind": "config",
+      "name": "CallerCacheConfig",
+      "package": "@leyyo/caller-cache",
+      "repo": "caller-mono",
+      "source": "workspaces/cache/src/config/cache.config.ts",
+      "line": 13,
+      "prefix": "CALLER_CACHE"
+    },
+    {
       "fqn": "leyyo.caller.CallerCookieConfig",
       "kind": "config",
       "name": "CallerCookieConfig",
@@ -32463,7 +32882,7 @@
       "package": "@leyyo/caller-idempotency",
       "repo": "caller-mono",
       "source": "workspaces/idempotency/src/config/idempotency.config.ts",
-      "line": 17,
+      "line": 12,
       "prefix": "CALLER_IDEMPOTENCY"
     },
     {
@@ -36121,6 +36540,16 @@
       "prefix": "DOCUMENT_COUCHBASE"
     },
     {
+      "fqn": "leyyo.document.couchdb.DocumentCouchdbConfig",
+      "kind": "config",
+      "name": "DocumentCouchdbConfig",
+      "package": "@leyyo/document-couchdb",
+      "repo": "document-mono",
+      "source": "workspaces/couchdb/src/config/couchdb.config.ts",
+      "line": 54,
+      "prefix": "DOCUMENT_COUCHDB"
+    },
+    {
       "fqn": "leyyo.document.DocumentAggregate",
       "kind": "literal",
       "name": "DocumentAggregate",
@@ -36936,7 +37365,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 392,
+      "line": 393,
       "targets": [
         "class"
       ]
@@ -36965,6 +37394,18 @@
         "record-trashed",
         "record-recovered",
         "record-removed"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.EntityObserver",
+      "kind": "decorator",
+      "name": "EntityObserver",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/decorators.ts",
+      "line": 1085,
+      "targets": [
+        "class"
       ]
     },
     {
@@ -40463,7 +40904,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 163,
+      "line": 170,
       "targets": [
         "class"
       ]
@@ -40517,7 +40958,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 106,
+      "line": 107,
       "targets": [
         "method"
       ]
@@ -40529,7 +40970,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 10,
       "values": [
         "expected",
         "warn",
@@ -40641,7 +41082,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 11,
       "values": [
         "internal",
         "external"
@@ -40958,7 +41399,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 9,
       "values": [
         "GET",
         "HEAD",
@@ -41057,6 +41498,19 @@
       "params": [
         "url",
         "field"
+      ]
+    },
+    {
+      "fqn": "leyyo.http.OidcClientAuth",
+      "kind": "literal",
+      "name": "OidcClientAuth",
+      "package": "@leyyo/http",
+      "repo": "http-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 12,
+      "values": [
+        "basic",
+        "post"
       ]
     },
     {
@@ -41219,7 +41673,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 86,
+      "line": 87,
       "targets": [
         "class"
       ]
@@ -41262,7 +41716,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 118,
+      "line": 119,
       "targets": [
         "method"
       ]
@@ -41274,7 +41728,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 282,
+      "line": 300,
       "targets": [
         "method"
       ]
@@ -41419,7 +41873,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 328,
+      "line": 348,
       "targets": [
         "method"
       ],
@@ -41432,7 +41886,7 @@
       "package": "@leyyo/http",
       "repo": "http-mono",
       "source": "workspaces/base/src/remote.ts",
-      "line": 94,
+      "line": 95,
       "targets": [
         "method"
       ]
@@ -43134,9 +43588,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "SqlQuotaError",
-      "message": "NewSQL database {{database}} refused the statement: a limit was reached ({{op}})",
+      "message": "NewSQL database {{connection}} refused the statement: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -44134,6 +44588,34 @@
       "prefix": "PAYMENT_WECHATPAY"
     },
     {
+      "fqn": "leyyo.platform.PlatformKind",
+      "kind": "literal",
+      "name": "PlatformKind",
+      "package": "@leyyo/platform",
+      "repo": "server-mono",
+      "source": "workspaces/platform/src/literals.ts",
+      "line": 8,
+      "values": [
+        "function",
+        "edge",
+        "runtime",
+        "container"
+      ]
+    },
+    {
+      "fqn": "leyyo.platform.PlatformSupport",
+      "kind": "literal",
+      "name": "PlatformSupport",
+      "package": "@leyyo/platform",
+      "repo": "server-mono",
+      "source": "workspaces/platform/src/literals.ts",
+      "line": 9,
+      "values": [
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
       "fqn": "leyyo.protect.ProtectConfig",
       "kind": "config",
       "name": "ProtectConfig",
@@ -44308,6 +44790,19 @@
       "line": 11
     },
     {
+      "fqn": "leyyo.pubsub.DeliveryMode",
+      "kind": "literal",
+      "name": "DeliveryMode",
+      "package": "@leyyo/pubsub",
+      "repo": "pubsub-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "pull",
+        "push"
+      ]
+    },
+    {
       "fqn": "leyyo.pubsub.Emit",
       "kind": "decorator",
       "name": "Emit",
@@ -44336,7 +44831,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 132,
+      "line": 146,
       "targets": [
         "method"
       ]
@@ -44396,7 +44891,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 9,
       "values": [
         "process",
         "request"
@@ -44489,7 +44984,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 124,
+      "line": 138,
       "targets": [
         "class"
       ]
@@ -44501,7 +44996,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 10,
       "values": [
         "running",
         "starting",
@@ -45322,7 +45817,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/literals.ts",
-      "line": 7
+      "line": 8
     },
     {
       "fqn": "leyyo.rule.HashEncoding",
@@ -45331,7 +45826,7 @@
       "package": "@leyyo/rule-format",
       "repo": "rule-mono",
       "source": "workspaces/format/src/literals.ts",
-      "line": 8
+      "line": 9
     },
     {
       "fqn": "leyyo.rule.InRange",
@@ -45449,6 +45944,17 @@
       "params": []
     },
     {
+      "fqn": "leyyo.rule.IsConsumerGroup",
+      "kind": "validator",
+      "name": "IsConsumerGroup",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/naming.ts",
+      "line": 153,
+      "message": "Must be a consumer group",
+      "params": []
+    },
+    {
       "fqn": "leyyo.rule.IsCountry",
       "kind": "validator",
       "name": "IsCountry",
@@ -45517,6 +46023,20 @@
       ]
     },
     {
+      "fqn": "leyyo.rule.IsDotParts",
+      "kind": "validator",
+      "name": "IsDotParts",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/naming.ts",
+      "line": 76,
+      "message": "Must be {{min}} to {{max}} kebab-case parts joined by dots",
+      "params": [
+        "min",
+        "max"
+      ]
+    },
+    {
       "fqn": "leyyo.rule.IsEmpty",
       "kind": "validator",
       "name": "IsEmpty",
@@ -45547,6 +46067,17 @@
       "source": "workspaces/format/src/identifier.ts",
       "line": 251,
       "message": "Must be a domain name",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.rule.IsFqn",
+      "kind": "validator",
+      "name": "IsFqn",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/naming.ts",
+      "line": 244,
+      "message": "Must be a fully qualified name",
       "params": []
     },
     {
@@ -45582,6 +46113,17 @@
       "source": "workspaces/format/src/color.ts",
       "line": 10,
       "message": "Must be a hexadecimal color",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.rule.IsI18nKey",
+      "kind": "validator",
+      "name": "IsI18nKey",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/naming.ts",
+      "line": 170,
+      "message": "Must be a translation key",
       "params": []
     },
     {
@@ -45699,6 +46241,17 @@
       "params": []
     },
     {
+      "fqn": "leyyo.rule.IsKafkaTopic",
+      "kind": "validator",
+      "name": "IsKafkaTopic",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/naming.ts",
+      "line": 120,
+      "message": "Must be a Kafka topic",
+      "params": []
+    },
+    {
       "fqn": "leyyo.rule.IsLatitude",
       "kind": "validator",
       "name": "IsLatitude",
@@ -45762,6 +46315,17 @@
       "source": "workspaces/format/src/identifier.ts",
       "line": 281,
       "message": "Must be a MAC address",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.rule.IsMetricName",
+      "kind": "validator",
+      "name": "IsMetricName",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/naming.ts",
+      "line": 213,
+      "message": "Must be a metric name",
       "params": []
     },
     {
@@ -45852,6 +46416,17 @@
       "source": "workspaces/validator/src/number.ts",
       "line": 84,
       "message": "Must be above 0",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.rule.IsRedisKey",
+      "kind": "validator",
+      "name": "IsRedisKey",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/naming.ts",
+      "line": 186,
+      "message": "Must be a Redis key",
       "params": []
     },
     {
@@ -46045,6 +46620,15 @@
       "params": [
         "max"
       ]
+    },
+    {
+      "fqn": "leyyo.rule.MetricKind",
+      "kind": "literal",
+      "name": "MetricKind",
+      "package": "@leyyo/rule-format",
+      "repo": "rule-mono",
+      "source": "workspaces/format/src/literals.ts",
+      "line": 10
     },
     {
       "fqn": "leyyo.rule.Min",
@@ -48289,13 +48873,29 @@
       "params": []
     },
     {
+      "fqn": "leyyo.security.PlainTextCredentialsError",
+      "kind": "error",
+      "name": "PlainTextCredentialsError",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "source": "workspaces/base/src/errors/plain-text-credentials.error.ts",
+      "line": 9,
+      "status": 403,
+      "isInherited": false,
+      "parent": "ForbiddenError",
+      "message": "The {{scheme}} credentials came over plain HTTP; send them over HTTPS",
+      "params": [
+        "scheme"
+      ]
+    },
+    {
       "fqn": "leyyo.security.Policy",
       "kind": "decorator",
       "name": "Policy",
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/policy.ts",
-      "line": 100,
+      "line": 128,
       "targets": [
         "class"
       ]
@@ -48590,7 +49190,7 @@
       "package": "@leyyo/sms-infobip",
       "repo": "sms-mono",
       "source": "workspaces/infobip/src/config/infobip.config.ts",
-      "line": 35,
+      "line": 46,
       "prefix": "SMS_INFOBIP"
     },
     {
@@ -48897,7 +49497,7 @@
       "package": "@leyyo/sms-telnyx",
       "repo": "sms-mono",
       "source": "workspaces/telnyx/src/config/telnyx.config.ts",
-      "line": 45,
+      "line": 56,
       "prefix": "SMS_TELNYX"
     },
     {
@@ -48939,6 +49539,16 @@
       "source": "workspaces/vonage/src/config/vonage.config.ts",
       "line": 44,
       "prefix": "SMS_VONAGE"
+    },
+    {
+      "fqn": "leyyo.sql.firebird.SqlFirebirdConfig",
+      "kind": "config",
+      "name": "SqlFirebirdConfig",
+      "package": "@leyyo/sql-firebird",
+      "repo": "sql-mono",
+      "source": "workspaces/firebird/src/config/firebird.config.ts",
+      "line": 40,
+      "prefix": "SQL_FIREBIRD"
     },
     {
       "fqn": "leyyo.sql.InjectKnex",
@@ -49045,9 +49655,9 @@
       "source": "workspaces/base/src/errors/sql-authentication.error.ts",
       "line": 8,
       "parent": "BaseError",
-      "message": "SQL database {{database}} refused the credentials or a right ({{op}})",
+      "message": "SQL database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49083,9 +49693,9 @@
       "source": "workspaces/base/src/errors/sql-database.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "SQL database {{database}} failed ({{op}})",
+      "message": "SQL database {{connection}} failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49100,9 +49710,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "SQL database {{database}} stopped the statement for a deadlock ({{op}})",
+      "message": "SQL database {{connection}} stopped the statement for a deadlock ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49117,9 +49727,9 @@
       "status": 409,
       "isInherited": true,
       "parent": "ConflictError",
-      "message": "SQL database {{database}} rejected the statement: the key is taken ({{op}})",
+      "message": "SQL database {{connection}} rejected the statement: the key is taken ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49134,9 +49744,9 @@
       "status": 422,
       "isInherited": true,
       "parent": "UnprocessableContentError",
-      "message": "SQL database {{database}} rejected the statement: a constraint failed ({{op}})",
+      "message": "SQL database {{connection}} rejected the statement: a constraint failed ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49215,7 +49825,8 @@
         "supports",
         "mandatory",
         "never",
-        "not-supported"
+        "not-supported",
+        "nested"
       ]
     },
     {
@@ -49227,9 +49838,9 @@
       "source": "workspaces/base/src/errors/sql-query.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "SQL database {{database}} could not run the statement ({{op}})",
+      "message": "SQL database {{connection}} could not run the statement ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49244,9 +49855,9 @@
       "status": 429,
       "isInherited": true,
       "parent": "TooManyRequestsError",
-      "message": "SQL database {{database}} refused the statement: a limit was reached ({{op}})",
+      "message": "SQL database {{connection}} refused the statement: a limit was reached ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49259,9 +49870,9 @@
       "source": "workspaces/base/src/errors/sql-raised.error.ts",
       "line": 5,
       "parent": "BaseError",
-      "message": "SQL database {{database}} raised an error ({{op}})",
+      "message": "SQL database {{connection}} raised an error ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49272,13 +49883,13 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-timeout.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 504,
       "isInherited": true,
       "parent": "GatewayTimeoutError",
-      "message": "SQL database {{database}} did not finish the statement in time ({{op}})",
+      "message": "SQL database {{connection}} did not finish the statement in time ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -49289,13 +49900,13 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-unavailable.error.ts",
-      "line": 7,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "ServiceUnavailableError",
-      "message": "SQL database {{database}} is unavailable ({{op}})",
+      "message": "SQL database {{connection}} is unavailable ({{op}})",
       "params": [
-        "database",
+        "connection",
         "op"
       ]
     },
@@ -50738,7 +51349,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 212,
+      "line": 214,
       "targets": [
         "method"
       ]
@@ -50750,7 +51361,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 208,
+      "line": 210,
       "targets": [
         "method"
       ]
@@ -50762,7 +51373,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 216,
+      "line": 218,
       "targets": [
         "method"
       ]
@@ -50774,7 +51385,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 187,
+      "line": 189,
       "targets": [
         "method"
       ]
@@ -50864,7 +51475,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 179,
+      "line": 181,
       "targets": [
         "class"
       ]

@@ -188,6 +188,7 @@ export default defineConfig({
             { label: 'Cold start', link: '/cold-start/' },
             { label: 'Edge runtimes', link: '/edge-runtimes/' },
             { label: 'Serverless functions', link: '/serverless-functions/' },
+            { label: 'Hosting platforms', link: '/hosting-platforms/' },
             { label: 'Work after the answer', link: '/work-after-the-answer/' },
             { label: 'Scheduled entry point', link: '/scheduled-entry-point/' },
             { label: 'Providers and connections', link: '/providers/' },
@@ -251,6 +252,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'E-mail', link: '/email/' },
+            { label: 'Mail classes', link: '/mail-classes/' },
             { label: 'SMS', link: '/sms/' },
             { label: 'Payments', link: '/payments/' },
             { label: 'LLMs', link: '/llm/' },

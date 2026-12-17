@@ -653,7 +653,7 @@ out('updatedBy', bike['updatedBy']);`,
     level: 'build',
     label: 'The standard routes of an entity',
     summary:
-      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, lookups, views, create, replace and patch with the revision, delete to the trash, recover from it (`POST /:id/recover`, only for an entity with a trash), clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the ref routes take only a service’s machine token, and `GET /:id/raw` (the record as stored, below) only a caller with the permission `raw`. A list given with `except` serves `recover` too unless it names it there. The entity of every `EntityController` must have its repository when the application starts: `EntityControllerHost`, which joins the application with the package, checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook (where the routes are mounted) and the loads they deferred, and fails the start with `leyyo.entity.no-repository` instead of the first call with a 500; the usual cause is a repository module that nothing imports, so import it in `src/main.ts`.\n\n**PATCH takes two media types (RFC 5789).** `application/merge-patch+json` is a JSON Merge Patch (RFC 7396), applied by `Repo.merge` on the record as stored: `null` clears a field (removed when its type takes `undefined`, stored as `null` when it takes only `null`, a 422 when it takes neither), an object merges into the stored one member by member (`null` inside removes a member), an array or a scalar replaces the value, a relation is replaced whole. The merged record passes every check of a write: types and field rules, the field access rules (clearing is the `clear` operation: `@CanClear`, `@DenyClear`), immutable fields, transitions, hooks, refs, `If-Match` and `?revision`. `application/json`, and a call without `Content-Type`, stays what it was: each given field replaces its value whole. Anything else (`application/json-patch+json`, a form, text) is 415, `PatchMediaTypeError`, with `Accept-Patch: application/merge-patch+json, application/json`, before the input is read; JSON Patch (RFC 6902) is not taken yet. The API document describes both media types on the operation. In code, `repo.merge(id, patch, options)` does the same, and `mergePatch.apply(target, patch)` is the algorithm alone.',
+      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, lookups, views, create, replace and patch with the revision, delete to the trash, recover from it (`POST /:id/recover`, only for an entity with a trash), clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the ref routes take only a service’s machine token, and `GET /:id/raw` (the record as stored, below) only a caller with the permission `raw`. A list given with `except` serves `recover` too unless it names it there. The entity of every `EntityController` must have its repository when the application starts: `EntityControllerHost`, which joins the application with the package, checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook (where the routes are mounted) and the loads they deferred, and fails the start with `leyyo.entity.no-repository` instead of the first call with a 500; the usual cause is a repository module that nothing imports, so import it in `src/main.ts`.\n\n**PATCH takes two media types (RFC 5789).** `application/merge-patch+json` is a JSON Merge Patch (RFC 7396), applied by `Repo.merge` on the record as stored: `null` clears a field (removed when its type takes `undefined`, stored as `null` when it takes only `null`, a 422 when it takes neither), an object merges into the stored one member by member (`null` inside removes a member), an array or a scalar replaces the value, a relation is replaced whole. The input type of such a PATCH is `MergePatchType` of the entity’s fields (`@leyyo/core`): every field optional and nullable, and a nested object a merge patch of its own, so a patch of one member of a nested object (`{ address: { city } }`) is taken though the nested type requires others, where it was refused with 422 before. The merged record passes every check of a write: types and field rules, the field access rules (clearing is the `clear` operation: `@CanClear`, `@DenyClear`), immutable fields, transitions, hooks, refs, `If-Match` and `?revision`. `application/json`, and a call without `Content-Type`, stays what it was: each given field replaces its value whole. Anything else (`application/json-patch+json`, a form, text) is 415, `PatchMediaTypeError`, with `Accept-Patch: application/merge-patch+json, application/json`, before the input is read; JSON Patch (RFC 6902) is not taken yet. The API document describes both media types on the operation. In code, `repo.merge(id, patch, options)` does the same, and `mergePatch.apply(target, patch)` is the algorithm alone.',
     examples: [
       {
         id: 'entity-http',
@@ -1142,7 +1142,7 @@ out('scanned?.frameNo', scanned?.frameNo);`,
     level: 'scale',
     label: 'Checks that need a fetch: every field error in one 422',
     summary:
-      "Some checks need more than the value: only the coupon service knows whether a code is valid, only the stock knows whether five helmets are left. They run in the repository’s `beforeInsert(doc, issues)` and `beforeUpdate(next, current, issues)`, protected methods a repository overrides, and instead of throwing one error they add one per wrong field: `issues.add('$.couponCode', new InvalidCouponError({ code }))` (a JSON path, or a field name taken as `$.name`). The repository throws them all as one `ValidationError` (422), together with the errors of the input pipeline (a wrong type, a broken rule), before the store is touched; the body is the input pipeline’s 422, one item per error with its `path` in its params, so a form puts each message under its field. The validation now runs before the hook and does not throw at once: a field it refused is left out of the record the hook sees, and `issues.has(path)` tells the hook to skip it, so a hook never reads a value of a wrong type. One error class per kind of problem, with the values it needs in its params; the repository adds `path`, so the same class serves every field. A hook may still throw to refuse the whole write. Why in the repository and not in an async validator: the hook is the one place of a write’s checks whoever calls the repository (a route, a job, an event handler), and the fetch runs once per write, not once per field per request. It lives in the base repository, so it works on every store (entity 2.0.46, entity-u618). A path that is empty or starts with `$` but not with `$.` or `$[` is the developer error `leyyo.entity.issues.invalid-path`.",
+      "Some checks need more than the value: only the coupon service knows whether a code is valid, only the stock knows whether five helmets are left. They run in the repository’s `beforeInsert(doc, ctx)` and `beforeUpdate(next, current, ctx)`, protected methods a repository overrides (two of the lifecycle hooks, below; `ctx` is a `RecordWriteHookContext`), and instead of throwing one error they add one per wrong field to `ctx.issues` (`FieldIssues`): `ctx.issues.add('$.couponCode', new InvalidCouponError({ code }))` (a JSON path, or a field name taken as `$.name`). The repository throws them all as one `ValidationError` (422), together with the errors of the input pipeline (a wrong type, a broken rule), before the store is touched; the body is the input pipeline’s 422, one item per error with its `path` in its params, so a form puts each message under its field. The validation now runs before the hook and does not throw at once: a field it refused is left out of the record the hook sees, and `ctx.issues.has(path)` tells the hook to skip it, so a hook never reads a value of a wrong type. One error class per kind of problem, with the values it needs in its params; the repository adds `path`, so the same class serves every field. A hook may still throw to refuse the whole write. Why in the repository and not in an async validator: the hook is the one place of a write’s checks whoever calls the repository (a route, a job, an event handler), and the fetch runs once per write, not once per field per request. It lives in the base repository, so it works on every store (entity 2.0.46, entity-u618). A path that is empty or starts with `$` but not with `$.` or `$[` is the developer error `leyyo.entity.issues.invalid-path`.",
     examples: [
       {
         id: 'entity-hooks',
@@ -1154,7 +1154,7 @@ out('scanned?.frameNo', scanned?.frameNo);`,
         logs: false,
         code: `// src/shop/order.entity.ts
 import { defineNamespace, ErrorDef, Field, UnprocessableContentError, ValidationError } from '@leyyo/core';
-import { Entity, Repo, type FieldIssues } from '@leyyo/entity';
+import { Entity, Repo, type RecordWriteHookContext } from '@leyyo/entity';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.shop');
@@ -1190,12 +1190,12 @@ class OrderRepo extends Repo<Order> {
   }
 
   // the checks only other services can answer: one error per field, not one throw
-  protected override async beforeInsert(order: Order, issues: FieldIssues): Promise<void> {
+  protected override async beforeInsert(order: Order, ctx: RecordWriteHookContext): Promise<void> {
     if (order.couponCode !== undefined && !(await coupons.isValid(order.couponCode))) {
-      issues.add('$.couponCode', new InvalidCouponError({ code: order.couponCode }));
+      ctx.issues.add('$.couponCode', new InvalidCouponError({ code: order.couponCode }));
     }
     const left = await stock.helmetsLeft();
-    if (order.helmets > left) issues.add('helmets', new OutOfStockError({ stock: left }));
+    if (order.helmets > left) ctx.issues.add('helmets', new OutOfStockError({ stock: left }));
   }
 }
 
@@ -1213,6 +1213,78 @@ try {
       },
     ],
     nest: 'Such checks live in a service by hand and throw one exception; async constraints of class-validator run per value, need `useContainer` for their dependencies (nest#528), and their errors are not joined with a check written in the service.',
+  },
+  {
+    id: 'lifecycle-hooks',
+    level: 'scale',
+    label: 'Code around a record’s life',
+    summary:
+      "Ten hooks run around a record’s life (`RecordHooks<T>`): `beforeInsert`, `afterInsert`, `beforeUpdate`, `afterUpdate`, `beforeTrash`, `afterTrash`, `beforeRecover`, `afterRecover`, `beforeRemove` and `afterRemove`. They are written in two places, and both run, the repository first: on the repository, as protected methods of the same names, and in an observer class, `@EntityObserver(Order)`, which the container makes once, so it injects services and needs no `@Injectable`; several observers of one entity run in the order they were defined. The entity class itself holds no hooks: a record is a plain object, not an instance of its class, so a method there would have no record as `this` and no services.\n\n**`before*` hooks** run inside the write and may refuse it: an error they throw reaches the caller as it is, and nothing is written (no record, no event, no work of `alongside`). `beforeInsert(record, ctx)` and `beforeUpdate(next, current, ctx)` run after the derived fields and before every check, so a change they make is what is validated and stored; `ctx.fields` names the fields the write sets and `ctx.issues` takes one error per wrong field (above). `beforeTrash`, `beforeRecover` and `beforeRemove` run in the store’s transaction on the record read there, after the query filter, the state and the revision were checked; they get a copy. `ctx.alongside((tx) => ...)` adds work to the write’s transaction, which commits or rolls back with the record. A write that is tried again runs its `before*` hooks again, so they hold no outside work that must happen once.\n\n**`after*` hooks** run once the write is committed and the cache is cleared, so they never see a write that rolled back. An error there is logged (`an after hook of a record failed; the write stays`) and never fails the write; the other hooks still run. `afterUpdate` is not called for an update that changed no stored value. An after hook runs in the process of the write and is lost with it: work that must not be lost (a mail, a call to another service) listens to the lifecycle events of the entity, which the outbox delivers at least once, or writes its own record with `ctx.alongside`.\n\n**Which writes run them.** `insert` and the `upsert` of a new record run the insert hooks; `update`, `replace`, `change`, `merge` and the `upsert` of a record that is there run the update hooks; `trash`, `recover` and `remove` run theirs, and so does each record of a cascade (`onDelete: 'cascade'`) or of `purgeTrash`, with `ctx.isSystem` true, so a hook that guards callers checks it; a hook that refuses there fails the job, which the worker tries again. `ctx.trashId` names the trash of a `trash`, a `recover` and the `remove` of a trashed record. The repository’s own upkeep runs no hook: `setInternal`, ref refreshes, owner marks, rollups, exchange fills, schema upgrades and `encryptStored` change no field of the record’s own, and a hook could not refuse them without leaving the data stale; they still leave their `record-updated` event (`isSystem: true`).",
+    examples: [
+      {
+        id: 'entity-lifecycle-hooks',
+        title: 'A shipped order nobody may delete, and a board that follows the status',
+        intro:
+          'Support deleted an order that was already on the van, and the dispatch board showed stale statuses until someone reloaded it. Both rules now sit next to the order, in an observer: the delete of a shipped order is refused before anything is written, and the board is told after a status really changed. `board` stands for the dispatch board’s client.',
+        kind: 'run',
+        logs: false,
+        code: `// src/shop/order.entity.ts
+import { ConflictError, defineNamespace, ErrorDef, Field } from '@leyyo/core';
+import { Entity, EntityObserver, Repo, type RecordBeforeHookContext, type RecordHooks } from '@leyyo/entity';
+${HARNESS}
+
+const FQN = defineNamespace('velo.shop');
+
+@ErrorDef(FQN, { message: 'A shipped order stays' })
+class OrderShippedError extends ConflictError {}
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Order {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  status!: string;
+}
+
+class OrderRepo extends Repo<Order> {
+  constructor() {
+    super(Order, { collection: 'orders' });
+  }
+}
+
+const board = { refreshed: [] as string[] }; // hide
+
+// src/shop/order.observer.ts
+@EntityObserver(Order)
+class OrderObserver implements RecordHooks<Order> {
+  beforeTrash(order: Order, ctx: RecordBeforeHookContext): void {
+    // a cascade or the purge (ctx.isSystem) is not a caller's delete
+    if (order.status === 'shipped' && !ctx.isSystem) throw new OrderShippedError({ id: order.id });
+  }
+
+  afterUpdate(next: Order, current: Order): void {
+    if (next.status !== current.status) board.refreshed.push(\`\${current.status} -> \${next.status}\`);
+  }
+}
+
+${SETUP}
+const orders = new OrderRepo();
+const order = await orders.insert({ status: 'paid' });
+
+await orders.update(order.id, { status: 'shipped' }); // PATCH /orders/:id
+await orders.update(order.id, { status: 'shipped' }); // the same value again: nothing changed, no hook
+out('the board heard', board.refreshed);
+
+try {
+  await orders.trash(order.id); // DELETE /orders/:id
+} catch (e) {
+  out('refused', { name: (e as Error).name, message: (e as Error).message });
+}
+out('still there', (await orders.find(order.id))?.status);`,
+      },
+    ],
+    nest: 'TypeORM subscribers and `@BeforeInsert`-style listeners on the entity class, which get no injected services without extra wiring and run inside the ORM’s flush; Mongoose middleware per schema; nothing that tells an after-commit hook from one inside the transaction.',
   },
   {
     id: 'events',
@@ -1443,7 +1515,7 @@ entityLoops.add(new EntityWorker());`,
     level: 'scale',
     label: 'The loops of a service',
     summary:
-      "Some work of the entities runs in the background: the relay of `@leyyo/outbox` sends the outbox, `EntityWorker` keeps `current` refs current and cascades a trash (`onDelete`), `EntitySearchFeeder` feeds the search engine, `EntityLookupListener` clears the lookup caches of every pod when a lookup changes. `entityLoops.add(...)` hands the worker, the feeder or the lookup listener to the lifecycle: started when the application is ready, in the order added, and stopped when it drains, the last added first. The relay is set up from the subpath `@leyyo/entity/outbox`, `EntityOutbox.create().configure({ broker: 'main' }).attach()` (the outbox `main`), and started by `OutboxHost` of `@leyyo/outbox`. With a broker the worker and the feeder take their events through the hub, one pod per event; without one they are handlers of the outbox (`EntityOutbox.create().configure({ handlers: [feeder, worker] }).attach()`). Lookups are read once per target and kept 5 minutes per pod (`RelationSettings`), or shared through a cache connection. The waits of the loops (the worker’s between two trash purges) run on `backgroundWork` of `@leyyo/core`: timers that never keep a Node.js process alive, and on an edge runtime waits that are due at the next call or tick (`backgroundWork.runDue`; the work after the answer page). Without a loop of its own, a platform cron runs the trash purge (and the relay through `outboxes.get('main').tick(deadline)` of `@leyyo/outbox`): `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds` of `@leyyo/core` at bootstrap (and removes it at shutdown), so every `scheduledRounds.run({ at, cron, deadline, waitUntil })` (a Workers `scheduled` handler, a Kubernetes CronJob; the scheduled entry point page) calls `entityLoops.tick(deadline)`. It runs `tick(deadline)` of every loop added that has one (`EntityLoop.tick` is optional: the feeder and the lookup listener have none), in the order added, each after the one before; no loop is ticked once `deadline` passed, and a failed tick is logged (`an entity loop failed its tick`) while the others still run. A loop that runs its own loop (started) does nothing at a tick, so one process never does the work twice. `worker.tick(deadline)` purges expired trash (`purgeTrash`) when `TrashSettings.intervalMs` passed since the last tick that purged, starting no repository after the deadline, and does nothing with `purgesTrash: false`; the bulk jobs of the events still come from the hub (`worker.start()`) or from the relay, as its handler.",
+      "Some work of the entities runs in the background: the relay of `@leyyo/outbox` sends the outbox, `EntityWorker` keeps `current` refs current and cascades a trash (`onDelete`), `EntitySearchFeeder` feeds the search engine, `EntityLookupListener` clears the lookup caches of every pod when a lookup changes. `entityLoops.add(...)` hands the worker, the feeder or the lookup listener to the lifecycle: started when the application is ready, in the order added, and stopped when it drains, the last added first. The relay is set up from the subpath `@leyyo/entity/outbox`, `EntityOutbox.create().configure({ broker: 'main' }).attach()` (the outbox `main`), and started by `OutboxHost` of `@leyyo/outbox`. With a broker the worker and the feeder take their events through the hub, one pod per event; without one they are handlers of the outbox (`EntityOutbox.create().configure({ handlers: [feeder, worker] }).attach()`). Lookups are read once per target and kept 5 minutes per pod (`RelationSettings`), or shared through a cache connection. The waits of the loops (the worker’s between two trash purges) run on `backgroundWork` of `@leyyo/core`: timers that never keep a Node.js process alive, and on an edge runtime waits that are due at the next call or tick (`backgroundWork.runDue`; the work after the answer page). Without a loop of its own, a platform cron runs the trash purge (and the relay through `outboxes.get('main').tick(deadline)` of `@leyyo/outbox`): `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds` of `@leyyo/core` at bootstrap (and removes it at shutdown), so every `scheduledRounds.run({ at, cron, deadline, waitUntil })` (a Workers `scheduled` handler, a Kubernetes CronJob; the scheduled entry point page) calls `entityLoops.tick(deadline)`. It runs `tick(deadline)` of every loop added that has one (`EntityLoop.tick` is optional: the feeder and the lookup listener have none), in the order added, each after the one before; no loop is ticked once `deadline` passed, and a failed tick is logged (`an entity loop failed its tick`) while the others still run. A loop that runs its own loop (started) does nothing at a tick, so one process never does the work twice. `worker.tick(deadline)` purges expired trash (`purgeTrash`) when `TrashSettings.intervalMs` passed since the last tick that purged, starting no repository after the deadline, and does nothing with `purgesTrash: false`; with `encryptsStored: true` the worker also runs `repo.encryptStored()` of every repository once at its start, for the deploy that made a field `@Encrypted`; the bulk jobs of the events still come from the hub (`worker.start()`) or from the relay, as its handler.",
     examples: [
       {
         id: 'entity-workers',
@@ -1476,7 +1548,7 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox main
     level: 'scale',
     label: 'What a caller may read and write',
     summary:
-      'One query filter, set at startup by a security package (`queryFilters.use(...)`), restricts every call: lists add its conditions to their query (so `total` stays right), reads leave out a record that does not match, writes treat it as missing and refuse to place a record outside the caller’s reach (`RecordOutOfReachError`). The records a write relates are read through the filter too: a caller’s write reads every target it newly relates with the target’s filter, so a hidden one is `RelationNotFoundError` like a missing one, and a write never tells whether a record the caller cannot see exists (its id, its code, its name). A target the record already held is not read again, so a `replace` that sends the record back still passes; jobs and events without a token relate as the system, and a `@Remote` target is checked by its owner, which answers with its own rules. The record markers of `@leyyo/security` (`@Owner`, `@Parent`, `@Classification`, `@Boundary`) are guarded on writes: another value needs the permission `set-marker`. `@Encrypted()` stores a field encrypted by `@leyyo/protect`, bound to its entity, its field and its tenant. The field rules of a security package hold for what a caller asks by, not only for what it gets: a condition, a sort, a report group, value or column on a field the caller may not see is `FilterFieldError`, the same error as a field that is not filterable, so a hidden field is not told from one that is not listed; and a search text (`query`) finds a record only by the fields the caller may see (the search section below). Otherwise a caller finds a hidden value by narrowing a filter, or by typing it into the search box. Jobs and events without a token read as the system. `repo.across()` reads across isolations only with the permission `<entity FQN>:across`, every call logged. `@leyyo/security-entity` brings the record rules of `@leyyo/security` as such a filter.',
+      'One query filter, set at startup by a security package (`queryFilters.use(...)`), restricts every call: lists add its conditions to their query (so `total` stays right), reads leave out a record that does not match, writes treat it as missing and refuse to place a record outside the caller’s reach (`RecordOutOfReachError`). The records a write relates are read through the filter too: a caller’s write reads every target it newly relates with the target’s filter, so a hidden one is `RelationNotFoundError` like a missing one, and a write never tells whether a record the caller cannot see exists (its id, its code, its name). A target the record already held is not read again, so a `replace` that sends the record back still passes; jobs and events without a token relate as the system, and a `@Remote` target is checked by its owner, which answers with its own rules. The record markers of `@leyyo/security` (`@Owner`, `@Parent`, `@Classification`, `@Boundary`) are guarded on writes: another value needs the permission `set-marker`. `@Encrypted()` stores a field encrypted by `@leyyo/protect`, bound to its entity, its field and its tenant. Values stored before a field became `@Encrypted` are not payloads, and a read never takes such a value as clear (the store would then decide what the record holds, unauthenticated): reads of those records fail until `await repo.encryptStored()` has protected them in place, in every isolation, trashed records included; it answers how many records changed, and `new EntityWorker({ encryptsStored: true })` runs it in the background in every pod that starts, for the deploy that adds the mark. The field rules of a security package hold for what a caller asks by, not only for what it gets: a condition, a sort, a report group, value or column on a field the caller may not see is `FilterFieldError`, the same error as a field that is not filterable, so a hidden field is not told from one that is not listed; and a search text (`query`) finds a record only by the fields the caller may see (the search section below). Otherwise a caller finds a hidden value by narrowing a filter, or by typing it into the search box. Jobs and events without a token read as the system. `repo.across()` reads across isolations only with the permission `<entity FQN>:across`, every call logged. `@leyyo/security-entity` brings the record rules of `@leyyo/security` as such a filter.',
     examples: [
       {
         id: 'entity-security',

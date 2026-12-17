@@ -92,6 +92,73 @@ out('problems', problems);`,
     nest: 'class-validator validates objects only; a single value needs `isLength`, `isEmail`... of `validator.js` called by hand, with messages of your own.',
   },
   {
+    id: 'standard-schema',
+    label: 'Standard Schema, in both directions',
+    summary:
+      "Standard Schema (standardschema.dev) is the one interface the schema libraries agreed on (`~standard.validate`), and `@leyyo/rule-standard` speaks it both ways without installing any of them. **Inward:** `standardValidator.parse(schema, input)` runs a schema of any such library (Valibot, ArkType, zod, ...) and answers its output; a value that does not fit throws one `ValidationError` (422) with a `RuleViolationError` per issue, never the library’s own error: the message is the library’s, the params are the `path` (`$.lines[0].sku`) and the `rule`, `leyyo.rule.standard.<vendor>`, and the rejected value never goes in. `parseAsync` waits for a schema with async checks, which `parse` refuses (`leyyo.rule.standard.async-schema`); `convert(issues, vendor)` gives the `ValidationError` of issues a schema gave elsewhere; `schemaPart(schema)` is its JSON Schema where the library writes one. **Outward:** `standardValidator.schemaOf(OrderDto)` (or a type expression, `schemaOf('List<OrderDto>')`) turns a DTO into a Standard Schema of vendor `leyyo`, so a form library or a typed client that takes one runs the server’s own rules (`parseInput`; its `ParseOptions` go as the second argument) and gets one issue per violation, with its message and its path as segments (`$.lines[0].quantity` becomes `['lines', 0, 'quantity']`). A value without `~standard.validate` is a developer error (`leyyo.rule.standard.not-standard-schema`). `@leyyo/rule-zod` stays the way for zod: it keeps the process on one copy of zod and gives its issues rules and texts of their own.",
+    examples: [
+      {
+        id: 'rules-standard-schema',
+        title: 'A partner’s schema coming in, the order DTO going out',
+        intro:
+          'A partner sends Velo its bookings with a schema of its own library, and Velo’s admin screens are built with a form library that takes a Standard Schema. The partner’s schema is run as it is, with the errors every other input gives; the forms run the rules of the order DTO itself instead of a copy of them. The partner’s schema is written by hand here, as the interface allows.',
+        kind: 'run',
+        logs: false,
+        code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
+import { MinLength } from '@leyyo/rule-validator';
+import { standardValidator, type StandardSchema } from '@leyyo/rule-standard';
+
+// the partner's schema: any library that implements Standard Schema gives such an object
+const PartnerBooking: StandardSchema<unknown, { bike: string; hours: number }> = {
+  '~standard': {
+    version: 1,
+    vendor: 'acme',
+    validate(value) {
+      const booking = value as { bike?: unknown; hours?: unknown };
+      const issues = [];
+      if (typeof booking.bike !== 'string') issues.push({ message: 'a bike id is needed', path: ['bike'] });
+      if (typeof booking.hours !== 'number' || booking.hours < 1) issues.push({ message: 'at least one hour', path: ['hours'] });
+      return issues.length > 0 ? { issues } : { value: booking as { bike: string; hours: number } };
+    },
+  },
+};
+
+// src/partners/booking-import.service.ts
+out('taken', standardValidator.parse(PartnerBooking, { bike: 'b-17', hours: 3 }));
+try {
+  standardValidator.parse(PartnerBooking, { bike: 17, hours: 0 });
+} catch (e) {
+  out('refused', (e as ValidationError).items.map((item) => ({ path: item.params['path'], rule: item.params['rule'], message: item.message })));
+}
+
+// src/orders/order.dto.ts
+const FQN = defineNamespace('velo.shop');
+
+@Fqn(FQN.of('OrderLine')) // the name a type expression finds it by
+class OrderLineDto {
+  @Field('leyyo.core.PlainText')
+  @MinLength(3)
+  sku!: string;
+
+  @Field('leyyo.core.Integer')
+  quantity!: number;
+}
+
+class OrderDto {
+  @Field('List<velo.shop.OrderLine>')
+  lines!: OrderLineDto[];
+}
+
+// what the form library is given: the DTO as a Standard Schema
+const schema = standardValidator.schemaOf<OrderDto>(OrderDto);
+out('vendor', schema['~standard'].vendor);
+const result = await schema['~standard'].validate({ lines: [{ sku: 'b-17-lock', quantity: 1 }, { sku: 'b', quantity: 'two' }] });
+out('issues the form shows', 'issues' in result ? result.issues : []);`,
+      },
+    ],
+    nest: 'class-validator and zod (through `nestjs-zod`) each with a pipe and an error shape of their own; a DTO class is not a schema a form library can run, so the client repeats the rules.',
+  },
+  {
     id: 'pipe',
     label: 'A pipe of your own',
     summary:

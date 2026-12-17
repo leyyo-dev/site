@@ -427,8 +427,8 @@
     "branches": 85.3
   },
   "@leyyo/cli-manifest": {
-    "version": "2.0.97",
-    "lines": 92.4,
+    "version": "2.0.98",
+    "lines": 92.5,
     "statements": 92.5,
     "functions": 96.2,
     "branches": 83
@@ -2016,28 +2016,28 @@
     "branches": 64.2
   },
   "@leyyo/rule": {
-    "version": "2.0.15",
-    "lines": 92.4,
-    "statements": 91.9,
-    "functions": 97.1,
-    "branches": 86.2
+    "version": "2.0.16",
+    "lines": 92.8,
+    "statements": 92.3,
+    "functions": 97.2,
+    "branches": 86.4
   },
   "@leyyo/rule-assert": {
-    "version": "2.0.16",
-    "lines": 55.5,
-    "statements": 56.4,
-    "functions": 29.7,
+    "version": "2.0.18",
+    "lines": 54,
+    "statements": 54.9,
+    "functions": 28.4,
     "branches": 88
   },
   "@leyyo/rule-format": {
-    "version": "2.0.15",
-    "lines": 96,
-    "statements": 96.4,
-    "functions": 95.2,
-    "branches": 97.6
+    "version": "2.0.17",
+    "lines": 96.7,
+    "statements": 97,
+    "functions": 96,
+    "branches": 97.2
   },
   "@leyyo/rule-pipe": {
-    "version": "2.0.17",
+    "version": "2.0.18",
     "lines": 99.3,
     "statements": 99.5,
     "functions": 100,
@@ -2051,21 +2051,21 @@
     "branches": 95.6
   },
   "@leyyo/rule-standard": {
-    "version": "0.1.0",
-    "lines": 100,
-    "statements": 97,
-    "functions": 90.9,
-    "branches": 100
+    "version": "0.1.1",
+    "lines": 92.2,
+    "statements": 90.9,
+    "functions": 93.3,
+    "branches": 74.2
   },
   "@leyyo/rule-types": {
-    "version": "2.0.28",
+    "version": "2.0.29",
     "lines": 100,
     "statements": 100,
     "functions": 100,
     "branches": 100
   },
   "@leyyo/rule-validator": {
-    "version": "2.0.27",
+    "version": "2.0.28",
     "lines": 92.3,
     "statements": 92.4,
     "functions": 86.2,

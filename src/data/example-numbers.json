@@ -493,7 +493,7 @@
       }
     },
     "entity": {
-      "next": 54,
+      "next": 55,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -547,7 +547,8 @@
         "entity-records-missing-collection": { "n": 50, "gone": true },
         "entity-records-schema-plan": { "n": 51, "gone": true },
         "entity-memory-store": { "n": 52 },
-        "entity-views": { "n": 53 }
+        "entity-views": { "n": 53 },
+        "entity-lifecycle-hooks": { "n": 54 }
       }
     },
     "error-reports": {
@@ -874,8 +875,17 @@
         "host-root-web-files": { "n": 8 }
       }
     },
+    "hosting-platforms": {
+      "next": 5,
+      "examples": {
+        "platforms-catalog": { "n": 1 },
+        "platforms-unsupported": { "n": 2 },
+        "platforms-presets": { "n": 3 },
+        "platforms-warning": { "n": 4 }
+      }
+    },
     "http-api": {
-      "next": 28,
+      "next": 29,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -903,7 +913,8 @@
         "http-api-dispatch-max-bytes": { "n": 24 },
         "http-api-validation-400": { "n": 25 },
         "http-api-prefer": { "n": 26 },
-        "http-api-idempotency": { "n": 27 }
+        "http-api-idempotency": { "n": 27 },
+        "http-api-input-interface-headers": { "n": 28 }
       }
     },
     "hub": {
@@ -1108,6 +1119,16 @@
         "logging-own-writer": { "n": 17 },
         "logging-own-schema": { "n": 18 },
         "logging-causes": { "n": 19 }
+      }
+    },
+    "mail-classes": {
+      "next": 6,
+      "examples": {
+        "mail-classes-mail": { "n": 1 },
+        "mail-classes-subject": { "n": 2 },
+        "mail-classes-engines": { "n": 3 },
+        "mail-classes-preview": { "n": 4 },
+        "mail-classes-queue": { "n": 5 }
       }
     },
     "manifest": {
@@ -1481,7 +1502,7 @@
       }
     },
     "rules": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "rules-validator": { "n": 1 },
         "rules-outside": { "n": 2 },
@@ -1495,7 +1516,8 @@
         "rules-class": { "n": 10 },
         "rules-dynamic": { "n": 11 },
         "rules-class-interface": { "n": 12 },
-        "rules-taken-values": { "n": 13 }
+        "rules-taken-values": { "n": 13 },
+        "rules-standard-schema": { "n": 14 }
       }
     },
     "rules-driven": {
@@ -1614,7 +1636,7 @@
       }
     },
     "security": {
-      "next": 23,
+      "next": 24,
       "examples": {
         "security-jwt": { "n": 1 },
         "security-provider": { "n": 2 },
@@ -1637,7 +1659,8 @@
         "security-field-writes": { "n": 19 },
         "security-schemes": { "n": 20 },
         "security-fields-iam-down": { "n": 21 },
-        "security-app-wide": { "n": 22 }
+        "security-app-wide": { "n": 22 },
+        "security-interface-dtos": { "n": 23 }
       }
     },
     "serverless": {

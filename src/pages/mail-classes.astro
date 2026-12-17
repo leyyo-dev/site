@@ -1,0 +1,53 @@
+---
+/**
+ * The mail classes page: `@leyyo/email-mail` of leyyo/email-mono, one class per mail, the mailer
+ * that sends and previews it and the queue that sends it later. The examples are in
+ * `src/data/mail-classes.curated.ts`; their outputs are in
+ * `src/data/mail-classes.generated.json`, written by `npm run examples:generate mail-classes` by
+ * running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/mail-classes.generated.json';
+import { MAIL_CLASSES_SECTIONS } from '../data/mail-classes.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Mail classes',
+    description: `One class per mail in a ${line.label} service: recipients, subject, an HTML and a text body from templates, files; sent now, previewed, or queued for a worker.`,
+  }}
+  headings={MAIL_CLASSES_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <code>@leyyo/email-mail</code> gives every mail of a service a class of its own: who gets it,
+    its subject, its body from a template of <a href="/templates/">the template area</a> and its
+    files, as the Mailables of Laravel do. The mailer sends it through a connection of{' '}
+    <a href="/email/">the e-mail area</a>, shows it without sending, or hands it to a worker of{' '}
+    <a href="/queues/">a job queue</a>. Each example is a small piece of a bike rental app, Velo. It
+    runs as it is shown, against the packages, with a connection that keeps the mails instead of a
+    provider; a longer value is shown under the code.
+  </p>
+
+  {MAIL_CLASSES_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="mail-classes" natural />
+  ))}
+
+  <p class="ly-note">
+    NestJS, Laravel and nodemailer are projects of their own authors; leyyo is not affiliated with
+    them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

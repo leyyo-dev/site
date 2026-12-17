@@ -258,7 +258,9 @@ PROTECT_MASTER_KEYS=<new key>;<old key>`;
     <code>@AuthorizeQuery('see')</code> on the route, applied by the store. That needs the
     repositories of <code>@leyyo/entity</code>, which have no SQLite store, so this service writes
     its condition by hand. <code>@Authorize('read')</code> with a <code>@Policy</code> checks after
-    the read and needs a record class, not the interfaces of these DTOs.
+    the read, so it fits one record and not a list whose paging must stay right; it reaches the
+    interfaces of these DTOs by their FQN (
+    <a href="/iam/#interface-dtos">policies on interface DTOs</a>).
   </p>
 
   <h2 id="pii">Personal data in the logs</h2>
@@ -285,8 +287,9 @@ PROTECT_MASTER_KEYS=<new key>;<old key>`;
   <p>
     An answer is not masked: it is the caller's own record. A field that some callers may not see at
     all is left out of the answer by the field rules of <code>@leyyo/security</code>,{' '}
-    <code>@CanView</code> and <code>@DenyView</code>; they sit on the fields of class DTOs, so they
-    have no place in the interfaces of this service.
+    <code>@CanView</code> and <code>@DenyView</code>: on the fields of a class DTO, or for the
+    interfaces of this service in <code>defineShape</code> (
+    <a href="/iam/#interface-dtos">field rules on interface DTOs</a>).
   </p>
 
   <h2 id="protect">The phone, encrypted at rest</h2>

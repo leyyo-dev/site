@@ -1,0 +1,52 @@
+---
+/**
+ * The hosting platforms page: `@leyyo/platform` of leyyo/server-mono, the platforms Leyyo runs on
+ * and those it cannot, the preset of each container platform and the warning of the start. The
+ * examples are in `src/data/hosting-platforms.curated.ts`; their outputs are in
+ * `src/data/hosting-platforms.generated.json`, written by `npm run examples:generate hosting-platforms` by running
+ * them against the package, so the lists of the page are the package's own data.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/hosting-platforms.generated.json';
+import { PLATFORMS_SECTIONS } from '../data/hosting-platforms.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Hosting platforms',
+    description: `Where a ${line.label} service runs and where it cannot: functions, edge, runtimes and container platforms as data, and the preset that names each platform's client address header.`,
+  }}
+  headings={PLATFORMS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    <code>@leyyo/platform</code> keeps the hosting platforms as data: which ones a service runs on,
+    with which package, and which ones it cannot run on, with the reason. For the container
+    platforms that put a proxy in front of a service it has a preset that names the header the
+    client's address arrives in. The function platforms have{' '}
+    <a href="/serverless-functions/">a page of their own</a>, and so have{' '}
+    <a href="/edge-runtimes/">the edge runtimes</a>. Each example runs as it is shown, against the
+    package, so every list below is the package's own.
+  </p>
+
+  {PLATFORMS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="hosting-platforms" natural />
+  ))}
+
+  <p class="ly-note">
+    The platforms named here are products of their own companies; leyyo is not affiliated with them.
+  </p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

@@ -1383,6 +1383,72 @@ await app.stop(); // hide`,
   },
 
   {
+    id: 'interface-dtos',
+    principles: ['least-privilege'],
+    label: 'Policies and field rules on interface DTOs',
+    summary:
+      "A DTO written as an interface or a type alias (a shape: `leyyo gen` writes its record into `src/assets/leyyo/types.json`) has no class in source; `@leyyo/core` makes one at its first use. Policies and field rules reach it by its FQN, as they reach a class.\n\n**Field rules.** They go into `defineShape`, keyed by the fields of the interface: `defineShape<OrderDto>('velo.OrderDto', { cost: [CanView({ role: ['buyer'] })], note: [DenyView({ group: ['contractors'] })] })`. A field the caller may not see is left out of the answer, at the top level of the output and nested in another shape or in a class DTO.\n\n**Policies.** `@Policy('velo.OrderDto')` names the shape by its FQN. The FQN is matched when the shape’s class is made, never at the decoration, so the policy may load before `defineShape` and before the shape’s first use.\n\n**`@Authorize` on plain records.** A handler returns plain objects for an interface output, so `@Authorize` checks a plain record as the record its output type names: `@Output('velo.OrderDto')`, `'velo.OrderDto[]'`, `'velo.OrderDto | undefined'`, a generic answer such as `'velo.Page<velo.OrderDto>'`, or, without `@Output`, the handler’s signature in `types.json`. An instance of a class is still checked by its own class. Where the output type names no record with a policy (`'object'`), name it: `@Authorize('read', { record: 'velo.OrderDto' })`; in code, `policy.for<OrderDto>('velo.OrderDto').can('read', row)`.\n\n**Mistakes found early.** The FQN of a `@Policy('velo.OrderDto')` is checked when the application starts (`policy.verify`, also for a unit loaded later), so a typo that names no class and no record fails the start, naming the policy, and never waits for the first call. An FQN given on a check (`record:`, `policy.for`) that no class and no record of `types.json` has is the `DeveloperError` `leyyo.security.policy.unknown-record` on that check; a plain record whose output names no policy stays `leyyo.security.policy.missing`.",
+    examples: [
+      {
+        id: 'security-interface-dtos',
+        title: 'An order as an interface, read only by its buyer',
+        intro:
+          'Velo’s order service writes its DTOs as interfaces, and until now its policy needed a class written only to carry it. The policy and the field rules name the interface by its FQN; the handler keeps returning the plain row it read.',
+        kind: 'code',
+        code: `// src/orders/order.dto.ts: a shape, its record written by leyyo gen
+export interface OrderDto {
+  id: string;
+  buyerId: string;
+  cost: number;
+  note?: string;
+}
+
+// src/orders/order.rules.ts
+import { defineShape } from '@leyyo/core';
+import { Allow, CanView, DenyView, Policy, type PolicySubject } from '@leyyo/security';
+
+defineShape<OrderDto>('velo.OrderDto', {
+  cost: [CanView({ role: ['buyer'] })], // left out of the answer for everyone else
+  note: [DenyView({ group: ['contractors'] })],
+});
+
+@Policy('velo.OrderDto') // by FQN: there is no class to name
+class OrderDtoPolicy {
+  @Allow('read')
+  buyer(order: OrderDto, subject: PolicySubject): boolean {
+    return order.buyerId === subject.userId;
+  }
+}
+
+// src/orders/order.controller.ts
+@Controller('/orders')
+class OrderController {
+  @Get('/:orderId')
+  @Authenticate()
+  @LoadSubject()
+  @Authorize('read') // the plain row is checked as velo.OrderDto, from the output type
+  @Output('velo.OrderDto')
+  find(@Param('orderId') orderId: string): Promise<OrderDto> {
+    return this.orders.get(orderId);
+  }
+
+  @Get('/:orderId/export')
+  @Authenticate()
+  @LoadSubject()
+  @Authorize('read', { record: 'velo.OrderDto' }) // the output type names no record here
+  @Output('object')
+  export(@Param('orderId') orderId: string): Promise<object> {
+    return this.orders.get(orderId);
+  }
+}
+
+// in code, where no decorator runs
+const mayRead = await policy.for<OrderDto>('velo.OrderDto').can('read', row);`,
+      },
+    ],
+    nest: "CASL abilities written against classes (`subject('Order', row)` by hand for a plain object); fields are cut with class-transformer groups, which need the class too.",
+  },
+  {
     id: 'schemes',
     label: 'More than one way in',
     summary:

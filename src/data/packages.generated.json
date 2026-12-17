@@ -553,6 +553,19 @@
           ]
         },
         {
+          "name": "@leyyo/caller-cache",
+          "description": "Caller middleware of the Leyyo platform: a response cache of GET routes by route, query and the caller's isolation, with ETag, 304 and Cache-Control, kept in a @leyyo/cache connection or in memory",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "caller",
+            "middleware",
+            "cache",
+            "response-cache",
+            "etag"
+          ]
+        },
+        {
           "name": "@leyyo/caller-cookie",
           "description": "Caller middleware of the Leyyo platform: cookies read and signed, and the secure defaults of the cookies an answer sets",
           "type": "x-be-component",
@@ -1226,6 +1239,17 @@
           ]
         },
         {
+          "name": "@leyyo/document-couchdb",
+          "description": "The Apache CouchDB driver of the Leyyo document store: one database per store, Mango queries, _rev CAS",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "document",
+            "couchdb",
+            "node-only"
+          ]
+        },
+        {
           "name": "@leyyo/document-dynamodb",
           "description": "The DynamoDB driver of the Leyyo document store: a table per collection, filters on scans, conditional transactions",
           "type": "x-be-component",
@@ -1365,6 +1389,17 @@
             "google-workspace",
             "http",
             "node-only"
+          ]
+        },
+        {
+          "name": "@leyyo/email-mail",
+          "description": "Mail classes of the Leyyo platform, like Laravel's Mailables: a class per mail with its recipients, subject, templates of @leyyo/template and attachments, sent through an e-mail connection, queued through @leyyo/queue, or previewed",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "email",
+            "mail",
+            "template"
           ]
         },
         {
@@ -3417,6 +3452,16 @@
           ]
         },
         {
+          "name": "@leyyo/record-couchdb",
+          "description": "Record stores of @leyyo/record on Apache CouchDB, over @leyyo/document-couchdb",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "couchdb"
+          ]
+        },
+        {
           "name": "@leyyo/record-document",
           "description": "Record stores on the document stores of @leyyo/document: the shared part of the Couchbase, MongoDB, Firestore and DynamoDB adapters",
           "type": "x-be-component",
@@ -4067,6 +4112,32 @@
       "description": "The HTTP server of the Leyyo platform for Node.js: the contract, the server and its providers (frameworks and clouds)",
       "packages": [
         {
+          "name": "@leyyo/platform",
+          "description": "The platforms Leyyo runs on, as data (kind, support, package, the variable that shows it), and a preset per container platform for its proxy headers",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "platform",
+            "deployment",
+            "proxy",
+            "aws-lambda",
+            "azure-functions",
+            "google-functions",
+            "cloudflare-workers",
+            "bun",
+            "deno",
+            "node",
+            "fly",
+            "heroku",
+            "railway",
+            "render",
+            "akamai-cloud",
+            "fastly-compute",
+            "akamai-edgeworkers",
+            "akamai-functions"
+          ]
+        },
+        {
           "name": "@leyyo/server",
           "description": "The Leyyo server for Node.js: the HTTP contract (routes, sources, statuses), the http-server area and its providers' base, the router and function platforms",
           "type": "x-be-component",
@@ -4101,6 +4172,32 @@
             "azure",
             "azure-functions",
             "serverless",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-cloudflare",
+          "description": "The Cloudflare servers of the Leyyo platform: Cloudflare Workers serve the routes of @leyyo/server",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "server",
+            "cloudflare",
+            "workers",
+            "web-standard",
+            "serverless",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-elysia",
+          "description": "The Elysia server of the Leyyo platform: an Elysia application serves the routes of @leyyo/server, on Node.js, Bun and other fetch runtimes",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "server",
+            "elysia",
+            "web-standard",
             "provider"
           ]
         },
@@ -4152,6 +4249,30 @@
             "google-cloud",
             "cloud-run",
             "serverless",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-hono",
+          "description": "The Hono server of the Leyyo platform: a Hono application serves the routes of @leyyo/server, on Node.js and every runtime Hono runs on",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "server",
+            "hono",
+            "web-standard",
+            "provider"
+          ]
+        },
+        {
+          "name": "@leyyo/server-koa",
+          "description": "The Koa server of the Leyyo platform: Koa serves the routes of @leyyo/server",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "server",
+            "koa",
+            "node-only",
             "provider"
           ]
         },
@@ -4459,6 +4580,18 @@
           "tags": [
             "sql",
             "database"
+          ]
+        },
+        {
+          "name": "@leyyo/sql-firebird",
+          "description": "The Firebird driver of the Leyyo SQL base, on node-firebird (pure JavaScript, the wire protocol)",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sql",
+            "database",
+            "firebird",
+            "node-only"
           ]
         },
         {

@@ -1,0 +1,50 @@
+{
+  "outputs": {
+    "mail-classes-mail": [
+      {
+        "label": "sent",
+        "code": "{\n  \"messageId\": \"memory-1\",\n  \"accepted\": [\n    \"zofia@mail.example\"\n  ]\n}"
+      },
+      {
+        "label": "what the provider gets",
+        "code": "{\n  \"to\": [\n    \"\\\"Zofia & Ali\\\" <zofia@mail.example>\"\n  ],\n  \"subject\": \"Rental R-1001 is ready\",\n  \"html\": \"<p>Hi Zofia &amp; Ali, bike <b>b-17</b> waits at Kadıköy.</p>\",\n  \"text\": \"Hi Zofia & Ali, bike b-17 waits at Kadıköy.\",\n  \"tags\": [\n    \"rental\",\n    \"kind=ready\"\n  ]\n}"
+      }
+    ],
+    "mail-classes-subject": [
+      {
+        "label": "english",
+        "code": "{\n  \"subject\": \"Rental R-1001 is ready\",\n  \"html\": \"<p>Hi Zofia</p>\"\n}"
+      },
+      {
+        "label": "turkish",
+        "code": "{\n  \"subject\": \"R-1001 numaralı kiralamanız hazır\",\n  \"html\": \"<p>Merhaba Zofia</p>\"\n}"
+      }
+    ],
+    "mail-classes-engines": [
+      {
+        "label": "refused",
+        "code": "\"leyyo.email.mail.many-engines\""
+      },
+      {
+        "label": "html",
+        "code": "\"<p>Hi Zofia &amp; Ali, bike <b>b-17</b> waits at Kadıköy.</p>\""
+      }
+    ],
+    "mail-classes-preview": [
+      {
+        "label": "preview",
+        "code": "{\n  \"to\": {\n    \"address\": \"zofia@mail.example\",\n    \"name\": \"Zofia & Ali\"\n  },\n  \"tags\": [\n    \"rental\",\n    \"kind=ready\"\n  ],\n  \"subject\": \"Rental R-1001 is ready\",\n  \"html\": \"<p>Hi Zofia &amp; Ali, bike <b>b-17</b> waits at Kadıköy.</p>\",\n  \"text\": \"Hi Zofia & Ali, bike b-17 waits at Kadıköy.\",\n  \"connection\": \"main\",\n  \"template\": \"emails/rental-ready\"\n}"
+      }
+    ],
+    "mail-classes-queue": [
+      {
+        "label": "queued",
+        "code": "{\n  \"queue\": \"emails.send-mail\",\n  \"sentYet\": 0\n}"
+      },
+      {
+        "label": "after the worker ran",
+        "code": "{\n  \"tries\": 2,\n  \"sent\": 1,\n  \"subject\": \"Rental R-1001 is ready\",\n  \"html\": \"<p>Hi Zofia &amp; Ali, bike <b>b-17</b> waits at Kadıköy.</p>\"\n}"
+      }
+    ]
+  }
+}

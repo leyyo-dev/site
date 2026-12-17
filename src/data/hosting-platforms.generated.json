@@ -1,0 +1,48 @@
+{
+  "outputs": {
+    "platforms-catalog": [
+      {
+        "label": "supported",
+        "code": "[\n  \"AWS Lambda (function): @leyyo/server-aws\",\n  \"Azure Functions (function): @leyyo/server-azure\",\n  \"Cloud Run functions (function): @leyyo/server-gcp\",\n  \"Cloudflare Workers (edge): @leyyo/server-cloudflare\",\n  \"Bun (runtime): @leyyo/server-fetch\",\n  \"Deno (runtime): @leyyo/server-fetch\",\n  \"Node.js (runtime): @leyyo/server-node\",\n  \"Fly.io (container): @leyyo/server-node\",\n  \"Heroku (container): @leyyo/server-node\",\n  \"Railway (container): @leyyo/server-node\",\n  \"Render (container): @leyyo/server-node\",\n  \"Akamai Cloud (Linode) (container): @leyyo/server-node\"\n]"
+      },
+      {
+        "label": "by kind",
+        "code": "{\n  \"function\": 3,\n  \"edge\": 4,\n  \"runtime\": 3,\n  \"container\": 5\n}"
+      }
+    ],
+    "platforms-unsupported": [
+      {
+        "label": "unsupported",
+        "code": "[\n  {\n    \"name\": \"Fastly Compute\",\n    \"kind\": \"edge\",\n    \"reason\": \"JavaScript runs inside WebAssembly (StarlingMonkey), not Node.js: only WASI modules, no node: modules and no file system, so neither @leyyo/core nor @leyyo/server-fetch runs there. Look again if the core loses its node: imports (server-479).\",\n    \"docs\": \"https://www.fastly.com/documentation/guides/compute/developer-guides/javascript/\"\n  },\n  {\n    \"name\": \"Akamai EdgeWorkers\",\n    \"kind\": \"edge\",\n    \"reason\": \"ES modules on Akamai’s own engine without Node.js: no node: modules, a dependency tree of height 5 at most, only Akamaized hosts and EdgeKV to call.\",\n    \"docs\": \"https://techdocs.akamai.com/edgeworkers/docs/limitations\"\n  },\n  {\n    \"name\": \"Akamai Functions\",\n    \"kind\": \"edge\",\n    \"reason\": \"WebAssembly through Spin, without Node.js: no node: modules.\",\n    \"docs\": \"https://techdocs.akamai.com/akamai-functions/docs\"\n  }\n]"
+      }
+    ],
+    "platforms-presets": [
+      {
+        "label": "applied",
+        "code": "{\n  \"fly\": true,\n  \"heroku\": false\n}"
+      },
+      {
+        "label": "presets",
+        "code": "[\n  {\n    \"platform\": \"Fly.io\",\n    \"module\": \"@leyyo/platform/fly\",\n    \"gives\": {\n      \"CALLER_IP_CLIENT_HEADER\": \"Fly-Client-IP\"\n    },\n    \"source\": \"https://docs.fly.io/networking/request-headers\"\n  },\n  {\n    \"platform\": \"Heroku\",\n    \"module\": \"@leyyo/platform/heroku\",\n    \"gives\": {\n      \"CALLER_IP_FORWARDED_HEADERS\": \"X-Forwarded-For\"\n    },\n    \"source\": \"https://devcenter.heroku.com/articles/http-routing\"\n  },\n  {\n    \"platform\": \"Railway\",\n    \"module\": \"@leyyo/platform/railway\",\n    \"gives\": {\n      \"CALLER_IP_CLIENT_HEADER\": \"X-Real-IP\"\n    },\n    \"source\": \"https://docs.railway.com/networking/public-networking/specs-and-limits\"\n  },\n  {\n    \"platform\": \"Render\",\n    \"module\": \"@leyyo/platform/render\",\n    \"gives\": {\n      \"CALLER_IP_CLIENT_HEADER\": \"CF-Connecting-IP\"\n    },\n    \"source\": \"https://render.com/articles/host-pocketbase-on-render\"\n  }\n]"
+      }
+    ],
+    "platforms-warning": [
+      {
+        "label": "seen",
+        "code": "[\n  \"Railway\"\n]"
+      },
+      {
+        "label": "warned of",
+        "code": "[\n  {\n    \"platform\": \"railway\",\n    \"preset\": \"@leyyo/platform/railway\"\n  }\n]"
+      },
+      {
+        "label": "on a laptop",
+        "code": "[]"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.DeveloperWarning\",\n  \"message\": \"developer warning\",\n  \"error\": {\n    \"name\": \"DeveloperWarning\",\n    \"code\": \"leyyo.platform.preset.missing\",\n    \"address\": \"https://leyyo.dev/e-leyyo.platform.preset.missing/\",\n    \"group\": \"developer\",\n    \"message\": \"Railway is seen (RAILWAY_ENVIRONMENT_NAME), but @leyyo/platform/railway is not imported\",\n    \"params\": {\n      \"platform\": \"railway\",\n      \"variable\": \"RAILWAY_ENVIRONMENT_NAME\",\n      \"preset\": \"@leyyo/platform/railway\",\n      \"hint\": \"Railway puts a proxy in front of the application, which writes the client's address into a header of its own; without its preset @leyyo/caller-ip does not read that header, and the caller of every call is the proxy.\",\n      \"fix\": \"Import the preset once in the entry module (import '@leyyo/platform/railway';), and set CALLER_IP_TRUSTED_PROXIES to the address the proxy connects from: Railway publishes no range, so the preset trusts none.\"\n    }\n  }\n}"
+      }
+    ]
+  }
+}

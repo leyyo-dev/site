@@ -1049,6 +1049,32 @@
       }
     },
     {
+      "key": "leyyo.caller.idempotency.no-protection",
+      "package": "@leyyo/caller-idempotency",
+      "removedIn": "0.1.22",
+      "last": {
+        "key": "leyyo.caller.idempotency.no-protection",
+        "kind": "error",
+        "message": "An idempotent answer holds personal data, but @leyyo/protect is not set up",
+        "hint": "The fields of a stored answer marked @Pii or @Secret are encrypted with @leyyo/protect, so the store never holds them in clear; without a loaded key ring the answer cannot be stored or read.",
+        "fix": "Install @leyyo/protect and set it up (ProtectEntity.create().configure({ store: 'main' }).attach() of @leyyo/protect-entity, PROTECT_MASTER_KEYS), or leave the personal fields out of the answer of the idempotent route.",
+        "packages": [
+          "@leyyo/caller-idempotency"
+        ],
+        "sites": [
+          {
+            "repo": "caller-mono",
+            "file": "workspaces/idempotency/src/answer-codec.ts",
+            "line": 249,
+            "message": "An idempotent answer holds personal data, but @leyyo/protect is not set up"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.caller.idempotency.no-store",
       "package": "@leyyo/caller-idempotency",
       "removedIn": "0.1.15",

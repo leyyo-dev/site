@@ -47,6 +47,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/api-docs/': 'OpenAPI and AsyncAPI documents',
   '/texts/': 'Texts by FQN',
   '/email/': 'E-mail',
+  '/mail-classes/': 'Mail classes',
   '/sms/': 'SMS',
   '/payments/': 'Payments',
   '/cloud/': 'Cloud credentials',
@@ -64,6 +65,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/trade-offs/': 'Deliberate trade-offs',
   '/edge-runtimes/': 'Edge runtimes',
   '/serverless-functions/': 'Serverless functions',
+  '/hosting-platforms/': 'Hosting platforms',
   '/chunked-uploads/': 'Chunked uploads',
   '/file-downloads/': 'File downloads',
   '/direct-uploads/': 'Direct uploads',
@@ -145,6 +147,42 @@ export interface Relation {
 }
 
 export const RELATIONS: readonly Relation[] = [
+  {
+    a: '/hosting-platforms/#catalog',
+    b: '/serverless-functions/#what',
+    about: 'the function platforms of the list, each with its entry point and its limits',
+  },
+  {
+    a: '/hosting-platforms/#presets',
+    b: '/reading-headers/#proxies',
+    about: 'a preset names the header; which proxies are believed is CALLER_IP_TRUSTED_PROXIES',
+  },
+  {
+    a: '/hosting-platforms/#unsupported',
+    b: '/edge-runtimes/#worker',
+    about: 'what an edge runtime must give for a Leyyo service to run on it',
+  },
+  {
+    a: '/mail-classes/#mail',
+    b: '/email/#send',
+    about:
+      'a mail class is sent through a connection of the e-mail area, with its checks and drivers',
+  },
+  {
+    a: '/mail-classes/#mail',
+    b: '/templates/#engine',
+    about: 'the bodies of a mail are templates: one engine that escapes HTML, one for plain text',
+  },
+  {
+    a: '/mail-classes/#subject',
+    b: '/templates/#helpers',
+    about: 'the subject and the t helper of the body follow the same language of the call',
+  },
+  {
+    a: '/mail-classes/#queue',
+    b: '/queues/#retries',
+    about: 'a queued mail is a job: its tries, delays and priorities are the queue’s',
+  },
   {
     a: '/error-reports/#what',
     b: '/error-classes/#define',

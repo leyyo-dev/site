@@ -1910,6 +1910,182 @@
       }
     },
     {
+      "fqn": "leyyo.rule.IsDotParts",
+      "name": "IsDotParts",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "DotParts",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsDotParts",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsDotParts } from '@leyyo/rule-format';\n\nclass FeatureFlagDto {\n  @Field('string')\n  @IsDotParts({ min: 2, max: 4 })\n  name!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { DotParts, leyyo } from '@leyyo/rule-types';\n\ninterface FeatureFlagDto {\n  name: DotParts<{ min: 2; max: 4 }>; // or string & leyyo.IsDotParts<{ min: 2; max: 4 }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"name\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*){1,3}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input FeatureFlagInput {\n  \"\"\"\n  Pattern /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*){1,3}$/\n  \"\"\"\n  name: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsKafkaTopic",
+      "name": "IsKafkaTopic",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "KafkaTopic",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsKafkaTopic",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsKafkaTopic } from '@leyyo/rule-format';\n\nclass SubscriptionDto {\n  @Field('string')\n  @IsKafkaTopic()\n  topic!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { KafkaTopic, leyyo } from '@leyyo/rule-types';\n\ninterface SubscriptionDto {\n  topic: KafkaTopic; // or string & leyyo.IsKafkaTopic\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"topic\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?!.*\\\\.dlq$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\\\.v(?:[2-9]|[1-9][0-9]+))?$\",\n    \"maxLength\": 249\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SubscriptionInput {\n  \"\"\"\n  Length at most 249; Pattern /^(?!.*\\.dlq$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.v(?:[2-9]|[1-9][0-9]+))?$/\n  \"\"\"\n  topic: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsConsumerGroup",
+      "name": "IsConsumerGroup",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "ConsumerGroup",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsConsumerGroup",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsConsumerGroup } from '@leyyo/rule-format';\n\nclass SubscriptionDto {\n  @Field('string')\n  @IsConsumerGroup()\n  group!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { ConsumerGroup, leyyo } from '@leyyo/rule-types';\n\ninterface SubscriptionDto {\n  group: ConsumerGroup; // or string & leyyo.IsConsumerGroup\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"group\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*){1,1}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SubscriptionInput {\n  \"\"\"\n  Pattern /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*){1,1}$/\n  \"\"\"\n  group: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsI18nKey",
+      "name": "IsI18nKey",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "I18nKey",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsI18nKey",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsI18nKey } from '@leyyo/rule-format';\n\nclass TextChangeDto {\n  @Field('string')\n  @IsI18nKey()\n  key!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { I18nKey, leyyo } from '@leyyo/rule-types';\n\ninterface TextChangeDto {\n  key: I18nKey; // or string & leyyo.IsI18nKey\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"key\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*){2,}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input TextChangeInput {\n  \"\"\"\n  Pattern /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*){2,}$/\n  \"\"\"\n  key: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsRedisKey",
+      "name": "IsRedisKey",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "RedisKey",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsRedisKey",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsRedisKey } from '@leyyo/rule-format';\n\nclass CacheEvictionDto {\n  @Field('string')\n  @IsRedisKey()\n  key!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { RedisKey, leyyo } from '@leyyo/rule-types';\n\ninterface CacheEvictionDto {\n  key: RedisKey; // or string & leyyo.IsRedisKey\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"key\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?::[a-z][a-z0-9]*(?:-[a-z0-9]+)*)+:[^\\\\s:]+$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input CacheEvictionInput {\n  \"\"\"\n  Pattern /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?::[a-z][a-z0-9]*(?:-[a-z0-9]+)*)+:[^\\s:]+$/\n  \"\"\"\n  key: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsMetricName",
+      "name": "IsMetricName",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "MetricName",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsMetricName",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsMetricName } from '@leyyo/rule-format';\n\nclass AlertRuleDto {\n  @Field('string')\n  @IsMetricName({ kind: 'counter' })\n  metric!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { MetricName, leyyo } from '@leyyo/rule-types';\n\ninterface AlertRuleDto {\n  metric: MetricName<{ kind: 'counter' }>; // or string & leyyo.IsMetricName<{ kind: 'counter' }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"metric\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?=.*_total$)[a-z][a-z0-9]*(?:_[a-z0-9]+)+$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input AlertRuleInput {\n  \"\"\"Pattern /^(?=.*_total$)[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/\"\"\"\n  metric: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsFqn",
+      "name": "IsFqn",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "QualifiedName",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsFqn",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsFqn } from '@leyyo/rule-format';\n\nclass AlertRuleDto {\n  @Field('string')\n  @IsFqn()\n  errorClass!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { QualifiedName, leyyo } from '@leyyo/rule-types';\n\ninterface AlertRuleDto {\n  errorClass: QualifiedName; // or string & leyyo.IsFqn\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"errorClass\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsFqn\"\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input AlertRuleInput {\n  errorClass: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.rule.IsCardNumber",
       "name": "IsCardNumber",
       "package": "@leyyo/rule-validator",

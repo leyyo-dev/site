@@ -464,7 +464,7 @@ GoogleFunctionsProvider.register(); // --entry-point leyyo-http`,
     level: 'scale',
     label: 'Where the fields of an input come from',
     summary:
-      "A route takes one input, and the server works out once per route where each of its fields is read from. A DTO class says it with its decorators (`@Path`, `@Query`, `@Body`, `@Header`). An interface or a type alias has no decorators, so its fields come from its record in `src/assets/leyyo/types.json` (written by `leyyo gen`) and the records of the types it extends: a field named like a `:param` of the path is read from the path, every other one from the query for `GET` and `DELETE` and from the body for the other methods. A type without recorded fields (`unknown`, a string, a union) is taken as it is from the query or the body, with the path parameters added by name when it is an object; a route without an input type (`@RawInput`, or a handler that takes none) gets the request itself. The remote client of the same contract writes a call the same way, so both sides agree without a line of mapping. A package that builds requests or reads them itself (another transport, a gateway) asks for the same answer with `inputShapes.of(route)` of `@leyyo/common-http`: an `InputShape` of kind `fields`, `value` or `request`, with the source of every field. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
+      "A route takes one input, and the server works out once per route where each of its fields is read from. A DTO class says it with its decorators (`@Path`, `@Query`, `@Body`, `@Header`). An interface or a type alias has no decorators, so its fields come from its record in `src/assets/leyyo/types.json` (written by `leyyo gen`) and the records of the types it extends: a field named like a `:param` of the path is read from the path, every other one from the query for `GET` and `DELETE` and from the body for the other methods. A type without recorded fields (`unknown`, a string, a union) is taken as it is from the query or the body, with the path parameters added by name when it is an object; a route without an input type (`@RawInput`, or a handler that takes none) gets the request itself. A field that comes from a header or a cookie says so in its type, the one thing its name cannot tell: `InHeader<T, 'Tenant-Id'>` and `InCookie<T, 'cart'>` of `@leyyo/rule-types`, like `@Header('Tenant-Id')` and `@Cookie('cart')` on a class, and without a name the field’s own name; `leyyo gen` records it as the field’s `source` (`{ from, name? }`) in `types.json`, and a bad name, or two sources on one field, is a problem `leyyo gen` reports, not a surprise of the first request. The remote client of the same contract writes a call the same way, so both sides agree without a line of mapping. A package that builds requests or reads them itself (another transport, a gateway) asks for the same answer with `inputShapes.of(route)` of `@leyyo/common-http`: an `InputShape` of kind `fields`, `value` or `request`, with the source of every field. The interface form is the suggested one: no class and no decorator to keep in step with the type, the TypeScript type is the contract that `leyyo gen` records, and an interface in the service's types package is the very type a front end imports, so both sides check one shape. Under the example the TypeScript and the JavaScript it becomes stand side by side: the interface leaves no trace at run time, and `types.json` keeps its shape.",
     examples: [
       {
         id: 'http-api-input-class',
@@ -596,6 +596,55 @@ out('changed', changed);
 
 const tooLong = await request('PATCH', '/bikes/b-17', { note: 'x'.repeat(201) });
 out('tooLong', tooLong.status);
+await app.stop(); // hide`,
+      },
+      {
+        id: 'http-api-input-interface-headers',
+        title: 'A header and a cookie in an interface input',
+        intro:
+          'The stock route of a branch needs the tenant, which the gateway sends in a header, and the rider’s cart, which the shop keeps in a cookie. Both used to force the whole input back into a DTO class, for two decorators. They are two marks in the types now, and the remote client of the same contract writes the header and the cookie from the same fields.',
+        kind: 'run',
+        logs: false,
+        compiled: 'stock',
+        code: `// packages/fleet-types/src/stock.ts and src/fleet/stock.controller.ts
+import { defineNamespace, Fqn } from '@leyyo/core';
+import { Get } from '@leyyo/common-http';
+import type { InCookie, InHeader, PlainText } from '@leyyo/rule-types';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+const FQN = defineNamespace('velo.fleet');
+
+export interface StockQuery {
+  branch: PlainText; // the path: /branches/:branch/stock
+  kind?: PlainText; // the query
+  tenant: InHeader<PlainText, 'Tenant-Id'>; // the header Tenant-Id
+  cart?: InCookie<PlainText>; // the cookie named like the field: cart
+}
+
+@Fqn(FQN)
+@Controller({ path: '/branches' })
+@Public()
+export class StockController {
+  @Get('/:branch/stock')
+  stock(input: StockQuery): StockQuery {
+    return input;
+  }
+}
+// compiled-end
+// hide-start
+const app = await testKit.app({ classes: [StockController, HttpServerHost] });
+const request = async (path: string, headers: Record<string, string>) => {
+  const answer = await app.inject({ method: 'GET', path, headers });
+  return { status: answer.status, body: answer.body };
+};
+// hide-end
+const stock = await request('/branches/kadikoy/stock?kind=cargo', { 'tenant-id': 'velo-tr', cookie: 'cart=c-204' });
+out('stock', stock);
+
+const withoutTenant = await request('/branches/kadikoy/stock', {});
+out('without the header', withoutTenant.status);
 await app.stop(); // hide`,
       },
       {
@@ -1287,7 +1336,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Routes off for maintenance',
     summary:
-      'The central application may turn routes off from the hub, without a deploy, when the service allows it (`SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB=true`, `MaintenanceConfig`; off by default). A command names routes by `controller` (its FQN), `method` and `path` (the template, context path included); a field left out matches every route, and `service` and `pod` narrow it to one service or one pod. A route that is off answers 503 `RouteMaintenanceError` with `reason` and `until` in its params (shown, unlike other 5xx) and `Retry-After` when the end is known; the other routes answer as before; it is on again at `until`, or when the hub sends `http.maintenance-off`. A `@Render` route answers the page the command brings or its maintenance template. Leyyo’s own routes (the probes, the metrics) are never turned off. Commands come from outside, so they are bounded: those whose end passed are dropped when the next comes, at most 1,000 are kept (the oldest go, with a warning), and a page over 64 KiB refuses its command. `httpMaintenance.find(route)` tells whether a route is off now and `httpMaintenance.commands` lists what holds.',
+      'The central application may turn routes off from the hub, without a deploy, when the service allows it (`SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB=true`, `MaintenanceConfig`; off by default). A command names routes by `controller` (its FQN), `method` and `path` (the template, context path included); a field left out matches every route, and `service` and `pod` narrow it to one service or one pod. A route that is off answers 503 `RouteMaintenanceError` with `reason` and `until` in its params (shown, unlike other 5xx) and `Retry-After` when the end is known; the other routes answer as before; it is on again at `until`, or when the hub sends `http.maintenance-off`. The commands travel on three channels: `http.maintenance-on` turns routes off at once, `http.maintenance-off` lifts every command its route fields cover, and a pod that starts asks for the ones that still hold for its service and pod and takes them on `http.maintenances`, so a restart never opens a route that is under maintenance. The example hub server of the playbook shows the central side: `GET /registry/maintenance` lists what holds, the oldest first, `POST /registry/maintenance` queues `http.maintenance-on` and `DELETE /registry/maintenance/:id` queues `http.maintenance-off`. A `@Render` route answers the page the command brings or its maintenance template. Leyyo’s own routes (the probes, the metrics) are never turned off. Commands come from outside, so they are bounded: those whose end passed are dropped when the next comes, at most 1,000 are kept (the oldest go, with a warning), and a page over 64 KiB refuses its command. `httpMaintenance.find(route)` tells whether a route is off now and `httpMaintenance.commands` lists what holds.',
     examples: [
       {
         id: 'http-api-maintenance',

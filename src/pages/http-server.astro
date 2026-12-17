@@ -122,6 +122,10 @@ const ENV_NOTES: Readonly<Record<string, { initial: string; text: string }>> = {
     initial: 'the temp folder of the system',
     text: 'Where uploads kept as temp files go; on Kubernetes an `emptyDir`, counted in the pod’s `ephemeral-storage`.',
   },
+  SERVER_INTERNAL_PORT: {
+    initial: 'none (one port serves every route)',
+    text: 'A second listener for the internal routes, `@Controller({ isInternal: true })` (the probes and the metrics): they are served there only, and the main port answers 404 for them, so `/infra` is never reached from outside. On `node:http` servers; a function or edge platform has one entry point and ignores it.',
+  },
   SERVER_MAINTENANCE_CAN_SWITCH_FROM_HUB: {
     initial: 'false',
     text: 'Let the central application turn routes off for maintenance (503).',

@@ -78,9 +78,6 @@
         "idempotency-running": [
           "caller-d276",
           "caller-d277"
-        ],
-        "idempotency-messages": [
-          "common-d1451"
         ]
       },
       "rest": []
@@ -175,6 +172,14 @@
         ],
         "mapped": [
           "common-d1225"
+        ]
+      },
+      "rest": []
+    },
+    "security": {
+      "sections": {
+        "interface-dtos": [
+          "common-d1451"
         ]
       },
       "rest": []
@@ -444,7 +449,7 @@
     },
     "entity": {
       "sections": {
-        "events": [
+        "lifecycle-hooks": [
           "entity-d523"
         ],
         "define": [

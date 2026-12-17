@@ -12,6 +12,24 @@
         "code": "[\n  \"$.query: Must be at least 3 characters\",\n  \"$.tags[1]: Must be at most 8 characters\"\n]"
       }
     ],
+    "rules-standard-schema": [
+      {
+        "label": "taken",
+        "code": "{\n  \"bike\": \"b-17\",\n  \"hours\": 3\n}"
+      },
+      {
+        "label": "refused",
+        "code": "[\n  {\n    \"path\": \"$.bike\",\n    \"rule\": \"leyyo.rule.standard.acme\",\n    \"message\": \"a bike id is needed\"\n  },\n  {\n    \"path\": \"$.hours\",\n    \"rule\": \"leyyo.rule.standard.acme\",\n    \"message\": \"at least one hour\"\n  }\n]"
+      },
+      {
+        "label": "vendor",
+        "code": "\"leyyo\""
+      },
+      {
+        "label": "issues the form shows",
+        "code": "[\n  {\n    \"message\": \"Expected leyyo.core.Integer at $.lines[1].quantity, got string\",\n    \"path\": [\n      \"lines\",\n      1,\n      \"quantity\"\n    ]\n  },\n  {\n    \"message\": \"Must be at least 3 characters\",\n    \"path\": [\n      \"lines\",\n      1,\n      \"sku\"\n    ]\n  }\n]"
+      }
+    ],
     "rules-pipe": [
       {
         "label": "transform(rental, 'response')",

@@ -906,6 +906,72 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     nestNote: 'zod has none; a .refine() with the check digits written by hand',
   },
   {
+    fqn: 'leyyo.rule.IsDotParts',
+    family: 'format',
+    checks:
+      'Lowercase kebab-case parts joined by `.`, any number from 1, or between `min` and `max`. The base of the names below; its type is `DotParts<{ min, max }>`.',
+    example: {
+      dto: 'velo.platform.FeatureFlag',
+      field: 'name',
+      type: 'string',
+      args: '{ min: 2, max: 4 }',
+    },
+    nestNote: 'none; @Matches or z.string().regex() with a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsKafkaTopic',
+    family: 'format',
+    checks:
+      'A topic name, `<domain>.<event-name>` (`orders.order-created`), with an optional version segment from `v2`; never a dead letter topic (`.dlq`), at most 249 characters. Its type is `KafkaTopic`.',
+    example: { dto: 'velo.platform.Subscription', field: 'topic', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsConsumerGroup',
+    family: 'format',
+    checks:
+      'A consumer group, `<service-name>.<purpose>`. The three-part group of a broadcast consumer is built by the broker library from the pod’s name, never given, so it fails. Its type is `ConsumerGroup`.',
+    example: { dto: 'velo.platform.Subscription', field: 'group', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsI18nKey',
+    family: 'format',
+    checks:
+      'A text key: three or more kebab-case parts joined by `.` (`sales-ui.order.status`). Its type is `I18nKey`.',
+    example: { dto: 'velo.platform.TextChange', field: 'key', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsRedisKey',
+    family: 'format',
+    checks:
+      'A cache key: three or more parts joined by `:`, kebab-case but the last one, which is free text without spaces (`user-service:session:42`). Its type is `RedisKey`.',
+    example: { dto: 'velo.platform.CacheEviction', field: 'key', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsMetricName',
+    family: 'format',
+    checks:
+      'A metric name: two or more snake_case words. With `kind` (the literal `MetricKind`, `MetricKindItems`) a `counter` ends with `_total`, the other kinds never do, and a `histogram` or `summary` never ends with `_bucket`, `_count` or `_sum`. Base units are not checked. Its type is `MetricName<{ kind }>`.',
+    example: {
+      dto: 'velo.platform.AlertRule',
+      field: 'metric',
+      type: 'string',
+      args: "{ kind: 'counter' }",
+    },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsFqn',
+    family: 'format',
+    checks:
+      'A fully qualified name, as `isValidFqn` of `@leyyo/core` takes it. Its type is `QualifiedName`, since `Fqn` is the core’s decorator.',
+    example: { dto: 'velo.platform.AlertRule', field: 'errorClass', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
     fqn: 'leyyo.rule.IsCardNumber',
     family: 'format',
     checks: 'A payment card number, 12-19 digits, Luhn.',

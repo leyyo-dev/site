@@ -243,7 +243,12 @@ async function runtimeFields(configEntries) {
   const keyOf = new Map([...classes].map(([key, cls]) => [cls, key]));
   for (const [key, cls] of classes) {
     const fqn = core.getFqn(cls);
-    const base = keyOf.get(Object.getPrototypeOf(cls));
+    // The first config among its ancestors: a fork may extend a class that is no config itself
+    // (`BucketSftpConfig` -> `BucketSftpFields` -> `LegacySftpConfig`).
+    let base;
+    for (let parent = Object.getPrototypeOf(cls); typeof parent === 'function' && base === undefined; parent = Object.getPrototypeOf(parent)) {
+      base = keyOf.get(parent);
+    }
     meta.set(key, {
       ...(typeof fqn === 'string' ? { fqn } : {}),
       ...(base === undefined ? {} : { forkOf: base }),
@@ -327,7 +332,7 @@ function mergeFields(staticFields, live) {
  * Bases of providers that are neither an area's class nor an exported provider: a provider that
  * extends one of them is in the area of the class given here.
  */
-const PROVIDER_BASES = { HttpFunctionProvider: 'HttpServerProvider', NodeHttpServerProvider: 'HttpServerProvider' };
+const PROVIDER_BASES = { HttpFunctionProvider: 'HttpServerProvider', NodeHttpServerProvider: 'HttpServerProvider', FetchServerProvider: 'HttpServerProvider' };
 
 /** Area classes whose type parameter is not the library's object (`native`): the log schema's is its targets. */
 const NOT_NATIVE = new Set(['LogSchemaProvider']);
