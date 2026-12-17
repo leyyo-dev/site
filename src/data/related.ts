@@ -95,6 +95,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/driver-catalog/': 'Driver catalog',
   '/validators/': 'Validators',
   '/pipes/': 'Pipes',
+  '/asserts/': 'Asserts',
   '/entity/': 'Entities',
   '/resilience/': 'Retries and circuit breakers',
   '/utilities/': 'Utilities',
@@ -1804,6 +1805,9 @@ export const RELATIONS: readonly Relation[] = [
   },
   { a: '/business-rules/#validator', b: '/validators/', about: 'every validator' },
   { a: '/business-rules/#pipe', b: '/pipes/', about: 'every pipe' },
+  { a: '/asserts/#chain', b: '/validators/', about: 'every validator, each a step of a chain' },
+  { a: '/asserts/#types', b: '/dtos/#basics', about: 'the DTO an assert checks a value against' },
+  { a: '/asserts/#chain', b: '/business-rules/#outside', about: 'a rule used outside a DTO' },
   {
     a: '/business-rules/#taken-values',
     b: '/sql/#errors',

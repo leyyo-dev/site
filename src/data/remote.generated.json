@@ -141,7 +141,7 @@
       },
       {
         "label": "kindOfError",
-        "code": "\"expected\""
+        "code": "undefined"
       },
       {
         "label": "labels",

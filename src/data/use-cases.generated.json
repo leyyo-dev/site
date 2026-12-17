@@ -10152,7 +10152,7 @@
                   "name": "a remote is a remote; the contract it extends stays a contract",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 243
+                  "line": 245
                 },
                 {
                   "id": "http-t120",
@@ -10253,14 +10253,14 @@
                   "name": "path, query and headers go where their sources say; the answer is cast",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 193
+                  "line": 195
                 },
                 {
                   "id": "http-t170",
                   "name": "the body is JSON of the body fields; a header field is a header",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 209
+                  "line": 211
                 },
                 {
                   "id": "server-t151",
@@ -10323,7 +10323,7 @@
                   "name": "cookie fields go as one Cookie header; with a Cookie header field they are refused",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 248
+                  "line": 250
                 }
               ]
             }
@@ -10469,7 +10469,7 @@
                   "name": "a route of version 2 names it in Accept and in the Content-Type of its JSON body; version 1 names none",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 857
+                  "line": 960
                 },
                 {
                   "id": "doc-t92",
@@ -10504,7 +10504,7 @@
                   "name": "an event stream of version 3 asks for text/event-stream of version 3",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 895
+                  "line": 998
                 }
               ]
             },
@@ -11927,7 +11927,7 @@
                   "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/setup.test.ts",
-                  "line": 214
+                  "line": 199
                 },
                 {
                   "id": "app-t173",
@@ -16495,14 +16495,35 @@
             {
               "id": "file-d47",
               "kind": "mistake",
-              "text": "a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413",
+              "text": "the chunk routes read bodies within chunkSizeBytes (`@BodyLimit`), so the server's bodyLimitBytes stays small for every other route and never fails a PATCH with 413; a store whose row is smaller than a chunk stops the start (file-t28)",
               "tests": [
                 {
-                  "id": "file-t28",
-                  "name": "a chunk over the store's limit or the server's body limit stops the start",
+                  "id": "file-t255",
+                  "name": "the routes read bodies within chunkSizeBytes, whatever the server's bodyLimitBytes or the class's @BodyLimit",
                   "package": "@leyyo/file-chunked",
-                  "file": "workspaces/chunked/test/setup.test.ts",
-                  "line": 83
+                  "file": "workspaces/chunked/test/route-options.test.ts",
+                  "line": 75
+                },
+                {
+                  "id": "file-t257",
+                  "name": "a @BodyLimit of its own on a method of @ChunkedUpload is refused when the class is decorated, above or below it",
+                  "package": "@leyyo/file-chunked",
+                  "file": "workspaces/chunked/test/route-options.test.ts",
+                  "line": 125
+                }
+              ]
+            },
+            {
+              "id": "file-e258",
+              "kind": "edge-case",
+              "text": "`OPTIONS` of the upload routes tells the tus version, extensions and largest size, as tus 1.0 asks, while CORS preflights stay the server's",
+              "tests": [
+                {
+                  "id": "file-t256",
+                  "name": "OPTIONS of the creation and of an upload tells the tus version, extensions and largest size; a CORS preflight is still the server’s",
+                  "package": "@leyyo/file-chunked",
+                  "file": "workspaces/chunked/test/route-options.test.ts",
+                  "line": 96
                 }
               ]
             }
@@ -16513,7 +16534,7 @@
           "slug": "file-u129",
           "title": "Chunked uploads on the database the company already runs (2026-11-28)",
           "isPlanned": false,
-          "line": 33,
+          "line": 34,
           "body": "**Situation.** A company runs MySQL (or SQL Server, Oracle, PostgreSQL) and no second database.\nIts resumable uploads need the sessions and the chunks in a database every pod shares, and the\noperations team will not run another database for them.\n\n**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to\nshare) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a SQL database is written\nby hand, with its own tables, placeholders and size limits per database.\n\n**What Leyyo offers.** `ChunkedRecords` of `@leyyo/file-chunked-records` (2026-12-02; the\nSQL store `@leyyo/file-chunked-sql` before it) keeps the uploads on the system records of the\nrecord store the service already has: PostgreSQL, MySQL, SQL Server or Oracle through their entity\nadapters, in the collections `leyyo_file_uploads`, `leyyo_file_upload_chunks` and\n`leyyo_file_upload_parts`. Pods that start together may all create them\n(`shouldCreateCollections`), and the largest chunk is what fits one record of the database as\nbase64 (about 48 MiB on PostgreSQL, 12 MiB on MySQL); a route with larger chunks stops the start.\n\n```ts\nMysqlRecordStore.create().database('main').attach();\nChunkedRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();\nChunkedUploader.create().attach();\n```\n\n**What it brings.**\n\n- Resumable uploads on the database the service already has, with one store for every database\n  and no driver of the upload package's own.\n- A chunk size the database cannot take, or a record store that is not attached, is found at\n  start, not on the first large upload.",
           "labels": [
             {
@@ -16544,7 +16565,7 @@
           "slug": "file-u138",
           "title": "Resumable uploads on a document database without transactions (2026-11-28)",
           "isPlanned": false,
-          "line": 66,
+          "line": 67,
           "body": "**Situation.** A company keeps its data in MongoDB (or Couchbase, Firestore, Cosmos DB, DynamoDB)\nand runs no SQL database. Its resumable uploads need the sessions and the chunks in a database\nevery pod shares; two pods may receive the same chunk at once after a retry, and a pod may die\nbetween two writes.\n\n**In NestJS.** `@tus/server` stores its uploads in a `FileStore` (a folder every pod would have to\nshare) or a cloud store (`S3Store`, `GCSStore`, `AzureStore`); a store on a document database is\nwritten by hand, with its own answer to two writes at one offset, often a multi-document\ntransaction that not every database or deployment offers.\n\n**What Leyyo offers.** `ChunkedRecords` of `@leyyo/file-chunked-records` (the document\nstore `@leyyo/file-chunked-document` before it) keeps an upload as a record and each chunk as a\nrecord of its own, its bytes as base64, on every record store. A chunk is written first, then the\nupload moves its offset at the revision read; each chunk carries the nonce of the one before it,\nso of two writes at one offset only the winner is ever read, the losing pod goes on after it, and\na chunk left by a pod that died between the two writes is skipped and removed with the upload.\nThe completion is claimed the same way, so of two pods one completes.\n\n```ts\nMongoRecordStore.create().store('main').attach();\nChunkedRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();\nChunkedUploader.create().attach();\n```\n\n**What it brings.**\n\n- Resumable uploads on the document database the service already has, with no transaction.\n- A race at one offset ends with one chunk read and the other call told that the offset moved.",
           "labels": [
             {
@@ -16596,7 +16617,7 @@
           "slug": "bucket-u260",
           "title": "One upload rule, checked before and after the bytes (2026-11-26)",
           "isPlanned": false,
-          "line": 100,
+          "line": 101,
           "body": "**Situation.** An avatar must be a PNG, JPEG or WebP, at most 5 MB, square and at least 128\npixels wide. The client declares a type and a size before it sends anything; the declaration may\nlie (an HTML page named `avatar.png`), so the content has to be checked again once it arrived.\n\n**In NestJS.** `FileTypeValidator` and `MaxFileSizeValidator` of `ParseFilePipe` check a file that\nMulter already holds in memory or on disk, the type from the declared MIME type (magic bytes only\nin newer versions, through `file-type`); image dimensions, a ban list and checking a declaration\nbefore any byte arrives are written by hand.\n\n**What Leyyo offers.** `@IsFileName`, `@MediaTypeIn` (allow and ban lists with wildcards, ban\nwins) and `@ImageDimensions` of `@leyyo/file-upload` check plain values, so the DTO of the start\nand the DTO of the content share them; `fileProber.probe(head, sizeBytes)` of\n`@leyyo/file-probe` reads the real type from the magic bytes and the image size from the header,\nand the same rules check it. Violations carry their own texts (`ImageDimensions#max-width`), on a\nfield that holds `{ width, height }` and on a class with those fields alike. `@ChunkedUpload` runs\nboth stages on its own (`rules.declared`, `rules.content`).\n\n**What it brings.** A wrong upload is refused before a byte is sent, and a lying one after; the\nrule is written once.",
           "labels": [
             {
@@ -16669,7 +16690,7 @@
           "slug": "file-u69",
           "title": "A file a record keeps, in a file service of the company's own (2026-11-27)",
           "isPlanned": false,
-          "line": 124,
+          "line": 125,
           "body": "**Situation.** Velo keeps every file in a file service of its own: it decides where the bytes live,\nwho may read them and how links are signed. A bike's cover photo is uploaded first, then the bike\nis saved with it; a photo uploaded but never saved must go away by itself, and a photo a bike no\nlonger shows must be let go.\n\n**In NestJS.** Nothing built in: the upload controller calls the file service's SDK by hand, the\nservice code that saves a bike calls it again to mark the files as used (and forgets the ones it\nreplaced), and every read that shows a bike asks the service for the links of its files, one by\none or batched by hand.\n\n**What Leyyo offers.** The SDK attaches a file hook (`AcmeFileHook.create().attach()`); the\nchunked upload saves the file through it and answers its `FileLookup`, a `newly` file\n(`.hook('main')`). A `@FileRelation()` field of the entity keeps its id; the repository claims the\nfiles a write gains and releases the ones it loses, through the outbox, after the write; reads give\nthe `FileLookup`s in one call per hook. Where files live, their links and their expiry stay the\nservice's.\n\n**What it brings.** No file code in the services that keep files; a claim is never lost with the\nwrite it belongs to; the front end sends back the lookup it got and reads lookups.",
           "labels": [
             {
@@ -16896,7 +16917,7 @@
           "slug": "file-u109",
           "title": "A file download that resumes, caches and never lies about its type (2026-11-27)",
           "isPlanned": false,
-          "line": 152,
+          "line": 153,
           "body": "**Situation.** A customer downloads the invoice PDF of an order and the 300 MB repair video of\nthe workshop. The video must resume after a cut and seek in the player (ranges), the browser\nmust not download the invoice again when it has it (`ETag`), the file must arrive under a\nsensible name (`invoice-42.pdf`, never `download` or `unknown.xlsx`), and a file uploaded as\nPNG that is really HTML must never be shown in the browser as a page of the shop.\n\n**In NestJS.** `StreamableFile` streams a `Readable` and sets `Content-Disposition` when it is\ngiven one; ranges, `If-None-Match` and 304, `If-Range`, `Content-Range` and 416 are written by\nhand or left to `express.static`, which serves files of a folder, not of a storage or a file\nservice. The file name, its cleaning (paths, control and bidirectional characters) and the\nchoice between `inline` and `attachment` are each team's own code.\n\n**What Leyyo offers.** `@FileDownload(...)` of `@leyyo/file-download` on a route method: the\nhandler returns `{ id }` (a file of the file hook), a bucket key, or `{ id, name }`; the decorator\nanswers it streamed with `ETag`, `Content-Length`, `Accept-Ranges`, 206 and 416, 304,\n`nosniff`, `inline` only for raster images and PDF, and the name of file-3's rule: the\ndecorator's, the handler's, the lookup's, else `{service}-{yyyyMMdd-HHmmss}.{ext}` in UTC with the\nextension of one table (`mediaTypes`). A lookup with a signed link answers 302 so the bytes never\npass through the service; `checkContent` refuses a file whose first bytes are not its type.\n\n**What it brings.** Downloads that resume and cache like static files, from any storage or file\nservice, with the route's security, and no file shown under a type it is not.",
           "labels": [
             {
@@ -17025,7 +17046,7 @@
           "slug": "file-u110",
           "title": "Several files as one zip, streamed (2026-11-27)",
           "isPlanned": false,
-          "line": 181,
+          "line": 182,
           "body": "**Situation.** The workshop downloads every photo of a repair at once: forty images of 5 MB\neach, two of them named `IMG_0001.jpg` by two phones.\n\n**In NestJS.** Teams add `archiver` or `jszip`; `jszip` builds the archive in memory, `archiver`\nstreams but needs its own wiring to a `StreamableFile`, its own name clashes handling and its\nown error handling when a file fails halfway.\n\n**What Leyyo offers.** The handler of `@FileDownload` returns a list of `{ id }` or keys; every\nfile is found first (a missing one is 404 before the first byte), then the archive streams\nentry by entry with `zipWriter` (store only, ZIP64 when needed, no dependency), names made\nunique (`IMG_0001 (2).jpg`).\n\n**What it brings.** An archive of any size with the memory of one chunk, and no dependency.",
           "labels": [
             {
@@ -17077,7 +17098,7 @@
           "slug": "file-u111",
           "title": "\"Export the orders to Excel\" without a buffer (2026-11-27)",
           "isPlanned": false,
-          "line": 200,
+          "line": 201,
           "body": "**Situation.** The accountant exports a year of orders, 400,000 rows, as CSV for a tool and as\nXLSX for Excel, with the column headers in Turkish.\n\n**In NestJS.** `exceljs` (its streaming `WorkbookWriter` is a separate API) or `xlsx` (SheetJS,\nwhole workbook in memory) for Excel, `csv-stringify` or hand-written CSV for the rest; the\nheaders' language, the file name, CSV injection (`=HYPERLINK(...)` in a cell) and the BOM that\nExcel needs for UTF-8 are each team's own code.\n\n**What Leyyo offers.** `@FileExport({ columns, format })` of `@leyyo/file-download`: the handler\nreturns an async iterable of rows (a cursor), the columns name their values and their headers in\nthe caller's language; `CsvFormat` writes RFC 4180 with a BOM and keeps formulas out,\n`XlsxFormat` of `@leyyo/file-xlsx` writes SpreadsheetML into the streamed zip, without a\ndependency; the name follows file-3's rule.\n\n**What it brings.** Exports of any length with constant memory, safe CSV, and no spreadsheet\nlibrary in the service.",
           "labels": [
             {
@@ -17143,7 +17164,7 @@
           "slug": "file-u112",
           "title": "Uploads straight to the bucket (2026-11-27)",
           "isPlanned": false,
-          "line": 222,
+          "line": 223,
           "body": "**Situation.** The workshop uploads a 2 GB video; it should go from the tablet to S3 directly,\nnot through a pod, but the service still decides who may upload what, checks the file and\nrecords it in the file service.\n\n**In NestJS.** The team calls the AWS SDK's `getSignedUrl` in a controller, invents its own\ncompletion endpoint, checks nothing the client declared before signing, and trusts the object at\nthe end; another caller who learns the key can complete it.\n\n**What Leyyo offers.** `@DirectUpload({ bucket, hook, rules })` of `@leyyo/file-direct` adds\n`POST <path>` (the declared rules, then a `put` link of `signUrl` that binds the media type and the size) and\n`POST <path>/:uploadId/complete` (the object's size and the rules again, the content rules\nthrough the probe, the move under its key, `save` on the file hook with the bucket location).\nNothing is kept between the two calls: the key carries the caller, so another caller gets 404,\nand a repeated completion gets the same file.\n\n**What it brings.** Large uploads that never pass through the service, with the same rules,\nowner check and file hook as the chunked uploads.",
           "labels": [
             {
@@ -17237,7 +17258,7 @@
           "slug": "file-u132",
           "title": "React to an upload's life without hooks in the core (2026-11-28)",
           "isPlanned": false,
-          "line": 246,
+          "line": 247,
           "body": "**Situation.** A video platform audits every finished upload, counts the bytes of each caller\nagainst a quota and frees the quota of uploads that were never finished. It needs to know when an\nupload starts, when it is done and when it expires, and how many of each happen.\n\n**In NestJS.** `@tus/server` emits `POST_CREATE` and `POST_FINISH` on its server object; expired\nuploads are removed by calling `cleanUpExpiredUploads()`, which emits no event. The service wires\nthe events by hand and writes the metrics around them itself.\n\n**What Leyyo offers.** `uploader.on('created' | 'completed' | 'expired', listener)` of\n`@leyyo/file-chunked`, in the process, after the state is stored: `completed` says where the file\nwent (`key`, `bucket`, the `FileLookup` of the file hook), never its bytes; `expired` carries the ids\na sweep removed. The counters `file_chunked_uploads_started_total`, `..._completed_total` and\n`..._expired_total` move with every event, by uploader.\n\n**What it brings.**\n\n- Audit, quotas and cleanup hang on the uploader, not on the routes or the core.\n- A failing listener is logged and never fails an upload or a sweep.\n- The counters come with the package; a dashboard needs no code of the service.",
           "labels": [
             {
@@ -17268,7 +17289,7 @@
           "slug": "file-u148",
           "title": "Resumable uploads that never copy the file twice (2026-11-28)",
           "isPlanned": false,
-          "line": 270,
+          "line": 271,
           "body": "**Situation.** A video platform takes 3 GB recordings by tus, chunk by chunk, each chunk on\nwhichever pod the load balancer picks. Keeping every chunk in the database until the last one and\nthen writing the whole file to S3 again doubles the bytes moved and keeps gigabytes in the\ndatabase per open upload.\n\n**In NestJS.** `@tus/s3-store` of `@tus/server` writes the chunks to S3's multipart upload, but\nkeeps its own state in the bucket (an `.info` object, and an incomplete part it uploads and reads\nback around the chunks), each storage needs another store package with its own behaviour, and the\nrules and the probe of the file run nowhere: the service reads the object back to check it.\n\n**What Leyyo offers.** Native parts of `@leyyo/file-chunked`: on a route with `as: 'bucket'` whose\ntarget has multipart uploads (S3 and its vendors, Azure, GCS, a folder, SFTP, the memory bucket)\nand a file larger than one part, the creation starts the multipart upload, every full part goes to\n`putPart` as soon as its chunks are in and those chunks are dropped, and the completion writes the\nlast part and puts the parts together. The part size is\n`max(minPartBytes, 5 MiB, ceil(length / maxParts))` in whole MiB, one size for every part but the\nlast. The probe reads the head of the finished object with one ranged `get`. The SQL store keeps\nthe parts in `chunked_upload_bucket_parts`, the document store in a collection of that name.\n\n**What it brings.**\n\n- The store holds about one part per upload, and the bytes go to the storage once.\n- A failed handler keeps the object, and the repeat of the last chunk takes it; a termination, the\n  expiry and the sweep abort the multipart upload and delete an assembled object.\n- A multipart upload the storage lost, or chunks that are gone, end the upload with 404 instead of\n  a broken file.\n- Files of one part or less, and targets without multipart uploads, keep the old path, with no\n  setting.",
           "labels": [
             {
@@ -20422,21 +20443,21 @@
                   "name": "a @Header field whose value cannot be sent is a bad request, never sent",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 1005
+                  "line": 1108
                 },
                 {
                   "id": "http-t301",
                   "name": "a header value with CR, LF or past Latin-1, or a name that is not a token, is BadRequestError with every provider; nothing reaches the server",
                   "package": "@leyyo/http-testing",
                   "file": "workspaces/testing/src/client-suite.ts",
-                  "line": 793
+                  "line": 803
                 },
                 {
                   "id": "http-t302",
                   "name": "a bad header value sent three times leaves the circuit closed and nothing reaches the server",
                   "package": "@leyyo/http-testing",
                   "file": "workspaces/testing/src/client-suite.ts",
-                  "line": 809
+                  "line": 819
                 }
               ]
             },
@@ -20457,21 +20478,21 @@
                   "name": "a path value is encoded: one with ? or # stays one segment, one with ../ is a bad request; nothing leaves the route",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 983
+                  "line": 1086
                 },
                 {
                   "id": "http-t303",
                   "name": "a path that would leave baseUrl is BadRequestError with every provider; nothing reaches the server",
                   "package": "@leyyo/http-testing",
                   "file": "workspaces/testing/src/client-suite.ts",
-                  "line": 827
+                  "line": 837
                 },
                 {
                   "id": "http-t182",
                   "name": "a path value . or .. is a bad request, never sent; other dots stay",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 451
+                  "line": 554
                 }
               ]
             }
@@ -20930,21 +20951,21 @@
                   "name": "an error event is revived only for an internal client and a known class with an error status; a 401 or 403 only when passed on",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 1024
+                  "line": 1127
                 },
                 {
                   "id": "http-t305",
                   "name": "an external client revives no error of the remote, and a 401 is HttpClientUpstreamError",
                   "package": "@leyyo/http-testing",
                   "file": "workspaces/testing/src/client-suite.ts",
-                  "line": 854
+                  "line": 864
                 },
                 {
                   "id": "http-t306",
                   "name": "a @Remote is internal by default: it sends the correlation id and revives the errors of its service",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 1013
+                  "line": 1116
                 }
               ]
             },
@@ -20972,7 +20993,7 @@
                   "name": "an external client sends none of the context; an internal one sends it",
                   "package": "@leyyo/http-testing",
                   "file": "workspaces/testing/src/client-suite.ts",
-                  "line": 841
+                  "line": 851
                 }
               ]
             }
@@ -20996,35 +21017,35 @@
                   "name": "path, query and headers go where their sources say; the answer is cast",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 193
+                  "line": 195
                 },
                 {
                   "id": "http-t170",
                   "name": "the body is JSON of the body fields; a header field is a header",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 209
+                  "line": 211
                 },
                 {
                   "id": "http-t171",
                   "name": "files go as a multipart form with the other body fields",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 224
+                  "line": 226
                 },
                 {
                   "id": "http-t175",
                   "name": "@Timeout and @Duration of the route win over the client",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 294
+                  "line": 397
                 },
                 {
                   "id": "http-t180",
                   "name": "retry of @Remote tries its idempotent routes; @Retry with methods may retry a POST",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 415
+                  "line": 518
                 },
                 {
                   "id": "http-t120",
@@ -21045,21 +21066,21 @@
                   "name": "cookie fields go as one Cookie header; with a Cookie header field they are refused",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 248
+                  "line": 250
                 },
                 {
                   "id": "http-t177",
                   "name": "an answer that does not match @Output is HttpClientBodyError",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 318
+                  "line": 421
                 },
                 {
                   "id": "http-t193",
                   "name": "a route of version 2 names it in Accept and in the Content-Type of its JSON body; version 1 names none",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 857
+                  "line": 960
                 }
               ]
             },
@@ -21073,14 +21094,14 @@
                   "name": "a missing path value, retry on a POST and a class without routes are refused",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 336
+                  "line": 439
                 },
                 {
                   "id": "http-t182",
                   "name": "a path value . or .. is a bad request, never sent; other dots stay",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 451
+                  "line": 554
                 }
               ]
             }
@@ -21104,35 +21125,35 @@
                   "name": "reads the events as they come, cast to @Output; comments and other fields are skipped",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 548
+                  "line": 651
                 },
                 {
                   "id": "http-t184",
                   "name": "a broken connection connects again with the last id, after the retry of the server",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 566
+                  "line": 669
                 },
                 {
                   "id": "http-t185",
                   "name": "an error event is thrown as its error; too many breaks in a row give up",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 586
+                  "line": 689
                 },
                 {
                   "id": "http-t190",
                   "name": "a stream silent for streamIdleTimeoutMs connects again with the last id",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 661
+                  "line": 764
                 },
                 {
                   "id": "http-t194",
                   "name": "an event stream of version 3 asks for text/event-stream of version 3",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 895
+                  "line": 998
                 }
               ]
             },
@@ -21146,21 +21167,21 @@
                   "name": "the retry of the server is taken between 1 and 60 seconds, and the wait grows also when events come",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 603
+                  "line": 706
                 },
                 {
                   "id": "http-t187",
                   "name": "a line or an event too large is HttpClientResponseTooLargeError, without connecting again",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 622
+                  "line": 725
                 },
                 {
                   "id": "http-t192",
                   "name": "the params of an error event lose the keys every object has (__proto__, constructor, prototype), at any depth",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 715
+                  "line": 818
                 }
               ]
             }
@@ -21466,21 +21487,21 @@
                   "name": "@Remote(Service) sends to the address of the service with its token",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 915
+                  "line": 1018
                 },
                 {
                   "id": "http-t196",
                   "name": "a client of the service shares its circuit, named after its FQN",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 924
+                  "line": 1027
                 },
                 {
                   "id": "http-t197",
                   "name": "the options of the client win over the service, and its own auth drops the service token",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 935
+                  "line": 1038
                 }
               ]
             },
@@ -21494,14 +21515,14 @@
                   "name": "a client without baseUrl or a service, or a service without an address, is a developer error",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 949
+                  "line": 1052
                 },
                 {
                   "id": "http-t199",
                   "name": "a class without @RemoteService is refused",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 967
+                  "line": 1070
                 }
               ]
             }
@@ -21525,7 +21546,7 @@
                   "name": "@Timeout and @Duration of the route win over the client",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 294
+                  "line": 397
                 },
                 {
                   "id": "http-t168",
@@ -21772,7 +21793,7 @@
                   "name": "files go as a multipart form with the other body fields",
                   "package": "@leyyo/http",
                   "file": "workspaces/base/test/remote.test.ts",
-                  "line": 224
+                  "line": 226
                 },
                 {
                   "id": "http-t117",

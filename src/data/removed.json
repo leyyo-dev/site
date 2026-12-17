@@ -2984,6 +2984,48 @@
       }
     },
     {
+      "key": "leyyo.file.chunked.chunk-over-body-limit",
+      "package": "@leyyo/file-chunked",
+      "removedIn": "0.2.25",
+      "last": {
+        "key": "leyyo.file.chunked.chunk-over-body-limit",
+        "kind": "error",
+        "message": "{where} takes chunks of {chunkSizeBytes} bytes; the HTTP server reads bodies of at most {server.bodyLimitBytes}",
+        "hint": "A chunk is the body of a PATCH; the server refuses a body over its bodyLimitBytes before the route runs.",
+        "fix": "Raise bodyLimitBytes of the server (.http({ bodyLimitBytes: {chunkSizeBytes} })), or take smaller chunks.",
+        "packages": [
+          "@leyyo/file-chunked"
+        ],
+        "sites": [
+          {
+            "repo": "file-mono",
+            "file": "workspaces/chunked/src/chunked-upload.ts",
+            "line": 200,
+            "message": "{where} takes chunks of {chunkSizeBytes} bytes; the HTTP server reads bodies of at most {server.bodyLimitBytes}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "file-t28",
+            "name": "a chunk over the store's limit or the server's body limit stops the start",
+            "package": "@leyyo/file-chunked",
+            "repo": "file-mono",
+            "file": "workspaces/chunked/test/setup.test.ts",
+            "line": 83
+          }
+        ],
+        "example": "test(\"[file-t28] a chunk over the store's limit or the server's body limit stops the start\", async () => {\n  const small: ChunkStore = { ...memoryChunkStore(), name: 'small', maxChunkBytes: 100 };\n  class Routes {\n    @ChunkedUpload({ chunkSizeBytes: 4096 })\n    uploaded(file: ChunkedFile): ChunkedFile {\n      return file;\n    }\n  }\n  assert.ok(typeof Routes === 'function');\n  chunkStores.attach('small', small);\n  ChunkedUploader.create().store('small').attach();\n  assert.equal(\n    keyOf(await testTool.rejectionOf(chunkedUploaders.start())),\n    'leyyo.file.chunked.chunk-over-store',\n  );\n  chunkedUploaders.$testReset();\n  class Bigger {\n    @ChunkedUpload({ chunkSizeBytes: 4096 })\n    uploaded(file: ChunkedFile): ChunkedFile {\n      return file;\n    }\n  }\n  assert.ok(typeof Bigger === 'function');\n  NodeHttpProvider.create().http({ port: 0, bodyLimitBytes: 1000 }).attach();\n  ChunkedUploader.create().attach();\n  assert.equal(\n    keyOf(await testTool.rejectionOf(chunkedUploaders.start())),\n    'leyyo.file.chunked.chunk-over-body-limit',\n  );\n});\n// …",
+        "mistakes": [
+          {
+            "repo": "file-mono",
+            "title": "Large uploads that survive a cut (2026-11-26)",
+            "id": "file-d47",
+            "text": "a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413"
+          }
+        ]
+      }
+    },
+    {
       "key": "leyyo.file.chunked.document.invalid-chunk-size",
       "package": "@leyyo/file-chunked-document",
       "removedIn": "its last version",

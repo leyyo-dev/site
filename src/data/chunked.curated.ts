@@ -89,7 +89,7 @@ class FramePhotoDto {
 class FramePhotoController {
   @ChunkedUpload({
     path: '/frame-photos',
-    chunkSizeBytes: 32, // 8 MiB in a service: raise bodyLimitBytes of the server to match
+    chunkSizeBytes: 32, // 8 MiB in a service; the chunk routes take it as their own body limit
     maxSizeBytes: 104_857_600,
     rules: { declared: FrameStart, content: FrameContent },
     keyOf: (upload) => \`frames/\${upload.metadata['bikeId']}.png\`, // the key in the bucket
@@ -290,18 +290,19 @@ const cors = {
     level: 'scale',
     label: 'Where Leyyo departs from tus, and the size of a chunk',
     summary:
-      'Leyyo speaks tus 1.0 core with the extensions `creation`, `expiration` and `termination`, and departs from it where the rest of the platform decides: no `OPTIONS` of its own, since the HTTP server answers `OPTIONS` (CORS, `Allow`), so the creation’s answer carries `Tus-Version`, `Tus-Extension` and `Tus-Max-Size` instead; no `Upload-Defer-Length` (400), because the declared rules check the size before a byte is sent; no `creation-with-upload`, `checksum`, `concatenation` or `X-HTTP-Method-Override`; the last `PATCH` answers what the handler returns (200 with a body), not always 204; a repeated last chunk is answered as accepted instead of 409; a chunk larger than `chunkSizeBytes` is refused (413) instead of stored in part. `chunkSizeBytes` is not the part size of the storage: without native parts (the next section) the chunks are kept in the database and streamed in order into the bucket’s `put` at the end, whose driver uploads in parts of its own (S3 and every S3-compatible storage: parts of at least 5 MiB but the last, through `Upload` of the AWS SDK); with native parts they go to the bucket’s multipart upload in parts of a size of their own, which does not depend on `chunkSizeBytes` either. A chunk is the body of a `PATCH`, so it must fit the body limit of the HTTP server (`bodyLimitBytes`, 1 MiB by default) and the largest record of the store’s database (the collections below); the start checks both, so a wrong size stops the start (`leyyo.file.chunked.chunk-over-body-limit`, `chunk-over-store`) instead of failing every `PATCH` with 413 in production (file-d47). Since `@leyyo/file-chunked` 0.2.0 the chunks of a large file go to the bucket’s multipart upload while they arrive (native parts, the next section), so the copy in the database is gone for those uploads.',
+      'Leyyo speaks tus 1.0 core with the extensions `creation`, `expiration` and `termination`, and departs from it where the rest of the platform decides: no `Upload-Defer-Length` (400), because the declared rules check the size before a byte is sent; no `creation-with-upload`, `checksum`, `concatenation` or `X-HTTP-Method-Override`; the last `PATCH` answers what the handler returns (200 with a body), not always 204; a repeated last chunk is answered as accepted instead of 409; a chunk larger than `chunkSizeBytes` is refused (413) instead of stored in part. `chunkSizeBytes` is not the part size of the storage: without native parts (the next section) the chunks are kept in the database and streamed in order into the bucket’s `put` at the end, whose driver uploads in parts of its own (S3 and every S3-compatible storage: parts of at least 5 MiB but the last, through `Upload` of the AWS SDK); with native parts they go to the bucket’s multipart upload in parts of a size of their own, which does not depend on `chunkSizeBytes` either. A chunk is the body of a `PATCH`, and since 0.2.25 each chunk route carries `@BodyLimit(chunkSizeBytes)` of `@leyyo/common-http`, which replaces the server’s limits for that route: a chunk size above the server’s `bodyLimitBytes` (1 MiB by default) needs no change of the server, and the other routes keep their small limit. A `@BodyLimit` on the controller class does not reach the chunk routes. `OPTIONS` on the upload’s paths is the tus one: 204 with `Tus-Version`, `Tus-Extension`, `Tus-Max-Size`, `Tus-Resumable` and `Allow`, so a tus client that asks the server what it can do gets its answer; a CORS preflight is still answered by the HTTP server before any route, and behind authentication a plain `OPTIONS` without credentials is 401, as the security of the method runs on it too. A chunk must still fit the largest record of the store’s database (the collections below); the start checks it, so a wrong size stops the start (`leyyo.file.chunked.chunk-over-store`) instead of failing every `PATCH` with 413 in production (file-d47). Since `@leyyo/file-chunked` 0.2.0 the chunks of a large file go to the bucket’s multipart upload while they arrive (native parts, the next section), so the copy in the database is gone for those uploads.',
     examples: [
       {
         id: 'chunked-body-limit',
         title: '8 MiB chunks on a server that reads 1 MiB',
         source: 'file-mono/docs/use-cases.md (file-d47)',
         intro:
-          'The video route was set to 8 MiB chunks, and nobody raised the body limit of the server. Before, every `PATCH` would have failed with 413 in production; now the service does not start, and the error says which number to change.',
+          'The video route was set to 8 MiB chunks, and nobody raised the body limit of the server. Before 0.2.25 that stopped the start, and before that every `PATCH` failed with 413 in production. Now there is nothing to raise: the chunk routes carry the chunk size as their own limit, and every other route keeps the server’s 1 MiB.',
         kind: 'run',
         logs: false,
         code: `// src/repairs/repair-video.controller.ts
-import { type DeveloperError, Output } from '@leyyo/core';
+import { Output } from '@leyyo/core';
+import { routesOf } from '@leyyo/common-http';
 import { Controller } from '@leyyo/server';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { MemoryRecordStore } from '@leyyo/record/testing';
@@ -333,15 +334,19 @@ await db.connect();
 httpServer.mount({ controllers: [RepairVideoController] });
 // hide-end
 
-try {
-  await chunkedUploaders.start(); // what the start of the application does
-} catch (e) {
-  const error = e as DeveloperError;
-  out('error', { code: error.code, fix: error.params['fix'] });
-}`,
+await chunkedUploaders.start(); // what the start of the application does: it passes
+out('started', true);
+
+// each chunk route says its own limit, in the contract
+out(
+  'limits',
+  routesOf(RepairVideoController)
+    .filter((r) => r.bodyLimitBytes !== undefined)
+    .map((r) => [r.method, r.path, r.bodyLimitBytes]),
+);`,
       },
     ],
-    nest: 'tus-node-server has its own `maxSize`; the body limit of the server in front of it is found out in production.',
+    nest: 'tus-node-server has its own `maxSize`; the body limit of the server in front of it is another setting, and a mismatch is found out in production.',
   },
   {
     id: 'native-parts',

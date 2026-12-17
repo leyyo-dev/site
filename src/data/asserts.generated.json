@@ -1,0 +1,86 @@
+{
+  "outputs": {
+    "asserts-chain": [
+      {
+        "label": "read",
+        "code": "{\n  \"limit\": 50,\n  \"contact\": \"ops@velo.example\",\n  \"topic\": \"fleet.bike-imported\"\n}"
+      },
+      {
+        "label": "a text",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"problems\": [\n    \"$.limit: TypeMismatchError\"\n  ]\n}"
+      },
+      {
+        "label": "out of range",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"problems\": [\n    \"$.limit: RuleViolationError\"\n  ]\n}"
+      }
+    ],
+    "asserts-types": [
+      {
+        "label": "an instance",
+        "code": "true"
+      },
+      {
+        "label": "first line",
+        "code": "{\n  \"sku\": \"helmet-m\",\n  \"qty\": 2\n}"
+      },
+      {
+        "label": "refused",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"problems\": [\n    \"$.order.lines[0].sku: RuleViolationError\",\n    \"$.order.lines[0].qty: RuleViolationError\"\n  ]\n}"
+      }
+    ],
+    "asserts-collections": [
+      {
+        "label": "port",
+        "code": "\"absent\""
+      },
+      {
+        "label": "one tag",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"problems\": [\n    \"$.tags[1]: RuleViolationError\"\n  ]\n}"
+      },
+      {
+        "label": "old id",
+        "code": "4012"
+      },
+      {
+        "label": "new id",
+        "code": "\"0190b5a4-3c1e-7b6f-9d2a-5f4e3c2b1a09\""
+      },
+      {
+        "label": "neither",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422,\n  \"problems\": [\n    \"$.stationId: TypeMismatchError\",\n    \"$.stationId: RuleViolationError\"\n  ]\n}"
+      }
+    ],
+    "asserts-modes": [
+      {
+        "label": "caller",
+        "code": "{\n  \"error\": \"ValidationError\",\n  \"status\": 422\n}"
+      },
+      {
+        "label": "developer",
+        "code": "{\n  \"error\": \"DeveloperError\",\n  \"key\": \"velo.import.invalid-batch-size\",\n  \"message\": \"$.batchSize failed a step of assert.dev\",\n  \"cause\": \"ValidationError\"\n}"
+      },
+      {
+        "label": "is a uuid",
+        "code": "false"
+      },
+      {
+        "label": "is a code",
+        "code": "true"
+      }
+    ],
+    "asserts-own-errors": [
+      {
+        "label": "the handler got",
+        "code": "{\n  \"name\": \"cardNumber\",\n  \"path\": \"$.cardNumber\",\n  \"kind\": \"rule\",\n  \"rule\": \"leyyo.rule.IsCardNumber\",\n  \"params\": {\n    \"path\": \"$.cardNumber\",\n    \"rule\": \"leyyo.rule.IsCardNumber\",\n    \"$status\": 422\n  }\n}"
+      },
+      {
+        "label": "thrown",
+        "code": "{\n  \"error\": \"OrderInputError\",\n  \"status\": 422,\n  \"field\": \"cardNumber\",\n  \"rule\": \"leyyo.rule.IsCardNumber\"\n}"
+      },
+      {
+        "label": "check",
+        "code": "false"
+      }
+    ]
+  }
+}

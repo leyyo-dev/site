@@ -188,7 +188,8 @@ other route, no second server inside the service, and nothing in a pod's memory 
 **file-u44** file-t4, file-t5, file-t6, file-t11, file-t12, file-t13, file-t14, file-t15, file-t16, file-t19, file-t20
 **file-e45** file-t8, file-t17, file-t120, file-t121, file-t122, file-t123, file-t124, file-t126 — the last chunk sent again after a lost answer is answered again with the completion's status and body (the `FileLookup` too), never stored or handed over twice; while completing it is 423, another chunk 409, and an answer over 64 KiB or of a route with `shouldKeepAnswer: false` is not kept (204 with the offset)
 **file-e46** file-t6, file-t21 — after a cut the client asks with HEAD and goes on from the offset, on any pod
-**file-d47** file-t28 — a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413
+**file-d47** file-t255, file-t257 — the chunk routes read bodies within chunkSizeBytes (`@BodyLimit`), so the server's bodyLimitBytes stays small for every other route and never fails a PATCH with 413; a store whose row is smaller than a chunk stops the start (file-t28)
+**file-e258** file-t256 — `OPTIONS` of the upload routes tells the tus version, extensions and largest size, as tus 1.0 asks, while CORS preflights stay the server's
 
 ### Chunked uploads on the database the company already runs (2026-11-28)
 
@@ -415,7 +416,7 @@ the parts in `chunked_upload_bucket_parts`, the document store in a collection o
 
 ## The NestJS way and the Leyyo way
 
-- a chunkSizeBytes over the server's bodyLimitBytes stops the start instead of failing every PATCH with 413
+- the chunk routes read bodies within chunkSizeBytes (`@BodyLimit`), so the server's bodyLimitBytes stays small for every other route and never fails a PATCH with 413; a store whose row is smaller than a chunk stops the start (file-t28)
 - a file stored as PNG whose bytes are HTML is refused (409) with `checkContent`, never sent as an image or a page
 - a text that starts with `=`, `+`, `-` or `@` gets a `'`, so a spreadsheet never runs it as a formula
 - an object whose content breaks the rules is deleted at the completion, never left in the bucket

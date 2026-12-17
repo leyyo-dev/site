@@ -1,0 +1,39 @@
+---
+/**
+ * The asserts page: `@leyyo/rule-assert` of leyyo/rule-mono, the chained asserts for values no
+ * DTO covers. The examples are in `src/data/asserts.curated.ts`; their outputs are in
+ * `src/data/asserts.generated.json`, written by `npm run examples:generate asserts` by running
+ * them against the package.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/asserts.generated.json';
+import { ASSERTS_SECTIONS } from '../data/asserts.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Asserts',
+    description: `Chained asserts in ${line.label} for values no DTO covers: a file line, a setting, a queue message, checked with the errors and paths of DTO validation.`,
+  }}
+  headings={ASSERTS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A route's input is checked by its DTO. <code>@leyyo/rule-assert</code> is for every other value
+    a service takes: a line of a file, a setting, a message of a queue, an argument of a function.
+    One chain checks it with the same validators, and a failure is the error a DTO would give, at
+    the same kind of path. Every validator is a step; <a href="/validators/">the validators page</a>{' '}
+    lists them. Each example runs as it is shown, against the package.
+  </p>
+
+  {ASSERTS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="asserts" natural />
+  ))}
+
+  <SeeAlso />
+</StarlightPage>

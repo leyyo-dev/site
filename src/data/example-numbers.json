@@ -58,6 +58,16 @@
         "asl-authors-fork": { "n": 14 }
       }
     },
+    "asserts": {
+      "next": 6,
+      "examples": {
+        "asserts-chain": { "n": 1 },
+        "asserts-types": { "n": 2 },
+        "asserts-collections": { "n": 3 },
+        "asserts-modes": { "n": 4 },
+        "asserts-own-errors": { "n": 5 }
+      }
+    },
     "brokers": {
       "next": 26,
       "examples": {

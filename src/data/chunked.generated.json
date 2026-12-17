@@ -30,8 +30,12 @@
     ],
     "chunked-body-limit": [
       {
-        "label": "error",
-        "code": "{\n  \"code\": \"leyyo.file.chunked.chunk-over-body-limit\",\n  \"fix\": \"Raise bodyLimitBytes of the server (.http({ bodyLimitBytes: 8388608 })), or take smaller chunks.\"\n}"
+        "label": "started",
+        "code": "true"
+      },
+      {
+        "label": "limits",
+        "code": "[\n  [\n    \"OPTIONS\",\n    \"/videos/:uploadId\",\n    8388608\n  ],\n  [\n    \"DELETE\",\n    \"/videos/:uploadId\",\n    8388608\n  ],\n  [\n    \"PATCH\",\n    \"/videos/:uploadId\",\n    8388608\n  ],\n  [\n    \"GET\",\n    \"/videos/:uploadId\",\n    8388608\n  ],\n  [\n    \"OPTIONS\",\n    \"/videos\",\n    8388608\n  ],\n  [\n    \"POST\",\n    \"/videos\",\n    8388608\n  ]\n]"
       }
     ],
     "chunked-native-parts": [

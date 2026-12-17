@@ -104,6 +104,7 @@ export const GROUPS: readonly Group[] = [
       { link: '/class-rules/', label: 'Class rules and presets' },
       { link: '/validators/', label: 'Validators' },
       { link: '/pipes/', label: 'Pipes' },
+      { link: '/asserts/', label: 'Asserts' },
       { link: '/text-tools/', label: 'Text tools' },
     ],
     planned: ['the rules the platform ships: entity CRUD, paging, soft delete, history'],

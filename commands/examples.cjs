@@ -165,6 +165,7 @@ const PAGES = {
   texts: { curated: 'texts.curated.ts', sections: 'TEXTS_SECTIONS', noun: 'texts' },
   email: { curated: 'email.curated.ts', sections: 'EMAIL_SECTIONS', noun: 'e-mail' },
   'hosting-platforms': { curated: 'hosting-platforms.curated.ts', sections: 'PLATFORMS_SECTIONS', noun: 'hosting platforms', isolate: true },
+  asserts: { curated: 'asserts.curated.ts', sections: 'ASSERTS_SECTIONS', noun: 'asserts', isolate: true },
   'mail-classes': { curated: 'mail-classes.curated.ts', sections: 'MAIL_CLASSES_SECTIONS', noun: 'mail classes', isolate: true },
   sms: { curated: 'sms.curated.ts', sections: 'SMS_SECTIONS', noun: 'SMS' },
   payments: { curated: 'payments.curated.ts', sections: 'PAYMENTS_SECTIONS', noun: 'payments' },
