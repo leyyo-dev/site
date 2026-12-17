@@ -4220,14 +4220,14 @@
                   "name": "a section names its FQN with a const of its file or of another file",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 429
+                  "line": 465
                 },
                 {
                   "id": "cli-t490",
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 470
+                  "line": 506
                 }
               ]
             },
@@ -4241,14 +4241,14 @@
                   "name": "every entry carries the first sentence of its JSDoc",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 497
+                  "line": 533
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 572
+                  "line": 608
                 }
               ]
             },
@@ -4262,14 +4262,14 @@
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 470
+                  "line": 506
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 572
+                  "line": 608
                 }
               ]
             }
@@ -4698,7 +4698,7 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 600
+                  "line": 636
                 },
                 {
                   "id": "cli-t571",
@@ -4726,7 +4726,7 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 600
+                  "line": 636
                 }
               ]
             },
@@ -30767,14 +30767,14 @@
                   "name": "a JSON body that is not an object fails a DTO route with one 422 at $",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1242
+                  "line": 1405
                 },
                 {
                   "id": "server-t368",
                   "name": "no body or an empty one is an empty object to a DTO route whose fields are all optional",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1269
+                  "line": 1432
                 }
               ]
             }
@@ -30799,14 +30799,14 @@
                   "name": "close lets a request in flight on a keep-alive connection finish, then closes that connection at once instead of waiting drainTimeoutMs",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2471
+                  "line": 2634
                 },
                 {
                   "id": "server-t373",
                   "name": "close given less time than drainTimeoutMs (a drain hook's limit) cuts the running requests within that time",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2490
+                  "line": 2653
                 }
               ]
             }
@@ -30994,7 +30994,7 @@
                   "name": "an error filter that changes the status changes the status of the body too",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1226
+                  "line": 1389
                 }
               ]
             }
@@ -31702,21 +31702,21 @@
                   "name": "uploads kept in temp files: mode 0600 and a random name in the folder, the same HttpFile shape, removed when the call ends",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1306
+                  "line": 1469
                 },
                 {
                   "id": "server-t380",
                   "name": "moveTo keeps a temp file after the call, by a rename",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1320
+                  "line": 1483
                 },
                 {
                   "id": "server-t381",
                   "name": "a spill threshold keeps a small file in memory and puts a larger one in a temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1351
+                  "line": 1514
                 },
                 {
                   "id": "server-t383",
@@ -31737,7 +31737,7 @@
                   "name": "a form refused past uploadLimitBytes leaves no temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1365
+                  "line": 1528
                 },
                 {
                   "id": "server-t384",
@@ -32075,7 +32075,7 @@
                   "name": "the peer is the socket's address, whatever the client writes in X-Forwarded-For or Forwarded",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1863
+                  "line": 2026
                 },
                 {
                   "id": "server-t389",
@@ -32113,42 +32113,42 @@
                   "name": "streams the bytes of a download as they are read, with the handler's headers",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1694
+                  "line": 1857
                 },
                 {
                   "id": "server-t398",
                   "name": "a streamed download answers a range with 206 and Content-Range, from a Node.js Readable",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1706
+                  "line": 1869
                 },
                 {
                   "id": "server-t399",
                   "name": "a download answers 304 by its status and no body, 416 by a thrown error",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1718
+                  "line": 1881
                 },
                 {
                   "id": "server-t400",
                   "name": "a client that leaves a download stops its generator and aborts the call's signal",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1729
+                  "line": 1892
                 },
                 {
                   "id": "server-t401",
                   "name": "item streams stay as they were: an own NDJSON type, NDJSON by default, SSE on Accept",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1744
+                  "line": 1907
                 },
                 {
                   "id": "server-t402",
                   "name": "HEAD of a streamed download answers its headers and never reads its bytes",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1756
+                  "line": 1919
                 },
                 {
                   "id": "server-t403",
@@ -32186,14 +32186,14 @@
                   "name": "answers a 404 in a call of its own: the correlation id in the header and the body",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1457
+                  "line": 1620
                 },
                 {
                   "id": "server-t407",
                   "name": "replaces a malformed or too long correlation id on a 404, as on a route",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1516
+                  "line": 1679
                 },
                 {
                   "id": "server-t408",

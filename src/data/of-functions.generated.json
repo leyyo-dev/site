@@ -1528,7 +1528,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "`POST /lookups` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 513
+      "line": 514
     },
     {
       "name": "lookupsOf",
@@ -2828,7 +2828,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<EntityDocument>>",
       "doc": "`POST /refs` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 521
+      "line": 522
     },
     {
       "name": "refusalOf",
@@ -2978,7 +2978,7 @@
       "signature": "(input: RollupRequest) => Promise<HttpList<RollupValue>>",
       "doc": "`POST /rollups`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 528
+      "line": 529
     },
     {
       "name": "routesOf",
@@ -3119,6 +3119,16 @@
       "line": 119
     },
     {
+      "name": "segmentsOf",
+      "call": "jsonPatch.segmentsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(pointer: string) => string[]",
+      "doc": "The segments of a JSON Pointer, unescaped (`/a~1b/c~0d` is `['a/b', 'c~d']`).",
+      "file": "workspaces/base/src/json-patch.ts",
+      "line": 42
+    },
+    {
       "name": "selectOf",
       "call": "Repo#selectOf",
       "package": "@leyyo/entity",
@@ -3126,7 +3136,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1365
+      "line": 1366
     },
     {
       "name": "shapeClassOf",
@@ -3636,7 +3646,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 3996
+      "line": 4137
     },
     {
       "name": "viewOf",

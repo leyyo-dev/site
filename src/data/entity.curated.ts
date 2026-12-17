@@ -653,7 +653,7 @@ out('updatedBy', bike['updatedBy']);`,
     level: 'build',
     label: 'The standard routes of an entity',
     summary:
-      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, lookups, views, create, replace and patch with the revision, delete to the trash, recover from it (`POST /:id/recover`, only for an entity with a trash), clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the ref routes take only a service’s machine token, and `GET /:id/raw` (the record as stored, below) only a caller with the permission `raw`. A list given with `except` serves `recover` too unless it names it there. The entity of every `EntityController` must have its repository when the application starts: `EntityControllerHost`, which joins the application with the package, checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook (where the routes are mounted) and the loads they deferred, and fails the start with `leyyo.entity.no-repository` instead of the first call with a 500; the usual cause is a repository module that nothing imports, so import it in `src/main.ts`.\n\n**PATCH takes two media types (RFC 5789).** `application/merge-patch+json` is a JSON Merge Patch (RFC 7396), applied by `Repo.merge` on the record as stored: `null` clears a field (removed when its type takes `undefined`, stored as `null` when it takes only `null`, a 422 when it takes neither), an object merges into the stored one member by member (`null` inside removes a member), an array or a scalar replaces the value, a relation is replaced whole. The input type of such a PATCH is `MergePatchType` of the entity’s fields (`@leyyo/core`): every field optional and nullable, and a nested object a merge patch of its own, so a patch of one member of a nested object (`{ address: { city } }`) is taken though the nested type requires others, where it was refused with 422 before. The merged record passes every check of a write: types and field rules, the field access rules (clearing is the `clear` operation: `@CanClear`, `@DenyClear`), immutable fields, transitions, hooks, refs, `If-Match` and `?revision`. `application/json`, and a call without `Content-Type`, stays what it was: each given field replaces its value whole. Anything else (`application/json-patch+json`, a form, text) is 415, `PatchMediaTypeError`, with `Accept-Patch: application/merge-patch+json, application/json`, before the input is read; JSON Patch (RFC 6902) is not taken yet. The API document describes both media types on the operation. In code, `repo.merge(id, patch, options)` does the same, and `mergePatch.apply(target, patch)` is the algorithm alone.',
+      '`@leyyo/entity-http` serves an entity from one declaration: `EntityApi(Bike)` is the contract (lists with `limit` and `offset`, `POST /filter`, lookups, views, create, replace and patch with the revision, delete to the trash, recover from it (`POST /:id/recover`, only for an entity with a trash), clone), `EntityController(BikeApi, Bike)` serves it from the repository, and a `@Remote` of the same contract reads it from another service. The input is the entity’s own `@Field`s, checked before the repository sees it; every answer carries the system fields, cut by `fields` and with `_actions` when asked (below). `routes` or `except` narrows the routes; the ref routes take only a service’s machine token, and `GET /:id/raw` (the record as stored, below) only a caller with the permission `raw`. A list given with `except` serves `recover` too unless it names it there. The entity of every `EntityController` must have its repository when the application starts: `EntityControllerHost`, which joins the application with the package, checks it in an `@OnVerify` hook of `@leyyo/core`, after every `@OnReady` hook (where the routes are mounted) and the loads they deferred, and fails the start with `leyyo.entity.no-repository` instead of the first call with a 500; the usual cause is a repository module that nothing imports, so import it in `src/main.ts`.\n\n**PATCH takes three media types (RFC 5789).** `application/merge-patch+json` is a JSON Merge Patch (RFC 7396), applied by `Repo.merge` on the record as stored: `null` clears a field (removed when its type takes `undefined`, stored as `null` when it takes only `null`, a 422 when it takes neither), an object merges into the stored one member by member (`null` inside removes a member), an array or a scalar replaces the value, a relation is replaced whole. The input type of such a PATCH is `MergePatchType` of the entity’s fields (`@leyyo/core`): every field optional and nullable, and a nested object a merge patch of its own, so a patch of one member of a nested object (`{ address: { city } }`) is taken though the nested type requires others, where it was refused with 422 before. The merged record passes every check of a write: types and field rules, the field access rules (clearing is the `clear` operation: `@CanClear`, `@DenyClear`), immutable fields, transitions, hooks, refs, `If-Match` and `?revision`. `application/json`, and a call without `Content-Type`, stays what it was: each given field replaces its value whole. `application/json-patch+json` is a JSON Patch (RFC 6902), a list of operations (the next heading). Anything else (a form, text, XML) is 415, `PatchMediaTypeError`, with `Accept-Patch: application/merge-patch+json, application/json-patch+json, application/json`, before the input is read. The API document describes the media types on the operation. In code, `repo.merge(id, patch, options)` does the same, and `mergePatch.apply(target, patch)` is the algorithm alone.',
     examples: [
       {
         id: 'entity-http',
@@ -681,6 +681,71 @@ export class BikeRemote extends BikeApi {}`,
       },
     ],
     nest: 'A controller, a service and DTOs per entity, the list, filter and lookup routes written again for each one.',
+  },
+  {
+    id: 'json-patch',
+    principles: ['fail-fast'],
+    level: 'scale',
+    label: 'JSON Patch: a list of operations',
+    summary:
+      'A merge patch says what a record becomes; a JSON Patch (RFC 6902) says what to do to it: `add`, `remove`, `replace`, `move`, `copy` and `test`, each on a JSON Pointer (RFC 6901, `~1` for `/` and `~0` for `~`). It is what a client needs to add one member to a list without sending the list, or to change a record only while a field still has the value it saw (`test`). `PATCH` takes it with `application/json-patch+json`; in code it is `repo.patch(id, operations, options)`.\n\n**All or none, on the record as the caller sees it.** The operations run in order on a copy of the stored record without its system, isolation and internal fields and without the fields the field rules hide from the caller, so a `test` or a `copy` never reads one. When one fails, nothing is written. The fields that changed then take the way of a merge patch: a removed field is cleared by its type, a changed one passes every check of a write (types, field rules, field access, immutable fields, transitions, hooks, refs, `If-Match`, `?revision`), and a `null` an operation sets is refused (422) on a field whose type takes none. Without a revision the write is retried on the newest record after a conflict, the `test`s with it; with `revision` it writes only on that one.\n\n**The answers.** A document that is no list, or has a bad `op`, `path`, `from` or `value`, a pointer segment `__proto__`, `constructor` or `prototype`, or a `move` into its own child, is 400 `JsonPatchMalformedError` (`at`: `$[2].path`). A pointer into a system field (`id`, `createdAt`, `_revision`) is 400 `FieldNotWritableError`, as for a merge patch. A location that does not exist (`remove`, `replace`, `from`, the parent of an `add`, an index past the end) is 422 `JsonPatchTargetMissingError`. A `test` that finds another value is 409 `JsonPatchTestFailedError`: the document is fine, the record is not in the state the client assumed, as a stale `?revision` is 409. More operations than the setting `leyyo.entity.http.PatchSettings.maxOperations` (100) is 413 `JsonPatchTooLongError`, checked before the operations are read.\n\n**One limit to know.** The route’s input type is an object, so for a JSON Patch the input checks, the enrichers and the handler interceptors of the route do not run; the security of the route, the media type check and every check of the repository do. Put a rule that must hold for every write on the entity (a field rule, a hook), not on the route’s input. A `@Remote` of the contract sends no JSON Patch; its `patch` sends an object. `jsonPatch.parse`, `jsonPatch.apply` and `jsonPatch.segmentsOf` are the two RFCs alone, an own implementation without a dependency.',
+    examples: [
+      {
+        id: 'entity-json-patch',
+        title: 'A tag added to an order only while it is still paid',
+        intro:
+          'Two support agents edited the tags of one order; with a merge patch each sent the whole list, and the later one erased the other’s tag. With a JSON Patch each adds one member, and a `test` makes the change depend on what the agent saw. The second call below comes after the order shipped: its `test` fails and nothing is written.',
+        kind: 'run',
+        logs: false,
+        code: `// src/shop/order.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Repo } from '@leyyo/entity';
+${HARNESS}
+
+const FQN = defineNamespace('velo.shop');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Order {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  status!: string;
+
+  @Field('List<leyyo.core.PlainText>')
+  tags!: string[];
+}
+
+class OrderRepo extends Repo<Order> {
+  constructor() {
+    super(Order, { collection: 'orders' });
+  }
+}
+
+${SETUP}
+const orders = new OrderRepo();
+const order = await orders.insert({ status: 'paid', tags: ['gift'] });
+
+// PATCH /orders/:id with Content-Type: application/json-patch+json
+const patched = await orders.patch(order.id, [
+  { op: 'test', path: '/status', value: 'paid' },
+  { op: 'add', path: '/tags/-', value: 'fragile' },
+]);
+out('tags', patched.tags);
+
+await orders.update(order.id, { status: 'shipped' });
+try {
+  await orders.patch(order.id, [
+    { op: 'test', path: '/status', value: 'paid' },
+    { op: 'add', path: '/tags/-', value: 'express' },
+  ]);
+} catch (e) {
+  out('refused', (e as Error).name);
+}
+out('tags after', (await orders.find(order.id))?.tags);`,
+      },
+    ],
+    nest: 'Nothing built in: a PATCH handler takes a partial DTO, and a JSON Patch is a library (`fast-json-patch`) applied by hand in each service, with its own answer for a failing `test` and no field rules on what the operations touched.',
   },
   {
     id: 'select',

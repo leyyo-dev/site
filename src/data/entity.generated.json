@@ -134,6 +134,20 @@
         "code": "{\n  \"client\": \"billing-service\"\n}"
       }
     ],
+    "entity-json-patch": [
+      {
+        "label": "tags",
+        "code": "[\n  \"gift\",\n  \"fragile\"\n]"
+      },
+      {
+        "label": "refused",
+        "code": "\"JsonPatchTestFailedError\""
+      },
+      {
+        "label": "tags after",
+        "code": "[\n  \"gift\",\n  \"fragile\"\n]"
+      }
+    ],
     "entity-select": [
       {
         "label": "list",

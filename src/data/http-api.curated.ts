@@ -1332,6 +1332,79 @@ await app.stop(); // hide`,
     nest: 'The parsers of Express (`body-parser`, multer) or of Fastify, each with its own limits, its own reading of `__proto__` and its own resolution of `..` in a path.',
   },
   {
+    id: 'route-options',
+    principles: ['single-source', 'fail-fast'],
+    level: 'scale',
+    label: 'HEAD, OPTIONS and a body limit per route',
+    summary:
+      'Three things a route can say for itself, in the contract, so the server, a remote client and the API document read the same line.\n\n**`@Head(path)` and `@Options(path)`.** Routes of those methods; their fields go to the query by default, as for `@Get` and `@Delete`. Without one the server answers by itself: a `HEAD` falls back to the `GET` route of the path, and an `OPTIONS` is a 204 with `Allow`. A route written with `@Head` wins over that fall-back and is answered without a body (RFC 9110 9.3.2), which is what a download needs when the `GET` is too costly to run only for its headers. An `OPTIONS` call is answered in this order: the CORS preflight first, by the server; then the `@Options` route; then the automatic 204 with `Allow`. So a route of your own never breaks CORS.\n\n**`@BodyLimit(bytes)`.** On a method or on a class, where the method’s wins. It is the largest body that route reads, and it replaces the server’s `bodyLimitBytes` and `uploadLimitBytes` for that route, up or down, for every kind of body: JSON, text, bytes, a streamed body, and the fields and files of a form together. A body over it is 413 `BodyTooLargeError`. One import route can take 50 MiB while every other route keeps the server’s small limit, and a sign-in route can take less than the default. The number is a whole number from 1; anything else is refused when the class is decorated (`leyyo.http.invalid-body-limit`), never at the first large request. It is `route.bodyLimitBytes` in the contract. Not yet: a lazy controller’s limit applies only once its class has loaded.\n\n**`@StreamBody` on every provider.** A streamed request body works on all thirteen providers, the function platforms included.',
+    examples: [
+      {
+        id: 'http-api-route-options',
+        title: 'A report whose HEAD costs nothing, and an import with its own limit',
+        intro:
+          'The fleet report takes seconds to build, and the dashboard only asked whether it changed, with `HEAD`, which ran the whole `GET`. And the import of bike lists needed bodies larger than any other route may take. Both are one decorator on the route. `request` stands for a client (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/fleet/report.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
+import { BodyLimit, Get, Head, Post, routesOf } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+class ReportDto {
+  @Field('leyyo.core.PlainText')
+  built!: string;
+}
+
+class ImportDto {
+  @Field('List<leyyo.core.PlainText>')
+  frameNos!: string[];
+}
+
+@Controller({ path: '/fleet' })
+@Public() // open on purpose; a route without security is closed in production
+class ReportController {
+  @Get('/report')
+  @Output(ReportDto)
+  report(): ReportDto {
+    out('GET ran', 'the costly build');
+    return { built: 'now' };
+  }
+
+  @Head('/report')
+  check(): void {
+    out('HEAD ran', 'only the cheap check');
+  }
+
+  @Post('/import')
+  @BodyLimit(50 * 1024 * 1024) // this route only; the others keep the server's limit
+  @Input(ImportDto)
+  @Output(ImportDto)
+  import(input: ImportDto): ImportDto {
+    return input;
+  }
+}
+
+const app = await testKit.app({ classes: [ReportController, HttpServerHost] }); // hide
+const request = (line: string, sent: Record<string, unknown> = {}) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1], ...sent } as never); // hide
+
+const head = await request('HEAD /fleet/report');
+out('head.status', head.status);
+out('head.body', head.body ?? 'none');
+
+const options = await request('OPTIONS /fleet/import');
+out('options', { status: options.status, allow: options.headers.Allow });
+
+// What the contract says, for the server, a remote client and the API document alike
+out('limits', routesOf(ReportController).map((r) => [r.method, r.path, r.bodyLimitBytes ?? 'the server default']));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: '`@Head()` and `@Options()` exist; a body limit per route is a parser middleware mounted for that path by hand (`json({ limit })` on Express, `bodyLimit` in the route options on Fastify), outside the controller and unknown to the API document.',
+  },
+  {
     id: 'maintenance',
     level: 'scale',
     label: 'Routes off for maintenance',

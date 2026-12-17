@@ -493,7 +493,7 @@
       }
     },
     "entity": {
-      "next": 55,
+      "next": 56,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -548,7 +548,8 @@
         "entity-records-schema-plan": { "n": 51, "gone": true },
         "entity-memory-store": { "n": 52 },
         "entity-views": { "n": 53 },
-        "entity-lifecycle-hooks": { "n": 54 }
+        "entity-lifecycle-hooks": { "n": 54 },
+        "entity-json-patch": { "n": 55 }
       }
     },
     "error-reports": {
@@ -885,7 +886,7 @@
       }
     },
     "http-api": {
-      "next": 29,
+      "next": 30,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -914,7 +915,8 @@
         "http-api-validation-400": { "n": 25 },
         "http-api-prefer": { "n": 26 },
         "http-api-idempotency": { "n": 27 },
-        "http-api-input-interface-headers": { "n": 28 }
+        "http-api-input-interface-headers": { "n": 28 },
+        "http-api-route-options": { "n": 29 }
       }
     },
     "hub": {

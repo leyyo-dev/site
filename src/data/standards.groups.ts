@@ -54,6 +54,8 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'W3C User-Agent Client Hints',
       'RFC 5789',
       'RFC 6585',
+      'RFC 6901',
+      'RFC 6902',
       'RFC 7396',
     ],
     pages: {

@@ -322,6 +322,28 @@
         "code": "{\n  \"station\": \"kadikoy\",\n  \"tag\": [\n    \"a\",\n    \"b\"\n  ],\n  \"toString\": \"1\"\n}"
       }
     ],
+    "http-api-route-options": [
+      {
+        "label": "HEAD ran",
+        "code": "\"only the cheap check\""
+      },
+      {
+        "label": "head.status",
+        "code": "204"
+      },
+      {
+        "label": "head.body",
+        "code": "\"none\""
+      },
+      {
+        "label": "options",
+        "code": "{\n  \"status\": 204,\n  \"allow\": \"POST, OPTIONS\"\n}"
+      },
+      {
+        "label": "limits",
+        "code": "[\n  [\n    \"GET\",\n    \"/report\",\n    \"the server default\"\n  ],\n  [\n    \"HEAD\",\n    \"/report\",\n    \"the server default\"\n  ],\n  [\n    \"POST\",\n    \"/import\",\n    52428800\n  ]\n]"
+      }
+    ],
     "http-api-maintenance": [
       {
         "label": "refused.status",

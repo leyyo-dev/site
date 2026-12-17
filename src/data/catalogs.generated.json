@@ -1902,6 +1902,44 @@
       ]
     },
     {
+      "name": "JsonPatchMalformedError",
+      "fqn": "leyyo.entity.JsonPatchMalformedError",
+      "package": "@leyyo/entity",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "The JSON Patch is malformed at {{at}}",
+      "params": [
+        "at"
+      ]
+    },
+    {
+      "name": "JsonPatchTargetMissingError",
+      "fqn": "leyyo.entity.JsonPatchTargetMissingError",
+      "package": "@leyyo/entity",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "Operation {{index}} of the JSON Patch names {{path}}, which does not exist",
+      "params": [
+        "index",
+        "path"
+      ]
+    },
+    {
+      "name": "JsonPatchTestFailedError",
+      "fqn": "leyyo.entity.JsonPatchTestFailedError",
+      "package": "@leyyo/entity",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Operation {{index}} of the JSON Patch tested {{path}} and found another value",
+      "params": [
+        "index",
+        "path"
+      ]
+    },
+    {
       "name": "RawDeniedError",
       "fqn": "leyyo.entity.RawDeniedError",
       "package": "@leyyo/entity",
@@ -2099,6 +2137,19 @@
       "message": "The worker stops; the job of {{entity}} is left for later",
       "params": [
         "entity"
+      ]
+    },
+    {
+      "name": "JsonPatchTooLongError",
+      "fqn": "leyyo.entity.http.JsonPatchTooLongError",
+      "package": "@leyyo/entity-http",
+      "parent": "ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "The JSON Patch holds {{count}} operations; at most {{max}} are taken",
+      "params": [
+        "count",
+        "max"
       ]
     },
     {
@@ -26277,6 +26328,20 @@
       ]
     },
     {
+      "name": "PatchSettings",
+      "fqn": "leyyo.entity.http.PatchSettings",
+      "package": "@leyyo/entity-http",
+      "fields": [
+        {
+          "name": "maxOperations",
+          "type": "leyyo.core.Integer",
+          "initial": "100",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "FlowSettings",
       "fqn": "leyyo.flow.FlowSettings",
       "package": "@leyyo/flow",
@@ -27506,6 +27571,19 @@
       "fqn": "leyyo.entity.FilterOp",
       "package": "@leyyo/entity",
       "values": []
+    },
+    {
+      "name": "JsonPatchOp",
+      "fqn": "leyyo.entity.JsonPatchOp",
+      "package": "@leyyo/entity",
+      "values": [
+        "add",
+        "remove",
+        "replace",
+        "move",
+        "copy",
+        "test"
+      ]
     },
     {
       "name": "LookupKey",
@@ -37336,7 +37414,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 25,
+      "line": 26,
       "values": [
         "trash",
         "recover",
@@ -37350,7 +37428,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 23,
+      "line": 24,
       "values": [
         "insert",
         "always",
@@ -37386,7 +37464,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 26,
+      "line": 27,
       "values": [
         "ref-changed",
         "record-created",
@@ -37500,7 +37578,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 27
+      "line": 29
     },
     {
       "fqn": "leyyo.entity.http.EntityRoute",
@@ -37534,13 +37612,42 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.http.JsonPatchCall",
+      "kind": "interceptor",
+      "name": "JsonPatchCallInterceptor",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "source": "workspaces/http/src/patch-media.ts",
+      "line": 195,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.http.JsonPatchTooLongError",
+      "kind": "error",
+      "name": "JsonPatchTooLongError",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "source": "workspaces/http/src/json-patch-too-long.error.ts",
+      "line": 9,
+      "status": 413,
+      "isInherited": true,
+      "parent": "ContentTooLargeError",
+      "message": "The JSON Patch holds {{count}} operations; at most {{max}} are taken",
+      "params": [
+        "count",
+        "max"
+      ]
+    },
+    {
       "fqn": "leyyo.entity.http.PatchMedia",
       "kind": "check",
       "name": "PatchMediaCheck",
       "package": "@leyyo/entity-http",
       "repo": "entity-mono",
       "source": "workspaces/http/src/patch-media.ts",
-      "line": 113,
+      "line": 150,
       "contexts": [
         "http"
       ]
@@ -37552,7 +37659,7 @@
       "package": "@leyyo/entity-http",
       "repo": "entity-mono",
       "source": "workspaces/http/src/patch-media-type.error.ts",
-      "line": 11,
+      "line": 13,
       "status": 415,
       "isInherited": true,
       "parent": "UnsupportedMediaTypeError",
@@ -37561,6 +37668,15 @@
         "mediaType",
         "accepted"
       ]
+    },
+    {
+      "fqn": "leyyo.entity.http.PatchSettings",
+      "kind": "settings",
+      "name": "PatchSettings",
+      "package": "@leyyo/entity-http",
+      "repo": "entity-mono",
+      "source": "workspaces/http/src/patch.settings.ts",
+      "line": 7
     },
     {
       "fqn": "leyyo.entity.http.RevisionPreconditionError",
@@ -37665,13 +37781,80 @@
       ]
     },
     {
+      "fqn": "leyyo.entity.JsonPatchMalformedError",
+      "kind": "error",
+      "name": "JsonPatchMalformedError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/json-patch-malformed.error.ts",
+      "line": 13,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "The JSON Patch is malformed at {{at}}",
+      "params": [
+        "at"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.JsonPatchOp",
+      "kind": "literal",
+      "name": "JsonPatchOp",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 28,
+      "values": [
+        "add",
+        "remove",
+        "replace",
+        "move",
+        "copy",
+        "test"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.JsonPatchTargetMissingError",
+      "kind": "error",
+      "name": "JsonPatchTargetMissingError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/json-patch-target-missing.error.ts",
+      "line": 11,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "Operation {{index}} of the JSON Patch names {{path}}, which does not exist",
+      "params": [
+        "index",
+        "path"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.JsonPatchTestFailedError",
+      "kind": "error",
+      "name": "JsonPatchTestFailedError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/json-patch-test-failed.error.ts",
+      "line": 11,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Operation {{index}} of the JSON Patch tested {{path}} and found another value",
+      "params": [
+        "index",
+        "path"
+      ]
+    },
+    {
       "fqn": "leyyo.entity.LookupKey",
       "kind": "literal",
       "name": "LookupKey",
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 28
+      "line": 30
     },
     {
       "fqn": "leyyo.entity.OnDelete",
@@ -37680,7 +37863,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 20,
+      "line": 21,
       "values": [
         "keep",
         "mark",
@@ -37782,7 +37965,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 19,
+      "line": 20,
       "values": [
         "historical",
         "current"
@@ -37795,7 +37978,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 21
+      "line": 22
     },
     {
       "fqn": "leyyo.entity.RelationNotFoundError",
@@ -37822,7 +38005,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 22
+      "line": 23
     },
     {
       "fqn": "leyyo.entity.RelationSettings",
@@ -37840,7 +38023,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 29
+      "line": 31
     },
     {
       "fqn": "leyyo.entity.ReportSyntaxError",
@@ -37925,7 +38108,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 30
+      "line": 32
     },
     {
       "fqn": "leyyo.entity.StateTransitionDeniedError",
@@ -38064,7 +38247,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 24,
+      "line": 25,
       "values": [
         "preserve",
         "strip",
@@ -40868,6 +41051,19 @@
       ]
     },
     {
+      "fqn": "leyyo.http.BodyLimit",
+      "kind": "decorator",
+      "name": "BodyLimit",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "source": "workspaces/http/src/route.ts",
+      "line": 152,
+      "targets": [
+        "class",
+        "method"
+      ]
+    },
+    {
       "fqn": "leyyo.http.BodyTooLargeError",
       "kind": "error",
       "name": "BodyTooLargeError",
@@ -40904,7 +41100,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 170,
+      "line": 171,
       "targets": [
         "class"
       ]
@@ -40933,7 +41129,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 108,
+      "line": 113,
       "targets": [
         "method"
       ],
@@ -41000,7 +41196,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 210,
+      "line": 269,
       "targets": [
         "method"
       ]
@@ -41029,7 +41225,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 96,
+      "line": 101,
       "targets": [
         "method"
       ],
@@ -41044,6 +41240,19 @@
       "source": "workspaces/gcp/src/functions.config.ts",
       "line": 4,
       "prefix": "SERVER_GCP"
+    },
+    {
+      "fqn": "leyyo.http.Head",
+      "kind": "decorator",
+      "name": "Head",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "source": "workspaces/http/src/route.ts",
+      "line": 116,
+      "targets": [
+        "method"
+      ],
+      "repeat": "multiple"
     },
     {
       "fqn": "leyyo.http.Header",
@@ -41070,7 +41279,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 66,
+      "line": 71,
       "targets": [
         "class"
       ]
@@ -41550,6 +41759,19 @@
       ]
     },
     {
+      "fqn": "leyyo.http.Options",
+      "kind": "decorator",
+      "name": "Options",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "source": "workspaces/http/src/route.ts",
+      "line": 119,
+      "targets": [
+        "method"
+      ],
+      "repeat": "multiple"
+    },
+    {
       "fqn": "leyyo.http.PageQuery",
       "kind": "dto",
       "name": "PageQuery",
@@ -41583,7 +41805,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 105,
+      "line": 110,
       "targets": [
         "method"
       ],
@@ -41616,7 +41838,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 99,
+      "line": 104,
       "targets": [
         "method"
       ],
@@ -41629,7 +41851,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 102,
+      "line": 107,
       "targets": [
         "method"
       ],
@@ -41728,7 +41950,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 300,
+      "line": 359,
       "targets": [
         "method"
       ]
@@ -41813,7 +42035,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 125,
+      "line": 184,
       "targets": [
         "method"
       ]
@@ -41873,7 +42095,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 348,
+      "line": 407,
       "targets": [
         "method"
       ],
@@ -42140,7 +42362,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 150,
+      "line": 209,
       "targets": [
         "method"
       ]
