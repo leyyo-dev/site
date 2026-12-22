@@ -759,7 +759,7 @@
       "title": "NewSQL databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797980666
+      "at": 1797980753
     },
     "/of-functions/": {
       "title": "The ...Of functions",
@@ -771,7 +771,7 @@
       "title": "ORM adapters",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797980666
+      "at": 1797981135
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -939,7 +939,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797980666
+      "at": 1797981135
     },
     "/standards/": {
       "title": "Standards the code follows",
