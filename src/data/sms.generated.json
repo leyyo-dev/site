@@ -28,6 +28,10 @@
       {
         "label": "turkish",
         "code": "{\n  \"encoding\": \"ucs-2\",\n  \"units\": 106,\n  \"segments\": 2\n}"
+      },
+      {
+        "label": "turkish, through Netgsm",
+        "code": "{\n  \"encoding\": \"gsm-7\",\n  \"units\": 112,\n  \"segments\": 1,\n  \"shift\": \"turkish\"\n}"
       }
     ],
     "sms-senders": [
@@ -104,6 +108,16 @@
       {
         "label": "reports",
         "code": "[\n  {\n    \"messageId\": \"0A0000000123ABCD1\",\n    \"to\": \"+905321234567\",\n    \"status\": \"delivered\",\n    \"providerStatus\": \"delivered\",\n    \"at\": \"2026-11-26T09:14:03.000Z\"\n  }\n]"
+      }
+    ],
+    "sms-verify": [
+      {
+        "label": "a mistyped code",
+        "code": "\"pending\""
+      },
+      {
+        "label": "the code from the text",
+        "code": "\"confirmed\""
       }
     ],
     "sms-limits": [

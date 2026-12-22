@@ -52,6 +52,20 @@
         "code": "true"
       }
     ],
+    "widecolumn-counters": [
+      {
+        "label": "first unlock",
+        "code": "1"
+      },
+      {
+        "label": "after 40 at once, one taken back",
+        "code": "40"
+      },
+      {
+        "label": "decoded",
+        "code": "40"
+      }
+    ],
     "widecolumn-checks": [
       {
         "label": "rows",

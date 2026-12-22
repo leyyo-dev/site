@@ -268,7 +268,7 @@
       }
     },
     "data-protection": {
-      "next": 17,
+      "next": 18,
       "examples": {
         "protect-roundtrip": { "n": 1 },
         "protect-purposes": { "n": 2 },
@@ -285,7 +285,8 @@
         "protect-cookies": { "n": 13 },
         "protect-settings": { "n": 14 },
         "protect-own-store": { "n": 15 },
-        "protect-format": { "n": 16 }
+        "protect-format": { "n": 16 },
+        "data-protection-sql-store": { "n": 17 }
       }
     },
     "data-sources": {
@@ -503,7 +504,7 @@
       }
     },
     "entity": {
-      "next": 56,
+      "next": 58,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -559,17 +560,20 @@
         "entity-memory-store": { "n": 52 },
         "entity-views": { "n": 53 },
         "entity-lifecycle-hooks": { "n": 54 },
-        "entity-json-patch": { "n": 55 }
+        "entity-json-patch": { "n": 55 },
+        "entity-page-tokens": { "n": 56 },
+        "entity-units": { "n": 57 }
       }
     },
     "error-reports": {
-      "next": 6,
+      "next": 7,
       "examples": {
         "error-reports-which": { "n": 1 },
         "error-reports-rules": { "n": 2 },
         "error-reports-report": { "n": 3 },
         "error-reports-sentry": { "n": 4 },
-        "error-reports-hub": { "n": 5 }
+        "error-reports-hub": { "n": 5 },
+        "error-reports-elastic": { "n": 6 }
       }
     },
     "errors": {
@@ -896,7 +900,7 @@
       }
     },
     "http-api": {
-      "next": 30,
+      "next": 31,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -926,7 +930,8 @@
         "http-api-prefer": { "n": 26 },
         "http-api-idempotency": { "n": 27 },
         "http-api-input-interface-headers": { "n": 28 },
-        "http-api-route-options": { "n": 29 }
+        "http-api-route-options": { "n": 29 },
+        "http-api-input-for": { "n": 30 }
       }
     },
     "hub": {
@@ -1734,7 +1739,7 @@
       }
     },
     "sms": {
-      "next": 13,
+      "next": 14,
       "examples": {
         "sms-send": { "n": 1 },
         "sms-checks": { "n": 2 },
@@ -1747,7 +1752,8 @@
         "sms-errors-optional": { "n": 9 },
         "sms-reports": { "n": 10 },
         "sms-reports-secret": { "n": 11 },
-        "sms-results-resend": { "n": 12 }
+        "sms-results-resend": { "n": 12 },
+        "sms-verify": { "n": 13 }
       }
     },
     "sql": {
@@ -1817,7 +1823,7 @@
       }
     },
     "templates": {
-      "next": 13,
+      "next": 14,
       "examples": {
         "templates-engine": { "n": 1 },
         "templates-helpers": { "n": 2 },
@@ -1830,7 +1836,8 @@
         "templates-preview": { "n": 9 },
         "templates-extend": { "n": 10 },
         "templates-own-engine": { "n": 11 },
-        "templates-engine-text": { "n": 12 }
+        "templates-engine-text": { "n": 12 },
+        "templates-engines": { "n": 13 }
       }
     },
     "testing": {
@@ -2156,7 +2163,7 @@
       }
     },
     "widecolumn": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "widecolumn-connect": { "n": 1 },
         "widecolumn-row-keys": { "n": 2 },
@@ -2171,7 +2178,8 @@
         "widecolumn-operations": { "n": 11 },
         "widecolumn-own-driver": { "n": 12 },
         "widecolumn-connect-delete": { "n": 13, "gone": true },
-        "widecolumn-conditional-release": { "n": 14, "gone": true }
+        "widecolumn-conditional-release": { "n": 14, "gone": true },
+        "widecolumn-counters": { "n": 15 }
       }
     }
   }

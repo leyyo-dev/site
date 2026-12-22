@@ -18,7 +18,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 661
+      "line": 691
     },
     {
       "name": "addressOf",
@@ -28,7 +28,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 661
+      "line": 691
     },
     {
       "name": "afterOf",
@@ -99,6 +99,16 @@
       "doc": "The banner block of a package name (leyyo rule `ban`).",
       "file": "workspaces/base/src/local/files.ts",
       "line": 77
+    },
+    {
+      "name": "baseOf",
+      "call": "httpMediaType.baseOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(value: string | undefined) => string | undefined",
+      "doc": "The media type of a `Content-Type` value without its parameters, in lower case.",
+      "file": "workspaces/http/src/media-type.ts",
+      "line": 10
     },
     {
       "name": "baseOf",
@@ -311,6 +321,16 @@
       "line": 126
     },
     {
+      "name": "codeOf",
+      "call": "SmsVerifySuiteTarget#codeOf",
+      "package": "@leyyo/sms-testing",
+      "repo": "sms-mono",
+      "signature": "(verificationId: string) => string",
+      "doc": "The code of a verification the suite started, as its owner would read it.",
+      "file": "workspaces/testing/src/verify-suite.ts",
+      "line": 32
+    },
+    {
       "name": "commentOf",
       "call": "convertMarkers.commentOf",
       "package": "@leyyo/cli",
@@ -348,7 +368,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1011
+      "line": 1017
     },
     {
       "name": "conflictsOf",
@@ -358,7 +378,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1011
+      "line": 1017
     },
     {
       "name": "containerOf",
@@ -418,7 +438,7 @@
       "signature": "(cls: AnyClass) => ReadonlyMap<string, FieldSource>",
       "doc": "The sources the class's fields declare, by field.",
       "file": "workspaces/http/src/source.ts",
-      "line": 189
+      "line": 207
     },
     {
       "name": "decoratorsOf",
@@ -428,7 +448,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1307
+      "line": 1313
     },
     {
       "name": "decoratorsOf",
@@ -438,7 +458,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1307
+      "line": 1313
     },
     {
       "name": "defaultSourceOf",
@@ -448,7 +468,7 @@
       "signature": "(method: HttpMethod) => HttpSource",
       "doc": "Where the fields of a route's input go when nothing else says.",
       "file": "workspaces/http/src/input-shape.ts",
-      "line": 39
+      "line": 42
     },
     {
       "name": "delayOf",
@@ -488,7 +508,7 @@
       "signature": "(database: SqlBase) => Dialect",
       "doc": "The dialect over the connection's own client.",
       "file": "workspaces/kysely/src/registry.ts",
-      "line": 46
+      "line": 47
     },
     {
       "name": "discriminatorOf",
@@ -588,7 +608,17 @@
       "signature": "(owner: AnyClass, metadata: DecoratorMetadataObject) => AnyClass | undefined",
       "doc": "The entity a field of `owner` belongs to.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 265
+      "line": 269
+    },
+    {
+      "name": "entriesOf",
+      "call": "toolReader.entriesOf",
+      "package": "@leyyo/llm-mcp",
+      "repo": "llm-mono",
+      "signature": "(cls: AnyClass) => readonly ToolEntry[]",
+      "doc": "The `@Tool` methods of a class, in the order of the class.",
+      "file": "workspaces/mcp/src/tool.ts",
+      "line": 110
     },
     {
       "name": "entryOf",
@@ -636,9 +666,9 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "signature": "(e: unknown) => GraphErrorClass | undefined",
-      "doc": "The error class of `@leyyo/graphdb` for a failure of the `http-client` provider.",
+      "doc": "The error class of `@leyyo/graphdb` for a failure of `@leyyo/http`.",
       "file": "workspaces/base/src/http.ts",
-      "line": 76
+      "line": 114
     },
     {
       "name": "errorOf",
@@ -701,6 +731,16 @@
       "line": 149
     },
     {
+      "name": "eventsOf",
+      "call": "notifier.eventsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(entity: string, recipients: readonly NotificationRecipient[], notification: EntityNotification) => OutboxEvent[]",
+      "doc": "The outbox events of a notification.",
+      "file": "workspaces/base/src/notifier.ts",
+      "line": 47
+    },
+    {
       "name": "expectedOf",
       "call": "packageStability.expectedOf",
       "package": "@leyyo/cli",
@@ -748,7 +788,7 @@
       "signature": "(status: number, json: Record<string, unknown> | undefined, text: string) => unknown",
       "doc": "The failure of an answer that is not ok, from its status and its JSON, or from its text when it is not JSON (`json` is then `undefined`).",
       "file": "workspaces/base/src/http.ts",
-      "line": 41
+      "line": 69
     },
     {
       "name": "failureOf",
@@ -1078,7 +1118,7 @@
       "signature": "(cls: AnyClass) => DecoratorEntry | undefined",
       "doc": "The host entry of a class, if it has one.",
       "file": "workspaces/core/src/handler/endpoint.ts",
-      "line": 184
+      "line": 250
     },
     {
       "name": "hostOf",
@@ -1101,6 +1141,16 @@
       "line": 441
     },
     {
+      "name": "idsOf",
+      "call": "tracing.idsOf",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "signature": "(headers: HeaderBag) => TraceIds | undefined",
+      "doc": "The ids of the trace context that incoming headers carry, as the tracer reads them (`CallTracer.idsOf`).",
+      "file": "workspaces/core/src/asl/tracing.ts",
+      "line": 104
+    },
+    {
       "name": "idTypeOf",
       "call": "OrmListing.idTypeOf",
       "package": "@leyyo/orm",
@@ -1119,6 +1169,16 @@
       "doc": "An id as the database's key takes it.",
       "file": "workspaces/base/src/listing.ts",
       "line": 158
+    },
+    {
+      "name": "importsOf",
+      "call": "editorSyntax.importsOf",
+      "package": "@leyyo/core/editor",
+      "repo": "common-mono",
+      "signature": "(ts: TypeScript, sourceFile: ts.SourceFile) => ReadonlyMap<string, ImportedName>",
+      "doc": "The named imports of a file by their local name, with the module and the exported name.",
+      "file": "workspaces/core/src/editor/syntax.ts",
+      "line": 43
     },
     {
       "name": "indexPathsOf",
@@ -1158,7 +1218,7 @@
       "signature": "(options: readonly import(\"@leyyo/core\").AnyClass[]) => import(\"./chain.ts\").AssertChain<T>",
       "doc": "`IsInstanceOf` of `@leyyo/rule-validator`.",
       "file": "workspaces/assert/src/rules.ts",
-      "line": 309
+      "line": 348
     },
     {
       "name": "invokerOf",
@@ -1398,7 +1458,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1076
+      "line": 1089
     },
     {
       "name": "levelOf",
@@ -1418,7 +1478,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1076
+      "line": 1089
     },
     {
       "name": "lineOf",
@@ -1438,7 +1498,7 @@
       "signature": "(points: readonly TimeseriesStampedPoint[]) => string",
       "doc": "The line protocol of points, one line each.",
       "file": "workspaces/victoria/src/victoria.ts",
-      "line": 135
+      "line": 142
     },
     {
       "name": "listOf",
@@ -1518,7 +1578,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "The display lookups of the given ids, in one call (`productLookupsOf(ids)`).",
       "file": "workspaces/graphql/src/entity-resolver.ts",
-      "line": 118
+      "line": 132
     },
     {
       "name": "lookupsOf",
@@ -1528,7 +1588,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "`POST /lookups` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 514
+      "line": 563
     },
     {
       "name": "lookupsOf",
@@ -1548,7 +1608,7 @@
       "signature": "(key: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a table, in their order.",
       "file": "workspaces/drizzle/src/drizzle.ts",
-      "line": 562
+      "line": 640
     },
     {
       "name": "lookupsOf",
@@ -1558,7 +1618,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of an entity, in their order.",
       "file": "workspaces/mikroorm/src/mikroorm.ts",
-      "line": 603
+      "line": 692
     },
     {
       "name": "lookupsOf",
@@ -1578,7 +1638,7 @@
       "signature": "(model: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/prisma/src/prisma.ts",
-      "line": 707
+      "line": 714
     },
     {
       "name": "lookupsOf",
@@ -1631,6 +1691,16 @@
       "line": 495
     },
     {
+      "name": "memberOf",
+      "call": "editorSyntax.memberOf",
+      "package": "@leyyo/core/editor",
+      "repo": "common-mono",
+      "signature": "(ts: TypeScript, sourceFile: ts.SourceFile, node: ts.Node) => string",
+      "doc": "The name of a class or a member of it, for messages.",
+      "file": "workspaces/core/src/editor/syntax.ts",
+      "line": 48
+    },
+    {
       "name": "methodsOf",
       "call": "HttpRouter#methodsOf",
       "package": "@leyyo/server",
@@ -1638,7 +1708,7 @@
       "signature": "(path: string) => string[]",
       "doc": "The methods with a route for `path`, in the order they were added.",
       "file": "workspaces/base/src/server/router.ts",
-      "line": 187
+      "line": 211
     },
     {
       "name": "mssqlOf",
@@ -1768,7 +1838,7 @@
       "signature": "(options: readonly import(\"@leyyo/core\").AnyClass[]) => import(\"./chain.ts\").AssertChain<T>",
       "doc": "`NotInstanceOf` of `@leyyo/rule-validator`.",
       "file": "workspaces/assert/src/rules.ts",
-      "line": 339
+      "line": 378
     },
     {
       "name": "NotInstanceOf",
@@ -1858,17 +1928,17 @@
       "signature": "<T>(items: readonly T[], paging?: HttpPaging, actions?: readonly string[]) => HttpList<T>",
       "doc": "A list answer.",
       "file": "workspaces/http/src/list.ts",
-      "line": 80
+      "line": 89
     },
     {
       "name": "of",
       "call": "inputShapes.of",
       "package": "@leyyo/common-http",
       "repo": "common-mono",
-      "signature": "(route: HttpRoute, defaultSource?: HttpSource) => InputShape",
+      "signature": "(route: HttpRoute, defaultSource?: HttpSource, mediaType?: string) => InputShape",
       "doc": "The shape of the input of `route`.",
       "file": "workspaces/http/src/input-shape.ts",
-      "line": 37
+      "line": 40
     },
     {
       "name": "of",
@@ -1938,7 +2008,7 @@
       "signature": "(raw: unknown) => InputWrite | undefined",
       "doc": "The mark of `raw`, when it has one.",
       "file": "workspaces/core/src/pipeline/input.ts",
-      "line": 394
+      "line": 447
     },
     {
       "name": "of",
@@ -1948,7 +2018,7 @@
       "signature": "(raw: unknown) => { readonly except: ReadonlySet<string>; } | undefined",
       "doc": "The mark of `raw`, when it has one.",
       "file": "workspaces/core/src/pipeline/input.ts",
-      "line": 123
+      "line": 152
     },
     {
       "name": "of",
@@ -2108,7 +2178,7 @@
       "signature": "(context: EditorContext) => Definitions",
       "doc": "The definitions of every source file of the package of `context` (no tests).",
       "file": "workspaces/core/src/editor/definitions.ts",
-      "line": 24
+      "line": 27
     },
     {
       "name": "of",
@@ -2178,7 +2248,7 @@
       "signature": "(cls: AnyClass) => EntityDefinition",
       "doc": "The definition of an entity class.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 270
+      "line": 274
     },
     {
       "name": "of",
@@ -2288,7 +2358,7 @@
       "signature": "(ref?: MqttRef, container?: Container) => MqttBase",
       "doc": "The connection `ref` names.",
       "file": "workspaces/base/src/pool.ts",
-      "line": 52
+      "line": 50
     },
     {
       "name": "of",
@@ -2338,7 +2408,7 @@
       "signature": "(key: string) => string",
       "doc": "The partition key value of a key, as `partitioner` gives it.",
       "file": "workspaces/cosmos/src/cosmos.ts",
-      "line": 70
+      "line": 89
     },
     {
       "name": "of",
@@ -2359,6 +2429,16 @@
       "doc": "The markers of a record class, with those of its parents.",
       "file": "workspaces/base/src/record-markers.ts",
       "line": 32
+    },
+    {
+      "name": "of",
+      "call": "tokenGrants.of",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "signature": "(scope: PermissionScope) => IssuerGrants | undefined",
+      "doc": "The grants of the verified claims of the call (`AUTH_CLAIMS`), read by the claims mapper of their issuer (`claimsMapper` of the provider, `.security({ claimsMappers })`).",
+      "file": "workspaces/base/src/token-grants.ts",
+      "line": 29
     },
     {
       "name": "of",
@@ -2418,7 +2498,7 @@
       "signature": "(text: string, options?: SmsSegmentOptions) => SmsSegments",
       "doc": "The encoding a text needs and the parts it takes.",
       "file": "workspaces/base/src/sms-segment.tool.ts",
-      "line": 51
+      "line": 47
     },
     {
       "name": "of",
@@ -2449,6 +2529,16 @@
       "doc": "The operation a change of a field is.",
       "file": "workspaces/base/src/field-access.ts",
       "line": 291
+    },
+    {
+      "name": "optionsOf",
+      "call": "ElasticHost#optionsOf",
+      "package": "@leyyo/error-elastic",
+      "repo": "error-mono",
+      "signature": "(serverUrl: string) => ElasticTargetOptions",
+      "doc": "The options of the target from `ElasticConfig` and `CommonConfig`.",
+      "file": "workspaces/elastic/src/elastic.host.ts",
+      "line": 52
     },
     {
       "name": "optionsOf",
@@ -2828,7 +2918,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<EntityDocument>>",
       "doc": "`POST /refs` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 522
+      "line": 571
     },
     {
       "name": "refusalOf",
@@ -2978,7 +3068,7 @@
       "signature": "(input: RollupRequest) => Promise<HttpList<RollupValue>>",
       "doc": "`POST /rollups`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 529
+      "line": 578
     },
     {
       "name": "routesOf",
@@ -2988,7 +3078,7 @@
       "signature": "(cls: AnyClass, basePath?: string) => readonly HttpRoute[]",
       "doc": "The routes of an HTTP contract or controller class, in written order.",
       "file": "workspaces/http/src/route.ts",
-      "line": 519
+      "line": 533
     },
     {
       "name": "rpcsOf",
@@ -3136,7 +3226,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1366
+      "line": 1435
     },
     {
       "name": "shapeClassOf",
@@ -3196,7 +3286,7 @@
       "signature": "(route: HttpRoute, cls: AnyClass) => FieldSource[]",
       "doc": "The source of every field of a route's input, the same for the server (where it reads a field) and the client (where it writes it).",
       "file": "workspaces/http/src/source.ts",
-      "line": 229
+      "line": 248
     },
     {
       "name": "sqlClassesOf",
@@ -3376,7 +3466,7 @@
       "signature": "(cls: AnyClass) => readonly string[]",
       "doc": "The system fields `@Entity` declared on `cls`, for the input DTOs made from an entity class, which leave them out (the repository writes them).",
       "file": "workspaces/base/src/decorators.ts",
-      "line": 481
+      "line": 484
     },
     {
       "name": "tagOf",
@@ -3496,7 +3586,7 @@
       "signature": "(area: string) => HookTransport | undefined",
       "doc": "The transport an area uses.",
       "file": "workspaces/core/src/hook/hub.ts",
-      "line": 125
+      "line": 48
     },
     {
       "name": "typeOf",
@@ -3549,6 +3639,16 @@
       "line": 188
     },
     {
+      "name": "unitsOf",
+      "call": "unitTable.unitsOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(kind: UnitKind) => readonly string[]",
+      "doc": "The units of a kind, in the order of their literal (`WeightUnitItems`, ...).",
+      "file": "workspaces/base/src/unit-table.ts",
+      "line": 6
+    },
+    {
       "name": "urnOf",
       "call": "polymorphicParents.urnOf",
       "package": "@leyyo/entity",
@@ -3577,6 +3677,16 @@
       "doc": "The value the client gave `name` (`minimal` of `return=minimal`), `''` without one.",
       "file": "workspaces/http/src/http-prefer.ts",
       "line": 45
+    },
+    {
+      "name": "valuesOf",
+      "call": "unitTable.valuesOf",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "signature": "(kind: UnitKind, unit: string, quantity: number) => Record<string, number>",
+      "doc": "A quantity in `unit` in every unit of its kind (`2 kg` → `{ mg.",
+      "file": "workspaces/base/src/unit-table.ts",
+      "line": 15
     },
     {
       "name": "verdictOf",
@@ -3646,7 +3756,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4137
+      "line": 4225
     },
     {
       "name": "viewOf",

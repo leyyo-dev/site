@@ -57,6 +57,7 @@ export const STANDARDS_GROUPS: readonly StandardsGroup[] = [
       'RFC 6901',
       'RFC 6902',
       'RFC 7396',
+      'Google AIP-158',
     ],
     pages: {
       'draft-ietf-httpapi-ratelimit-headers-12': '/cookies-sessions-limits/',

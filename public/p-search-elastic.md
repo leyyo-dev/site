@@ -187,7 +187,7 @@ SearchElastic.create('catalog').configure(SEARCH_ELASTIC_CONFIG).attach(); // op
   client per request on an edge runtime comes later without changing the API; the open on the
   first call stays as it is.
 
-**search-u368** search-t364, search-t365, search-t366, search-t369, search-t371, search-t377
+**search-u368** search-t364, search-t365, search-t366, test-t150, test-t158, search-t371, search-t377
 
 **search-d380** search-t378 — `connectionScope: 'request'` on a driver that runs `process` only:
 refused at attach, or at start when the options come from a config, never ignored.

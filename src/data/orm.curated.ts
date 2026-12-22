@@ -81,7 +81,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Columns from `@Field`, and from the validators',
     summary:
-      'One class is the DTO of the API, the type of the validators and the entity of the ORM. The adapter reads its `@Field`s: the type gives the column (`string` a text, `leyyo.core.Integer` an integer, `number` a double, a union of literals an enum (TypeORM’s `simple-enum` on SQLite), a `List` or a DTO class JSON (`simple-json`), `date` a `datetime`), `undefined` or `null` in the type makes it nullable, and the validators give their limits (`@MaxLength(40)` a `varchar(40)`). The table is the class name in snake_case unless the entity decorator names it. A type name the platform does not know (`text`, `integer`) is read as `unknown`, so a field takes the platform’s names: `string`, `leyyo.core.Integer`, `number`, `boolean`, `date`. Why `@Field` and not TypeORM’s `@Column`: TypeORM’s decorators are legacy decorators with `reflect-metadata`, and a TypeScript project compiles either legacy or standard decorators, never both; letting them in would pull the whole project back to legacy mode. Reading the `@Field`s also means the length a validator allows and the length of the column can never disagree.',
+      'One class is the DTO of the API, the type of the validators and the entity of the ORM. The adapter reads its `@Field`s: the type gives the column (`string` a text, `leyyo.core.Integer` an integer, `number` a double, a union of literals an enum (TypeORM’s `simple-enum` on SQLite), a `List` or a DTO class JSON (`simple-json`), `date` a `datetime`), `undefined` or `null` in the type makes it nullable, and the validators give their limits (`@MaxLength(40)` a `varchar(40)`). The table is the class name in snake_case unless the entity decorator names it. A type name no module defines (`text`, `integer`: database words) is the developer error `leyyo.orm.unknown-field-type`, never a JSON column, so a field takes the platform’s names: `string`, `leyyo.core.Integer`, `number`, `boolean`, `date`. Why `@Field` and not TypeORM’s `@Column`: TypeORM’s decorators are legacy decorators with `reflect-metadata`, and a TypeScript project compiles either legacy or standard decorators, never both; letting them in would pull the whole project back to legacy mode. Reading the `@Field`s also means the length a validator allows and the length of the column can never disagree.',
     examples: [
       {
         id: 'orm-fields',
@@ -143,7 +143,7 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'Drizzle: its typed schema, on a shared connection',
     summary:
-      'Drizzle keeps its schema as it is: tables written in TypeScript, which type every query. The adapter runs it on a connection of Leyyo’s SQL driver: an attached connection with the same parameters is shared (one pool, one set of limits), or the adapter opens its own. On PostgreSQL it runs on the pool of `@leyyo/sql-postgres`, on MySQL on that of `@leyyo/sql-mysql`, on SQLite on the `node:sqlite` of `@leyyo/sql-sqlite` through a proxy, holding the one connection for each statement and each transaction. The tables are made with Drizzle Kit or SQL, never by the adapter. Why share the connection: two pools on one database each think they own its connection limit, and the time limits of one would not bound the other.',
+      'Drizzle keeps its schema as it is: tables written in TypeScript, which type every query. The adapter runs it on a connection of Leyyo’s SQL driver: an attached connection with the same parameters is shared (one pool, one set of limits), or the adapter opens its own. On PostgreSQL it runs on the pool of `@leyyo/sql-postgres`, on MySQL on that of `@leyyo/sql-mysql`, on SQLite on the `node:sqlite` of `@leyyo/sql-sqlite` through a proxy, holding the one connection for each statement and each transaction. The tables are made with Drizzle Kit or SQL, never by the adapter. Why share the connection: two pools on one database each think they own its connection limit, and the time limits of one would not bound the other.\n\n**In a `@Transactional` method.** A transaction of the Leyyo connection (`@Transactional`, `database.transaction(...)` of `@leyyo/sql`) covers the statements of Drizzle on PostgreSQL, MySQL and SQLite alike: inside its work they run on the client the transaction holds (`database.activeNative()`, read at every statement), so they are committed and rolled back with it, next to the connection’s own statements, with nothing to pass. A `native.transaction(...)` inside it is a savepoint of that transaction (`database.savepoint`), so a throw or `tx.rollback()` undoes only its own statements; its isolation and access mode stay those of the open transaction. Outside one, a Drizzle transaction is its own and gives its client back. `native` stays the one object the code uses: it follows the transaction of each call, also when the application kept a reference to it. On SQLite a statement of another call is not in the transaction and waits for it; on PostgreSQL and MySQL it runs on another client of the pool. Prisma and TypeORM do not join such a transaction: Prisma on its shared pg pool still runs outside it, and TypeORM, and Prisma on MySQL, SQL Server and SQLite, run on a pool of their own, which no transaction of a Leyyo connection can cover.',
     examples: [
       {
         id: 'orm-drizzle',
@@ -513,13 +513,13 @@ class Bike {
     level: 'extend',
     label: 'What an adapter is made of',
     summary:
-      'Every adapter is built of the same parts of `@leyyo/orm`, so a new one (Objection, Kysely, ...) is short: `createOrmPool(kind)` for its named instances, `OrmSetup` for its setup (each method once, required ones checked at `.attach()`, `.optional()`), `ormModel.fields(Class)` for the models of the `@Field`s (each field with its `kind`, `isRequired`, `isNullable`, the literal `values` of a union, and the limits of the validators: `maxLength`, `minimum`, `maximum`; a `| null` field is nullable and not required, a type name the platform does not know is the kind `unknown`), `ormRelational.create(...)` for the entity, key, index and relation decorators under its own names, `ormInject.create(...)` for `@Inject{Adapter}`, `ormHost.open` and `.close` for the lifecycle, `ormShare.find(...)` to share an attached Leyyo connection, `ormSqlType` for `.configure(type)` and the time limits, `ormErrorMapper.map(...)` for the errors and `OrmListing` for lookups and search.',
+      "Every adapter is built of the same parts of `@leyyo/orm`, so a new one (Objection, Kysely, ...) is short: `createOrmPool(kind)` for its named instances, `OrmSetup` for its setup (each method once, required ones checked at `.attach()`, `.optional()`), `ormModel.fields(Class)` for the models of the `@Field`s (each field with its `kind`, `isRequired`, `isNullable`, the literal `values` of a union, and the limits of the validators: `maxLength`, `minimum`, `maximum`; a `| null` field is nullable and not required, a type name no module defines, such as `@Field('text')`, is the developer error `leyyo.orm.unknown-field-type`), `ormRelational.create(...)` for the entity, key, index and relation decorators under its own names, `ormInject.create(...)` for `@Inject{Adapter}`, `ormHost.open` and `.close` for the lifecycle, `ormShare.find(...)` to share an attached Leyyo connection, `ormSqlType` for `.configure(type)` and the time limits, `ormErrorMapper.map(...)` for the errors and `OrmListing` for lookups and search.",
     examples: [
       {
         id: 'orm-own-adapter',
         title: 'What an Objection adapter would read from a rental',
         intro:
-          'Someone wants Objection.js next. The first thing an adapter does is read the model of a class: each field’s kind, whether it may be null, the literal values of a union and the limits of the validators. `note` has a type name the platform does not know, so its kind is `unknown`.',
+          'Someone wants Objection.js next. The first thing an adapter does is read the model of a class: each field’s kind, whether it may be null, the literal values of a union and the limits of the validators.',
         kind: 'run',
         logs: false,
         code: `import { Field } from '@leyyo/core';
@@ -546,8 +546,6 @@ class Rental {
   @Field('List<string>')
   stops!: string[];
 
-  @Field('text')
-  note!: string; // not a type name of the platform
 }
 
 // src/objection/schema.ts: where the adapter builds its schema

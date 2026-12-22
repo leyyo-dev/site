@@ -413,11 +413,11 @@
     "branches": 100
   },
   "@leyyo/cli": {
-    "version": "2.0.142",
-    "lines": 92.2,
-    "statements": 92.3,
-    "functions": 95.4,
-    "branches": 79.6
+    "version": "2.0.147",
+    "lines": 91.5,
+    "statements": 91.5,
+    "functions": 93.8,
+    "branches": 78.4
   },
   "@leyyo/cli-eslint": {
     "version": "2.0.57",
@@ -427,14 +427,14 @@
     "branches": 85.3
   },
   "@leyyo/cli-manifest": {
-    "version": "2.0.98",
-    "lines": 92.5,
-    "statements": 92.5,
-    "functions": 96.2,
-    "branches": 83
+    "version": "2.0.101",
+    "lines": 92.6,
+    "statements": 92.6,
+    "functions": 95.8,
+    "branches": 83.3
   },
   "@leyyo/cli-runner": {
-    "version": "2.0.87",
+    "version": "2.0.92",
     "lines": 100,
     "statements": 100,
     "functions": 100,
@@ -448,11 +448,11 @@
     "branches": 100
   },
   "@leyyo/cli-ts": {
-    "version": "2.0.46",
-    "lines": 92.2,
-    "statements": 92.3,
-    "functions": 92.3,
-    "branches": 84.6
+    "version": "2.0.47",
+    "lines": 92.5,
+    "statements": 92.6,
+    "functions": 92.5,
+    "branches": 85.3
   },
   "@leyyo/cloud-aws": {
     "version": "0.1.9",
@@ -595,7 +595,7 @@
     "branches": 80.5
   },
   "@leyyo/create": {
-    "version": "2.0.82",
+    "version": "2.0.87",
     "lines": 100,
     "statements": 100,
     "functions": 100,
@@ -1392,13 +1392,6 @@
     "functions": 91.9,
     "branches": 88.9
   },
-  "@leyyo/llm": {
-    "version": "2.0.35",
-    "lines": 96.9,
-    "statements": 96.9,
-    "functions": 95.4,
-    "branches": 95.4
-  },
   "@leyyo/llm-ai-sdk": {
     "version": "2.0.14",
     "lines": 96.3,
@@ -2023,18 +2016,18 @@
     "branches": 86.4
   },
   "@leyyo/rule-assert": {
-    "version": "2.0.18",
-    "lines": 54,
-    "statements": 54.9,
-    "functions": 28.4,
+    "version": "2.0.22",
+    "lines": 49,
+    "statements": 49.8,
+    "functions": 25.9,
     "branches": 88
   },
   "@leyyo/rule-format": {
-    "version": "2.0.17",
-    "lines": 96.7,
-    "statements": 97,
-    "functions": 96,
-    "branches": 97.2
+    "version": "2.0.21",
+    "lines": 97.6,
+    "statements": 97.7,
+    "functions": 96.8,
+    "branches": 97.7
   },
   "@leyyo/rule-pipe": {
     "version": "2.0.18",
@@ -2058,7 +2051,7 @@
     "branches": 74.2
   },
   "@leyyo/rule-types": {
-    "version": "2.0.29",
+    "version": "2.0.30",
     "lines": 100,
     "statements": 100,
     "functions": 100,

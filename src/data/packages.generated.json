@@ -5,6 +5,20 @@
       "description": "Application-level packages of the Leyyo platform for Node.js: health probes, metrics, traces, graceful shutdown and bulk requests of a service",
       "packages": [
         {
+          "name": "@leyyo/app-analytics",
+          "description": "Product analytics for the Leyyo platform: events of @leyyo/app-events chosen by name sent to PostHog, Segment, Mixpanel or Amplitude, with the user of the call and personal data left out",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "app",
+            "analytics",
+            "posthog",
+            "segment",
+            "mixpanel",
+            "amplitude"
+          ]
+        },
+        {
           "name": "@leyyo/app-bulk",
           "description": "Bulk requests of a Leyyo service: one POST runs several requests through the routes of @leyyo/server, each answered on its own",
           "type": "x-be-component",
@@ -16,13 +30,40 @@
         },
         {
           "name": "@leyyo/app-config",
-          "description": "Changes of config and settings while running for the Leyyo platform: applies pushed values to the fields that listen (onChange), checks them, runs the listeners, rolls back, rotates secrets, keeps an audit, loads remote sources and watches the settings files",
+          "description": "Changes of config and settings while running for the Leyyo platform: applies pushed values to the fields that listen (onChange), checks them, runs the listeners, rolls back, rotates secrets, keeps an audit, loads remote sources and the secret stores (rotations included) and watches the settings files",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
             "app",
             "config",
-            "settings"
+            "settings",
+            "secrets"
+          ]
+        },
+        {
+          "name": "@leyyo/app-config-aws",
+          "description": "AWS Secrets Manager as a source of the secret fields of config, with rotations, for @leyyo/app-config",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "app",
+            "config",
+            "secrets",
+            "aws",
+            "secrets-manager"
+          ]
+        },
+        {
+          "name": "@leyyo/app-config-azure",
+          "description": "Azure Key Vault as a source of the secret fields of config, with rotations, for @leyyo/app-config",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "app",
+            "config",
+            "secrets",
+            "azure",
+            "key-vault"
           ]
         },
         {
@@ -32,6 +73,32 @@
           "stability": "stable",
           "tags": [
             "config-server"
+          ]
+        },
+        {
+          "name": "@leyyo/app-config-gcp",
+          "description": "GCP Secret Manager as a source of the secret fields of config, with rotations, for @leyyo/app-config",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "app",
+            "config",
+            "secrets",
+            "gcp",
+            "secret-manager"
+          ]
+        },
+        {
+          "name": "@leyyo/app-config-vault",
+          "description": "HashiCorp Vault and OpenBao (KV version 2, through @leyyo/http) as a source of the secret fields of config, with rotations, for @leyyo/app-config",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "app",
+            "config",
+            "secrets",
+            "vault",
+            "openbao"
           ]
         },
         {
@@ -1622,6 +1689,17 @@
           ]
         },
         {
+          "name": "@leyyo/entity-trash",
+          "description": "The trash of the entities of @leyyo/entity as a loop of its own: expired trash removed for good, the search tombstones purged by their age, and a turn per record for the search writes of several processes",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "entity",
+            "trash",
+            "search"
+          ]
+        },
+        {
           "name": "@leyyo/entity-types",
           "description": "Entity types of the Leyyo platform, for Node.js and front ends alike: refs, lookups, system users and lists",
           "type": "x-js-component",
@@ -1657,6 +1735,18 @@
           "tags": [
             "errors",
             "error-reports",
+            "error-tracking"
+          ]
+        },
+        {
+          "name": "@leyyo/error-elastic",
+          "description": "Error reports of the Leyyo platform to Elastic APM: the masked reports of @leyyo/error as APM errors, through the intake API of the APM Server, without the agent",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "errors",
+            "elastic",
+            "apm",
             "error-tracking"
           ]
         },
@@ -2505,6 +2595,17 @@
           ]
         },
         {
+          "name": "@leyyo/llm-a2a",
+          "description": "Handlers of a Leyyo service as the skills of an A2A agent (Agent2Agent protocol), and a client to call other agents",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "llm",
+            "a2a",
+            "agent2agent"
+          ]
+        },
+        {
           "name": "@leyyo/llm-ai-sdk",
           "description": "Vercel AI SDK language and embedding models over the Leyyo LLMs, on @ai-sdk/provider",
           "type": "x-be-component",
@@ -2553,6 +2654,20 @@
           ]
         },
         {
+          "name": "@leyyo/llm-cohere",
+          "description": "The Cohere driver of the Leyyo LLM base: the Command chat, embeddings and reranking of the Cohere API (v2)",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "llm",
+            "ai",
+            "cohere",
+            "chat",
+            "rerank",
+            "embeddings"
+          ]
+        },
+        {
           "name": "@leyyo/llm-google",
           "description": "The Google driver of the Leyyo LLM base, on @google/genai: the Gemini API and Vertex AI",
           "type": "x-be-component",
@@ -2566,6 +2681,19 @@
           ]
         },
         {
+          "name": "@leyyo/llm-jina",
+          "description": "The Jina AI driver of the Leyyo LLM base: embeddings and reranking",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "llm",
+            "ai",
+            "jina",
+            "rerank",
+            "embeddings"
+          ]
+        },
+        {
           "name": "@leyyo/llm-langchain",
           "description": "LangChain chat models and embeddings over the Leyyo LLMs, on @langchain/core",
           "type": "x-be-component",
@@ -2574,6 +2702,17 @@
             "llm",
             "ai",
             "langchain"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-mcp",
+          "description": "Handlers of a Leyyo service as tools of an MCP server (Model Context Protocol), on the pipeline and security of @leyyo/core",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "llm",
+            "mcp",
+            "model-context-protocol"
           ]
         },
         {
@@ -2631,6 +2770,20 @@
             "llm",
             "testing",
             "node-only"
+          ]
+        },
+        {
+          "name": "@leyyo/llm-voyage",
+          "description": "The Voyage AI driver of the Leyyo LLM base: embeddings and reranking",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "llm",
+            "ai",
+            "voyage",
+            "voyageai",
+            "rerank",
+            "embeddings"
           ]
         }
       ]
@@ -3030,7 +3183,7 @@
         },
         {
           "name": "@leyyo/outbox-sql",
-          "description": "The outbox of the Leyyo platform on a SQL connection of @leyyo/sql: PostgreSQL, MySQL and SQLite, written in the caller's transaction",
+          "description": "The outbox of the Leyyo platform on a SQL connection of @leyyo/sql: PostgreSQL, MySQL, SQLite, SQL Server, Oracle and Spanner, written in the caller's transaction",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
@@ -3038,7 +3191,10 @@
             "sql",
             "postgres",
             "mysql",
-            "sqlite"
+            "sqlite",
+            "mssql",
+            "oracle",
+            "spanner"
           ]
         },
         {
@@ -3282,6 +3438,17 @@
             "data-protection",
             "key-store",
             "entity"
+          ]
+        },
+        {
+          "name": "@leyyo/protect-sql",
+          "description": "Key store of @leyyo/protect on @leyyo/sql: the keys of the data protection ring as rows of one table, on PostgreSQL, MySQL, SQLite, SQL Server or Oracle",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "data-protection",
+            "key-store",
+            "sql"
           ]
         }
       ]
@@ -3554,6 +3721,17 @@
           "tags": [
             "record",
             "sql"
+          ]
+        },
+        {
+          "name": "@leyyo/record-sqlite",
+          "description": "Record stores of @leyyo/record on SQLite, over @leyyo/sql-sqlite (node:sqlite): a (key, value JSON text, cas) table per collection, for tutorials, tests and small services",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "record",
+            "sqlite",
+            "node-only"
           ]
         },
         {
@@ -4104,6 +4282,20 @@
             "jwt",
             "jwks"
           ]
+        },
+        {
+          "name": "@leyyo/security-passport",
+          "description": "Federated sign-in of the Leyyo security: Passport strategies by name on the HTTP requests of a Leyyo server, with the sign-in state in an encrypted cookie",
+          "type": "x-be-component",
+          "stability": "stable",
+          "tags": [
+            "security",
+            "auth",
+            "authentication",
+            "passport",
+            "oauth2",
+            "openid-connect"
+          ]
         }
       ]
     },
@@ -4384,6 +4576,69 @@
           ]
         },
         {
+          "name": "@leyyo/sms-bandwidth",
+          "description": "The Bandwidth driver of the Leyyo SMS senders: its Messaging API v2 through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "bandwidth",
+            "usa",
+            "canada",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-bird",
+          "description": "The Bird driver of the Leyyo SMS senders: the SMS API of the Bird platform (POST /v1/sms/messages) through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "bird",
+            "global",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-bulksmsnigeria",
+          "description": "The BulkSMSNigeria driver of the Leyyo SMS senders: its REST API v2 through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "bulksmsnigeria",
+            "nigeria",
+            "africa",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-cellsynt",
+          "description": "The Cellsynt driver of the Leyyo SMS senders: its HTTP SMS gateway through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "cellsynt",
+            "sweden",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-clickatell",
+          "description": "The Clickatell driver of the Leyyo SMS senders: its One API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "clickatell",
+            "global",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-clicksend",
           "description": "The ClickSend driver of the Leyyo SMS senders: its REST API v3 through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -4391,6 +4646,57 @@
           "tags": [
             "sms",
             "clicksend",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-cm",
+          "description": "The CM.com driver of the Leyyo SMS senders: its Business Messaging API (SMS channel) through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "cm",
+            "netherlands",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-dexatel",
+          "description": "The Dexatel driver of the Leyyo SMS senders: its Messages API (SMS channel) through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "dexatel",
+            "global",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-esms",
+          "description": "The eSMS driver of the Leyyo SMS senders: its customer care SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "esms",
+            "vietnam",
+            "asia",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-gatewayapi",
+          "description": "The GatewayAPI driver of the Leyyo SMS senders: its Mobile Messaging API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "gatewayapi",
+            "denmark",
+            "europe",
             "http"
           ]
         },
@@ -4442,6 +4748,46 @@
           ]
         },
         {
+          "name": "@leyyo/sms-kaleyra",
+          "description": "The Kaleyra driver of the Leyyo SMS senders: its SMS API (POST /v1/{SID}/messages) through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "kaleyra",
+            "india",
+            "europe",
+            "singapore",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-messente",
+          "description": "The Messente driver of the Leyyo SMS senders: its Omnichannel API, restricted to the SMS channel, through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "messente",
+            "estonia",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-mitto",
+          "description": "The Mitto driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "mitto",
+            "switzerland",
+            "global",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-mobildev",
           "description": "The Mobildev driver of the Leyyo SMS senders: its XML API through HttpClient of @leyyo/http",
           "type": "x-be-component",
@@ -4450,6 +4796,32 @@
             "sms",
             "mobildev",
             "turkey",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-mocean",
+          "description": "The MoceanSMS driver of the Leyyo SMS senders: the Mocean SMS API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "mocean",
+            "malaysia",
+            "asia",
+            "global",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-msg91",
+          "description": "The MSG91 driver of the Leyyo SMS senders: its Flow API (templates) through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "msg91",
+            "india",
             "http"
           ]
         },
@@ -4478,6 +4850,32 @@
           ]
         },
         {
+          "name": "@leyyo/sms-octopush",
+          "description": "The Octopush driver of the Leyyo SMS senders: its SMS campaign API through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "octopush",
+            "france",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-ovh",
+          "description": "The OVHcloud driver of the Leyyo SMS senders: its SMS API (POST /sms/{serviceName}/jobs) through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "ovh",
+            "europe",
+            "france",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-plivo",
           "description": "The Plivo driver of the Leyyo SMS senders: its Message API through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -4489,13 +4887,117 @@
           ]
         },
         {
+          "name": "@leyyo/sms-seven",
+          "description": "The seven.io (formerly Sms77) driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "seven",
+            "sms77",
+            "germany",
+            "europe",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-sinch",
-          "description": "The Sinch driver of the Leyyo SMS senders: its SMS REST API (batches) through HttpClient of @leyyo/http, without the SDK",
+          "description": "The Sinch driver of the Leyyo SMS senders: its SMS REST API (batches) or the SMS channel of its Conversation API, and its Verification API (one-time codes), through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
             "sms",
             "sinch",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-skebby",
+          "description": "The Skebby driver of the Leyyo SMS senders: its REST API (POST /sms) through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "skebby",
+            "italy",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsapi",
+          "description": "The SMSAPI driver of the Leyyo SMS senders: its HTTP API (sms.do) through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsapi",
+            "poland",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsfactor",
+          "description": "The SMSFactor driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsfactor",
+            "france",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsglobal",
+          "description": "The SMSGlobal driver of the Leyyo SMS senders: its REST API (POST /v2/sms) through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsglobal",
+            "australia",
+            "asia-pacific",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsru",
+          "description": "The SMS.ru driver of the Leyyo SMS senders: its HTTP API (sms/send) through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsru",
+            "russia",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsto",
+          "description": "The SMS.to driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsto",
+            "cyprus",
+            "global",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-spirius",
+          "description": "The Spirius driver of the Leyyo SMS senders: the REST SMS API of Spirius (Sweden) through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "spirius",
+            "sweden",
+            "nordics",
             "http"
           ]
         },
@@ -4533,6 +5035,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-textmagic",
+          "description": "The Textmagic driver of the Leyyo SMS senders: its REST API v2 (POST /api/v2/messages) through HttpClient of @leyyo/http",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "textmagic",
+            "united-kingdom",
+            "global",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-twilio",
           "description": "The Twilio driver of the Leyyo SMS senders: its Messages API through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -4540,6 +5055,19 @@
           "tags": [
             "sms",
             "twilio",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-tyntec",
+          "description": "The tyntec driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "tyntec",
+            "germany",
+            "global",
             "http"
           ]
         },
@@ -4563,6 +5091,31 @@
           "tags": [
             "sms",
             "vonage",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-websms",
+          "description": "The websms driver of the Leyyo SMS senders: the REST API of websms (LINK Mobility Austria) through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "websms",
+            "austria",
+            "link-mobility",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-yandex",
+          "description": "The Yandex Cloud driver of the Leyyo SMS senders: Publish of Cloud Notification Service through HttpClient of @leyyo/http, with an IAM token or a static access key signed by @leyyo/http-signers, without the AWS SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "yandex",
+            "russia",
             "http"
           ]
         }
@@ -4715,6 +5268,28 @@
             "mustache",
             "html",
             "email"
+          ]
+        },
+        {
+          "name": "@leyyo/template-handlebars",
+          "description": "The Handlebars engine of the Leyyo template area: the hbs templates of NestJS projects as they are",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "template",
+            "handlebars",
+            "hbs"
+          ]
+        },
+        {
+          "name": "@leyyo/template-liquid",
+          "description": "The Liquid engine of the Leyyo template area: templates that people who are not developers edit",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "template",
+            "liquid",
+            "liquidjs"
           ]
         },
         {

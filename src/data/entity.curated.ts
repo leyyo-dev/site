@@ -486,6 +486,82 @@ try {
     nest: 'Query parameters parsed per controller, a `where` built by hand, and a field or operator nobody checked reaching the query.',
   },
   {
+    id: 'page-tokens',
+    principles: ['secure-by-default'],
+    level: 'scale',
+    label: 'Long lists: page tokens instead of offsets',
+    summary:
+      'An offset makes the store skip every record before it, so page 500 of a list costs five hundred pages of reading, and a record inserted meanwhile shifts every page after it. Since entity 2.0.118 a list is also read forward by a page token, as Google’s AIP-158 says.\n\n**How a caller pages.** Every answer that has more records carries `pagination.nextPageToken`, counted or not. `?pageToken=<nextPageToken>` (in code `repo.list(request, { pageToken })`) reads the page after it by keyset over the sort: the store is asked for the records after the last one of the page before, however deep the page is. The last page has no token. A page read by a token is never counted: it answers `more` instead of `total`. `?count=false` leaves the count out of any list, for a list that only pages forward.\n\n**Why a token always points to one place.** Every list is ordered by the asked sort with the `id` as its last key, the tie-breaker of equal values (by the `id` alone without a sort). So two records of the same price never swap between two pages.\n\n**What a token is, and is not.** It is opaque: the sort it was made for, a hash of its filters and search, and the values of its keys in the last record of the page. It belongs to that list: a token of another sort, of other filters or of another search, one that is no token, or one sent with an `offset` is 400 `InvalidPageTokenError`. It is not signed and needs no secret: it holds only values of fields the caller may sort by, and a sort on a field the caller may not see is refused before the token is read, so a hand-written token never reaches a hidden field.\n\n**Limits to know.** A record without a value in a sort key (`null`, missing) has no place every store agrees on: the page that ends with one gives no token, and such records are not reached by the pages after a token, so sort a token-paged list by fields that always hold a value. A search ordered by relevance (a text without a sort) pages by offset. The lookups, the trash and the GraphQL fields give no token yet. On HTTP, `pageToken` and `count` are system parameters of `@leyyo/common-http`; a `@Remote` of the API passes them as fields of its input (`PageTokenInput`).',
+    examples: [
+      {
+        id: 'entity-page-tokens',
+        title: 'The fleet list, two bikes at a time',
+        intro:
+          'The fleet app scrolls through thousands of bikes, and with offsets the deep pages grew slow and a bike added during the scroll showed twice. The app now sends back the token of the page it has; the token of another list is refused instead of answering a wrong page.',
+        kind: 'run',
+        logs: false,
+        code: `// src/fleet/bike.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Filterable, Repo, Sortable } from '@leyyo/entity';
+${HARNESS}
+
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Bike {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Sortable()
+  frameNo!: string;
+
+  @Field('leyyo.core.Integer')
+  @Filterable()
+  @Sortable()
+  batteryPercent!: number;
+}
+
+class BikeRepo extends Repo<Bike> {
+  constructor() {
+    super(Bike, { collection: 'bikes' });
+  }
+}
+
+${SETUP}
+const bikes = new BikeRepo();
+// hide-start
+for (const [frameNo, batteryPercent] of [['VX-1', 40], ['VX-2', 40], ['VX-3', 75], ['VX-4', 12], ['VX-5', 40]] as const) {
+  await bikes.insert({ frameNo, batteryPercent });
+}
+// hide-end
+const byBattery = { orderBy: [{ name: 'batteryPercent', direction: 'asc' as const }] };
+
+// GET /bikes?limit=2 with the sort: the first page, counted
+const first = await bikes.list(byBattery, { limit: 2 });
+out('page 1', first.items.map((bike) => bike.frameNo));
+out('total', first.pagination.total);
+
+// GET /bikes?limit=2&pageToken=...: the pages after it, never counted
+const second = await bikes.list(byBattery, { limit: 2, pageToken: first.pagination.nextPageToken });
+out('page 2', second.items.map((bike) => bike.frameNo));
+out('more', second.pagination.more);
+
+const third = await bikes.list(byBattery, { limit: 2, pageToken: second.pagination.nextPageToken });
+out('page 3', third.items.map((bike) => bike.frameNo));
+out('a token on the last page', third.pagination.nextPageToken ?? 'none');
+
+try {
+  // the token of the battery list, sent with another sort
+  await bikes.list({ orderBy: [{ name: 'frameNo', direction: 'asc' }] }, { limit: 2, pageToken: first.pagination.nextPageToken });
+} catch (e) {
+  out('refused', (e as Error).name);
+}`,
+      },
+    ],
+    nest: 'Offset paging by hand (`skip` and `take`) or a cursor written per list, each with its own encoding and its own answer for a stale one.',
+  },
+  {
     id: 'fields',
     level: 'build',
     label: 'Fields the repository fills or guards',
@@ -550,6 +626,64 @@ try {
       },
     ],
     nest: 'Slugs, creators and dates set in a subscriber or a service method, and a field nobody may change guarded by a check in every update path.',
+  },
+  {
+    id: 'units',
+    principles: ['single-source'],
+    level: 'scale',
+    label: 'Quantities in units: @Units',
+    summary:
+      "A shop takes parcels in pounds from one supplier and in kilograms from another, and the report must sum them. Converting at read time means a formula in every list, filter and report, and no index on the result.\n\n`@Units(kind)` (entity 2.0.120) stores a quantity with its value in every unit of its kind, as a `UnitDimension` of `@leyyo/entity-types`. A client writes the unit and the quantity; the repository adds `values` on every write of the field, so a list filters, sorts and sums one unit (`weight.values.kg`) whatever unit each record was written in. It is `@Exchange` without a day of rates: units convert at fixed factors, so nothing has to be looked up and nothing goes stale.\n\n**The kinds** are literals of `@leyyo/entity-types`: `weight` (`mg`, `g`, `kg`, `t`, `oz`, `lb`), `length` (`mm`, `cm`, `m`, `km`, `in`, `ft`, `yd`, `mi`), `volume` (`ml`, `cl`, `l`, `m3`, `us-fl-oz`, `us-gal`, `imp-gal`) and `area` (`mm2`, `cm2`, `m2`, `ha`, `km2`, `sq-in`, `sq-ft`, `acre`). The inch, foot, yard, mile and pound are those of the international agreement of 1959. `unitTable.valuesOf('weight', 'kg', 2)` converts at the same factors in code.\n\n**Details that matter.** A value is rounded to 12 significant digits, so a conversion leaves no floating point noise, and the value of the unit written is the quantity as given. Input for `values` is ignored: a client can not write a wrong conversion. A unit that is not of the kind, or a quantity that is not a finite number, is `InvalidUnitError` (422). `@Units` on an exchange amount, a relation, an enum or a file, or with an unknown kind, is the developer error `leyyo.entity.invalid-units`; an `@Encrypted` field is never `@Units`.",
+    examples: [
+      {
+        id: 'entity-units',
+        title: 'Parcels weighed in pounds and in kilograms',
+        intro:
+          'The shop’s carrier bills by the kilogram, the American supplier labels in pounds. Each parcel is saved as it was weighed, and the list asks for everything over half a kilogram without a formula.',
+        kind: 'run',
+        logs: false,
+        code: `// src/shop/parcel.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Filterable, Repo, Units } from '@leyyo/entity';
+import type { UnitDimension, WeightUnit } from '@leyyo/entity-types';
+${HARNESS}
+
+const FQN = defineNamespace('velo.shop');
+
+@Entity(FQN, { isolation: ['tenant'] })
+class Parcel {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  label!: string;
+
+  @Field('object')
+  @Units('weight')
+  @Filterable()
+  weight!: UnitDimension<WeightUnit>;
+}
+
+class ParcelRepo extends Repo<Parcel> {
+  constructor() {
+    super(Parcel, { collection: 'parcels' });
+  }
+}
+
+${SETUP}
+const parcels = new ParcelRepo();
+
+const saddle = await parcels.insert({ label: 'saddle', weight: { unit: { id: 'lb' }, quantity: 1 } });
+out('as stored', saddle.weight);
+await parcels.insert({ label: 'frame', weight: { unit: { id: 'kg' }, quantity: 2.4 } });
+await parcels.insert({ label: 'bell', weight: { unit: { id: 'g' }, quantity: 90 } });
+
+// POST /parcels/filter: everything over half a kilogram, whatever it was weighed in
+const heavy = await parcels.list({ where: [{ name: 'weight.values.kg', op: 'gt', values: [0.5] }] });
+out('over 0.5 kg', heavy.items.map((parcel) => parcel.label));`,
+      },
+    ],
+    nest: 'Nothing built in: a column per unit kept in step by hand, or a conversion in every query.',
   },
   {
     id: 'system-fields',

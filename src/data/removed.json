@@ -99,6 +99,23 @@
       }
     },
     {
+      "key": "leyyo.entity.http.JsonPatchCall",
+      "package": "@leyyo/entity-http",
+      "removedIn": "2.0.72",
+      "last": {
+        "fqn": "leyyo.entity.http.JsonPatchCall",
+        "kind": "interceptor",
+        "name": "JsonPatchCallInterceptor",
+        "package": "@leyyo/entity-http",
+        "repo": "entity-mono",
+        "source": "workspaces/http/src/patch-media.ts",
+        "line": 195,
+        "contexts": [
+          "http"
+        ]
+      }
+    },
+    {
       "key": "leyyo.entity.InvalidPortionError",
       "package": "@leyyo/entity",
       "removedIn": "2.0.59",
@@ -1138,6 +1155,102 @@
         ],
         "tests": [],
         "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.cli.explain.no-answer",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.148",
+      "last": {
+        "key": "leyyo.cli.explain.no-answer",
+        "kind": "error",
+        "message": "{name} ran but wrote no explanation",
+        "hint": "The task cli.explain runs once the lifecycle of the application starts (lifecycle.start() of @leyyo/core) after the lock; an entry that never starts it, or a core without tasks, runs no task.",
+        "fix": "Start the lifecycle in the entry of the application, update @leyyo/core, and check that the start script runs the entry with node (NODE_OPTIONS reaches it).",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/local/explain.ts",
+            "line": 106,
+            "message": "{name} ran but wrote no explanation"
+          }
+        ],
+        "tests": [
+          {
+            "id": "cli-t787",
+            "name": "a missing target, app, script, build or answer and a failed start fail clearly",
+            "package": "@leyyo/cli",
+            "repo": "cli-mono",
+            "file": "workspaces/base/test/explain.test.ts",
+            "line": 499
+          }
+        ],
+        "example": "test('[cli-t787] a missing target, app, script, build or answer and a failed start fail clearly', async () => {\n  await explainTask.install(shared, ['node', 'dist/main.js'], '.', () =>\n    Promise.resolve(hostCore),\n  );\n  const root = makeApp();\n  assert.equal(\n    keyOf(() => explain(new TaskShell(), root, ' ')),\n    'leyyo.cli.explain.no-target',\n  );\n  assert.equal(\n    keyOf(() => explain(new TaskShell(), makeApp(false), 'OrdersController')),\n    'leyyo.cli.explain.not-built',\n  );\n  assert.equal(\n    keyOf(() => explain(new TaskShell(), root, 'OrdersController', { workspace: 'web' })),\n    'leyyo.cli.start.no-app',\n  );\n  const typo = keyOf(() => explain(new TaskShell(), root, 'OrdersControler.create'));\n  assert.equal(typo, 'leyyo.cli.explain.unknown-target');\n  try {\n    explain(new TaskShell(), root, 'OrdersControler.create');\n  } catch (e) {\n    assert.ok(e instanceof DeveloperError);\n    assert.match(e.message, /close: .*OrdersController\\.create/);\n  }\n  assert.equal(\n    keyOf(() => explain(new TaskShell('silent'), root, 'OrdersController')),\n    'leyyo.cli.explain.no-answer',\n  );\n  const failed = keyOf(() => explain(new TaskShell('fail'), root, 'OrdersController'));\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.cli.explain.no-script",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.148",
+      "last": {
+        "key": "leyyo.cli.explain.no-script",
+        "kind": "error",
+        "message": "{name} has no {missing.join(', ')} script",
+        "hint": "leyyo explain starts the built application with its start script (and builds it first with --build), as leyyo run does.",
+        "fix": "Add the missing scripts to the package.json of {name}: start runs the built entry (node dist/main.js), build builds it.",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/local/explain.ts",
+            "line": 60,
+            "message": "{name} has no {missing.join(', ')} script"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.cli.explain.not-built",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.148",
+      "last": {
+        "key": "leyyo.cli.explain.not-built",
+        "kind": "error",
+        "message": "{name} is not built",
+        "hint": "leyyo explain reads the registry of the built application, so its dist folder must exist.",
+        "fix": "Build it first: leyyo explain {target} --build (or npm run build in {path.relative(root, app.dir) || '.'}).",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/local/explain.ts",
+            "line": 72,
+            "message": "{name} is not built"
+          }
+        ],
+        "tests": [
+          {
+            "id": "cli-t787",
+            "name": "a missing target, app, script, build or answer and a failed start fail clearly",
+            "package": "@leyyo/cli",
+            "repo": "cli-mono",
+            "file": "workspaces/base/test/explain.test.ts",
+            "line": 499
+          }
+        ],
+        "example": "test('[cli-t787] a missing target, app, script, build or answer and a failed start fail clearly', async () => {\n  await explainTask.install(shared, ['node', 'dist/main.js'], '.', () =>\n    Promise.resolve(hostCore),\n  );\n  const root = makeApp();\n  assert.equal(\n    keyOf(() => explain(new TaskShell(), root, ' ')),\n    'leyyo.cli.explain.no-target',\n  );\n  assert.equal(\n    keyOf(() => explain(new TaskShell(), makeApp(false), 'OrdersController')),\n    'leyyo.cli.explain.not-built',\n  );\n  assert.equal(\n    keyOf(() => explain(new TaskShell(), root, 'OrdersController', { workspace: 'web' })),\n    'leyyo.cli.start.no-app',\n  );\n  const typo = keyOf(() => explain(new TaskShell(), root, 'OrdersControler.create'));\n  assert.equal(typo, 'leyyo.cli.explain.unknown-target');\n  try {\n    explain(new TaskShell(), root, 'OrdersControler.create');\n  } catch (e) {\n    assert.ok(e instanceof DeveloperError);\n    assert.match(e.message, /close: .*OrdersController\\.create/);\n  }\n  assert.equal(\n    keyOf(() => explain(new TaskShell('silent'), root, 'OrdersController')),\n    'leyyo.cli.explain.no-answer',\n  );\n  const failed = keyOf(() => explain(new TaskShell('fail'), root, 'OrdersController'));\n// …",
         "mistakes": []
       }
     },

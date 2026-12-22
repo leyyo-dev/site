@@ -102,6 +102,40 @@ out('text', await readyMessage('Hi {{name}}: {{{badge}}}', { name: '<Emma>', bad
     nest: "MVC through an Express view engine (`app.setBaseViewsDir`, `@Render('index')`) for pages; an e-mail body rendered by hand with the engine of each team, its folder and escaping set per project.",
   },
   {
+    id: 'engines',
+    level: 'build',
+    label: 'Three engines: Mustache, Handlebars, Liquid',
+    summary:
+      "The engine is a choice per project, and the area is the same behind each: the files in layers, the name checks, the caches, the escaping, the helpers and the errors.\n\n**Mustache** (`@leyyo/template-mustache`) has no logic in the template; the examples of this page use it.\n\n**Handlebars** (`@leyyo/template-handlebars`, `TemplateHandlebars`) is for a project that already has `.hbs` files: the templates of a NestJS project move as they are, into `src/assets/templates/<name>.hbs`. Partials (`{{> header}}`) are files of the same folder, read through the area; a partial whose name is computed (`{{> (whichPartial)}}`) is refused, so choose between named partials with `{{#if}}`. `{{value}}` is escaped with the escaping of the area, so it writes the same text as Mustache (`/` too, which Handlebars alone leaves as it is); `{{{value}}}` is written as it is. The helpers of Leyyo are helpers of Handlebars: `{{t \"velo.orders.Order:status\"}}`, `{{date at \"long\"}}`, `{{ago at}}`, `{{number total}}`, `{{money total currency}}`, `{{config ...}}`, `{{context ...}}`. A template reads the data only: `{{constructor}}` is empty and `{{log}}` is removed. Every engine has an environment of its own, so the global `Handlebars` keeps no helper or partial of Leyyo.\n\n**Liquid** (`@leyyo/template-liquid`, `TemplateLiquid`, on `liquidjs`) is for templates that people who are not developers edit (marketing, support), with no code in them: `src/assets/templates/<name>.liquid`, partials with `{% render 'header' %}`. `{{ value }}` is escaped the same way and `{{ value | raw }}` written as it is. The helpers of Leyyo are filters: `{{ 'velo.Mail:hello' | t: name: user.name }}`, `{{ at | date: 'long' }}`, `{{ total | money: currency }}`. `date` replaces Liquid’s `strftime` filter: a date is written in the caller’s language, never in a format fixed in the template. A template reads the own properties of the data only (`{{ order.constructor }}` is empty).\n\nIn each, a template the engine refuses (an unclosed block or tag) is `leyyo.template.invalid-template`, a value that fails while it renders `TemplateRenderError`, and a missing or refused partial (`..`, an absolute path) `TemplateRenderError` with `partial`. Each package re-exports its library, so an application never installs `handlebars` or `liquidjs` itself. Both are experimental.",
+    examples: [
+      {
+        id: 'templates-engines',
+        title: 'The same receipt in Handlebars and in Liquid',
+        intro:
+          'The receipt pages came from the old NestJS service as `.hbs` files; the campaign mails are edited by the marketing team, in Liquid. Both read the same data and escape the rider’s note the same way.',
+        kind: 'run',
+        logs: false,
+        code: `${FS}
+import { packageAssets } from '@leyyo/core'; // hide
+import { TemplateHandlebars } from '@leyyo/template-handlebars';
+import { TemplateLiquid } from '@leyyo/template-liquid';
+
+${ASSETS}
+// src/main.ts
+assetsWith({ // the files of src/assets/templates, each shown with its text
+  'templates/receipt.hbs': '<h1>Rental {{rental.id}}</h1>{{#if rental.note}}<p>{{rental.note}}</p>{{/if}}',
+  'templates/campaign.liquid': '<p>Hi {{ name }}, {{ bikes | size }} bikes wait near you: {{ bikes | join: ", " }}</p>',
+});
+const pages = TemplateHandlebars.create('pages').attach();
+const mails = TemplateLiquid.create('mails').attach();
+
+out('receipt', await pages.render('receipt', { rental: { id: 'r-1001', note: 'Helmet <size M> & lock' } }));
+out('campaign', await mails.render('campaign', { name: 'Zofia & Ali', bikes: ['b-17', 'b-21'] }));`,
+      },
+    ],
+    nest: "`app.setViewEngine('hbs')` for pages and a second setup inside the mailer module for mails, each with its own helpers and its own escaping.",
+  },
+  {
     id: 'helpers',
     principles: ['single-source'],
     level: 'build',

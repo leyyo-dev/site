@@ -88,6 +88,36 @@
         "code": "\"velo.fleet.Bike cannot use the filter: the regular expression has at most one of *, + and {n,}\""
       }
     ],
+    "entity-page-tokens": [
+      {
+        "label": "page 1",
+        "code": "[\n  \"VX-4\",\n  \"VX-1\"\n]"
+      },
+      {
+        "label": "total",
+        "code": "5"
+      },
+      {
+        "label": "page 2",
+        "code": "[\n  \"VX-2\",\n  \"VX-5\"\n]"
+      },
+      {
+        "label": "more",
+        "code": "true"
+      },
+      {
+        "label": "page 3",
+        "code": "[\n  \"VX-3\"\n]"
+      },
+      {
+        "label": "a token on the last page",
+        "code": "\"none\""
+      },
+      {
+        "label": "refused",
+        "code": "\"InvalidPageTokenError\""
+      }
+    ],
     "entity-fields": [
       {
         "label": "rental.slug",
@@ -104,6 +134,16 @@
       {
         "label": "fields",
         "code": "[\n  \"bikeNo\"\n]"
+      }
+    ],
+    "entity-units": [
+      {
+        "label": "as stored",
+        "code": "{\n  \"unit\": {\n    \"id\": \"lb\"\n  },\n  \"quantity\": 1,\n  \"values\": {\n    \"mg\": 453592.37,\n    \"g\": 453.59237,\n    \"kg\": 0.45359237,\n    \"t\": 0.00045359237,\n    \"oz\": 16,\n    \"lb\": 1\n  }\n}"
+      },
+      {
+        "label": "over 0.5 kg",
+        "code": "[\n  \"frame\"\n]"
       }
     ],
     "entity-system-fields": [
@@ -285,7 +325,7 @@
       },
       {
         "label": "changed",
-        "code": "[\n  \"Repairs\",\n  \"Invoices\"\n]"
+        "code": "[\n  \"Invoices\",\n  \"Repairs\"\n]"
       },
       {
         "label": "afterwards",

@@ -16,6 +16,16 @@
         "code": "\"Hi &lt;Emma&gt;: <b>gold</b>\""
       }
     ],
+    "templates-engines": [
+      {
+        "label": "receipt",
+        "code": "\"<h1>Rental r-1001</h1><p>Helmet &lt;size M&gt; &amp; lock</p>\""
+      },
+      {
+        "label": "campaign",
+        "code": "\"<p>Hi Zofia &amp; Ali, 2 bikes wait near you: b-17, b-21</p>\""
+      }
+    ],
     "templates-helpers": [
       {
         "label": "english",

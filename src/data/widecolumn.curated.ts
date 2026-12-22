@@ -189,6 +189,48 @@ await app.stop(); // hide`,
     nest: 'Each client has its own conditional write (an `IF` of CQL, a `checkAndMutate` with filters), when the developer knows it exists.',
   },
   {
+    id: 'counters',
+    principles: ['single-source'],
+    level: 'scale',
+    label: 'Counters: increment',
+    summary:
+      "A counter read, raised and written back loses counts as soon as two processes do it at once. `increment(table, key, column, by = 1)` adds `by` (a safe integer, negative to count down) to one cell atomically and gives the new value as a `bigint`; a missing cell counts from 0, and increments made at once all count (`@leyyo/widecolumn` 2.0.38).\n\n**How each database does it.** Bigtable adds in the database (`ReadModifyWriteRow`). Cassandra, HBase, Azure Tables and the memory driver read the cell and write it back with `putIf` on the value read, again while another writer won.\n\n**The cell** holds a signed 64-bit big-endian integer, the form of Bigtable’s and HBase’s counters, so a counter written here is one their own tools read. Read it with `as: 'bytes'` and `widecolumnCounter.decode(...)`.\n\n**Limits to know.** A cell that holds something else than 8 bytes, or a sum out of the 64-bit range, is `WidecolumnQueryError`; a column without a qualifier is `leyyo.widecolumn.invalid-check` and a `by` that is no safe integer `leyyo.widecolumn.invalid-increment`. Where the cell is read and written back, a writer that loses 50 times in a row gets `WidecolumnTimeoutError`: a counter written by very many processes at once belongs on Bigtable, or in a counter table of Cassandra through `execute`. The metrics count it as the operation `increment`.",
+    examples: [
+      {
+        id: 'widecolumn-counters',
+        title: 'How many times a station was visited',
+        intro:
+          'Every unlock at a station adds one to its visits, from many pods at once. Forty unlocks arrive together and none is lost; a bike returned by mistake takes one back.',
+        kind: 'run',
+        logs: false,
+        code: `import { WidecolumnHost, widecolumnCounter, widecolumns } from '@leyyo/widecolumn';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing';
+import { testKit } from '@leyyo/test'; // hide
+
+// hide-start
+function main(): void {
+  WidecolumnMemory.configure({});
+}
+const app = await testKit.app({ classes: [WidecolumnHost], setup: main });
+await widecolumns.get().createTable('stations', ['stats']);
+// hide-end
+// src/fleet/unlock.listener.ts
+const db = widecolumns.get();
+const first = await db.increment('stations', 'kadikoy', 'stats:visits'); // a bigint: 1n
+out('first unlock', Number(first));
+
+await Promise.all(Array.from({ length: 40 }, () => db.increment('stations', 'kadikoy', 'stats:visits')));
+out('after 40 at once, one taken back', Number(await db.increment('stations', 'kadikoy', 'stats:visits', -1)));
+
+// the cell as the database keeps it
+const row = await db.find('stations', 'kadikoy', { columns: ['stats:visits'], as: 'bytes' });
+out('decoded', Number(widecolumnCounter.decode(row!.cells.stats!.visits!)));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'Each client’s own call: `row.increment` of `@google-cloud/bigtable`, a `counter` column in CQL, nothing on Azure Tables.',
+  },
+  {
     id: 'checks',
     principles: ['fail-fast'],
     level: 'scale',

@@ -181,7 +181,20 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   <p>
     The application carries <code>AGENTS.md</code>: how it is run and tested, the few rules of a
     first service, and how Leyyo differs from NestJS, so an agent does not write NestJS code here.
-    <code>CLAUDE.md</code> and <code>.cursor/rules/leyyo.mdc</code> point to it.
+    <code>CLAUDE.md</code> and <code>.cursor/rules/leyyo.mdc</code> point to it. It also lists the
+    <code>dist/llms.md</code> of every installed <code>@leyyo/*</code> package with its version;
+    <a href="/cli-add/">
+      <code>leyyo add</code>
+    </a>{' '}
+    and{' '}
+    <a href="/cli-update/">
+      <code>leyyo update</code>
+    </a>
+    keep that list current, so the agent reads the docs of the versions you run. And
+    <a href="/cli-explain/">
+      <code>leyyo explain</code>
+    </a>{' '}
+    tells it, or you, what applies to a route, a class or a field of the built application.
   </p>
 
   <h2 id="next">Next</h2>

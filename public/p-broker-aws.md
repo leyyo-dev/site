@@ -327,7 +327,7 @@ await brokers.get('main').publish('orders.order-created', { key: order.id, data:
   broker, which opens at start by default), a pulled listener on one stops the start, and a direct
   `subscribe` in pull mode on one throws; a pushed listener or consumer is allowed.
 
-**broker-u327** broker-t319, broker-t320, broker-t321, broker-t322, broker-t324, broker-t325, broker-t330, broker-t331, broker-t332, broker-t333, broker-t334
+**broker-u327** test-t150, test-t158, test-t151, broker-t320, test-t165, broker-t322, broker-t324, broker-t325, broker-t330, test-t152, broker-t332, broker-t333, broker-t334
 
 **broker-d363** broker-t361 — `connectionScope: 'request'` on a driver that runs `process` only:
 refused at attach, or at start when the options come from a config, never ignored.

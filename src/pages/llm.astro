@@ -132,6 +132,8 @@ const FIELD_NOTES: Readonly<Record<string, string>> = {
   'insecure.reason':
     'the reason a plain `http://` address off the machine is allowed, an exception from the transport policy',
   insecure: 'the group of that exception; its reason is the key above',
+  preset:
+    'a compatible provider whose API address it gives: `deepseek`, `groq`, `openrouter`, `together` or `xai`; `baseUrl` wins over it, an unknown one stops the config load',
 };
 const own = configs.flatMap((c) =>
   c.fields

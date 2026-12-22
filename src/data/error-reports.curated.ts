@@ -229,6 +229,34 @@ const container = new Container({ classes: [SentryHost /* , HttpServerHost, ... 
     nest: 'The SDK’s own event: the exception’s class name, the request and the breadcrumbs it collected.',
   },
   {
+    id: 'elastic',
+    level: 'scale',
+    label: 'Elastic APM: `ElasticHost`',
+    summary:
+      '`ElasticHost` of `@leyyo/error-elastic` is the second target: add it to the classes of the container and set `ERROR_ELASTIC_SERVER_URL`. Every report goes to the intake API of the APM Server (`POST /intake/v2/events`) through `HttpClient` of `@leyyo/http`, so any http-client provider serves it; without the address nothing goes. Which errors go, the rules, the masking, the hub and the flush at the stop are those of `@leyyo/error`, the same as for Sentry.\n\n**Not the Elastic agent.** `elastic-apm-node` starts itself globally and instruments the process, the libraries and the calls. Here the traces are `@leyyo/app-otel`’s, and the target only sends the masked reports: one request each, in the background, with a signal of its own since the call it reports has ended. A report the server refuses is logged as a warning, never thrown.\n\n**The error in Elastic.** `exception.type` is the error’s FQN and `exception.message` the message filled with the masked params; the stack’s frames come with Node.js’s and the dependencies’ marked `library_frame`, and `culprit` is the first frame of the service’s own code. `trace_id` and `parent_id` are the call’s, so the error opens next to its spans. The tags carry `error_status`, `level` (`error` for a 5xx or a developer error, `warning` otherwise), `correlation_id` and `ctx_kind`; `context.custom` the masked params, the items of a `MultipleError` and the call fields.\n\n**Settings.** `ERROR_ELASTIC_SERVER_URL` (alias `ELASTIC_APM_SERVER_URL`); `ERROR_ELASTIC_SECRET_TOKEN` or `ERROR_ELASTIC_API_KEY`, both secrets and never together; `ERROR_ELASTIC_ENVIRONMENT` (alias `ELASTIC_APM_ENVIRONMENT`, `DEPLOY_ENV` by default). A plain `http://` address off loopback is refused at start (`leyyo.core.transport.refused`) unless `ERROR_ELASTIC_INSECURE_REASON` says why.',
+    examples: [
+      {
+        id: 'error-reports-elastic',
+        title: 'The rentals service reports to Elastic APM',
+        intro:
+          'The team already reads its logs in Kibana and wants the errors there too, next to the traces. One host and one address; nothing else of the service changes.',
+        kind: 'code',
+        code: `// src/main.ts
+import { Container } from '@leyyo/core';
+import { ElasticHost } from '@leyyo/error-elastic';
+import { FetchProvider } from '@leyyo/http-fetch';
+
+FetchProvider.create().attach(); // any http-client provider of @leyyo/http
+const container = new Container({ classes: [ElasticHost /* , HttpServerHost, ... */] });
+
+// .env
+// ERROR_ELASTIC_SERVER_URL=https://apm.velo.example:8200
+// ERROR_ELASTIC_SECRET_TOKEN=...`,
+      },
+    ],
+    nest: '`elastic-apm-node` started before anything else is imported, with a filter that calls `apm.captureError`; the agent instruments the process on its own.',
+  },
+  {
     id: 'hub',
     level: 'scale',
     label: 'The rules from the hub, while the service runs',

@@ -1,6 +1,6 @@
 ---
 /**
- * The SMS page, in four parts: what it is (one area, seventeen drivers), getting started (a
+ * The SMS page, in four parts: what it is (one area, its drivers), getting started (a
  * message and its numbers, the checks, the parts a text takes), in production (senders, results
  * per recipient, errors, optional connections, health and metrics, sending at a time) and the guru
  * part (the clouds and the Turkish providers, a driver of your own). The examples are in
@@ -23,7 +23,7 @@ const inline = (text: string) => partsOf(text);
 <StarlightPage
   frontmatter={{
     title: 'SMS',
-    description: `How a ${line.label} service sends SMS through one area and seventeen drivers (Twilio, Vonage, Infobip, AWS, Azure, the Chinese clouds and the Turkish providers): numbers in E.164, senders of three kinds, the parts a text takes, a result per recipient, errors by what they mean, optional connections, health and metrics.`,
+    description: `How a ${line.label} service sends SMS through one area and its drivers (Twilio, Vonage, Infobip, Bird, AWS, Azure, the Chinese clouds, Yandex Cloud and the Turkish providers): numbers in E.164, senders of three kinds, the parts a text takes, a result per recipient, errors by what they mean, optional connections, health and metrics, delivery reports and one-time codes.`,
   }}
   headings={partHeadings(SMS_SECTIONS)}
 >

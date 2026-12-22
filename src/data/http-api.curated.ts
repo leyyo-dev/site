@@ -18,7 +18,7 @@ export const HTTP_API_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'Lists: paging, search, filters and sorting',
     summary:
-      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). The body is `HttpFilterRequest`: `query` (free text, looked for in every text field), `where` (a list of `HttpFilterCondition`: `name`, dotted for a nested field, `op` and its `values`, joined with AND) and `orderBy` (a list of `HttpFilterOrder`: `name` and `direction`, `asc` or `desc`, the first field first). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked. Why a limit out of range is corrected and never refused: a client that asks for 500 still gets a page, and `pagination.limit` tells it the limit that was used.',
+      'A list is `GET /bikes?limit=&offset=` and answers `{ items, pagination }`; with a search, conditions or a sort it is `POST /bikes/filter?limit=&offset=` with them in the body, the paging still in the query. Why two forms: a plain page is a `GET` a browser, a cache and a log can read from its address alone; conditions and a sort are a structure (a field, an operator, several values, nested names), which a query string carries badly and a proxy may cut, so they go in the body of a `POST`, and the same route always means the same search. A long list is read forward with a page token instead of an offset (Google AIP-158): an answer that has more records carries `pagination.nextPageToken`, and `?pageToken=` reads the page after it; `?count=false` leaves the count out. `pageToken` and `count` are system parameters of `@leyyo/common-http` (`SystemParamItems`), and `HttpPagination` has `nextPageToken`; the entities page shows them at work. `limit` and `offset` out of range are corrected, never refused, and `pagination` tells what was used: `limit` is 20 when it is missing and at most 100, `offset` at most 2³¹ − 1 (`PAGE_LIMITS` of `@leyyo/common-http`, the same for every service, and shown in the schema of `PageQuery`). The body is `HttpFilterRequest`: `query` (free text, looked for in every text field), `where` (a list of `HttpFilterCondition`: `name`, dotted for a nested field, `op` and its `values`, joined with AND) and `orderBy` (a list of `HttpFilterOrder`: `name` and `direction`, `asc` or `desc`, the first field first). A condition names a field the list allows and an operator its type takes (`eq`, `gte`, `between`, `in`, `starts`, ...); anything else is a 400, so no field or operator reaches a query unchecked. Why a limit out of range is corrected and never refused: a client that asks for 500 still gets a page, and `pagination.limit` tells it the limit that was used.',
     examples: [
       {
         id: 'http-api-lists',
@@ -691,6 +691,58 @@ for (const route of routesOf(BikeController)) {
       },
     ],
     nest: 'Each parameter is decorated by hand (`@Param`, `@Query`, `@Body`), and the client side repeats the mapping.',
+  },
+  {
+    id: 'input-for',
+    principles: ['single-source'],
+    level: 'scale',
+    label: 'A second input type by Content-Type: @InputFor',
+    summary:
+      "Some routes take two shapes of body under one address: a `PATCH` that takes a merge patch (an object) and a JSON Patch (a list of operations), an import that takes JSON and CSV. One input type can not describe both, and a union type would let either shape arrive under either media type.\n\n`@InputFor(mediaType, type, options?)` of `@leyyo/core` gives a handler another input type for the calls whose body comes in that media type; every other call takes the main type (`@Input`). The server reads the `Content-Type` of the body, without its parameters and in lower case, and the call goes through the whole input pipeline with the type of that media type: the cast, the validators, the groups (its own `options.groups`), the write rules, the input checks and enrichers and the interceptors. Nothing is skipped for the second type. A list is a type too (`'velo.PatchOperation[]'`); a DTO takes the whole body in one field with `@Body({ whole: true })`, next to its `@Path`, `@Query` and `@Header` fields.\n\n**In the handler** the input is the union of the types; `ctx.inputMediaType` (or the class of the input) says which arrived.\n\n**In the contract** `route.inputFor` lists the types by media type and `inputShapes.of(route, source, mediaType)` gives the shape of each, so a remote client and the API document read the same list.\n\n**Refused at start, never at the first call.** A media type that is not `type/subtype` in lower case is `leyyo.core.handler.invalid-input-for`; the same one given twice `leyyo.core.handler.repeated-input-for`; `@InputFor` next to `@RawInput()` or `@NoInput()` is a decorator conflict, and next to a `void` input or a streamed one `leyyo.core.handler.input-for-conflict`.",
+    examples: [
+      {
+        id: 'http-api-input-for',
+        title: 'One PATCH, a merge patch or a list of operations',
+        intro:
+          'The partner’s client sends JSON Patch, Velo’s own app sends a merge patch, and both mean "change this record". The route declares each body with its own type; the handler reads which one arrived.',
+        kind: 'code',
+        code: `// src/fleet/bike.controller.ts
+import { Field, type HandlerContext, Input, InputFor } from '@leyyo/core';
+import { Body, Header, Patch, Path, Query } from '@leyyo/common-http';
+import { Controller } from '@leyyo/server';
+
+class BikeJsonPatchDto {
+  @Path()
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Query()
+  @Field('leyyo.core.Integer | undefined')
+  revision?: number;
+
+  @Header('If-Match')
+  @Field('leyyo.core.PlainText | undefined')
+  ifMatch?: string;
+
+  @Body({ whole: true }) // the list is the whole body
+  @Field('velo.fleet.PatchOperation[]')
+  operations!: PatchOperation[];
+}
+
+@Controller({ path: '/bikes' })
+class BikeController {
+  @Patch('/:id')
+  @Input(BikeMergeDto) // application/merge-patch+json, application/json
+  @InputFor('application/json-patch+json', BikeJsonPatchDto)
+  patch(input: BikeMergeDto | BikeJsonPatchDto, ctx: HandlerContext): Promise<BikeDto> {
+    return input instanceof BikeJsonPatchDto
+      ? this.bikes.patch(input.id, input.operations)
+      : this.bikes.merge(input.id, input);
+  }
+}`,
+      },
+    ],
+    nest: 'One `@Body()` type per handler: a second shape is a second route, or `@Body() body: any` and the checks written by hand.',
   },
   {
     id: 'route-checks',

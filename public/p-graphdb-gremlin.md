@@ -168,7 +168,7 @@ with credentials from the AWS default chain. `neo4j-driver` cannot sign requests
 `aws4`, and maps Neptune's JSON errors by hand.
 
 **What Leyyo offers.** `@leyyo/graphdb-neptune` sends openCypher over HTTPS, signed when `isIam`
-is on, through the `http-client` provider the application attached (`@leyyo/http`):
+is on, through an `HttpClient` of `@leyyo/http` on the provider the application attached:
 
 ```ts
 import { GraphdbNeptune } from '@leyyo/graphdb-neptune';
@@ -184,6 +184,10 @@ GraphdbNeptune.create().configure({ url, isIam: true, region: 'eu-west-1' }).att
 - Neptune's `ThrottlingException` is a `GraphQuotaError`, its timeouts a `GraphTimeoutError`, like
   every other driver.
 - The requests go through the application's HTTP provider, so its proxy, TLS and timeouts apply.
+- They go through `HttpClient` (graphdb-207, 2026-12-18): counted in the `http_client_*` metrics
+  as `graphdb-neptune.{connection}`, the call's context kept from AWS, and Neptune's error answer
+  read as it is, so its `code` decides the error class, never the status alone (graphdb-t142,
+  graphdb-t214).
 
 **Status.** Tested only against a fake server so far; the suite has not run on a real cluster
 (todo [1], `acc`). Gremlin on Neptune works through `@leyyo/graphdb-gremlin` without IAM; signing

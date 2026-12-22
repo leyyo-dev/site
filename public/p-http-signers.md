@@ -286,6 +286,27 @@ client, and they never appear in an error.
 
 **http-d252** http-t116, http-t216, http-t219
 
+### Signed requests and raw answers (2026-12-18, todo http-10)
+
+**Situation.** Database drivers over HTTP (ArcadeDB, Amazon Neptune) need what a service client
+does not: an AWS SigV4 signature or another `Authorization` scheme, and the database's own error
+answer instead of an `HttpError`.
+
+**In NestJS.** aws4 in an axios interceptor, and `validateStatus` to read error bodies.
+
+**What Leyyo offers.** `signer` of `HttpClient` signs every try with the scheme of the target
+(`awsSigV4Signer` and the others of `@leyyo/http-signers`), and `shouldReturnErrorStatus` (of the
+client or of one request) gives back an error status with its body as an `HttpResponse` instead
+of throwing its `HttpError`, so a driver maps the database's own answer. A 502, 503 or 504 is
+still tried again and counted by the circuit first; a failure without an answer still throws.
+
+**What it brings.**
+
+- The drivers get the same limits, metrics, retries, circuits and providers as every other client.
+- No `validateStatus` per library: one option, the same with every provider.
+
+**http-u34** http-t113, http-t114, http-t115, http-t116, http-t338, http-t339, http-t340
+
 ## Signatures
 
 ```ts

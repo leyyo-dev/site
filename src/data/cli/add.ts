@@ -10,6 +10,7 @@ export const COMMAND: CliCommand = {
   usage: ['leyyo add <name[@range]> [-w <workspace>] [--no-install] [--dev]'],
   details: [
     'A component (a library) never brings its own copy of a platform package: one copy per process is a rule. So in a component the package is a `peerDependency` (the application installs it once) and a `devDependency` (for its own tests); in an application it is a plain dependency. The range is `^<latest>` unless you give one. The `@leyyo` peers the package needs and the project lacks are added the same way, so the install has no missing peers.',
+    'After the install it refreshes the list of package docs in the project’s `AGENTS.md`: between `<!-- leyyo:llms:start -->` and `<!-- leyyo:llms:end -->` it writes the `dist/llms.md` of every `@leyyo/*` package the project names and has installed, with its version, so a coding agent reads the docs of the versions installed and of nothing else. The markers are appended when they are missing (the application of `leyyo new` has them); a project without an `AGENTS.md` gets none.',
     'When the package is a provider (a driver of a data source, a logger, an HTTP server), it prints the line that attaches it in `main.ts`; it never edits `main.ts` itself. Then it runs `npm install` unless `--no-install` says otherwise.',
   ],
   options: [

@@ -183,7 +183,7 @@ CacheRedis.named('sessions').configure({ url, prefix: 'auth', eager: true }); //
   client per request on an edge runtime comes later without changing the API; the open on the
   first command stays as it is.
 
-**cache-u159** cache-t154, cache-t155, cache-t156, cache-t157, cache-t158
+**cache-u159** test-t150, test-t151, cache-t155, cache-t156, test-t152, cache-t158
 
 **cache-d162** cache-t160 — `connectionScope: 'request'` on a driver that runs `process` only:
 refused at attach, or at start when the options come from a config, never ignored.

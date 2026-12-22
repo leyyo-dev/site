@@ -906,6 +906,144 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     nestNote: 'zod has none; a .refine() with the check digits written by hand',
   },
   {
+    fqn: 'leyyo.rule.IsNatural',
+    family: 'number',
+    checks:
+      'A safe integer, 0 or more; on a `number` field a numeric text is read as one. Its type is `Natural`.',
+    example: { dto: 'velo.fleet.Station', field: 'dockCount', type: 'number' },
+    cv: '@IsInt() @Min(0)',
+    zod: 'z.number().int().nonnegative()',
+  },
+  {
+    fqn: 'leyyo.rule.IsDecimalNumber',
+    family: 'number',
+    checks:
+      'A number with at most `scale` digits after the point (0 to 20): `0.1 + 0.2` fails `{ scale: 2 }`. Not `IsDecimal`, which checks a decimal number written as a text. Its type is `Decimal<{ scale }>`.',
+    example: { dto: 'velo.catalog.Bike', field: 'weightKg', type: 'number', args: '{ scale: 2 }' },
+    cv: '@IsNumber({ maxDecimalPlaces: 2 })',
+    nestNote: 'zod has none; z.number().multipleOf(0.01), which floating point breaks',
+  },
+  {
+    fqn: 'leyyo.rule.IsPercent',
+    family: 'number',
+    checks: 'A number from 0 to 100, both included. Its type is `Percent`.',
+    example: { dto: 'velo.fleet.Bike', field: 'batteryPercent', type: 'number' },
+    cv: '@Min(0) @Max(100)',
+    zod: 'z.number().min(0).max(100)',
+  },
+  {
+    fqn: 'leyyo.rule.IsMoney',
+    family: 'number',
+    checks:
+      'An amount in the minor unit of its currency, a safe integer (`1999` for 19.99); the currency is another field. Its type is `Money`.',
+    example: { dto: 'velo.rentals.Rental', field: 'priceMinor', type: 'number' },
+    nestNote: 'none; @IsInt() or z.number().int(), which says nothing about the unit',
+  },
+  {
+    fqn: 'leyyo.rule.IsSafePath',
+    family: 'format',
+    checks:
+      'A relative path of `/`-separated names that cannot leave the folder it is joined to: no leading `/`, no drive letter, no `\\`, no empty, `.` or `..` part, no control characters. Its type is `SafePath`.',
+    example: { dto: 'velo.files.Attachment', field: 'path', type: 'string' },
+    nestNote: 'none; a pattern of your own, the usual place of a path traversal',
+  },
+  {
+    fqn: 'leyyo.rule.IsFileName',
+    family: 'format',
+    checks:
+      'One file name portable to Linux, macOS and Windows: at most 255 bytes, none of `/ \\ < > : " | ? *`, not `.` or `..`, not ending with a space or a dot, not a device name of Windows (`CON`, `nul.txt`, `COM1`). Its type is `FileName`.',
+    example: { dto: 'velo.files.Attachment', field: 'name', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsPassword',
+    family: 'format',
+    checks:
+      'At least `minLength` characters (8 by default, as NIST SP 800-63B asks) with each of `classes` (`lower`, `upper`, `digit`, `symbol`; none by default, as NIST advises); the violation’s `missing` param names the classes it lacks. Mark the field `@Secret()` too. Its type is `Password<{ minLength, classes }>`.',
+    example: {
+      dto: 'velo.people.SignUp',
+      field: 'password',
+      type: 'string',
+      args: "{ minLength: 12, classes: ['digit'] }",
+    },
+    cv: '@IsStrongPassword({ minLength: 12, minNumbers: 1 })',
+    nestNote: 'class-validator asks for every class by default; zod has none',
+  },
+  {
+    fqn: 'leyyo.rule.IsOtp',
+    family: 'format',
+    checks:
+      'A one-time code of `length` digits as a text, 6 by default (4 to 10). Its type is `Otp<{ length }>`.',
+    example: { dto: 'velo.people.SignIn', field: 'code', type: 'string' },
+    nestNote: 'none; @Matches(/^\\d{6}$/) or z.string().regex()',
+  },
+  {
+    fqn: 'leyyo.rule.IsIsoDuration',
+    family: 'date-time',
+    checks:
+      'An ISO 8601 duration written as text (`P1DT2H`, `PT30M`, `P2W`). Its type is `IsoDuration`.',
+    example: { dto: 'velo.rentals.Plan', field: 'length', type: 'string' },
+    zod: 'z.iso.duration()',
+    nestNote: 'class-validator has none',
+  },
+  {
+    fqn: 'leyyo.rule.IsYearMonth',
+    family: 'date-time',
+    checks: 'A month of a year written as `YYYY-MM`. Its type is `YearMonth`.',
+    example: { dto: 'velo.billing.Invoice', field: 'period', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
+    fqn: 'leyyo.rule.IsUnixTimestamp',
+    family: 'date-time',
+    checks:
+      'A time in whole seconds since 1970, negative before it, as far as a `Date` reaches; a time in milliseconds passes as one far in the future. Its type is `UnixTimestamp`.',
+    example: { dto: 'velo.payments.Webhook', field: 'sentAt', type: 'number' },
+    nestNote: 'none; @IsInt() or z.number().int()',
+  },
+  {
+    fqn: 'leyyo.rule.IsCronExpression',
+    family: 'date-time',
+    checks:
+      'The five fields of Kubernetes CronJobs and the cron daemons, with names (`jan`, `mon`), ranges, steps and lists, or a macro (`@daily`); no seconds field, none of Quartz’s `?`, `L`, `W`, `#`. Its type is `CronExpression`.',
+    example: { dto: 'velo.fleet.ChargePlan', field: 'schedule', type: 'string' },
+    nestNote: 'none; a parser library called in a custom validator',
+  },
+  {
+    fqn: 'leyyo.rule.IsUlid',
+    family: 'format',
+    checks:
+      'A ULID: 26 characters of Crockford’s Base32, the first from 0 to 7, in either case. Its type is `Ulid`.',
+    example: { dto: 'velo.rentals.Rental', field: 'requestId', type: 'string' },
+    zod: 'z.ulid()',
+    nestNote: 'class-validator has none',
+  },
+  {
+    fqn: 'leyyo.rule.IsCuid2',
+    family: 'format',
+    checks: 'A cuid2 id, as `isCuid` of `@paralleldrive/cuid2` takes it. Its type is `Cuid2`.',
+    example: { dto: 'velo.people.Session', field: 'id', type: 'string' },
+    zod: 'z.cuid2()',
+    nestNote: 'class-validator has none',
+  },
+  {
+    fqn: 'leyyo.rule.IsNanoId',
+    family: 'format',
+    checks:
+      'A Nano ID of the default alphabet, `length` characters (21 by default). Its type is `NanoId<{ length }>`.',
+    example: { dto: 'velo.rentals.ShareLink', field: 'code', type: 'string' },
+    zod: 'z.nanoid()',
+    nestNote: 'class-validator has none; zod only the length of 21',
+  },
+  {
+    fqn: 'leyyo.rule.IsUrn',
+    family: 'format',
+    checks:
+      'A URN (RFC 8141), with its r-, q- and f-components; the namespace is not looked up. Its type is `Urn`.',
+    example: { dto: 'velo.catalog.Bike', field: 'standard', type: 'string' },
+    nestNote: 'none; a pattern of your own',
+  },
+  {
     fqn: 'leyyo.rule.IsDotParts',
     family: 'format',
     checks:

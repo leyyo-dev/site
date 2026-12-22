@@ -346,6 +346,30 @@
       "sees": 14
     },
     {
+      "rule": "Google AIP-158",
+      "description": "Pagination by page tokens: `pageToken` in the query beside `limit`, an opaque `nextPageToken` in `pagination` while more records follow and none on the last page; a token made for another sort, filter or search is refused (400). The leyyo rule `pag.7`.",
+      "packages": [
+        {
+          "name": "common-http",
+          "repo": "common-mono"
+        },
+        {
+          "name": "entity",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-http",
+          "repo": "entity-mono"
+        },
+        {
+          "name": "entity-types",
+          "repo": "entity-mono"
+        }
+      ],
+      "group": "http",
+      "sees": 5
+    },
+    {
       "rule": "GraphQL (October 2021)",
       "description": "The scalars of the schema: `Int` is 32-bit, so an integer is `Int` only when its limits fit (3.5.1); a format's own scalar names its specification with `@specifiedBy` (3.13.4).",
       "packages": [
@@ -743,7 +767,7 @@
         }
       ],
       "group": "locale",
-      "sees": 89
+      "sees": 91
     },
     {
       "rule": "ISO 9362",
@@ -2263,7 +2287,7 @@
         }
       ],
       "group": "http",
-      "sees": 50
+      "sees": 51
     },
     {
       "rule": "RFC 9325",
@@ -2491,7 +2515,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 8
+      "sees": 9
     },
     {
       "rule": "Unicode TR35 (CLDR)",

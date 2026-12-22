@@ -16,6 +16,7 @@ import { COMMAND as start } from './start.ts';
 import { COMMAND as all } from './all.ts';
 import { COMMAND as allPublish } from './all-publish.ts';
 import { COMMAND as doctor } from './doctor.ts';
+import { COMMAND as explain } from './explain.ts';
 import { COMMAND as editor } from './editor.ts';
 import { COMMAND as list } from './list.ts';
 import { COMMAND as packageCommands } from './package-commands.ts';
@@ -63,6 +64,7 @@ export const CLI_COMMANDS: readonly CliCommand[] = [
   doctor,
   editor,
   eslint,
+  explain,
   fill,
   gen,
   generate,

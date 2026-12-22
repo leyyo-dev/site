@@ -436,6 +436,32 @@ out('pod B', await store.insert({ ...key2, wrapped: 'another key' }));`,
     nest: 'ASP.NET Core persists its ring to files, Redis or Entity Framework; a Node.js service has to write such a table and its race handling itself.',
   },
   {
+    id: 'sql-store',
+    level: 'scale',
+    label: 'The key store on a SQL connection',
+    summary:
+      "A service that already has a SQL database and no entities needs no second store for its keys. `@leyyo/protect-sql` keeps the ring on a connection of `@leyyo/sql`: every key is a row of one table (`leyyo_protection_keys` by default), its data key wrapped by a master key, in the application’s own database, next to its data and in its backups. It runs on PostgreSQL, MySQL, SQLite, SQL Server and Oracle.\n\n`ProtectSql.create(name = 'main')` names the key store in `dataProtection` (the key ring reads `main`); `configure({ sql, table? })` is called once, before `attach`. The connection is found in `sqls` when the ring first loads, so the order of the setups in `main.ts` does not matter.\n\n**Two pods making a key at once** insert the same id; the primary key lets one in, the other loads the winner’s key, so a ring never ends up with two keys of one id.\n\n**The table:** `id`, `made_at`, `activates_at`, `expires_at`, `revoked_at`, `revoke_reason`, `master_id` (the master key that wraps it) and `wrapped` (the wrapped data key, with room for a KMS-wrapped one). The times are ISO 8601 texts, so the table reads the same on every database.\n\n**Refused:** `configure` twice (`leyyo.protect.sql.configured`) or not at all (`leyyo.protect.sql.not-configured`), a table name that is not lowercase snake_case of at most 48 characters (`leyyo.protect.sql.invalid-table`), a name attached twice (`leyyo.protect.name-taken`), and a database other than those five at the first use (`leyyo.protect.sql.unsupported`).",
+    examples: [
+      {
+        id: 'data-protection-sql-store',
+        title: 'The keys next to the rentals, in PostgreSQL',
+        intro:
+          'The rentals service keeps everything in one PostgreSQL database and signs its download links. Its keys become one more table of that database.',
+        kind: 'code',
+        code: `// src/main.ts
+import { ProtectSql } from '@leyyo/protect-sql';
+import { SqlPostgres } from '@leyyo/sql-postgres';
+
+SqlPostgres.configure(SQL_POSTGRES_CONFIG).attach();
+ProtectSql.create().configure({ sql: 'main' }).attach(); // table leyyo_protection_keys
+
+// or the connection 'secure' and a table of your own
+// ProtectSql.create().configure({ sql: 'secure', table: 'keys' }).attach();`,
+      },
+    ],
+    nest: 'ASP.NET Core has `PersistKeysToDbContext`; in Node.js the table, its statements per database and the race of two pods are written by hand.',
+  },
+  {
     id: 'users',
     level: 'scale',
     principles: ['privacy-by-design'],

@@ -109,27 +109,32 @@ await app.stop(); // hide`,
     level: 'build',
     label: 'The parts a text takes',
     summary:
-      'A text is billed by the parts it takes. `smsSegmentTool.of(text)` counts them: GSM-7 when every character is in the default alphabet or its extension table (`€`, `[`, `{` take two septets), 160 septets in one part and 153 in each of more; otherwise UCS-2, 70 UTF-16 code units in one part and 67 in each of more, and a part never splits an extension character or a surrogate pair (3GPP TS 23.038 and 23.040). The national language shift tables are not used, so a Turkish text with `ş`, `ğ` or `ı` counts as UCS-2 here; a provider that uses them (Netgsm, Verimor) answers its own count, which wins in the results. One accented letter can triple the bill, which this shows before a campaign goes out. Why the base counts at all, when the provider answers its own count afterwards: by then the money is spent; counting before lets a job pick the cheaper wording or warn whoever wrote the text.',
+      "A text is billed by the parts it takes. `smsSegmentTool.of(text)` counts them: GSM-7 when every character is in the default alphabet or its extension table (`€`, `[`, `{` take two septets), 160 septets in one part and 153 in each of more; otherwise UCS-2, 70 UTF-16 code units in one part and 67 in each of more, and a part never splits an extension character or a surrogate pair (3GPP TS 23.038 and 23.040). With `{ shift: 'turkish' }` a text the default alphabet cannot take is counted with the Turkish single shift table first: `ç ğ ı ş Ğ İ Ş` take two septets, and its header leaves 155 septets in one part and 149 in each of more. The national tables are sub-entries, one per language, so a process holds only those it counts with: `@leyyo/sms/shift/turkish` (`turkishShiftTable`), `/spanish` (`spanishShiftTable`) and `/portuguese` (`portugueseShiftTable`), each attached once at start with `smsShiftTables.attach(table)`. A driver whose provider sends Turkish texts that way sets `shiftTable` and attaches its table itself (Netgsm, Verimor, Mutlucell); without one a Turkish text counts as UCS-2. Counting with a table nobody attached is the developer error `leyyo.sms.shift.not-attached`; a letter of another language’s table is UCS-2 still, the locking shift tables are not counted, and a provider’s own count still wins in the results. One accented letter can triple the bill, which this shows before a campaign goes out. Why the base counts at all, when the provider answers its own count afterwards: by then the money is spent; counting before lets a job pick the cheaper wording or warn whoever wrote the text.",
     examples: [
       {
         id: 'sms-segments',
         title: 'One part or three: check before the campaign goes out',
         intro:
-          'Marketing wants to tell every rider their deposit is back, in English and in Turkish, and asked what it will cost. The Turkish text is longer and has `ü` and `ş` in it; counting the parts before the campaign shows the difference.',
+          'Marketing wants to tell every rider their deposit is back, in English and in Turkish, and asked what it will cost. The Turkish text is longer and has `ü` and `ş` in it; counting the parts before the campaign shows the difference, and how much less it takes through a provider that sends it with the Turkish shift table, as Netgsm does.',
         kind: 'run',
         logs: false,
-        code: `import { smsSegmentTool } from '@leyyo/sms';
+        code: `import { smsSegmentTool, smsShiftTables } from '@leyyo/sms';
+import { turkishShiftTable } from '@leyyo/sms/shift/turkish';
+
+// src/main.ts
+smsShiftTables.attach(turkishShiftTable); // once, at start
 
 // src/campaigns/campaign-preview.service.ts
-function partsOf(text: string) {
-  return smsSegmentTool.of(text); // what the editor shows next to each text, before anyone pays
+function partsOf(text: string, shift?: 'turkish') {
+  return smsSegmentTool.of(text, { shift }); // what the editor shows next to each text, before anyone pays
 }
 
 const english = partsOf('Your deposit of 20€ is back.'); // € is GSM-7, but takes two septets
 out('english', english);
 
-const turkish = partsOf('Depozitonuz iade edildi, iyi sürüşler dileriz! Kiralamanız için teşekkür ederiz, şubemizde görüşmek üzere.');
-out('turkish', turkish);`,
+const text = 'Depozitonuz iade edildi, iyi sürüşler dileriz! Kiralamanız için teşekkür ederiz, şubemizde görüşmek üzere.';
+out('turkish', partsOf(text));
+out('turkish, through Netgsm', partsOf(text, 'turkish')); // the Turkish shift table: ş, ğ, ı take two septets`,
       },
     ],
     nest: 'No counter; the provider’s bill says it afterwards.',
@@ -421,7 +426,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Delivery reports, verified',
     summary:
-      'A sent SMS is not a delivered one: the provider calls back later to say what happened. `report({ url, headers, body })` of a connection (`@leyyo/sms` since 0.1.12) takes that call exactly as it came, the full address with its query, the headers and the raw body before any parsing, checks it, and answers one `SmsReport` per message and recipient, the same for every provider: `messageId` (the `messageId` of the result of `send`), `to` in E.164 when the provider says it, `status`, the provider’s own `providerStatus`, the `reason` of a failure and `at` (ISO 8601) when the provider gives them.\n\n**Statuses and errors.** `status` is a `SmsReportStatus` (`SmsReportStatusItems`): `queued` (at the provider), `sent` (handed to the operator), `delivered` (on the handset), `failed`, `expired` (its validity ended first), `rejected` (refused by the provider or the operator) and `unknown` (no receipt that tells). A call that cannot be verified, a body that cannot be read included, is `SmsReportSignatureError` (401); a driver without delivery reports is the developer error `leyyo.sms.report.unsupported`. Reports may come twice and out of order: act on the latest `at` of a `messageId`.\n\n**Signatures and secrets.** Twilio (0.1.7), Plivo (0.1.6) and Telnyx (0.1.7) sign their calls, and the driver checks the signature: Twilio’s `X-Twilio-Signature`, a base64 HMAC-SHA1 keyed with the Auth Token over the address it called (`statusCallback` of the options, else the address of the call) and every field sorted by name (`leyyo.sms.twilio.report-setup` without the token or an address); Plivo’s `X-Plivo-Signature-V2`, an HMAC-SHA256 over the address without its query and the nonce; Telnyx’s `telnyx-signature-ed25519` over the timestamp and the body, under the account’s `publicKey`, the timestamp within 5 minutes. The others sign nothing, so the callback address given to the provider carries a secret, `?secret=<reportSecret>`, checked in constant time: Vonage (0.1.7), Infobip (0.1.6) and Sinch (0.1.6), and since then Alibaba (0.1.10), Huawei (0.1.8), İleti Merkezi (0.1.9) and Verimor (0.1.9), each with `SMS_<DRIVER>_REPORT_SECRET`; without one the report is the developer error `leyyo.sms.report.no-secret`. Each README has a “Delivery reports” section with its statuses.\n\n**On a route.** On a route of `@leyyo/server`, `@SmsReports(connection?)` of `@leyyo/sms-http` (0.1.0) does it (the connection by its name in `smses`, `main` without one): it hands the address of the call (built from `X-Forwarded-Proto`, `X-Forwarded-Host` or `Host`, the path and the query), its headers and its raw body (`HttpRequest.rawBody`) to `report` before the other checks and the input pipeline, so a forged report never reaches the handler, which reads the reports with `ctx.get(SMS_REPORTS)`. Behind a gateway that rewrites the address, set the callback address in the driver’s options (`statusCallback` of Twilio, `statusUrl` of Plivo): the signature is checked over that one. The decorator is the route’s security (tags `security` and `secures-itself`, FQN `leyyo.sms.http.SmsReports`); on an application that secures every route, put `@Public()` next to it.\n\n**Writing a driver.** A driver writes `reportsOf(wire)` (a `WireReport`: the address, the headers in lower case, the body as text and as bytes) with the helpers `refuseReport`, `reportFormOf`, `reportJsonOf` and `checkReportSecret` of `SmsBase`; `SmsNotification` is what `report` takes.',
+      "A sent SMS is not a delivered one: the provider calls back later to say what happened. `report({ url, headers, body })` of a connection (`@leyyo/sms` since 0.1.12) takes that call exactly as it came, the full address with its query, the headers and the raw body before any parsing, checks it, and answers one `SmsReport` per message and recipient, the same for every provider: `messageId` (the `messageId` of the result of `send`), `to` in E.164 when the provider says it, `status`, the provider’s own `providerStatus`, the `reason` of a failure and `at` (ISO 8601) when the provider gives them.\n\n**Statuses and errors.** `status` is a `SmsReportStatus` (`SmsReportStatusItems`): `queued` (at the provider), `sent` (handed to the operator), `delivered` (on the handset), `failed`, `expired` (its validity ended first), `rejected` (refused by the provider or the operator) and `unknown` (no receipt that tells). A call that cannot be verified, a body that cannot be read included, is `SmsReportSignatureError` (401); a driver without delivery reports is the developer error `leyyo.sms.report.unsupported`. Reports may come twice and out of order: act on the latest `at` of a `messageId`.\n\n**Signatures and secrets.** Twilio (0.1.7), Plivo (0.1.6) and Telnyx (0.1.7) sign their calls, and the driver checks the signature: Twilio’s `X-Twilio-Signature`, a base64 HMAC-SHA1 keyed with the Auth Token over the address it called (`statusCallback` of the options, else the address of the call) and every field sorted by name (`leyyo.sms.twilio.report-setup` without the token or an address); Plivo’s `X-Plivo-Signature-V2`, an HMAC-SHA256 over the address without its query and the nonce; Telnyx’s `telnyx-signature-ed25519` over the timestamp and the body, under the account’s `publicKey`, the timestamp within 5 minutes. Bird follows Standard Webhooks: `webhook-id`, `webhook-timestamp` and `webhook-signature`, an HMAC-SHA256 of the id, the timestamp and the raw body under the endpoint’s `webhookSecret` or the workspace’s `callbackSecret` (`whsec_...`), a match under either taken during a rotation, the timestamp within 5 minutes. Sinch through the Conversation API (`api: 'conversation'`) checks `x-sinch-webhook-signature`, a base64 HMAC-SHA256 of the raw body, the nonce and the timestamp under its `webhookSecret`. AWS reads what an HTTPS subscription of an Amazon SNS topic posts: only the topic of `reportTopicArn` (`SMS_AWS_REPORT_TOPIC_ARN`) is taken, its SNS signature verified with a certificate fetched only from Amazon’s own host, and the subscription confirmed by the driver. Vonage, with `signatureSecret`, verifies the `sig` of signed receipts with the account’s `signatureMethod`, the `timestamp` within 5 minutes. The others sign nothing, so the callback address given to the provider carries a secret, `?secret=<reportSecret>`, checked in constant time: Vonage (0.1.7) for an account without signed receipts (with both set, both are checked), Infobip (0.1.6) and Sinch (0.1.6), and since then Alibaba (0.1.10), Huawei (0.1.8), İleti Merkezi (0.1.9), Verimor (0.1.9), Tencent, ClickSend, Netgsm and Azure Communication Services (Event Grid signs no event; its validation is answered only towards Event Grid’s own host), each with `SMS_<DRIVER>_REPORT_SECRET`; without one the report is the developer error `leyyo.sms.report.no-secret`. Yandex Cloud posts no delivery report to an address, so its `report` is `leyyo.sms.report.unsupported`. Each README has a “Delivery reports” section with its statuses.\n\n**On a route.** On a route of `@leyyo/server`, `@SmsReports(connection?)` of `@leyyo/sms-http` (0.1.0) does it (the connection by its name in `smses`, `main` without one): it hands the address of the call (built from `X-Forwarded-Proto`, `X-Forwarded-Host` or `Host`, the path and the query), its headers and its raw body (`HttpRequest.rawBody`) to `report` before the other checks and the input pipeline, so a forged report never reaches the handler, which reads the reports with `ctx.get(SMS_REPORTS)`. Behind a gateway that rewrites the address, set the callback address in the driver’s options (`statusCallback` of Twilio, `statusUrl` of Plivo): the signature is checked over that one. The decorator is the route’s security (tags `security` and `secures-itself`, FQN `leyyo.sms.http.SmsReports`); on an application that secures every route, put `@Public()` next to it.\n\n**Writing a driver.** A driver writes `reportsOf(wire)` (a `WireReport`: the address, the headers in lower case, the body as text and as bytes) with the helpers `refuseReport`, `reportFormOf`, `reportJsonOf` and `checkReportSecret` of `SmsBase`; `SmsNotification` is what `report` takes.",
     examples: [
       {
         id: 'sms-reports',
@@ -520,12 +525,66 @@ await app.stop(); // hide`,
     nest: 'A controller per provider that checks its signature by hand (`twilio.validateRequest`), with the raw body kept by a middleware written for it; providers that sign nothing are often left unchecked.',
   },
   {
+    id: 'verify',
+    principles: ['secure-by-default'],
+    level: 'scale',
+    label: 'One-time codes the application never sees',
+    summary:
+      "`@leyyo/sms/verify` is an area of its own for the providers’ verification APIs (Twilio Verify, Vonage Verify, Infobip 2FA, Sinch Verification): the provider makes the code, sends it, keeps it and checks it, so the application stores no code, and the id holds no number and no code. A driver is the `/verify` entry of its provider’s package: `SmsVerifyTwilio` of `@leyyo/sms-twilio/verify`, `SmsVerifyVonage` of `@leyyo/sms-vonage/verify`, `SmsVerifyInfobip` of `@leyyo/sms-infobip/verify` and `SmsVerifySinch` of `@leyyo/sms-sinch/verify`, each with its own config (`SmsVerifyTwilio.configure(SMS_VERIFY_TWILIO_CONFIG)` reads `SMS_VERIFY_TWILIO_*`; `SMS_VERIFY_EAGER` for all). `sendCode({ to, channel?, locale? })` starts a verification, `channel` being `sms` (the default), `voice` or `email` where the driver offers it, and answers `{ verificationId, to, channel, status: 'pending' }`; `checkCode({ verificationId, code })` answers `{ verificationId, status, isApproved }`. A class takes a connection with `@InjectSmsVerify()` (`main`) or `@InjectSmsVerify(name)`, code anywhere with `smsVerifies.get(name)`.\n\n**A wrong code is an answer.** The providers answer a wrong code each their own way (a 200 with `pending` at Twilio, a 400 at Vonage, a 200 with `pinError` at Infobip); here it is a status, never an error: `pending` (sent, also after a wrong code that may be tried again), `approved`, `expired`, `failed` (no try left, or canceled). Only a verification the provider no longer knows is an error, `SmsVerifyNotFoundError` (404): start a new one. Checked before the driver (`SmsVerifyInvalidError`, 400, with `field`): `to` (E.164, or an e-mail address for `email`), `channel`, `locale` (a language tag), `verification-id`, `code` (3 to 12 letters and digits). The other errors are `SmsVerifyUnavailableError` (503, the only one that marks an optional connection down), `SmsVerifyAuthenticationError`, `SmsVerifyQuotaError` (429), `SmsVerifyTimeoutError` (504, `callTimeoutMs`, 1 minute), `SmsVerifyRejectedError` (422) and `SmsVerifyProviderError` (502), the provider’s code as `reason`.\n\n**Health, metrics and tests.** `SmsVerifyHost` (it joins on import) opens eager connections at start, checks every config and gives each connection a health check, `smsverify-<name>`; the metrics are `smsverify_calls_total{connection, op, outcome}`, `smsverify_call_duration_seconds` and `smsverify_checks_total{connection, status}`, never a number, a code or an id as a label. In tests, `SmsVerifyMemory` of `@leyyo/sms/testing` sends nothing and keeps the code, which a test reads with `codeOf(verificationId)` as the user would read the message; it has `failNext(e)`, `failOpen(e)` and the options `codeLength`, `ttlMs`, `maxAttempts` and `channels`. `smsVerifySuite` of `@leyyo/sms-testing` is the behaviour every verification driver must have. Why at the provider: making the code, storing it hashed, expiring it, counting wrong tries and limiting resends is security code every team writes again, and switching the provider changes the setup line only.",
+    examples: [
+      {
+        id: 'sms-verify',
+        title: 'Confirm the rider’s phone at sign-up',
+        intro:
+          'Velo confirms a rider’s phone number before the first rental. Riders mistype codes, and a mistyped code should ask them to try again, not end in a 500. The service never sees the code: Twilio Verify makes it, sends it and checks it in production; a memory connection stands in for it here, and the code it would have sent is read from it.',
+        kind: 'run',
+        logs: false,
+        code: `import { container, Injectable } from '@leyyo/core';
+import { InjectSmsVerify, type SmsVerifyBase } from '@leyyo/sms/verify';
+import { SmsVerifyHost } from '@leyyo/sms/verify'; // hide
+import { SmsVerifyMemory } from '@leyyo/sms/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const memory = SmsVerifyMemory.create().configure({}).attach(); // hide
+
+// src/riders/phone-confirmation.service.ts
+@Injectable()
+class PhoneConfirmation {
+  @InjectSmsVerify()
+  accessor verify!: SmsVerifyBase; // main.ts: SmsVerifyTwilio.configure(SMS_VERIFY_TWILIO_CONFIG).attach()
+
+  start(phone: string) {
+    return this.verify.sendCode({ to: phone }); // the provider makes the code and texts it
+  }
+
+  async confirm(verificationId: string, code: string) {
+    const { isApproved, status } = await this.verify.checkCode({ verificationId, code });
+    return isApproved ? 'confirmed' : status; // 'pending': wrong, try again; 'expired' or 'failed': send a new one
+  }
+}
+
+const app = await testKit.app({ classes: [SmsVerifyHost, PhoneConfirmation] }); // hide
+// when the rider asks for a code, and when they type it
+const confirmation = container.get(PhoneConfirmation);
+const { verificationId } = await confirmation.start('+905321234567');
+// hide-start
+const typed = memory.codeOf(verificationId)!;
+const mistyped = typed.slice(0, -1) + (typed.endsWith('0') ? '1' : '0');
+// hide-end
+out('a mistyped code', await confirmation.confirm(verificationId, mistyped));
+out('the code from the text', await confirmation.confirm(verificationId, typed));
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'No verification abstraction: the provider’s SDK in a provider of your own, with the `try/catch` that tells a wrong code from an expired one from a provider that is down, and its own health indicator, metrics and timeout; a new provider changes every caller.',
+  },
+  {
     id: 'providers',
     principles: ['least-privilege'],
     level: 'extend',
     label: 'The clouds, the Turkish providers, and what is not verified',
     summary:
-      'The clouds take their credentials from the cloud packages: AWS End User Messaging SMS from `@leyyo/cloud-aws`, Azure Communication Services with an Entra ID token from `@leyyo/cloud-azure`; ACS with its access key, Alibaba Cloud, Tencent Cloud and Huawei Cloud sign their requests with `@leyyo/http-signers` (HMAC, ACS3, TC3, X-WSSE), without the clouds’ SDKs. Alibaba (in mainland China), Tencent and Huawei send only templates the provider approved, and Huawei’s channel number is an option of the connection. The Turkish providers (Netgsm with its token login, İleti Merkezi, Verimor, Mutlucell’s XML gateway, Mobildev’s XML API) take İYS options for commercial messages and answer their own part counts. Every driver has run against a fake of its provider; the runs on real accounts, and what the fakes could only guess (the reason AWS answers for a bad number, ACS’s other codes, the answers of Mutlucell and Verimor, Huawei’s digest form), are still to do. Verification codes (OTP) are planned as a feature of their own; delivery reports have their section above. The packages export what they know: the base `SMS_DEFAULT_NAME` (`main`), `SMS_RECIPIENT_CONCURRENCY` (4 calls at once for the drivers that take one number per call), `SmsEncodingItems` (`gsm-7`, `ucs-2`) and `SmsSenderKindItems` (`alphanumeric`, `phone`, `short-code`); the regions `SMS_ALIBABA_SINGAPORE_BASE_URL`, `SMS_ALIBABA_JAKARTA_BASE_URL` and `SMS_ALIBABA_FRANKFURT_BASE_URL` (`https://dysmsapi.eu-central-1.aliyuncs.com/`), `SMS_HUAWEI_BEIJING_BASE_URL` and `SMS_HUAWEI_SINGAPORE_BASE_URL`, `SMS_TENCENT_INTL_ENDPOINT` (`https://sms.intl.tencentcloudapi.com`), `SMS_SINCH_BASE_URLS` (`us`, `eu`, `au`, `br`, `ca`) and `SMS_SINCH_OAUTH_BASE_URLS` (`us`, `eu`); the test addresses `SMS_NETGSM_SANDBOX_URL` (`https://ext-sandbox.netgsm.com.tr`) and `SMS_MOBILDEV_TEST_URL` (`https://test-xmlapi.mobildev.com`); `SMS_ACS_SCOPE` (`https://communication.azure.com/.default`); and the limits checked before the call: `SMS_ACS_MAX_RECIPIENTS` (100) and `SMS_ACS_MAX_TEXT` (2,048 characters), `SMS_HUAWEI_MAX_RECIPIENTS` (500), `SMS_NETGSM_MAX_RECIPIENTS` (100), `SMS_ILETIMERKEZI_MAX_RECIPIENTS` and `SMS_VERIMOR_MAX_RECIPIENTS` (50,000).',
+      "The clouds take their credentials from the cloud packages: AWS End User Messaging SMS from `@leyyo/cloud-aws`, Azure Communication Services with an Entra ID token from `@leyyo/cloud-azure`; ACS with its access key, Alibaba Cloud, Tencent Cloud and Huawei Cloud sign their requests with `@leyyo/http-signers` (HMAC, ACS3, TC3, X-WSSE), without the clouds’ SDKs; Yandex Cloud Notification Service (`@leyyo/sms-yandex`, Russian numbers only) takes an IAM token as Bearer or the static access key of a service account, its requests signed with AWS Signature V4 by `awsSigV4Signer`, without `@aws-sdk/client-sns`. Bird (`@leyyo/sms-bird`) speaks the current Bird platform API (`bk_` keys, a host per region), not the legacy MessageBird API. Alibaba (in mainland China), Tencent and Huawei send only templates the provider approved, and Huawei’s channel number is an option of the connection; an account of Alibaba’s international site sends its templates to the Chinese mainland through `SendMessageWithTemplate` with `templateApi: 'send-message-with-template'` (`SMS_ALIBABA_TEMPLATE_API`; `send-sms` stays the default). Sinch put its standalone SMS REST API on end of sale on 15 April 2026 and points new projects to the SMS channel of its Conversation API; `api: 'conversation'` (`SMS_SINCH_API`) sends through it with the same driver. The Turkish providers (Netgsm with its token login, İleti Merkezi, Verimor, Mutlucell’s XML gateway, Mobildev’s XML API) take İYS options for commercial messages and answer their own part counts. The five refuse a sender id that breaks BTK’s decision 2025/DK-YED/398 before the call (`SmsInvalidError`, `field` `from`), and as the connection’s own sender at start (`leyyo.sms.<driver>.wrong-sender-id`): since 2026-04-01 an alphanumeric sender id in Turkey has 3 to 11 characters, does not start or end with a space, has no two spaces in a row and no `O` or `I` standing in for a digit. Every driver has run against a fake of its provider; the runs on real accounts, and what the fakes could only guess (the reason AWS answers for a bad number, ACS’s other codes, the answers of Mutlucell and Verimor, Huawei’s digest form), are still to do. Bird and Yandex, experimental like the others, have run only against a fake of their API too (their `test/live.test.ts` sends one real SMS when a key is set), and a signed Vonage send has not been run against Vonage yet (no account with a signature secret at hand). Verification codes (OTP) and delivery reports have their sections above. The packages export what they know: the base `SMS_DEFAULT_NAME` (`main`), `SMS_RECIPIENT_CONCURRENCY` (4 calls at once for the drivers that take one number per call), `SmsEncodingItems` (`gsm-7`, `ucs-2`) and `SmsSenderKindItems` (`alphanumeric`, `phone`, `short-code`); the regions `SMS_ALIBABA_SINGAPORE_BASE_URL`, `SMS_ALIBABA_JAKARTA_BASE_URL` and `SMS_ALIBABA_FRANKFURT_BASE_URL` (`https://dysmsapi.eu-central-1.aliyuncs.com/`), `SMS_HUAWEI_BEIJING_BASE_URL` and `SMS_HUAWEI_SINGAPORE_BASE_URL`, `SMS_TENCENT_INTL_ENDPOINT` (`https://sms.intl.tencentcloudapi.com`), `SMS_SINCH_BASE_URLS` (`us`, `eu`, `au`, `br`, `ca`), `SMS_SINCH_OAUTH_BASE_URLS` (`us`, `eu`) and `SMS_SINCH_CONVERSATION_BASE_URLS`; the test addresses `SMS_NETGSM_SANDBOX_URL` (`https://ext-sandbox.netgsm.com.tr`) and `SMS_MOBILDEV_TEST_URL` (`https://test-xmlapi.mobildev.com`); `SMS_ACS_SCOPE` (`https://communication.azure.com/.default`); and the limits checked before the call: `SMS_ACS_MAX_RECIPIENTS` (100) and `SMS_ACS_MAX_TEXT` (2,048 characters), `SMS_HUAWEI_MAX_RECIPIENTS` (500), `SMS_NETGSM_MAX_RECIPIENTS` (100), `SMS_ILETIMERKEZI_MAX_RECIPIENTS` and `SMS_VERIMOR_MAX_RECIPIENTS` (50,000), `SMS_YANDEX_MAX_TEXT` (1,600 characters, 10 segments).",
     examples: [
       {
         id: 'sms-limits',
@@ -569,13 +628,15 @@ export const SMS_DRIVERS: readonly { pkg: string; cls: string; config: string; s
       pkg: '@leyyo/sms-twilio',
       cls: 'SmsTwilio',
       config: 'SMS_TWILIO_CONFIG',
-      speaks: 'Twilio Messages API, one number per call; a Messaging Service for `sendAt`',
+      speaks:
+        'Twilio Messages API, one number per call; a Messaging Service for `sendAt`; Twilio Verify in `/verify`',
     },
     {
       pkg: '@leyyo/sms-vonage',
       cls: 'SmsVonage',
       config: 'SMS_VONAGE_CONFIG',
-      speaks: 'Vonage SMS API',
+      speaks:
+        'Vonage SMS API; signed requests and receipts with `signatureSecret` and `signatureMethod` (`SmsVonageSignatureMethod`); Vonage Verify in `/verify`',
     },
     {
       pkg: '@leyyo/sms-plivo',
@@ -590,11 +651,18 @@ export const SMS_DRIVERS: readonly { pkg: string; cls: string; config: string; s
       speaks: 'Telnyx Messaging API v2, one number per call',
     },
     {
+      pkg: '@leyyo/sms-bird',
+      cls: 'SmsBird',
+      config: 'SMS_BIRD_CONFIG',
+      speaks:
+        'Bird platform SMS API (`bk_` keys, `us1` or `eu1`), one number per call; delivery reports signed by Standard Webhooks',
+    },
+    {
       pkg: '@leyyo/sms-sinch',
       cls: 'SmsSinch',
       config: 'SMS_SINCH_CONFIG',
       speaks:
-        'Sinch SMS REST API (batches), an API token or OAuth; `region` (`SmsSinchRegion`), delivery reports (`SmsSinchDeliveryReport`)',
+        "Sinch SMS REST API (batches), an API token or OAuth, or the SMS channel of the Conversation API (`api: 'conversation'`); `region` (`SmsSinchRegion`), delivery reports (`SmsSinchDeliveryReport`); Sinch Verification in `/verify`",
     },
     {
       pkg: '@leyyo/sms-clicksend',
@@ -606,7 +674,7 @@ export const SMS_DRIVERS: readonly { pkg: string; cls: string; config: string; s
       pkg: '@leyyo/sms-infobip',
       cls: 'SmsInfobip',
       config: 'SMS_INFOBIP_CONFIG',
-      speaks: 'Infobip `sms/3/messages`, Basic',
+      speaks: 'Infobip `sms/3/messages`, Basic; Infobip 2FA in `/verify`',
     },
     {
       pkg: '@leyyo/sms-aws',
@@ -625,7 +693,7 @@ export const SMS_DRIVERS: readonly { pkg: string; cls: string; config: string; s
       cls: 'SmsAlibaba',
       config: 'SMS_ALIBABA_CONFIG',
       speaks:
-        'Alibaba Cloud `SendSms` (templates) and `SendMessageToGlobe` (texts), ACS3; the message type (`SmsAlibabaMessageType`)',
+        'Alibaba Cloud `SendSms` (templates) and `SendMessageToGlobe` (texts), ACS3; the message type (`SmsAlibabaMessageType`); `templateApi` for `SendMessageWithTemplate`',
     },
     {
       pkg: '@leyyo/sms-tencent',
@@ -639,6 +707,13 @@ export const SMS_DRIVERS: readonly { pkg: string; cls: string; config: string; s
       config: 'SMS_HUAWEI_CONFIG',
       speaks:
         'Huawei Cloud `batchSendSms`, templates only, X-WSSE; the channel number is an option',
+    },
+    {
+      pkg: '@leyyo/sms-yandex',
+      cls: 'SmsYandex',
+      config: 'SMS_YANDEX_CONFIG',
+      speaks:
+        'Yandex Cloud Notification Service `Publish`, Russian numbers only, one number per call; an IAM token or a static access key (AWS Signature V4); no delivery reports',
     },
     {
       pkg: '@leyyo/sms-netgsm',
@@ -702,6 +777,10 @@ export const SMS_TYPES: readonly { name: string; is: string }[] = [
   { name: 'SmsPool', is: '`smses`: `get(name?)`, `get(Class, name?)`, `hook(...)`' },
   { name: 'SmsHook', is: '`opened`, `closed` of a connection' },
   { name: 'SmsOutcome', is: 'the `outcome` label of `smsMetrics`' },
+  {
+    name: 'SmsVerifyBase',
+    is: 'a verification connection of `@leyyo/sms/verify`: `sendCode({ to, channel?, locale? })`, `checkCode({ verificationId, code })`; `smsVerifies`, `@InjectSmsVerify(name?)`, `SmsVerifyHost`',
+  },
   {
     name: 'SmsSchedule',
     is: '`smsSchedule` of `@leyyo/sms/delayed`: `send(connection, message, options)`, with `SmsScheduleOptions` (`runAt` or `delayMs`, `key`, `onExists`, `records`, `skipWhen`)',

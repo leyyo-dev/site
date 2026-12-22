@@ -759,7 +759,7 @@ const registry = createProviderRegistry({ leyyo: new LeyyoProvider({ llm: 'summa
     level: 'scale',
     label: 'OpenAI’s Responses API and computer use',
     summary:
-      "`@leyyo/llm-openai` runs on the Chat Completions API, which the compatible servers share. `api: 'responses'` (`LLM_OPENAI_API=responses`) runs a connection on the Responses API instead: the system prompt is its `instructions`, the reasoning comes back as its summary, PDFs go by URL too, and only it has the built-in tools given to every call of the connection, `webSearch: true` and `fileSearchStores` (on Chat Completions they stop `connect`); it has no stop sequences and takes no recordings. Azure OpenAI inherits it, Qwen refuses it. `computerUse: { displayWidth, displayHeight, environment }` (`OpenaiComputerEnvironmentItems`: `browser`, `mac`, `windows`, `linux`, `ubuntu`; options only, Responses API only) adds OpenAI’s computer use tool: a computer call comes back as a tool call named `openaiComputer.toolName` (`computer`), read with `openaiComputer.callOf(call)` as an `OpenaiComputerCall` (`actions`, `safetyChecks`, `itemId`); after running the actions the application sends `openaiComputer.resultOf(call, screenshot, acknowledged?)` in a tool message. `run` stops at a computer call, since no handler has its name.",
+      "`@leyyo/llm-openai` runs on the Chat Completions API, which the compatible servers share. `preset` (`LLM_OPENAI_PRESET`, llm-openai 2.0.21) names a compatible provider and gives the address of its API: `deepseek`, `groq`, `openrouter`, `together`, `xai`, as in `.configure({ preset: 'groq', apiKey, model: 'llama-3.3-70b-versatile' })`. `baseUrl` wins over it, an unknown preset stops the config load, and the model stays the application’s, since the providers rename theirs too often for a default. `api: 'responses'` (`LLM_OPENAI_API=responses`) runs a connection on the Responses API instead: the system prompt is its `instructions`, the reasoning comes back as its summary, PDFs go by URL too, and only it has the built-in tools given to every call of the connection, `webSearch: true` and `fileSearchStores` (on Chat Completions they stop `connect`); it has no stop sequences and takes no recordings. Azure OpenAI inherits it, Qwen refuses it. `computerUse: { displayWidth, displayHeight, environment }` (`OpenaiComputerEnvironmentItems`: `browser`, `mac`, `windows`, `linux`, `ubuntu`; options only, Responses API only) adds OpenAI’s computer use tool: a computer call comes back as a tool call named `openaiComputer.toolName` (`computer`), read with `openaiComputer.callOf(call)` as an `OpenaiComputerCall` (`actions`, `safetyChecks`, `itemId`); after running the actions the application sends `openaiComputer.resultOf(call, screenshot, acknowledged?)` in a tool message. `run` stops at a computer call, since no handler has its name.",
     examples: [
       {
         id: 'llm-openai-setup',
@@ -956,6 +956,7 @@ export const LLM_OPTIONS: readonly { option: string; key: string; does: string }
     key: 'EMBEDDING_MODEL',
     does: 'the model of an embedding that names none',
   },
+  { option: 'rerankModel', key: 'RERANK_MODEL', does: 'the model of a reranking that names none' },
   {
     option: 'maxTokens',
     key: 'MAX_TOKENS',

@@ -368,6 +368,16 @@ await app.stop(); // hide`,
     nest: 'A `ConfigService` value is read once; changing a pool size means a restart, and nothing marks which keys may never change.',
   },
   {
+    id: 'pools',
+    principles: ['single-source'],
+    level: 'extend',
+    label: 'One pool behind every area',
+    summary:
+      'The named instances of an area (`sqls`, `brokers`, `caches` and the others) are all the same thing: a `DataSourcePool` made by `dataSourcePools.create` of `@leyyo/core` (2.0.260), in the 21 repositories of the areas. So what is true of one area is true of every one, without each area writing it again.\n\n**What every pool gives.** `get(name?)` answers the instance of the name (`main` without one) or throws the area’s own "not found" error, which lists the names attached. `get(Class, name?)` answers it typed by its class, and an instance of another class is the area’s "wrong class" error. `find(name?)` answers `undefined` instead of throwing, and `list()` every instance in the order they were attached. A read attaches the setups left without `.attach()` first, so an application without the area’s host finds them too. `hook(...)` attaches a hook of the area, from the application only.\n\n**The errors keep the area’s names.** The pool gives the values; each area writes its own key, message, hint and fix, so `leyyo.sql.not-found` stays what it was and its page stays where it was. Two keys are the pool’s own: `leyyo.core.data-source.wrong-class`, for an area that names no error of its own for it, and `leyyo.core.data-source.no-hooks`, for `hook(...)` on an area that has none.\n\n**For the author of an area** (a new kind of data source): `dataSourcePools.create({ ... })` with the area’s errors, its hooks when it has them, and the key it registers in `testResets`, so `testResets.$testRun()` empties it between tests.',
+    examples: [],
+    nest: 'Each module keeps its connections its own way: `getDataSourceToken(name)` for TypeORM, `getConnectionToken` for Mongoose, a provider string per queue, each with its own "not found".',
+  },
+  {
     id: 'built-on',
     level: 'extend',
     label: 'Drivers built on another driver',

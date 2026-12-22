@@ -712,16 +712,17 @@
         ],
         "send": [
           "sms-d262",
-          "sms-d264",
           "sms-d299"
         ],
+        "verify": [
+          "sms-d264"
+        ],
         "reports": [
-          "sms-d269"
+          "sms-d269",
+          "sms-d271"
         ]
       },
-      "rest": [
-        "sms-d271"
-      ]
+      "rest": []
     },
     "sql": {
       "sections": {

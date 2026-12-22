@@ -67,7 +67,7 @@
     "orm-own-adapter": [
       {
         "label": "kinds",
-        "code": "[\n  \"id: string\",\n  \"hours: integer\",\n  \"state: string\",\n  \"endedAt: date | null\",\n  \"stops: array\",\n  \"note: unknown\"\n]"
+        "code": "[\n  \"id: string\",\n  \"hours: integer\",\n  \"state: string\",\n  \"endedAt: date | null\",\n  \"stops: array\"\n]"
       },
       {
         "label": "hours",

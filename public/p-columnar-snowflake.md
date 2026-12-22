@@ -183,7 +183,7 @@ await columnars.get().execute('SELECT 1');
   client per request on an edge runtime comes later without changing the API; the open on the
   first call stays as it is.
 
-**columnar-u227** columnar-t223, columnar-t224, columnar-t225, columnar-t226
+**columnar-u227** test-t150, test-t158, test-t151, columnar-t224, columnar-t225, columnar-t226
 
 **columnar-e230** columnar-t228 — `connectionScope: 'request'` on a driver that runs `process`
 only: refused at attach, or at start when the options come from a config, never ignored.
