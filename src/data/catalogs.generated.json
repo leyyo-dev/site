@@ -54318,7 +54318,7 @@
       "package": "@leyyo/sms-alibaba",
       "repo": "sms-mono",
       "source": "workspaces/alibaba/src/config/alibaba.config.ts",
-      "line": 78,
+      "line": 72,
       "prefix": "SMS_ALIBABA"
     },
     {

@@ -4738,11 +4738,12 @@
         },
         {
           "name": "@leyyo/sms-infobip",
-          "description": "The Infobip driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without the SDK",
+          "description": "The Infobip driver of the Leyyo SMS senders: its SMS API, and 2FA for verification codes, through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
             "sms",
+            "verification",
             "infobip",
             "http"
           ]
@@ -5049,11 +5050,12 @@
         },
         {
           "name": "@leyyo/sms-twilio",
-          "description": "The Twilio driver of the Leyyo SMS senders: its Messages API through HttpClient of @leyyo/http, without the SDK",
+          "description": "The Twilio driver of the Leyyo SMS senders: its Messages API, and Twilio Verify for verification codes, through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
             "sms",
+            "verification",
             "twilio",
             "http"
           ]
@@ -5085,11 +5087,12 @@
         },
         {
           "name": "@leyyo/sms-vonage",
-          "description": "The Vonage driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without the SDK",
+          "description": "The Vonage driver of the Leyyo SMS senders: its SMS API, and the Verify API for verification codes, through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
           "stability": "experimental",
           "tags": [
             "sms",
+            "verification",
             "vonage",
             "http"
           ]

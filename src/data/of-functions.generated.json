@@ -1618,7 +1618,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of an entity, in their order.",
       "file": "workspaces/mikroorm/src/mikroorm.ts",
-      "line": 692
+      "line": 699
     },
     {
       "name": "lookupsOf",
@@ -1638,7 +1638,7 @@
       "signature": "(model: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/prisma/src/prisma.ts",
-      "line": 714
+      "line": 711
     },
     {
       "name": "lookupsOf",

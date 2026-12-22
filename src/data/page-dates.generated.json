@@ -764,14 +764,14 @@
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
-      "updated": "2026-12-17",
-      "at": 1797540539
+      "updated": "2026-12-23",
+      "at": 1797982409
     },
     "/orm/": {
       "title": "ORM adapters",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797981202
+      "at": 1797982409
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -782,8 +782,8 @@
     "/outbox/": {
       "title": "Outbox",
       "published": "2026-12-07",
-      "updated": "2026-12-07",
-      "at": 1796626667
+      "updated": "2026-12-23",
+      "at": 1797982409
     },
     "/overrider/": {
       "title": "Overrider",
@@ -939,7 +939,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797981202
+      "at": 1797982409
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -1107,7 +1107,7 @@
       "title": "Validators",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797981871
+      "at": 1797981946
     },
     "/vector/": {
       "title": "Vector stores",
