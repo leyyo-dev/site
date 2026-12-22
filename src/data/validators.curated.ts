@@ -350,6 +350,15 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     cv: '@IsMultibyte',
   },
   {
+    fqn: 'leyyo.rule.IsEmoji',
+    family: 'string',
+    checks:
+      'Emoji only, one or more (`👍`, `👍🏽`, `🇹🇷`, `👨‍👩‍👧`): pictographs with their skin tones, joiners and variation selectors, flags and keycaps, as zod’s `emoji` takes them; a digit or `#` alone is no emoji. Its type is `Emoji`.',
+    example: { dto: 'velo.catalog.Review', field: 'reaction', type: 'string' },
+    zod: 'z.emoji()',
+    nestNote: 'class-validator has none',
+  },
+  {
     fqn: 'leyyo.rule.IsLowercase',
     family: 'string',
     checks: 'No upper-case letter; digits and signs pass.',
@@ -555,6 +564,19 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
     cv: '@IsISO8601({ strict: true })',
     zod: 'z.iso.date()',
     nestNote: '@IsISO8601 takes any ISO 8601 form, a date and time too',
+  },
+  {
+    fqn: 'leyyo.rule.IsLocaleDate',
+    family: 'date-time',
+    checks:
+      'A calendar date in the order and width of `format` (`DD.MM.YYYY` takes `31.12.2026`, `MM/DD/YYYY`, `D.M.YY`): each part as wide as its letters, the day exists in its month (`29.02.2026` fails), a two-digit year is 2000 to 2099. For what users type; between services a date is IsIsoDate. Its type is `LocaleDate<{ format }>`.',
+    example: {
+      dto: 'velo.billing.Invoice',
+      field: 'issuedOn',
+      type: 'string',
+      args: "{ format: 'DD.MM.YYYY' }",
+    },
+    nestNote: 'none; @IsDateString takes ISO 8601 only',
   },
   {
     fqn: 'leyyo.rule.IsIsoTime',
@@ -845,6 +867,15 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     nestNote: 'class-validator: none; @IsFQDN or @IsIP',
   },
   {
+    fqn: 'leyyo.rule.IsHostname',
+    family: 'format',
+    checks:
+      'A host name of RFC 1123 (`api.example.com`, `localhost`, `db-1`): labels of letters, digits and inner dashes, 63 characters each and 253 in all, an optional dot at the end. No top-level domain is asked for (IsFqdn does) and labels of digits pass, so an IPv4 text does too; a host that may be an IP address is `Host`. Its type is `Hostname`.',
+    example: { dto: 'velo.purchasing.Supplier', field: 'smtpHost', type: 'string' },
+    zod: 'z.hostname()',
+    nestNote: 'class-validator: none; @IsFQDN asks for a TLD',
+  },
+  {
     fqn: 'leyyo.core.Port',
     family: 'format',
     checks: 'An integer from 1 to 65535.',
@@ -873,6 +904,20 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     },
     cv: '@IsIP',
     zod: 'z.ipv4() / z.ipv6()',
+  },
+  {
+    fqn: 'leyyo.rule.IsIpCidr',
+    family: 'format',
+    checks:
+      'A block of IP addresses in CIDR notation, a prefix of 0 to 32 for IPv4 (`10.0.0.0/8`) and 0 to 128 for IPv6 (`2001:db8::/32`); optionally of one `version`. The address need not be the first of its block (`10.1.2.3/8` passes). Its type is `IpCidr<{ version }>`.',
+    example: {
+      dto: 'velo.branches.Branch',
+      field: 'allowedRange',
+      type: 'string',
+      args: '{ version: 4 }',
+    },
+    zod: 'z.cidrv4() / z.cidrv6()',
+    nestNote: 'class-validator has none',
   },
   {
     fqn: 'leyyo.rule.IsPhoneNumber',
@@ -946,6 +991,19 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
       'A relative path of `/`-separated names that cannot leave the folder it is joined to: no leading `/`, no drive letter, no `\\`, no empty, `.` or `..` part, no control characters. Its type is `SafePath`.',
     example: { dto: 'velo.files.Attachment', field: 'path', type: 'string' },
     nestNote: 'none; a pattern of your own, the usual place of a path traversal',
+  },
+  {
+    fqn: 'leyyo.rule.IsFolder',
+    family: 'format',
+    checks:
+      'The path of a folder as POSIX writes it: names joined by `/`, absolute (`/var/data`, `/`) or relative (`reports/2026`), an optional `/` at its end; only absolute ones with `{ absolute: true }`, only relative ones with `{ absolute: false }`. No empty, `.` or `..` part, no `\\`, no drive letter, no control characters; whether it exists is not checked. A path to join to a folder of the service is IsSafePath. Its type is `Folder<{ absolute }>`.',
+    example: {
+      dto: 'velo.platform.Backup',
+      field: 'targetFolder',
+      type: 'string',
+      args: '{ absolute: true }',
+    },
+    nestNote: 'none; a pattern of your own',
   },
   {
     fqn: 'leyyo.rule.IsFileName',
@@ -1036,6 +1094,24 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     nestNote: 'class-validator has none; zod only the length of 21',
   },
   {
+    fqn: 'leyyo.rule.IsXid',
+    family: 'format',
+    checks:
+      'An XID (`9m4e2mr0ui3e8a215n4g`): 12 bytes as 20 characters of Base32hex, either case, as zod’s `xid` takes it. Its type is `Xid`.',
+    example: { dto: 'velo.rentals.Rental', field: 'traceId', type: 'string' },
+    zod: 'z.xid()',
+    nestNote: 'class-validator has none',
+  },
+  {
+    fqn: 'leyyo.rule.IsKsuid',
+    family: 'format',
+    checks:
+      'A KSUID (`0ujtsYcgvSTl8PAuAdqWYSMnLOv`): 20 bytes as 27 letters and digits (Base62), as zod’s `ksuid` takes it. Its type is `Ksuid`.',
+    example: { dto: 'velo.payments.Webhook', field: 'eventId', type: 'string' },
+    zod: 'z.ksuid()',
+    nestNote: 'class-validator has none',
+  },
+  {
     fqn: 'leyyo.rule.IsUrn',
     family: 'format',
     checks:
@@ -1118,11 +1194,74 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     zod: 'z.creditCard()',
   },
   {
+    fqn: 'leyyo.rule.IsCardExpiry',
+    family: 'format',
+    checks:
+      'The expiry of a payment card as printed, `MM/YY` (`08/29`): the form only, not whether the month has passed, which the service checks when it charges. The security code (CVV) has no rule on purpose: it is never stored. Its type is `CardExpiry`.',
+    example: { dto: 'velo.orders.Order', field: 'cardExpiry', type: 'string' },
+    nestNote: 'none; @Matches with a pattern of your own',
+  },
+  {
     fqn: 'leyyo.rule.IsBic',
     family: 'format',
     checks: 'A BIC / SWIFT code, 8 or 11 characters, with an assigned country.',
     example: { dto: 'velo.purchasing.Supplier', field: 'bic', type: 'string' },
     cv: '@IsBIC',
+  },
+  {
+    fqn: 'leyyo.rule.IsVatNumber',
+    family: 'format',
+    checks:
+      'A VAT number in the form of `country`, the two-letter code its numbers start with (`DE`: `DE123456789`, `EL` for Greece), in upper case; most countries’ numbers pass without that code too. The form and, where validator.js knows them, the check digits; whether it is registered is not checked (VIES tells). Its type is `VatNumber<{ country }>`.',
+    example: {
+      dto: 'velo.purchasing.Supplier',
+      field: 'vatNumber',
+      type: 'string',
+      args: "{ country: 'DE' }",
+    },
+    nestNote: 'class-validator and zod have none; isVAT of validator.js in a custom validator',
+  },
+  {
+    fqn: 'leyyo.rule.IsLei',
+    family: 'format',
+    checks:
+      'A Legal Entity Identifier (ISO 17442): 18 letters and digits and two check digits (ISO 7064, MOD 97-10), in upper case; whether the entity is registered is not checked. Its type is `Lei`.',
+    example: { dto: 'velo.purchasing.Supplier', field: 'lei', type: 'string' },
+    nestNote: 'none; a custom validator with the check digits',
+  },
+  {
+    fqn: 'leyyo.rule.IsIsin',
+    family: 'format',
+    checks:
+      'An ISIN (ISO 6166): two letters of a country, nine letters or digits and a right check digit (Luhn, letters as 10 to 35), in upper case; whether the security exists is not checked. Its type is `Isin`.',
+    example: { dto: 'velo.purchasing.Supplier', field: 'shareIsin', type: 'string' },
+    cv: '@IsISIN',
+  },
+  {
+    fqn: 'leyyo.rule.IsGtin',
+    family: 'format',
+    checks:
+      'A GTIN of GS1, the number under a barcode: 8, 12, 13 or 14 digits with a right check digit, optionally of one `length`; digits only, no spaces or dashes. Its type is `Gtin<{ length }>`.',
+    example: { dto: 'velo.catalog.Bike', field: 'gtin', type: 'string', args: '{ length: 14 }' },
+    cv: '@IsEAN',
+    nestNote: '@IsEAN takes 8, 13 and 14 digits, not the 12 of a UPC, and has no length option',
+  },
+  {
+    fqn: 'leyyo.rule.IsEan13',
+    family: 'format',
+    checks:
+      'An EAN-13 (GTIN-13), the barcode of retail goods outside North America: 13 digits with a right check digit (`9521234567899`). Its type is `Ean13`.',
+    example: { dto: 'velo.catalog.BikeModel', field: 'ean', type: 'string' },
+    cv: '@IsEAN',
+    nestNote: '@IsEAN takes EAN-8 and EAN-14 too',
+  },
+  {
+    fqn: 'leyyo.rule.IsUpc',
+    family: 'format',
+    checks:
+      'A UPC-A (GTIN-12), the barcode of retail goods in North America: 12 digits with a right check digit (`095212345674`); the short UPC-E is not taken. Its type is `Upc`.',
+    example: { dto: 'velo.catalog.BikeModel', field: 'upc', type: 'string' },
+    nestNote: 'none; @IsEAN does not take 12 digits',
   },
   {
     fqn: 'leyyo.rule.IsCountry',
@@ -1144,6 +1283,14 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     example: { dto: 'velo.branches.City', field: 'country', type: 'string' },
     cv: '@IsISO31661Alpha2',
     note: 'No format type and no tag. Twin of IsCountry of @leyyo/rule-format, which takes alpha-3 and lower case too. Checked against the data of geo, so a code that passes is always found there: take it when the code is looked up with geo or stored in one spelling.',
+  },
+  {
+    fqn: 'leyyo.rule.IsSubdivision',
+    family: 'format',
+    checks:
+      'An ISO 3166-2 code of a province or a state: an assigned alpha-2 country code, a dash and one to three letters or digits, in upper case (`TR-34`, `US-CA`, `GB-ENG`). The country is looked up, the subdivision is not: its lists change several times a year. Its type is `Subdivision`.',
+    example: { dto: 'velo.branches.City', field: 'province', type: 'string' },
+    nestNote: 'none; a pattern of your own',
   },
   {
     fqn: 'leyyo.rule.IsCurrency',
@@ -1180,6 +1327,28 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     checks: 'A BCP 47 language tag (`tr-TR`, `zh-Hant-TW`).',
     example: { dto: 'velo.people.Person', field: 'language', type: 'string' },
     cv: '@IsLocale',
+  },
+  {
+    fqn: 'leyyo.rule.IsLanguage',
+    family: 'format',
+    checks:
+      'An assigned ISO 639-1 language code: two lowercase letters (`tr`, `en`); a language with its region or script (`tr-TR`) is IsLocale. Its type is `LanguageCode`.',
+    example: { dto: 'velo.platform.TextChange', field: 'language', type: 'string' },
+    cv: '@IsISO6391',
+  },
+  {
+    fqn: 'leyyo.rule.IsPostalCode',
+    family: 'format',
+    checks:
+      'A postal code in the form of `country` (`TR`: `34000`, `GB`: `SW1A 1AA`), or of any country the rule knows when none is given: those of validator.js, and Turkey. The form only, not whether the code is in use. Its type is `PostalCode<{ country }>`.',
+    example: {
+      dto: 'velo.branches.Branch',
+      field: 'postalCode',
+      type: 'string',
+      args: "{ country: 'TR' }",
+    },
+    cv: '@IsPostalCode',
+    nestNote: '@IsPostalCode takes a locale of validator.js (or `any`), which has no `TR`',
   },
   {
     fqn: 'leyyo.rule.IsDecimal',
@@ -1243,6 +1412,19 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     checks: 'An ISSN with a right check character.',
     example: { dto: 'velo.catalog.Review', field: 'magazineIssn', type: 'string' },
     cv: '@IsISSN',
+  },
+  {
+    fqn: 'leyyo.rule.IsIsbn',
+    family: 'format',
+    checks:
+      'An ISBN with a right check digit, ISBN-10 (`0-306-40615-2`) or ISBN-13 (`978-3-16-148410-0`), with or without dashes or spaces; optionally of one `version`. Its type is `Isbn<{ version }>`.',
+    example: {
+      dto: 'velo.catalog.BikeModel',
+      field: 'manualIsbn',
+      type: 'string',
+      args: '{ version: 13 }',
+    },
+    cv: '@IsISBN(13)',
   },
   {
     fqn: 'leyyo.rule.IsLatLong',
@@ -1332,6 +1514,15 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     brokenFormat: BROKEN_FORMAT,
   },
   {
+    fqn: 'leyyo.rule.IsBase64Url',
+    family: 'format',
+    checks:
+      'Base64URL of RFC 4648 (`aGVsbG8gd29ybGQ`): the alphabet with `-` and `_`, no padding; the check of `@IsBase64({ urlSafe: true })` under a name of its own. Empty passes. Its type is `Base64Url`.',
+    example: { dto: 'velo.payments.Webhook', field: 'signature', type: 'string' },
+    cv: '@IsBase64({ urlSafe: true })',
+    zod: 'z.base64url()',
+  },
+  {
     fqn: 'leyyo.rule.IsHexadecimal',
     family: 'format',
     checks: 'Hex digits only, either case, no `0x`; empty passes.',
@@ -1345,6 +1536,39 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     checks: 'A `data:` URI of RFC 2397.',
     example: { dto: 'velo.catalog.Brand', field: 'logoUri', type: 'string' },
     cv: '@IsDataURI',
+  },
+  {
+    fqn: 'leyyo.rule.IsUtf8',
+    family: 'format',
+    checks:
+      "Well-formed UTF-8: bytes (a `Buffer`, a `Uint8Array`, an `ArrayBuffer`) that decode without an error, or a text with no surrogate without its pair (`'\\ud800'` fails), as `JSON.parse` can leave one. Empty passes. Its type is `Utf8`.",
+    example: { dto: 'velo.platform.TextChange', field: 'text', type: 'string' },
+    nestNote: 'none; a custom validator with `isWellFormed()`',
+  },
+  {
+    fqn: 'leyyo.rule.IsJsonText',
+    family: 'format',
+    checks:
+      'A text that holds one JSON value as `JSON.parse` reads it: an object, an array, a quoted text, a number, `true`, `false` or `null`. The field keeps the text; it is not parsed. Its type is `JsonText`.',
+    example: { dto: 'velo.payments.Webhook', field: 'payload', type: 'string' },
+    cv: '@IsJSON',
+  },
+  {
+    fqn: 'leyyo.rule.IsJwt',
+    family: 'format',
+    checks:
+      "A JSON Web Token in its compact form: three Base64URL parts joined by dots (the signature may be empty), the first a JSON object with an `alg` (and `typ: 'JWT'` when it has a `typ`). The form only: the signature is not verified and the claims are not read (`@leyyo/security-jwt` does). Mark the field `@Secret()` too. Its type is `Jwt`.",
+    example: { dto: 'velo.people.Session', field: 'token', type: 'string' },
+    cv: '@IsJWT',
+    zod: 'z.jwt()',
+  },
+  {
+    fqn: 'leyyo.rule.IsHttpHeaderName',
+    family: 'format',
+    checks:
+      "The name of an HTTP header (`Content-Type`, `request-id`): a token of RFC 9110, the ASCII letters and digits and ``!#$%&'*+-.^_`|~``, either case; no colon, no space. Its type is `HttpHeaderName`.",
+    example: { dto: 'velo.payments.Webhook', field: 'signatureHeader', type: 'string' },
+    nestNote: 'none; a pattern of your own',
   },
   {
     fqn: 'leyyo.text.IsSlug',

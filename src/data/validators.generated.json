@@ -626,6 +626,32 @@
       }
     },
     {
+      "fqn": "leyyo.rule.IsEmoji",
+      "name": "IsEmoji",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Emoji",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsEmoji",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsEmoji } from '@leyyo/rule-format';\n\nclass ReviewDto {\n  @Field('string')\n  @IsEmoji()\n  reaction!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Emoji, leyyo } from '@leyyo/rule-types';\n\ninterface ReviewDto {\n  reaction: Emoji; // or string & leyyo.IsEmoji\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"reaction\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsEmoji\"\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input ReviewInput {\n  reaction: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.rule.IsLowercase",
       "name": "IsLowercase",
       "package": "@leyyo/rule-format",
@@ -1112,6 +1138,32 @@
       "graphql": {
         "emits": "description",
         "code": "input PersonInput {\n  \"\"\"\n  Pattern /^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$/; Format date\n  \"\"\"\n  birthDate: String!\n\n  \"\"\"\n  Pattern /^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$/; Format date\n  \"\"\"\n  birthDateAsSent: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsLocaleDate",
+      "name": "IsLocaleDate",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "LocaleDate",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsLocaleDate",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsLocaleDate } from '@leyyo/rule-format';\n\nclass InvoiceDto {\n  @Field('string')\n  @IsLocaleDate({ format: 'DD.MM.YYYY' })\n  issuedOn!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { LocaleDate, leyyo } from '@leyyo/rule-types';\n\ninterface InvoiceDto {\n  issuedOn: LocaleDate<{ format: 'DD.MM.YYYY' }>; // or string & leyyo.IsLocaleDate<{ format: 'DD.MM.YYYY' }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"issuedOn\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsLocaleDate\",\n          \"options\": {\n            \"format\": \"DD.MM.YYYY\"\n          }\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input InvoiceInput {\n  issuedOn: String!\n}"
       }
     },
     {
@@ -1760,6 +1812,31 @@
       }
     },
     {
+      "fqn": "leyyo.rule.IsHostname",
+      "name": "IsHostname",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Hostname",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsHostname",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsHostname } from '@leyyo/rule-format';\n\nclass SupplierDto {\n  @Field('string')\n  @IsHostname()\n  smtpHost!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Hostname, leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  smtpHost: Hostname; // or string & leyyo.IsHostname\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"smtpHost\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?=.{1,253}\\\\.?$)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\\\.[a-zA-Z0-9](?:[-0-9a-zA-Z]{0,61}[0-9a-zA-Z])?)*\\\\.?$\",\n    \"format\": \"hostname\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SupplierInput {\n  \"\"\"\n  Pattern /^(?=.{1,253}\\.?$)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[-0-9a-zA-Z]{0,61}[0-9a-zA-Z])?)*\\.?$/; Format hostname\n  \"\"\"\n  smtpHost: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.core.Port",
       "name": "Port",
       "package": "@leyyo/core",
@@ -1832,6 +1909,31 @@
       "graphql": {
         "emits": "description",
         "code": "input BranchInput {\n  \"\"\"\n  Pattern /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/; Format ipv4\n  \"\"\"\n  routerIp: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsIpCidr",
+      "name": "IsIpCidr",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "IpCidr",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsIpCidr",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsIpCidr } from '@leyyo/rule-format';\n\nclass BranchDto {\n  @Field('string')\n  @IsIpCidr({ version: 4 })\n  allowedRange!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { IpCidr, leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  allowedRange: IpCidr<{ version: 4 }>; // or string & leyyo.IsIpCidr<{ version: 4 }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"allowedRange\": {\n    \"type\": \"string\",\n    \"pattern\": \"^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\\\/([0-9]|[1-2][0-9]|3[0-2])$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input BranchInput {\n  \"\"\"\n  Pattern /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\/([0-9]|[1-2][0-9]|3[0-2])$/\n  \"\"\"\n  allowedRange: String!\n}"
       }
     },
     {
@@ -2033,6 +2135,32 @@
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
         "code": "input AttachmentInput {\n  path: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsFolder",
+      "name": "IsFolder",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Folder",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsFolder",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsFolder } from '@leyyo/rule-format';\n\nclass BackupDto {\n  @Field('string')\n  @IsFolder({ absolute: true })\n  targetFolder!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Folder, leyyo } from '@leyyo/rule-types';\n\ninterface BackupDto {\n  targetFolder: Folder<{ absolute: true }>; // or string & leyyo.IsFolder<{ absolute: true }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"targetFolder\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsFolder\",\n          \"options\": {\n            \"absolute\": true\n          }\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input BackupInput {\n  targetFolder: String!\n}"
       }
     },
     {
@@ -2288,6 +2416,56 @@
       }
     },
     {
+      "fqn": "leyyo.rule.IsXid",
+      "name": "IsXid",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Xid",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsXid",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsXid } from '@leyyo/rule-format';\n\nclass RentalDto {\n  @Field('string')\n  @IsXid()\n  traceId!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Xid, leyyo } from '@leyyo/rule-types';\n\ninterface RentalDto {\n  traceId: Xid; // or string & leyyo.IsXid\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"traceId\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[0-9a-vA-V]{20}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input RentalInput {\n  \"\"\"Pattern /^[0-9a-vA-V]{20}$/\"\"\"\n  traceId: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsKsuid",
+      "name": "IsKsuid",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Ksuid",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsKsuid",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsKsuid } from '@leyyo/rule-format';\n\nclass WebhookDto {\n  @Field('string')\n  @IsKsuid()\n  eventId!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Ksuid, leyyo } from '@leyyo/rule-types';\n\ninterface WebhookDto {\n  eventId: Ksuid; // or string & leyyo.IsKsuid\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"eventId\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Za-z0-9]{27}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input WebhookInput {\n  \"\"\"Pattern /^[A-Za-z0-9]{27}$/\"\"\"\n  eventId: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.rule.IsUrn",
       "name": "IsUrn",
       "package": "@leyyo/rule-format",
@@ -2514,6 +2692,31 @@
       }
     },
     {
+      "fqn": "leyyo.rule.IsCardExpiry",
+      "name": "IsCardExpiry",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "CardExpiry",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsCardExpiry",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsCardExpiry } from '@leyyo/rule-format';\n\nclass OrderDto {\n  @Field('string')\n  @IsCardExpiry()\n  cardExpiry!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { CardExpiry, leyyo } from '@leyyo/rule-types';\n\ninterface OrderDto {\n  cardExpiry: CardExpiry; // or string & leyyo.IsCardExpiry\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"cardExpiry\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?:0[1-9]|1[0-2])\\\\/[0-9]{2}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input OrderInput {\n  \"\"\"Pattern /^(?:0[1-9]|1[0-2])\\/[0-9]{2}$/\"\"\"\n  cardExpiry: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.rule.IsBic",
       "name": "IsBic",
       "package": "@leyyo/rule-format",
@@ -2536,6 +2739,157 @@
       "graphql": {
         "emits": "description",
         "code": "input SupplierInput {\n  \"\"\"Pattern /^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/\"\"\"\n  bic: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsVatNumber",
+      "name": "IsVatNumber",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "VatNumber",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsVatNumber",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsVatNumber } from '@leyyo/rule-format';\n\nclass SupplierDto {\n  @Field('string')\n  @IsVatNumber({ country: 'DE' })\n  vatNumber!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { VatNumber, leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  vatNumber: VatNumber<{ country: 'DE' }>; // or string & leyyo.IsVatNumber<{ country: 'DE' }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"vatNumber\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsVatNumber\",\n          \"options\": {\n            \"country\": \"DE\"\n          }\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input SupplierInput {\n  vatNumber: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsLei",
+      "name": "IsLei",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Lei",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsLei",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsLei } from '@leyyo/rule-format';\n\nclass SupplierDto {\n  @Field('string')\n  @IsLei()\n  lei!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Lei, leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  lei: Lei; // or string & leyyo.IsLei\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"lei\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[0-9A-Z]{18}[0-9]{2}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SupplierInput {\n  \"\"\"Pattern /^[0-9A-Z]{18}[0-9]{2}$/\"\"\"\n  lei: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsIsin",
+      "name": "IsIsin",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Isin",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsIsin",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsIsin } from '@leyyo/rule-format';\n\nclass SupplierDto {\n  @Field('string')\n  @IsIsin()\n  shareIsin!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Isin, leyyo } from '@leyyo/rule-types';\n\ninterface SupplierDto {\n  shareIsin: Isin; // or string & leyyo.IsIsin\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"shareIsin\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Z]{2}[0-9A-Z]{9}[0-9]$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SupplierInput {\n  \"\"\"Pattern /^[A-Z]{2}[0-9A-Z]{9}[0-9]$/\"\"\"\n  shareIsin: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsGtin",
+      "name": "IsGtin",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Gtin",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsGtin",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsGtin } from '@leyyo/rule-format';\n\nclass BikeDto {\n  @Field('string')\n  @IsGtin({ length: 14 })\n  gtin!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Gtin, leyyo } from '@leyyo/rule-types';\n\ninterface BikeDto {\n  gtin: Gtin<{ length: 14 }>; // or string & leyyo.IsGtin<{ length: 14 }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"gtin\": {\n    \"type\": \"string\",\n    \"pattern\": \"^(?:[0-9]{14})$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input BikeInput {\n  \"\"\"Pattern /^(?:[0-9]{14})$/\"\"\"\n  gtin: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsEan13",
+      "name": "IsEan13",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Ean13",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsEan13",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsEan13 } from '@leyyo/rule-format';\n\nclass BikeModelDto {\n  @Field('string')\n  @IsEan13()\n  ean!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Ean13, leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  ean: Ean13; // or string & leyyo.IsEan13\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"ean\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[0-9]{13}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input BikeModelInput {\n  \"\"\"Pattern /^[0-9]{13}$/\"\"\"\n  ean: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsUpc",
+      "name": "IsUpc",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Upc",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsUpc",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsUpc } from '@leyyo/rule-format';\n\nclass BikeModelDto {\n  @Field('string')\n  @IsUpc()\n  upc!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Upc, leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  upc: Upc; // or string & leyyo.IsUpc\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"upc\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[0-9]{12}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input BikeModelInput {\n  \"\"\"Pattern /^[0-9]{12}$/\"\"\"\n  upc: String!\n}"
       }
     },
     {
@@ -2583,6 +2937,31 @@
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
         "code": "input CityInput {\n  country: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsSubdivision",
+      "name": "IsSubdivision",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Subdivision",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsSubdivision",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsSubdivision } from '@leyyo/rule-format';\n\nclass CityDto {\n  @Field('string')\n  @IsSubdivision()\n  province!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Subdivision, leyyo } from '@leyyo/rule-types';\n\ninterface CityDto {\n  province: Subdivision; // or string & leyyo.IsSubdivision\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"province\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Z]{2}-[0-9A-Z]{1,3}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input CityInput {\n  \"\"\"Pattern /^[A-Z]{2}-[0-9A-Z]{1,3}$/\"\"\"\n  province: String!\n}"
       }
     },
     {
@@ -2680,6 +3059,57 @@
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
         "code": "input PersonInput {\n  language: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsLanguage",
+      "name": "IsLanguage",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "LanguageCode",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsLanguage",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsLanguage } from '@leyyo/rule-format';\n\nclass TextChangeDto {\n  @Field('string')\n  @IsLanguage()\n  language!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { LanguageCode, leyyo } from '@leyyo/rule-types';\n\ninterface TextChangeDto {\n  language: LanguageCode; // or string & leyyo.IsLanguage\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"language\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[a-z]{2}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input TextChangeInput {\n  \"\"\"Pattern /^[a-z]{2}$/\"\"\"\n  language: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsPostalCode",
+      "name": "IsPostalCode",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "PostalCode",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsPostalCode",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsPostalCode } from '@leyyo/rule-format';\n\nclass BranchDto {\n  @Field('string')\n  @IsPostalCode({ country: 'TR' })\n  postalCode!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { PostalCode, leyyo } from '@leyyo/rule-types';\n\ninterface BranchDto {\n  postalCode: PostalCode<{ country: 'TR' }>; // or string & leyyo.IsPostalCode<{ country: 'TR' }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"postalCode\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsPostalCode\",\n          \"options\": {\n            \"country\": \"TR\"\n          }\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input BranchInput {\n  postalCode: String!\n}"
       }
     },
     {
@@ -2885,6 +3315,32 @@
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
         "code": "input ReviewInput {\n  magazineIssn: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsIsbn",
+      "name": "IsIsbn",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Isbn",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsIsbn",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsIsbn } from '@leyyo/rule-format';\n\nclass BikeModelDto {\n  @Field('string')\n  @IsIsbn({ version: 13 })\n  manualIsbn!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Isbn, leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  manualIsbn: Isbn<{ version: 13 }>; // or string & leyyo.IsIsbn<{ version: 13 }>\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"manualIsbn\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsIsbn\",\n          \"options\": {\n            \"version\": 13\n          }\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input BikeModelInput {\n  manualIsbn: String!\n}"
       }
     },
     {
@@ -3172,6 +3628,31 @@
       }
     },
     {
+      "fqn": "leyyo.rule.IsBase64Url",
+      "name": "IsBase64Url",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Base64Url",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsBase64Url",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsBase64Url } from '@leyyo/rule-format';\n\nclass WebhookDto {\n  @Field('string')\n  @IsBase64Url()\n  signature!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Base64Url, leyyo } from '@leyyo/rule-types';\n\ninterface WebhookDto {\n  signature: Base64Url; // or string & leyyo.IsBase64Url\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"signature\": {\n    \"type\": \"string\",\n    \"contentEncoding\": \"base64url\",\n    \"pattern\": \"^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input WebhookInput {\n  \"\"\"Pattern /^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/\"\"\"\n  signature: String!\n}"
+      }
+    },
+    {
       "fqn": "leyyo.rule.IsHexadecimal",
       "name": "IsHexadecimal",
       "package": "@leyyo/rule-format",
@@ -3220,6 +3701,108 @@
         "emits": "nothing",
         "note": "No counterpart in the schema: the field keeps its plain type.",
         "code": "input BrandInput {\n  logoUri: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsUtf8",
+      "name": "IsUtf8",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Utf8",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsUtf8",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsUtf8 } from '@leyyo/rule-format';\n\nclass TextChangeDto {\n  @Field('string')\n  @IsUtf8()\n  text!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Utf8, leyyo } from '@leyyo/rule-types';\n\ninterface TextChangeDto {\n  text: Utf8; // or string & leyyo.IsUtf8\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"text\": {\n    \"type\": \"string\",\n    \"x-leyyo\": {\n      \"rules\": [\n        {\n          \"rule\": \"leyyo.rule.IsUtf8\"\n        }\n      ]\n    }\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input TextChangeInput {\n  text: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsJsonText",
+      "name": "IsJsonText",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "JsonText",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsJsonText",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsJsonText } from '@leyyo/rule-format';\n\nclass WebhookDto {\n  @Field('string')\n  @IsJsonText()\n  payload!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { JsonText, leyyo } from '@leyyo/rule-types';\n\ninterface WebhookDto {\n  payload: JsonText; // or string & leyyo.IsJsonText\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"payload\": {\n    \"type\": \"string\",\n    \"contentMediaType\": \"application/json\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "nothing",
+        "note": "No counterpart in the schema: the field keeps its plain type.",
+        "code": "input WebhookInput {\n  payload: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsJwt",
+      "name": "IsJwt",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Jwt",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsJwt",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsJwt } from '@leyyo/rule-format';\n\nclass SessionDto {\n  @Field('string')\n  @IsJwt()\n  token!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Jwt, leyyo } from '@leyyo/rule-types';\n\ninterface SessionDto {\n  token: Jwt; // or string & leyyo.IsJwt\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"token\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]*$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SessionInput {\n  \"\"\"Pattern /^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*$/\"\"\"\n  token: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.IsHttpHeaderName",
+      "name": "IsHttpHeaderName",
+      "package": "@leyyo/rule-format",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "HttpHeaderName",
+        "isBranded": false
+      },
+      "tag": "leyyo.IsHttpHeaderName",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsHttpHeaderName } from '@leyyo/rule-format';\n\nclass WebhookDto {\n  @Field('string')\n  @IsHttpHeaderName()\n  signatureHeader!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { HttpHeaderName, leyyo } from '@leyyo/rule-types';\n\ninterface WebhookDto {\n  signatureHeader: HttpHeaderName; // or string & leyyo.IsHttpHeaderName\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"signatureHeader\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[!#$%&'*+\\\\-.^_`|~0-9A-Za-z]+$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input WebhookInput {\n  \"\"\"Pattern /^[!#$%&'*+\\-.^_`|~0-9A-Za-z]+$/\"\"\"\n  signatureHeader: String!\n}"
       }
     },
     {

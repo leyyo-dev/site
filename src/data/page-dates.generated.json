@@ -771,7 +771,7 @@
       "title": "ORM adapters",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797981135
+      "at": 1797981202
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -939,7 +939,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797981135
+      "at": 1797981202
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -1106,8 +1106,8 @@
     "/validators/": {
       "title": "Validators",
       "published": "2026-11-22",
-      "updated": "2026-12-17",
-      "at": 1797511335
+      "updated": "2026-12-23",
+      "at": 1797981871
     },
     "/vector/": {
       "title": "Vector stores",
