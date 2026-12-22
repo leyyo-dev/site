@@ -765,13 +765,13 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1797982409
+      "at": 1797982492
     },
     "/orm/": {
       "title": "ORM adapters",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797982409
+      "at": 1797982492
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -783,7 +783,7 @@
       "title": "Outbox",
       "published": "2026-12-07",
       "updated": "2026-12-23",
-      "at": 1797982409
+      "at": 1797982492
     },
     "/overrider/": {
       "title": "Overrider",
@@ -939,7 +939,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797982409
+      "at": 1797982901
     },
     "/standards/": {
       "title": "Standards the code follows",
