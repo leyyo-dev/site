@@ -26,14 +26,14 @@
     "/behind-a-gateway/": {
       "title": "Behind a gateway",
       "published": "2026-11-22",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/bucket/": {
       "title": "Object storage",
@@ -146,8 +146,8 @@
     "/data-protection/": {
       "title": "Data protection",
       "published": "2026-11-25",
-      "updated": "2026-12-17",
-      "at": 1797511335
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/data-sources/": {
       "title": "How data sources work",
@@ -242,8 +242,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-17",
-      "at": 1797540539
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -308,8 +308,8 @@
     "/glossary/": {
       "title": "Glossary",
       "published": "2026-11-27",
-      "updated": "2026-12-17",
-      "at": 1797540539
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/graphdb/": {
       "title": "Graph databases",
@@ -332,8 +332,8 @@
     "/handlers/": {
       "title": "Handlers and middleware",
       "published": "2026-11-22",
-      "updated": "2026-12-02",
-      "at": 1796220604
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/health-metrics-traces/": {
       "title": "Health, metrics and traces",
@@ -344,8 +344,8 @@
     "/history/": {
       "title": "Record history",
       "published": "2026-11-25",
-      "updated": "2026-11-28",
-      "at": 1795866200
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -363,7 +363,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797984047
+      "at": 1797987507
     },
     "/hub/": {
       "title": "The hub",
@@ -386,14 +386,14 @@
     "/lazy-loading/": {
       "title": "Lazy loading",
       "published": "2026-11-22",
-      "updated": "2026-12-02",
-      "at": 1796216889
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/legacy-systems/": {
       "title": "Legacy systems",
       "published": "2026-11-25",
-      "updated": "2026-12-03",
-      "at": 1796291150
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/lifecycle/": {
       "title": "Lifecycle and shutdown",
@@ -746,8 +746,8 @@
     "/mqtt/": {
       "title": "MQTT",
       "published": "2026-11-22",
-      "updated": "2026-11-28",
-      "at": 1795873902
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/newsletter/": {
       "title": "Newsletter",
@@ -765,7 +765,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1797982492
+      "at": 1797987507
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -794,8 +794,8 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-17",
-      "at": 1797541181
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/packages/": {
       "title": "Packages",
@@ -806,8 +806,8 @@
     "/payments/": {
       "title": "Payments",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795787756
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/personal-data/": {
       "title": "Personal data",
@@ -860,8 +860,8 @@
     "/reading-headers/": {
       "title": "Reading headers",
       "published": "2026-11-22",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/records/": {
       "title": "Records",
@@ -879,7 +879,7 @@
       "title": "Remote client",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797984047
+      "at": 1797984160
     },
     "/resilience/": {
       "title": "Retries and circuit breakers",
@@ -1107,7 +1107,7 @@
       "title": "Validators",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797981946
+      "at": 1797987507
     },
     "/vector/": {
       "title": "Vector stores",
@@ -1154,8 +1154,8 @@
     "/websocket/": {
       "title": "WebSocket",
       "published": "2026-11-25",
-      "updated": "2026-12-02",
-      "at": 1796219923
+      "updated": "2026-12-23",
+      "at": 1797987507
     },
     "/which-one/": {
       "title": "Which one to use",

@@ -69,7 +69,7 @@
       }
     },
     "brokers": {
-      "next": 26,
+      "next": 27,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -95,7 +95,8 @@
         "brokers-tracing": { "n": 22 },
         "brokers-push": { "n": 23 },
         "brokers-connection-scope": { "n": 24 },
-        "brokers-lazy-isolated": { "n": 25 }
+        "brokers-lazy-isolated": { "n": 25 },
+        "brokers-deadline": { "n": 26 }
       }
     },
     "bucket": {
@@ -504,7 +505,7 @@
       }
     },
     "entity": {
-      "next": 58,
+      "next": 60,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -562,7 +563,9 @@
         "entity-lifecycle-hooks": { "n": 54 },
         "entity-json-patch": { "n": 55 },
         "entity-page-tokens": { "n": 56 },
-        "entity-units": { "n": 57 }
+        "entity-units": { "n": 57 },
+        "entity-transactions": { "n": 58 },
+        "entity-update-many": { "n": 59 }
       }
     },
     "error-reports": {
@@ -810,7 +813,7 @@
       }
     },
     "handlers": {
-      "next": 13,
+      "next": 14,
       "examples": {
         "handlers-route": { "n": 1 },
         "handlers-route-invalid": { "n": 2, "gone": true },
@@ -823,11 +826,12 @@
         "handlers-transport-tools-durations": { "n": 9 },
         "handlers-transport-tools-time": { "n": 10, "gone": true },
         "handlers-author-options": { "n": 11 },
-        "handlers-author-options-tags": { "n": 12 }
+        "handlers-author-options-tags": { "n": 12 },
+        "handlers-command": { "n": 13 }
       }
     },
     "headers": {
-      "next": 22,
+      "next": 23,
       "examples": {
         "headers-caller": { "n": 1 },
         "headers-language": { "n": 2 },
@@ -849,7 +853,8 @@
         "gateway-trust": { "n": 18 },
         "gateway-format": { "n": 19 },
         "headers-time-zone": { "n": 20 },
-        "headers-client-hints": { "n": 21 }
+        "headers-client-hints": { "n": 21 },
+        "headers-geo-wide": { "n": 22 }
       }
     },
     "history": {
@@ -900,7 +905,7 @@
       }
     },
     "http-api": {
-      "next": 32,
+      "next": 33,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -932,7 +937,8 @@
         "http-api-input-interface-headers": { "n": 28 },
         "http-api-route-options": { "n": 29 },
         "http-api-input-for": { "n": 30 },
-        "http-api-route-patterns": { "n": 31 }
+        "http-api-route-patterns": { "n": 31 },
+        "http-api-add-raw-path": { "n": 32 }
       }
     },
     "hub": {
@@ -2139,7 +2145,7 @@
       }
     },
     "websocket": {
-      "next": 21,
+      "next": 22,
       "examples": {
         "websocket-first-socket": { "n": 1 },
         "websocket-connections": { "n": 2 },
@@ -2160,7 +2166,8 @@
         "websocket-contract-start": { "n": 17 },
         "websocket-contract-app": { "n": 18 },
         "websocket-lazy-controller": { "n": 19 },
-        "websocket-auth-renewal": { "n": 20 }
+        "websocket-auth-renewal": { "n": 20 },
+        "websocket-socket-io-polling": { "n": 21 }
       }
     },
     "widecolumn": {

@@ -431,7 +431,6 @@
     "IsSemVer",
     "IsSlug",
     "IsSubdivision",
-    "IsTckn",
     "IsTrimmed",
     "IsUlid",
     "IsUnixTimestamp",

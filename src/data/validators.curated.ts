@@ -942,13 +942,29 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     zod: 'z.iban()',
   },
   {
-    fqn: 'leyyo.rule.IsTckn',
+    fqn: 'leyyo.rule.tr.IsTckn',
     family: 'format',
     checks:
-      'A Turkish citizen number (T.C. kimlik numarası): eleven digits, the first not 0, with right check digits. It says nothing about whether the number was given to anyone.',
+      'A Turkish citizen number (T.C. kimlik numarası): eleven digits, the first not 0, with right check digits. It says nothing about whether the number was given to anyone. Its type is `Tckn`.',
     example: { dto: 'velo.people.Person', field: 'citizenNumber', type: 'string' },
     cv: "@IsIdentityCard('TR')",
     nestNote: 'zod has none; a .refine() with the check digits written by hand',
+  },
+  {
+    fqn: 'leyyo.rule.tr.IsVkn',
+    family: 'format',
+    checks:
+      'A Turkish tax number, VKN (vergi kimlik numarası): ten digits, the last a right check digit. It says nothing about whether the number was given to anyone; a person without a tax number of their own uses their citizen number, which is `IsTckn`. Its type is `Vkn`.',
+    example: { dto: 'velo.purchasing.Supplier', field: 'taxNumber', type: 'string' },
+    nestNote: NONE_STRING,
+  },
+  {
+    fqn: 'leyyo.rule.tr.IsMersisNo',
+    family: 'format',
+    checks:
+      'A number of the Turkish trade registry, MERSIS: sixteen digits. It has no check digit of its own and more than one layout, so only the form is checked; spaces and dashes are not taken. Its type is `MersisNo`.',
+    example: { dto: 'velo.purchasing.Supplier', field: 'mersisNo', type: 'string' },
+    nestNote: NONE_STRING,
   },
   {
     fqn: 'leyyo.rule.IsNatural',

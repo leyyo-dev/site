@@ -12,9 +12,9 @@
  * What it reads and runs:
  * - the public validators: the `validator` entries of every `dist/leyyo.manifest.json` with
  *   `isExported` (name, FQN, package, targets);
- * - the tags and format types of `@leyyo/rule-types` (`workspaces/types/src/tags.ts`,
- *   `formats.ts` of leyyo/rule-mono): which one names the validator's FQN, and whether it is
- *   branded (`Format`) or only constrained (`Constrained`);
+ * - the tags and format types of the rule packages of leyyo/rule-mono (`src/tags.ts` and
+ *   `formats.ts` of `@leyyo/rule-types`, `@leyyo/rule-tr/types`, ...): which one names the
+ *   validator's FQN, and whether it is branded (`Format`) or only constrained (`Constrained`);
  * - `src/data/validators.curated.ts`: the family, the example (field, `@Field` type, argument)
  *   and the NestJS line, which the code can't say;
  * - then it writes each example as a DTO class, compiles it with TypeScript and runs it against
@@ -29,7 +29,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const {
   SITE,
-  RULE_TYPES,
+  ruleTypeSources,
   dtoOf,
   workspaces,
   linkPackages,
@@ -62,21 +62,40 @@ const PRIMITIVE_TS = { string: 'string', number: 'number', boolean: 'boolean', b
 // ---------------------------------------------------------------------------------------------
 // What the code says: format types (the manifests and the tags are read by catalog.cjs)
 
-/** The format types of `@leyyo/rule-types`, by FQN: `{ name, hasOptions, isBranded, primitive }`. */
+/**
+ * The format types of the packages with rule tags (`@leyyo/rule-types`, `@leyyo/rule-tr/types`),
+ * by FQN: `{ name, hasOptions, isBranded, primitive, module }`.
+ */
 function formatsByFqn() {
-  const text = fs.readFileSync(path.join(RULE_TYPES, 'formats.ts'), 'utf8').replace(/\s+/g, ' ');
   const map = new Map();
-  const re =
-    /export type (\w+)(<[^=]*?(?:= [^>]*?)?>)? = (Format|Constrained)<\s*'([^']+)'\s*(?:,\s*(\w+)\s*)?(?:,\s*(\w+)\s*)?>/g;
-  for (let m = re.exec(text); m; m = re.exec(text)) {
-    map.set(m[4], {
-      name: m[1],
-      hasOptions: m[5] !== undefined && m[5] !== 'undefined',
-      isBranded: m[3] === 'Format',
-      primitive: m[6] ?? 'string',
-    });
+  for (const { src, module } of ruleTypeSources()) {
+    const file = path.join(src, 'formats.ts');
+    if (!fs.existsSync(file)) continue;
+    const text = fs.readFileSync(file, 'utf8').replace(/\s+/g, ' ');
+    const re =
+      /export type (\w+)(<[^=]*?(?:= [^>]*?)?>)? = (Format|Constrained)<\s*'([^']+)'\s*(?:,\s*(\w+)\s*)?(?:,\s*(\w+)\s*)?>/g;
+    for (let m = re.exec(text); m; m = re.exec(text)) {
+      map.set(m[4], {
+        name: m[1],
+        hasOptions: m[5] !== undefined && m[5] !== 'undefined',
+        isBranded: m[3] === 'Format',
+        primitive: m[6] ?? 'string',
+        module,
+      });
+    }
   }
   return map;
+}
+
+/** The `import type` lines of names by their module: `[['Tckn', '@leyyo/rule-tr/types'], ...]`. */
+function typeImports(pairs) {
+  const byModule = new Map();
+  for (const [name, module] of pairs) {
+    const names = byModule.get(module) ?? [];
+    if (!names.includes(name)) names.push(name);
+    byModule.set(module, names);
+  }
+  return [...byModule].map(([module, names]) => `import type { ${names.join(', ')} } from '${module}';`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -111,7 +130,7 @@ function plan(v, curated, tag, format) {
   }
   let tagType;
   if (tag && (ex.args === undefined || (tag.hasOptions && typeArg !== undefined))) {
-    tagType = `${fieldTs} & leyyo.${tag.name}${ex.args === undefined ? '' : `<${typeArg}>`}`;
+    tagType = `${fieldTs} & ${tag.ns}.${tag.name}${ex.args === undefined ? '' : `<${typeArg}>`}`;
   }
   return {
     kind: 'field',
@@ -121,6 +140,7 @@ function plan(v, curated, tag, format) {
     fieldTs,
     format,
     formatType,
+    tag,
     tagType,
     dto,
   };
@@ -207,9 +227,9 @@ function interfaceBox(p, v, curated) {
     return {
       form: 'tag',
       code: [
-        `import type { leyyo } from '@leyyo/rule-types';`,
+        ...typeImports([[p.tag.ns, p.tag.module]]),
         '',
-        `interface ${p.dto.name} extends leyyo.${p.tag.name}<${p.typeArg}> {`,
+        `interface ${p.dto.name} extends ${p.tag.ns}.${p.tag.name}<${p.typeArg}> {`,
         ...fields,
         '}',
       ].join('\n'),
@@ -217,20 +237,20 @@ function interfaceBox(p, v, curated) {
   }
   if (p.formatType !== undefined) {
     const lines = [`  ${p.field}: ${p.formatType};`];
-    const names = [p.formatType.replace(/<.*$/, '')];
+    const names = [[p.formatType.replace(/<.*$/, ''), p.format.module]];
     if (p.format.isBranded) {
       if (p.tagType !== undefined) {
         lines.push(`  ${p.field}AsSent: ${p.tagType};`);
-        names.push('leyyo');
+        names.push([p.tag.ns, p.tag.module]);
       }
     } else if (p.tagType !== undefined) {
       lines[0] += ` // or ${p.tagType}`;
-      names.push('leyyo');
+      names.push([p.tag.ns, p.tag.module]);
     }
     return {
       form: 'format',
       code: [
-        `import type { ${names.join(', ')} } from '@leyyo/rule-types';`,
+        ...typeImports(names),
         '',
         `interface ${p.dto.name} {`,
         ...lines,
@@ -243,7 +263,7 @@ function interfaceBox(p, v, curated) {
       form: 'tag',
       ...(curated.brokenFormat === undefined ? {} : { note: `Tag form: ${curated.brokenFormat}.` }),
       code: [
-        `import type { leyyo } from '@leyyo/rule-types';`,
+        ...typeImports([[p.tag.ns, p.tag.module]]),
         '',
         `interface ${p.dto.name} {`,
         `  ${p.field}: ${p.tagType};`,
@@ -428,7 +448,7 @@ async function main(isCheck) {
       package: v.package,
       targets: v.targets,
       ...(p.kind === 'field' && p.format ? { format: { name: p.format.name, isBranded: p.format.isBranded } } : {}),
-      ...(tags.has(v.fqn) ? { tag: `leyyo.${tags.get(v.fqn).name}` } : {}),
+      ...(tags.has(v.fqn) ? { tag: `${tags.get(v.fqn).ns}.${tags.get(v.fqn).name}` } : {}),
       decorator: decoratorBox(p, v, c),
       interface: iface,
       jsonSchema,

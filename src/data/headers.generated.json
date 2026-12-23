@@ -154,6 +154,16 @@
         "code": "[\n  \"$.country\",\n  \"$.timeZone\"\n]"
       }
     ],
+    "headers-geo-wide": [
+      {
+        "label": "price",
+        "code": "{\n  \"amount\": 1250.5,\n  \"currency\": \"TRY\",\n  \"values\": {\n    \"USD\": 36.39,\n    \"EUR\": 33.51,\n    \"TRY\": 1250.5\n  }\n}"
+      },
+      {
+        "label": "dueAt",
+        "code": "{\n  \"date\": \"2026-12-10T22:30:00Z\",\n  \"timeZone\": \"Europe/Istanbul\",\n  \"values\": {\n    \"America/New_York\": \"2026-12-10T17:30:00-05:00\",\n    \"Europe/Istanbul\": \"2026-12-11T01:30:00+03:00\"\n  }\n}"
+      }
+    ],
     "headers-query": [
       {
         "label": "callback.body",

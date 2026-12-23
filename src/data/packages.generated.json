@@ -3335,6 +3335,40 @@
           ]
         },
         {
+          "name": "@leyyo/payment-payout",
+          "description": "Payouts to third parties for the Leyyo payment providers: the base of the payout drivers, with lifecycle, pool, setup, request checks, idempotency keys, verified notifications, errors and metrics",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "payment",
+            "payout"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-payout-paypal",
+          "description": "The PayPal Payouts driver of the Leyyo payouts: its Payouts API v1 for payouts to an e-mail address, a phone number or a PayPal account, through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "payment",
+            "payout",
+            "paypal",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/payment-payout-razorpay",
+          "description": "The RazorpayX driver of the Leyyo payouts: its Payouts API for payouts to a fund account or a bank account, through HttpClient of @leyyo/http, without the SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "payment",
+            "payout",
+            "razorpay",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/payment-paypal",
           "description": "The PayPal driver of the Leyyo payment providers: Orders v2, captures and refunds with an OAuth token, and verified webhooks through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -3816,6 +3850,17 @@
             "rule",
             "standard-schema",
             "validation"
+          ]
+        },
+        {
+          "name": "@leyyo/rule-tr",
+          "description": "The field rules of Turkey for the Leyyo platform: citizen numbers (TCKN), tax numbers (VKN) and MERSIS numbers, their format types and rule tags",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "rule",
+            "validator",
+            "turkey"
           ]
         },
         {

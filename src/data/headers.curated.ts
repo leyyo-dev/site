@@ -681,9 +681,9 @@ await app.stop(); // hide`,
   },
   {
     id: 'geo',
-    label: '@leyyo/caller-geo: countries, currencies and time zones',
+    label: '@leyyo/caller-geo: countries, currencies, time zones and wide values',
     summary:
-      "The reference data behind `caller.country` and `caller.timeZone`: countries (ISO 3166-1), currencies (ISO 4217) and time zones (IANA), looked up in any form (`tr`, `TUR`, `792`), with country names in a language, and validators for DTO fields that take only the canonical form. `ExchangeCurrencyItems` lists the currencies every amount of a money dimension (`MoneyDimension`) is stored in (`@Exchange` of `@leyyo/entity`): `try`, `usd`, `eur`, `inr`, in lower case; it may grow but never shrinks, since stored amounts keep the currencies they were written in. `TimeZoneItems` (`leyyo.caller.TimeZone`) is the list of IANA time zones of the running engine, `Intl.supportedValuesOf('timeZone')`, the lookup of a time zone field: the time zone database changes several times a year, so the list is the engine’s and not a fixed one, and `TimeZone` of `@leyyo/caller-types` stays a string. The libraries `geo` reads are re-exported so an application uses the same data and versions: `isoCountries` (i18n-iso-countries: codes and names), `countryToCurrency` (country-to-currency: the currency of a country), `currencyCodes` (currency-codes: ISO 4217) and `countriesAndTimezones` (countries-and-timezones: the IANA zones of a country). Two `@IsCountry` exist, and they differ on purpose: the one of `@leyyo/caller-geo` (`leyyo.caller.IsCountry`) takes only alpha-2 in upper case (`TR`) and checks it against the data of `geo`, so a code that passes is always found by `geo.findCountry` and is stored in one spelling; the one of `@leyyo/rule-format` (`leyyo.rule.IsCountry`) takes alpha-2, or alpha-3 with `{ alpha: 3 }`, lets lower case pass (`tr`) and checks with validator.js, and puts its pattern and samples into the schema. Take the caller one when the code is looked up with `geo` afterwards or must be stored in one form; take the rule-format one for a plain code field that needs alpha-3 or a looser case, or in an application without `geo`. The same holds for the two `@IsCurrency` (caller-geo 2.0.7).",
+      "The reference data behind `caller.country` and `caller.timeZone`: countries (ISO 3166-1), currencies (ISO 4217) and time zones (IANA), looked up in any form (`tr`, `TUR`, `792`), with country names in a language, and validators for DTO fields that take only the canonical form. `ExchangeCurrencyItems` lists the currencies every amount of a money dimension (`MoneyDimension`) is stored in (`@Exchange` of `@leyyo/entity`): `try`, `usd`, `eur`, `inr`, in lower case; it may grow but never shrinks, since stored amounts keep the currencies they were written in. `TimeZoneItems` (`leyyo.caller.TimeZone`) is the list of IANA time zones of the running engine, `Intl.supportedValuesOf('timeZone')`, the lookup of a time zone field: the time zone database changes several times a year, so the list is the engine’s and not a fixed one, and `TimeZone` of `@leyyo/caller-types` stays a string. The libraries `geo` reads are re-exported so an application uses the same data and versions: `isoCountries` (i18n-iso-countries: codes and names), `countryToCurrency` (country-to-currency: the currency of a country), `currencyCodes` (currency-codes: ISO 4217) and `countriesAndTimezones` (countries-and-timezones: the IANA zones of a country). Two `@IsCountry` exist, and they differ on purpose: the one of `@leyyo/caller-geo` (`leyyo.caller.IsCountry`) takes only alpha-2 in upper case (`TR`) and checks it against the data of `geo`, so a code that passes is always found by `geo.findCountry` and is stored in one spelling; the one of `@leyyo/rule-format` (`leyyo.rule.IsCountry`) takes alpha-2, or alpha-3 with `{ alpha: 3 }`, lets lower case pass (`tr`) and checks with validator.js, and puts its pattern and samples into the schema. Take the caller one when the code is looked up with `geo` afterwards or must be stored in one form; take the rule-format one for a plain code field that needs alpha-3 or a looser case, or in an application without `geo`. The same holds for the two `@IsCurrency` (caller-geo 2.0.7). Wide values (caller-geo 2.0.23): a `-wide` field (`money-wide`, `unit-wide`, `date-wide` of `@leyyo/doc-types`) stores what the user entered and, in `values`, the same in every shown currency, unit or time zone (`MoneyWide`, `UnitWide`, `DateWide` of `@leyyo/caller-types`). `wideFiller.fillMoney`, `fillUnit` and `fillDate` fill `values` on the backend, on save (with `@leyyo/entity`, in a hook that runs before a write), so no service writes that arithmetic itself. Why on the backend: a client cannot set a derived value; the value is taken as the client sent it, only the entered parts are read (`amount` and `currency`, `amount` and `unit`, `date` and `timeZone`), and `values` and every other key it came with are dropped. What is filled is `selected` (the field’s option) in its order, then the entered one; the entered amount is kept as it is. Nothing is built in: no rates and no network; the service gives a `WideRateSource` (its own table, its rate service; which day’s rate is its business) and a `WideUnitLookup`, and the rates are asked once per value. `fillMoney` converts in exact decimals (`BigInt`, a rate as a decimal text such as `'0.0291'` preferred) and rounds once, half away from zero, to the minor unit of the target currency (`USD` 2, `JPY` 0, `KWD` 3) or to `precision`; `fillUnit` computes `(amount * factor + offset - targetOffset) / targetFactor` and keeps 12 significant digits; `fillDate` gives each zone the offset it has at that moment, daylight saving time included, from the engine’s time zone data, and answers `date` as the instant in UTC. What cannot be filled is refused by kind, so nothing half-filled is stored: `InvalidWideValueError` (422, params `widget` and `part`) for a value that is not an object, an amount that is not finite, a currency that is no upper-case ISO 4217 code, a unit outside the lookup, a date that is no ISO 8601 instant with `Z` or an offset, or a zone the engine does not know (`+03:00` is no zone); `WideRateMissingError` (503, params `from` and `to`) when the rate source gives no rate above zero for a shown currency; a `DeveloperError` (`leyyo.caller.wide.unknown-selected`, `.invalid-precision`, `.invalid-unit-factor`) for a wrong `selected`, `precision` or unit factor. The error never carries the entered value. `fiscal-wide` is not filled here.",
     examples: [
       {
         id: 'headers-geo',
@@ -736,8 +736,31 @@ try {
   out('fields', error.items.map((i) => i.params['path']));
 }`,
       },
+      {
+        id: 'headers-geo-wide',
+        title: 'An order in lira, listed in dollars and euros',
+        intro:
+          'An order is entered as 1250.50 TRY, due at 01:30 in Istanbul; the list shows it in USD and EUR and in New York time, and a report sums `values.USD`. The service fills those values itself on save, from its own rates, so whatever a client sent in `values` is never read.',
+        kind: 'run',
+        logs: false,
+        code: `// src/orders/order-wide.ts
+import { wideFiller, type WideRateSource } from '@leyyo/caller-geo';
+
+// The rates are the service’s: its own table or its rate service.
+const rates: WideRateSource = { rates: () => ({ USD: '0.0291', EUR: '0.0268' }) };
+
+const body = {
+  price: { amount: 1250.5, currency: 'TRY', values: { USD: 1 } }, // a client’s values are dropped
+  dueAt: { date: '2026-12-10T22:30:00Z', timeZone: 'Europe/Istanbul' },
+};
+
+const price = await wideFiller.fillMoney(body.price, { rates, selected: ['USD', 'EUR'] });
+out('price', price);
+const dueAt = wideFiller.fillDate(body.dueAt, { selected: ['America/New_York'] });
+out('dueAt', dueAt);`,
+      },
     ],
-    nest: 'Nothing built in: i18n-iso-countries, currency-codes and a time zone list added by each service, with checks of your own.',
+    nest: 'Nothing built in: i18n-iso-countries, currency-codes and a time zone list added by each service, with checks of your own; a converted amount is multiplied by a rate with `Math.round(x * 100) / 100` (1.005 becomes 1.00) and zones are formatted with a date library of each service’s choice.',
   },
   {
     id: 'query',

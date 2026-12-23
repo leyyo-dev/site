@@ -298,6 +298,26 @@
         "code": "\"shipped\""
       }
     ],
+    "entity-transactions": [
+      {
+        "label": "refused",
+        "code": "\"city-7 is not sold anymore\""
+      },
+      {
+        "label": "orders",
+        "code": "0"
+      },
+      {
+        "label": "lines",
+        "code": "0"
+      }
+    ],
+    "entity-update-many": [
+      {
+        "label": "updated",
+        "code": "2"
+      }
+    ],
     "entity-events": [
       {
         "label": "event",

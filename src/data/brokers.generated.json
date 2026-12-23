@@ -111,7 +111,7 @@
     "brokers-replay": [
       {
         "label": "replayed",
-        "code": "{\n  \"topic\": \"payments.payment-captured\",\n  \"moved\": 1\n}"
+        "code": "{\n  \"topic\": \"payments.payment-captured\",\n  \"moved\": 1,\n  \"expired\": 0\n}"
       },
       {
         "label": "log line (info)",
@@ -122,6 +122,16 @@
       {
         "label": "log line (info)",
         "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.fleet\",\n  \"message\": \"swap dispatched\",\n  \"fields\": {\n    \"bikeId\": \"b-17\",\n    \"attempt\": 2\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      }
+    ],
+    "brokers-deadline": [
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.broker.BrokerBase\",\n  \"message\": \"a broker message past its deadline is not handled\",\n  \"fields\": {\n    \"broker\": \"main\",\n    \"driver\": \"memory\",\n    \"topic\": \"offers.offer-made\",\n    \"group\": \"rentals.push\",\n    \"attempts\": 0,\n    \"deadline\": \"2026-12-01T08:15:00.000Z\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.push\",\n  \"message\": \"offer pushed\",\n  \"fields\": {\n    \"offerId\": \"o-2\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "brokers-lease": [

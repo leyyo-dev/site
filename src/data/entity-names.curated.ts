@@ -187,6 +187,10 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
         what: 'the type of `repositories`: the repository of each entity class; relations find their targets there',
       },
       {
+        name: 'EntityTransaction, EntityTransactionOptions',
+        what: 'what `repositories.transaction(work, { store })` hands to its work: the name of its record store and `of(cls)`, the repository whose writes join it; the options name the store, `main` when missing',
+      },
+      {
         name: 'RepoOptions, RepoStorage',
         what: 'where a repository keeps its records; `RepoStorage` is the same with the trash records and the events, defaults filled in',
       },
@@ -301,7 +305,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'EntityLoops',
-        what: 'the type of `entityLoops`: the loops the lifecycle starts when the application is ready and stops when it drains, e.g. `entityLoops.add(new EntityWorker())`. Opt-in: a loop not added there is started and stopped by the application',
+        what: 'the type of `entityLoops`: the loops the lifecycle starts when the application is ready and stops when it drains, e.g. `entityLoops.add(new EntityWorker())`. Opt-in: a loop not added there is started and stopped by the application. `tick` is required on every `EntityLoop`; `isTickOnly` is `true` under the isolate host of `backgroundWork`, where a started loop runs only through `tick`',
       },
       {
         name: 'BulkStalledError',

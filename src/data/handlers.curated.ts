@@ -307,6 +307,58 @@ await app.stop(); // hide`,
     nest: '`@Sse()` with an rxjs `Observable<MessageEvent>`; NDJSON is a `StreamableFile` or the response object written by hand.',
   },
   {
+    id: 'commands',
+    level: 'build',
+    label: 'A command of the application’s own command line',
+    summary:
+      'An import, a backfill or a one-off repair needs the application’s config, services and connections, but is run by a person with arguments: `node dist/main.js import-users --file users.csv --dry-run`. `@Command({ name, description, options, help })` of `@leyyo/core` (2.0.267) makes a class such a command: the container creates it (it injects like a service, without `@Injectable`), the start registers it as a task under its name, and the first argument of the process selects it. The class implements `CommandHandler` (`run(options, args)`): `options` cast into the DTO of the command, `args` the arguments that are no options (`import-users a.csv b.csv`, and all after `--`). `name` is kebab-case, dotted when it has an area (`users.import`), never `list` or `help`; `description` is one sentence for `--help`, and `help` one sentence per option, by field name.\n\n**The options are a DTO.** Each field is an option, `--dry-run` for `dryRun`, cast and validated by the same input pipeline as a request (`--batch-size 50` is an integer with its `min` and its default): `--name value` or `--name=value`, a boolean as `--name` or `--no-name`, a list by repeating the option, and `--` ends the options. A command without a DTO takes no options.\n\n**Help and exit codes.** `--help` lists the commands, `<command> --help` its options with their types, defaults and what is required, read from the DTO, and the start ends there. The command runs as a task runs: the bootstrap stage only (no server listens, no consumer takes messages), the command, the shutdown, exit code 0; 1 when `run` throws; 2 for a usage error. A usage error is `CommandUsageError`: a command nothing defines, an option the command does not declare, an option without its value, or options that do not pass the DTO (its first cause is the `ValidationError`); the start prints its message and its `usage` on stderr, without a log line, before anything opens, since it is the caller’s mistake, not a failure of the application. A command is a task, so `leyyo run <command>` reaches it as well.\n\n**From the CLI.** `leyyo g command import-users --fields file:text,batchSize:integer=100` (cli 2.0.150) writes `src/commands/import-users.command.ts`: the options DTO, the `@Command` class with `run()` and its test; `leyyo list commands` shows the commands of an application, or of every workspace of a monorepo, with their descriptions and options, as `--help` writes them, read from the sources without starting anything (the CLI page). Why this way: one way to describe input; the DTO a developer already writes for a body or a query describes the options too, with the same types and rules, and the help cannot drift from what is checked.\n\n**Not proven end to end yet.** The tests of `@Command` run in the core and the tests of the CLI read sources; compiling and running the file and the test `leyyo g command` writes in an application made by `leyyo new`, and `node dist/main.js <command>` there, is still to be done (todo cli-862).',
+    examples: [
+      {
+        id: 'handlers-command',
+        title: 'Importing the riders of a partner from a file',
+        intro:
+          'A partner shop sent its riders as a CSV, and the first import was a script that opened its own database connection with a password copied from a `.env`. Now it is a command of the rentals service: it runs with the service’s config and its `RiderService`, and a wrong option is refused before anything opens.',
+        kind: 'code',
+        code: `// src/commands/import-riders.command.ts
+import { Command, Dto, Field, inject, type CommandHandler } from '@leyyo/core';
+import { RiderService } from '../riders/rider.service.ts';
+
+@Dto()
+class ImportRidersOptions {
+  @Field('leyyo.core.PlainText')
+  file!: string;
+
+  @Field('leyyo.core.Integer<{ min: 1, default: 100 }>')
+  batchSize!: number;
+
+  @Field('boolean | undefined')
+  dryRun?: boolean;
+}
+
+@Command({
+  name: 'import-riders',
+  description: 'Imports riders from a CSV file',
+  options: ImportRidersOptions,
+  help: { file: 'The CSV file to read' },
+})
+export class ImportRidersCommand implements CommandHandler<ImportRidersOptions> {
+  private readonly riders = inject(RiderService);
+
+  async run(options: ImportRidersOptions): Promise<void> {
+    await this.riders.importFile(options.file, { batchSize: options.batchSize, dryRun: options.dryRun === true });
+  }
+}
+
+// $ node dist/main.js import-riders --file riders.csv --batch-size 50 --dry-run   exit code 0
+// $ node dist/main.js import-riders --help                                       its options
+// $ node dist/main.js import-riders --batch-size 0                               exit code 2`,
+        result:
+          'A missing --file or a --batch-size below 1 is a CommandUsageError: its message and the usage on stderr, exit code 2; a run that throws exits with 1.',
+      },
+    ],
+    nest: 'nest-commander adds commands through a second entry and a `CommandFactory`, with its own option parsers next to the DTOs of the routes.',
+  },
+  {
     id: 'transport',
     level: 'extend',
     label: 'A transport of your own',

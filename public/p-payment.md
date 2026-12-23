@@ -525,6 +525,46 @@ the same `paymentSuite` against a fake of its provider.
 
 **payment-e280** payment-t100
 
+### Paying a vendor out (2026-12-23)
+
+**Situation.** At the end of the week the platform pays each bike owner their share of the
+rentals: to a PayPal address in Europe, to a bank account in India. A payout must never go out
+twice, and the platform must learn when one did not arrive.
+
+**In NestJS.** The application calls PayPal's batch API and RazorpayX's payout API by hand, each
+with its own idempotency header, statuses and webhook check; a timeout is retried with a new key
+and the vendor is paid twice.
+
+**What Leyyo offers.** `@leyyo/payment-payout`: `create` sends one payout to a recipient, `get`
+reads it, `verify` maps the provider's signed webhook, with one status list for every driver
+(`@leyyo/payment-payout-paypal`, `@leyyo/payment-payout-razorpay`). An error of `create` carries
+the idempotency key, so the same payout is asked again, never a second one.
+
+```ts
+const payout = payouts.get();
+const made = await payout.create({
+  amount: { value: 1050, currency: 'EUR' },
+  recipient: { kind: 'email', value: owner.paypalEmail },
+  reference: settlement.id,
+  idempotencyKey: settlement.id,
+});
+
+const [event] = await payout.verify({ headers, body: rawBody });
+if (event?.status === 'returned' || event?.status === 'failed') {
+  await settlements.reopen(event.reference, event.failure);
+}
+```
+
+**What it brings.**
+
+- One call and one status list for PayPal Payouts and RazorpayX; the recipient says how it is paid.
+- A payout whose outcome is unknown is an error class of its own, with the key to ask again.
+- Money that came back (`returned`) is told apart from a payout that never left (`failed`).
+
+**payment-u472** payment-t454, payment-t455, payment-t456, payment-t457, payment-t458,
+payment-t459, payment-t460, payment-t461, payment-t462, payment-t463, payment-t464, payment-t465,
+payment-t466, payment-t467, payment-t468, payment-t469, payment-t470
+
 ## Signatures
 
 ```ts

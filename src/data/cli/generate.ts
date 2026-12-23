@@ -107,6 +107,11 @@ export const COMMAND: CliCommand = {
           'an injectable with the lifecycle hooks asked for',
         ],
         [
+          '`command`',
+          '`g command import-users --fields file:text,batchSize:integer=100`',
+          'a command of the application’s command line (`@Command`) in `src/commands`, its options DTO and its test',
+        ],
+        [
           '`overrider`',
           '`g overrider MyPrices --target PriceService [--package x]`',
           'a class that replaces another one',

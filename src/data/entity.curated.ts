@@ -1486,6 +1486,127 @@ out('still there', (await orders.find(order.id))?.status);`,
     nest: 'TypeORM subscribers and `@BeforeInsert`-style listeners on the entity class, which get no injected services without extra wiring and run inside the ORM’s flush; Mongoose middleware per schema; nothing that tells an after-commit hook from one inside the transaction.',
   },
   {
+    id: 'transactions',
+    level: 'scale',
+    label: 'Several records or none, and one patch for every record of a filter',
+    summary:
+      "Every write of a record is a transaction of its own (the record, its unique keys, its outbox events). `repositories.transaction(work, { store })` puts the writes of several records into one. It runs on one record store (`{ store: 'reports' }`, else `main`): every write a repository of that store makes inside the work joins it, through `tx.of(Entity)` or the repository itself, and the work’s value is returned. All or none: an error the work throws rolls back every write with its unique keys and its outbox events, so no lifecycle event, and no history entry made of one, leaves for a write that did not stay; events leave only after the commit, as always, since the relay reads the outbox. The `after*` hooks and the cache work of the writes run once the transaction committed, in the order of the writes, and never after a rollback. Inside the work a repository of the store reads a record by its id through the transaction (`get`, `find`, `getMany`, the target of a relation), past the cache, so a record written there is read as written and an order and its lines go in together; lists, reports, searches and reads by a unique value see only what is committed. A write the store refused inside the transaction (a taken id or unique value, a record changed meanwhile) ends it: it rolls back with that error, also when the work caught it. A write refused before it wrote (`RecordNotFoundError`, a `ValidationError`) may be caught, and the work goes on. A repository of another store cannot join (`leyyo.entity.transaction.other-store`, and everything rolls back); a store whose driver has no transactions is refused before the work runs (`leyyo.entity.transaction.no-transactions`), and a write that joins after the work ended, not awaited there, with `leyyo.entity.transaction.ended`. A transaction inside another one joins it; there are no savepoints. A store may run the work again after a transient conflict, as it does for a single write, so the work does nothing outside the store that cannot be done twice. Why one store: every write was a store transaction already, with its events in the outbox of the same store, and the stores have no two-phase commit. `repo.updateMany(filter, patch, options)` is a bulk job: it changes the fields of `patch` in every live record a list filter matches (checked as `list` checks it), each with a full `update` of its own, so each record gets its rules, hooks, a new revision and its own `{entity}.record-updated`, and the history, the search and the caches follow every one; it returns how many records were updated. The filter needs a search text or a condition (`leyyo.entity.update-many.no-filter`), so no call changes every record by accident. The ids are read first (`batchSize` at a time, 500 by default), then written one by one: a record that leaves the filter by its own change is written once, one gone or out of reach meanwhile is skipped; `pauseMs` and `signal` work as in the other bulk jobs (`BulkOptions`). On its own it is not atomic: an error ends the job and what was written before stays. Inside `repositories.transaction` every update joins it, all or none, the events too; keep such a set small, as the transaction stays open while it runs.",
+    examples: [
+      {
+        id: 'entity-transactions',
+        title: 'An order and its lines go in together, or not at all',
+        intro:
+          'The shop wrote an order, then its lines one by one; when a line failed, the order stayed without it and the warehouse packed half a parcel. Now the order and its lines are one transaction: the second line asks for a bike that is not sold anymore, and nothing of the order stays.',
+        kind: 'run',
+        logs: false,
+        code: `// src/shop/order.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Repo, repositories } from '@leyyo/entity';
+${HARNESS}
+
+const FQN = defineNamespace('velo.shop');
+
+@Entity(FQN)
+class Order {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  customer!: string;
+}
+
+@Entity(FQN)
+class OrderLine {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  orderId!: string;
+
+  @Field('leyyo.core.PlainText')
+  sku!: string;
+}
+
+class OrderRepo extends Repo<Order> {
+  constructor() {
+    super(Order, { collection: 'orders' });
+  }
+}
+
+class OrderLineRepo extends Repo<OrderLine> {
+  constructor() {
+    super(OrderLine, { collection: 'order_lines' });
+  }
+}
+
+${SETUP}
+const orders = new OrderRepo();
+const lines = new OrderLineRepo();
+const soldOut = new Set(['city-7']);
+
+// src/shop/checkout.ts
+try {
+  await repositories.transaction(async () => {
+    const order = await orders.insert({ customer: 'c-1' });
+    for (const sku of ['city-3', 'city-7']) {
+      if (soldOut.has(sku)) throw new Error(\`\${sku} is not sold anymore\`);
+      await lines.insert({ orderId: order.id, sku });
+    }
+  });
+} catch (e) {
+  out('refused', (e as Error).message);
+}
+out('orders', (await orders.list({})).items.length);
+out('lines', (await lines.list({})).items.length);`,
+      },
+      {
+        id: 'entity-update-many',
+        title: 'Ten percent on every city bike, each bike with its own event',
+        intro:
+          'The fleet team gives ten percent on the city bikes. The service used to page through the bikes and call `update` in a loop of its own; `updateMany` is that loop, with a filter it requires, and every bike still gets its revision and its `record-updated`.',
+        kind: 'run',
+        logs: false,
+        code: `// src/fleet/bike.entity.ts
+import { defineNamespace, Field } from '@leyyo/core';
+import { Entity, Filterable, Repo } from '@leyyo/entity';
+${HARNESS}
+
+const FQN = defineNamespace('velo.fleet');
+
+@Entity(FQN)
+class Bike {
+  @Field('leyyo.core.PlainText')
+  id!: string;
+
+  @Field('leyyo.core.PlainText')
+  @Filterable()
+  category!: string;
+
+  @Field('leyyo.core.Integer')
+  discount!: number;
+}
+
+class BikeRepo extends Repo<Bike> {
+  constructor() {
+    super(Bike, { collection: 'bikes' });
+  }
+}
+
+${SETUP}
+const bikes = new BikeRepo();
+for (const category of ['city', 'city', 'cargo']) await bikes.insert({ category, discount: 0 }); // hide
+
+// src/fleet/discounts.ts
+const count = await bikes.updateMany(
+  { where: [{ name: 'category', op: 'eq', values: ['city'] }] },
+  { discount: 10 },
+);
+out('updated', count);`,
+      },
+    ],
+    nest: '`dataSource.transaction(async (manager) => ...)` of TypeORM rolls the writes back, but an audit package that writes on a connection of its own still keeps an entry of the first; `repository.update(criteria, patch)` is one statement, fast, but no subscriber sees the rows, so no audit entry and no event per record.',
+  },
+  {
     id: 'events',
     level: 'scale',
     label: 'Every write leaves its event',
@@ -1714,7 +1835,7 @@ entityLoops.add(new EntityWorker());`,
     level: 'scale',
     label: 'The loops of a service',
     summary:
-      "Some work of the entities runs in the background: the relay of `@leyyo/outbox` sends the outbox, `EntityWorker` keeps `current` refs current and cascades a trash (`onDelete`), `EntitySearchFeeder` feeds the search engine, `EntityLookupListener` clears the lookup caches of every pod when a lookup changes. `entityLoops.add(...)` hands the worker, the feeder or the lookup listener to the lifecycle: started when the application is ready, in the order added, and stopped when it drains, the last added first. The relay is set up from the subpath `@leyyo/entity/outbox`, `EntityOutbox.create().configure({ broker: 'main' }).attach()` (the outbox `main`), and started by `OutboxHost` of `@leyyo/outbox`. With a broker the worker and the feeder take their events through the hub, one pod per event; without one they are handlers of the outbox (`EntityOutbox.create().configure({ handlers: [feeder, worker] }).attach()`). Lookups are read once per target and kept 5 minutes per pod (`RelationSettings`), or shared through a cache connection. The waits of the loops (the worker’s between two trash purges) run on `backgroundWork` of `@leyyo/core`: timers that never keep a Node.js process alive, and on an edge runtime waits that are due at the next call or tick (`backgroundWork.runDue`; the work after the answer page). Without a loop of its own, a platform cron runs the trash purge (and the relay through `outboxes.get('main').tick(deadline)` of `@leyyo/outbox`): `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds` of `@leyyo/core` at bootstrap (and removes it at shutdown), so every `scheduledRounds.run({ at, cron, deadline, waitUntil })` (a Workers `scheduled` handler, a Kubernetes CronJob; the scheduled entry point page) calls `entityLoops.tick(deadline)`. It runs `tick(deadline)` of every loop added that has one (`EntityLoop.tick` is optional: the feeder and the lookup listener have none), in the order added, each after the one before; no loop is ticked once `deadline` passed, and a failed tick is logged (`an entity loop failed its tick`) while the others still run. A loop that runs its own loop (started) does nothing at a tick, so one process never does the work twice. `worker.tick(deadline)` purges expired trash (`purgeTrash`) when `TrashSettings.intervalMs` passed since the last tick that purged, starting no repository after the deadline, and does nothing with `purgesTrash: false`; with `encryptsStored: true` the worker also runs `repo.encryptStored()` of every repository once at its start, for the deploy that made a field `@Encrypted`; the bulk jobs of the events still come from the hub (`worker.start()`) or from the relay, as its handler.",
+      "Some work of the entities runs in the background: the relay of `@leyyo/outbox` sends the outbox, `EntityWorker` keeps `current` refs current and cascades a trash (`onDelete`), `EntitySearchFeeder` feeds the search engine, `EntityLookupListener` clears the lookup caches of every pod when a lookup changes. `entityLoops.add(...)` hands the worker, the feeder or the lookup listener to the lifecycle: started when the application is ready, in the order added, and stopped when it drains, the last added first. The relay is set up from the subpath `@leyyo/entity/outbox`, `EntityOutbox.create().configure({ broker: 'main' }).attach()` (the outbox `main`), and started by `OutboxHost` of `@leyyo/outbox`. With a broker the worker and the feeder take their events through the hub, one pod per event; without one they are handlers of the outbox (`EntityOutbox.create().configure({ handlers: [feeder, worker] }).attach()`). Lookups are read once per target and kept 5 minutes per pod (`RelationSettings`), or shared through a cache connection. The waits of the loops (the worker’s between two trash purges) run on `backgroundWork` of `@leyyo/core`: timers that never keep a Node.js process alive, and on an edge runtime waits that are due at the next call or tick (`backgroundWork.runDue`; the work after the answer page). Without a loop of its own, a platform cron runs the trash purge (and the relay through `outboxes.get('main').tick(deadline)` of `@leyyo/outbox`): `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds` of `@leyyo/core` at bootstrap (and removes it at shutdown), so every `scheduledRounds.run({ at, cron, deadline, waitUntil })` (a Workers `scheduled` handler, a Kubernetes CronJob; the scheduled entry point page) calls `entityLoops.tick(deadline)`. It runs `tick(deadline)` of every loop added, in the order added, each after the one before; no loop is ticked once `deadline` passed, and a failed tick is logged (`an entity loop failed its tick`) while the others still run. A loop that runs its own loop (started) does nothing at a tick, so one process never does the work twice. `tick` is required on `EntityLoop`, also on a loop of the application, so no loop can be left out of the ticks unseen: the feeder, the lookup listener and the text listener only take the events handed to them, so their `tick` resolves at once. Under `isolateBackgroundWorkHost` of `@leyyo/core` (an edge or function host, where nothing may run between two calls) a started loop runs only through `tick`, never on a loop of its own, so a round never runs inside whatever call comes next, outside the deadline of a scheduled invocation: `entityLoops.isTickOnly` is `true`, `worker.start()` still needs its topics and asks for the upgrades but starts no purge loop and plans no wait, and the purge comes at the ticks. On Node.js nothing changes. `worker.tick(deadline)` purges expired trash (`purgeTrash`) when `TrashSettings.intervalMs` passed since the last tick that purged, starting no repository after the deadline, and does nothing with `purgesTrash: false`; with `encryptsStored: true` the worker also runs `repo.encryptStored()` of every repository once at its start, for the deploy that made a field `@Encrypted`; the bulk jobs of the events still come from the hub (`worker.start()`) or from the relay, as its handler.",
     examples: [
       {
         id: 'entity-workers',

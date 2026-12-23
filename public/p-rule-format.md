@@ -325,8 +325,8 @@ password classes and national numbers such as TCKN or VKN are custom constraints
   a country's order), `Folder<{ absolute }>`, `Utf8` (no lone surrogate, which JSON carries and a
   database refuses), `Emoji` (a reaction).
 
-Planned: everything of one country goes into one package, `@leyyo/rule-tr` with `Tckn`, `Vkn` and
-`MersisNo`, their canonical pipes, and a dependency-free `types` subpath.
+Everything of one country is in one package of that country; `@leyyo/rule-tr` is the first (see
+"A country's rules in one package").
 
 **What it brings.**
 

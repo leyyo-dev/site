@@ -584,6 +584,30 @@ revision check, so a late answer of a dead pod never overwrites the one that too
 
 **caller-d277** caller-t256, caller-t257 — Storing the answer of an idempotent route as it is: the store then holds the personal data of every answer for a day, in clear, outside the tables whose access is controlled. `@Pii` and `@Secret` fields are encrypted with `@leyyo/protect`; without a key ring the answer is sent but not stored.
 
+### The other currencies, units and zones of a value, filled on save (`wideFiller`, 2026-12-23)
+
+**Situation.** An order is entered as 1250.50 TRY, 3 km, due at 01:30 in Istanbul; the list shows
+it in USD and EUR, in miles, in New York time, and a report sums `values.USD`. A front end that
+sends those numbers itself can send any number.
+
+**In NestJS.** Nothing built in; each service multiplies by a rate with `Math.round(x * 100) / 100`
+(1.005 becomes 1.00) and formats zones with a date library of its choice.
+
+**What Leyyo offers.** `wideFiller.fillMoney`, `fillUnit` and `fillDate` of `@leyyo/caller-geo`
+take the value as the client sent it, drop its `values`, and fill them again: the amount in the
+`selected` currencies at the rates the service gives, the units from its unit lookup, the moment in
+the IANA zones.
+
+**What it brings.**
+
+- A client cannot set a derived value: whatever `values` it sent is never read.
+- Money is converted in exact decimals and rounded once, half away from zero, to the minor unit of
+  each currency (ISO 4217: `JPY` 0, `KWD` 3); no service repeats the float mistake.
+- The offset of a zone is the one it has at that moment, daylight saving time included, from the
+  engine's own time zone data.
+
+**caller-u426** caller-t416, caller-t417, caller-t418, caller-t420, caller-t422, caller-t423
+
 ## The NestJS way and the Leyyo way
 
 - Reading the client's address from `req.ip` (or `CALL_REQUEST.ip`) with the framework's trust-proxy on (Express's `trust proxy`, which the GCP Functions Framework turns on; Fastify's `trustProxy`): it is the left-most `X-Forwarded-For` entry, which the client writes, so a new value per request gets around `@RateLimit` (`by: 'ip'`), the geo lookup, `isKnownIp` and `isVpn`. `@CallerIp` starts at `CALL_REQUEST.peer`, the socket's address, and believes forwarded headers only from `CALLER_IP_TRUSTED_PROXIES`, read from the right; leave the framework's setting off.

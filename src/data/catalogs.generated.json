@@ -221,20 +221,6 @@
       ]
     },
     {
-      "name": "BrokerDeadlinePassedError",
-      "fqn": "leyyo.broker.BrokerDeadlinePassedError",
-      "package": "@leyyo/broker",
-      "parent": "GatewayTimeoutError",
-      "status": 504,
-      "isInherited": true,
-      "message": "A message of {{topic}} on broker {{connection}} passed its deadline {{deadline}}",
-      "params": [
-        "topic",
-        "connection",
-        "deadline"
-      ]
-    },
-    {
       "name": "BrokerDeliveryLimitError",
       "fqn": "leyyo.broker.BrokerDeliveryLimitError",
       "package": "@leyyo/broker",
@@ -598,6 +584,32 @@
       "params": []
     },
     {
+      "name": "InvalidWideValueError",
+      "fqn": "leyyo.caller.InvalidWideValueError",
+      "package": "@leyyo/caller-geo",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The {{part}} of a {{widget}} value is not valid",
+      "params": [
+        "part",
+        "widget"
+      ]
+    },
+    {
+      "name": "WideRateMissingError",
+      "fqn": "leyyo.caller.WideRateMissingError",
+      "package": "@leyyo/caller-geo",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "No exchange rate from {{from}} to {{to}}",
+      "params": [
+        "from",
+        "to"
+      ]
+    },
+    {
       "name": "IdempotencyKeyInvalidError",
       "fqn": "leyyo.caller.IdempotencyKeyInvalidError",
       "package": "@leyyo/caller-idempotency",
@@ -858,6 +870,18 @@
         "allowed",
         "path",
         "expected"
+      ]
+    },
+    {
+      "name": "CommandUsageError",
+      "fqn": "leyyo.core.CommandUsageError",
+      "package": "@leyyo/core",
+      "parent": "BaseError",
+      "status": 400,
+      "isInherited": false,
+      "message": "{{reason}}",
+      "params": [
+        "reason"
       ]
     },
     {
@@ -4012,6 +4036,147 @@
       ]
     },
     {
+      "name": "PayoutAuthenticationError",
+      "fqn": "leyyo.payout.PayoutAuthenticationError",
+      "package": "@leyyo/payment-payout",
+      "parent": "BaseError",
+      "message": "Payout connection {{connection}} was refused its credentials ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutConflictError",
+      "fqn": "leyyo.payout.PayoutConflictError",
+      "package": "@leyyo/payment-payout",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Payout connection {{connection}} met a conflicting request ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutInvalidError",
+      "fqn": "leyyo.payout.PayoutInvalidError",
+      "package": "@leyyo/payment-payout",
+      "parent": "BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Payout request for {{connection}} is invalid ({{field}})",
+      "params": [
+        "connection",
+        "field"
+      ]
+    },
+    {
+      "name": "PayoutNotFoundError",
+      "fqn": "leyyo.payout.PayoutNotFoundError",
+      "package": "@leyyo/payment-payout",
+      "parent": "NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "Payout connection {{connection}} has no such payout ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutOutcomeUnknownError",
+      "fqn": "leyyo.payout.PayoutOutcomeUnknownError",
+      "package": "@leyyo/payment-payout",
+      "parent": "BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "The outcome of {{op}} on payout connection {{connection}} is not known",
+      "params": [
+        "op",
+        "connection"
+      ]
+    },
+    {
+      "name": "PayoutProviderError",
+      "fqn": "leyyo.payout.PayoutProviderError",
+      "package": "@leyyo/payment-payout",
+      "parent": "BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "Payout connection {{connection}} failed ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutQuotaError",
+      "fqn": "leyyo.payout.PayoutQuotaError",
+      "package": "@leyyo/payment-payout",
+      "parent": "TooManyRequestsError",
+      "status": 429,
+      "isInherited": true,
+      "message": "Payout connection {{connection}} reached a limit of the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutRejectedError",
+      "fqn": "leyyo.payout.PayoutRejectedError",
+      "package": "@leyyo/payment-payout",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "Payout connection {{connection}} was refused the request by the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutSignatureError",
+      "fqn": "leyyo.payout.PayoutSignatureError",
+      "package": "@leyyo/payment-payout",
+      "parent": "UnauthorizedError",
+      "status": 401,
+      "isInherited": true,
+      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutTimeoutError",
+      "fqn": "leyyo.payout.PayoutTimeoutError",
+      "package": "@leyyo/payment-payout",
+      "parent": "GatewayTimeoutError",
+      "status": 504,
+      "isInherited": true,
+      "message": "Payout connection {{connection}} did not answer in time ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "PayoutUnavailableError",
+      "fqn": "leyyo.payout.PayoutUnavailableError",
+      "package": "@leyyo/payment-payout",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "Payout connection {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
       "name": "ProtectedPayloadExpiredError",
       "fqn": "leyyo.protect.ProtectedPayloadExpiredError",
       "package": "@leyyo/protect",
@@ -4059,6 +4224,17 @@
       "package": "@leyyo/protect",
       "parent": "BaseError",
       "message": "The key {{keyId}} of the purpose {{purpose}} is revoked",
+      "params": [
+        "keyId",
+        "purpose"
+      ]
+    },
+    {
+      "name": "ProtectionKeyTamperedError",
+      "fqn": "leyyo.protect.ProtectionKeyTamperedError",
+      "package": "@leyyo/protect",
+      "parent": "ProtectionKeyRevokedError",
+      "message": "The key {{keyId}} of the purpose {{purpose}} is revoked; its record was tampered with",
       "params": [
         "keyId",
         "purpose"
@@ -17798,6 +17974,13 @@
           "isSecret": false
         },
         {
+          "name": "merchantAccounts",
+          "env": "PAYMENT_BRAINTREE_MERCHANT_ACCOUNTS",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "apiVersion",
           "env": "PAYMENT_BRAINTREE_API_VERSION",
           "type": "leyyo.core.PlainText | undefined",
@@ -18274,6 +18457,187 @@
         {
           "name": "insecure",
           "env": "PAYMENT_PADDLE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "PayoutConfig",
+      "fqn": "leyyo.payout.PayoutConfig",
+      "package": "@leyyo/payment-payout",
+      "isNamed": true,
+      "prefix": "PAYOUT",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "PAYOUT_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "PayoutPaypalConfig",
+      "fqn": "leyyo.payout.paypal.PayoutPaypalConfig",
+      "package": "@leyyo/payment-payout-paypal",
+      "isNamed": true,
+      "prefix": "PAYOUT_PAYPAL",
+      "fields": [
+        {
+          "name": "clientId",
+          "env": "PAYOUT_PAYPAL_CLIENT_ID",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "clientSecret",
+          "env": "PAYOUT_PAYPAL_CLIENT_SECRET",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "webhookId",
+          "env": "PAYOUT_PAYPAL_WEBHOOK_ID",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "emailSubject",
+          "env": "PAYOUT_PAYPAL_EMAIL_SUBJECT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "PAYOUT_PAYPAL_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "PAYOUT_PAYPAL_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "PAYOUT_PAYPAL_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYOUT_PAYPAL_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYOUT_PAYPAL_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "PayoutRazorpayConfig",
+      "fqn": "leyyo.payout.razorpay.PayoutRazorpayConfig",
+      "package": "@leyyo/payment-payout-razorpay",
+      "isNamed": true,
+      "prefix": "PAYOUT_RAZORPAY",
+      "fields": [
+        {
+          "name": "keyId",
+          "env": "PAYOUT_RAZORPAY_KEY_ID",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "keySecret",
+          "env": "PAYOUT_RAZORPAY_KEY_SECRET",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "accountNumber",
+          "env": "PAYOUT_RAZORPAY_ACCOUNT_NUMBER",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "webhookSecret",
+          "env": "PAYOUT_RAZORPAY_WEBHOOK_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "mode",
+          "env": "PAYOUT_RAZORPAY_MODE",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "purpose",
+          "env": "PAYOUT_RAZORPAY_PURPOSE",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "shouldQueueIfLowBalance",
+          "env": "PAYOUT_RAZORPAY_SHOULD_QUEUE_IF_LOW_BALANCE",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "PAYOUT_RAZORPAY_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "PAYOUT_RAZORPAY_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "PAYOUT_RAZORPAY_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "PAYOUT_RAZORPAY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "PAYOUT_RAZORPAY_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -18780,6 +19144,14 @@
           "type": "List<leyyo.core.PlainText>",
           "isOptional": false,
           "isSecret": true
+        },
+        {
+          "name": "revokedKeys",
+          "env": "PROTECT_REVOKED_KEYS",
+          "type": "List<leyyo.core.Integer>",
+          "initial": "[]",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -30351,6 +30723,7 @@
         "ok",
         "retried",
         "dead-letter",
+        "expired",
         "kept"
       ]
     },
@@ -31945,6 +32318,30 @@
         "failed",
         "refunded",
         "partially-refunded"
+      ]
+    },
+    {
+      "name": "PayoutRecipientKind",
+      "fqn": "leyyo.payout.PayoutRecipientKind",
+      "package": "@leyyo/payment-payout",
+      "values": [
+        "email",
+        "phone",
+        "account-id",
+        "bank-account",
+        "saved"
+      ]
+    },
+    {
+      "name": "PayoutStatus",
+      "fqn": "leyyo.payout.PayoutStatus",
+      "package": "@leyyo/payment-payout",
+      "values": [
+        "pending",
+        "succeeded",
+        "failed",
+        "canceled",
+        "returned"
       ]
     },
     {
@@ -33929,7 +34326,7 @@
       "parent": "LegacyBase<Client, O>",
       "file": "src/ssh.ts",
       "source": "workspaces/ssh/src/ssh.ts",
-      "line": 127
+      "line": 146
     },
     {
       "name": "LegacySshMemory",
@@ -34181,7 +34578,7 @@
       "parent": "PaymentBase<HttpClient, PaymentBraintreeOptions>",
       "file": "src/braintree.ts",
       "source": "workspaces/braintree/src/braintree.ts",
-      "line": 421
+      "line": 424
     },
     {
       "name": "PaymentCheckoutcom",
@@ -34254,6 +34651,39 @@
       "file": "src/paddle.ts",
       "source": "workspaces/paddle/src/paddle.ts",
       "line": 160
+    },
+    {
+      "name": "PayoutMemory",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "direction": "outbound",
+      "doc": "A payout connection that keeps its payouts in memory, for the tests of code that sends payouts: no provider, no network.",
+      "parent": "PayoutBase<Map<string, PayoutMemoryRecord>>",
+      "file": "src/testing/memory.ts",
+      "source": "workspaces/payout/src/testing/memory.ts",
+      "line": 46
+    },
+    {
+      "name": "PayoutPaypal",
+      "package": "@leyyo/payment-payout-paypal",
+      "repo": "payment-mono",
+      "direction": "outbound",
+      "doc": "PayPal Payouts over its Payouts API v1 through `HttpClient` of `@leyyo/http`, without the SDK: an OAuth token of the client-credentials grant as a bearer token.",
+      "parent": "PayoutBase<HttpClient, PayoutPaypalOptions>",
+      "file": "src/paypal.ts",
+      "source": "workspaces/payout-paypal/src/paypal.ts",
+      "line": 157
+    },
+    {
+      "name": "PayoutRazorpay",
+      "package": "@leyyo/payment-payout-razorpay",
+      "repo": "payment-mono",
+      "direction": "outbound",
+      "doc": "RazorpayX over its Payouts API through `HttpClient` of `@leyyo/http`, without the SDK: Basic authentication of the API key, `POST /v1/payouts` with `X-Payout-Idempotency` (required by RazorpayX; a call again with the key answers the first payout), `GET /v1/payouts/:id`.",
+      "parent": "PayoutBase<HttpClient, PayoutRazorpayOptions>",
+      "file": "src/razorpay.ts",
+      "source": "workspaces/payout-razorpay/src/razorpay.ts",
+      "line": 108
     },
     {
       "name": "PaymentPaypal",
@@ -35784,24 +36214,6 @@
       ]
     },
     {
-      "fqn": "leyyo.broker.BrokerDeadlinePassedError",
-      "kind": "error",
-      "name": "BrokerDeadlinePassedError",
-      "package": "@leyyo/broker",
-      "repo": "broker-mono",
-      "source": "workspaces/base/src/errors/broker-deadline-passed.error.ts",
-      "line": 9,
-      "status": 504,
-      "isInherited": true,
-      "parent": "GatewayTimeoutError",
-      "message": "A message of {{topic}} on broker {{connection}} passed its deadline {{deadline}}",
-      "params": [
-        "topic",
-        "connection",
-        "deadline"
-      ]
-    },
-    {
       "fqn": "leyyo.broker.BrokerDeliveryLimitError",
       "kind": "error",
       "name": "BrokerDeliveryLimitError",
@@ -35930,6 +36342,7 @@
         "ok",
         "retried",
         "dead-letter",
+        "expired",
         "kept"
       ]
     },
@@ -37370,6 +37783,23 @@
       ]
     },
     {
+      "fqn": "leyyo.caller.InvalidWideValueError",
+      "kind": "error",
+      "name": "InvalidWideValueError",
+      "package": "@leyyo/caller-geo",
+      "repo": "caller-mono",
+      "source": "workspaces/geo/src/errors/invalid-wide-value.error.ts",
+      "line": 11,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The {{part}} of a {{widget}} value is not valid",
+      "params": [
+        "part",
+        "widget"
+      ]
+    },
+    {
       "fqn": "leyyo.caller.IsCountry",
       "kind": "validator",
       "name": "IsCountry",
@@ -37525,6 +37955,23 @@
       "message": "Calls from {{host}} are not allowed here",
       "params": [
         "host"
+      ]
+    },
+    {
+      "fqn": "leyyo.caller.WideRateMissingError",
+      "kind": "error",
+      "name": "WideRateMissingError",
+      "package": "@leyyo/caller-geo",
+      "repo": "caller-mono",
+      "source": "workspaces/geo/src/errors/wide-rate-missing.error.ts",
+      "line": 8,
+      "status": 503,
+      "isInherited": true,
+      "parent": "ServiceUnavailableError",
+      "message": "No exchange rate from {{from}} to {{to}}",
+      "params": [
+        "from",
+        "to"
       ]
     },
     {
@@ -38362,6 +38809,25 @@
       "line": 59,
       "targets": [
         "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.core.CommandUsageError",
+      "kind": "error",
+      "name": "CommandUsageError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/lifecycle/command-usage.error.ts",
+      "line": 12,
+      "status": 400,
+      "isInherited": false,
+      "constructors": [
+        "command: string, reason: string, usage: string"
+      ],
+      "parent": "BaseError",
+      "message": "{{reason}}",
+      "params": [
+        "reason"
       ]
     },
     {
@@ -39314,7 +39780,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/catalog/lazy.ts",
-      "line": 112,
+      "line": 131,
       "targets": [
         "class"
       ]
@@ -41697,7 +42163,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 1141,
+      "line": 1140,
       "targets": [
         "class"
       ]
@@ -45364,7 +45830,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 173,
+      "line": 174,
       "targets": [
         "class"
       ]
@@ -48741,7 +49207,7 @@
       "package": "@leyyo/payment-braintree",
       "repo": "payment-mono",
       "source": "workspaces/braintree/src/config/braintree.config.ts",
-      "line": 43,
+      "line": 51,
       "prefix": "PAYMENT_BRAINTREE"
     },
     {
@@ -49264,6 +49730,265 @@
       "prefix": "PAYMENT_WECHATPAY"
     },
     {
+      "fqn": "leyyo.payout.InjectPayout",
+      "kind": "decorator",
+      "name": "InjectPayout",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/inject.ts",
+      "line": 12,
+      "targets": [
+        "accessor"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutAuthenticationError",
+      "kind": "error",
+      "name": "PayoutAuthenticationError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-authentication.error.ts",
+      "line": 9,
+      "parent": "BaseError",
+      "message": "Payout connection {{connection}} was refused its credentials ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutConfig",
+      "kind": "config",
+      "name": "PayoutConfig",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/config/payout.config.ts",
+      "line": 11,
+      "prefix": "PAYOUT"
+    },
+    {
+      "fqn": "leyyo.payout.PayoutConflictError",
+      "kind": "error",
+      "name": "PayoutConflictError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-conflict.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "Payout connection {{connection}} met a conflicting request ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutInvalidError",
+      "kind": "error",
+      "name": "PayoutInvalidError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-invalid.error.ts",
+      "line": 11,
+      "status": 400,
+      "isInherited": true,
+      "parent": "BadRequestError",
+      "message": "Payout request for {{connection}} is invalid ({{field}})",
+      "params": [
+        "connection",
+        "field"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutNotFoundError",
+      "kind": "error",
+      "name": "PayoutNotFoundError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-not-found.error.ts",
+      "line": 8,
+      "status": 404,
+      "isInherited": true,
+      "parent": "NotFoundError",
+      "message": "Payout connection {{connection}} has no such payout ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutOutcomeUnknownError",
+      "kind": "error",
+      "name": "PayoutOutcomeUnknownError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-outcome-unknown.error.ts",
+      "line": 13,
+      "status": 502,
+      "isInherited": true,
+      "parent": "BadGatewayError",
+      "message": "The outcome of {{op}} on payout connection {{connection}} is not known",
+      "params": [
+        "op",
+        "connection"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutProviderError",
+      "kind": "error",
+      "name": "PayoutProviderError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-provider.error.ts",
+      "line": 8,
+      "status": 502,
+      "isInherited": true,
+      "parent": "BadGatewayError",
+      "message": "Payout connection {{connection}} failed ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutQuotaError",
+      "kind": "error",
+      "name": "PayoutQuotaError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-quota.error.ts",
+      "line": 9,
+      "status": 429,
+      "isInherited": true,
+      "parent": "TooManyRequestsError",
+      "message": "Payout connection {{connection}} reached a limit of the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutRecipientKind",
+      "kind": "literal",
+      "name": "PayoutRecipientKind",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/literals.ts",
+      "line": 7,
+      "values": [
+        "email",
+        "phone",
+        "account-id",
+        "bank-account",
+        "saved"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutRejectedError",
+      "kind": "error",
+      "name": "PayoutRejectedError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-rejected.error.ts",
+      "line": 9,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "Payout connection {{connection}} was refused the request by the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutSignatureError",
+      "kind": "error",
+      "name": "PayoutSignatureError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-signature.error.ts",
+      "line": 9,
+      "status": 401,
+      "isInherited": true,
+      "parent": "UnauthorizedError",
+      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutStatus",
+      "kind": "literal",
+      "name": "PayoutStatus",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/literals.ts",
+      "line": 8,
+      "values": [
+        "pending",
+        "succeeded",
+        "failed",
+        "canceled",
+        "returned"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutTimeoutError",
+      "kind": "error",
+      "name": "PayoutTimeoutError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-timeout.error.ts",
+      "line": 10,
+      "status": 504,
+      "isInherited": true,
+      "parent": "GatewayTimeoutError",
+      "message": "Payout connection {{connection}} did not answer in time ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.PayoutUnavailableError",
+      "kind": "error",
+      "name": "PayoutUnavailableError",
+      "package": "@leyyo/payment-payout",
+      "repo": "payment-mono",
+      "source": "workspaces/payout/src/payout-unavailable.error.ts",
+      "line": 8,
+      "status": 503,
+      "isInherited": true,
+      "parent": "ServiceUnavailableError",
+      "message": "Payout connection {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.payout.paypal.PayoutPaypalConfig",
+      "kind": "config",
+      "name": "PayoutPaypalConfig",
+      "package": "@leyyo/payment-payout-paypal",
+      "repo": "payment-mono",
+      "source": "workspaces/payout-paypal/src/config/paypal.config.ts",
+      "line": 34,
+      "prefix": "PAYOUT_PAYPAL"
+    },
+    {
+      "fqn": "leyyo.payout.razorpay.PayoutRazorpayConfig",
+      "kind": "config",
+      "name": "PayoutRazorpayConfig",
+      "package": "@leyyo/payment-payout-razorpay",
+      "repo": "payment-mono",
+      "source": "workspaces/payout-razorpay/src/config/razorpay.config.ts",
+      "line": 49,
+      "prefix": "PAYOUT_RAZORPAY"
+    },
+    {
       "fqn": "leyyo.platform.PlatformKind",
       "kind": "literal",
       "name": "PlatformKind",
@@ -49441,6 +50166,21 @@
       "line": 8,
       "parent": "BaseError",
       "message": "The key {{keyId}} of the purpose {{purpose}} is revoked",
+      "params": [
+        "keyId",
+        "purpose"
+      ]
+    },
+    {
+      "fqn": "leyyo.protect.ProtectionKeyTamperedError",
+      "kind": "error",
+      "name": "ProtectionKeyTamperedError",
+      "package": "@leyyo/protect",
+      "repo": "protect-mono",
+      "source": "workspaces/base/src/errors/protection-key-tampered.error.ts",
+      "line": 12,
+      "parent": "ProtectionKeyRevokedError",
+      "message": "The key {{keyId}} of the purpose {{purpose}} is revoked; its record was tampered with",
       "params": [
         "keyId",
         "purpose"
@@ -50664,7 +51404,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 326,
+      "line": 289,
       "message": "Must be a card number",
       "params": []
     },
@@ -50970,7 +51710,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 289,
+      "line": 252,
       "message": "Must be an IBAN",
       "params": []
     },
@@ -51062,7 +51802,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 237,
+      "line": 200,
       "message": "Must be a date as YYYY-MM-DD",
       "params": []
     },
@@ -51073,7 +51813,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 270,
+      "line": 233,
       "message": "Must be a date and time as ISO 8601 in UTC",
       "params": []
     },
@@ -51095,7 +51835,7 @@
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
       "source": "workspaces/validator/src/format.ts",
-      "line": 252,
+      "line": 215,
       "message": "Must be a time as HH:MM:SS",
       "params": []
     },
@@ -51503,17 +52243,6 @@
       "source": "workspaces/format/src/code.ts",
       "line": 93,
       "message": "Must be a subdivision code",
-      "params": []
-    },
-    {
-      "fqn": "leyyo.rule.IsTckn",
-      "kind": "validator",
-      "name": "IsTckn",
-      "package": "@leyyo/rule-validator",
-      "repo": "rule-mono",
-      "source": "workspaces/validator/src/format.ts",
-      "line": 218,
-      "message": "Must be a Turkish citizen number",
       "params": []
     },
     {
@@ -52386,6 +53115,39 @@
       "source": "workspaces/validator/src/canonical.ts",
       "line": 22,
       "mode": "beforeValidate"
+    },
+    {
+      "fqn": "leyyo.rule.tr.IsMersisNo",
+      "kind": "validator",
+      "name": "IsMersisNo",
+      "package": "@leyyo/rule-tr",
+      "repo": "rule-mono",
+      "source": "workspaces/tr/src/mersis-no.ts",
+      "line": 13,
+      "message": "Must be a MERSIS number",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.rule.tr.IsTckn",
+      "kind": "validator",
+      "name": "IsTckn",
+      "package": "@leyyo/rule-tr",
+      "repo": "rule-mono",
+      "source": "workspaces/tr/src/tckn.ts",
+      "line": 26,
+      "message": "Must be a Turkish citizen number",
+      "params": []
+    },
+    {
+      "fqn": "leyyo.rule.tr.IsVkn",
+      "kind": "validator",
+      "name": "IsVkn",
+      "package": "@leyyo/rule-tr",
+      "repo": "rule-mono",
+      "source": "workspaces/tr/src/vkn.ts",
+      "line": 31,
+      "message": "Must be a Turkish tax number",
+      "params": []
     },
     {
       "fqn": "leyyo.rule.Trim",

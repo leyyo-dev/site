@@ -1596,7 +1596,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'What the server measures and writes',
     summary:
-      'The server measures every route itself, whatever stands in front of it: `http_server_requests_total{method, route, status}` and `http_server_request_duration_seconds{method, route}`, the route being its template, never the concrete path, and the method `_OTHER` for a request that matched no route with a method outside the HTTP methods and `PATCH` (`httpServerMetrics`, created through `metricFactory` of the core when the application plugs in a metrics package; nothing is measured without one). Every call writes a few small values into the call context, named after the OpenTelemetry conventions: `httpCall.method`, `httpCall.route` (the template, context path included) and `httpCall.path` (the raw path, without the query); on a function platform also `faasCall.invocationId` and `faasCall.isColdStart`. With `SERVER_SHOULD_LOG_ACCESS=true` (off by default, as an Ingress or a gateway often writes one already) `accessLog` writes one `info` line of `leyyo.http.Access` per request (`http request`): method, route, path, status, duration, client address and correlation id; never the query, the headers or the bodies. The `baggage` of another service is read only from trusted callers (`SERVER_IS_BAGGAGE_TRUSTED`, or `.http({ isBaggageTrusted })`, which wins); `traceparent` is read either way. These keys share one config section, `ServerConfig`; `AccessLogConfig` and `BaggageConfig` are older names of it, kept for code written before.',
+      'The server measures every route itself, whatever stands in front of it: `http_server_requests_total{method, route, status}` and `http_server_request_duration_seconds{method, route}`, the route being its template, never the concrete path, and the method `_OTHER` for a request that matched no route with a method outside the HTTP methods and `PATCH` (`httpServerMetrics`, created through `metricFactory` of the core when the application plugs in a metrics package; nothing is measured without one). Every call writes a few small values into the call context, named after the OpenTelemetry conventions: `httpCall.method`, `httpCall.route` (the template, context path included) and `httpCall.path` (the raw path, without the query); on a function platform also `faasCall.invocationId` and `faasCall.isColdStart`. With `SERVER_SHOULD_LOG_ACCESS=true` (off by default, as an Ingress or a gateway often writes one already) `accessLog` writes one `info` line of `leyyo.http.Access` per request (`http request`): method, route, path, status, duration, client address and correlation id; never the query, the headers or the bodies. The `baggage` of another service is read only from trusted callers (`SERVER_IS_BAGGAGE_TRUSTED`, or `.http({ isBaggageTrusted })`, which wins); `traceparent` is read either way. These keys share one config section, `ServerConfig`; `AccessLogConfig` and `BaggageConfig` are older names of it, kept for code written before. On a developer machine (`deployEnv` of `CommonConfig` is `development`) the server writes one `route` line per route after `http server listening` (since server 2.0.134): its method, its full path and its version when it is not 1; a deployed service writes none, since there they are noise in the logs and `leyyo list routes` reads the routes from the manifest.',
     examples: [
       {
         id: 'http-api-observing',
@@ -1848,7 +1848,7 @@ await app.stop(); // hide`,
     level: 'extend',
     label: 'A route a package adds',
     summary:
-      'A package that serves an endpoint without a contract (a GraphQL endpoint, a webhook receiver, a hook of the platform) adds its route to the server at bootstrap: `httpServer.addRoute({ method, path, owner, handle })`, where `handle` gets the request (method, path, params, query, headers, the parsed body and its bytes as they came, `rawBody`, files, the address) and answers `{ status, headers, body }`. The route is matched with the others by specificity, goes through CORS, the security headers and the error answers like every route, and is checked for duplicates. Only a class whose FQN starts with `leyyo.` may serve a path under `/leyyo/`, which is reserved for the platform.',
+      'A package that serves an endpoint without a contract (a GraphQL endpoint, a webhook receiver, a hook of the platform) adds its route to the server at bootstrap: `httpServer.addRoute({ method, path, owner, handle })`, where `handle` gets the request (method, path, params, query, headers, the parsed body and its bytes as they came, `rawBody`, files, the address) and answers `{ status, headers, body }`. The route is matched with the others by specificity, goes through CORS, the security headers and the error answers like every route, and is checked for duplicates. Only a class whose FQN starts with `leyyo.` may serve a path under `/leyyo/`, which is reserved for the platform.\n\n**A raw path.** A library that answers plain HTTP itself (Socket.IO’s long polling below `/socket.io/`) needs the requests as `node:http` made them, on the same port as the API. Since server 2.0.135, `addRawPath({ path, handle })` of the HTTP server provider (`provider.get(HttpServerProvider)`) hands the requests of one path prefix to `handle(request, response)` before any routing: the prefix is taken from the routes, the static files and the 404 of the server, on every server on `node:http` (node, Express, Fastify, Koa, Hono and Elysia on Node.js), and it returns a disposer that gives the prefix back. The prefix is checked when it is added: a path below the server, never the whole server (`leyyo.http.invalid-raw-path`), not under `/leyyo/` unless its owner is Leyyo’s (`leyyo.http.reserved-path`), not taken twice (`leyyo.http.duplicate-raw-path`); the longest prefix wins. A function platform or a fetch runtime refuses it at start (`leyyo.http.raw-path-unsupported`), not at the first client. A handler that throws answers the standard 500 and is logged; the timeouts and the connection limits of the server hold, and a target the server refuses (`..`, `//`) never reaches the library. It brings nothing the server does for a route: the body, CORS, the security headers, the metrics and the access log are the handler’s own business. It is a door for a library, not a second way to write endpoints (`@leyyo/websocket-socketio` uses it for long polling).',
     examples: [
       {
         id: 'http-api-add-route',
@@ -1889,6 +1889,22 @@ const answer = await request('POST /webhooks/payments', {
 out('answer.status', answer.status);
 out('answer.body', answer.body);
 await app.stop(); // hide`,
+      },
+      {
+        id: 'http-api-add-raw-path',
+        title: 'A library that answers its own requests below a prefix',
+        intro:
+          'A package brings a library that speaks plain HTTP itself (an Engine.IO server, as Socket.IO’s long polling uses). Its requests go to the library as `node:http` made them, before any route; a route below the prefix is never reached, and the disposer gives the prefix back. `engine` is the library’s own server.',
+        kind: 'code',
+        code: `import { provider } from '@leyyo/core';
+import { HttpServerProvider } from '@leyyo/server';
+
+const remove = provider.get(HttpServerProvider).addRawPath({
+  path: '/orders-api/socket.io',
+  handle: (request, response) => engine.handleRequest(request, response),
+});`,
+        result:
+          'GET /orders-api/socket.io/?EIO=4&transport=polling is answered by the library; on a function platform the start fails with leyyo.http.raw-path-unsupported.',
       },
     ],
     nest: '`app.getHttpAdapter().post(...)` on the framework, outside the pipeline: no filters, no CORS of the application, nothing that checks it.',

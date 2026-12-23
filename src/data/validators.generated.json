@@ -1987,9 +1987,9 @@
       }
     },
     {
-      "fqn": "leyyo.rule.IsTckn",
+      "fqn": "leyyo.rule.tr.IsTckn",
       "name": "IsTckn",
-      "package": "@leyyo/rule-validator",
+      "package": "@leyyo/rule-tr",
       "targets": [
         "field"
       ],
@@ -1997,11 +1997,11 @@
         "name": "Tckn",
         "isBranded": false
       },
-      "tag": "leyyo.IsTckn",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { IsTckn } from '@leyyo/rule-validator';\n\nclass PersonDto {\n  @Field('string')\n  @IsTckn()\n  citizenNumber!: string;\n}",
+      "tag": "tr.IsTckn",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsTckn } from '@leyyo/rule-tr';\n\nclass PersonDto {\n  @Field('string')\n  @IsTckn()\n  citizenNumber!: string;\n}",
       "interface": {
         "form": "format",
-        "code": "import type { Tckn, leyyo } from '@leyyo/rule-types';\n\ninterface PersonDto {\n  citizenNumber: Tckn; // or string & leyyo.IsTckn\n}"
+        "code": "import type { Tckn, tr } from '@leyyo/rule-tr/types';\n\ninterface PersonDto {\n  citizenNumber: Tckn; // or string & tr.IsTckn\n}"
       },
       "jsonSchema": {
         "code": "{\n  \"citizenNumber\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[1-9][0-9]{10}$\"\n  }\n}"
@@ -2009,6 +2009,56 @@
       "graphql": {
         "emits": "description",
         "code": "input PersonInput {\n  \"\"\"Pattern /^[1-9][0-9]{10}$/\"\"\"\n  citizenNumber: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.tr.IsVkn",
+      "name": "IsVkn",
+      "package": "@leyyo/rule-tr",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "Vkn",
+        "isBranded": false
+      },
+      "tag": "tr.IsVkn",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsVkn } from '@leyyo/rule-tr';\n\nclass SupplierDto {\n  @Field('string')\n  @IsVkn()\n  taxNumber!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { Vkn, tr } from '@leyyo/rule-tr/types';\n\ninterface SupplierDto {\n  taxNumber: Vkn; // or string & tr.IsVkn\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"taxNumber\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[0-9]{10}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SupplierInput {\n  \"\"\"Pattern /^[0-9]{10}$/\"\"\"\n  taxNumber: String!\n}"
+      }
+    },
+    {
+      "fqn": "leyyo.rule.tr.IsMersisNo",
+      "name": "IsMersisNo",
+      "package": "@leyyo/rule-tr",
+      "targets": [
+        "field"
+      ],
+      "format": {
+        "name": "MersisNo",
+        "isBranded": false
+      },
+      "tag": "tr.IsMersisNo",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { IsMersisNo } from '@leyyo/rule-tr';\n\nclass SupplierDto {\n  @Field('string')\n  @IsMersisNo()\n  mersisNo!: string;\n}",
+      "interface": {
+        "form": "format",
+        "code": "import type { MersisNo, tr } from '@leyyo/rule-tr/types';\n\ninterface SupplierDto {\n  mersisNo: MersisNo; // or string & tr.IsMersisNo\n}"
+      },
+      "jsonSchema": {
+        "code": "{\n  \"mersisNo\": {\n    \"type\": \"string\",\n    \"pattern\": \"^[0-9]{16}$\"\n  }\n}"
+      },
+      "graphql": {
+        "emits": "description",
+        "code": "input SupplierInput {\n  \"\"\"Pattern /^[0-9]{16}$/\"\"\"\n  mersisNo: String!\n}"
       }
     },
     {

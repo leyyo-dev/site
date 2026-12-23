@@ -1,6 +1,29 @@
 {
   "objects": [
     {
+      "key": "leyyo.broker.BrokerDeadlinePassedError",
+      "package": "@leyyo/broker",
+      "removedIn": "2.0.89",
+      "last": {
+        "fqn": "leyyo.broker.BrokerDeadlinePassedError",
+        "kind": "error",
+        "name": "BrokerDeadlinePassedError",
+        "package": "@leyyo/broker",
+        "repo": "broker-mono",
+        "source": "workspaces/base/src/errors/broker-deadline-passed.error.ts",
+        "line": 9,
+        "status": 504,
+        "isInherited": true,
+        "parent": "GatewayTimeoutError",
+        "message": "A message of {{topic}} on broker {{connection}} passed its deadline {{deadline}}",
+        "params": [
+          "topic",
+          "connection",
+          "deadline"
+        ]
+      }
+    },
+    {
       "key": "leyyo.bucket.ImageDimensions",
       "package": "@leyyo/file-upload",
       "removedIn": "0.1.3",
@@ -477,6 +500,23 @@
         "repo": "queue-mono",
         "source": "workspaces/base/src/queue-outbox.settings.ts",
         "line": 10
+      }
+    },
+    {
+      "key": "leyyo.rule.IsTckn",
+      "package": "@leyyo/rule-validator",
+      "removedIn": "2.0.29",
+      "movedTo": "leyyo.rule.tr.IsTckn",
+      "last": {
+        "fqn": "leyyo.rule.IsTckn",
+        "kind": "validator",
+        "name": "IsTckn",
+        "package": "@leyyo/rule-validator",
+        "repo": "rule-mono",
+        "source": "workspaces/validator/src/format.ts",
+        "line": 218,
+        "message": "Must be a Turkish citizen number",
+        "params": []
       }
     },
     {

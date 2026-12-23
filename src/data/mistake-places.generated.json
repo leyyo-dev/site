@@ -135,10 +135,15 @@
       },
       "rest": []
     },
-    "rules-driven": {
+    "lazy": {
       "sections": {
-        "presets": [
-          "common-d1204"
+        "records": [
+          "common-d1204",
+          "common-d1488",
+          "common-d1424"
+        ],
+        "unit": [
+          "common-d1243"
         ]
       },
       "rest": []
@@ -250,18 +255,6 @@
       },
       "rest": []
     },
-    "lazy": {
-      "sections": {
-        "unit": [
-          "common-d1243",
-          "common-d1488"
-        ],
-        "records": [
-          "common-d1424"
-        ]
-      },
-      "rest": []
-    },
     "handlers": {
       "sections": {
         "transport-tools": [
@@ -310,22 +303,24 @@
           "security-d197",
           "security-d210",
           "server-d289",
-          "server-d305",
           "server-d307"
         ],
         "bodies": [
           "server-d365",
           "server-d369"
         ],
-        "static-files": [
+        "add-route": [
           "server-d291",
-          "server-d299"
+          "server-d305"
         ],
         "versions": [
           "server-d394"
         ],
         "answers": [
           "server-d297"
+        ],
+        "static-files": [
+          "server-d299"
         ],
         "pages": [
           "server-d301"
@@ -458,7 +453,7 @@
         "relations": [
           "entity-d527"
         ],
-        "search": [
+        "transactions": [
           "entity-d529"
         ],
         "trash": [

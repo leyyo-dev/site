@@ -2,8 +2,8 @@
 
 /**
  * What the catalog generators (`validators.cjs`, `pipes.cjs`) share: the packages of leyyo, each
- * loaded from its own repository, the rules of the built manifests, the tags of
- * `@leyyo/rule-types`, and values written as type arguments.
+ * loaded from its own repository, the rules of the built manifests, the rule tags of
+ * leyyo/rule-mono (`@leyyo/rule-types`, `@leyyo/rule-tr/types`), and values written as type arguments.
  */
 
 const fs = require('node:fs');
@@ -124,14 +124,43 @@ function manifestEntries(map) {
   return list;
 }
 
-/** The tags of `@leyyo/rule-types`, by FQN: `{ name, hasOptions }`. */
+/**
+ * The packages of leyyo/rule-mono that hold rule tags: each workspace with a `src/tags.ts` that one
+ * of its entries exports as a namespace (`export type * as tr from './tags.ts'`). `@leyyo/rule-types`
+ * exports `leyyo` from its index; `@leyyo/rule-tr` exports `tr` from its `/types` subpath.
+ * `{ src, module, ns }`: the `src` folder, the import path of the entry and the namespace.
+ */
+function ruleTypeSources() {
+  const root = path.join(LEYYO, 'rule-mono', 'workspaces');
+  const list = [];
+  for (const ws of fs.readdirSync(root).sort()) {
+    const src = path.join(root, ws, 'src');
+    const pkgFile = path.join(root, ws, 'package.json');
+    if (!fs.existsSync(path.join(src, 'tags.ts')) || !fs.existsSync(pkgFile)) continue;
+    const name = JSON.parse(fs.readFileSync(pkgFile, 'utf8')).name;
+    for (const [file, module] of [['index.ts', name], ['types.ts', `${name}/types`]]) {
+      const entry = path.join(src, file);
+      if (!fs.existsSync(entry)) continue;
+      const ns = /^export type \* as (\w+) from '\.\/tags(?:\.ts)?';/m.exec(fs.readFileSync(entry, 'utf8'))?.[1];
+      if (ns !== undefined) {
+        list.push({ src, module, ns });
+        break;
+      }
+    }
+  }
+  return list;
+}
+
+/** The rule tags of leyyo/rule-mono, by FQN: `{ name, hasOptions, module, ns }`. */
 function tagsByFqn() {
-  const text = fs.readFileSync(path.join(RULE_TYPES, 'tags.ts'), 'utf8');
   const map = new Map();
-  for (const chunk of text.split(/^export interface /m).slice(1)) {
-    const name = /^\w+/.exec(chunk)[0];
-    const fqn = /readonly fqn: '([^']+)'/.exec(chunk)?.[1];
-    if (fqn !== undefined) map.set(fqn, { name, hasOptions: /readonly options: /.test(chunk) });
+  for (const { src, module, ns } of ruleTypeSources()) {
+    const text = fs.readFileSync(path.join(src, 'tags.ts'), 'utf8');
+    for (const chunk of text.split(/^export interface /m).slice(1)) {
+      const name = /^\w+/.exec(chunk)[0];
+      const fqn = /readonly fqn: '([^']+)'/.exec(chunk)?.[1];
+      if (fqn !== undefined) map.set(fqn, { name, hasOptions: /readonly options: /.test(chunk), module, ns });
+    }
   }
   return map;
 }
@@ -197,6 +226,7 @@ module.exports = {
   SITE,
   LEYYO,
   RULE_TYPES,
+  ruleTypeSources,
   dtoOf,
   workspaces,
   publicWorkspaces,

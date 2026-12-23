@@ -384,8 +384,8 @@ password classes and national numbers such as TCKN or VKN are custom constraints
   a country's order), `Folder<{ absolute }>`, `Utf8` (no lone surrogate, which JSON carries and a
   database refuses), `Emoji` (a reaction).
 
-Planned: everything of one country goes into one package, `@leyyo/rule-tr` with `Tckn`, `Vkn` and
-`MersisNo`, their canonical pipes, and a dependency-free `types` subpath.
+Everything of one country is in one package of that country; `@leyyo/rule-tr` is the first (see
+"A country's rules in one package").
 
 **What it brings.**
 
@@ -398,6 +398,84 @@ Planned: everything of one country goes into one package, `@leyyo/rule-tr` with 
 
 **rule-u33** rule-t264, rule-t265, rule-t266, rule-t267, rule-t268, rule-t269, rule-t270,
 rule-t271, rule-t272, rule-t273, rule-t274, rule-t275, rule-t276, rule-t277, rule-t278, rule-t279
+
+### A country's rules in one package (2026-12-23)
+
+**Situation.** A sign-up form of a Turkish marketplace asks a seller for a citizen number or a tax
+number and a trade registry number. Each has its own check digits; a mistyped digit that gets in
+is found days later, when the e-invoice is refused. A service that sells only in Germany needs
+none of this.
+
+**In NestJS.** class-validator has `@IsTaxId('tr-TR')` and `@IsIdentityCard('TR')` through the
+validator library, with no JSON Schema, no sample and no mask; a MERSIS number is a custom
+constraint. Every locale ships with the library whether a service needs it or not.
+
+**What Leyyo does.** `@leyyo/rule-tr` holds everything of Turkey, under `leyyo.rule.tr.*`:
+`IsTckn` (eleven digits, two check digits), `IsVkn` (ten digits, one check digit) and `IsMersisNo`
+(sixteen digits), each a validator, a format type (`@Field('leyyo.rule.tr.IsVkn')`), a JSON
+Schema pattern and sample values made up with right check digits. They are personal data: each
+has a mask, so a log shows `*********46`, never the number. None has a canonical pipe: the digits
+are the only form. Another country is another package (`@leyyo/rule-de`, ...); what countries
+share stays generic with a country option (`PostalCode<{ country }>`, `VatNumber`, `Iban`).
+
+```ts
+import { Field, Pii } from '@leyyo/core';
+import { IsMersisNo, IsVkn } from '@leyyo/rule-tr';
+
+class SellerDto {
+  @Field('leyyo.rule.tr.IsTckn')
+  @Pii()
+  owner!: string;
+  @Field('leyyo.core.PlainText')
+  @IsVkn()
+  taxNumber!: string;
+  @Field('leyyo.core.PlainText')
+  @IsMersisNo()
+  mersisNo!: string;
+}
+```
+
+**What it brings.**
+
+- A wrong digit is refused at the door with the 422 of any other field.
+- A country's rules are installed only by the services that work in that country.
+- National numbers never reach a log in full, without a line of code in the service.
+
+**rule-u296** rule-t280, rule-t281, rule-t282, rule-t283, rule-t284, rule-t285, rule-t286,
+rule-t287, rule-t288, rule-t293, rule-t294
+
+### A country's types without its code (2026-12-23)
+
+**Situation.** The DTO of the seller lives in a `-types` package that the Angular front end also
+installs. It must say that `taxNumber` is a Turkish tax number without pulling `@leyyo/core` and
+Node.js code into the browser bundle.
+
+**In NestJS.** The decorators of class-validator are runtime code on a class; a front end either
+installs class-validator and its dependencies or copies the DTO as a plain interface and loses
+the rules.
+
+**What Leyyo does.** `@leyyo/rule-tr/types` is the same package's types with no runtime code: the
+format types (`Tckn`, `Vkn`, `MersisNo`) and the rule tags under `tr` (`string & tr.IsVkn`),
+generated from the definitions of the validators. Its only import is the types of
+`@leyyo/rule-types`.
+
+```ts
+import type { MersisNo, Tckn, tr } from '@leyyo/rule-tr/types';
+
+export interface SellerDto {
+  owner: Tckn;
+  taxNumber: string & tr.IsVkn;
+  mersisNo?: MersisNo;
+}
+```
+
+**What it brings.**
+
+- One DTO for the server and the front end; the browser bundle gets no code from it.
+- A tag cannot name a rule that does not exist: the tags are written from the validators, and a
+  test compares them.
+
+**rule-u297** rule-t289, rule-t290, rule-t291, rule-t292
 
 ### Any Standard Schema library as a rule (planned, todo [14])
 
