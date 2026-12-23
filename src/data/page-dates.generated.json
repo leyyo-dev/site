@@ -147,7 +147,7 @@
       "title": "Data protection",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798044036
     },
     "/data-sources/": {
       "title": "How data sources work",
@@ -345,7 +345,7 @@
       "title": "Record history",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798000882
+      "at": 1798044036
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -795,13 +795,13 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798015971
+      "at": 1798044036
     },
     "/packages/": {
       "title": "Packages",
       "published": "2026-11-22",
-      "updated": "2026-12-17",
-      "at": 1797541181
+      "updated": "2026-12-23",
+      "at": 1798044036
     },
     "/payments/": {
       "title": "Payments",
@@ -836,8 +836,8 @@
     "/pros-and-cons/": {
       "title": "Advantages and disadvantages",
       "published": "2026-11-27",
-      "updated": "2026-12-03",
-      "at": 1796307765
+      "updated": "2026-12-23",
+      "at": 1798044036
     },
     "/providers/": {
       "title": "Providers and connections",
@@ -956,8 +956,8 @@
     "/stereotype-catalog/": {
       "title": "Stereotype catalog",
       "published": "2026-11-25",
-      "updated": "2026-12-17",
-      "at": 1797541181
+      "updated": "2026-12-23",
+      "at": 1798044036
     },
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",
@@ -1016,8 +1016,8 @@
     "/trade-offs/": {
       "title": "Deliberate trade-offs",
       "published": "2026-11-27",
-      "updated": "2026-12-03",
-      "at": 1796307765
+      "updated": "2026-12-23",
+      "at": 1798044036
     },
     "/translations/": {
       "title": "The text client",

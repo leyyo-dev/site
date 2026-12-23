@@ -122,7 +122,7 @@
       "parent": "InternalServerError",
       "status": 500,
       "isInherited": true,
-      "message": "Secret {{secret}} of {{store}} has no text field {{field}}",
+      "message": "Secret {{secret}} of {{store}} has no text, number or boolean field {{field}}",
       "params": [
         "secret",
         "store",
@@ -140,6 +140,20 @@
       "params": [
         "secret",
         "store"
+      ]
+    },
+    {
+      "name": "SecretTimeoutError",
+      "fqn": "leyyo.config.SecretTimeoutError",
+      "package": "@leyyo/app-config",
+      "parent": "GatewayTimeoutError",
+      "status": 504,
+      "isInherited": true,
+      "message": "Secret {{secret}} of {{store}} was not read within {{timeoutMs}} ms",
+      "params": [
+        "secret",
+        "store",
+        "timeoutMs"
       ]
     },
     {
@@ -335,6 +349,21 @@
       "params": [
         "group",
         "reason"
+      ]
+    },
+    {
+      "name": "BrokerSchemaForeignError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaForeignError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The schema {{schemaId}} of a message of {{topic}} on broker {{connection}} does not belong to the subject {{subject}}",
+      "params": [
+        "schemaId",
+        "topic",
+        "connection",
+        "subject"
       ]
     },
     {
@@ -2255,19 +2284,6 @@
         "field",
         "from",
         "to"
-      ]
-    },
-    {
-      "name": "TrashDeniedError",
-      "fqn": "leyyo.entity.TrashDeniedError",
-      "package": "@leyyo/entity",
-      "parent": "ForbiddenError",
-      "status": 403,
-      "isInherited": true,
-      "message": "Listing the trash of {{entity}} needs the permission {{permission}}",
-      "params": [
-        "entity",
-        "permission"
       ]
     },
     {
@@ -7688,6 +7704,13 @@
           "isSecret": false
         },
         {
+          "name": "shouldFrameSchemaId",
+          "env": "BROKER_KAFKA_SHOULD_FRAME_SCHEMA_ID",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "insecure.reason",
           "env": "BROKER_KAFKA_INSECURE_REASON",
           "type": "leyyo.core.PlainText | undefined",
@@ -8060,6 +8083,13 @@
         {
           "name": "shouldValidate",
           "env": "BROKER_SCHEMA_REGISTRY_SHOULD_VALIDATE",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "shouldValidateOutgoing",
+          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_VALIDATE_OUTGOING",
           "type": "boolean | undefined",
           "isOptional": true,
           "isSecret": false
@@ -15118,21 +15148,6 @@
           "env": "GRPC_WEB_PATH",
           "type": "leyyo.core.PlainText",
           "initial": "'grpc-web'",
-          "isOptional": false,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "name": "HistoryRemoteConfig",
-      "fqn": "leyyo.history.HistoryRemoteConfig",
-      "package": "@leyyo/history-contracts",
-      "prefix": "HISTORY_REMOTE",
-      "fields": [
-        {
-          "name": "baseUrl",
-          "env": "HISTORY_REMOTE_BASE_URL",
-          "type": "leyyo.core.PlainText",
           "isOptional": false,
           "isSecret": false
         }
@@ -30645,16 +30660,16 @@
       "package": "@leyyo/entity",
       "fields": [
         {
-          "name": "retentionDays",
+          "name": "retentionMs",
           "type": "leyyo.core.Integer",
-          "initial": "30",
+          "initial": "300_000",
           "isOptional": false,
           "isSecret": false
         },
         {
           "name": "intervalMs",
           "type": "leyyo.core.Integer",
-          "initial": "3_600_000",
+          "initial": "60_000",
           "isOptional": false,
           "isSecret": false
         }
@@ -31939,7 +31954,6 @@
       "package": "@leyyo/entity",
       "values": [
         "trash",
-        "recover",
         "remove"
       ]
     },
@@ -31963,7 +31977,6 @@
         "record-created",
         "record-updated",
         "record-trashed",
-        "record-recovered",
         "record-removed"
       ]
     },
@@ -32060,14 +32073,12 @@
         "rollupsOf",
         "filter",
         "report",
-        "trash",
         "list",
         "create",
         "one",
         "replace",
         "patch",
         "remove",
-        "recover",
         "clone",
         "raw"
       ]
@@ -32238,31 +32249,6 @@
       "values": [
         "internal",
         "external"
-      ]
-    },
-    {
-      "name": "HistoryEvent",
-      "fqn": "leyyo.history.HistoryEvent",
-      "package": "@leyyo/history-contracts",
-      "values": []
-    },
-    {
-      "name": "HistoryRevealMode",
-      "fqn": "leyyo.history.reader.HistoryRevealMode",
-      "package": "@leyyo/history-reader",
-      "values": [
-        "required",
-        "when-ready",
-        "off"
-      ]
-    },
-    {
-      "name": "HistoryTableSource",
-      "fqn": "leyyo.history.store.HistoryTableSource",
-      "package": "@leyyo/history-store",
-      "values": [
-        "schema-step",
-        "migrations"
       ]
     },
     {
@@ -33870,7 +33856,7 @@
       "parent": "BrokerBase<KafkaClient, BrokerKafkaOptions>",
       "file": "src/kafka.ts",
       "source": "workspaces/kafka/src/kafka.ts",
-      "line": 125
+      "line": 126
     },
     {
       "name": "BrokerNats",
@@ -34302,7 +34288,7 @@
       "parent": "DocumentBase<Firestore, DocumentFirestoreOptions>",
       "file": "src/firestore.ts",
       "source": "workspaces/firestore/src/firestore.ts",
-      "line": 203
+      "line": 206
     },
     {
       "name": "DocumentMongodb",
@@ -36881,7 +36867,7 @@
       "package": "@leyyo/broker-kafka",
       "repo": "broker-mono",
       "source": "workspaces/kafka/src/config/kafka.config.ts",
-      "line": 52,
+      "line": 61,
       "prefix": "BROKER_KAFKA"
     },
     {
@@ -37012,6 +36998,25 @@
       ]
     },
     {
+      "fqn": "leyyo.broker.schema.BrokerSchemaForeignError",
+      "kind": "error",
+      "name": "BrokerSchemaForeignError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-foreign.error.ts",
+      "line": 9,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The schema {{schemaId}} of a message of {{topic}} on broker {{connection}} does not belong to the subject {{subject}}",
+      "params": [
+        "schemaId",
+        "topic",
+        "connection",
+        "subject"
+      ]
+    },
+    {
       "fqn": "leyyo.broker.schema.BrokerSchemaIdInvalidError",
       "kind": "error",
       "name": "BrokerSchemaIdInvalidError",
@@ -37067,7 +37072,7 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/config/broker-schema-registry.config.ts",
-      "line": 80,
+      "line": 89,
       "prefix": "BROKER_SCHEMA_REGISTRY"
     },
     {
@@ -39113,11 +39118,11 @@
       "package": "@leyyo/app-config",
       "repo": "app-mono",
       "source": "workspaces/config/src/secret-format.error.ts",
-      "line": 8,
+      "line": 10,
       "status": 500,
       "isInherited": true,
       "parent": "InternalServerError",
-      "message": "Secret {{secret}} of {{store}} has no text field {{field}}",
+      "message": "Secret {{secret}} of {{store}} has no text, number or boolean field {{field}}",
       "params": [
         "secret",
         "store",
@@ -39150,6 +39155,24 @@
       "source": "workspaces/config/src/config/secrets.config.ts",
       "line": 7,
       "prefix": "CONFIG_SECRETS"
+    },
+    {
+      "fqn": "leyyo.config.SecretTimeoutError",
+      "kind": "error",
+      "name": "SecretTimeoutError",
+      "package": "@leyyo/app-config",
+      "repo": "app-mono",
+      "source": "workspaces/config/src/secret-timeout.error.ts",
+      "line": 9,
+      "status": 504,
+      "isInherited": true,
+      "parent": "GatewayTimeoutError",
+      "message": "Secret {{secret}} of {{store}} was not read within {{timeoutMs}} ms",
+      "params": [
+        "secret",
+        "store",
+        "timeoutMs"
+      ]
     },
     {
       "fqn": "leyyo.core.Alias",
@@ -42685,7 +42708,6 @@
       "line": 26,
       "values": [
         "trash",
-        "recover",
         "remove"
       ]
     },
@@ -42738,7 +42760,6 @@
         "record-created",
         "record-updated",
         "record-trashed",
-        "record-recovered",
         "record-removed"
       ]
     },
@@ -42749,7 +42770,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 1140,
+      "line": 1145,
       "targets": [
         "class"
       ]
@@ -42867,14 +42888,12 @@
         "rollupsOf",
         "filter",
         "report",
-        "trash",
         "list",
         "create",
         "one",
         "replace",
         "patch",
         "remove",
-        "recover",
         "clone",
         "raw"
       ]
@@ -43481,30 +43500,13 @@
       "line": 12
     },
     {
-      "fqn": "leyyo.entity.TrashDeniedError",
-      "kind": "error",
-      "name": "TrashDeniedError",
-      "package": "@leyyo/entity",
-      "repo": "entity-mono",
-      "source": "workspaces/base/src/errors/trash-denied.error.ts",
-      "line": 9,
-      "status": 403,
-      "isInherited": true,
-      "parent": "ForbiddenError",
-      "message": "Listing the trash of {{entity}} needs the permission {{permission}}",
-      "params": [
-        "entity",
-        "permission"
-      ]
-    },
-    {
       "fqn": "leyyo.entity.TrashSettings",
       "kind": "settings",
       "name": "TrashSettings",
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/trash.settings.ts",
-      "line": 8
+      "line": 11
     },
     {
       "fqn": "leyyo.entity.UniqueConflictError",
@@ -46001,7 +46003,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 147,
+      "line": 148,
       "targets": [
         "class"
       ]
@@ -46029,7 +46031,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 183,
+      "line": 184,
       "targets": [
         "method"
       ]
@@ -46131,250 +46133,6 @@
       "params": [
         "field",
         "messageType"
-      ]
-    },
-    {
-      "fqn": "leyyo.history.HistoryEntry",
-      "kind": "dto",
-      "name": "HistoryEntryDto",
-      "package": "@leyyo/history-contracts",
-      "repo": "history-mono",
-      "source": "workspaces/contracts/src/history.api.ts",
-      "line": 51,
-      "fields": [
-        {
-          "name": "id",
-          "type": "string",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "entity",
-          "type": "string",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "recordId",
-          "type": "string",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "event",
-          "type": "leyyo.history.HistoryEvent",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "revision",
-          "type": "leyyo.core.Integer",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "at",
-          "type": "string",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "by",
-          "type": "leyyo.history.HistoryWriter",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "isSystem",
-          "type": "boolean",
-          "isOptional": false,
-          "isSecret": false
-        },
-        {
-          "name": "isolation",
-          "type": "Record<string, string> | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "trashId",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "fields",
-          "type": "string[] | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "values",
-          "type": "Record<string, leyyo.history.HistoryValue> | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "correlationId",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "fqn": "leyyo.history.HistoryEvent",
-      "kind": "literal",
-      "name": "HistoryEvent",
-      "package": "@leyyo/history-contracts",
-      "repo": "history-mono",
-      "source": "workspaces/contracts/src/literals.ts",
-      "line": 8
-    },
-    {
-      "fqn": "leyyo.history.HistoryRecordQuery",
-      "kind": "dto",
-      "name": "HistoryRecordQuery",
-      "package": "@leyyo/history-contracts",
-      "repo": "history-mono",
-      "source": "workspaces/contracts/src/history.api.ts",
-      "line": 88,
-      "parent": "PageQuery",
-      "fields": [
-        {
-          "name": "entity",
-          "type": "leyyo.core.PlainText",
-          "isOptional": false,
-          "isSecret": false,
-          "source": "path"
-        },
-        {
-          "name": "recordId",
-          "type": "leyyo.core.PlainText",
-          "isOptional": false,
-          "isSecret": false,
-          "source": "path"
-        },
-        {
-          "name": "isolation",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false,
-          "source": "query"
-        }
-      ]
-    },
-    {
-      "fqn": "leyyo.history.HistoryRemoteConfig",
-      "kind": "config",
-      "name": "HistoryRemoteConfig",
-      "package": "@leyyo/history-contracts",
-      "repo": "history-mono",
-      "source": "workspaces/contracts/src/config/history-remote.config.ts",
-      "line": 8,
-      "prefix": "HISTORY_REMOTE"
-    },
-    {
-      "fqn": "leyyo.history.HistoryValue",
-      "kind": "dto",
-      "name": "HistoryValueDto",
-      "package": "@leyyo/history-contracts",
-      "repo": "history-mono",
-      "source": "workspaces/contracts/src/history.api.ts",
-      "line": 23,
-      "fields": [
-        {
-          "name": "before",
-          "type": "unknown",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "after",
-          "type": "unknown",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "isProtected",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "isRevealed",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "fqn": "leyyo.history.HistoryWriter",
-      "kind": "dto",
-      "name": "HistoryWriterDto",
-      "package": "@leyyo/history-contracts",
-      "repo": "history-mono",
-      "source": "workspaces/contracts/src/history.api.ts",
-      "line": 36,
-      "fields": [
-        {
-          "name": "user",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "client",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "actor",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "kind",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "source",
-          "type": "string | undefined",
-          "isOptional": true,
-          "isSecret": false
-        }
-      ]
-    },
-    {
-      "fqn": "leyyo.history.reader.HistoryRevealMode",
-      "kind": "literal",
-      "name": "HistoryRevealMode",
-      "package": "@leyyo/history-reader",
-      "repo": "history-mono",
-      "source": "workspaces/reader/src/literals.ts",
-      "line": 7,
-      "values": [
-        "required",
-        "when-ready",
-        "off"
-      ]
-    },
-    {
-      "fqn": "leyyo.history.store.HistoryTableSource",
-      "kind": "literal",
-      "name": "HistoryTableSource",
-      "package": "@leyyo/history-store",
-      "repo": "history-mono",
-      "source": "workspaces/store/src/literals.ts",
-      "line": 7,
-      "values": [
-        "schema-step",
-        "migrations"
       ]
     },
     {

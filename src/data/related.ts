@@ -3529,7 +3529,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/data-protection/#users',
     b: '/history/#protected-values',
-    about: 'personal and encrypted values kept in the history as payloads, never in clear',
+    about: 'personal and encrypted values in the lifecycle events as payloads, never in clear',
   },
   {
     a: '/data-protection/#protect',
@@ -3542,34 +3542,19 @@ export const RELATIONS: readonly Relation[] = [
     about: 'protecting values, and deciding who may read them',
   },
   {
-    a: '/history/#record-history',
+    a: '/history/#what-leyyo-gives',
     b: '/entity/#events',
-    about: 'the lifecycle events, declared with their values and kept as the history of the record',
+    about: 'the lifecycle events, declared with their values for a history of your own',
   },
   {
-    a: '/history/#record-history',
+    a: '/history/#consumer',
     b: '/outbox-sagas/#relay',
-    about: 'the relay that publishes the record events the history service keeps',
+    about: 'the relay that publishes the record events your history consumer keeps',
   },
   {
     a: '/history/#delivery',
     b: '/outbox-sagas/#outbox',
     about: 'at least once delivery, and a second copy of an event dropped',
-  },
-  {
-    a: '/history/#running',
-    b: '/sql/#connect',
-    about: 'the history kept in a SQL table, made by migrations',
-  },
-  {
-    a: '/history/#remote',
-    b: '/remote-client/#contract',
-    about: 'the remote of the history API',
-  },
-  {
-    a: '/history/#filter',
-    b: '/entity/#lists',
-    about: 'the same filter operators, each name and operator checked before the query',
   },
   {
     a: '/http-server/#pages',

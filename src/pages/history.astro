@@ -1,11 +1,12 @@
 ---
 /**
- * The record history page (`/history/`): leyyo/history-mono, in four parts: what it is (the
- * packages, the keys, the endpoints, the types, the literals), getting started (the history of a
- * record, reading it from another service, the filter), in production (at least once, protected
- * values, running the service) and extending (the shapes for front ends). The examples are in
- * `src/data/history.curated.ts`; their outputs are in `src/data/history.generated.json`; the keys
- * come from `src/data/catalogs.generated.json`.
+ * The record history page (`/history/`): a history consumer of your own. leyyo keeps no history
+ * (the rule `prd.11`, 2026-12-23); `@leyyo/entity` writes the lifecycle events for a declared
+ * reader, with the `@InHistory` values for one that keeps a history, and the consumer is the
+ * product's. In four parts: what it is (the events and their data), getting started (what leyyo
+ * gives, a listener with a table of its own), in production (at least once, a history that starts
+ * late, protected values). The examples are in `src/data/history.curated.ts`; their outputs are in
+ * `src/data/history.generated.json`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
@@ -14,200 +15,76 @@ import { partHeadings } from '../components/parts';
 import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
 import generated from '../data/history.generated.json';
-import catalogs from '../data/catalogs.generated.json';
-import { HISTORY_ENDPOINTS, HISTORY_SECTIONS } from '../data/history.curated';
+import { HISTORY_SECTIONS } from '../data/history.curated';
 
 const line = lineTool.current;
 const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
 const inline = (text: string) => partsOf(text);
 
-/** The workspaces of history-mono, by what they add. */
-const PACKAGES = [
-  {
-    pkg: '@leyyo/history-types',
-    what: 'the shapes of the API for Node.js and front ends: `HistoryEntry`, `HistoryValue`, `HistoryList`, the literal `HistoryEvent` and `HistoryEventItems`; no runtime dependency (`x-js-component`)',
-  },
-  {
-    pkg: '@leyyo/history-contracts',
-    what: 'the contract `HistoryApi`, its remote `HistoryRemote`, the DTOs `HistoryEntryDto`, `HistoryValueDto`, `HistoryRecordQuery`, `HistoryFilter` and `HistoryRemoteConfig`',
-  },
-  {
-    pkg: '@leyyo/history-store',
-    what: 'experimental (0.1.0): the table `histories` on a SQL connection, `HistoryStore` and `HistoryRecorder`, for an application that keeps its history without the service and without a broker',
-  },
-  {
-    pkg: '@leyyo/history-reader',
-    what: 'experimental (0.1.0): `HistoryReader`, the reads with protected values revealed by `reveal`, and the routes of `HistoryApi` on the application’s own server',
-  },
-  {
-    pkg: '@leyyo/history-service',
-    what: 'the application (never published), over the store and the reader: `HistoryConsumer`, `HistoryAppSetup`, `HistoryConfig`; on port 7252',
-  },
-];
-
-/** The literal of the events; the catalog cannot read its values (they come from the types package). */
+/** The lifecycle events of a record and the values they carry for a history. */
 const EVENTS = [
-  { value: 'record-created', text: 'Created' },
-  { value: 'record-updated', text: 'Updated' },
-  { value: 'record-trashed', text: 'Moved to the trash' },
-  { value: 'record-recovered', text: 'Recovered from the trash' },
-  { value: 'record-removed', text: 'Deleted for good' },
+  { value: 'record-created', values: 'the `@InHistory` fields written, `{ after }`' },
+  {
+    value: 'record-updated',
+    values:
+      'the `@InHistory` fields that changed, `{ before, after }`; `fields` names every changed stored field',
+  },
+  {
+    value: 'record-trashed',
+    values: 'the `@InHistory` fields the record held, `{ before }`; `trashId`',
+  },
+  { value: 'record-removed', values: 'the `@InHistory` fields the record held, `{ before }`' },
 ];
 
-/** What each key of the service does. */
-const KEY_MEANS: Record<string, string> = {
-  HISTORY_REMOTE_BASE_URL:
-    'the history service with its context path, for `HistoryRemote` (`https://history-service:7252/history-service`)',
-  HISTORY_ENTITIES: 'the entity FQNs whose history is kept, separated by `;`',
-  HISTORY_FROM_BEGINNING: 'a new consumer group starts at the oldest message the broker keeps',
-  HISTORY_BROKER_DRIVER: '`kafka`, `nats` or `rabbitmq`; the driver reads its own `BROKER_*` keys',
-  PRJ_CONTEXT_PATH: 'the prefix of every route',
-  PRJ_SUB_DOMAIN: 'the subdomain, when it has one',
-  PRJ_HOST: 'the address the server listens on',
-  PRJ_PORT: 'the port',
-};
-
-const keys = catalogs.configs
-  .filter((c) => c.package.startsWith('@leyyo/history'))
-  .flatMap((c) =>
-    c.fields.map((f) => ({
-      env: f.env,
-      pkg: c.package,
-      initial:
-        'initial' in f && typeof f.initial === 'string' ? f.initial.replace(/'/g, '') : undefined,
-      isOptional: f.isOptional,
-    })),
-  );
-if (keys.length === 0) throw new TypeError('history keys: HistoryConfig is not in the catalog');
+/** The fields of `EntityEventData` (`src/outbox.ts` of `@leyyo/entity`). */
+const DATA = [
+  { field: 'entity, id, revision', what: 'the record, at the revision of the write' },
+  {
+    field: 'isolation',
+    what: 'the isolation values of the record, by name; missing for a global entity',
+  },
+  { field: 'at', what: 'when the record was written, ISO 8601' },
+  {
+    field: 'by',
+    what: 'who wrote it, the `SysUser` of the call: `{ user, client, actor, kind, source }`',
+  },
+  {
+    field: 'isSystem',
+    what: 'the repository wrote it on its own: a job of the workers, a cascade, the trash purge',
+  },
+  { field: 'fields', what: 'the stored fields that changed, in `record-updated`' },
+  { field: 'trashId', what: 'the id of the delete that marked the record, in `record-trashed`' },
+  {
+    field: 'values',
+    what: 'the `@InHistory` fields, `{ before?, after?, isProtected? }`, only for a reader declared with `hasValues: true`',
+  },
+];
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'Record history',
-    description: `The history of records in ${line.label}: a service that listens to the lifecycle events of the entities, keeps them append-only in SQL and answers what happened to a record, when, by whom and which fields changed from what to what; read through a contract and its remote, filtered by the list rules, with personal values kept protected.`,
+    description: `A history of records in ${line.label} is a consumer of your own: the entities write their lifecycle events for a reader you declare, with the values of the @InHistory fields for a history, personal values protected; leyyo keeps no history itself.`,
   }}
   headings={partHeadings(HISTORY_SECTIONS)}
 >
   <p>
     Each example is a small piece of a bike rental app, Velo, with the file it would live in and the
-    reason someone wrote it. They run the service in memory, as its own tests do: SQLite in memory
-    with the service's migrations and the memory broker stand for PostgreSQL and Kafka, and each
-    event is published as the outbox relay of the entities publishes it. The service is an
-    application, not a published package, so the examples load its build. Lines the page leaves out
-    start it, publish the events with a <code>publish</code> of the same shape as the relay's, and
-    give the back office's HTTP client, <code>api</code>, that sends to it; each example's intro
-    says what was published. A <code>// →</code> comment shows what a line printed when the examples
-    were run; a longer value is shown under the code, without the ids of the entries.
+    reason someone wrote it. They run on the memory record store and, for a listener, the memory
+    broker; lines the page leaves out start them, sign the caller in and drain the relay once, as
+    each example's intro says. A <code>// →</code> comment shows what a line printed when the
+    examples were run; a longer value is shown under the code.
   </p>
 
   <PartedSections sections={HISTORY_SECTIONS} outputs={outputs} page="history" natural>
     <p>
-      Every write of a record of <a href="/entity/">an entity</a> leaves an event in the outbox, in
-      the transaction of the write (<a href="/outbox-sagas/">Outbox and sagas</a>), and the relay
-      publishes it. The history service listens to these events for the entities it is given and
-      keeps them, append-only, in <a href="/sql/">SQL</a>, so anyone allowed can ask what happened
-      to a record, when, by whom, and which <code>@InHistory</code> fields changed from what to
-      what. Keeping the history is not the repository's job: a service of its own keeps the writes
-      fast and lets the history grow apart from the records. Any service reads it through one
-      contract (<a href="/remote-client/">a remote</a>), a front end with the shapes of the types
-      package.
-    </p>
-
-    <h3 id="the-packages">The packages</h3>
-    <div class="ly-table">
-      <table>
-        <tbody>
-          {PACKAGES.map((p) => (
-            <tr>
-              <td>
-                <code>{p.pkg}</code>
-              </td>
-              <td>{inline(p.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="ly-small">
-      The service runs on <code>@leyyo/server</code> with <code>@leyyo/sql-postgres</code>,{' '}
-      <code>@leyyo/sql-migrate</code>, <code>@leyyo/broker</code> and one of{' '}
-      <code>@leyyo/broker-kafka</code>, <code>-nats</code>, <code>-rabbitmq</code>; the contracts
-      need <code>@leyyo/common-http</code> and <code>@leyyo/http</code>, the types{' '}
-      <code>@leyyo/entity-types</code>.
-    </p>
-
-    <h3 id="the-keys">The environment variables</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Key</th>
-            <th>Default</th>
-            <th>Meaning</th>
-          </tr>
-        </thead>
-        <tbody>
-          {keys.map((k) => (
-            <tr>
-              <td>
-                <code>{k.env}</code>
-                <br />
-                <span class="ly-small">{k.pkg}</span>
-              </td>
-              <td>
-                {k.initial !== undefined ? (
-                  <code>{k.initial}</code>
-                ) : k.isOptional ? (
-                  '-'
-                ) : (
-                  'required'
-                )}
-              </td>
-              <td>
-                {inline(KEY_MEANS[k.env] ?? '').map((x) =>
-                  x.isCode ? <code>{x.text}</code> : x.text,
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="ly-small">
-      <code>HistoryRemoteConfig</code> is an on-demand section: only a service that calls the
-      history through the remote sets its key. The service also reads <code>SQL_POSTGRES_*</code>{' '}
-      (the database), <code>SQL_MIGRATE_ON_START</code> (runs the migrations at start) and the{' '}
-      <code>BROKER_*</code> keys of its driver.
-    </p>
-
-    <h3 id="the-endpoints">The endpoints</h3>
-    <div class="ly-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Route</th>
-            <th>Takes</th>
-            <th>Answers</th>
-          </tr>
-        </thead>
-        <tbody>
-          {HISTORY_ENDPOINTS.map((e) => (
-            <tr>
-              <td>
-                <code>{e.route}</code>
-              </td>
-              <td>{inline(e.input).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
-              <td>{inline(e.answer).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="ly-small">
-      Under the context path of the service (<code>/history-service</code>). Both answer an{' '}
-      <code>HttpList</code> of <code>HistoryEntryDto</code>; <code>limit</code> is 20 by default, 1
-      to 100, <code>offset</code> 0 or more, corrected when out of range. The routes have no
-      permissions yet: the service runs behind the gateway.
+      leyyo keeps no history of records: no store, no reader, no service and no screen of it. A
+      history, like a trash that keeps deleted records and restores them, belongs to the product.
+      What <a href="/entity/">an entity</a> gives is its lifecycle events, written in the
+      transaction of the write (<a href="/outbox-sagas/">Outbox and sagas</a>) only when a reader is
+      declared, and the values of the <code>@InHistory</code> fields in them for a reader that keeps
+      a history. The consumer that keeps them, where and for how long, is your own code; without a
+      reader nothing is written, copied or logged for a history.
     </p>
 
     <h3 id="the-events">The events</h3>
@@ -215,35 +92,57 @@ if (keys.length === 0) throw new TypeError('history keys: HistoryConfig is not i
       <table>
         <thead>
           <tr>
+            <th>Topic</th>
             <th>
-              <code>HistoryEvent</code>
+              <code>values</code> for a history
             </th>
-            <th>Text (en)</th>
           </tr>
         </thead>
         <tbody>
           {EVENTS.map((e) => (
             <tr>
               <td>
-                <code>{e.value}</code>
+                <code>{`{entity}.${e.value}`}</code>
               </td>
-              <td>{e.text}</td>
+              <td>{inline(e.values).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
     <p class="ly-small">
-      <code>HistoryEventItems</code> lists them; the literal is{' '}
-      <code>leyyo.history.HistoryEvent</code>. The service's own literal{' '}
-      <code>HistoryBrokerDriver</code> (<code>HistoryBrokerDriverItems</code>) is <code>kafka</code>
-      , <code>nats</code>, <code>rabbitmq</code>.
+      <code>{'{entity}'}</code> is the topic name of the entity (<code>velo.fleet.bike</code> for{' '}
+      <code>velo.fleet.Bike</code>, <code>entityNames.eventTopic(fqn, event)</code>). There is no{' '}
+      <code>record-recovered</code>: nothing in leyyo brings a trashed record back.
     </p>
+
+    <h3 id="the-data">The data of an event</h3>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <code>EntityEventData</code>
+            </th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DATA.map((d) => (
+            <tr>
+              <td>
+                <code>{d.field}</code>
+              </td>
+              <td>{inline(d.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, TypeORM, PostgreSQL, SQLite, Kafka, NATS and RabbitMQ are projects of their own authors;
-    leyyo is not affiliated with them.
+    NestJS, TypeORM and Kafka are projects of their own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

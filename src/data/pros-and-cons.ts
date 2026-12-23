@@ -133,7 +133,7 @@ export const PROS_QUESTIONS: readonly ProsQuestion[] = [
   {
     question: 'Is the entity layer an ORM like TypeORM or Prisma?',
     answer:
-      'No: entities are documents with refs and lookups, an outbox, history and trash, on SQL or a document store; a ref stores what a record needs of its relation, so a read needs no join. Relational models with joins use Prisma, Drizzle, MikroORM, TypeORM and the others through the ORM adapters.',
+      'No: entities are documents with refs and lookups, an outbox, lifecycle events for a history of your own and a trash, on SQL or a document store; a ref stores what a record needs of its relation, so a read needs no join. Relational models with joins use Prisma, Drizzle, MikroORM, TypeORM and the others through the ORM adapters.',
     tradeOff: 'document-entities',
   },
   {
@@ -622,8 +622,8 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
       },
       {
         id: 'migrations',
-        title: 'One migration engine, record history and a key ring',
-        text: 'Migrations run on every data area under a lock or a lease, one pod at a time; records keep their history, and a key ring protects data.',
+        title: 'One migration engine, lifecycle events and a key ring',
+        text: 'Migrations run on every data area under a lock or a lease, one pod at a time; records tell a history of your own what changed, and a key ring protects data.',
         nest: NONE,
         href: '/migrate/#one-pod',
       },

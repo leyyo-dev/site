@@ -196,7 +196,7 @@ export const TRADE_OFF_GROUPS: readonly TradeOffGroup[] = [
         title: 'The entity layer is document-oriented, not a relational ORM',
         nest: 'TypeORM, Prisma or MikroORM through their Nest modules, with joins and relations of the database.',
         leyyo:
-          'Entities are documents with refs and lookups, an outbox, history and trash, on SQL or a document store.',
+          'Entities are documents with refs and lookups, an outbox, lifecycle events for a history of your own and a trash, on SQL or a document store.',
         why: 'A ref stores what a record needs of its relation, so a read needs no join, and every store behaves the same.',
         cost: 'Relational modelling with joins is not what the entity layer does.',
         instead:

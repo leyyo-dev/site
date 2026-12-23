@@ -403,6 +403,28 @@
       }
     },
     {
+      "key": "leyyo.entity.TrashDeniedError",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.133",
+      "last": {
+        "fqn": "leyyo.entity.TrashDeniedError",
+        "kind": "error",
+        "name": "TrashDeniedError",
+        "package": "@leyyo/entity",
+        "repo": "entity-mono",
+        "source": "workspaces/base/src/errors/trash-denied.error.ts",
+        "line": 9,
+        "status": 403,
+        "isInherited": true,
+        "parent": "ForbiddenError",
+        "message": "Listing the trash of {{entity}} needs the permission {{permission}}",
+        "params": [
+          "entity",
+          "permission"
+        ]
+      }
+    },
+    {
       "key": "leyyo.flow.entity.FlowRunRecord",
       "package": "@leyyo/flow-entity",
       "removedIn": "0.1.19",
@@ -468,6 +490,290 @@
             "isOptional": false,
             "isSecret": false
           }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.history.HistoryEntry",
+      "package": "@leyyo/history-contracts",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.HistoryEntry",
+        "kind": "dto",
+        "name": "HistoryEntryDto",
+        "package": "@leyyo/history-contracts",
+        "repo": "history-mono",
+        "source": "workspaces/contracts/src/history.api.ts",
+        "line": 51,
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "entity",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "recordId",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "event",
+            "type": "leyyo.history.HistoryEvent",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "revision",
+            "type": "leyyo.core.Integer",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "at",
+            "type": "string",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "by",
+            "type": "leyyo.history.HistoryWriter",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "isSystem",
+            "type": "boolean",
+            "isOptional": false,
+            "isSecret": false
+          },
+          {
+            "name": "isolation",
+            "type": "Record<string, string> | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "trashId",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "fields",
+            "type": "string[] | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "values",
+            "type": "Record<string, leyyo.history.HistoryValue> | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "correlationId",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.history.HistoryEvent",
+      "package": "@leyyo/history-contracts",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.HistoryEvent",
+        "kind": "literal",
+        "name": "HistoryEvent",
+        "package": "@leyyo/history-contracts",
+        "repo": "history-mono",
+        "source": "workspaces/contracts/src/literals.ts",
+        "line": 8
+      }
+    },
+    {
+      "key": "leyyo.history.HistoryRecordQuery",
+      "package": "@leyyo/history-contracts",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.HistoryRecordQuery",
+        "kind": "dto",
+        "name": "HistoryRecordQuery",
+        "package": "@leyyo/history-contracts",
+        "repo": "history-mono",
+        "source": "workspaces/contracts/src/history.api.ts",
+        "line": 88,
+        "parent": "PageQuery",
+        "fields": [
+          {
+            "name": "entity",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false,
+            "source": "path"
+          },
+          {
+            "name": "recordId",
+            "type": "leyyo.core.PlainText",
+            "isOptional": false,
+            "isSecret": false,
+            "source": "path"
+          },
+          {
+            "name": "isolation",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false,
+            "source": "query"
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.history.HistoryRemoteConfig",
+      "package": "@leyyo/history-contracts",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.HistoryRemoteConfig",
+        "kind": "config",
+        "name": "HistoryRemoteConfig",
+        "package": "@leyyo/history-contracts",
+        "repo": "history-mono",
+        "source": "workspaces/contracts/src/config/history-remote.config.ts",
+        "line": 8,
+        "prefix": "HISTORY_REMOTE"
+      }
+    },
+    {
+      "key": "leyyo.history.HistoryValue",
+      "package": "@leyyo/history-contracts",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.HistoryValue",
+        "kind": "dto",
+        "name": "HistoryValueDto",
+        "package": "@leyyo/history-contracts",
+        "repo": "history-mono",
+        "source": "workspaces/contracts/src/history.api.ts",
+        "line": 23,
+        "fields": [
+          {
+            "name": "before",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "after",
+            "type": "unknown",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "isProtected",
+            "type": "boolean | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "isRevealed",
+            "type": "boolean | undefined",
+            "isOptional": true,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.history.HistoryWriter",
+      "package": "@leyyo/history-contracts",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.HistoryWriter",
+        "kind": "dto",
+        "name": "HistoryWriterDto",
+        "package": "@leyyo/history-contracts",
+        "repo": "history-mono",
+        "source": "workspaces/contracts/src/history.api.ts",
+        "line": 36,
+        "fields": [
+          {
+            "name": "user",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "client",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "actor",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "kind",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          },
+          {
+            "name": "source",
+            "type": "string | undefined",
+            "isOptional": true,
+            "isSecret": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "leyyo.history.reader.HistoryRevealMode",
+      "package": "@leyyo/history-reader",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.reader.HistoryRevealMode",
+        "kind": "literal",
+        "name": "HistoryRevealMode",
+        "package": "@leyyo/history-reader",
+        "repo": "history-mono",
+        "source": "workspaces/reader/src/literals.ts",
+        "line": 7,
+        "values": [
+          "required",
+          "when-ready",
+          "off"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.history.store.HistoryTableSource",
+      "package": "@leyyo/history-store",
+      "removedIn": "its last version",
+      "last": {
+        "fqn": "leyyo.history.store.HistoryTableSource",
+        "kind": "literal",
+        "name": "HistoryTableSource",
+        "package": "@leyyo/history-store",
+        "repo": "history-mono",
+        "source": "workspaces/store/src/literals.ts",
+        "line": 7,
+        "values": [
+          "schema-step",
+          "migrations"
         ]
       }
     },
@@ -907,6 +1213,27 @@
     }
   ],
   "envKeys": [
+    {
+      "key": "HISTORY_REMOTE_BASE_URL",
+      "package": "@leyyo/history-contracts",
+      "removedIn": "its last version",
+      "last": {
+        "key": "HISTORY_REMOTE_BASE_URL",
+        "field": {
+          "name": "baseUrl",
+          "env": "HISTORY_REMOTE_BASE_URL",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        "section": {
+          "name": "HistoryRemoteConfig",
+          "fqn": "leyyo.history.HistoryRemoteConfig",
+          "package": "@leyyo/history-contracts",
+          "prefix": "HISTORY_REMOTE"
+        }
+      }
+    },
     {
       "key": "LEYYO_TABLE_PREFIX",
       "package": "@leyyo/record",
@@ -3497,6 +3824,292 @@
             "text": null
           }
         ]
+      }
+    },
+    {
+      "key": "leyyo.history.reader.attached",
+      "package": "@leyyo/history-reader",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.reader.attached",
+        "kind": "error",
+        "message": "A history reader is attached already",
+        "hint": "A process reads one history, the one of its history store.",
+        "fix": "Attach the history reader once, at startup.",
+        "packages": [
+          "@leyyo/history-reader"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/reader/src/history-reader-attachment.ts",
+            "line": 39,
+            "message": "A history reader is attached already"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.reader.configured",
+      "package": "@leyyo/history-reader",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.reader.configured",
+        "kind": "error",
+        "message": "The history reader is configured already",
+        "hint": null,
+        "fix": "Call configure once per setup.",
+        "packages": [
+          "@leyyo/history-reader"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/reader/src/history-reader-setup.ts",
+            "line": 35,
+            "message": "The history reader is configured already"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.reader.no-key-ring",
+      "package": "@leyyo/history-reader",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.reader.no-key-ring",
+        "kind": "error",
+        "message": "The history reader opens protected values (reveal: required), but the process has no key ring of @leyyo/protect",
+        "hint": "Protected values of the history (@Pii, @Encrypted fields of @InHistory) are payloads of @leyyo/protect; they open only with the key store the services that wrote them protect with.",
+        "fix": "Import @leyyo/protect and attach the writers' key store at startup: ProtectEntity.create().configure({ store: 'main' }).attach() of @leyyo/protect-entity (or @leyyo/protect-sql), with their PROTECT_MASTER_KEYS; or set reveal: 'off' to answer the payloads as they were kept.",
+        "packages": [
+          "@leyyo/history-reader"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/reader/src/history-reader.ts",
+            "line": 76,
+            "message": "The history reader opens protected values (reveal: required), but the process has no key ring of @leyyo/protect"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.reader.not-attached",
+      "package": "@leyyo/history-reader",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.reader.not-attached",
+        "kind": "error",
+        "message": "The history reader is loaded, but the application attached none",
+        "hint": "The reader must be told how protected values are treated, and whether it serves the routes of HistoryApi; only the application attaches (a package never does).",
+        "fix": "Attach it at startup, before lifecycle.start(): HistoryReader.create().configure({ reveal: 'required' }).attach() of @leyyo/history-reader, with .routes() before attach() to serve GET /histories/:entity/:recordId and POST /histories/filter.",
+        "packages": [
+          "@leyyo/history-reader"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/reader/src/history-reader.ts",
+            "line": 66,
+            "message": "The history reader is loaded, but the application attached none"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.reader.not-configured",
+      "package": "@leyyo/history-reader",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.reader.not-configured",
+        "kind": "error",
+        "message": "The history reader does not say how protected values are treated",
+        "hint": null,
+        "fix": "HistoryReader.create().configure({ reveal: 'required' }).attach()",
+        "packages": [
+          "@leyyo/history-reader"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/reader/src/history-reader-setup.ts",
+            "line": 66,
+            "message": "The history reader does not say how protected values are treated"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.store.attached",
+      "package": "@leyyo/history-store",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.store.attached",
+        "kind": "error",
+        "message": "A history store is attached already",
+        "hint": "A process keeps one history: the table histories of one SQL connection.",
+        "fix": "Attach the history store once, at startup.",
+        "packages": [
+          "@leyyo/history-store"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/store/src/history-store-setup.ts",
+            "line": 36,
+            "message": "A history store is attached already"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.store.configured",
+      "package": "@leyyo/history-store",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.store.configured",
+        "kind": "error",
+        "message": "The history store is configured already",
+        "hint": null,
+        "fix": "Call configure once per setup.",
+        "packages": [
+          "@leyyo/history-store"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/store/src/history-store-setup.ts",
+            "line": 85,
+            "message": "The history store is configured already"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.store.missing-table",
+      "package": "@leyyo/history-store",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.store.missing-table",
+        "kind": "error",
+        "message": "The table {HISTORY_TABLE} of the history store is missing or outdated",
+        "hint": "The table is made by the schema command, never on connect; without it every event and every read of the history fails.",
+        "fix": "Run leyyo run core.schema (its step history) against this database before starting the application, or set SCHEMA_ON_START=true (development and tests make it by default).",
+        "packages": [
+          "@leyyo/history-store"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/store/src/history-store.ts",
+            "line": 103,
+            "message": "The table {HISTORY_TABLE} of the history store is missing or outdated"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.store.not-attached",
+      "package": "@leyyo/history-store",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.store.not-attached",
+        "kind": "error",
+        "message": "The history store is loaded, but the application attached none",
+        "hint": "The store keeps the history in the table histories of a SQL connection the application names; only the application attaches (a package never does).",
+        "fix": "Attach it at startup, before lifecycle.start(): HistoryStore.create().configure({ sql: 'main' }).attach() of @leyyo/history-store, after the SQL connection (SqlPostgres.create()...attach()).",
+        "packages": [
+          "@leyyo/history-store"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/store/src/history-store.ts",
+            "line": 298,
+            "message": "The history store is loaded, but the application attached none"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.store.not-configured",
+      "package": "@leyyo/history-store",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.store.not-configured",
+        "kind": "error",
+        "message": "The history store names no SQL connection",
+        "hint": null,
+        "fix": "HistoryStore.create().configure({ sql: 'main' }).attach()",
+        "packages": [
+          "@leyyo/history-store"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/store/src/history-store-setup.ts",
+            "line": 105,
+            "message": "The history store names no SQL connection"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.history.store.unsupported-database",
+      "package": "@leyyo/history-store",
+      "removedIn": "its last version",
+      "last": {
+        "key": "leyyo.history.store.unsupported-database",
+        "kind": "error",
+        "message": "The history store runs on PostgreSQL or SQLite, not on {tech}",
+        "hint": "The statements and the table of the history are written for PostgreSQL and SQLite.",
+        "fix": "Name a connection of SqlPostgres (or of SqlSqlite in tests) in HistoryStore.create().configure({ sql }).",
+        "packages": [
+          "@leyyo/history-store"
+        ],
+        "sites": [
+          {
+            "repo": "history-mono",
+            "file": "workspaces/store/src/history-sql.ts",
+            "line": 170,
+            "message": "The history store runs on PostgreSQL or SQLite, not on {tech}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
       }
     },
     {

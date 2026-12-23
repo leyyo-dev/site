@@ -233,7 +233,8 @@ export const DATA_TERMS: readonly GlossaryTerm[] = [
   { term: 'audit trail', meaning: 'Who changed what and when, kept for later.', href: '/history/' },
   {
     term: 'record history',
-    meaning: 'Every change of a record kept as a version, readable and comparable later.',
+    meaning:
+      'The changes of a record kept by a consumer of its lifecycle events; leyyo writes the events, the product keeps them.',
     href: '/history/',
   },
   {
