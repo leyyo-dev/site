@@ -1080,7 +1080,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/delayed-jobs/#removed',
     b: '/entity/#trash',
-    about: 'a trashed record keeps its delayed jobs',
+    about: 'a trashed record keeps its delayed jobs until the purge',
   },
   {
     a: '/delayed-jobs/#tick',
@@ -1293,7 +1293,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/state-machines/#hooks',
     b: '/entity/#events',
-    about: 'the record event every write leaves',
+    about: 'the record event a write leaves for its readers',
   },
   {
     a: '/outbox-sagas/#packages',
@@ -1570,7 +1570,8 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/entity/#events',
     b: '/outbox-sagas/#outbox',
-    about: 'the event of every write in the outbox, and its relay to a broker',
+    about:
+      'the lifecycle events in the outbox, written for their readers, and the relay to a broker',
   },
   {
     a: '/records/#databases',
@@ -3543,7 +3544,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/history/#record-history',
     b: '/entity/#events',
-    about: 'the lifecycle event of every write, kept as the history of the record',
+    about: 'the lifecycle events, declared with their values and kept as the history of the record',
   },
   {
     a: '/history/#record-history',

@@ -680,7 +680,9 @@ the start follow it: an engine attached inside a bootstrap hook has them before 
 one attached inside a ready hook before the application runs, the migrations always first and a
 failing step stopping the start; an engine attached while the application runs is migrated by the
 application itself, `searchMigrate.migrate(['--elastic', name])` (2026-12-23, search-t434 …
-search-t436).
+search-t436). It is told once per engine that the steps of the start did not run for it, with
+the call as the fix (the developer warning `leyyo.search.migrate.late-source`, 2026-12-23,
+sql-t462 of the sql block).
 
 ```ts
 import { SEARCH_ELASTIC_CONFIG, SearchElastic } from '@leyyo/search-elastic'; // loads no library

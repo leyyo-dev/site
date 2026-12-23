@@ -30,19 +30,19 @@ import {
 /** A file written as the step writes it. */
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
-/** Starts `npm run dev` once port 3000 is free and the containers run (`tutorial-servers.ts`). */
+/** Starts `npm run dev` once port 8040 is free and the containers run (`tutorial-servers.ts`). */
 const START_DEV = startDev('/receipts');
 
 /**
  * Stops the dev server, waits until it ended (it drains: the listener commits and leaves its
- * group) and port 3000 is free; a server of this project that outlived
+ * group) and port 8040 is free; a server of this project that outlived
  * `leyyo gen --watch --run` is stopped too (as in the rental tutorial).
  */
 const STOP_DEV = [
   'kill -- -$(cat dev.pid) 2>/dev/null',
   'for i in $(seq 1 40); do kill -0 -$(cat dev.pid) 2>/dev/null || break; sleep 0.5; done',
-  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:3000/hello || break; sleep 0.5; done',
-  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:3000 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
+  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:8040/hello || break; sleep 0.5; done',
+  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:8040 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
   'rm -f dev.pid answer.json dev-events.log',
 ].join('; ');
 
@@ -104,8 +104,8 @@ interface CallOptions {
 
 const call = (path: string, body?: string, options: CallOptions = {}): Call => {
   const url = path.includes('?')
-    ? `"http://localhost:3000${path}"`
-    : `http://localhost:3000${path}`;
+    ? `"http://localhost:8040${path}"`
+    : `http://localhost:8040${path}`;
   const header =
     options.correlationId === undefined ? '' : ` -H "correlation-id: ${options.correlationId}"`;
   const data = body === undefined ? '' : ` -H "content-type: application/json" -d '${body}'`;
@@ -132,7 +132,7 @@ const logHas = (text: string): string =>
 
 /** Waits until `GET /receipts` lists the rental, at most 120 seconds (see `logHas`). */
 const receiptOf = (rentalId: number): string =>
-  `for i in $(seq 1 480); do curl -s http://localhost:3000/receipts | grep -q '"rentalId":${rentalId},' && break; sleep 0.25; done`;
+  `for i in $(seq 1 480); do curl -s http://localhost:8040/receipts | grep -q '"rentalId":${rentalId},' && break; sleep 0.25; done`;
 
 /** Writes the log lines the page shows into `dev-events.log`. */
 const LOG_EXTRACT = 'node .log.cjs > dev-events.log';

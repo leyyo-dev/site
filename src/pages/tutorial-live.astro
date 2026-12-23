@@ -161,12 +161,13 @@ import './desk-screen.listener.ts';`;
   <h2 id="socket">Telling the screen what changed</h2>
   <p>
     The screen now opens fast, but it is still a snapshot. The events it needs exist already: a
-    rental publishes <code>rentals.bike-rented</code> (the events tutorial), and every write of a
-    bike leaves <code>velo.rentals.bike.record-updated</code> in the outbox (the entities tutorial).
-    The API has no route to return a bike yet, so the two moments the desk cares about today are a
-    bike going out and a bike coming back from the workshop. What is missing is a way to hand them
-    to the screen. Three packages: the socket server, its provider on the ws library, and the types
-    a front end shares with it.
+    rental publishes <code>rentals.bike-rented</code> (the events tutorial), and a write of a bike
+    leaves <code>velo.rentals.bike.record-updated</code> in the outbox for whatever reads it (the
+    entities tutorial); the live plug declares itself a reader once it is mounted. The API has no
+    route to return a bike yet, so the two moments the desk cares about today are a bike going out
+    and a bike coming back from the workshop. What is missing is a way to hand them to the screen.
+    Three packages: the socket server, its provider on the ws library, and the types a front end
+    shares with it.
   </p>
   <Code code={install('tl-socket')} lang="bash" />
   <p>

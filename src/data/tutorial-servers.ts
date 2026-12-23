@@ -35,16 +35,16 @@ export const SERVERS_UP = [
 ].join('; ');
 
 /**
- * Starts `npm run dev` in a process group of its own, once port 3000 is free and the containers
+ * Starts `npm run dev` in a process group of its own, once port 8040 is free and the containers
  * run, with the password of PostgreSQL from the catalog. Waits until `path` answers (not `404`),
  * for up to 180 seconds: pg-boss makes its schema on the first start, and a busy machine may take
  * long.
  */
 export const startDev = (path: string): readonly string[] => [
   SERVERS_UP,
-  'if curl -s -o /dev/null http://localhost:3000/hello; then echo "port 3000 answers already"; exit 1; fi',
+  'if curl -s -o /dev/null http://localhost:8040/hello; then echo "port 8040 answers already"; exit 1; fi',
   `export QUEUE_PGBOSS_PASSWORD="${QUEUE_PASSWORD}"; set -m; nohup npm run dev > dev.log 2>&1 < /dev/null & echo $! > dev.pid`,
-  `for i in $(seq 1 360); do s=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000${path}); [ "$s" != "000" ] && [ "$s" != "404" ] && break; sleep 0.5; done`,
+  `for i in $(seq 1 360); do s=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8040${path}); [ "$s" != "000" ] && [ "$s" != "404" ] && break; sleep 0.5; done`,
 ];
 
 /**

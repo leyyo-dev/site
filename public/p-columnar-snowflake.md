@@ -179,11 +179,15 @@ await columnars.get().execute('SELECT 1');
   unreachable server shows there, not at start. `COLUMNAR_EAGER=true` brings the start-time check
   back without a code change.
 - Migrations and seeds at start open only the connections they have steps for.
+- A connection attached later than the start of `ColumnarHost` (inside a bootstrap or a ready hook
+  of the application, or while it runs) joins the same way, nothing to declare: its config is
+  checked, its first call opens it, an eager one opens at once, and it closes at shutdown
+  (2026-12-23).
 - `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
   client per request on an edge runtime comes later without changing the API; the open on the
   first call stays as it is.
 
-**columnar-u227** test-t150, test-t158, test-t151, columnar-t224, columnar-t225, columnar-t226
+**columnar-u227** test-t150, test-t158, test-t151, columnar-t224, columnar-t225, columnar-t226, columnar-t264, columnar-t265, columnar-t266
 
 **columnar-e230** columnar-t228 — `connectionScope: 'request'` on a driver that runs `process`
 only: refused at attach, or at start when the options come from a config, never ignored.

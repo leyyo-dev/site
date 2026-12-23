@@ -49,7 +49,7 @@ bootstrap();`,
         kind: 'code',
         source: 'cli-mono/workspaces/base/src/assets/templates/app/src/main.ts.tpl',
         result:
-          'The server listens on the port of `PrjConfig`: `PRJ_PORT`, else `PORT` (3000), checked when the config loads, so a bad value fails the start with `ConfigLoadError`. The controllers imported here are its routes. No module lists them, and no shutdown hook needs turning on.',
+          'The server reads its port itself (`ServerConfig` of `@leyyo/server`): `SERVER_PORT`, else `PORT` (8040), checked when the config loads, so a bad value fails the start with `ConfigLoadError`. The controllers imported here are its routes. No module lists them, and no shutdown hook needs turning on.',
         code: `// src/main.ts
 import { lifecycle } from '@leyyo/core';
 import './app-setup.service.ts';
@@ -58,9 +58,8 @@ import './hello.controller.ts'; // an imported controller is a route; no module 
 await lifecycle.start(); // stops cleanly on SIGTERM, no enableShutdownHooks()
 
 // src/app-setup.service.ts
-import { config, Fqn, Injectable, OnBootstrap } from '@leyyo/core';
+import { Fqn, Injectable, OnBootstrap } from '@leyyo/core';
 import { NodeHttpProvider } from '@leyyo/server-node';
-import { PrjConfig } from './config/prj.config.ts';
 import { FQN } from './namespace.ts';
 
 @Injectable()
@@ -68,10 +67,8 @@ import { FQN } from './namespace.ts';
 export class AppSetup {
   @OnBootstrap()
   attach(): void {
-    // the port comes from PrjConfig: PRJ_PORT, else PORT (3000), checked at the start
-    NodeHttpProvider.create()
-      .http({ port: config.get(PrjConfig).port })
-      .attach();
+    // the server reads SERVER_PORT, else PORT (8040), checked at the start
+    NodeHttpProvider.create().attach();
   }
 }`,
       },

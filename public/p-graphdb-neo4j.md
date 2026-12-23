@@ -235,11 +235,14 @@ GraphdbArango.create('reports').configure(GRAPHDB_ARANGO_CONFIG).attach(); // GR
   unreachable server shows there, not at start. `GRAPHDB_EAGER=true` brings the start-time check
   back without a code change.
 - Migrations and seeds at start open only the connections they have steps for.
+- A connection attached later than the start of `GraphHost` (inside a bootstrap or a ready hook of
+  the application, or while it runs) joins the same way, nothing to declare: its config is checked,
+  its first call opens it, an eager one opens at once, and it closes at shutdown (2026-12-23).
 - `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
   client per request on an edge runtime comes later without changing the API; the open on the
   first call stays as it is.
 
-**graphdb-u168** graphdb-t164, graphdb-t165, graphdb-t166, graphdb-t167
+**graphdb-u168** graphdb-t164, graphdb-t165, graphdb-t166, graphdb-t167, graphdb-t232, graphdb-t233, graphdb-t234
 
 **graphdb-d171** graphdb-t169 — `connectionScope: 'request'` on a driver that runs `process` only:
 refused at attach, or at start when the options come from a config, never ignored.

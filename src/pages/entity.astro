@@ -70,13 +70,9 @@ const METHODS = [
   },
   {
     call: '`trash(id)`',
-    gives: 'moves a live record to the trash; returns the trash id, which `recover` takes',
+    gives:
+      'marks a live record deleted; returns the trash id. The purge removes it for good after 5 minutes',
     missing: 'throws `RecordNotFoundError`',
-  },
-  {
-    call: '`recover(trashId)`',
-    gives: 'brings back what one `trash` call moved; returns how many came back',
-    missing: 'throws `RecordNotFoundError` for an unknown trash id',
   },
   {
     call: '`remove(id)`',
@@ -117,7 +113,7 @@ const TERMS = [
 <StarlightPage
   frontmatter={{
     title: 'Entities',
-    description: `Leyyo's own data layer in ${line.label}: entities and their repositories, relations stored as refs and shown as lookups, lists with the filters of a caller checked by type, isolation per tenant, the trash, unique fields, an event for every write in the outbox, and the stores the records live in.`,
+    description: `Leyyo's own data layer in ${line.label}: entities and their repositories, relations stored as refs and shown as lookups, lists with the filters of a caller checked by type, isolation per tenant, the trash, unique fields, lifecycle events in the outbox for whoever reads them, and the stores the records live in.`,
   }}
   headings={partHeadings(ENTITY_SECTIONS)}
 >

@@ -206,12 +206,15 @@ start instead. An application that uses nodemailer itself imports it from
 
 - Pods that never send load no mail library and make no connection.
 - A config mistake still stops the start; only the provider's answer waits for the first send.
+- A connection attached later than the start of `EmailHost` (inside a bootstrap or a ready hook of
+  the application, or while it runs) joins the same way, nothing to declare: its config is checked,
+  its first send opens it, an eager one opens at once, and it closes at shutdown (2026-12-23).
 - Operations open every connection at start with one key, without a code change.
 - The memory connection of the tests (`EmailMemory`) opens at start, as it loads nothing: a test
   reads its `native` right after the start. `eager: false` or `EMAIL_EAGER=false` leaves it for
   its first send, to test the lazy path.
 
-**email-u253** email-t249, email-t250, email-t251, email-t252, email-t202, email-t254
+**email-u253** email-t249, email-t250, email-t251, email-t252, email-t202, email-t254, email-t313, email-t314, email-t315
 
 **email-d258** email-t256 — `connectionScope: 'request'` on a driver that runs `process` only:
 refused at attach, or at start when the options come from a config, never ignored.

@@ -73,23 +73,16 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   </p>
   <Code code={file('gs-create', 'src/main.ts')} lang="ts" title="src/main.ts" />
   <p>
-    <code>src/app-setup.service.ts</code> attaches the HTTP server once the config is loaded, on the
-    port of <code>PrjConfig</code>:
+    <code>src/app-setup.service.ts</code> attaches the HTTP server once the config is loaded. The
+    server reads its port itself (<code>ServerConfig</code> of <code>@leyyo/server</code>):{' '}
+    <code>SERVER_PORT</code>, else <code>PORT</code>, 8040 when neither is set. The value is checked
+    when the config loads: one outside 1 to 65535 fails the start with <code>ConfigLoadError</code>,
+    before anything listens.
   </p>
   <Code
     code={file('gs-create', 'src/app-setup.service.ts')}
     lang="ts"
     title="src/app-setup.service.ts"
-  />
-  <p>
-    <code>src/config/prj.config.ts</code> reads the port from <code>PRJ_PORT</code>, else{' '}
-    <code>PORT</code>, 3000 when neither is set. The value is checked when the config loads: one
-    outside 1 to 65535 fails the start with <code>ConfigLoadError</code>, before anything listens.
-  </p>
-  <Code
-    code={file('gs-create', 'src/config/prj.config.ts')}
-    lang="ts"
-    title="src/config/prj.config.ts"
   />
   <p>
     <code>src/hello.controller.ts</code> answers <code>GET /hello</code>. A controller is a class, a
@@ -134,7 +127,7 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     (<a href="/developer-errors/#reading">reading a developer error</a>).
   </p>
   <p>In another terminal:</p>
-  <Code code={shell('curl -i http://localhost:3000/hello', run('gs-dev'))} lang="bash" />
+  <Code code={shell('curl -i http://localhost:8040/hello', run('gs-dev'))} lang="bash" />
 
   <h2 id="route">Add a route with an input</h2>
   <p>
@@ -156,7 +149,7 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   </p>
   <Code
     code={shell(
-      `curl -w "HTTP %{http_code}\\n" http://localhost:3000/greetings -H "content-type: application/json" -d '{"name":"Ada","times":2}'`,
+      `curl -w "HTTP %{http_code}\\n" http://localhost:8040/greetings -H "content-type: application/json" -d '{"name":"Ada","times":2}'`,
       run('gs-route', 0),
     )}
     lang="bash"
@@ -167,7 +160,7 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   </p>
   <Code
     code={shell(
-      `curl -w "HTTP %{http_code}\\n" http://localhost:3000/greetings -H "content-type: application/json" -d '{"times":"twice"}'`,
+      `curl -w "HTTP %{http_code}\\n" http://localhost:8040/greetings -H "content-type: application/json" -d '{"times":"twice"}'`,
       run('gs-route', 1),
     )}
     lang="bash"

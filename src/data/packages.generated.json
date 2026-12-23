@@ -2301,54 +2301,6 @@
       ]
     },
     {
-      "repo": "history-mono",
-      "description": "The history of records: keeps the lifecycle events entity-mono writes for every record (created, updated, trashed, recovered, removed) and answers what happened to a record, when and by whom",
-      "packages": [
-        {
-          "name": "@leyyo/history-contracts",
-          "description": "The contract of the history API (HistoryApi) and its remote, for the services that read the history",
-          "type": "x-be-component",
-          "stability": "stable",
-          "tags": [
-            "history",
-            "contracts"
-          ]
-        },
-        {
-          "name": "@leyyo/history-reader",
-          "description": "The read side of the history of records as a library: the history of a record and the filtered list from the table of @leyyo/history-store, protected values opened for the callers allowed to see them, and the routes of HistoryApi on the application's own server, never open",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "history",
-            "reader",
-            "audit"
-          ]
-        },
-        {
-          "name": "@leyyo/history-store",
-          "description": "The history of records as a library: the append-only table histories on a connection of @leyyo/sql, and a recorder that keeps the record events of @leyyo/entity in the process, without the history service and without a broker",
-          "type": "x-be-component",
-          "stability": "experimental",
-          "tags": [
-            "history",
-            "store",
-            "audit"
-          ]
-        },
-        {
-          "name": "@leyyo/history-types",
-          "description": "The types of leyyo/history-mono: the DTOs and literals of the history API, shared with front ends",
-          "type": "x-js-component",
-          "stability": "stable",
-          "tags": [
-            "history",
-            "types"
-          ]
-        }
-      ]
-    },
-    {
       "repo": "http-mono",
       "description": "Outgoing HTTP of the Leyyo platform for Node.js: the http-client area, HttpClient and the axios provider",
       "packages": [

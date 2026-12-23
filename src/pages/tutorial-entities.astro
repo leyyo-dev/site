@@ -62,7 +62,7 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
     { depth: 2, slug: 'routes', text: 'The standard routes' },
     { depth: 2, slug: 'refs', text: 'Refs and lookups' },
     { depth: 2, slug: 'trash', text: 'The trash' },
-    { depth: 2, slug: 'events', text: 'Every write leaves its event' },
+    { depth: 2, slug: 'events', text: 'An event for whoever reads it' },
     { depth: 2, slug: 'tests', text: 'Tests' },
     { depth: 2, slug: 'production', text: 'What changes in production' },
     { depth: 2, slug: 'next', text: 'Where each topic goes deeper' },
@@ -317,32 +317,31 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
 
   <h2 id="trash">The trash</h2>
   <p>
-    <code>DELETE</code> moves a bike to the trash: it leaves every read, and nothing is lost. An
-    entity with a trash also serves the standard route <code>POST /bikes/:id/recover</code>: it
-    finds the trash id the stored record keeps, brings back what that one delete moved and answers{' '}
-    <code>204</code>. Like every write of the controller, it needs <code>bike:manage</code>.
+    <code>DELETE</code> moves a bike to the trash: it leaves every read at once, and the stored
+    record keeps its trash mark until the entity worker purges it, 5 minutes later by default (
+    <code>trashRetentionMs</code>, a round every minute). There is no way back: a product that keeps
+    deleted records builds that itself, from the events. Like every write of the controller, it
+    needs <code>bike:manage</code>.
   </p>
-  <p>The desk deletes b-70 by mistake:</p>
+  <p>The desk deletes b-70:</p>
   <Code code={shell('tb-trash', 0)} lang="bash" />
   <Code code={shell('tb-trash', 1)} lang="bash" />
   <Code code={shell('tb-trash', 2)} lang="bash" />
-  <p>And brings it back, as it was:</p>
-  <Code code={shell('tb-trash', 3)} lang="bash" />
-  <Code code={shell('tb-trash', 4)} lang="bash" />
   <p>
-    A trashed bike's unique values become free, and its revision moves on with the delete and the
-    recover. A bike sold for scrap is removed for good with <code>repo.remove(id)</code>.
+    A trashed bike's unique values become free, and its revision moves on with the delete. A bike
+    sold for scrap is removed for good at once with <code>repo.remove(id)</code>.
   </p>
 
-  <h2 id="events">Every write leaves its event</h2>
+  <h2 id="events">An event for whoever reads it</h2>
   <p>
-    Every write above left an event in the outbox, a collection of the record store, in the same
-    transaction as the record: <code>record-created</code>, <code>record-updated</code>,{' '}
-    <code>record-trashed</code> and <code>record-recovered</code>, on a topic of its entity. A
-    record is never saved without its event, and no event leaves for a write that was rolled back,
-    the gap the events tutorial left open. Nothing has sent them yet:
+    A write leaves an event in the outbox, a collection of the record store, in the same transaction
+    as the record, only when something reads it: <code>record-created</code>,{' '}
+    <code>record-updated</code>, <code>record-trashed</code> and <code>record-removed</code>, on a
+    topic of its entity. None of the writes above left one, since nothing read them; a write with no
+    reader is its record alone, with no transaction opened for an event. When a reader is declared,
+    a record is never saved without its event, and no event leaves for a write that was rolled back,
+    the gap the events tutorial left open.
   </p>
-  <Code code={shell('tb-events', 1)} lang="bash" />
   <p>
     The relay of <code>@leyyo/outbox</code> sends them to Kafka, oldest first, each record's events
     in the order they were written; <code>OutboxHost</code> starts it when the application is ready
@@ -353,8 +352,10 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
   <Code code={file('tb-events', 'src/main.ts')} lang="ts" title="src/main.ts" />
   <p>
     The event names the record and its revision, who wrote it and when, the fields that changed, and
-    the values of the <code>@InHistory</code> fields before and after. The listener reads what it
-    needs and lets the rest through as it came:
+    the values of the <code>@InHistory</code> fields before and after, the last only for a reader
+    that asks for them. The listener declares itself with <code>entities.hook</code>: the
+    <code>record-updated</code> of the bikes, with their values. It reads what it needs and lets the
+    rest through as it came:
   </p>
   <Code
     code={file('tb-events', 'src/bike-updated.dto.ts')}
@@ -380,18 +381,18 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
     title="src/rentals.controller.ts"
   />
   <p>b-21 has been out on rental 1 since the first tutorial. The desk sends it to the workshop:</p>
-  <Code code={shell('tb-events', 2)} lang="bash" />
+  <Code code={shell('tb-events', 1)} lang="bash" />
   <p>
     The listener heard it and warns the desk, in the log of <code>npm run dev</code>:
   </p>
   <Code code={file('tb-events', 'dev-fleet.log')} lang="text" />
   <p>The relay sent everything that waited, and Kafka keeps the event as it went (its time cut):</p>
+  <Code code={shell('tb-events', 2)} lang="bash" />
   <Code code={shell('tb-events', 3)} lang="bash" />
-  <Code code={shell('tb-events', 4)} lang="bash" />
-  <p>b-70 goes to the workshop too, while nobody has it, and Ada can not rent it:</p>
-  <Code code={command('tb-events', 5)} lang="bash" />
+  <p>b-17 goes to the workshop too, while nobody has it, and Ada can not rent it:</p>
+  <Code code={command('tb-events', 4)} lang="bash" />
+  <Code code={shell('tb-events', 5)} lang="bash" />
   <Code code={shell('tb-events', 6)} lang="bash" />
-  <Code code={shell('tb-events', 7)} lang="bash" />
 
   <h2 id="tests">Tests</h2>
   <p>
@@ -426,9 +427,10 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
     </li>
     <li>
       <strong>The worker:</strong> a brand that moves to another country changes the ref every bike
-      of it stores. <code>EntityWorker</code> rewrites them from the brand's event, and empties the
-      trash after 30 days; it takes its events through the hub of the broker. Without it the bikes
-      keep the old country and the trash only grows.
+      of it stores. <code>EntityWorker</code> rewrites them from the brand's event, and removes a
+      trashed bike for good 5 minutes after its delete, in a round every minute; it takes its events
+      through the hub of the broker. Without it (or <code>EntityTrash</code>) the bikes keep the old
+      country and the trashed records stay in the store.
     </li>
     <li>
       <strong>The relay:</strong> every pod may run one; each claims an event before it sends it, so

@@ -1074,7 +1074,7 @@ export class PaymentService {
         },
       ],
       result:
-        "The repository writes every lifecycle event in the write's transaction, on any record store with transactions: SQL or documents.",
+        "The repository writes the lifecycle event in the write's transaction once something reads it (Kafka's consumers declared with `entities.hook({ lifecycle })`), on any record store with transactions: SQL or documents.",
     },
   },
   {

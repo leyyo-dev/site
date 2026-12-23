@@ -51,7 +51,7 @@ const ENV_FILES = `# .env: the folder data/ of the project is the bucket's root,
 BUCKET_FS_FILES_NAME=files
 BUCKET_FS_FILES_ROOT=data
 BUCKET_FS_FILES_SHOULD_CREATE=true
-BUCKET_FS_FILES_LINK_BASE_URL=http://localhost:3000/files
+BUCKET_FS_FILES_LINK_BASE_URL=http://localhost:8040/files
 BUCKET_FS_FILES_LINK_SECRET=a-dev-secret-of-velo-files-32-bytes-or-more`;
 
 const MAIN_LINKS = `// src/main.ts, after the damage reports
@@ -67,7 +67,7 @@ import './contract.controller.ts';
 ChunkedRecords.create().configure({ store: 'main', shouldCreateCollections: true }).attach();
 ChunkedUploader.create().hook('main').attach();`;
 
-const UPLOAD_VARIABLE = `UPLOAD=http://localhost:3000/contracts/…   # the Location of the answer`;
+const UPLOAD_VARIABLE = `UPLOAD=http://localhost:8040/contracts/…   # the Location of the answer`;
 ---
 
 <StarlightPage

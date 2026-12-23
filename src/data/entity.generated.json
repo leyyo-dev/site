@@ -260,10 +260,6 @@
         "code": "undefined"
       },
       {
-        "label": "back?.frameNo",
-        "code": "\"VX-1042\""
-      },
-      {
         "label": "gone",
         "code": "undefined"
       }
@@ -329,7 +325,7 @@
       },
       {
         "label": "event",
-        "code": "{\n  \"topic\": \"velo.fleet.bike.record-trashed\"\n}"
+        "code": "{\n  \"topic\": \"velo.fleet.bike.record-trashed\",\n  \"values\": {\n    \"status\": {\n      \"before\": \"rented\"\n    }\n  }\n}"
       }
     ],
     "entity-event-correlation": [
@@ -355,7 +351,7 @@
     "entity-internal-paths": [
       {
         "label": "indexes",
-        "code": "[\n  {\n    \"name\": \"ix_folders_tenant_id\",\n    \"fields\": [\n      \"tenant.id\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_trash_id\",\n    \"fields\": [\n      \"_trashId\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_updated_at_id\",\n    \"fields\": [\n      \"tenant.id\",\n      \"updatedAt\",\n      \"id\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_trashId\",\n        \"op\": \"not-undefined\"\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_moving\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.moving\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_auth.moving\",\n        \"op\": \"eq\",\n        \"values\": [\n          true\n        ]\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_owner\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.owner\"\n    ]\n  }\n]"
+        "code": "[\n  {\n    \"name\": \"ix_folders_tenant_id\",\n    \"fields\": [\n      \"tenant.id\"\n    ]\n  },\n  {\n    \"name\": \"ix_folders_updated_at_id\",\n    \"fields\": [\n      \"updatedAt\",\n      \"id\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_trashId\",\n        \"op\": \"not-undefined\"\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_moving\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.moving\"\n    ],\n    \"where\": [\n      {\n        \"path\": \"_auth.moving\",\n        \"op\": \"eq\",\n        \"values\": [\n          true\n        ]\n      }\n    ]\n  },\n  {\n    \"name\": \"ix_folders_tenant_id_auth_owner\",\n    \"fields\": [\n      \"tenant.id\",\n      \"_auth.owner\"\n    ]\n  }\n]"
       }
     ],
     "entity-actions": [

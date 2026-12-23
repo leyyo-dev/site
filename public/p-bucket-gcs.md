@@ -194,13 +194,17 @@ BucketS3.named('uploads').configure({ ...options, shouldCreate: true }); // crea
   must be created is never left for later.
 - Tests that use the memory bucket read `native` right after the start.
 - A wrong secret or a missing bucket fails the first call with its error class.
+- A connection attached later than the start of `BucketHost` (inside a bootstrap or a ready hook
+  of the application, or while it runs) joins the same way, nothing to declare: its options are
+  checked, its first call opens it, an eager one opens at once, and it closes at shutdown
+  (2026-12-23).
 - A first open that fails costs one call: a required bucket tries again on its next call, an
   optional one is marked down and opened again in the background.
 - `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a
   client per request on an edge runtime comes later without changing the API; the open on the
   first call stays as it is.
 
-**bucket-u284** bucket-t279, bucket-t280, bucket-t281, bucket-t282, bucket-t283, bucket-t285
+**bucket-u284** bucket-t279, bucket-t280, bucket-t281, bucket-t282, bucket-t283, bucket-t285, bucket-t336, bucket-t337, bucket-t338
 
 **bucket-d294** bucket-t292 — `connectionScope: 'request'` on a driver that runs `process` only:
 refused at attach, or at start when the options come from a config, never ignored.

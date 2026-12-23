@@ -343,10 +343,19 @@
       },
       "rest": []
     },
-    "locales": {
+    "entity": {
       "sections": {
-        "attach": [
-          "common-d1277"
+        "events": [
+          "common-d1277",
+          "entity-d523",
+          "entity-d529",
+          "entity-d532"
+        ],
+        "define": [
+          "entity-d525"
+        ],
+        "relations": [
+          "entity-d527"
         ]
       },
       "rest": []
@@ -413,8 +422,10 @@
     },
     "document": {
       "sections": {
+        "queries": [
+          "document-d216"
+        ],
         "connection-scope": [
-          "document-d216",
           "document-d218"
         ]
       },
@@ -438,26 +449,6 @@
           "email-d244",
           "email-d245",
           "email-d258"
-        ]
-      },
-      "rest": []
-    },
-    "entity": {
-      "sections": {
-        "lifecycle-hooks": [
-          "entity-d523"
-        ],
-        "define": [
-          "entity-d525"
-        ],
-        "relations": [
-          "entity-d527"
-        ],
-        "transactions": [
-          "entity-d529"
-        ],
-        "events": [
-          "entity-d532"
         ]
       },
       "rest": []

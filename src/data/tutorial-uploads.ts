@@ -34,15 +34,15 @@ const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POST
 /** The passwords a command of the run gets, even if `.env` was edited. */
 const WITH_PASSWORD = `export SQL_POSTGRES_FLEET_PASSWORD="${POSTGRES_PASSWORD}" QUEUE_PGBOSS_PASSWORD="${QUEUE_PASSWORD}"`;
 
-/** Starts `npm run dev` once port 3000 is free and the containers run (`tutorial-servers.ts`). */
+/** Starts `npm run dev` once port 8040 is free and the containers run (`tutorial-servers.ts`). */
 const START_DEV = startDevWith('/bikes', [WITH_PASSWORD]);
 
 /** Stops the dev server, as the tutorials before stop it. */
 const STOP_DEV = [
   'kill -- -$(cat dev.pid) 2>/dev/null',
   'for i in $(seq 1 40); do kill -0 -$(cat dev.pid) 2>/dev/null || break; sleep 0.5; done',
-  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:3000/hello || break; sleep 0.5; done',
-  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:3000 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
+  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:8040/hello || break; sleep 0.5; done',
+  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:8040 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
   'rm -f dev.pid',
 ].join('; ');
 
@@ -287,7 +287,7 @@ const GRANTS_SWAP = swap('src/velo-security.provider.ts', [
 const ENV_FILES = `BUCKET_FS_FILES_NAME=files
 BUCKET_FS_FILES_ROOT=data
 BUCKET_FS_FILES_SHOULD_CREATE=true
-BUCKET_FS_FILES_LINK_BASE_URL=http://localhost:3000/files
+BUCKET_FS_FILES_LINK_BASE_URL=http://localhost:8040/files
 BUCKET_FS_FILES_LINK_SECRET=a-dev-secret-of-velo-files-32-bytes-or-more
 `;
 
@@ -904,22 +904,22 @@ const STEPS: readonly Step[] = [
       tokens('ada', 'desk'),
       curl(
         `-F bikeId=b-21 -F "photo=@scratch.png;type=image/png"`,
-        'http://localhost:3000/damage-reports',
+        'http://localhost:8040/damage-reports',
         { as: 'ada' },
       ),
       curl(
         `-F bikeId=b-21 -F "photo=@frame-full.jpg;type=image/jpeg"`,
-        'http://localhost:3000/damage-reports',
+        'http://localhost:8040/damage-reports',
         { as: 'ada' },
       ),
       curl(
         `-F bikeId=b-21 -F "photo=@frame.heic;type=image/heic"`,
-        'http://localhost:3000/damage-reports',
+        'http://localhost:8040/damage-reports',
         { as: 'ada' },
       ),
       curl(
         `-F bikeId=b-21 -F "photo=@invoice.png;type=image/png"`,
-        'http://localhost:3000/damage-reports',
+        'http://localhost:8040/damage-reports',
         { as: 'ada' },
       ),
     ],
@@ -953,7 +953,7 @@ const STEPS: readonly Step[] = [
     calls: [
       curl(
         `${REPORT_FORM} -F "photo=@scratch.png;type=image/png"`,
-        'http://localhost:3000/damage-reports',
+        'http://localhost:8040/damage-reports',
         { as: 'ada' },
       ),
       {
@@ -981,10 +981,10 @@ const STEPS: readonly Step[] = [
       cleanup: [STOP_DEV, 'rm -f .link copy.png'],
     },
     calls: [
-      curl('', 'http://localhost:3000/damage-reports/1', { as: 'desk' }),
+      curl('', 'http://localhost:8040/damage-reports/1', { as: 'desk' }),
       {
-        shown: `LINK=$(curl -s http://localhost:3000/damage-reports/1 -H "authorization: Bearer $DESK" | jq -r .photo.url)\ncurl -s -D - -o copy.png "$LINK"`,
-        run: `set -o pipefail; curl -s http://localhost:3000/damage-reports/1 -H "authorization: Bearer ${runToken('desk')}" | jq -r .photo.url > .link && curl -s -D - -o copy.png "$(cat .link)" | node .answer.cjs content-type content-length content-disposition x-content-type-options accept-ranges cache-control`,
+        shown: `LINK=$(curl -s http://localhost:8040/damage-reports/1 -H "authorization: Bearer $DESK" | jq -r .photo.url)\ncurl -s -D - -o copy.png "$LINK"`,
+        run: `set -o pipefail; curl -s http://localhost:8040/damage-reports/1 -H "authorization: Bearer ${runToken('desk')}" | jq -r .photo.url > .link && curl -s -D - -o copy.png "$(cat .link)" | node .answer.cjs content-type content-length content-disposition x-content-type-options accept-ranges cache-control`,
       },
       {
         shown: 'cmp scratch.png copy.png && echo "the same bytes"',
@@ -1014,8 +1014,8 @@ const STEPS: readonly Step[] = [
     },
     calls: [
       {
-        shown: `curl -i -X POST http://localhost:3000/contracts -H "authorization: Bearer $DESK" ${TUS} \\\n  -H "Upload-Length: ${PDF_BYTES}" \\\n  -H "Upload-Metadata: filename $(printf contract-b21.pdf | base64),filetype $(printf application/pdf | base64)"`,
-        run: `set -o pipefail; curl -s -i -X POST http://localhost:3000/contracts -H "authorization: Bearer ${runToken('desk')}" ${TUS} -H "Upload-Length: ${PDF_BYTES}" -H "Upload-Metadata: filename $(printf contract-b21.pdf | base64),filetype $(printf application/pdf | base64)" > .post.txt && l=$(grep -i '^location:' .post.txt | cut -d' ' -f2 | tr -d '\\r') && case "$l" in http*) echo "$l";; *) echo "http://localhost:3000$l";; esac > .location && basename "$l" > .upload && node .answer.cjs location tus-resumable tus-version tus-extension tus-max-size < .post.txt`,
+        shown: `curl -i -X POST http://localhost:8040/contracts -H "authorization: Bearer $DESK" ${TUS} \\\n  -H "Upload-Length: ${PDF_BYTES}" \\\n  -H "Upload-Metadata: filename $(printf contract-b21.pdf | base64),filetype $(printf application/pdf | base64)"`,
+        run: `set -o pipefail; curl -s -i -X POST http://localhost:8040/contracts -H "authorization: Bearer ${runToken('desk')}" ${TUS} -H "Upload-Length: ${PDF_BYTES}" -H "Upload-Metadata: filename $(printf contract-b21.pdf | base64),filetype $(printf application/pdf | base64)" > .post.txt && l=$(grep -i '^location:' .post.txt | cut -d' ' -f2 | tr -d '\\r') && case "$l" in http*) echo "$l";; *) echo "http://localhost:8040$l";; esac > .location && basename "$l" > .upload && node .answer.cjs location tus-resumable tus-version tus-extension tus-max-size < .post.txt`,
       },
       chunk(0, ['upload-offset']),
       chunk(0, ['upload-offset']),

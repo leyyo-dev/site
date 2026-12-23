@@ -287,7 +287,7 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
     <code>GET /rentals/:bikeId</code> answers the rental a bike is out on, its input an interface
     whose field the path fills. The controller extends it and writes the bodies; a remote extends
     <code>remoteContract.of(RentalsApi)</code> and writes nothing, so a caller passes plain values
-    for the branded inputs.
+    where an input has the brand of a format (<code>Email</code>); a brand of the project stays.
   </p>
   <Code code={install('tr-contract')} lang="bash" />
   <Code code={file('tr-contract', 'src/rentals.api.ts')} lang="ts" title="src/rentals.api.ts" />

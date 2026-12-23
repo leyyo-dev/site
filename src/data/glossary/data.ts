@@ -179,18 +179,18 @@ export const DATA_TERMS: readonly GlossaryTerm[] = [
   },
   {
     term: 'cascade',
-    meaning:
-      'An action on a record carried to the records that depend on it (delete, trash, recover).',
+    meaning: 'An action on a record carried to the records that depend on it (trash, delete).',
     href: '/entity/#relations',
   },
   {
     term: 'soft delete',
-    meaning: 'Marking a record removed instead of deleting it, so it can come back; leyyo’s trash.',
+    meaning:
+      'Marking a record removed instead of deleting it at once, so no read finds it; leyyo’s trash, purged for good minutes later. leyyo brings no record back.',
     href: '/entity/#trash',
   },
   {
     term: 'purge',
-    meaning: 'Deleting trashed records for good after their retention time.',
+    meaning: 'Deleting trashed records for good after their retention time (5 minutes by default).',
     href: '/entity/#trash',
   },
   {

@@ -1450,7 +1450,7 @@
       }
     },
     "records": {
-      "next": 16,
+      "next": 17,
       "examples": {
         "records-stores": { "n": 1 },
         "records-unlock-code": { "n": 2 },
@@ -1466,7 +1466,8 @@
         "records-feature-store": { "n": 12 },
         "records-suites": { "n": 13 },
         "records-driver-scope": { "n": 14 },
-        "records-transactions": { "n": 15 }
+        "records-transactions": { "n": 15 },
+        "records-keyset": { "n": 16 }
       }
     },
     "refs": {

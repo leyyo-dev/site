@@ -344,7 +344,7 @@ export const OUTBOX_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A record and its event, one write',
     summary:
-      'Saving a rental and then publishing "rental started" are two writes to two systems, and sooner or later one happens without the other: the pod dies between the two, the broker is down, or the save is rolled back after the publish went out. Then billing never hears of a rental, or hears of one that does not exist. The outbox closes that gap. Every write of a repository of `@leyyo/entity` puts its events into the `outbox` collection of the same store, in the transaction of the record: the record and its events are written together or not at all, so an update refused on a stale revision (`RevisionConflictError`) adds no event either. Every write leaves its lifecycle event (`{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-recovered`, `.record-removed`), and a caller adds its own with `events` on `insert` and `update`. Each event is keyed by the record’s URN and numbered within its write (`revision`, `seq`), so the events of one record keep their order. Nothing is published yet: the relay does that, after the write. Why it is built this way: the database already has a transaction and the broker cannot join it, so the event is written where the transaction is and sent afterwards. The cost is one outbox row per write, and every write is a transaction; that is why a repository refuses a store without transactions the first time it uses it (`leyyo.entity.no-transactions`), never on a later write.',
+      'Saving a rental and then publishing "rental started" are two writes to two systems, and sooner or later one happens without the other: the pod dies between the two, the broker is down, or the save is rolled back after the publish went out. Then billing never hears of a rental, or hears of one that does not exist. The outbox closes that gap. A write of a repository of `@leyyo/entity` puts its events into the `outbox` collection of the same store, in the transaction of the record: the record and its events are written together or not at all, so an update refused on a stale revision (`RevisionConflictError`) adds no event either. A write leaves its lifecycle event (`{entity}.record-created`, `.record-updated`, `.record-trashed`, `.record-removed`) only when something reads it (since entity 2.0.129): leyyo’s own readers (a relation that marks or cascades, a feed, a stored rollup) are found by themselves, every other one is declared by the writing service with `entities.hook({ lifecycle: { events? } }, { models? })`, a reader in another service too. An attached relay alone is not a reader. A caller adds its own events with `events` on `insert` and `update`. Each event is keyed by the record’s URN and numbered within its write (`revision`, `seq`), so the events of one record keep their order. Nothing is published yet: the relay does that, after the write. Why it is built this way: the database already has a transaction and the broker cannot join it, so the event is written where the transaction is and sent afterwards. The cost is one outbox row per event something reads, in a transaction with the record; a write nothing reads the events of is its record alone, without a transaction (on PostgreSQL, over 1 000 writes: a create 1 statement instead of 4, an update 2 instead of 6). A trash needs a transaction, so a repository refuses a store without transactions the first time it uses it (`leyyo.entity.no-transactions`), never on a later write.',
     examples: [
       {
         id: 'outbox-write',
@@ -355,7 +355,7 @@ export const OUTBOX_SECTIONS: readonly PiiSink[] = [
         logs: false,
         code: `// src/rentals/rental.service.ts
 import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, Repo } from '@leyyo/entity';
+import { entities, Entity, Repo } from '@leyyo/entity';
 import { recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -365,6 +365,7 @@ const FQN = defineNamespace('velo.rental');
 ${entityOf('Rental')}
 
 ${OUTBOX_APP}
+entities.hook({ lifecycle: { events: ['record-created'] } }, { models: [Rental] }); // billing reads them
 const rentals = new RentalRepo();
 
 async function startRental(id: string, bike: string): Promise<void> {
@@ -400,7 +401,7 @@ await app.stop(); // hide`,
         logs: false,
         code: `// src/main.ts
 import { defineNamespace, Field } from '@leyyo/core';
-import { Entity, Repo, type OutboxHandler } from '@leyyo/entity';
+import { entities, Entity, Repo, type OutboxHandler } from '@leyyo/entity';
 import { EntityOutbox } from '@leyyo/entity/outbox';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -414,6 +415,7 @@ const receipts: OutboxHandler = { handle: async (topic) => void handled.push(\`r
 const stats: OutboxHandler = { handle: async (topic) => void handled.push(\`stats \${topic}\`) };
 
 ${OUTBOX_APP}
+entities.hook({ lifecycle: {} }, { models: [Ride] }); // the two handlers read the rides' events
 const rides = new RideRepo();
 await rides.insert({ id: 'ride-7', bike: 'b-17', status: 'open' });
 await rides.update('ride-7', { status: 'closed' }, { revision: 1, events: [{ topic: 'velo.rental.rental-closed', data: { minutes: 25 } }] });
@@ -480,7 +482,7 @@ await app.stop(); // hide`,
         logs: false,
         code: `// src/billing/billing.handler.ts
 import { ConflictError, defineNamespace, Field } from '@leyyo/core';
-import { Entity, Repo, type OutboxHandler } from '@leyyo/entity';
+import { entities, Entity, Repo, type OutboxHandler } from '@leyyo/entity';
 import { EntityOutbox } from '@leyyo/entity/outbox';
 import { recordStores } from '@leyyo/record';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
@@ -500,6 +502,7 @@ const billing: OutboxHandler = {
 const outboxEvents = async () => (await recordStores.get().collection('outbox').find({ isConsistent: true })).map((r) => r.value);
 
 ${OUTBOX_APP}
+entities.hook({ lifecycle: {} }, { models: [Trip] }); // billing reads the trips' events
 const trips = new TripRepo();
 await trips.insert({ id: 'trip-3', bike: 'b-17', status: 'open' });
 await trips.update('trip-3', { status: 'closed' }, { revision: 1 });
@@ -523,7 +526,7 @@ await app.stop(); // hide`,
         logs: false,
         code: `// src/billing/billing.handler.ts
 import { defineNamespace, Field, ServiceUnavailableError } from '@leyyo/core';
-import { Entity, Repo, type OutboxHandler } from '@leyyo/entity';
+import { entities, Entity, Repo, type OutboxHandler } from '@leyyo/entity';
 import { EntityOutbox } from '@leyyo/entity/outbox';
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { testKit } from '@leyyo/test'; // hide
@@ -539,6 +542,7 @@ const billing: OutboxHandler = {
 };
 
 ${OUTBOX_APP}
+entities.hook({ lifecycle: {} }, { models: [Tour] }); // billing reads the tours' events
 const tours = new TourRepo();
 await tours.insert({ id: 'tour-8', bike: 'b-18', status: 'open' });
 const outbox = EntityOutbox.create().configure({ handlers: [billing] }).attach();

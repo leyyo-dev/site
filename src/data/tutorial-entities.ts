@@ -48,18 +48,18 @@ const WITH_PASSWORD = `export SQL_POSTGRES_FLEET_PASSWORD="${POSTGRES_PASSWORD}"
  */
 const STABLE = `grep -v -E '^(> |$)|manifest written|leyyo\\.cli\\.Cli  written' | sed -E -e 's/  app#[0-9]+·[0-9a-f]+$//' -e 's/durationMs=[0-9]+/durationMs=…/'`;
 
-/** Starts `npm run dev` once port 3000 is free and the containers run (`tutorial-servers.ts`). */
+/** Starts `npm run dev` once port 8040 is free and the containers run (`tutorial-servers.ts`). */
 const START_DEV = startDevWith('/bikes', [WITH_PASSWORD]);
 
 /**
  * Stops the dev server, waits until it ended (it drains: the listeners commit and leave their
- * groups) and port 3000 is free; a server of this project that outlived it is stopped too.
+ * groups) and port 8040 is free; a server of this project that outlived it is stopped too.
  */
 const STOP_DEV = [
   'kill -- -$(cat dev.pid) 2>/dev/null',
   'for i in $(seq 1 40); do kill -0 -$(cat dev.pid) 2>/dev/null || break; sleep 0.5; done',
-  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:3000/hello || break; sleep 0.5; done',
-  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:3000 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
+  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:8040/hello || break; sleep 0.5; done',
+  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:8040 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
   'rm -f dev.pid answer.json dev-fleet.log',
 ].join('; ');
 
@@ -124,7 +124,7 @@ interface CallOptions {
 }
 
 const call = (path: string, body?: string, options: CallOptions = {}): Call => {
-  const url = /[?&]/.test(path) ? `"http://localhost:3000${path}"` : `http://localhost:3000${path}`;
+  const url = /[?&]/.test(path) ? `"http://localhost:8040${path}"` : `http://localhost:8040${path}`;
   const method = options.method === undefined ? '' : ` -X ${options.method}`;
   const data = body === undefined ? '' : ` -H "content-type: application/json" -d '${body}'`;
   const shownAuth =
@@ -634,10 +634,15 @@ export interface BikeUpdated extends leyyo.AllowExtraProperties {
 
 const FLEET_LISTENER = `import { Fqn, Inject, InjectLogger, Input, type Logger } from '@leyyo/core';
 import { Listener, OnEvent } from '@leyyo/broker';
+import { entities } from '@leyyo/entity';
 import { Public } from '@leyyo/security';
+import { Bike } from './bike.entity.ts';
 import type { BikeUpdated } from './bike-updated.dto.ts';
 import { FQN } from './namespace.ts';
 import { RentalService } from './rental.service.ts';
+
+// A write of a bike leaves record-updated, with its @InHistory values, because this reads it.
+entities.hook({ lifecycle: { events: ['record-updated'], hasValues: true } }, { models: [Bike] });
 
 /** Hears the writes of the bikes; reads in the group \`<service>.fleet-watch\`. */
 @Listener({ purpose: 'fleet-watch' })
@@ -980,15 +985,17 @@ const STEPS: readonly Step[] = [
     calls: [
       call('/bikes/b-70', undefined, { as: 'desk', method: 'DELETE' }),
       call('/bikes/b-70'),
-      plain(psql("SELECT value->>'entity' AS entity, value->'ids' AS ids FROM velo_fleet.trashes")),
-      call('/bikes/b-70/recover', undefined, { as: 'desk', method: 'POST' }),
-      call('/bikes/b-70?fields=model,brand'),
+      plain(
+        psql(
+          "SELECT key, value->>'_trashId' IS NOT NULL AS trashed FROM velo_fleet.bikes WHERE key = 'b-70'",
+        ),
+      ),
     ],
   },
   {
     example: {
       id: 'tb-events',
-      title: 'Every write leaves its event',
+      title: 'An event for whoever reads it',
       intro: '',
       cwd: 'my-api',
       prepare: [
@@ -1013,11 +1020,6 @@ const STEPS: readonly Step[] = [
     },
     calls: [
       plain('npx leyyo g error BikeInRepair --parent conflict --params bikeId'),
-      plain(
-        psql(
-          "SELECT value->>'topic' AS topic, count(*) FROM velo_fleet.outbox GROUP BY 1 ORDER BY 1",
-        ),
-      ),
       call('/bikes/b-21?revision=2', '{"isInRepair":true}', {
         as: 'desk',
         method: 'PATCH',
@@ -1026,9 +1028,9 @@ const STEPS: readonly Step[] = [
       }),
       plain(psql('SELECT count(*) AS waiting FROM velo_fleet.outbox')),
       LAST_EVENT,
-      call('/bikes/b-70?revision=5', '{"isInRepair":true}', { as: 'desk', method: 'PATCH' }),
+      call('/bikes/b-17?revision=2', '{"isInRepair":true}', { as: 'desk', method: 'PATCH' }),
       tokens('ada'),
-      call('/rentals', '{"bikeId":"b-70","hours":1}', { as: 'ada' }),
+      call('/rentals', '{"bikeId":"b-17","hours":1}', { as: 'ada' }),
     ],
   },
   {

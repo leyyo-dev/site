@@ -11,7 +11,7 @@ import type { CliExample } from './cli/types.ts';
 
 /** Waits until the dev server answers `path` with something other than 404, at most 60 seconds. */
 export const waitFor = (path: string): string =>
-  `for i in $(seq 1 120); do s=$(curl -s -o /dev/null -w "%{http_code}" -X ${path.startsWith('POST ') ? 'POST' : 'GET'} http://localhost:3000${path.replace(/^(GET|POST) /, '')} -H "content-type: application/json" -d "{}"); [ "$s" != "000" ] && [ "$s" != "404" ] && break; sleep 0.5; done`;
+  `for i in $(seq 1 120); do s=$(curl -s -o /dev/null -w "%{http_code}" -X ${path.startsWith('POST ') ? 'POST' : 'GET'} http://localhost:8040${path.replace(/^(GET|POST) /, '')} -H "content-type: application/json" -d "{}"); [ "$s" != "000" ] && [ "$s" != "404" ] && break; sleep 0.5; done`;
 
 /** Prints `answer.json` without the values that change on every run. */
 export const ANSWER_PRINTER = `const answer = JSON.parse(require('node:fs').readFileSync('answer.json', 'utf8'));
@@ -73,7 +73,6 @@ export const GUIDE_EXAMPLES: readonly CliExample[] = [
     files: [
       'my-api/src/main.ts',
       'my-api/src/app-setup.service.ts',
-      'my-api/src/config/prj.config.ts',
       'my-api/src/hello.controller.ts',
       'my-api/test/hello.test.ts',
     ],
@@ -111,7 +110,7 @@ export const GUIDE_EXAMPLES: readonly CliExample[] = [
       waitFor('GET /hello'),
     ],
     commands: [
-      'curl -s -i http://localhost:3000/hello | grep -v -i -E "^(date|keep-alive|connection|correlation-id):"',
+      'curl -s -i http://localhost:8040/hello | grep -v -i -E "^(date|keep-alive|connection|correlation-id):"',
     ],
     files: ['dev.log'],
     maxLines: 30,
@@ -128,8 +127,8 @@ export const GUIDE_EXAMPLES: readonly CliExample[] = [
       waitFor('POST /greetings'),
     ],
     commands: [
-      `curl -s -o answer.json -w "HTTP %{http_code}\\n" http://localhost:3000/greetings -H "content-type: application/json" -d '{"name":"Ada","times":2}' && node .answer.cjs`,
-      `curl -s -o answer.json -w "HTTP %{http_code}\\n" http://localhost:3000/greetings -H "content-type: application/json" -d '{"times":"twice"}' && node .answer.cjs`,
+      `curl -s -o answer.json -w "HTTP %{http_code}\\n" http://localhost:8040/greetings -H "content-type: application/json" -d '{"name":"Ada","times":2}' && node .answer.cjs`,
+      `curl -s -o answer.json -w "HTTP %{http_code}\\n" http://localhost:8040/greetings -H "content-type: application/json" -d '{"times":"twice"}' && node .answer.cjs`,
     ],
     files: ['src/hello.controller.ts'],
     cleanup: [

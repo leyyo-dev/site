@@ -1138,7 +1138,7 @@
       "signature": "(topic: string, dataVersion?: number) => number | undefined",
       "doc": "The id of the schema of an event, once registered or looked up.",
       "file": "workspaces/schema-registry/src/schema-registry-check.ts",
-      "line": 88
+      "line": 121
     },
     {
       "name": "idOf",
@@ -1608,7 +1608,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "`POST /lookups` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 563
+      "line": 547
     },
     {
       "name": "lookupsOf",
@@ -1818,7 +1818,7 @@
       "signature": "(ref?: MqttRef, container?: Container) => string",
       "doc": "The name of the connection `ref` names, without reading the pool for a name.",
       "file": "workspaces/base/src/pool.ts",
-      "line": 58
+      "line": 60
     },
     {
       "name": "nameOf",
@@ -2388,7 +2388,7 @@
       "signature": "<C extends abstract new (...args: never[]) => object>(contract: C) => RemoteContractClass<C>",
       "doc": "The contract class itself, typed for its callers.",
       "file": "workspaces/base/src/remote-contract.ts",
-      "line": 30
+      "line": 34
     },
     {
       "name": "of",
@@ -2418,7 +2418,7 @@
       "signature": "(ref?: MqttRef, container?: Container) => MqttBase",
       "doc": "The connection `ref` names.",
       "file": "workspaces/base/src/pool.ts",
-      "line": 50
+      "line": 52
     },
     {
       "name": "of",
@@ -2508,7 +2508,7 @@
       "signature": "(repo: Repo, id: string) => Promise<RecordAcl | undefined>",
       "doc": "The ACL of a record.",
       "file": "workspaces/security/src/record-acls.ts",
-      "line": 146
+      "line": 152
     },
     {
       "name": "of",
@@ -3018,7 +3018,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<EntityDocument>>",
       "doc": "`POST /refs` with `{ ids }`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 571
+      "line": 555
     },
     {
       "name": "refusalOf",
@@ -3168,7 +3168,7 @@
       "signature": "(input: RollupRequest) => Promise<HttpList<RollupValue>>",
       "doc": "`POST /rollups`.",
       "file": "workspaces/http/src/api.ts",
-      "line": 578
+      "line": 562
     },
     {
       "name": "rootOf",
@@ -3566,7 +3566,7 @@
       "signature": "(topic: string, dataVersion?: number) => string",
       "doc": "The subject of an event.",
       "file": "workspaces/schema-registry/src/schema-registry-check.ts",
-      "line": 90
+      "line": 123
     },
     {
       "name": "subscriptionOf",
@@ -3906,7 +3906,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4305
+      "line": 4149
     },
     {
       "name": "viewOf",

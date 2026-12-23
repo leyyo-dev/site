@@ -103,7 +103,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'CascadeAction, CascadeActionItems',
-        what: 'what a cascade does to the owners of a source: `trash` them, `recover` them, or `remove` them for good',
+        what: 'what a cascade does to the owners of a source: `trash` them or `remove` them for good',
       },
       {
         name: 'DerivedWhen, DerivedWhenItems',
@@ -123,7 +123,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'EntityEventItems',
-        what: 'every value of `EntityEvent`: `ref-changed`, `record-created`, `record-updated`, `record-trashed`, `record-recovered`, `record-removed`',
+        what: 'every value of `EntityEvent`: `ref-changed`, `record-created`, `record-updated`, `record-trashed`, `record-removed`; a record event is written only when something reads it (`repo.hasLifecycle(event)`)',
       },
     ],
   },
@@ -192,7 +192,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'RepoOptions, RepoStorage',
-        what: 'where a repository keeps its records; `RepoStorage` is the same with the trash records and the events, defaults filled in',
+        what: 'where a repository keeps its records; `RepoStorage` is the same with the collection of the events, defaults filled in',
       },
       {
         name: 'InsertOptions, UpdateOptions, DeleteOptions',
@@ -333,6 +333,10 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
         what: 'the hook of the entity area: a search index of the process (`searchIndexHook`), a server behind a transport, or an object of your own; `EntityHooks` is the type of `entities`, and the options say where a hook is attached (for which models, as the default or over it)',
       },
       {
+        name: 'EntityLifecycleNeed, LifecycleEvent',
+        what: 'what a reader of the lifecycle events declares with `entities.hook({ lifecycle }, { models? })`: `events` (the record events it takes, `LifecycleEvent`; all four when missing) and `hasValues` (it keeps a history, so the events carry the values of the `@InHistory` fields). A package of leyyo declares the same with `entities.$leyyo.needLifecycle(fqn, need)`, which returns what drops the need',
+      },
+      {
         name: 'SearchIndexHookOptions',
         what: 'the options of `searchIndexHook`',
       },
@@ -450,10 +454,6 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
         what: 'how a list was cut; the values the call really used',
       },
       {
-        name: 'TrashItem',
-        what: 'a record in the trash, as `GET .../trash` sends it: the trash id, when it was moved there and by whom, and the record as it was',
-      },
-      {
         name: 'LookupKey, LookupKeyItems',
         what: 'a key of a lookup besides its id, the same set for every entity: `name` (every lookup) and the display keys `icon`, `color`, `bgColor`, `url`',
       },
@@ -483,11 +483,11 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'EntityApiOptions',
-        what: 'which standard routes an entity serves; every one by default (`recover` and `trash` only for an entity with a trash). Give either `routes` or `except`, not both',
+        what: 'which standard routes an entity serves; every one by default. Give either `routes` or `except`, not both',
       },
       {
         name: 'EntityRouteItems',
-        what: 'every value of `EntityRoute`, in the order the routes are declared: `lookups`, `lookupsOf`, `lookup`, `refsOf`, `refsByCode`, `ref`, `filter`, `report`, `trash`, `list`, `create`, `one`, `replace`, `patch`, `remove`, `recover`, `clone`, `raw`',
+        what: 'every value of `EntityRoute`, in the order the routes are declared: `lookups`, `lookupsOf`, `lookup`, `lookupNodes`, `refsOf`, `refsByCode`, `ref`, `rollupsOf`, `filter`, `report`, `list`, `create`, `one`, `replace`, `patch`, `remove`, `clone`, `raw`',
       },
       {
         name: 'IdsInput, CodesInput',

@@ -45,15 +45,15 @@ const METRICS_TOKEN = '$(cat .metrics.token)';
 const TRACE_ID = '4bf92f3577b34da6a3ce929d0e0e4736';
 const TRACEPARENT = `00-${TRACE_ID}-00f067aa0ba902b7-01`;
 
-/** Starts `npm run dev` once port 3000 is free and the containers run (`tutorial-servers.ts`). */
+/** Starts `npm run dev` once port 8040 is free and the containers run (`tutorial-servers.ts`). */
 const START_DEV = startDevWith('/infra/ready', [WITH_PASSWORD]);
 
 /** Stops the dev server, as the entities tutorial does. */
 const STOP_DEV = [
   'kill -- -$(cat dev.pid) 2>/dev/null',
   'for i in $(seq 1 40); do kill -0 -$(cat dev.pid) 2>/dev/null || break; sleep 0.5; done',
-  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:3000/hello || break; sleep 0.5; done',
-  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:3000 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
+  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:8040/hello || break; sleep 0.5; done',
+  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:8040 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
   'rm -f dev.pid answer.json',
 ].join('; ');
 
@@ -69,11 +69,11 @@ const PRODUCTION = 'DEPLOY_ENV=production LOG_FORMAT=json SCHEDULER_MEMORY_REASO
 const startProd = (env = ''): string =>
   [
     SERVERS_UP,
-    'if curl -s -o /dev/null http://localhost:3000/hello; then echo "port 3000 answers already"; exit 1; fi',
+    'if curl -s -o /dev/null http://localhost:8040/hello; then echo "port 8040 answers already"; exit 1; fi',
     'npm run build > /dev/null 2>&1 || { echo "build failed"; exit 1; }',
     'rm -f prod.log prod.exit',
     `${WITH_PASSWORD} INFRA_METRICS_TOKEN="${METRICS_TOKEN}"; ( env ${PRODUCTION} ${env} node --env-file=.env dist/main.js > prod.log 2>&1 & echo $! > prod.pid; wait $!; echo $? > prod.exit ) > /dev/null 2>&1 < /dev/null &`,
-    'for i in $(seq 1 360); do [ "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/infra/ready)" = 200 ] && break; sleep 0.5; done',
+    'for i in $(seq 1 360); do [ "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8040/infra/ready)" = 200 ] && break; sleep 0.5; done',
   ].join('\n');
 
 /** Stops the server with `SIGTERM` and waits until it ended, at most 30 seconds. */
@@ -182,7 +182,7 @@ interface CallOptions {
 }
 
 const call = (path: string, body?: string, options: CallOptions = {}): Call => {
-  const url = /[?&]/.test(path) ? `"http://localhost:3000${path}"` : `http://localhost:3000${path}`;
+  const url = /[?&]/.test(path) ? `"http://localhost:8040${path}"` : `http://localhost:8040${path}`;
   const data = body === undefined ? '' : ` -H "content-type: application/json" -d '${body}'`;
   const headers = (options.headers ?? []).map((h) => ` -H "${h}"`).join('');
   const shownAuth =
@@ -219,8 +219,8 @@ const tokens = (...people: readonly Person[]): Call => ({
 const addBike = (id: string, kind: string): Call => {
   const body = `-H "content-type: application/json" -d '{"id":"${id}","model":"Commuter 3","kind":"${kind}"}'`;
   return {
-    shown: `curl -s -o /dev/null -w "HTTP %{http_code}\\n" http://localhost:3000/bikes -H "authorization: Bearer $DESK" ${body}`,
-    run: `curl -s -o /dev/null -w "HTTP %{http_code}\\n" http://localhost:3000/bikes -H "authorization: Bearer $(cat .desk.token)" ${body}`,
+    shown: `curl -s -o /dev/null -w "HTTP %{http_code}\\n" http://localhost:8040/bikes -H "authorization: Bearer $DESK" ${body}`,
+    run: `curl -s -o /dev/null -w "HTTP %{http_code}\\n" http://localhost:8040/bikes -H "authorization: Bearer $(cat .desk.token)" ${body}`,
   };
 };
 
@@ -531,8 +531,8 @@ const STEPS: readonly Step[] = [
       }),
       {
         shown:
-          'curl -s http://localhost:3000/infra/metrics -H "authorization: Bearer $INFRA_METRICS_TOKEN" | grep -E \'^(rentals_booked|http_server_requests_total.*route="/(bikes|rentals)"|broker_messages_published_total.*rentals)\'',
-        run: `curl -s http://localhost:3000/infra/metrics -H "authorization: Bearer ${METRICS_TOKEN}" | grep -E '^(rentals_booked|http_server_requests_total.*route="/(bikes|rentals)"|broker_messages_published_total.*rentals)'`,
+          'curl -s http://localhost:8040/infra/metrics -H "authorization: Bearer $INFRA_METRICS_TOKEN" | grep -E \'^(rentals_booked|http_server_requests_total.*route="/(bikes|rentals)"|broker_messages_published_total.*rentals)\'',
+        run: `curl -s http://localhost:8040/infra/metrics -H "authorization: Bearer ${METRICS_TOKEN}" | grep -E '^(rentals_booked|http_server_requests_total.*route="/(bikes|rentals)"|broker_messages_published_total.*rentals)'`,
       },
       lines(`grep '"bike rented"' prod.log`, 'bike rented'),
       {
@@ -553,7 +553,7 @@ const STEPS: readonly Step[] = [
     },
     calls: [
       {
-        shown: 'kill -TERM $PID\ncurl -w "HTTP %{http_code}\\n" http://localhost:3000/infra/ready',
+        shown: 'kill -TERM $PID\ncurl -w "HTTP %{http_code}\\n" http://localhost:8040/infra/ready',
         run: `kill -TERM $(cat prod.pid); sleep 0.5; ${call('/infra/ready').run}`,
       },
       call('/bikes?limit=1&fields=model'),

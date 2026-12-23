@@ -719,6 +719,16 @@
       "repo": "flow-mono"
     }
   ],
+  "@leyyo/flow-saga-temporal": [
+    {
+      "target": "Temporal development server (temporalio/temporal:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 12,
+      "repo": "flow-mono"
+    }
+  ],
   "@leyyo/graphdb-arango": [
     {
       "target": "ArangoDB 3.12 (arangodb:3.12)",
@@ -795,26 +805,6 @@
       "result": "pass",
       "tests": 21,
       "repo": "graphdb-mono"
-    }
-  ],
-  "@leyyo/history-service": [
-    {
-      "target": "PostgreSQL 16 (postgres:16-alpine)",
-      "kind": "container",
-      "date": "2026-12-23",
-      "result": "pass",
-      "tests": 2,
-      "repo": "history-mono"
-    }
-  ],
-  "@leyyo/history-store": [
-    {
-      "target": "PostgreSQL 16 (postgres:16-alpine)",
-      "kind": "container",
-      "date": "2026-12-23",
-      "result": "pass",
-      "tests": 1,
-      "repo": "history-mono"
     }
   ],
   "@leyyo/legacy-ftp": [

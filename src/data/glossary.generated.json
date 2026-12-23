@@ -277,7 +277,7 @@
     {
       "id": "trash",
       "term": "trash",
-      "meaning": "Of an entity: soft delete. A removed record gets a `_trashId` and leaves every read; `recover` brings it back (with its cascade), `EntityWorker` purges it after `TrashSettings.retentionDays` (30).",
+      "meaning": "Of an entity: soft delete. A removed record gets a `_trashId` and leaves every read; `EntityWorker` purges it from its store after `TrashSettings.retentionMs` (5 minutes). Nothing in leyyo keeps or restores it; a reader of `record-trashed` may.",
       "not": "A recycle bin of files; a hard delete.",
       "nest": "none (TypeORM `softDelete` / `@DeleteDateColumn`)"
     },

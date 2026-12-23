@@ -33,7 +33,7 @@ const POSTGRES_PASSWORD = `\${SQL_POSTGRES_FLEET_PASSWORD:-$(grep -m1 '^SQL_POST
 /** The passwords a command of the run gets, even if `.env` was edited. */
 const WITH_PASSWORD = `export SQL_POSTGRES_FLEET_PASSWORD="${POSTGRES_PASSWORD}" QUEUE_PGBOSS_PASSWORD="${QUEUE_PASSWORD}"`;
 
-/** Starts `npm run dev` once port 3000 is free and the containers run (`tutorial-servers.ts`). */
+/** Starts `npm run dev` once port 8040 is free and the containers run (`tutorial-servers.ts`). */
 const START_DEV = startDevWith('/bikes', [WITH_PASSWORD]);
 
 /** Stops the dev server and the screen, as the entities tutorial stops the server. */
@@ -41,8 +41,8 @@ const STOP_DEV = [
   'kill $(cat screen.pid 2>/dev/null) 2>/dev/null',
   'kill -- -$(cat dev.pid) 2>/dev/null',
   'for i in $(seq 1 40); do kill -0 -$(cat dev.pid) 2>/dev/null || break; sleep 0.5; done',
-  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:3000/hello || break; sleep 0.5; done',
-  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:3000 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
+  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:8040/hello || break; sleep 0.5; done',
+  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:8040 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
   'rm -f dev.pid screen.pid answer.json',
 ].join('; ');
 
@@ -121,7 +121,7 @@ interface CallOptions {
 
 /** A curl to the dev server: its answer printed without what changes on every run. */
 const call = (path: string, body: string | undefined, options: CallOptions = {}): Call => {
-  const url = /[?&]/.test(path) ? `"http://localhost:3000${path}"` : `http://localhost:3000${path}`;
+  const url = /[?&]/.test(path) ? `"http://localhost:8040${path}"` : `http://localhost:8040${path}`;
   const method = options.method === undefined ? '' : ` -X ${options.method}`;
   const data = body === undefined ? '' : ` -H "content-type: application/json" -d '${body}'`;
   const auth = (token: string): string =>
@@ -148,7 +148,7 @@ const screenQuery = (as?: Person): Call => {
     as === undefined ? '' : ` -H "authorization: Bearer ${token}"`;
   const body = "jq -n --rawfile query desk-screen.graphql '{$query}'";
   const curl = (token: string): string =>
-    `curl -s http://localhost:3000/graphql -H "content-type: application/json"${auth(token)} -d @-`;
+    `curl -s http://localhost:8040/graphql -H "content-type: application/json"${auth(token)} -d @-`;
   return {
     shown: `${body} |\n  ${curl(as === undefined ? '' : shownToken(as))}`,
     run: `set -o pipefail; ${body} | ${curl(as === undefined ? '' : runToken(as))} > answer.json && node .answer.cjs`,
@@ -418,22 +418,22 @@ export class DeskScreenListener {
 }
 `;
 
-const APP_SETUP_SOCKET = `import { config, Fqn, Injectable, OnBootstrap } from '@leyyo/core';
+const APP_SETUP_SOCKET = `import { Fqn, Injectable, OnBootstrap } from '@leyyo/core';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { WsLibProvider } from '@leyyo/websocket-ws';
-import { PrjConfig } from './config/prj.config.ts';
 import { FQN } from './namespace.ts';
 
-/** Attaches the HTTP server once the config is loaded, on the port of \`PrjConfig\`. */
+/**
+ * Attaches the HTTP server once the config is loaded, on \`SERVER_PORT\` or \`PORT\` (\`ServerConfig\` of
+ * \`@leyyo/server\`), 8040 by default.
+ */
 @Injectable()
 @Fqn(FQN)
 export class AppSetup {
   /** Attaches the HTTP server, and the sockets on its port. */
   @OnBootstrap()
   attach(): void {
-    NodeHttpProvider.create()
-      .http({ port: config.get(PrjConfig).port })
-      .attach();
+    NodeHttpProvider.create().attach();
     WsLibProvider.create().ws({ path: '/ws' }).attach();
   }
 }
@@ -502,7 +502,7 @@ function textOf(frame: Frame): string {
 }
 
 if (import.meta.main) {
-  const screen = await openScreen('ws://localhost:3000/ws', (frame) => {
+  const screen = await openScreen('ws://localhost:8040/ws', (frame) => {
     console.log('pushed', frame.type, textOf(frame));
   });
   const token = process.argv[2] ?? '';

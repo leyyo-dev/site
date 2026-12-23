@@ -14,22 +14,22 @@ import { START_FAILED_PRINTER } from './tutorial-servers.ts';
 /** A file written as the step writes it. */
 const write = (file: string, content: string): string => `cat > ${file} <<'EOF'\n${content}EOF`;
 
-/** Starts `npm run dev` in a process group of its own, once port 3000 is free. */
+/** Starts `npm run dev` in a process group of its own, once port 8040 is free. */
 const START_DEV: readonly string[] = [
-  'if curl -s -o /dev/null http://localhost:3000/hello; then echo "port 3000 answers already"; exit 1; fi',
+  'if curl -s -o /dev/null http://localhost:8040/hello; then echo "port 8040 answers already"; exit 1; fi',
   'set -m; nohup npm run dev > dev.log 2>&1 < /dev/null & echo $! > dev.pid',
   waitFor('POST /rentals'),
 ];
 
 /**
- * Stops the dev server and waits until port 3000 is free. `leyyo gen --watch --run` starts the
+ * Stops the dev server and waits until port 8040 is free. `leyyo gen --watch --run` starts the
  * server in a process group of its own and stops it when it is stopped itself; now and then the
- * server outlives it, so a server of this project that still listens on 3000 is stopped too.
+ * server outlives it, so a server of this project that still listens on 8040 is stopped too.
  */
 const STOP_DEV = [
   'kill -- -$(cat dev.pid) 2>/dev/null',
-  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:3000/hello || break; sleep 0.5; done',
-  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:3000 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
+  'for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:8040/hello || break; sleep 0.5; done',
+  'here=$(pwd -P); for p in $(lsof -t -nP -iTCP:8040 -sTCP:LISTEN); do lsof -a -p $p -d cwd -Fn | grep -qx "n$here" && kill $p; done; sleep 1',
   'rm -f dev.pid answer.json',
 ].join('; ');
 
@@ -41,8 +41,8 @@ interface Call {
 
 const call = (path: string, body?: string): Call => {
   const url = path.includes('?')
-    ? `"http://localhost:3000${path}"`
-    : `http://localhost:3000${path}`;
+    ? `"http://localhost:8040${path}"`
+    : `http://localhost:8040${path}`;
   const data = body === undefined ? '' : ` -H "content-type: application/json" -d '${body}'`;
   return {
     shown: `curl -w "HTTP %{http_code}\\n" ${url}${data}`,
@@ -813,7 +813,7 @@ const STEPS: readonly Step[] = [
     },
     calls: [
       plain(
-        `for bike in '${BIKE_17}' '{"id":"b-21","model":"City Glide","kind":"city"}' '{"id":"b-30","model":"Cargo King","kind":"cargo"}' '{"id":"b-42","model":"Trail Blazer 27","kind":"e-bike"}'; do curl -s -o /dev/null -w "HTTP %{http_code}\\n" http://localhost:3000/bikes -H "content-type: application/json" -d "$bike"; done`,
+        `for bike in '${BIKE_17}' '{"id":"b-21","model":"City Glide","kind":"city"}' '{"id":"b-30","model":"Cargo King","kind":"cargo"}' '{"id":"b-42","model":"Trail Blazer 27","kind":"e-bike"}'; do curl -s -o /dev/null -w "HTTP %{http_code}\\n" http://localhost:8040/bikes -H "content-type: application/json" -d "$bike"; done`,
       ),
       call('/bikes?limit=2&offset=1'),
       call('/bikes?limit=500&offset=-3'),
