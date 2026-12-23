@@ -117,7 +117,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/config/": {
       "title": "Config",
@@ -147,7 +147,7 @@
       "title": "Data protection",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/data-sources/": {
       "title": "How data sources work",
@@ -333,7 +333,7 @@
       "title": "Handlers and middleware",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/health-metrics-traces/": {
       "title": "Health, metrics and traces",
@@ -363,13 +363,13 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/hub/": {
       "title": "The hub",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/iam/": {
       "title": "Security",
@@ -573,7 +573,7 @@
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -639,7 +639,7 @@
       "title": "Measured: Roles and the current user",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
@@ -765,7 +765,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -783,7 +783,7 @@
       "title": "Outbox",
       "published": "2026-12-07",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057785
     },
     "/overrider/": {
       "title": "Overrider",
@@ -795,13 +795,13 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/packages/": {
       "title": "Packages",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/payments/": {
       "title": "Payments",
@@ -843,7 +843,7 @@
       "title": "Providers and connections",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/pubsub/": {
       "title": "Pub/sub",
@@ -933,7 +933,7 @@
       "title": "Setups with a reason",
       "published": "2026-12-23",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/sms/": {
       "title": "SMS",
@@ -963,7 +963,7 @@
       "title": "Stereotype catalog",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",
@@ -1161,7 +1161,7 @@
       "title": "WebSocket",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798057617
+      "at": 1798057719
     },
     "/which-one/": {
       "title": "Which one to use",
@@ -1178,8 +1178,8 @@
     "/work-after-the-answer/": {
       "title": "Work after the answer",
       "published": "2026-11-28",
-      "updated": "2026-12-03",
-      "at": 1796306418
+      "updated": "2026-12-23",
+      "at": 1798057785
     }
   }
 }
