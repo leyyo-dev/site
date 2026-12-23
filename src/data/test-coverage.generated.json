@@ -238,11 +238,11 @@
     "branches": 100
   },
   "@leyyo/build": {
-    "version": "2.0.66",
+    "version": "2.0.68",
     "lines": 96.9,
-    "statements": 97,
+    "statements": 97.1,
     "functions": 100,
-    "branches": 83.5
+    "branches": 83.7
   },
   "@leyyo/cache": {
     "version": "2.0.39",
@@ -413,11 +413,11 @@
     "branches": 100
   },
   "@leyyo/cli": {
-    "version": "2.0.159",
+    "version": "2.0.161",
     "lines": 92,
     "statements": 92,
     "functions": 94.4,
-    "branches": 78.9
+    "branches": 79
   },
   "@leyyo/cli-eslint": {
     "version": "2.0.59",
@@ -427,11 +427,11 @@
     "branches": 85.7
   },
   "@leyyo/cli-manifest": {
-    "version": "2.0.106",
-    "lines": 92.9,
-    "statements": 92.9,
-    "functions": 96,
-    "branches": 83.9
+    "version": "2.0.107",
+    "lines": 93.1,
+    "statements": 93.1,
+    "functions": 95.9,
+    "branches": 84
   },
   "@leyyo/cli-runner": {
     "version": "2.0.102",
@@ -595,7 +595,7 @@
     "branches": 80.5
   },
   "@leyyo/create": {
-    "version": "2.0.100",
+    "version": "2.0.102",
     "lines": 100,
     "statements": 100,
     "functions": 100,

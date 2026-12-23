@@ -799,7 +799,7 @@
       "name": "CliCommandError",
       "fqn": "leyyo.cli.CliCommandError",
       "package": "@leyyo/cli",
-      "parent": "BaseError",
+      "parent": "@leyyo/core/BaseError",
       "message": "{{command}} failed in {{project}}",
       "params": [
         "command",
@@ -810,7 +810,7 @@
       "name": "DevNotReadyError",
       "fqn": "leyyo.cli.DevNotReadyError",
       "package": "@leyyo/cli",
-      "parent": "BaseError",
+      "parent": "@leyyo/core/BaseError",
       "message": "{{container}} was not ready after {{seconds}} s",
       "params": [
         "container",
@@ -906,7 +906,7 @@
       "name": "UnacceptableVersionError",
       "fqn": "leyyo.http.UnacceptableVersionError",
       "package": "@leyyo/common-http",
-      "parent": "NotAcceptableError",
+      "parent": "leyyo.core.NotAcceptableError",
       "status": 406,
       "isInherited": true,
       "message": "{{method}} {{path}} has no answer of version {{version}}; it has {{versions}}",
@@ -921,7 +921,7 @@
       "name": "UnsupportedVersionError",
       "fqn": "leyyo.http.UnsupportedVersionError",
       "package": "@leyyo/common-http",
-      "parent": "UnsupportedMediaTypeError",
+      "parent": "leyyo.core.UnsupportedMediaTypeError",
       "status": 415,
       "isInherited": true,
       "message": "{{method}} {{path}} takes no body of version {{version}}; it has {{versions}}",
@@ -38572,7 +38572,7 @@
       "repo": "cli-mono",
       "source": "workspaces/base/src/cli-command.error.ts",
       "line": 5,
-      "parent": "BaseError",
+      "parent": "@leyyo/core/BaseError",
       "message": "{{command}} failed in {{project}}",
       "params": [
         "command",
@@ -38725,7 +38725,7 @@
       "repo": "cli-mono",
       "source": "workspaces/base/src/dev-not-ready.error.ts",
       "line": 5,
-      "parent": "BaseError",
+      "parent": "@leyyo/core/BaseError",
       "message": "{{container}} was not ready after {{seconds}} s",
       "params": [
         "container",
@@ -39212,7 +39212,10 @@
           "name": "stage",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "kinds": [
+            "app"
+          ]
         }
       ]
     },
@@ -39273,7 +39276,8 @@
           "name": "name",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "code.function.name"
         },
         {
           "name": "source",
@@ -39291,7 +39295,8 @@
           "name": "errorType",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "error.type"
         },
         {
           "name": "errorStatus",
@@ -39386,25 +39391,39 @@
           "name": "command",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "process.command",
+          "kinds": [
+            "cli"
+          ]
         },
         {
           "name": "options",
           "type": "List<leyyo.core.PlainText>",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "kinds": [
+            "cli"
+          ]
         },
         {
           "name": "isInteractive",
           "type": "boolean",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "kinds": [
+            "cli"
+          ]
         },
         {
           "name": "exitCode",
           "type": "leyyo.core.Integer",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "process.exit.code",
+          "kinds": [
+            "cli"
+          ]
         }
       ]
     },
@@ -39585,7 +39604,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/registry/deprecated.ts",
-      "line": 45,
+      "line": 46,
       "targets": [
         "class",
         "method",
@@ -40533,31 +40552,65 @@
           "name": "system",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "messaging.system",
+          "kinds": [
+            "event",
+            "queue",
+            "delayed",
+            "mqtt"
+          ]
         },
         {
           "name": "destination",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "messaging.destination.name",
+          "kinds": [
+            "event",
+            "queue",
+            "delayed",
+            "mqtt"
+          ]
         },
         {
           "name": "group",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "messaging.consumer.group.name",
+          "kinds": [
+            "event",
+            "queue",
+            "delayed",
+            "mqtt"
+          ]
         },
         {
           "name": "messageId",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "messaging.message.id",
+          "kinds": [
+            "event",
+            "queue",
+            "delayed",
+            "mqtt"
+          ]
         },
         {
           "name": "attempt",
           "type": "leyyo.core.Integer",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "kinds": [
+            "event",
+            "queue",
+            "delayed",
+            "mqtt"
+          ]
         }
       ]
     },
@@ -47282,7 +47335,7 @@
       "line": 8,
       "status": 406,
       "isInherited": true,
-      "parent": "NotAcceptableError",
+      "parent": "leyyo.core.NotAcceptableError",
       "message": "{{method}} {{path}} has no answer of version {{version}}; it has {{versions}}",
       "params": [
         "method",
@@ -47317,7 +47370,7 @@
       "line": 8,
       "status": 415,
       "isInherited": true,
-      "parent": "UnsupportedMediaTypeError",
+      "parent": "leyyo.core.UnsupportedMediaTypeError",
       "message": "{{method}} {{path}} takes no body of version {{version}}; it has {{versions}}",
       "params": [
         "method",

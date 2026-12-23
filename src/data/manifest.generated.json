@@ -11,7 +11,7 @@
       },
       {
         "label": "lockedError",
-        "code": "{\n  \"kind\": \"error\",\n  \"name\": \"BikeLockedError\",\n  \"fqn\": \"velo.rentals.BikeLockedError\",\n  \"file\": \"src/errors/bike-locked.error.ts\",\n  \"line\": 3,\n  \"isExported\": true,\n  \"parent\": \"ConflictError\",\n  \"message\": \"Bike {{bikeId}} is locked\",\n  \"params\": [\n    \"bikeId\"\n  ]\n}"
+        "code": "{\n  \"kind\": \"error\",\n  \"name\": \"BikeLockedError\",\n  \"fqn\": \"velo.rentals.BikeLockedError\",\n  \"file\": \"src/errors/bike-locked.error.ts\",\n  \"line\": 3,\n  \"isExported\": true,\n  \"parent\": \"@leyyo/core/ConflictError\",\n  \"message\": \"Bike {{bikeId}} is locked\",\n  \"params\": [\n    \"bikeId\"\n  ]\n}"
       }
     ],
     "manifest-read-literal": [
@@ -36,6 +36,10 @@
       {
         "label": "manifest.classes",
         "code": "{\n  \"src/errors/bike-locked.error.ts\": 1,\n  \"src/rental.dto.ts\": 1\n}"
+      },
+      {
+        "label": "summary",
+        "code": "{\n  \"version\": 1,\n  \"package\": {\n    \"name\": \"@velo/rentals\",\n    \"version\": \"1.4.0\"\n  },\n  \"namespace\": {\n    \"prefix\": \"velo.rentals\"\n  }\n}"
       }
     ],
     "manifest-listing": [
@@ -65,7 +69,7 @@
     "manifest-checks": [
       {
         "label": "problems",
-        "code": "[\n  \"no text for error BikeLockedError under \\\"velo.rentals.error\\\"\",\n  \"no text for BikeKind values city, cargo, e-bike under \\\"velo.rentals.BikeKind\\\"\"\n]"
+        "code": "[\n  \"no text for BikeKind values city, cargo, e-bike under \\\"velo.rentals.BikeKind\\\"\"\n]"
       }
     ],
     "manifest-checks-cross": [
@@ -82,6 +86,28 @@
       {
         "label": "written",
         "code": "[\n  \"id: string\",\n  \"kind: velo.rentals.BikeKind\",\n  \"tags: string[] | undefined\"\n]"
+      }
+    ],
+    "manifest-references": [
+      {
+        "label": "parse fqn",
+        "code": "{\n  \"kind\": \"fqn\",\n  \"fqn\": \"leyyo.core.ConflictError\",\n  \"name\": \"ConflictError\"\n}"
+      },
+      {
+        "label": "parse package",
+        "code": "{\n  \"kind\": \"package\",\n  \"package\": \"@leyyo/broker\",\n  \"module\": \"@leyyo/broker\",\n  \"name\": \"BrokerBase\",\n  \"typeArguments\": \"KafkaClient, Options\"\n}"
+      },
+      {
+        "label": "nameOf",
+        "code": "\"TestStage\""
+      },
+      {
+        "label": "packageOf",
+        "code": "\"@leyyo/core\""
+      },
+      {
+        "label": "a call",
+        "code": "{\n  \"kind\": \"expression\",\n  \"text\": \"PartialType(OrderDto)\"\n}"
       }
     ]
   }

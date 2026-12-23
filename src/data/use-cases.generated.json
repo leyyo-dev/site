@@ -341,14 +341,14 @@
                   "name": "an attached Kafka broker is a `broker:kafka`",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 63
+                  "line": 74
                 },
                 {
                   "id": "broker-t211",
                   "name": "the main broker reads BROKER_KAFKA_*, another name its own keys",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 92
+                  "line": 103
                 },
                 {
                   "id": "broker-t249",
@@ -474,7 +474,7 @@
                   "name": "an empty list of brokers is a developer error",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 51
+                  "line": 62
                 },
                 {
                   "id": "broker-t232",
@@ -767,7 +767,7 @@
                   "name": "the poll interval of a consumer outlasts its tries; the defaults keep the library one",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 183
+                  "line": 194
                 }
               ]
             },
@@ -788,7 +788,7 @@
                   "name": "tries that may take longer than a rebalance may wait for a member are refused",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 167
+                  "line": 178
                 }
               ]
             }
@@ -896,7 +896,7 @@
                   "name": "kafkaCall is only for event contexts",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 81
+                  "line": 92
                 },
                 {
                   "id": "broker-t230",
@@ -1171,7 +1171,7 @@
                   "name": "a message too large, a full queue or a quota, and a timeout fail the call only, by the code of librdkafka",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 319
+                  "line": 330
                 }
               ]
             },
@@ -1623,7 +1623,7 @@
                   "name": "the connection fields are sealed, so a change while running never touches them; tuning fields stay open",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 126
+                  "line": 137
                 },
                 {
                   "id": "broker-t254",
@@ -2093,28 +2093,28 @@
                   "name": "a partition that falls behind is paused, and resumed once half of it is done",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 741
+                  "line": 758
                 },
                 {
                   "id": "broker-t341",
                   "name": "the next offset of each handled message is committed; a message given back drops those behind it and is read again",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 772
+                  "line": 792
                 },
                 {
                   "id": "broker-t343",
                   "name": "a revoke waits for the message in hand of its partitions, commits it and drops the rest",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 800
+                  "line": 826
                 },
                 {
                   "id": "broker-t296",
                   "name": "the driver counts the deliveries of an offset given back, per partition",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 557
+                  "line": 568
                 }
               ]
             }
@@ -2370,42 +2370,42 @@
                   "name": "a second message of an event a group settled is dropped for that group only",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 28
+                  "line": 34
                 },
                 {
                   "id": "broker-t493",
                   "name": "a second copy within the window is acknowledged without a run and counted as a duplicate",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 258
+                  "line": 268
                 },
                 {
                   "id": "broker-t494",
                   "name": "a failed handler gives its claim up and never finishes the event, so its next delivery runs",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 274
+                  "line": 284
                 },
                 {
                   "id": "broker-t495",
                   "name": "two copies delivered at once run the handler once",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 307
+                  "line": 317
                 },
                 {
                   "id": "broker-t496",
                   "name": "messages without an event-id are never taken for copies, also side by side",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 324
+                  "line": 334
                 },
                 {
                   "id": "broker-t497",
                   "name": "past eventWindowMs the event is forgotten, so a late copy runs again",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 335
+                  "line": 345
                 }
               ]
             }
@@ -2429,14 +2429,14 @@
                   "name": "an attached ledger is the inbox of its broker: shared by two brokers, before a named cache, one per broker",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 349
+                  "line": 359
                 },
                 {
                   "id": "broker-t499",
                   "name": "a ledger that cannot be asked gives the message back unrun; one that cannot keep a settled event leaves it settled",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/event-ledger.test.ts",
-                  "line": 377
+                  "line": 386
                 }
               ]
             }
@@ -2711,7 +2711,7 @@
                   "name": "with shouldFrameSchemaId the schema-id header becomes the magic byte 0 and four big-endian bytes in front of the JSON text, and a received value that begins so gives the header back; a message without an id, and every message with the option off, stays as it is; an id that does not fit and a structured CloudEvent are refused",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/schema-id-frame.test.ts",
-                  "line": 59
+                  "line": 73
                 },
                 {
                   "id": "broker-t555",
@@ -2763,7 +2763,7 @@
                   "name": "the health check asks the cluster for its topics; refused credentials or grants are BrokerAuthenticationError",
                   "package": "@leyyo/broker-kafka",
                   "file": "workspaces/kafka/test/setup.test.ts",
-                  "line": 382
+                  "line": 393
                 },
                 {
                   "id": "broker-t260",
@@ -4403,42 +4403,42 @@
                   "name": "the next version by step",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 124
+                  "line": 130
                 },
                 {
                   "id": "cli-t206",
                   "name": "the packages a change touches; a range left moves and raises its package",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 210
+                  "line": 216
                 },
                 {
                   "id": "cli-t211",
                   "name": "the guard wants the changed packages raised and the others untouched",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 394
+                  "line": 400
                 },
                 {
                   "id": "cli-t212",
                   "name": "commit commits what is staged, raises the build number and leaves the rest",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 446
+                  "line": 452
                 },
                 {
                   "id": "cli-t217",
                   "name": "a reset moves every package and the ranges of its scope to one version; the guard takes it only as a reset",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 595
+                  "line": 601
                 },
                 {
                   "id": "cli-t218",
                   "name": "a reset or a commit that fails midway puts the files and the index back and fails as a DeveloperError",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 657
+                  "line": 663
                 }
               ]
             },
@@ -4452,21 +4452,21 @@
                   "name": "only version ranges are left; links, paths and tags stay",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 314
+                  "line": 320
                 },
                 {
                   "id": "cli-t215",
                   "name": "a moved file changes both packages; paths with other letters are read as they are",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 555
+                  "line": 561
                 },
                 {
                   "id": "cli-t222",
                   "name": "a reset refuses a version file it cannot read instead of leaving its package behind",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 827
+                  "line": 833
                 }
               ]
             },
@@ -4480,21 +4480,21 @@
                   "name": "a version file with a change nobody staged stops the commit; a failed commit restores",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 532
+                  "line": 538
                 },
                 {
                   "id": "cli-t219",
                   "name": "a reset refuses a version a registry has at or above; it writes the lock again and commits it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 709
+                  "line": 715
                 },
                 {
                   "id": "cli-t220",
                   "name": "LEYYO_RESET counts only with the token of a running reset, once; one left in the shell is ignored",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 756
+                  "line": 762
                 }
               ]
             }
@@ -4518,42 +4518,42 @@
                   "name": "commits with a message, pushes, tests, builds and publishes what is missing",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 904
+                  "line": 910
                 },
                 {
                   "id": "cli-t229",
                   "name": "a build that does not load in Node.js stops the publish before anything goes out",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1131
+                  "line": 1178
                 },
                 {
                   "id": "cli-t931",
                   "name": "a root test:dist script runs after the build and the minify, before the first publish",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1208
+                  "line": 1255
                 },
                 {
                   "id": "cli-t932",
                   "name": "a project without a test:dist script, or with an empty one, publishes without running it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1234
+                  "line": 1281
                 },
                 {
                   "id": "cli-t933",
                   "name": "a failing test:dist stops the publish before anything is published, with the error of a failing npm test",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1248
+                  "line": 1295
                 },
                 {
                   "id": "cli-t934",
                   "name": "a dry run says it would run test:dist and does not run it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1287
+                  "line": 1334
                 }
               ]
             },
@@ -4567,7 +4567,7 @@
                   "name": "a linked worktree keeps the staged message in its own git folder",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1310
+                  "line": 1357
                 }
               ]
             }
@@ -4591,7 +4591,7 @@
                   "name": "every package gets a folder of its own; the application fills assets itself",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 112
+                  "line": 115
                 },
                 {
                   "id": "cli-t269",
@@ -5076,14 +5076,14 @@
                   "name": "a section names its FQN with a const of its file or of another file",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 465
+                  "line": 466
                 },
                 {
                   "id": "cli-t490",
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 506
+                  "line": 507
                 }
               ]
             },
@@ -5097,14 +5097,14 @@
                   "name": "every entry carries the first sentence of its JSDoc",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 533
+                  "line": 534
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 608
+                  "line": 609
                 }
               ]
             },
@@ -5118,14 +5118,14 @@
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 506
+                  "line": 507
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 608
+                  "line": 609
                 }
               ]
             }
@@ -5318,7 +5318,7 @@
                   "name": "a class gets the stereotype of a class decorator of the package, also written as def.decorate()",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 940
+                  "line": 941
                 }
               ]
             }
@@ -5761,14 +5761,14 @@
                   "name": "a new section goes on top, the old ones and the text above stay as written",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1331
+                  "line": 1378
                 },
                 {
                   "id": "cli-t556",
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1402
+                  "line": 1449
                 }
               ]
             },
@@ -5782,7 +5782,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1402
+                  "line": 1449
                 }
               ]
             },
@@ -5796,7 +5796,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1402
+                  "line": 1449
                 }
               ]
             }
@@ -5858,21 +5858,21 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 636
+                  "line": 637
                 },
                 {
                   "id": "cli-t571",
                   "name": "the build warns where @Deprecated and the JSDoc @deprecated tag disagree, and still passes",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 599
+                  "line": 602
                 },
                 {
                   "id": "cli-t572",
                   "name": "llms.md lists the deprecated objects with their versions and what replaces them",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 671
+                  "line": 674
                 }
               ]
             },
@@ -5886,7 +5886,7 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 636
+                  "line": 637
                 }
               ]
             },
@@ -5900,7 +5900,7 @@
                   "name": "the build warns where @Deprecated and the JSDoc @deprecated tag disagree, and still passes",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 599
+                  "line": 602
                 }
               ]
             }
@@ -6053,21 +6053,21 @@
                   "name": "an application gets a short llms.md: its name, its version and its description as one paragraph",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 426
+                  "line": 429
                 },
                 {
                   "id": "cli-t590",
                   "name": "a library keeps the detailed llms.md: the guide, the API and the signatures",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 505
+                  "line": 508
                 },
                 {
                   "id": "cli-t591",
                   "name": "without a type keyword llms.md is detailed and the build warns; a short one without any definition warns too",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 526
+                  "line": 529
                 }
               ]
             },
@@ -6081,7 +6081,7 @@
                   "name": "an application gets a short llms.md: its name, its version and its description as one paragraph",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 426
+                  "line": 429
                 }
               ]
             },
@@ -6095,7 +6095,7 @@
                   "name": "without a type keyword llms.md is detailed and the build warns; a short one without any definition warns too",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/deps.test.ts",
-                  "line": 526
+                  "line": 529
                 }
               ]
             }
@@ -6334,7 +6334,7 @@
                   "name": "a remote that extends remoteContract.of(<Api>) names its contract, as one that extends it",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 992
+                  "line": 993
                 }
               ]
             }
@@ -6466,7 +6466,7 @@
                   "name": "a remote whose baseUrl reads a config section names the section and the field; any other form names none",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 1066
+                  "line": 1067
                 },
                 {
                   "id": "cli-t897",
@@ -6522,14 +6522,14 @@
                   "name": "names pick the services; an unknown name, a service without a dev script and two that set one server differently fail before anything starts; --stop stops the containers of all",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 643
+                  "line": 666
                 },
                 {
                   "id": "cli-t905",
                   "name": "the command: at the root of a monorepo it runs every application, in the folder of one or with one name that one alone; it fails when a service failed (real npm processes)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 707
+                  "line": 730
                 },
                 {
                   "id": "cli-t906",
@@ -6550,63 +6550,237 @@
                   "name": "the order of the services: a caller after those it calls; a name outside the run and a call to itself are left out; a cycle is named as a closed path and its members wait for none of it, the others keep their order",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 786
+                  "line": 809
                 },
                 {
                   "id": "cli-t910",
                   "name": "a service with after starts only once the port of each service it waits for answers; one nobody waits for is never asked; a stop while it waits ends the run without starting it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 841
+                  "line": 864
                 },
                 {
                   "id": "cli-t911",
                   "name": "a service that does not answer in time, or that ended before it did, is a warning and those that wait for it start anyway; one without a port counts as ready once started; services that wait for each other start together and the cycle is named",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 900
+                  "line": 923
                 },
                 {
                   "id": "cli-t912",
                   "name": "with isRestart a service that failed is started again, each wait twice the one before up to the longest; one that ended with 0 or could not be started is not; the last end counts and carries the restarts",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 976
+                  "line": 999
                 },
                 {
                   "id": "cli-t913",
                   "name": "a service that stayed up long enough waits the first wait again after its next crash; a stop while a service waits to be started again ends the run, and its failure stays",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1033
+                  "line": 1056
                 },
                 {
                   "id": "cli-t914",
                   "name": "a service starts after the services it was given the address of answer on their ports; an address the developer kept and isOrdered false make no order; two that call each other are named and start together",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1069
+                  "line": 1092
                 },
                 {
                   "id": "cli-t915",
                   "name": "every process gets OTEL_SERVICE_NAME: its package name without the scope, the one of its .env when that sets it; a name the shell sets for all is not passed on",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1149
+                  "line": 1172
                 },
                 {
                   "id": "cli-t916",
                   "name": "a remote whose contract no service of the run serves and a calls entry of a service outside the run get no address; each is named with the variable to set and whether the developer set it; the addresses given are http",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1188
+                  "line": 1211
                 },
                 {
                   "id": "cli-t917",
                   "name": "the command: --restart starts a dev script that failed again and the command succeeds once it ends with 0; without it the command fails; --no-wait starts a caller without waiting (real npm processes)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1253
+                  "line": 1276
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cli-u949",
+          "slug": "cli-u949",
+          "title": "A manifest says which class it means, across packages (2026-12-23)",
+          "isPlanned": false,
+          "line": 1309,
+          "body": "**Situation.** A tool reads the manifest of a package to learn what an error extends, which DTO a\nroute takes, which entity a relation points to. The manifest said `BadRequestError`, `PageQuery`,\n`Brand`: names without their package. Two packages may each have a `Plain` or a `BaseJob`, and a\nreader that follows `extends` over three packages could only match by name and hope.\n\n**In NestJS.** There is no static description of a package. The Swagger plugin and the CLI read\nthe TypeScript program of one application; nothing names a class of a library outside it.\n\n**What Leyyo offers.** Every reference of a manifest has one of three forms: `OrderDto` (the same\npackage), `leyyo.core.BadRequestError` (another namespace, by its FQN), `@leyyo/sql/SqlDriverBase`\nor `kafkajs/Kafka` (another package, a class without an FQN). The name is the one the package\nexports, whatever alias the import gave it; a subpath stays (`@leyyo/core/testing/TestStage`); a\ndefault export is `@package/default`. `manifestRef` of `@leyyo/cli-manifest` reads them and\nresolves one over the manifests at hand.\n\n**What it brings.**\n\n- `leyyo doctor` follows the class decorators a class inherits through the right classes: a\n  namesake of another package is another class.\n- `leyyo gen` finds the handler an undecorated override takes over from a base class two packages\n  up, by the reference of each parent.\n- `leyyo dev` gives a service the address of the one that serves the contract its remote imports\n  from that service's package; a contract of the same name in a third service is not mistaken\n  for it.\n- A site or an agent that lists what extends `leyyo.core.ConflictError` asks for one string.\n- The form is the one `fields[].type` already has, so a reader learns one rule.\n\n**Why this shape.** No second property (`parentFqn`): two fields that say the same thing drift.\nA class without an FQN still needs a name that is unique across packages, and the package with\nthe exported name is the one every importer already writes. A package therefore cannot hold two\nclasses of one name: `leyyo-build manifest` refuses it and names both files and lines.",
+          "labels": [
+            {
+              "id": "cli-u949",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cli-t935",
+                  "name": "a value is read by its form: with a slash a package, else dotted an FQN, else a local name; the rest is an expression",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 72
+                },
+                {
+                  "id": "cli-t936",
+                  "name": "parent of an entry and of a usage: a name of the package, the FQN of another, @package/Name without one; type arguments after it, a call as written",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 142
+                },
+                {
+                  "id": "cli-t937",
+                  "name": "input, output and throws of a route take the three forms; a type written as a string and a call stay as written",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 195
+                },
+                {
+                  "id": "cli-t938",
+                  "name": "contract of a controller and of a remote, and input of a handler and of a GraphQL operation, take the three forms",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 237
+                },
+                {
+                  "id": "cli-t939",
+                  "name": "target of an entity relation takes the three forms and has no fqn beside it; an inverse too",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 299
+                },
+                {
+                  "id": "cli-t940",
+                  "name": "the name is the one the package exports, never the alias; a subpath stays; a default export is default; a namespace import is read through",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 350
+                },
+                {
+                  "id": "cli-t941",
+                  "name": "a remote that calls the contract of another package finds the service that defines it, by the reference; a namesake contract of a third service is another contract",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/dev-services.test.ts",
+                  "line": 643
+                },
+                {
+                  "id": "cli-t942",
+                  "name": "a linked dependency is read from its sources for its FQNs, also when the two depend on each other, and read again when its sources change",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 409
+                },
+                {
+                  "id": "cli-t943",
+                  "name": "two classes of one name in a package are found with both files and lines",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 451
+                },
+                {
+                  "id": "cli-t944",
+                  "name": "the manifest is not written while two classes of the package have the same name; both files and lines are named",
+                  "package": "@leyyo/build",
+                  "file": "workspaces/build/test/fill.test.ts",
+                  "line": 53
+                },
+                {
+                  "id": "cli-t945",
+                  "name": "an error that extends DeveloperError of @leyyo/core needs no text, in each form; a class of that name of another package does",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 472
+                },
+                {
+                  "id": "cli-t946",
+                  "name": "the inherited class decorators are followed across packages by the reference of each parent; a namesake of another package is another class; an unknown link skips the check",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 552
+                },
+                {
+                  "id": "cli-t947",
+                  "name": "an undecorated override takes the handler decorators of a dependency class, found by the import and then by the reference of each parent",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 631
+                },
+                {
+                  "id": "cli-t948",
+                  "name": "a listing shows the name of a referenced object; the standard routes of an entity are found by the call its contract extends",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/manifest-ref.test.ts",
+                  "line": 696
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cli-u958",
+          "slug": "cli-u958",
+          "title": "A service starts without reading its whole manifest (2026-12-23)",
+          "isPlanned": false,
+          "line": 1345,
+          "body": "**The rule.** A running service reads only the summary at its start; the details of the manifest\nare read only when a developer asks for them.\n\n**The problem.** The manifest of a package lists every class, route, field and usage; for a large\npackage it is hundreds of kilobytes. A service read and parsed it at every start, for two values:\nthe namespace the package was built with and its project group.\n\n**What the build does.** `leyyo-build manifest` writes `dist/leyyo.summary.json` beside the\nmanifest, from the manifest it has just built: `version`, `package`, `namespace`, `project`, and\nnothing else. Both ship in `dist`.\n\n```json\n{\n  \"version\": 1,\n  \"package\": { \"name\": \"@acme/orders\", \"version\": \"1.2.3\" },\n  \"namespace\": { \"prefix\": \"acme.orders\", \"derivedFrom\": \"@acme/orders\" },\n  \"project\": \"shop\"\n}\n```\n\n**What it brings.**\n\n- The start of a service reads a file of a few lines per package, whatever the package holds.\n- `leyyo doctor`, `leyyo gen`, `leyyo search`, a site or an agent still read the full manifest,\n  when a developer asks.\n- The two files cannot drift unnoticed: `leyyo doctor` names a missing or differing summary with\n  its fix (the build), and `leyyo publish` refuses to publish such a package.",
+          "labels": [
+            {
+              "id": "cli-u958",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "cli-t950",
+                  "name": "the build writes dist/leyyo.summary.json beside the manifest: version, package, namespace and project, each as the manifest has it",
+                  "package": "@leyyo/build",
+                  "file": "workspaces/build/test/summary.test.ts",
+                  "line": 47
+                },
+                {
+                  "id": "cli-t951",
+                  "name": "a later build rewrites the summary with the manifest: a new version, another project",
+                  "package": "@leyyo/build",
+                  "file": "workspaces/build/test/summary.test.ts",
+                  "line": 83
+                },
+                {
+                  "id": "cli-t952",
+                  "name": "a written summary is checked against the written manifest: missing, differing, right; a package that is not built is not judged",
+                  "package": "@leyyo/build",
+                  "file": "workspaces/build/test/summary.test.ts",
+                  "line": 101
+                },
+                {
+                  "id": "cli-t953",
+                  "name": "a package whose built manifest has no summary beside it, or a stale one, stops the publish; one that is not built is not judged",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/local.test.ts",
+                  "line": 1137
+                },
+                {
+                  "id": "cli-t954",
+                  "name": "a built manifest without its summary, or with one that differs, is a problem whose fix is the build; a package that is not built has none",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/doctor-inject-cycle.test.ts",
+                  "line": 135
+                },
+                {
+                  "id": "cli-t955",
+                  "name": "the package npm packs carries the summary beside the manifest",
+                  "package": "@leyyo/build",
+                  "file": "workspaces/build/test/summary.test.ts",
+                  "line": 125
                 }
               ]
             }
@@ -6617,7 +6791,7 @@
           "slug": "cli-u62",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 1309,
+          "line": 1377,
           "body": "- Builds are plain `npm run build` (tsc, then `leyyo-build manifest`), like `nest build`;\n  `leyyo minify` runs terser over `dist` with class and function names kept.\n- `leyyo start` and `nest start --watch` both run the application in development.\n- `--help` on every command prints its description and never runs it.",
           "labels": [
             {
@@ -6630,7 +6804,7 @@
                   "name": "minify keeps class and function names and writes a source map",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 868
+                  "line": 874
                 },
                 {
                   "id": "cli-t237",
@@ -7614,14 +7788,14 @@
                   "name": "a class decorated with no metadata (before the polyfill) is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 1026
+                  "line": 1030
                 },
                 {
                   "id": "common-t988",
                   "name": "Symbol.metadata replaced after the core set it fails the next decorator",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 1048
+                  "line": 1052
                 },
                 {
                   "id": "common-t430",
@@ -12413,7 +12587,7 @@
                   "name": "names the locale of its message in a google.rpc.LocalizedMessage",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/status.test.ts",
-                  "line": 16
+                  "line": 24
                 }
               ]
             },
@@ -12885,7 +13059,7 @@
                   "name": "a key ring kept in the record store: a new key is added, an old payload still reads (site card encrypted-cookies)",
                   "package": "@leyyo/protect-entity",
                   "file": "workspaces/entity/test/entity-key-store.test.ts",
-                  "line": 160
+                  "line": 182
                 }
               ]
             },
@@ -14572,6 +14746,24 @@
           "line": 3224,
           "body": "**Situation.** A connection, a server or a document may be attached after the host of its area\ntook its list: in a bootstrap hook that runs later, or while the application runs. Each area wrote\nthe same small object to tell its host, and each host that opens a late one wrote the same list of\npromises and the same loop that fails the start on a failed open. Fourteen copies in a day; a fix\nin one (an unhandled rejection, a listener left by an earlier test) had to be made in all.\n\n**What Leyyo offers.** `createAttachWatch<T>()` of `@leyyo/core`, and one inside every data-source\npool (`pool.$leyyo.watch`). The area calls `added`; a host watches from its start to its stop,\nhands the work a late attach begins to `late(work, report)` and waits for it with `settle()` in a\nlater hook of the start. A host that cannot serve a late one throws from its listener, and the\n`attach()` fails where it was written.\n\n**Why this shape.** Only the part that was the same everywhere is shared: who is told, what the\nstart still waits for, what is still running. What \"joining\" means differs per area (open, mount,\nlisten, refuse) and stays in the host, with its own error texts. Several listeners are allowed so\na host per format can watch; a listener that throws refuses for everyone after it. A package that\nonly looks (the migrate host of an area, which warns that a source attached while the application\nruns got no migrations and no seeds) observes instead: `observe(listener, report)` is told after\nthe listeners took the item, and what it throws is reported, never a refusal (2026-12-23).\nDecided by proposal of the session that works the todo, not by the user yet.",
           "labels": []
+        },
+        {
+          "id": null,
+          "slug": "start-reports-only-when-the-application-asks-2026-12-23",
+          "title": "Start reports only when the application asks (2026-12-23)",
+          "isPlanned": false,
+          "line": 3247,
+          "body": "**Situation.** A team wants to see, in the log of a start, which deprecated objects its service\nstill loads, and which classes with only member decorators the registry never came to know. Another\nteam wants neither: its start should read no extra file and write no extra line.\n\n**What Leyyo offers.** Two calls the application makes itself, e.g. in an `@OnReady()` hook:\n`deprecations.log()` writes the objects of `deprecations.list()` as one `info` line (it reads no\nfile: `@Deprecated` and the registry), and `memberOnlyReport.log()` reads the `deprecations` of the\nmanifests (`dist/leyyo.manifest.json`) and writes the member-only classes never linked as one\n`info` line. `deprecations.list()` and `memberOnlyReport.unlinked()` give the same as lists.\n\n**Why this shape.** Before, every start called the member-only report, behind the `debug` level of\nits logger. A start should do nothing a developer did not ask for: without the call no manifest is\nread and nothing is logged, whatever the log level. The automatic call and its `debug` gate are\nremoved, not kept beside the new way. Decided by the user on 2026-12-23; the names\n(`memberOnlyReport.log()` kept, `deprecations.log()` new) and the `info` level are a proposal of the\nsession that works the todo.",
+          "labels": []
+        },
+        {
+          "id": null,
+          "slug": "a-start-that-reads-160-bytes-of-its-build-not-the-catalog-2026-12-23",
+          "title": "A start that reads 160 bytes of its build, not the catalog (2026-12-23)",
+          "isPlanned": false,
+          "line": 3266,
+          "body": "**Situation.** A service starts in a pod. Two things of its build matter then: the namespace its\nFQNs were built with (a renamed package must not change them silently) and its project group (the\nimage has no monorepo to read it from). Both stood in `dist/leyyo.manifest.json`, the catalog of\nthe whole package: 139 KB for `@leyyo/core`, read and parsed for two keys.\n\n**What Leyyo offers.** The build writes `dist/leyyo.summary.json` beside the manifest: `version`,\n`package` (`name`, `version`), `namespace` (`prefix`, `derivedFrom`) and `project`.\n`namespaceTool.lockOf` and `readProject` read only that file (common-t2088, common-t2089).\n\n**Why this shape.** A start should do nothing a developer did not ask for (see \"Start reports\nonly when the application asks\"): the manifest's details are for a developer who asks\n(`memberOnlyReport.log()`, the editor), the summary is for the running service. There is no\nfallback to the manifest and no branch for an older manifest's `fqnPrefix`: a package without a\nsummary behaves as one without a manifest did, no lock and no project from the build\n(common-t2090), and a broken summary counts as none (common-t2091), as a broken manifest did. The\ngain is small and measured, not guessed: about 13 µs against about 300 µs a read\n(`workspaces/core/bench/summary.bench.ts`; Apple M3 Max, Node.js 26.12.1, 2026-12-23). Decided by\nthe user on 2026-12-23.",
+          "labels": []
         }
       ]
     },
@@ -15531,7 +15723,7 @@
                   "name": "a lookup failing with a network code of core, also in its cause, is DocumentUnavailableError",
                   "package": "@leyyo/document-mongodb",
                   "file": "workspaces/mongodb/test/errors.test.ts",
-                  "line": 62
+                  "line": 66
                 }
               ]
             }
@@ -21825,28 +22017,28 @@
                   "name": "every step succeeds: completed, the results kept, the completed event in the outbox",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 287
+                  "line": 288
                 },
                 {
                   "id": "saga-t16",
                   "name": "a refusal of the last step undoes the completed steps in reverse order, skipping one without compensate",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 343
+                  "line": 344
                 },
                 {
                   "id": "saga-t23",
                   "name": "a run whose driver died is taken over by the recovery and finishes",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 499
+                  "line": 500
                 },
                 {
                   "id": "saga-t35",
                   "name": "a run keeps the FQN of the error class, which findByFqn revives",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 420
+                  "line": 421
                 }
               ]
             },
@@ -21860,28 +22052,28 @@
                   "name": "a start with an id used before answers that run and starts nothing",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 319
+                  "line": 320
                 },
                 {
                   "id": "saga-t17",
                   "name": "a refused step is not undone itself; only the steps before it are",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 368
+                  "line": 369
                 },
                 {
                   "id": "saga-t19",
                   "name": "a compensation that keeps failing leaves the run failed, logged, with the failed event",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 392
+                  "line": 393
                 },
                 {
                   "id": "saga-t36",
                   "name": "an error class without an FQN keeps its class name, a thrown value its typeof",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 435
+                  "line": 436
                 }
               ]
             }
@@ -21905,42 +22097,42 @@
                   "name": "a waiting step goes on with the data of its event as its result",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 739
+                  "line": 741
                 },
                 {
                   "id": "saga-t39",
                   "name": "a wait that times out undoes the completed steps",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 794
+                  "line": 798
                 },
                 {
                   "id": "saga-t40",
                   "name": "a run past its deadline while waiting is undone with SagaTimeoutError",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 808
+                  "line": 812
                 },
                 {
                   "id": "saga-t41",
                   "name": "a step that keeps failing stops at the deadline of the run, and is undone",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 822
+                  "line": 826
                 },
                 {
                   "id": "saga-t42",
                   "name": "the recovery wakes a waiting run whose wake was lost",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 862
+                  "line": 866
                 },
                 {
                   "id": "saga-t43",
                   "name": "a step with both run and waitFor, or a saga timeoutMs of 0, is a developer error",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 871
+                  "line": 875
                 }
               ]
             }
@@ -21964,21 +22156,21 @@
                   "name": "a person tries the compensation of a failed run again, from where it stopped",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 901
+                  "line": 905
                 },
                 {
                   "id": "saga-t46",
                   "name": "a failed run is closed as handled once; other runs refuse both operations",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 916
+                  "line": 920
                 },
                 {
                   "id": "saga-t47",
                   "name": "a run that ends is counted by saga and status, with its duration",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 938
+                  "line": 942
                 }
               ]
             }
@@ -22002,35 +22194,35 @@
                   "name": "a step waits for the reply of its queued command and goes on with its result",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 1009
+                  "line": 1013
                 },
                 {
                   "id": "saga-t50",
                   "name": "a refused reply undoes the steps before; a reply that never comes undoes the step too",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 1022
+                  "line": 1026
                 },
                 {
                   "id": "saga-t51",
                   "name": "awaitReply belongs to a step with run, with a whole timeoutMs",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 1076
+                  "line": 1080
                 },
                 {
                   "id": "saga-t53",
                   "name": "a reply that comes before its run waits is kept and taken by the run",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 1047
+                  "line": 1051
                 },
                 {
                   "id": "saga-t54",
                   "name": "a kept reply no run takes is dropped by the recovery after replyKeepMs",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 1060
+                  "line": 1064
                 },
                 {
                   "id": "flow-t193",
@@ -22061,14 +22253,14 @@
                   "name": "a runtime failure succeeds on a later try with the same key",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 461
+                  "line": 462
                 },
                 {
                   "id": "saga-t22",
                   "name": "errors are told apart: 4xx refuses (408, 429 retried), developer errors refuse, the rest is retried",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 488
+                  "line": 489
                 }
               ]
             },
@@ -22082,14 +22274,14 @@
                   "name": "a try slower than timeoutMs is a runtime failure, tried again",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 477
+                  "line": 478
                 },
                 {
                   "id": "saga-t18",
                   "name": "a step that keeps failing at runtime is tried again, then undone with the steps before it",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 378
+                  "line": 379
                 }
               ]
             }
@@ -22113,14 +22305,14 @@
                   "name": "a run whose driver died is taken over by the recovery and finishes",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 499
+                  "line": 500
                 },
                 {
                   "id": "saga-t24",
                   "name": "FlowHost of @leyyo/flow recovers the runs when the application is ready",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 514
+                  "line": 515
                 }
               ]
             },
@@ -22134,21 +22326,21 @@
                   "name": "a run with a lease still running is left to its driver",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 527
+                  "line": 528
                 },
                 {
                   "id": "saga-t26",
                   "name": "a driver whose run was taken over stops at its next write",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 539
+                  "line": 540
                 },
                 {
                   "id": "saga-t27",
                   "name": "a run whose saga changed its steps fails and waits for a person",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 552
+                  "line": 553
                 }
               ]
             }
@@ -22173,21 +22365,21 @@
                   "name": "a second definition of an FQN is a developer error",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 571
+                  "line": 572
                 },
                 {
                   "id": "saga-t29",
                   "name": "wrong FQNs and steps are developer errors",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 581
+                  "line": 582
                 },
                 {
                   "id": "saga-t30",
                   "name": "the run store is attached with its setup before the repository of the runs is made",
                   "package": "@leyyo/flow-saga",
                   "file": "workspaces/saga/test/saga.test.ts",
-                  "line": 653
+                  "line": 654
                 },
                 {
                   "id": "saga-t13",
@@ -23102,7 +23294,7 @@
                   "name": "an external client revives nothing; a refusal of the remote is a 502 unless passed on",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 424
+                  "line": 430
                 },
                 {
                   "id": "grpc-t165",
@@ -23152,14 +23344,14 @@
                   "name": "an external client sends no context; the flags still override the audience",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 368
+                  "line": 374
                 },
                 {
                   "id": "grpc-t161",
                   "name": "the audience is internal for a code-first contract, external otherwise; an unknown one is refused",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 400
+                  "line": 406
                 },
                 {
                   "id": "grpc-t164",
@@ -23180,7 +23372,7 @@
                   "name": "a metadata value gRPC cannot carry is a bad request, nothing sent and the value never in the error",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 475
+                  "line": 481
                 },
                 {
                   "id": "grpc-t166",
@@ -30716,42 +30908,42 @@
                   "name": "keeps the keys as rows, wrapped, and the ring reads them back",
                   "package": "@leyyo/protect-sql",
                   "file": "workspaces/sql/test/sql-key-store.test.ts",
-                  "line": 63
+                  "line": 74
                 },
                 {
                   "id": "protect-t74",
                   "name": "a second insert of an id is refused, not thrown",
                   "package": "@leyyo/protect-sql",
                   "file": "workspaces/sql/test/sql-key-store.test.ts",
-                  "line": 85
+                  "line": 96
                 },
                 {
                   "id": "protect-t75",
                   "name": "the schema step protect plans the missing table only and makes it once",
                   "package": "@leyyo/protect-sql",
                   "file": "workspaces/sql/test/sql-key-store.test.ts",
-                  "line": 94
+                  "line": 108
                 },
                 {
                   "id": "protect-t76",
                   "name": "a start that makes no schema stops on a missing table with leyyo.protect.sql.missing-table",
                   "package": "@leyyo/protect-sql",
                   "file": "workspaces/sql/test/sql-key-store.test.ts",
-                  "line": 108
+                  "line": 122
                 },
                 {
                   "id": "protect-t77",
                   "name": "a run of core.schema makes the table at bootstrap; its dry run makes nothing",
                   "package": "@leyyo/protect-sql",
                   "file": "workspaces/sql/test/sql-key-store.test.ts",
-                  "line": 120
+                  "line": 134
                 },
                 {
                   "id": "protect-t80",
                   "name": "keeps, refuses a taken id, changes and lists the keys on PostgreSQL",
                   "package": "@leyyo/protect-sql",
                   "file": "workspaces/sql/test/servers.test.ts",
-                  "line": 51
+                  "line": 52
                 }
               ]
             }
@@ -35074,14 +35266,14 @@
                   "name": "a poll that comes while one runs is skipped",
                   "package": "@leyyo/scheduler-http",
                   "file": "workspaces/http/test/http-plug.test.ts",
-                  "line": 357
+                  "line": 368
                 },
                 {
                   "id": "scheduler-t215",
                   "name": "a stream over maxEventStreams is refused with 503 and Retry-After",
                   "package": "@leyyo/scheduler-http",
                   "file": "workspaces/http/test/http-plug.test.ts",
-                  "line": 390
+                  "line": 401
                 }
               ]
             }
@@ -38801,28 +38993,28 @@
                   "name": "numbers in E.164 once each, the sender with its kind, the text counted",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 34
+                  "line": 36
                 },
                 {
                   "id": "sms-t114",
                   "name": "GSM-7 takes 160 in one part, 153 in each of more",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 91
+                  "line": 93
                 },
                 {
                   "id": "sms-t116",
                   "name": "UCS-2 takes 70 in one part, 67 in each of more; a surrogate pair is never split",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 118
+                  "line": 120
                 },
                 {
                   "id": "sms-t117",
                   "name": "letters, digits and spaces only, without extra characters",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 251
+                  "line": 257
                 }
               ]
             },
@@ -38836,21 +39028,21 @@
                   "name": "an extension character takes two septets and is never split",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 103
+                  "line": 105
                 },
                 {
                   "id": "sms-t111",
                   "name": "the sender of the message wins; a phone number and a short code",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 60
+                  "line": 62
                 },
                 {
                   "id": "sms-t118",
                   "name": "the extra characters of a driver; a letter among them counts as one",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 260
+                  "line": 266
                 }
               ]
             },
@@ -38864,7 +39056,7 @@
                   "name": "a wrong from of the options stops the connect",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 84
+                  "line": 86
                 }
               ]
             }
@@ -39013,7 +39205,7 @@
                   "name": "a template instead of a text, never both",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 72
+                  "line": 74
                 },
                 {
                   "id": "sms-t221",
@@ -40011,35 +40203,35 @@
                   "name": "with the Turkish shift table, Turkish letters take two septets and parts are 155 / 149",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 134
+                  "line": 136
                 },
                 {
                   "id": "sms-t629",
                   "name": "the wire counts the parts with the shift table of the driver",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 235
+                  "line": 237
                 },
                 {
                   "id": "sms-t1021",
                   "name": "a shift table that is not attached is a developer error; attaching twice is fine",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 178
+                  "line": 180
                 },
                 {
                   "id": "sms-t1022",
                   "name": "the Spanish table counts its accented letters in two septets",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 196
+                  "line": 198
                 },
                 {
                   "id": "sms-t1023",
                   "name": "the Portuguese table counts ã, õ, ç and the circumflex letters",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 218
+                  "line": 220
                 }
               ]
             }

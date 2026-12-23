@@ -66,7 +66,7 @@ export const MANIFEST_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'What a package defines, read from its sources',
     summary:
-      "Every Leyyo package says what it defines in one file: its errors with their parents, messages and params, its literals and enums with their values, its DTOs and their fields, its config sections and their keys, its contracts and their routes, its controllers, listeners, workers, services, providers, decorators, validators and pipes, each with its FQN and the file and line it lives in. A provider comes with its area and, when its class or one it extends declares a `static direction`, its `direction`; a driver of a data source (a class with `create` and a `static direction`, its own or the one of the class it extends, also in an installed package) is an entry of the kind `driver`, without an FQN, with its `direction`: `inbound`, `outbound` or `mixed`, when it is written as that literal. `readManifest(dir)` of `@leyyo/cli-manifest` reads the sources of a package with the TypeScript compiler (ts-morph) and answers it, without running a line of them. The FQN comes from the namespace of `src/namespace.ts`, with the class name added (`@Fqn(FQN)`, `@ErrorDef(FQN, { ... })`, `@Config(FQN, ...)`, `@Settings(FQN)`) or another name (`FQN.of('X')`), or from a string; the older `@ErrorDef({ fqn, ... })` is read too; a literal’s values are followed into the file that lists them. An entity of `@leyyo/entity` comes with its model: its isolation, lookup fields, ref, enum fields, search paths and filterable and sortable fields, and its relations as the entity layer announces them, `{ field, target, fqn, isMany, kind, role }`, the kind derived from the decorators by the same rules (never written), and `inverseOf` on an `@Inverse` side.",
+      "Every Leyyo package says what it defines in one file: its errors with their parents, messages and params, its literals and enums with their values, its DTOs and their fields, its config sections and their keys, its contracts and their routes, its controllers, listeners, workers, services, providers, decorators, validators and pipes, each with its FQN and the file and line it lives in. A provider comes with its area and, when its class or one it extends declares a `static direction`, its `direction`; a driver of a data source (a class with `create` and a `static direction`, its own or the one of the class it extends, also in an installed package) is an entry of the kind `driver`, without an FQN, with its `direction`: `inbound`, `outbound` or `mixed`, when it is written as that literal. `readManifest(dir)` of `@leyyo/cli-manifest` reads the sources of a package with the TypeScript compiler (ts-morph) and answers it, without running a line of them. The FQN comes from the namespace of `src/namespace.ts`, with the class name added (`@Fqn(FQN)`, `@ErrorDef(FQN, { ... })`, `@Config(FQN, ...)`, `@Settings(FQN)`) or another name (`FQN.of('X')`), or from a string; the older `@ErrorDef({ fqn, ... })` is read too; a literal’s values are followed into the file that lists them. An entity of `@leyyo/entity` comes with its model: its isolation, lookup fields, ref, enum fields, search paths and filterable and sortable fields, and its relations as the entity layer announces them, `{ field, target, isMany, kind, role }` (`target` a reference, below), the kind derived from the decorators by the same rules (never written), and `inverseOf` on an `@Inverse` side.",
     examples: [
       {
         id: 'manifest-read',
@@ -112,7 +112,7 @@ out('rentalDto.fields', rentalDto?.fields);`,
     level: 'build',
     label: 'Written by the build, shipped with the package',
     summary:
-      'The last step of every package’s `build` is `leyyo-build manifest` (`@leyyo/build`, a dev dependency of every project): it writes `dist/leyyo.manifest.json`, so the manifest is published with the package and every project that installs it can read what it defines without its sources. The build fails, writing nothing, while a `@Field()` of the package is still empty: a class with an empty field type would fail when it loads, so it never reaches the registry (`leyyo fill` writes the types). `writeManifest(dir)` does the same from code.',
+      'The last step of every package’s `build` is `leyyo-build manifest` (`@leyyo/build`, a dev dependency of every project): it writes `dist/leyyo.manifest.json`, so the manifest is published with the package and every project that installs it can read what it defines without its sources. In the same run it writes `dist/leyyo.summary.json` beside it, from the manifest it has just built: `version` (the format, `1`), `package` (name and version), `namespace` (`prefix`, and `derivedFrom` of a derived one) and `project`, the two last when the manifest has them. A running service reads only the summary at its start; the manifest is read only when a developer asks (`leyyo doctor`, `leyyo gen`, `leyyo search`, a site, an agent), so a large package is never parsed at a start for two values. `leyyo doctor` names a package whose summary is missing or differs from its manifest, and `leyyo publish` stops on one after its build, before anything goes out (`leyyo.cli.publish.summary-stale`); the fix is the build, which has no mode that only compares. The build fails, writing nothing, while a `@Field()` of the package is still empty: a class with an empty field type would fail when it loads, so it never reaches the registry (`leyyo fill` writes the types). `writeManifest(dir)` does the same from code.',
     examples: [
       {
         id: 'manifest-build',
@@ -123,7 +123,7 @@ out('rentalDto.fields', rentalDto?.fields);`,
         logs: false,
         code: `// tools/release.ts
 import { readFileSync } from 'node:fs'; // hide
-import { relative } from 'node:path'; // hide
+import { dirname, join, relative } from 'node:path'; // hide
 import { writeManifest } from '@leyyo/build';
 ${RENTALS_DIR}
 
@@ -132,7 +132,11 @@ out('file', relative(rentalsDir, file));
 
 const manifest = JSON.parse(readFileSync(file, 'utf8'));
 out('manifest.version', manifest.version);
-out('manifest.classes', manifest.classes);`,
+out('manifest.classes', manifest.classes);
+
+// What a service reads at its start, written beside the manifest in the same run.
+const summary = JSON.parse(readFileSync(join(dirname(file), 'leyyo.summary.json'), 'utf8'));
+out('summary', summary);`,
       },
     ],
     nest: 'No counterpart; a published NestJS library ships its compiled code and types only.',
@@ -312,6 +316,31 @@ out('written', changes.map((change) => \`\${change.member}: \${change.after}\`))
       "The manifest is read from the sources, never by importing the package or starting the application. Importing has side effects (a provider attaches, a timer starts), needs servers to be up and config to be set, and misses what loads late (a lazy unit, a hook import); reading the sources has none of that and sees every file. The price is that only what is written can be read: decorators made by a helper at run time (`methodDef('GET', 'Get')`) are not seen and not checked, so the platform writes its own decorators as `builtin(...)` definitions the reader understands. A command that needs the code to run (OpenAPI with samples, a GraphQL schema) comes with its package and runs in the project’s own process.",
     examples: [],
     nest: 'NestJS reads its metadata by running: `Reflect.getMetadata` and the discovery service work on a started application.',
+  },
+  {
+    id: 'references',
+    level: 'extend',
+    label: 'References between objects',
+    summary:
+      'A field that names a class holds a reference in one of three forms: `Name`, an object of the same package (`OrderDto`); `ns.Name`, when the target has an FQN (`leyyo.core.BadRequestError`); `@package/Name`, another package whose target has no FQN (`@leyyo/broker/BrokerBase`; a subpath stays, `@leyyo/core/testing/TestStage`, and a default export is `@package/default`). The object’s name is what follows the last `.` or `/`, before a `<`. The fields: `parent` of an entry and of a usage (which keeps the type arguments of `extends` after the reference, `@leyyo/broker/BrokerBase<KafkaClient, Options>`), `input`, `output` and `throws` of a route, `input` and `output` of a GraphQL operation, `contract`, `input` of a handler and `target` of an entity relation. The name is the one the package exports, never the alias of the import; the FQN of an imported name comes from the manifest of its package, installed or linked, and a package without one leaves `@package/Name`. A call (`PartialType(OrderDto)`) or a type written as a string is no single class and stays as it is written. `manifestRef` of `@leyyo/cli-manifest` reads them, so no reader tests the string itself: `parse`, `nameOf`, `packageOf` (the package of a module, `@leyyo/core/testing` → `@leyyo/core`), `resolve` over the manifests at hand, `isSame` (the same FQN, or the same package and name). Since a reference names a class of its package by the name alone, a package cannot have two top-level classes of one name: `leyyo-build manifest` writes nothing while there is one and names both files and lines. A manifest built before this rule has bare names; it is rebuilt, not read differently, and a reader that follows a chain of parents stops at a name it does not find.',
+    examples: [
+      {
+        id: 'manifest-references',
+        title: 'Follow an error of the rentals package to the core class it extends',
+        intro:
+          'The support tools show, next to each error, the class it extends and the package that class comes from. They read the reference with `manifestRef`, never by splitting the string.',
+        kind: 'run',
+        code: `// tools/support/parents.ts
+import { manifestRef } from '@leyyo/cli-manifest';
+
+out('parse fqn', manifestRef.parse('leyyo.core.ConflictError'));
+out('parse package', manifestRef.parse('@leyyo/broker/BrokerBase<KafkaClient, Options>'));
+out('nameOf', manifestRef.nameOf('@leyyo/core/testing/TestStage'));
+out('packageOf', manifestRef.packageOf('@leyyo/core/testing'));
+out('a call', manifestRef.parse('PartialType(OrderDto)'));`,
+      },
+    ],
+    nest: 'No counterpart: a NestJS library ships no description of its classes to refer to.',
   },
   {
     id: 'format',

@@ -49,15 +49,44 @@ const GENERATED = path.join(SITE, 'src', 'data', 'catalogs.generated.json');
 
 const byName = (a, b) => a.package.localeCompare(b.package) || a.name.localeCompare(b.name);
 
+/**
+ * A manifest reference (cli-manifest 2.0.107): `Name` (same package), `ns.Name` (an FQN) or
+ * `@package/Name` (another package, a subpath kept); type arguments may follow. Older manifests
+ * carry the bare name. The object's name is what follows the last `.` or `/`, before a `<`.
+ */
+function refName(ref) {
+  const bare = (ref ?? '').replace(/<[\s\S]*$/, '').trim();
+  return bare.slice(Math.max(bare.lastIndexOf('.'), bare.lastIndexOf('/')) + 1);
+}
+
+/** The package a reference names (`@leyyo/broker/BrokerBase` → `@leyyo/broker`); `undefined` otherwise. */
+function refPackage(ref) {
+  const bare = (ref ?? '').replace(/<[\s\S]*$/, '').trim();
+  if (!bare.startsWith('@')) return undefined;
+  const parts = bare.split('/');
+  return parts.slice(0, 2).join('/');
+}
+
+/** The error a reference points to: by FQN, by its package, then same package, core, any. */
+function findParent(ref, pkg, errors) {
+  const bare = (ref ?? '').replace(/<[\s\S]*$/, '').trim();
+  const name = refName(ref);
+  const from = refPackage(ref);
+  return (
+    errors.find((e) => e.entry.fqn !== undefined && e.entry.fqn === bare) ??
+    (from === undefined ? undefined : errors.find((e) => e.entry.name === name && e.pkg === from)) ??
+    errors.find((e) => e.entry.name === name && e.pkg === pkg) ??
+    errors.find((e) => e.entry.name === name && e.pkg === '@leyyo/core') ??
+    errors.find((e) => e.entry.name === name)
+  );
+}
+
 /** The status of an error: its own, or the nearest of its parents (same package first). */
 function statusOf(entry, pkg, errors, seen = new Set()) {
   if (entry.status !== undefined) return { status: entry.status, isInherited: false };
   if (entry.parent === undefined || seen.has(entry.name)) return undefined;
   seen.add(entry.name);
-  const parent =
-    errors.find((e) => e.entry.name === entry.parent && e.pkg === pkg) ??
-    errors.find((e) => e.entry.name === entry.parent && e.pkg === '@leyyo/core') ??
-    errors.find((e) => e.entry.name === entry.parent);
+  const parent = findParent(entry.parent, pkg, errors);
   if (parent === undefined) return undefined;
   const found = statusOf(parent.entry, parent.pkg, errors, seen);
   return found === undefined ? undefined : { status: found.status, isInherited: true };
@@ -108,10 +137,7 @@ function constructorsOf(entry, pkg, errors, folders, seen = new Set()) {
   const own = ownConstructors(path.join(folders.get(pkg) ?? '', entry.file), entry.name);
   if (own.length > 0) return own;
   if (entry.parent === undefined) return undefined;
-  const parent =
-    errors.find((e) => e.entry.name === entry.parent && e.pkg === pkg) ??
-    errors.find((e) => e.entry.name === entry.parent && e.pkg === '@leyyo/core') ??
-    errors.find((e) => e.entry.name === entry.parent);
+  const parent = findParent(entry.parent, pkg, errors);
   return parent === undefined ? undefined : constructorsOf(parent.entry, parent.pkg, errors, folders);
 }
 
@@ -340,7 +366,7 @@ const NOT_NATIVE = new Set(['LogSchemaProvider']);
 /** The area of a provider entry, through its parent class; `undefined` when none is found. */
 function areaOf(entry, areas, providers, seen = new Set()) {
   if (entry.area !== undefined) return entry.area;
-  const parent = (entry.parent ?? '').replace(/<.*$/, '');
+  const parent = refName(entry.parent);
   if (parent === '' || seen.has(parent)) return undefined;
   seen.add(parent);
   const base = areas.find((a) => a.entry.name === parent);
@@ -375,7 +401,7 @@ function kebab(name) {
  * extends `SqlPostgres`: `sql`).
  */
 function driverAreaOf({ pkg, entry }, drivers, folders, seen = new Set()) {
-  const parent = (entry.parent ?? '').replace(/<[\s\S]*$/, '').trim();
+  const parent = refName(entry.parent);
   if (parent === '' || seen.has(parent)) return undefined;
   seen.add(parent);
   const up =

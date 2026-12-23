@@ -1170,7 +1170,7 @@
       }
     },
     "manifest": {
-      "next": 11,
+      "next": 12,
       "examples": {
         "manifest-read": { "n": 1 },
         "manifest-read-literal": { "n": 2 },
@@ -1181,7 +1181,8 @@
         "manifest-config": { "n": 7 },
         "manifest-checks": { "n": 8 },
         "manifest-checks-cross": { "n": 9 },
-        "manifest-fill": { "n": 10 }
+        "manifest-fill": { "n": 10 },
+        "manifest-references": { "n": 11 }
       }
     },
     "migrate": {

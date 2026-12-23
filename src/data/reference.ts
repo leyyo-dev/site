@@ -250,10 +250,15 @@ class ReferenceToolImpl implements ReferenceTool {
   }
 
   parentFqnOf(object: RefObject): string | undefined {
-    const parent = object.parent?.replace(/<.*$/, '');
-    if (parent === undefined || parent === '') return undefined;
+    // A manifest reference: `Name`, `ns.Name` (an FQN) or `@package/Name`; type arguments may follow.
+    const bare = object.parent?.replace(/<[\s\S]*$/, '').trim();
+    if (bare === undefined || bare === '') return undefined;
+    const parent = bare.slice(Math.max(bare.lastIndexOf('.'), bare.lastIndexOf('/')) + 1);
+    const from = bare.startsWith('@') ? bare.split('/').slice(0, 2).join('/') : undefined;
     const same = (o: RefObject): boolean => o.name === parent && o.kind === object.kind;
     return (
+      this.objects.find((o) => o.fqn === bare && o.kind === object.kind) ??
+      this.objects.find((o) => same(o) && o.package === from) ??
       this.objects.find((o) => same(o) && o.package === object.package) ??
       this.objects.find((o) => same(o) && o.package === '@leyyo/core') ??
       this.objects.find(same)

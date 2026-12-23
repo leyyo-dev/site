@@ -117,7 +117,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798044890
+      "at": 1798049286
     },
     "/config/": {
       "title": "Config",
@@ -176,8 +176,8 @@
     "/deprecating-an-api/": {
       "title": "Deprecating an API",
       "published": "2026-11-28",
-      "updated": "2026-12-07",
-      "at": 1796626299
+      "updated": "2026-12-23",
+      "at": 1798049286
     },
     "/deprecations/": {
       "title": "Deprecated objects",
@@ -458,8 +458,8 @@
     "/manifest/": {
       "title": "The manifest of a package",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796283325
+      "updated": "2026-12-23",
+      "at": 1798049286
     },
     "/measured-abort/": {
       "title": "Measured: The client leaves mid-request",
@@ -765,7 +765,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1798015971
+      "at": 1798049286
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -795,7 +795,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798044890
+      "at": 1798049286
     },
     "/packages/": {
       "title": "Packages",

@@ -162,6 +162,16 @@
     },
     {
       "name": "callOf",
+      "call": "manifestRef.callOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(value: string | undefined) => RefCall | undefined",
+      "doc": "The call a value is written as, `undefined` for anything else.",
+      "file": "workspaces/manifest/src/manifest-ref.ts",
+      "line": 114
+    },
+    {
+      "name": "callOf",
       "call": "openaiComputer.callOf",
       "package": "@leyyo/llm-openai",
       "repo": "llm-mono",
@@ -228,7 +238,7 @@
       "signature": "(given: string | Namespace, className: unknown, decorator: string) => string",
       "doc": "The FQN a class decorator gives its class.",
       "file": "workspaces/core/src/registry/fqn.ts",
-      "line": 257
+      "line": 258
     },
     {
       "name": "classOf",
@@ -568,7 +578,7 @@
       "signature": "(word: string, listing: Listing, installed: ReadonlySet<string>) => string | undefined",
       "doc": "Why a listing is empty, for a note beside it.",
       "file": "workspaces/manifest/src/listing.ts",
-      "line": 83
+      "line": 84
     },
     {
       "name": "endOf",
@@ -1528,7 +1538,7 @@
       "signature": "(word: string, manifests: readonly Manifest[], options?: ListOptions) => Listing | undefined",
       "doc": "The listing of `word` (`errors`, `config`, `routes`...",
       "file": "workspaces/manifest/src/listing.ts",
-      "line": 432
+      "line": 444
     },
     {
       "name": "localeOf",
@@ -1556,7 +1566,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "signature": "(root: string) => NamespaceLock | undefined",
-      "doc": "The lock in the manifest of the package at `root`, or `undefined` without one.",
+      "doc": "The lock in the summary of the package at `root` (`dist/leyyo.summary.json`), or `undefined` without one.",
       "file": "workspaces/core/src/registry/namespace-tool.ts",
       "line": 42
     },
@@ -1739,6 +1749,16 @@
       "doc": "The TLS options of SQL Server (tedious, the `mssql` library).",
       "file": "workspaces/base/src/sql-type.ts",
       "line": 105
+    },
+    {
+      "name": "nameOf",
+      "call": "manifestRef.nameOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(value: string) => string",
+      "doc": "The name of the object a value names, for a listing.",
+      "file": "workspaces/manifest/src/manifest-ref.ts",
+      "line": 92
     },
     {
       "name": "nameOf",
@@ -1942,6 +1962,16 @@
     },
     {
       "name": "of",
+      "call": "manifestSummaries.of",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(manifest: Manifest) => ManifestSummary",
+      "doc": "The summary of a manifest.",
+      "file": "workspaces/manifest/src/manifest-summary.ts",
+      "line": 29
+    },
+    {
+      "name": "of",
       "call": "packageNamespace.of",
       "package": "@leyyo/cli-manifest",
       "repo": "cli-mono",
@@ -2018,7 +2048,7 @@
       "signature": "(cls: AnyClass, member?: string) => DeprecatedOptions | undefined",
       "doc": "The deprecation of a class itself, or of a member of it (declared on it or a parent).",
       "file": "workspaces/core/src/registry/deprecated.ts",
-      "line": 135
+      "line": 136
     },
     {
       "name": "of",
@@ -2682,6 +2712,16 @@
     },
     {
       "name": "packageOf",
+      "call": "manifestRef.packageOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(module: string) => string",
+      "doc": "The package of a module.",
+      "file": "workspaces/manifest/src/manifest-ref.ts",
+      "line": 94
+    },
+    {
+      "name": "packageOf",
       "call": "namespaceTool.packageOf",
       "package": "@leyyo/core",
       "repo": "common-mono",
@@ -2859,6 +2899,16 @@
       "doc": "The field of the primary key of an entity class.",
       "file": "workspaces/typeorm/src/entity-schema.ts",
       "line": 142
+    },
+    {
+      "name": "problemOf",
+      "call": "manifestSummaries.problemOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => SummaryProblem | undefined",
+      "doc": "Whether the written summary of the package in `dir` is the one of its written manifest.",
+      "file": "workspaces/manifest/src/manifest-summary.ts",
+      "line": 41
     },
     {
       "name": "problemOf",
@@ -3657,6 +3707,16 @@
       "doc": "The shared cache of the text client over a cache of `@leyyo/cache`.",
       "file": "workspaces/cache/src/text-cache-of.ts",
       "line": 49
+    },
+    {
+      "name": "textOf",
+      "call": "manifestSummaries.textOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(manifest: Manifest) => string",
+      "doc": "The text of the file.",
+      "file": "workspaces/manifest/src/manifest-summary.ts",
+      "line": 31
     },
     {
       "name": "textOf",
