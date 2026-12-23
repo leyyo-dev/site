@@ -662,10 +662,12 @@ assert.equal(llm.native.prompts.length, 1);
 - Every driver passes the same checks: ping, chat, a cut answer, a stream, tools, the loop,
   structured output, embeddings, cancel, a closed model, zod tools and output.
 - Each driver also has offline tests on a fake HTTP server of its API.
+- Two files that run the suite against one local model (Ollama, and the OpenAI driver at its
+  `/v1`) take turns test by test (`exclusive`), so a slow CPU model is timed on its own requests.
 - The suites against the real providers (OpenAI, Qwen, Anthropic, Google, Mistral, Bedrock, Azure
   OpenAI) are written but not yet run on accounts (todo [1], `acc`).
 
-**llm-u24** llm-t286
+**llm-u24** llm-t286, llm-t370, llm-t371, llm-t372, llm-t373
 
 ### Bridges to LangChain and the Vercel AI SDK (2026-11-13)
 

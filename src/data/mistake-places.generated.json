@@ -101,7 +101,7 @@
     },
     "config": {
       "sections": {
-        "config-server": [
+        "secrets": [
           "common-d1197"
         ],
         "sources": [

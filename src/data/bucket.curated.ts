@@ -861,7 +861,7 @@ export const BUCKET_MULTIPART_DRIVERS: readonly { drivers: string; how: string; 
     {
       drivers:
         'S3 and every S3 vendor (AWS, MinIO, Ceph, Garage, SeaweedFS, R2, B2, Wasabi, Spaces)',
-      how: 'native: `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `AbortMultipartUpload`; `NoSuchUpload` is `BucketObjectNotFoundError`; checked on MinIO',
+      how: 'native: `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `AbortMultipartUpload`; `NoSuchUpload` is `BucketObjectNotFoundError`; a completion that fails with `InternalError` asks `ListParts` once, since the Ceph Object Gateway answers so for an aborted upload, and a 404 there is the same `BucketObjectNotFoundError`; checked on MinIO',
       limits: '5 MiB to 5 GiB a part but the last, 10000 parts',
     },
     {

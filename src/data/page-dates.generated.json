@@ -33,13 +33,13 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000373
+      "at": 1798015873
     },
     "/bucket/": {
       "title": "Object storage",
       "published": "2026-11-22",
-      "updated": "2026-11-29",
-      "at": 1795908595
+      "updated": "2026-12-23",
+      "at": 1798015873
     },
     "/business-rules/": {
       "title": "Rules",
@@ -74,8 +74,8 @@
     "/chunked-uploads/": {
       "title": "Chunked uploads",
       "published": "2026-11-27",
-      "updated": "2026-12-17",
-      "at": 1797541181
+      "updated": "2026-12-23",
+      "at": 1798015873
     },
     "/class-rules/": {
       "title": "Class rules and presets",
@@ -111,7 +111,7 @@
       "title": "Columnar databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/common-mistakes/": {
       "title": "Common mistakes",
@@ -122,8 +122,8 @@
     "/config/": {
       "title": "Config",
       "published": "2026-11-22",
-      "updated": "2026-11-26",
-      "at": 1795677416
+      "updated": "2026-12-23",
+      "at": 1798015873
     },
     "/contact/": {
       "title": "Contact",
@@ -153,7 +153,7 @@
       "title": "How data sources work",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798015873
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -207,7 +207,7 @@
       "title": "Document stores",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -243,7 +243,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -267,7 +267,7 @@
       "title": "Error reports",
       "published": "2026-12-16",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798015873
     },
     "/extend/": {
       "title": "Overview",
@@ -345,7 +345,7 @@
       "title": "Record history",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -747,7 +747,7 @@
       "title": "MQTT",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798015873
     },
     "/newsletter/": {
       "title": "Newsletter",
@@ -759,13 +759,13 @@
       "title": "NewSQL databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1798000373
+      "at": 1798015873
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -795,7 +795,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798015873
     },
     "/packages/": {
       "title": "Packages",
@@ -842,8 +842,8 @@
     "/providers/": {
       "title": "Providers and connections",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796331786
+      "updated": "2026-12-23",
+      "at": 1798015873
     },
     "/pubsub/": {
       "title": "Pub/sub",
@@ -866,8 +866,8 @@
     "/records/": {
       "title": "Records",
       "published": "2026-12-07",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-23",
+      "at": 1798015873
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
@@ -909,7 +909,7 @@
       "title": "Search engines",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/server-and-remote/": {
       "title": "Server and remote together",
@@ -939,7 +939,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -1011,7 +1011,7 @@
       "title": "Time series databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/trade-offs/": {
       "title": "Deliberate trade-offs",
@@ -1167,7 +1167,7 @@
       "title": "Wide-column databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000791
+      "at": 1798000882
     },
     "/work-after-the-answer/": {
       "title": "Work after the answer",

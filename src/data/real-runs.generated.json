@@ -1,41 +1,2075 @@
 {
+  "@leyyo/app-config-vault": [
+    {
+      "target": "HashiCorp Vault 2.2 (hashicorp/vault:2.2)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 5,
+      "repo": "app-mono"
+    }
+  ],
   "@leyyo/broker-gcp": [
     {
       "target": "Pub/Sub emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
       "kind": "emulator",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
       "result": "pass",
-      "tests": 14,
+      "tests": 16,
       "repo": "broker-mono"
+    }
+  ],
+  "@leyyo/broker-kafka": [
+    {
+      "target": "Apache Kafka 4.1.0 (apache/kafka:4.1.0)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "broker-mono"
+    },
+    {
+      "target": "Redpanda v26.2.7 (redpandadata/redpanda:v26.2.7)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "broker-mono"
+    }
+  ],
+  "@leyyo/broker-nats": [
+    {
+      "target": "NATS 2 (nats:2)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 20,
+      "repo": "broker-mono"
+    }
+  ],
+  "@leyyo/broker-rabbitmq": [
+    {
+      "target": "RabbitMQ 4 (rabbitmq:4-management)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 17,
+      "repo": "broker-mono"
+    }
+  ],
+  "@leyyo/broker-records": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 7,
+      "repo": "broker-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 7,
+      "repo": "broker-mono"
+    }
+  ],
+  "@leyyo/broker-schema-registry": [
+    {
+      "target": "Apicurio Registry 3.4.1, Confluent Schema Registry API /apis/ccompat/v7 (apicurio/apicurio-registry:3.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "broker-mono"
+    }
+  ],
+  "@leyyo/bucket-azure": [
+    {
+      "target": "Azurite (mcr.microsoft.com/azure-storage/azurite, Blob)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 27,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-ceph": [
+    {
+      "target": "Ceph Object Gateway (quay.io/ceph/demo:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 28,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-garage": [
+    {
+      "target": "Garage 2.1.0 (dxflrs/garage:v2.1.0)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 28,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-gcs": [
+    {
+      "target": "fake-gcs-server (fsouza/fake-gcs-server:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 27,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-gridfs": [
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 37,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-minio": [
+    {
+      "target": "MinIO RELEASE.2026-08-04T00-00-00Z (pgsty/minio:RELEASE.2026-08-04T00-00-00Z)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 28,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-s3": [
+    {
+      "target": "MinIO RELEASE.2026-08-04T00-00-00Z (pgsty/minio:RELEASE.2026-08-04T00-00-00Z)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 29,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-seaweedfs": [
+    {
+      "target": "SeaweedFS (chrislusf/seaweedfs:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 27,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/bucket-sftp": [
+    {
+      "target": "OpenSSH server (lscr.io/linuxserver/openssh-server:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 28,
+      "repo": "bucket-mono"
+    }
+  ],
+  "@leyyo/cache-ioredis": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 26,
+      "repo": "cache-mono"
+    },
+    {
+      "target": "Redis 8, Redis Cluster 7.0.10 and Twemproxy (redis:8, grokzen/redis-cluster:7.0.10, malexer/twemproxy:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "cache-mono"
+    },
+    {
+      "target": "Redis Cluster 7.0.10 (grokzen/redis-cluster:7.0.10)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "cache-mono"
+    },
+    {
+      "target": "Twemproxy in front of Redis 8 (malexer/twemproxy:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "cache-mono"
+    }
+  ],
+  "@leyyo/cache-memcached": [
+    {
+      "target": "Memcached 1.6 (memcached:1.6)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 32,
+      "repo": "cache-mono"
+    }
+  ],
+  "@leyyo/cache-redis": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 26,
+      "repo": "cache-mono"
+    },
+    {
+      "target": "Redis 8, Redis Cluster 7.0.10 and Twemproxy (redis:8, grokzen/redis-cluster:7.0.10, malexer/twemproxy:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "cache-mono"
+    },
+    {
+      "target": "Redis Cluster 7.0.10 (grokzen/redis-cluster:7.0.10)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "cache-mono"
+    },
+    {
+      "target": "Twemproxy in front of Redis 8 (malexer/twemproxy:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "cache-mono"
+    }
+  ],
+  "@leyyo/cache-upstash": [
+    {
+      "target": "Upstash Redis REST emulator over Redis 8 (hiett/serverless-redis-http:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 26,
+      "repo": "cache-mono"
+    }
+  ],
+  "@leyyo/caller-idempotency-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    }
+  ],
+  "@leyyo/caller-session-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 9,
+      "repo": "caller-mono"
+    }
+  ],
+  "@leyyo/columnar-bigquery": [
+    {
+      "target": "BigQuery emulator (ghcr.io/goccy/bigquery-emulator:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 8,
+      "repo": "columnar-mono"
+    }
+  ],
+  "@leyyo/columnar-clickhouse": [
+    {
+      "target": "ClickHouse 25.8 (clickhouse/clickhouse-server:25.8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 19,
+      "repo": "columnar-mono"
+    }
+  ],
+  "@leyyo/columnar-migrate": [
+    {
+      "target": "ClickHouse 25.8 (clickhouse/clickhouse-server:25.8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "columnar-mono"
+    }
+  ],
+  "@leyyo/columnar-pinot": [
+    {
+      "target": "Apache Pinot (apachepinot/pinot:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "columnar-mono"
+    }
+  ],
+  "@leyyo/columnar-redshift": [
+    {
+      "target": "PostgreSQL 16 standing in for Amazon Redshift (postgres:16-alpine)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 16,
+      "repo": "columnar-mono"
+    }
+  ],
+  "@leyyo/cqrs-queue": [
+    {
+      "target": "ElasticMQ (softwaremill/elasticmq-native:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "cqrs-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "cqrs-mono"
+    },
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "cqrs-mono"
+    }
+  ],
+  "@leyyo/delayed-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 17,
+      "repo": "delayed-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 17,
+      "repo": "delayed-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 17,
+      "repo": "delayed-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 17,
+      "repo": "delayed-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 17,
+      "repo": "delayed-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 17,
+      "repo": "delayed-mono"
+    }
+  ],
+  "@leyyo/document-cosmos": [
+    {
+      "target": "Azure Cosmos DB emulator (mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 42,
+      "repo": "document-mono"
     }
   ],
   "@leyyo/document-couchbase": [
     {
       "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
       "kind": "container",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 40,
+      "repo": "document-mono"
+    }
+  ],
+  "@leyyo/document-couchdb": [
+    {
+      "target": "CouchDB 3.5 (couchdb:3.5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 38,
+      "repo": "document-mono"
+    }
+  ],
+  "@leyyo/document-dynamodb": [
+    {
+      "target": "DynamoDB Local (amazon/dynamodb-local:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 56,
+      "repo": "document-mono"
+    }
+  ],
+  "@leyyo/document-firestore": [
+    {
+      "target": "Firestore emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 43,
+      "repo": "document-mono"
+    }
+  ],
+  "@leyyo/document-mongodb": [
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 53,
+      "repo": "document-mono"
+    }
+  ],
+  "@leyyo/entity": [
+    {
+      "target": "Meilisearch (getmeili/meilisearch:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "entity-mono"
+    }
+  ],
+  "@leyyo/entity-clickhouse": [
+    {
+      "target": "ClickHouse 25.8 (clickhouse/clickhouse-server:25.8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 35,
+      "repo": "entity-mono"
+    }
+  ],
+  "@leyyo/error-airbrake": [
+    {
+      "target": "Errbit (errbit/errbit:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "error-mono"
+    }
+  ],
+  "@leyyo/error-elastic": [
+    {
+      "target": "Elastic APM Server 9.1.5 with Elasticsearch 9.1.5 (docker.elastic.co/apm/apm-server:9.1.5, elasticsearch:9.1.5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "error-mono"
+    }
+  ],
+  "@leyyo/error-exceptionless": [
+    {
+      "target": "Exceptionless (exceptionless/app:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "error-mono"
+    }
+  ],
+  "@leyyo/file-chunked": [
+    {
+      "target": "MinIO RELEASE.2026-08-04T00-00-00Z (pgsty/minio:RELEASE.2026-08-04T00-00-00Z)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 31,
+      "repo": "file-mono"
+    }
+  ],
+  "@leyyo/file-chunked-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "file-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "file-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "file-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "file-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "file-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "file-mono"
+    }
+  ],
+  "@leyyo/file-direct": [
+    {
+      "target": "MinIO RELEASE.2026-08-04T00-00-00Z (pgsty/minio:RELEASE.2026-08-04T00-00-00Z)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "file-mono"
+    }
+  ],
+  "@leyyo/flow-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "flow-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "flow-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "flow-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "flow-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "flow-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "flow-mono"
+    }
+  ],
+  "@leyyo/graphdb-arango": [
+    {
+      "target": "ArangoDB 3.12 (arangodb:3.12)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "graphdb-mono"
+    }
+  ],
+  "@leyyo/graphdb-arcade": [
+    {
+      "target": "ArcadeDB (arcadedata/arcadedb:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 19,
+      "repo": "graphdb-mono"
+    }
+  ],
+  "@leyyo/graphdb-dgraph": [
+    {
+      "target": "Dgraph (dgraph/standalone:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 20,
+      "repo": "graphdb-mono"
+    }
+  ],
+  "@leyyo/graphdb-gremlin": [
+    {
+      "target": "Apache TinkerPop Gremlin Server 3.7.3, TinkerGraph (tinkerpop/gremlin-server:3.7.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 13,
+      "repo": "graphdb-mono"
+    },
+    {
+      "target": "Apache TinkerPop Gremlin Server 3.7.3, TinkerTransactionGraph (tinkerpop/gremlin-server:3.7.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 20,
+      "repo": "graphdb-mono"
+    }
+  ],
+  "@leyyo/graphdb-memgraph": [
+    {
+      "target": "Memgraph (memgraph/memgraph:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 21,
+      "repo": "graphdb-mono"
+    }
+  ],
+  "@leyyo/graphdb-migrate": [
+    {
+      "target": "Neo4j 5 (neo4j:5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "graphdb-mono"
+    }
+  ],
+  "@leyyo/graphdb-neo4j": [
+    {
+      "target": "Neo4j 5 (neo4j:5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 21,
+      "repo": "graphdb-mono"
+    }
+  ],
+  "@leyyo/history-service": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "history-mono"
+    }
+  ],
+  "@leyyo/history-store": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "history-mono"
+    }
+  ],
+  "@leyyo/legacy-ftp": [
+    {
+      "target": "vsftpd (delfer/alpine-ftp-server)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 15,
+      "repo": "legacy-mono"
+    }
+  ],
+  "@leyyo/legacy-imap": [
+    {
+      "target": "GreenMail 2.1.15, IMAP (greenmail/standalone:2.1.15)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 8,
+      "repo": "legacy-mono"
+    }
+  ],
+  "@leyyo/legacy-ldap": [
+    {
+      "target": "lldap (lldap/lldap:stable)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "legacy-mono"
+    }
+  ],
+  "@leyyo/legacy-sftp": [
+    {
+      "target": "OpenSSH server (lscr.io/linuxserver/openssh-server:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 11,
+      "repo": "legacy-mono"
+    }
+  ],
+  "@leyyo/legacy-ssh": [
+    {
+      "target": "OpenSSH server (lscr.io/linuxserver/openssh-server:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 8,
+      "repo": "legacy-mono"
+    }
+  ],
+  "@leyyo/llm-ollama": [
+    {
+      "target": "Ollama (ollama/ollama:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 13,
+      "repo": "llm-mono"
+    }
+  ],
+  "@leyyo/llm-openai": [
+    {
+      "target": "Ollama, OpenAI-compatible API /v1 (ollama/ollama:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 13,
+      "repo": "llm-mono"
+    }
+  ],
+  "@leyyo/lock-cache": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 24,
+      "repo": "lock-mono"
+    }
+  ],
+  "@leyyo/lock-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 12,
+      "repo": "lock-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 12,
+      "repo": "lock-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 12,
+      "repo": "lock-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 12,
+      "repo": "lock-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 12,
+      "repo": "lock-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 12,
+      "repo": "lock-mono"
+    }
+  ],
+  "@leyyo/mqtt-aedes-redis": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 13,
+      "repo": "mqtt-mono"
+    }
+  ],
+  "@leyyo/mqtt-aws": [
+    {
+      "target": "Eclipse Mosquitto 2 (eclipse-mosquitto:2)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 19,
+      "repo": "mqtt-mono"
+    }
+  ],
+  "@leyyo/mqtt-js": [
+    {
+      "target": "Eclipse Mosquitto 2 (eclipse-mosquitto:2)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "mqtt-mono"
+    }
+  ],
+  "@leyyo/newsql-cockroachdb": [
+    {
+      "target": "CockroachDB (cockroachdb/cockroach:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "newsql-mono"
+    }
+  ],
+  "@leyyo/newsql-spanner": [
+    {
+      "target": "Cloud Spanner emulator (gcr.io/cloud-spanner-emulator/emulator:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 45,
+      "repo": "newsql-mono"
+    }
+  ],
+  "@leyyo/newsql-tidb": [
+    {
+      "target": "TiDB (pingcap/tidb:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "newsql-mono"
+    }
+  ],
+  "@leyyo/newsql-yugabytedb": [
+    {
+      "target": "YugabyteDB (yugabytedb/yugabyte:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 21,
+      "repo": "newsql-mono"
+    }
+  ],
+  "@leyyo/orm-drizzle": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "orm-mono"
+    }
+  ],
+  "@leyyo/orm-mikroorm": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "orm-mono"
+    }
+  ],
+  "@leyyo/orm-mongoose": [
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 8,
+      "repo": "orm-mono"
+    }
+  ],
+  "@leyyo/orm-prisma": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 8,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    }
+  ],
+  "@leyyo/orm-sequelize": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    }
+  ],
+  "@leyyo/orm-typeorm": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 4,
+      "repo": "orm-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "orm-mono"
+    }
+  ],
+  "@leyyo/outbox-sql": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "outbox-mono"
+    }
+  ],
+  "@leyyo/playbook-hook": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "playbook-mono"
+    }
+  ],
+  "@leyyo/protect-sql": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "protect-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "protect-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "protect-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "protect-mono"
+    }
+  ],
+  "@leyyo/protect-vault": [
+    {
+      "target": "HashiCorp Vault 2.2 (hashicorp/vault:2.2)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 5,
+      "repo": "protect-mono"
+    }
+  ],
+  "@leyyo/pubsub-nats": [
+    {
+      "target": "NATS 2 (nats:2)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 21,
+      "repo": "pubsub-mono"
+    }
+  ],
+  "@leyyo/pubsub-postgres": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "pubsub-mono"
+    }
+  ],
+  "@leyyo/pubsub-redis": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 32,
+      "repo": "pubsub-mono"
+    }
+  ],
+  "@leyyo/queue-aws": [
+    {
+      "target": "ElasticMQ (softwaremill/elasticmq-native:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 31,
+      "repo": "queue-mono"
+    }
+  ],
+  "@leyyo/queue-bullmq": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 35,
+      "repo": "queue-mono"
+    },
+    {
+      "target": "Redis Cluster 7.0.10 (grokzen/redis-cluster:7.0.10)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 32,
+      "repo": "queue-mono"
+    }
+  ],
+  "@leyyo/queue-pgboss": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 37,
+      "repo": "queue-mono"
+    }
+  ],
+  "@leyyo/record": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "record-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "record-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "record-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "record-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 19,
+      "repo": "record-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-cosmos": [
+    {
+      "target": "Azure Cosmos DB emulator (mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 33,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-couchbase": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 33,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-couchdb": [
+    {
+      "target": "CouchDB 3.5 (couchdb:3.5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 47,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-dynamodb": [
+    {
+      "target": "DynamoDB Local (amazon/dynamodb-local:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 32,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-firestore": [
+    {
+      "target": "Firestore emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 32,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-mongodb": [
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 38,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-mssql": [
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 34,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-mysql": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 38,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-oracle": [
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
       "result": "pass",
       "tests": 39,
-      "repo": "document-mono"
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/record-postgres": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "record-mono"
+    }
+  ],
+  "@leyyo/scanner-aws": [
+    {
+      "target": "MinIO standing in for Amazon S3, the GuardDuty tag written by the test (pgsty/minio:RELEASE.2026-08-04T00-00-00Z)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "scanner-mono"
+    }
+  ],
+  "@leyyo/scanner-azure": [
+    {
+      "target": "Azurite, the Defender tag written by the test (mcr.microsoft.com/azure-storage/azurite, Blob)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "scanner-mono"
+    }
+  ],
+  "@leyyo/scanner-clamav": [
+    {
+      "target": "ClamAV 1.5 (clamav/clamav-debian:1.5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 6,
+      "repo": "scanner-mono"
+    }
+  ],
+  "@leyyo/scheduler-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "scheduler-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "scheduler-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "scheduler-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "scheduler-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "scheduler-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "scheduler-mono"
+    }
+  ],
+  "@leyyo/search-couchbase": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 54,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-elastic": [
+    {
+      "target": "Elasticsearch 9.1.5 (elasticsearch:9.1.5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 54,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-manticore": [
+    {
+      "target": "Manticore Search (manticoresearch/manticore:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 50,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-meili": [
+    {
+      "target": "Meilisearch (getmeili/meilisearch:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 50,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-mongo": [
+    {
+      "target": "MongoDB Atlas Local 8.0 (mongodb/mongodb-atlas-local:8.0)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 54,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-open": [
+    {
+      "target": "OpenSearch 3.9.0 with analysis-phonetic (ly-opensearch:3.9.0, built on opensearchproject/opensearch:3.9.0)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 54,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-postgres": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 54,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-redis": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 56,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-solr": [
+    {
+      "target": "Apache Solr 9 (solr:9)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 54,
+      "repo": "search-mono"
+    }
+  ],
+  "@leyyo/search-typesense": [
+    {
+      "target": "Typesense 29.0 (typesense/typesense:29.0)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 50,
+      "repo": "search-mono"
     }
   ],
   "@leyyo/server-aws": [
     {
       "target": "AWS Lambda Node.js 24 runtime (public.ecr.aws/lambda/nodejs:24, runtime interface emulator)",
       "kind": "emulator",
-      "date": "2026-12-03",
+      "date": "2026-12-23",
       "result": "pass",
       "tests": 2,
       "repo": "server-mono"
+    }
+  ],
+  "@leyyo/server-link-document": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "DynamoDB Local (amazon/dynamodb-local:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "Firestore emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    }
+  ],
+  "@leyyo/server-link-sql": [
+    {
+      "target": "Cloud Spanner emulator (gcr.io/cloud-spanner-emulator/emulator:latest)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "CockroachDB (cockroachdb/cockroach:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "TiDB (pingcap/tidb:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    },
+    {
+      "target": "YugabyteDB (yugabytedb/yugabyte:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "server-mono"
+    }
+  ],
+  "@leyyo/sql-firebird": [
+    {
+      "target": "Firebird 5 (firebirdsql/firebird:5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/sql-knex": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "sql-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "sql-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 4,
+      "repo": "sql-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/sql-kysely": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "sql-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 4,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/sql-migrate": [
+    {
+      "target": "Firebird 5 (firebirdsql/firebird:5)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 3,
+      "repo": "sql-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
+      "repo": "sql-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 2,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/sql-mssql": [
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 24,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/sql-mysql": [
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 24,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/sql-oracle": [
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/sql-postgres": [
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 27,
+      "repo": "sql-mono"
+    }
+  ],
+  "@leyyo/timeseries-influx": [
+    {
+      "target": "InfluxDB 3 Core (influxdb:3-core)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 19,
+      "repo": "timeseries-mono"
+    }
+  ],
+  "@leyyo/timeseries-mongo": [
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "timeseries-mono"
+    }
+  ],
+  "@leyyo/timeseries-postgres": [
+    {
+      "target": "TimescaleDB on PostgreSQL 17 (timescale/timescaledb:latest-pg17)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 24,
+      "repo": "timeseries-mono"
+    }
+  ],
+  "@leyyo/timeseries-quest": [
+    {
+      "target": "QuestDB (questdb/questdb:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "timeseries-mono"
+    }
+  ],
+  "@leyyo/timeseries-redis": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 32,
+      "repo": "timeseries-mono"
+    }
+  ],
+  "@leyyo/timeseries-victoria": [
+    {
+      "target": "VictoriaMetrics (victoriametrics/victoria-metrics:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 18,
+      "repo": "timeseries-mono"
+    }
+  ],
+  "@leyyo/vector-chroma": [
+    {
+      "target": "Chroma (chromadb/chroma:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 21,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/vector-couchbase": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/vector-milvus": [
+    {
+      "target": "Milvus (milvusdb/milvus:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 22,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/vector-mongo": [
+    {
+      "target": "MongoDB Atlas Local 8.0 (mongodb/mongodb-atlas-local:8.0)",
+      "kind": "emulator",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 25,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/vector-postgres": [
+    {
+      "target": "PostgreSQL 17 with pgvector (pgvector/pgvector:pg17)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 26,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/vector-qdrant": [
+    {
+      "target": "Qdrant (qdrant/qdrant:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 21,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/vector-redis": [
+    {
+      "target": "Redis 8 (redis:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 27,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/vector-weaviate": [
+    {
+      "target": "Weaviate (cr.weaviate.io/semitechnologies/weaviate:latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 21,
+      "repo": "vector-mono"
+    }
+  ],
+  "@leyyo/webhook-records": [
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 11,
+      "repo": "webhook-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 11,
+      "repo": "webhook-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 11,
+      "repo": "webhook-mono"
+    },
+    {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 11,
+      "repo": "webhook-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 11,
+      "repo": "webhook-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 11,
+      "repo": "webhook-mono"
     }
   ],
   "@leyyo/widecolumn-azure": [
     {
       "target": "Azurite 3.38.0 (mcr.microsoft.com/azure-storage/azurite, Table)",
       "kind": "emulator",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
       "result": "pass",
-      "tests": 43,
+      "tests": 40,
       "repo": "widecolumn-mono"
     }
   ],
@@ -43,9 +2077,39 @@
     {
       "target": "Bigtable emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
       "kind": "emulator",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 40,
+      "repo": "widecolumn-mono"
+    }
+  ],
+  "@leyyo/widecolumn-cassandra": [
+    {
+      "target": "ScyllaDB 6.2 (scylladb/scylla:6.2)",
+      "kind": "container",
+      "date": "2026-12-23",
       "result": "pass",
       "tests": 37,
+      "repo": "widecolumn-mono"
+    }
+  ],
+  "@leyyo/widecolumn-hbase": [
+    {
+      "target": "Apache HBase (dajobe/hbase)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 41,
+      "repo": "widecolumn-mono"
+    }
+  ],
+  "@leyyo/widecolumn-migrate": [
+    {
+      "target": "ScyllaDB 6.2 (scylladb/scylla:6.2)",
+      "kind": "container",
+      "date": "2026-12-23",
+      "result": "pass",
+      "tests": 1,
       "repo": "widecolumn-mono"
     }
   ]

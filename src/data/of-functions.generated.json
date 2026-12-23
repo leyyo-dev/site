@@ -1818,7 +1818,7 @@
       "signature": "(ref?: MqttRef, container?: Container) => string",
       "doc": "The name of the connection `ref` names, without reading the pool for a name.",
       "file": "workspaces/base/src/pool.ts",
-      "line": 59
+      "line": 58
     },
     {
       "name": "nameOf",
@@ -1929,6 +1929,16 @@
       "doc": "The session of the call of `ctx`.",
       "file": "workspaces/session/src/sessions.ts",
       "line": 245
+    },
+    {
+      "name": "of",
+      "call": "serviceOrder.of",
+      "package": "@leyyo/cli",
+      "repo": "cli-mono",
+      "signature": "(calls: ReadonlyMap<string, readonly string[]>) => ServiceOrderResult",
+      "doc": "The start order from `calls` (a service and the services it calls, which must be ready before it).",
+      "file": "workspaces/base/src/local/service-order.ts",
+      "line": 23
     },
     {
       "name": "of",
@@ -2408,7 +2418,7 @@
       "signature": "(ref?: MqttRef, container?: Container) => MqttBase",
       "doc": "The connection `ref` names.",
       "file": "workspaces/base/src/pool.ts",
-      "line": 51
+      "line": 50
     },
     {
       "name": "of",

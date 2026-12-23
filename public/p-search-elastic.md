@@ -167,7 +167,12 @@ is eager by default; the in-process drivers (FlexSearch, Fuse.js, Orama, MiniSea
 the others. An engine attached later than the start of `SearchHost` (inside a bootstrap or a ready
 hook of the application, or while it runs) joins the same way, nothing to declare: its config is
 checked, its first call opens it, an eager one opens at once, and it closes at shutdown
-(2026-12-23, search-t422 … search-t429).
+(2026-12-23, search-t422 … search-t429). With `@leyyo/search-migrate` its migrations and seeds of
+the start follow it: an engine attached inside a bootstrap hook has them before the ready stage,
+one attached inside a ready hook before the application runs, the migrations always first and a
+failing step stopping the start; an engine attached while the application runs is migrated by the
+application itself, `searchMigrate.migrate(['--elastic', name])` (2026-12-23, search-t434 …
+search-t436).
 
 ```ts
 import { SEARCH_ELASTIC_CONFIG, SearchElastic } from '@leyyo/search-elastic'; // loads no library
