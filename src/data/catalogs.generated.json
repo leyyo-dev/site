@@ -34158,7 +34158,7 @@
       "parent": "ColumnarBase<ClickHouseClient, ColumnarClickhouseOptions>",
       "file": "src/clickhouse.ts",
       "source": "workspaces/clickhouse/src/clickhouse.ts",
-      "line": 131
+      "line": 134
     },
     {
       "name": "ColumnarDatabricks",
@@ -36190,7 +36190,7 @@
       "parent": "SqlBase<ConnectionPool, SqlFirebirdOptions>",
       "file": "src/firebird.ts",
       "source": "workspaces/firebird/src/firebird.ts",
-      "line": 196
+      "line": 211
     },
     {
       "name": "SqlMssql",

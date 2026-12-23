@@ -33,7 +33,7 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000224
+      "at": 1798000373
     },
     "/bucket/": {
       "title": "Object storage",
@@ -110,8 +110,8 @@
     "/columnar/": {
       "title": "Columnar databases",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795810493
+      "updated": "2026-12-23",
+      "at": 1798000791
     },
     "/common-mistakes/": {
       "title": "Common mistakes",
@@ -153,7 +153,7 @@
       "title": "How data sources work",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798000791
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -207,7 +207,7 @@
       "title": "Document stores",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798000791
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -243,7 +243,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987588
+      "at": 1798000791
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -333,7 +333,7 @@
       "title": "Handlers and middleware",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000224
+      "at": 1798000373
     },
     "/health-metrics-traces/": {
       "title": "Health, metrics and traces",
@@ -345,7 +345,7 @@
       "title": "Record history",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798000791
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -387,7 +387,7 @@
       "title": "Lazy loading",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000224
+      "at": 1798000373
     },
     "/legacy-systems/": {
       "title": "Legacy systems",
@@ -759,13 +759,13 @@
       "title": "NewSQL databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797980753
+      "at": 1798000791
     },
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1798000224
+      "at": 1798000373
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -879,7 +879,7 @@
       "title": "Remote client",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000224
+      "at": 1798000373
     },
     "/resilience/": {
       "title": "Retries and circuit breakers",
@@ -908,8 +908,8 @@
     "/search/": {
       "title": "Search engines",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795813027
+      "updated": "2026-12-23",
+      "at": 1798000791
     },
     "/server-and-remote/": {
       "title": "Server and remote together",
@@ -939,7 +939,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797982982
+      "at": 1798000791
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -1010,8 +1010,8 @@
     "/timeseries/": {
       "title": "Time series databases",
       "published": "2026-11-22",
-      "updated": "2026-12-17",
-      "at": 1797511335
+      "updated": "2026-12-23",
+      "at": 1798000791
     },
     "/trade-offs/": {
       "title": "Deliberate trade-offs",
@@ -1059,7 +1059,7 @@
       "title": "Tutorial: a rental service",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798000224
+      "at": 1798000373
     },
     "/tutorial-security/": {
       "title": "Tutorial: security",
@@ -1167,7 +1167,7 @@
       "title": "Wide-column databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798000791
     },
     "/work-after-the-answer/": {
       "title": "Work after the answer",

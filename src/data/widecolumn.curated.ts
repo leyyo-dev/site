@@ -438,7 +438,7 @@ await profiles.execute(
     level: 'scale',
     label: 'The drivers, and tables made by migrations',
     summary:
-      'Bigtable on its SDK, HBase over its REST server, Cassandra and its family on `cassandra-driver`, Azure Table Storage and Cosmos DB for Table on `@azure/data-tables`. The row model is the same on all of them; what differs is said by the driver (`hasScan`, how a check is written) and by its README. A table is made by `createTable`, which does nothing when it exists; a table a service only uses is made once by a migration of `@leyyo/widecolumn-migrate`, run under a lease kept with a conditional write, not by every pod at its start.',
+      'Bigtable on its SDK, HBase over its REST server, Cassandra and its family on `cassandra-driver`, Azure Table Storage and Cosmos DB for Table on `@azure/data-tables`. The row model is the same on all of them; what differs is said by the driver (`hasScan`, how a check is written) and by its README. On HBase a `scan` with a `prefix` is sent as the range of its keys, never as the REST scanner’s own prefix: on HBase 2.1 that one starts at the prefix and reads on to the end of the table. A table is made by `createTable`, which does nothing when it exists; a table a service only uses is made once by a migration of `@leyyo/widecolumn-migrate`, run under a lease kept with a conditional write, not by every pod at its start.',
     examples: [
       {
         id: 'widecolumn-drivers',
