@@ -1132,6 +1132,16 @@
     },
     {
       "name": "idOf",
+      "call": "SchemaRegistryCheck#idOf",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "signature": "(topic: string, dataVersion?: number) => number | undefined",
+      "doc": "The id of the schema of an event, once registered or looked up.",
+      "file": "workspaces/schema-registry/src/schema-registry-check.ts",
+      "line": 88
+    },
+    {
+      "name": "idOf",
       "call": "CouchdbCollection#idOf",
       "package": "@leyyo/document-couchdb",
       "repo": "document-mono",
@@ -1279,6 +1289,16 @@
       "doc": "The id of a key, as signatures carry it.",
       "file": "workspaces/core/src/hook/hub-signing.ts",
       "line": 174
+    },
+    {
+      "name": "keyOf",
+      "call": "RecordsEventLedger#keyOf",
+      "package": "@leyyo/broker-records",
+      "repo": "broker-mono",
+      "signature": "(topic: string, group: string, eventId: string) => string",
+      "doc": "The key of an event of a group in the collection.",
+      "file": "workspaces/records/src/records-event-ledger.ts",
+      "line": 72
     },
     {
       "name": "keyOf",
@@ -2552,6 +2572,16 @@
     },
     {
       "name": "optionsOf",
+      "call": "AirbrakeHost#optionsOf",
+      "package": "@leyyo/error-airbrake",
+      "repo": "error-mono",
+      "signature": "(projectKey: string) => AirbrakeTargetOptions",
+      "doc": "The options of the target from `AirbrakeConfig` and `CommonConfig`.",
+      "file": "workspaces/airbrake/src/airbrake.host.ts",
+      "line": 52
+    },
+    {
+      "name": "optionsOf",
       "call": "ElasticHost#optionsOf",
       "package": "@leyyo/error-elastic",
       "repo": "error-mono",
@@ -2559,6 +2589,16 @@
       "doc": "The options of the target from `ElasticConfig` and `CommonConfig`.",
       "file": "workspaces/elastic/src/elastic.host.ts",
       "line": 52
+    },
+    {
+      "name": "optionsOf",
+      "call": "ExceptionlessHost#optionsOf",
+      "package": "@leyyo/error-exceptionless",
+      "repo": "error-mono",
+      "signature": "(apiKey: string) => ExceptionlessTargetOptions",
+      "doc": "The options of the target from `ExceptionlessConfig` and `CommonConfig`.",
+      "file": "workspaces/exceptionless/src/exceptionless.host.ts",
+      "line": 72
     },
     {
       "name": "optionsOf",
@@ -3111,6 +3151,16 @@
       "line": 578
     },
     {
+      "name": "rootOf",
+      "call": "realRuns.rootOf",
+      "package": "@leyyo/test",
+      "repo": "test-mono",
+      "signature": "(from: string) => string | undefined",
+      "doc": "The repository root above `from` (a file or a folder).",
+      "file": "workspaces/base/src/real-runs.ts",
+      "line": 77
+    },
+    {
       "name": "routeParamNameOf",
       "call": "routeParamNameOf",
       "package": "@leyyo/server",
@@ -3487,6 +3537,16 @@
       "doc": "The value when it is a text, else `''` (a tag of a grouped row).",
       "file": "workspaces/base/src/driver-tool.ts",
       "line": 11
+    },
+    {
+      "name": "subjectOf",
+      "call": "SchemaRegistryCheck#subjectOf",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "signature": "(topic: string, dataVersion?: number) => string",
+      "doc": "The subject of an event.",
+      "file": "workspaces/schema-registry/src/schema-registry-check.ts",
+      "line": 90
     },
     {
       "name": "subscriptionOf",

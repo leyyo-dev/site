@@ -397,6 +397,39 @@ out('iban', ibans.unprotect(iban));`,
     nest: 'One secret encrypts the data; replacing it means decrypting and encrypting every value again in a migration of your own.',
   },
   {
+    id: 'kms',
+    level: 'scale',
+    principles: ['secure-by-default'],
+    label: 'Master keys in a key management service',
+    summary:
+      "Instead of `PROTECT_MASTER_KEYS`, a key management service wraps and unwraps the data keys: the master key stays outside the process, and the service logs every use of it. One provider per application, set once at startup before `lifecycle.start()`: `masterKeys.use(new XMasterKeyProvider({ key, oldKeys }))` of `@leyyo/protect-aws` (AWS KMS; the binding of a key is the encryption context), `@leyyo/protect-gcp` (Google Cloud KMS; the additional authenticated data), `@leyyo/protect-azure` (an RSA key of Azure Key Vault; signed by the key, since `wrapKey` binds none) or `@leyyo/protect-vault` (Vault Transit or OpenBao; the `associated_data`); `-aws` and `-vault` 2.0.1, `-gcp` and `-azure` 2.0.0, with `@leyyo/protect` 2.0.31. The stored keys keep their format: `masterId` names the provider and the key of the service (with its version where it has versions), `wrapped` is what the service answered, and the revocation sealed in the wrapping holds as before, the provider getting the same binding with `|revoked` for a revoked key. Moving in: set the provider and keep `PROTECT_MASTER_KEYS`, deploy, call `keyRing.rewrap()` once, then remove the variable; between two services, `masterKeys.use(old, { isUnwrapOnly: true })`. Another key of the service: the new one in `key`, the old one in `oldKeys`, deploy, `keyRing.rewrap()`, then remove it. A rotation inside the service: a stored key still unwraps with the version that wrapped it and `keyRing.rewrap()` moves the rest; on AWS KMS a rotation behind the ARN needs nothing. An unwrapped data key lives in the memory of the pod only: the ring asks the service again once half of `ProtectSettings.unwrapCacheMs` (a day) has passed, or when the stored record changed, and a key the service has not unwrapped again within the whole time is not used any more (`ProtectionKeyNotFoundError`, an error log), so an access withdrawn in the service holds on every pod within a day. When the service cannot be used (unreachable, throttled, access denied, key disabled), the load fails with `MasterKeyUnavailableError` (503), which names the provider, the key, the operation and what the service said (`reason`, `serviceStatus`), never key material: a starting application does not start, a running ring keeps its keys for that time, and it never falls back to `PROTECT_MASTER_KEYS` or another key and makes no key meanwhile. A key revoked during the outage is revoked by its `revokedAt` alone and logged as not sealed; `keyRing.rewrap()` seals it later. A provider of your own implements `MasterKeyProvider` (`name`, `isRemote`, `owns`, `wrap`, `unwrap`). On Vault a transit key that is gone is a `MasterKeyUnavailableError` too (`reason: 'key-not-found'`), as is one of a kind that cannot open the wrapping (`key-unusable`): read as \"does not open\", a deleted key would show every stored key as tampered with. **Verified on**: `@leyyo/protect-vault` on a real Vault (HashiCorp Vault 2.2.3 in dev mode, the `ly-vault` container, 2026-12-23): wrap and unwrap with the binding as `associated_data`, a rotated key with `key_version` and `min_decryption_version`, a deleted key, a missing mount and a refused token, and the key ring on it with a sealed revocation and `rewrap`; not on OpenBao. `@leyyo/protect-aws`, `-gcp` and `-azure` were tested on fakes of their clients only, which encrypt for real and fail with the services' error names, not on KMS, Cloud KMS or Key Vault themselves. All four stay experimental: the three until they ran against an account, `-vault` until an application ran on it.",
+    examples: [
+      {
+        id: 'protect-kms',
+        title: 'The auditor asks where the key lives',
+        intro:
+          'Velo’s payments service protects the session cookies and the encrypted card-holder fields, and the auditor asks who used the master key last month. Velo already has AWS KMS with CloudTrail, so the key moves there: the provider is set, the old variable stays for one deploy, a rewrap moves every data key, then the variable goes.',
+        kind: 'code',
+        code: `// src/main.ts
+import { KMSClient } from '@aws-sdk/client-kms';
+import { masterKeys } from '@leyyo/protect';
+import { AwsMasterKeyProvider } from '@leyyo/protect-aws';
+
+masterKeys.use(
+  new AwsMasterKeyProvider({
+    client: new KMSClient(), // the region and the credentials of the application
+    key: 'arn:aws:kms:eu-west-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab', // an ARN, never an alias
+  }),
+);
+// PROTECT_MASTER_KEYS stays for this deploy; then, once: await keyRing.rewrap(), and the variable goes
+// KMS down or the access withdrawn: MasterKeyUnavailableError (503); running pods keep their keys up to unwrapCacheMs`,
+        result:
+          'The master key never enters a pod and CloudTrail answers the auditor; cookies, tokens, encrypted fields and the key table keep their format. Tested on a fake of the KMS client, not on KMS.',
+      },
+    ],
+    nest: 'Nothing built in: the KMS SDK called by hand around your own `crypto` code, with the binding, the cache of the unwrapped key and the rotation decided per project.',
+  },
+  {
     id: 'entity-store',
     level: 'scale',
     label: 'The keys in the record store',
@@ -547,7 +580,7 @@ cookieJar.getSigned(ctx, 'sid');            // undefined when changed, foreign, 
     principles: ['12f-3', 'secure-by-default'],
     label: 'Settings and operations',
     summary:
-      '`ProtectSettings` (`leyyo.protect.ProtectSettings` in the settings files) holds the times of the rotation: `keyLifetimeMs` (90 days), `renewBeforeMs` (2 days), `activationDelayMs` (2 days), `refreshMs` (1 hour), `unknownKeyRefreshMs` (10 s) and `maxKeys` (1000, the newest keys the ring holds; older ones are left out with a warning). They must hold `refreshMs < activationDelayMs <= renewBeforeMs < keyLifetimeMs`, checked together when the ring loads (`leyyo.protect.invalid-settings`, naming each problem), so every pod knows a key before it becomes the default. A refresh that fails (the store is down) is logged and the ring keeps its keys; the next round tries again, so a short outage of the store never stops protecting. Back up the key store with the database: a store restored without a key loses the payloads of that key. Covered: a copy of the store, a backup or a log of payloads; a client reading or changing a cookie or a token; a payload used for another purpose or tenant; a leaked data key (revoke it); a master key to replace (rewrap). Not covered: a process that is broken into (it holds the keys in memory), someone who may write the store and puts a revoked key’s record back as it was, for a pod that then starts without the id in `PROTECT_REVOKED_KEYS` (every other change of a revocation is caught; see “Revoking a leaked key”), replay before the end of a payload, and traffic analysis (the length of a payload follows its value). A KMS for the master keys is planned; the master key id is its seam, so payloads and stores will not change.',
+      '`ProtectSettings` (`leyyo.protect.ProtectSettings` in the settings files) holds the times of the rotation: `keyLifetimeMs` (90 days), `renewBeforeMs` (2 days), `activationDelayMs` (2 days), `refreshMs` (1 hour), `unknownKeyRefreshMs` (10 s), `maxKeys` (1000, the newest keys the ring holds; older ones are left out with a warning) and `unwrapCacheMs` (1 day, only with a key management service: how long an unwrapped data key is used without the service confirming it). They must hold `refreshMs < activationDelayMs <= renewBeforeMs < keyLifetimeMs` and `2 * refreshMs <= unwrapCacheMs`, checked together when the ring loads (`leyyo.protect.invalid-settings`, naming each problem), so every pod knows a key before it becomes the default. A refresh that fails (the store is down) is logged and the ring keeps its keys; the next round tries again, so a short outage of the store never stops protecting. Back up the key store with the database: a store restored without a key loses the payloads of that key. Covered: a copy of the store, a backup or a log of payloads; a client reading or changing a cookie or a token; a payload used for another purpose or tenant; a leaked data key (revoke it); a master key to replace (rewrap). Not covered: a process that is broken into (it holds the keys in memory), someone who may write the store and puts a revoked key’s record back as it was, for a pod that then starts without the id in `PROTECT_REVOKED_KEYS` (every other change of a revocation is caught; see “Revoking a leaked key”), replay before the end of a payload, and traffic analysis (the length of a payload follows its value). The master keys may also stay in a key management service (see “Master keys in a key management service”).',
     examples: [
       {
         id: 'protect-settings',

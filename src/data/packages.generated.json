@@ -255,6 +255,28 @@
           ]
         },
         {
+          "name": "@leyyo/broker-records",
+          "description": "The inbox of the Leyyo broker's consumers on the system records of @leyyo/record: an event ledger in one collection of any record store, claimed by an insert, measured by the store's clock",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "broker",
+            "records",
+            "inbox"
+          ]
+        },
+        {
+          "name": "@leyyo/broker-schema-registry",
+          "description": "Schema registry for the Leyyo broker: the JSON Schema of an event's DTO registered through the Confluent Schema Registry API (Apicurio too), its id in the Schema-Id header of every message, payloads checked against it on the consumer",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "broker",
+            "schema-registry",
+            "json-schema"
+          ]
+        },
+        {
           "name": "@leyyo/broker-testing",
           "description": "The shared tests of the broker packages of the Leyyo platform, on Vitest (brokerSuite): a dev dependency of their tests, never of production code",
           "type": "x-be-component",
@@ -1739,6 +1761,18 @@
           ]
         },
         {
+          "name": "@leyyo/error-airbrake",
+          "description": "Error reports of the Leyyo platform to Airbrake or a self-hosted Errbit: the masked reports of @leyyo/error as notices, through the notice API, without the notifier",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "errors",
+            "airbrake",
+            "errbit",
+            "error-tracking"
+          ]
+        },
+        {
           "name": "@leyyo/error-elastic",
           "description": "Error reports of the Leyyo platform to Elastic APM: the masked reports of @leyyo/error as APM errors, through the intake API of the APM Server, without the agent",
           "type": "x-be-component",
@@ -1747,6 +1781,17 @@
             "errors",
             "elastic",
             "apm",
+            "error-tracking"
+          ]
+        },
+        {
+          "name": "@leyyo/error-exceptionless",
+          "description": "The Exceptionless driver of the Leyyo error reporting: the masked reports of @leyyo/error as error events of Exceptionless or a self-hosted server, @exceptionless/node loaded on first use",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "errors",
+            "exceptionless",
             "error-tracking"
           ]
         },
@@ -2267,6 +2312,28 @@
           "tags": [
             "history",
             "contracts"
+          ]
+        },
+        {
+          "name": "@leyyo/history-reader",
+          "description": "The read side of the history of records as a library: the history of a record and the filtered list from the table of @leyyo/history-store, protected values opened for the callers allowed to see them, and the routes of HistoryApi on the application's own server, never open",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "history",
+            "reader",
+            "audit"
+          ]
+        },
+        {
+          "name": "@leyyo/history-store",
+          "description": "The history of records as a library: the append-only table histories on a connection of @leyyo/sql, and a recorder that keeps the record events of @leyyo/entity in the process, without the history service and without a broker",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "history",
+            "store",
+            "audit"
           ]
         },
         {
@@ -2966,6 +3033,19 @@
           ]
         },
         {
+          "name": "@leyyo/mqtt-aedes-redis",
+          "description": "Several pods of the in-process MQTT broker of the Leyyo platform: the persistence and the message queue of Aedes in Redis, on the ioredis of @leyyo/cache-ioredis",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "mqtt",
+            "broker",
+            "aedes",
+            "redis",
+            "node-only"
+          ]
+        },
+        {
           "name": "@leyyo/mqtt-aws",
           "description": "The AWS IoT Core driver of the Leyyo MQTT: the MQTT 5 client of aws-crt, with X.509, SigV4 over WebSocket and custom authorizers",
           "type": "x-be-component",
@@ -3464,6 +3544,30 @@
           ]
         },
         {
+          "name": "@leyyo/protect-aws",
+          "description": "AWS KMS as the master key provider of @leyyo/protect: the data keys of the key ring are wrapped and unwrapped by a KMS key, bound by the encryption context",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "data-protection",
+            "master-key",
+            "aws",
+            "kms"
+          ]
+        },
+        {
+          "name": "@leyyo/protect-azure",
+          "description": "Azure Key Vault as the master key provider of @leyyo/protect: the data keys of the key ring are wrapped by an RSA key of the vault and signed with their binding",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "data-protection",
+            "master-key",
+            "azure",
+            "key-vault"
+          ]
+        },
+        {
           "name": "@leyyo/protect-entity",
           "description": "Key store of @leyyo/protect on @leyyo/entity: the keys of the data protection ring as records of an entity, in the application's record store",
           "type": "x-be-component",
@@ -3475,6 +3579,18 @@
           ]
         },
         {
+          "name": "@leyyo/protect-gcp",
+          "description": "Google Cloud KMS as the master key provider of @leyyo/protect: the data keys of the key ring are wrapped and unwrapped by a Cloud KMS key, bound by the additional authenticated data",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "data-protection",
+            "master-key",
+            "gcp",
+            "cloud-kms"
+          ]
+        },
+        {
           "name": "@leyyo/protect-sql",
           "description": "Key store of @leyyo/protect on @leyyo/sql: the keys of the data protection ring as rows of one table, on PostgreSQL, MySQL, SQLite, SQL Server or Oracle",
           "type": "x-be-component",
@@ -3483,6 +3599,19 @@
             "data-protection",
             "key-store",
             "sql"
+          ]
+        },
+        {
+          "name": "@leyyo/protect-vault",
+          "description": "Vault Transit (HashiCorp Vault, OpenBao) as the master key provider of @leyyo/protect: the data keys of the key ring are wrapped and unwrapped by a transit key, bound by the associated data",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "data-protection",
+            "master-key",
+            "vault",
+            "openbao",
+            "transit"
           ]
         }
       ]
@@ -5348,6 +5477,16 @@
           "tags": [
             "template",
             "mustache"
+          ]
+        },
+        {
+          "name": "@leyyo/template-nunjucks",
+          "description": "The Nunjucks engine of the Leyyo template area: Jinja templates with inheritance and macros, reading data only",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "template",
+            "nunjucks"
           ]
         },
         {

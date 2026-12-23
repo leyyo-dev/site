@@ -353,7 +353,7 @@ out('entry.by', entry!.by); // written by the checkout event, not by a person`,
     principles: ['12f-3', '12f-4'],
     label: 'Running the service',
     summary:
-      "The service (`@leyyo/history-service`, an application on `@leyyo/server`, never published) runs on PostgreSQL (`@leyyo/sql-postgres`, the connection `main`, `SQL_POSTGRES_*`) and a broker chosen by `HISTORY_BROKER_DRIVER`: `kafka` (the default, `@leyyo/broker-kafka`), `nats` or `rabbitmq`, each reading its own `BROKER_*` keys; only the chosen driver's package is loaded. Kafka is the default since it keeps the order of the events of one record and keeps messages for a new group to read from the beginning. `HistoryAppSetup` attaches the HTTP server, the database and the broker at bootstrap, before `SqlHost` and `BrokerHost` open them, and keeps what was attached before the start (what tests attach). `HistoryConsumer` subscribes once the brokers are open and the migrations ran, as one consumer of the purpose `history` (the group `history-service.history`), from the oldest message the broker keeps for a new group (`HISTORY_FROM_BEGINNING`, on by default), so a new service keeps what was published before it started, as far as the broker keeps it; it stops before the brokers close, and does not subscribe in a task of `leyyo run`. An FQN whose topics a broker would refuse fails the bootstrap (`leyyo.entity.invalid-topic-fqn`). The table comes from the migrations of `@leyyo/sql-migrate` (`V001__histories.sql`, the table, `V002__histories_correlation.sql`, the index on the correlation id, `V003__histories_by_kind.sql`, the columns `by_kind` and `by_source` of who wrote, `V004__histories_event_isolation.sql`, the isolation in the key of an event, and `V005__histories_event_id.sql`, one entry per event id; for PostgreSQL and SQLite), run at start with `SQL_MIGRATE_ON_START=true` or by `leyyo run sql.migrate`. The routes have no permissions yet: run it behind the gateway, never open to the internet.",
+      "The service (`@leyyo/history-service`, an application on `@leyyo/server`, never published) runs on PostgreSQL (`@leyyo/sql-postgres`, the connection `main`, `SQL_POSTGRES_*`) and a broker chosen by `HISTORY_BROKER_DRIVER`: `kafka` (the default, `@leyyo/broker-kafka`), `nats` or `rabbitmq`, each reading its own `BROKER_*` keys; only the chosen driver's package is loaded. Kafka is the default since it keeps the order of the events of one record and keeps messages for a new group to read from the beginning. `HistoryAppSetup` attaches the HTTP server, the database and the broker at bootstrap, before `SqlHost` and `BrokerHost` open them, and keeps what was attached before the start (what tests attach). `HistoryConsumer` subscribes once the brokers are open and the migrations ran, as one consumer of the purpose `history` (the group `history-service.history`), from the oldest message the broker keeps for a new group (`HISTORY_FROM_BEGINNING`, on by default), so a new service keeps what was published before it started, as far as the broker keeps it; it stops before the brokers close, and does not subscribe in a task of `leyyo run`. An FQN whose topics a broker would refuse fails the bootstrap (`leyyo.entity.invalid-topic-fqn`). The table comes from the migrations of `@leyyo/sql-migrate` (`V001__histories.sql`, the table, `V002__histories_correlation.sql`, the index on the correlation id, `V003__histories_by_kind.sql`, the columns `by_kind` and `by_source` of who wrote, `V004__histories_event_isolation.sql`, the isolation in the key of an event, and `V005__histories_event_id.sql`, one entry per event id; for PostgreSQL and SQLite), run at start with `SQL_MIGRATE_ON_START=true` or by `leyyo run sql.migrate`. The routes need an authenticated caller with `history:read` (`@Authenticate`, `@LoadPermissions`, `read` on the resource `history`, of `@leyyo/security`), else a 403; the service attaches no security provider itself, so without one the start stops (`leyyo.security.provider.none`). The table, the recorder, the reads and the routes are the packages `@leyyo/history-store` and `@leyyo/history-reader` (below); the service adds the broker consumer, the hub, the retention purge and the migrations.",
     examples: [
       {
         id: 'history-env',
@@ -421,6 +421,60 @@ CREATE UNIQUE INDEX uq_histories_event_id ON histories (event_id);`,
       },
     ],
     nest: 'Each service carries its audit table, its migrations and its writes; nothing is shared.',
+  },
+  {
+    id: 'in-process',
+    level: 'scale',
+    label: 'In your own application, without the service',
+    summary:
+      "Experimental (0.1.0, no stability promise yet): `@leyyo/history-store` and `@leyyo/history-reader` are the store and the reader of the history service as packages, for a small product that is one application on one database and has no broker. The service is an application over the same two packages, so there is one implementation and one table, and a product that grows into the service keeps its data. **The store** keeps the history in the append-only table `histories` on a SQL connection of `@leyyo/sql` (PostgreSQL; SQLite in tests): `HistoryStore.create().configure({ sql: 'main' }).attach()`, where `sql` is the name of a connection in `sqls` or the connection itself. `HistoryRecorder` is the one path of an event, however it arrives: as a handler of the entity outbox, whose relay hands every record event to it in the process; as a message of a broker consumer (`recorder.take(message)`); or by hand. Only the five record topics are kept, and an event is kept once, by its `event-id` header (the id of its outbox row), else by the key of its fields; a rejection of the database reaches the caller, so the relay or the broker tries again. Protected values are kept as the payloads of `@leyyo/protect` they came as. **The table** comes from the schema step `history` of `leyyo run core.schema` (`table: 'schema-step'`, the default; in `development` and `test` the start makes it, and where it makes no schema a missing table stops the start with `leyyo.history.store.missing-table`), or from the application’s own versioned migrations (`table: 'migrations'`, as the service does; they end with the same table). The step only creates what is missing and never alters a table: one of an older shape, without `isolation_key`, counts as missing. **The reader** answers the history of a record and the filtered list, in the process (`@Inject(HistoryReader)`, `record(query)` and `filter(input)`) or, with `.routes()`, as the routes of `HistoryApi` on the application’s own server. The routes are never open: the caller must be authenticated and hold `history:read`, and without a security provider the application does not start (`leyyo.security.provider.none`); without `.routes()` no route exists. In the process the permission does not guard the methods: the calling code decides who may ask. Both ways answer `{ items, pagination }`, with `limit` (1 to 100, 20 without one) and `offset` corrected into range. `reveal` is required, because a default would either stop a start nobody expected or answer payloads nobody noticed: `required` (protected values in clear for a caller with `history:read-protected`; the start stops without a key ring of `@leyyo/protect`, `leyyo.history.reader.no-key-ring`), `when-ready` (in clear when a key ring is there) or `off` (never opened, marked `isProtected`). The application attaches the key ring itself; the reader does not import `@leyyo/protect`. A process keeps one history: a package loaded without its store or reader attached stops the start (`leyyo.history.store.not-attached`, `leyyo.history.reader.not-attached`), and a connection that is neither PostgreSQL nor SQLite is refused. Nothing deletes on its own: `purge(before)` of the store, from a job of the scheduler, is the only delete.",
+    examples: [
+      {
+        id: 'history-in-process-setup',
+        title: 'The history of one application on one database',
+        intro:
+          'A small product runs as one application on one PostgreSQL database and wants to answer “what happened to this order” without a broker or a second service. Its startup attaches the store next to the SQL connection, hands the record events of the entity outbox to the recorder, and serves the routes of `HistoryApi` itself.',
+        kind: 'code',
+        source:
+          'history-mono/workspaces/store/README.md, workspaces/reader/README.md, docs/use-cases.md (history-u88)',
+        result:
+          'the relay of the entity outbox hands every record event to the recorder in the process; the schema step `history` makes the table; `GET /histories/{entity}/{recordId}` and `POST /histories/filter` answer an authenticated caller with `history:read`, and protected values in clear with `history:read-protected`.',
+        code: `// src/main.ts, before lifecycle.start()
+import { EntityOutbox } from '@leyyo/entity/outbox';
+import { HistoryReader } from '@leyyo/history-reader';
+import { HistoryRecorder, HistoryStore } from '@leyyo/history-store';
+import { SqlPostgres } from '@leyyo/sql-postgres';
+
+SqlPostgres.create().attach(); // the connection \`main\`, from SQL_POSTGRES_*
+HistoryStore.create().configure({ sql: 'main' }).attach();
+// Without a broker: the relay of the entity outbox hands every event to the recorder.
+EntityOutbox.create()
+  .configure({ handlers: [new HistoryRecorder()] })
+  .attach();
+HistoryReader.create().configure({ reveal: 'required' }).routes().attach();`,
+      },
+      {
+        id: 'history-in-process-read',
+        title: 'The timeline of an order, read in the process',
+        intro:
+          'The order page shows the last fifty changes of an order. The code reads them from the reader in the process; no route is involved, so the code itself decides who may ask.',
+        kind: 'code',
+        source: 'history-mono/workspaces/reader/README.md',
+        result:
+          '`{ items, pagination }` with `limit`, `offset` and `total`, the newest first; protected values in clear only for a caller of the running call with `history:read-protected`.',
+        code: `// src/orders/order-timeline.ts
+@Injectable()
+class OrderTimeline {
+  @Inject(HistoryReader)
+  private accessor _history!: HistoryReader;
+
+  of(orderId: string): Promise<HttpList<HistoryEntry>> {
+    return this._history.record({ entity: 'velo.orders.Order', recordId: orderId, limit: 50 });
+  }
+}`,
+      },
+    ],
+    nest: 'Nothing built in, with or without a broker: the audit table, the subscriber that fills it and the controller that reads it are the team’s own code in every application.',
   },
   {
     id: 'front-end',

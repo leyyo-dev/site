@@ -1,6 +1,6 @@
 /**
- * The templates page (`/templates/`): the template area of leyyo/template-mono, its Mustache
- * engine and the custom sources. The examples write their templates and texts into a folder of
+ * The templates page (`/templates/`): the template area of leyyo/template-mono, its engines
+ * (Mustache, Handlebars, Liquid, Nunjucks) and the custom sources. The examples write their templates and texts into a folder of
  * their own and make it the application's assets (`packageAssets.useAppDir`), as `dist/assets`
  * is in a service; they run one process each (`npm run examples:generate templates`, `isolate`),
  * and their outputs go into `templates.generated.json`.
@@ -104,9 +104,9 @@ out('text', await readyMessage('Hi {{name}}: {{{badge}}}', { name: '<Emma>', bad
   {
     id: 'engines',
     level: 'build',
-    label: 'Three engines: Mustache, Handlebars, Liquid',
+    label: 'Four engines: Mustache, Handlebars, Liquid, Nunjucks',
     summary:
-      "The engine is a choice per project, and the area is the same behind each: the files in layers, the name checks, the caches, the escaping, the helpers and the errors.\n\n**Mustache** (`@leyyo/template-mustache`) has no logic in the template; the examples of this page use it.\n\n**Handlebars** (`@leyyo/template-handlebars`, `TemplateHandlebars`) is for a project that already has `.hbs` files: the templates of a NestJS project move as they are, into `src/assets/templates/<name>.hbs`. Partials (`{{> header}}`) are files of the same folder, read through the area; a partial whose name is computed (`{{> (whichPartial)}}`) is refused, so choose between named partials with `{{#if}}`. `{{value}}` is escaped with the escaping of the area, so it writes the same text as Mustache (`/` too, which Handlebars alone leaves as it is); `{{{value}}}` is written as it is. The helpers of Leyyo are helpers of Handlebars: `{{t \"velo.orders.Order:status\"}}`, `{{date at \"long\"}}`, `{{ago at}}`, `{{number total}}`, `{{money total currency}}`, `{{config ...}}`, `{{context ...}}`. A template reads the data only: `{{constructor}}` is empty and `{{log}}` is removed. Every engine has an environment of its own, so the global `Handlebars` keeps no helper or partial of Leyyo.\n\n**Liquid** (`@leyyo/template-liquid`, `TemplateLiquid`, on `liquidjs`) is for templates that people who are not developers edit (marketing, support), with no code in them: `src/assets/templates/<name>.liquid`, partials with `{% render 'header' %}`. `{{ value }}` is escaped the same way and `{{ value | raw }}` written as it is. The helpers of Leyyo are filters: `{{ 'velo.Mail:hello' | t: name: user.name }}`, `{{ at | date: 'long' }}`, `{{ total | money: currency }}`. `date` replaces Liquid’s `strftime` filter: a date is written in the caller’s language, never in a format fixed in the template. A template reads the own properties of the data only (`{{ order.constructor }}` is empty).\n\nIn each, a template the engine refuses (an unclosed block or tag) is `leyyo.template.invalid-template`, a value that fails while it renders `TemplateRenderError`, and a missing or refused partial (`..`, an absolute path) `TemplateRenderError` with `partial`. Each package re-exports its library, so an application never installs `handlebars` or `liquidjs` itself. Both are experimental.",
+      "The engine is a choice per project, and the area is the same behind each: the files in layers, the name checks, the caches, the escaping, the helpers and the errors.\n\n**Mustache** (`@leyyo/template-mustache`) has no logic in the template; the examples of this page use it.\n\n**Handlebars** (`@leyyo/template-handlebars`, `TemplateHandlebars`) is for a project that already has `.hbs` files: the templates of a NestJS project move as they are, into `src/assets/templates/<name>.hbs`. Partials (`{{> header}}`) are files of the same folder, read through the area; a partial whose name is computed (`{{> (whichPartial)}}`) is refused, so choose between named partials with `{{#if}}`. `{{value}}` is escaped with the escaping of the area, so it writes the same text as Mustache (`/` too, which Handlebars alone leaves as it is); `{{{value}}}` is written as it is. The helpers of Leyyo are helpers of Handlebars: `{{t \"velo.orders.Order:status\"}}`, `{{date at \"long\"}}`, `{{ago at}}`, `{{number total}}`, `{{money total currency}}`, `{{config ...}}`, `{{context ...}}`. A template reads the data only: `{{constructor}}` is empty and `{{log}}` is removed. Every engine has an environment of its own, so the global `Handlebars` keeps no helper or partial of Leyyo.\n\n**Liquid** (`@leyyo/template-liquid`, `TemplateLiquid`, on `liquidjs`) is for templates that people who are not developers edit (marketing, support), with no code in them: `src/assets/templates/<name>.liquid`, partials with `{% render 'header' %}`. `{{ value }}` is escaped the same way and `{{ value | raw }}` written as it is. The helpers of Leyyo are filters: `{{ 'velo.Mail:hello' | t: name: user.name }}`, `{{ at | date: 'long' }}`, `{{ total | money: currency }}`. `date` replaces Liquid’s `strftime` filter: a date is written in the caller’s language, never in a format fixed in the template. A template reads the own properties of the data only (`{{ order.constructor }}` is empty).\n\n**Nunjucks** (`@leyyo/template-nunjucks`, `TemplateNunjucks`, on `nunjucks`) is for Jinja templates with what Mustache and Handlebars lack: a page that extends a layout and fills its blocks (`{% extends 'layouts/page' %}`, `{% block %}`), and macros for the repeated parts. Templates are `src/assets/templates/<name>.njk`; layouts, includes and imports are files of the same folder, read through the area only (the engine has no loader of the file system and no relative names), and a computed name (`{% extends layout %}`) is checked like a written one. `{{ value }}` is escaped the same way and `{{ value | safe }}` written as it is. The helpers of Leyyo are filters: `{{ 'velo.Mail:hello' | t(name=user.name) }}`, `{{ at | date('long') }}`, `{{ total | money(currency) }}`; the filters of Nunjucks stay. Rendering is synchronous, so the engine takes no asynchronous filters or helpers. A missing include fails the render also with `ignore missing`: a page with a part silently left out is worse than an error. Nunjucks has no sandbox, so this engine is only for the templates of developers and of people the team trusts; templates that users or tenants write stay with Liquid (the next section).\n\nIn each, a template the engine refuses (an unclosed block or tag) is `leyyo.template.invalid-template`, a value that fails while it renders `TemplateRenderError`, and a missing or refused partial (`..`, an absolute path) `TemplateRenderError` with `partial`. Each package re-exports its library, so an application never installs `handlebars`, `liquidjs` or `nunjucks` itself. All three are experimental.",
     examples: [
       {
         id: 'templates-engines',
@@ -132,8 +132,27 @@ const mails = TemplateLiquid.create('mails').attach();
 out('receipt', await pages.render('receipt', { rental: { id: 'r-1001', note: 'Helmet <size M> & lock' } }));
 out('campaign', await mails.render('campaign', { name: 'Zofia & Ali', bikes: ['b-17', 'b-21'] }));`,
       },
+      {
+        id: 'templates-nunjucks',
+        title: 'An order page that extends a layout, in Nunjucks',
+        intro:
+          'The back office team brought its Jinja pages from a Python service. The pages share one layout; the engine reads it through the area, like the page itself.',
+        source: 'template-mono workspaces/nunjucks/README.md; docs/use-cases.md template-u115',
+        kind: 'code',
+        code: `// src/main.ts
+import { TemplateNunjucks } from '@leyyo/template-nunjucks';
+
+const pages = TemplateNunjucks.create().attach();
+
+// src/orders/order-page.service.ts
+await pages.render('order-detail', { order }); // src/assets/templates/order-detail.njk
+
+// src/assets/templates/order-detail.njk
+// {% extends 'layouts/page' %}
+// {% block body %}<p>{{ order.total | money(order.currency) }}</p>{% endblock %}`,
+      },
     ],
-    nest: "`app.setViewEngine('hbs')` for pages and a second setup inside the mailer module for mails, each with its own helpers and its own escaping.",
+    nest: "`app.setViewEngine('hbs')` for pages and a second setup inside the mailer module for mails, each with its own helpers and its own escaping; Nunjucks as an Express view engine with a loader of the file system, relative paths included.",
   },
   {
     id: 'helpers',
@@ -224,7 +243,7 @@ await engine.render('shop-banner', { anything: true });       // not in the map:
     level: 'scale',
     label: 'Templates that cannot run code',
     summary:
-      'Templates are edited by people who are not developers, and some come from a database (`renderText`), so a template reaches only its data and the helpers. The engines of the area are logic-less: there is no engine whose templates run JavaScript (EJS, Eta). The Mustache engine reads data only: a name or a segment of a dotted name that is `constructor`, `prototype` or starts with `__` is empty. A partial is a kebab-case name of the templates folder, never `..`, an absolute path or a backslash; a refused or missing one (`{{> shop-footer}}` that nobody wrote) fails the rendering with `TemplateRenderError` (`partial` names it; a refused name is never read; a text given to `renderText` is the template `(text)` in the message), never renders empty. A template name follows the same rule (`leyyo.template.invalid-name`), so a render never leaves the folder. The engine parses with a `Mustache.Writer` of its own, never the global one of `mustache`, whose cache keeps every text it ever parsed. Why no EJS or Eta: their templates run any JavaScript, and a template pasted into a CMS should never be able to read a secret or call the database; the price is that a template cannot compute, so the data comes ready from the code.',
+      "Templates are edited by people who are not developers, and some come from a database (`renderText`), so a template reaches only its data and the helpers. There is no engine whose templates run any JavaScript: no EJS, Eta or Pug. The Mustache engine reads data only: a name or a segment of a dotted name that is `constructor`, `prototype` or starts with `__` is empty. A partial is a kebab-case name of the templates folder, never `..`, an absolute path or a backslash; a refused or missing one (`{{> shop-footer}}` that nobody wrote) fails the rendering with `TemplateRenderError` (`partial` names it; a refused name is never read; a text given to `renderText` is the template `(text)` in the message), never renders empty. A template name follows the same rule (`leyyo.template.invalid-name`), so a render never leaves the folder. The engine parses with a `Mustache.Writer` of its own, never the global one of `mustache`, whose cache keeps every text it ever parsed. Why no EJS, Eta or Pug: their templates run any JavaScript, and a template pasted into a CMS should never be able to read a secret or call the database; the price is that a template cannot compute, so the data comes ready from the code.\n\n**Nunjucks, for developers only.** Nunjucks has no sandbox, and its own documentation calls templates of users unsafe. The Nunjucks engine renders every template, a layout or an include too, with a lookup of its own: a template reads the own properties of the data only (`order.total`, `lines[0]`, `lines.length`); a name that is `constructor`, `prototype` or starts with `__` is empty, and so is every member of a prototype (`order.toString`, `lines.push`), so `{{ order.constructor.constructor('return process')() }}` fails the render instead of running. A filter or a test is found by its own name only, and the filters of Leyyo refuse to run in the native `Environment` (`engine.native`), which renders without the lookup. That is a guard around an engine that was not built for it, and a template can still loop without a limit (`range(100000000)`): use Nunjucks for the templates of developers and of people the team trusts; templates that users or tenants write stay with Liquid.",
     examples: [
       {
         id: 'templates-safety',
@@ -495,6 +514,18 @@ export const TEMPLATES_PACKAGES = [
   {
     pkg: '@leyyo/template-mustache',
     what: '`TemplateMustache`, the engine on `mustache` (re-exported as `Mustache`); files `*.mustache`',
+  },
+  {
+    pkg: '@leyyo/template-handlebars',
+    what: '`TemplateHandlebars`, the engine on `handlebars`; files `*.hbs` (experimental)',
+  },
+  {
+    pkg: '@leyyo/template-liquid',
+    what: '`TemplateLiquid`, the engine on `liquidjs`, for templates that users or tenants write; files `*.liquid` (experimental)',
+  },
+  {
+    pkg: '@leyyo/template-nunjucks',
+    what: '`TemplateNunjucks`, the engine on `nunjucks` (re-exported), for templates of developers only; files `*.njk` (experimental)',
   },
   {
     pkg: '@leyyo/template-sources',

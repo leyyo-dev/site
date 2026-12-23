@@ -121,7 +121,7 @@
       },
       {
         "label": "error.params",
-        "code": "{\n  \"store\": \"main\",\n  \"collection\": \"bikes\",\n  \"op\": \"find\",\n  \"limit\": 3,\n  \"$status\": 422\n}"
+        "code": "{\n  \"connection\": \"main\",\n  \"driver\": \"memory\",\n  \"collection\": \"bikes\",\n  \"op\": \"find\",\n  \"limit\": 3,\n  \"$status\": 422\n}"
       }
     ],
     "document-connection-scope": [

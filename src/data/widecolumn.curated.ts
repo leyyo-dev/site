@@ -231,6 +231,47 @@ await app.stop(); // hide`,
     nest: 'Each client’s own call: `row.increment` of `@google-cloud/bigtable`, a `counter` column in CQL, nothing on Azure Tables.',
   },
   {
+    id: 'versions',
+    principles: ['fail-fast'],
+    level: 'scale',
+    label: 'Timestamps, versions and time to live',
+    summary:
+      'A cell has a timestamp; a family may keep several versions of a cell and may expire its cells, and one write may expire its own (`@leyyo/widecolumn` 2.0.39). `put` and `putMany` take `{ timestampMs, ttlSeconds }`; `createTable` takes a family as a name or `{ name, maxVersions, ttlSeconds }`; `findVersions(table, key, { columns?, as?, maxVersions? })` gives the versions of each cell with their timestamps, the newest first, or `undefined`, in milliseconds on every database, and `find` stays the latest value.\n\n**Timestamps.** `timestampMs` is milliseconds since the epoch, a whole number from 1; without it the write gets the time of the write. The newest timestamp is the value `find` gives: a write with an older one never replaces it, and a timestamp in the future hides later writes without one until then. Take the timestamps of a table from one source: all from the callers, or none. `findVersions` gives at most `maxVersions` of a cell, every version the family keeps without it, and reads one row; a database of one version (Cassandra) gives that one with its timestamp.\n\n**Time to live.** `ttlSeconds` is whole seconds from 1 to `MAX_TTL_SECONDS` (20 years); `0` is refused (`leyyo.widecolumn.invalid-ttl`), since the databases read it in opposite ways (no limit on Cassandra, expired at once elsewhere): leave it out for no limit. A family’s time counts from the timestamp of each cell, a write’s from the moment of the write. A cell past its time is never read, also while the database still holds it: Bigtable collects its garbage when it compacts, up to a week later, so its driver reads the rules of a table once per connection (`GetTable`, the principal needs `bigtable.tables.get`) and leaves such cells out.\n\n**What each database has.** The connection says it with four flags, `hasTimestamps`, `hasVersions`, `hasCellTtl` and `hasFamilyTtl` (the table below the example), and the rest is refused with a `DeveloperError` that names the fix, never left out silently. The four refusals are `leyyo.widecolumn.no-timestamps`, `no-versions`, `no-cell-ttl` and `no-family-ttl`; the fix of a time to live in the wrong place names the form the database has (Cassandra takes `ttlSeconds` per write, `USING TTL`; Bigtable and HBase per family, as their garbage collection rule or `VERSIONS` and `TTL` of the schema). Azure Table Storage keeps one version of an entity, sets its `Timestamp` itself and has no time to live, so it refuses all four: expire its rows with a job that deletes them.\n\n**Limits to know.** A table that exists keeps the versions and the time to live it has; `createTable` changes none, and a family given twice with different settings is `leyyo.widecolumn.invalid-family`. `putIf`, `deleteIf` and `increment` take no timestamp and no time to live. A delete removes every version (on Cassandra a cell with a later timestamp than the delete stays). The metrics count `findVersions` as the operation `find-versions`.',
+    examples: [
+      {
+        id: 'widecolumn-versions',
+        title: 'The three last positions of a bike, and a message that came late',
+        intro:
+          'The fleet keeps the three newest positions of each bike, each at the time the bike measured it, not the time the message reached a pod, and for thirty days. Messages arrive late and out of order: one measured before the newest arrives last and never becomes the position. The memory database has every flag; on Bigtable and HBase the same calls run, on Cassandra the family keeps one version.',
+        kind: 'run',
+        logs: false,
+        code: `import { WidecolumnHost, widecolumns } from '@leyyo/widecolumn';
+import { WidecolumnMemory } from '@leyyo/widecolumn/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [WidecolumnHost], setup: () => { WidecolumnMemory.configure({}); } }); // hide
+// src/migrations/0003-positions.ts: three versions of a position, for thirty days
+const db = widecolumns.get();
+await db.createTable('bikes', ['profile', { name: 'position', maxVersions: 3, ttlSeconds: 2_592_000 }]);
+
+// src/fleet/position.listener.ts: the timestamp is when the bike measured it
+const now = Date.now();
+await db.put('bikes', 'b-17', { position: { at: '41.01,28.97' } }, { timestampMs: now - 3000 });
+await db.put('bikes', 'b-17', { position: { at: '41.02,28.98' } }, { timestampMs: now - 1000 });
+await db.put('bikes', 'b-17', { position: { at: '41.00,28.96' } }, { timestampMs: now - 2000 }); // came late
+
+// src/fleet/bike-map.controller.ts
+const latest = await db.find('bikes', 'b-17', { columns: ['position'] });
+out('position', latest?.cells.position);
+const trail = await db.findVersions('bikes', 'b-17', { columns: ['position'] });
+out('trail', trail?.cells.position?.at?.map((v) => v.value)); // the newest first
+out('flags', { hasVersions: db.hasVersions, hasCellTtl: db.hasCellTtl, hasFamilyTtl: db.hasFamilyTtl });
+await app.stop(); // hide`,
+      },
+    ],
+    nest: 'Each driver’s API by hand: `USING TIMESTAMP` and `USING TTL` in CQL, a cell `timestamp` and a garbage collection rule on Bigtable, `timestamp`, `?v=` and `TTL` on the HBase REST server, each with its own unit; a scheduled delete on Azure Tables.',
+  },
+  {
     id: 'checks',
     principles: ['fail-fast'],
     level: 'scale',
@@ -551,11 +592,15 @@ export const WIDECOLUMN_MEMBERS: readonly { member: string; does: string }[] = [
   },
   {
     member: 'createTable(table, families), dropTable(table)',
-    does: 'makes a table when it is missing, drops one when it exists',
+    does: 'makes a table when it is missing, drops one when it exists; a family is a name, or `{ name, maxVersions?, ttlSeconds? }`',
   },
   {
-    member: 'put(table, key, cells)',
-    does: 'writes cells `{ family: { qualifier: value } }`, atomic per row',
+    member: 'put(table, key, cells, { timestampMs?, ttlSeconds? }?)',
+    does: 'writes cells `{ family: { qualifier: value } }`, atomic per row; a timestamp and a time to live where the database has them',
+  },
+  {
+    member: 'findVersions(table, key, { columns?, as?, maxVersions? })',
+    does: 'the versions of each cell with their timestamps, the newest first, or `undefined`; refused where `hasTimestamps` is false',
   },
   {
     member: 'find(table, key, { columns?, as? })',
@@ -574,6 +619,54 @@ export const WIDECOLUMN_MEMBERS: readonly { member: string; does: string }[] = [
   {
     member: 'native, mapError(e, op?)',
     does: 'the library’s client once open (before, `leyyo.widecolumn.not-open`); its errors as the classes of the area',
+  },
+];
+
+/** What each database has, by the flags of a connection (`@leyyo/widecolumn` README). */
+export const WIDECOLUMN_FEATURES: readonly {
+  flag: string;
+  allows: string;
+  memory: string;
+  cassandra: string;
+  bigtable: string;
+  hbase: string;
+  azure: string;
+}[] = [
+  {
+    flag: 'hasTimestamps',
+    allows: '`timestampMs` of `put`/`putMany`, `findVersions`',
+    memory: 'yes',
+    cassandra: 'yes',
+    bigtable: 'yes',
+    hbase: 'yes',
+    azure: 'no',
+  },
+  {
+    flag: 'hasVersions',
+    allows: '`maxVersions` above 1 of a family',
+    memory: 'yes',
+    cassandra: 'no',
+    bigtable: 'yes',
+    hbase: 'yes',
+    azure: 'no',
+  },
+  {
+    flag: 'hasCellTtl',
+    allows: '`ttlSeconds` of `put`/`putMany`',
+    memory: 'yes',
+    cassandra: 'yes',
+    bigtable: 'no',
+    hbase: 'no',
+    azure: 'no',
+  },
+  {
+    flag: 'hasFamilyTtl',
+    allows: '`ttlSeconds` of a family',
+    memory: 'yes',
+    cassandra: 'no',
+    bigtable: 'yes',
+    hbase: 'yes',
+    azure: 'no',
   },
 ];
 

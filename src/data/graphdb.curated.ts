@@ -222,6 +222,51 @@ export async function moveBikeOnArango(bike: string, to: string): Promise<void> 
     nest: 'A session and a transaction of neo4j-driver, `db.beginTransaction` of arangojs: each written for its database, and a database without them runs the work in pieces.',
   },
   {
+    id: 'streams',
+    principles: ['timeouts'],
+    level: 'scale',
+    label: 'Large answers as streams',
+    summary:
+      "`execute` collects every row of an answer into `rows`; a query over a large part of the graph (the night’s export, a reindex) is read with `stream(query, params?)` instead (graphdb 2.0.43), an `AsyncIterable` of rows with the shape and the names of `stream` of `@leyyo/sql`. The driver reads `streamBatchRows` rows from the server at a time (1000 by default, `0` leaves it to the library, at most 1000000) and asks for the next batch only when the loop wants more, so at most one batch waits in memory. Nothing runs before the first row is asked for. The last row, a `break`, a `return`, an error in the loop or a failed read gives the session or cursor back; a reader that takes no row for `streamIdleTimeoutMs` (60 seconds by default, `0` turns it off) loses the stream, the session goes back at once and its next read is `GraphTimeoutError`, which never marks the connection down. A failed read is mapped like an error of `execute`, with `op: 'stream'`, and a stream is one `stream` operation in the metrics however many rows it read (a loop broken off is `ok`). There is no deadline per call: the limit is the connection’s `queryTimeoutMs`, and on Neo4j and Memgraph it is the transaction’s, so it runs until the last row is read and a long stream needs a longer one. `tx.stream(query, params?)` reads inside a transaction, next to `tx.execute`, and sees what it sees; a read after the work ended is `leyyo.graphdb.transaction-ended`, and the idle limit does not apply there. On Neo4j, read a `tx.stream` to its end (or break off) before the next query, or the driver buffers the rest. What each driver does: Neo4j and Memgraph pull batches as the loop reads (`fetchSize`), a real backpressure; ArangoDB reads a streaming cursor batch by batch (`batchSize`), whose `ttl` is the idle limit and 5 seconds (at least 30), killed when the loop leaves; Gremlin gets the batches as the server sends them (`batchSize`), but its protocol has no pull, so a slow reader does not slow the server, what came waits in memory, and the rest the server still sends after a `break` is dropped; ArcadeDB and Neptune read their one HTTP answer whole and Dgraph its one row, and give the rows one by one; the memory graph refuses, as it refuses `execute` (`leyyo.graphdb.memory.no-query`). Why read whole rather than refuse where the database has no cursor: its answer arrives whole whatever the client does, and a refusal would make every caller branch on the driver, so code written against `stream` runs on every driver and gets the bounded memory where the database can give it (section 13 of graphdb-mono’s design).",
+    examples: [
+      {
+        id: 'graphdb-streams',
+        title: 'Every stop of a region for the night’s reindex',
+        intro:
+          'The nightly reindex exports every stop of a region’s routes: millions of rows, which `execute` would hold in memory at once. It reads them as a stream instead and stops at the first stop that fails its check; the `break` gives the session back. The memory graph runs no query, so this is the code as it runs on Neo4j.',
+        source: 'graphdb-mono workspaces/base/README.md "Streams", docs/use-cases.md',
+        kind: 'code',
+        code: `// src/search/reindex.job.ts
+import { graphs } from '@leyyo/graphdb';
+
+interface Stop {
+  no: string;
+  at: string;
+}
+
+export async function reindexStops(index: { add(stop: Stop): Promise<void> }): Promise<void> {
+  const routes = graphs.get('routes');
+  for await (const stop of routes.stream<Stop>('MATCH (s:Stop) RETURN s.no AS no, s.at AS at')) {
+    if (stop.at === '') break; // ends the query, gives the session back
+    await index.add(stop); // the next batch is pulled only when the loop wants it
+  }
+}
+
+// src/depots/close-depot.ts: read the parcels and move each one, all or nothing
+export async function closeDepot(from: string, to: string): Promise<void> {
+  await graphs.get('routes').transaction(async (tx) => {
+    for await (const parcel of tx.stream<{ id: string }>('MATCH (p:Parcel {depot: $from}) RETURN p.id AS id', { from })) {
+      await tx.execute('MATCH (p:Parcel {id: $id}) SET p.depot = $to', { id: parcel.id, to });
+    }
+  });
+}
+
+// src/main.ts: GRAPHDB_NEO4J_ROUTES_STREAM_BATCH_ROWS=500, GRAPHDB_NEO4J_ROUTES_STREAM_IDLE_TIMEOUT_MS=30000`,
+      },
+    ],
+    nest: 'Nothing for graphs: the session, the cursor and their cleanup written per library, and a `break` that forgets to close the session leaks it.',
+  },
+  {
     id: 'records',
     principles: ['single-source'],
     level: 'scale',
@@ -574,6 +619,10 @@ export const GRAPHDB_MEMBERS: readonly { member: string; does: string }[] = [
     member: 'getRecord, setRecordIf',
     does: 'small keyed texts in the database, written atomically, for leases',
   },
+  {
+    member: 'stream(query, params?), tx.stream(...)',
+    does: 'the rows of a large answer one by one, `streamBatchRows` at a time; breaking off gives the session back',
+  },
   { member: 'ping()', does: 'a trivial query; the health check uses it' },
   {
     member: 'native, mapError(e, op?)',
@@ -594,6 +643,14 @@ export const GRAPHDB_OPTIONS: readonly { option: string; does: string }[] = [
   {
     option: 'queryTimeoutMs',
     does: '300000 (5 minutes), `0` for none; a query, and opening the connection',
+  },
+  {
+    option: 'streamBatchRows',
+    does: 'the rows a stream reads from the server at a time: 1000, `0` leaves it to the library',
+  },
+  {
+    option: 'streamIdleTimeoutMs',
+    does: '60000 (a minute), `0` for none; a reader that takes no row that long loses the stream',
   },
   {
     option: 'eager',

@@ -387,6 +387,41 @@ describe('orders', () => {
     nest: '`Test.createTestingModule` in a `beforeEach` per file, Jest by default; `close()` of the module, and the rest of the cleanup by hand.',
   },
   {
+    id: 'real-runs',
+    level: 'scale',
+    label: 'The last run against a real server',
+    summary:
+      'A suite that needs a real server runs only when its keys are set (`describe.skipIf(...)`), so a green check proves nothing about the server. Since 2.0.41 of `@leyyo/test` the gated suite says once, first in its `describe`, what it runs against: `vitestKit.useRealRun({ package, target, kind })`. A run with `LEYYO_REAL_RUNS=1` (or `true`) writes its line to `docs/real-runs.json` at the repository root: the date, `pass` or `fail`, and the number of tests that ran; the site builds the “Last real run” of every package from it. Without the switch nothing is written, so the daily `npm run check` of a machine whose server keys are always set, and a CI, leave the tracked file alone; switch it on for the run meant to be the record, the whole suite, not one test picked with `-t`. A skipped suite writes nothing. There is one line per package, target, kind and day: the suites and files of one package add up to one line, a second run of the day replaces it, and lines of earlier days are never changed. `kind` is `account` (a cloud service or a paid plan), `server` (a real server the team runs), `container` (an image of the Docker catalog) or `emulator`; an unknown kind or an empty package or target is `leyyo.test.real-run-invalid` when the file is collected, also with the switch off. `result` is `pass` only when every test that ran and every hook of the suite passed; a failed `beforeAll` is `fail` with `tests: 0`. The file is written through a temp file and a rename behind a lock folder, so test files that end at the same time lose no line. Another runner calls `realRuns.record(run, { file, name, tests, failed })` of `@leyyo/test` itself.',
+    examples: [
+      {
+        id: 'testing-real-run',
+        title: 'Record the run of the Couchbase driver against the real server',
+        intro:
+          'The Couchbase suite of the document driver is skipped wherever its keys are missing. It names the package, the server and its kind once; a run with the switch on records the line the site shows.',
+        kind: 'code',
+        source: 'test-mono/workspaces/base/README.md, docs/use-cases.md (test-u178)',
+        result:
+          '`LEYYO_REAL_RUNS=1 npm test` writes `{ "package": "@leyyo/document-couchbase", "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)", "kind": "container", "date": "2026-12-23", "result": "pass", "tests": 39 }` into the `runs` of `docs/real-runs.json`; `npm test` without the switch leaves the file alone.',
+        code: `// test/couchbase.test.ts
+import { describe } from 'vitest';
+import { testTool } from '@leyyo/core/testing';
+import { vitestKit } from '@leyyo/test/vitest';
+
+const url = testTool.envOf('DOCUMENT_COUCHBASE')['url'];
+
+describe.skipIf(url === undefined)('Couchbase server', () => {
+  vitestKit.useRealRun({
+    package: '@leyyo/document-couchbase',
+    target: 'Couchbase Server 8.0.3 (couchbase/server:8.0.3)',
+    kind: 'container',
+  });
+  // ... the tests
+});`,
+      },
+    ],
+    nest: 'Nothing records it; a team keeps such a list in a wiki, if at all.',
+  },
+  {
     id: 'velo',
     level: 'scale',
     label: 'Velo: one made-up world for every sample',

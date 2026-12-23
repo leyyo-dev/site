@@ -66,6 +66,20 @@
         "code": "40"
       }
     ],
+    "widecolumn-versions": [
+      {
+        "label": "position",
+        "code": "{\n  \"at\": \"41.02,28.98\"\n}"
+      },
+      {
+        "label": "trail",
+        "code": "[\n  \"41.02,28.98\",\n  \"41.00,28.96\",\n  \"41.01,28.97\"\n]"
+      },
+      {
+        "label": "flags",
+        "code": "{\n  \"hasVersions\": true,\n  \"hasCellTtl\": true,\n  \"hasFamilyTtl\": true\n}"
+      }
+    ],
     "widecolumn-checks": [
       {
         "label": "rows",

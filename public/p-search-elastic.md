@@ -164,7 +164,10 @@ it means a provider of its own with a lazy getter, and the library is loaded by 
 checked at start. `eager` (`.configure({ eager: true })`, `SEARCH_{DRIVER}_EAGER`) opens an engine
 at bootstrap; `SEARCH_EAGER` decides for every engine of the process, either way. `SearchMemory`
 is eager by default; the in-process drivers (FlexSearch, Fuse.js, Orama, MiniSearch) are lazy like
-the others.
+the others. An engine attached later than the start of `SearchHost` (inside a bootstrap or a ready
+hook of the application, or while it runs) joins the same way, nothing to declare: its config is
+checked, its first call opens it, an eager one opens at once, and it closes at shutdown
+(2026-12-23, search-t422 … search-t429).
 
 ```ts
 import { SEARCH_ELASTIC_CONFIG, SearchElastic } from '@leyyo/search-elastic'; // loads no library

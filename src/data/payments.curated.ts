@@ -502,11 +502,55 @@ const payment = await payments.get('mercadopago').create({
     nest: 'PayPal’s batch API and RazorpayX’s payout API called by hand, each with its own idempotency header, statuses and webhook check; a timeout retried with a new key pays the vendor twice.',
   },
   {
+    id: 'disputes-saved',
+    level: 'scale',
+    label: 'Disputes and saved cards',
+    summary:
+      "A dispute (a chargeback, a claim, an inquiry) comes with a notification: its `PaymentEvent` has `disputeId` and `disputeStatus` (`inquiry`, `needs-response`, `under-review`, `won`, `lost`) and never `status`, since a dispute does not change where the payment stands. `getDispute(disputeId)` reads it (the status, the provider’s own in `providerStatus`, the amount, the reason code, `respondBy` while it waits for an answer); `answerDispute` takes `action: 'accept'` or `'contest'` with `evidence`, a text of 1 to 5000 characters, and cannot be taken back. `saveCustomer` keeps a customer at the provider, `saveMethod` saves the method of a token the provider’s browser component made and answers its `id`, its `kind` and, of a card, the brand, the last four digits and the expiry only; `listMethods` and `deleteMethod` list and forget them, and `create` pays again with the saved method’s `id`. Since 2026-12-23 the providers that keep cards their own way have the same calls. Checkout.com keeps customers and instruments: `saveCustomer` needs the e-mail address and keeps the application’s own id as `reference`, `saveMethod` takes the `tok_...` of Frames or Flow, the same card saved twice is one instrument, and paying again is `create` with the `src_...` id and `customerId`. Adyen keeps no customers: a method lives under the merchant’s own id of the customer (`shopperReference`, 3 to 256 characters, no personal data), so the driver has saved methods without saved customers, `customerId` of `saveMethod`, `listMethods` and `deleteMethod` is that own id, and a payment with a stored method names it as `customer.id`; the option `storedMethodModel` (`PAYMENT_ADYEN_STORED_METHOD_MODEL`) sets `recurringProcessingModel`: `CardOnFile` (the default, the customer pays with a saved card), `UnscheduledCardOnFile` or `Subscription` (the merchant charges it). Mercado Pago keeps customers and cards but no security code, so a saved card is not paid with its id: its card form makes a new token from the saved card with the code the customer types again, and `create` takes that token with `customerId`; the id alone is refused (`payment-method`). Its option `identificationType` (`PAYMENT_MERCADOPAGO_IDENTIFICATION_TYPE`: `CPF`, `DNI`, `RUT`, ...) says what `customer.nationalId` is, which then goes to the payer and the saved customer; without it no national id is sent. Disputes since the same day: Amazon Pay reads a dispute (`getDispute`) and accepts or contests it, the answer followed by a read so it is the dispute as it stands; its chargeback notification comes with its type only, since its docs do not say that its id is the one the Dispute API takes. Mercado Pago’s chargeback notification is an event with `disputeId` and `paymentId` and no status, because Mercado Pago tells none; the 18 digits of its id are taken from the raw text, more than a number of JavaScript holds. Files of evidence, and what a provider answers only with files, go through `native`. These were verified against fakes of the providers only (a local HTTP server per provider); the runs on sandbox accounts are still to do.",
+    examples: [
+      {
+        id: 'payments-saved-adyen',
+        title: 'A rider’s card kept at Adyen, and at Mercado Pago',
+        intro:
+          'Velo’s European riders pay through Adyen, its Brazilian ones through Mercado Pago, and both want to pay the next rental with the card they used before. Adyen keeps the card under the rider’s own id; Mercado Pago’s card form makes a new token from the saved card and the code the rider types again.',
+        kind: 'code',
+        source: 'payment-mono/docs/use-cases.md (payment-u487)',
+        code: `// src/rentals/saved-card.ts
+// Adyen: the rider's own id is the owner; the stored method's id pays.
+const card = await adyen.saveMethod({ customerId: rider.id, paymentMethod: dropInData });
+await adyen.create({
+  amount,
+  reference,
+  returnUrl,
+  customer: { id: rider.id },
+  paymentMethod: card.id,
+});
+
+// Mercado Pago: the card form makes a token from the saved card and the code typed again.
+await mercadopago.create({ amount, reference, customerId, paymentMethod: \`master:\${newToken}\` });`,
+      },
+      {
+        id: 'payments-dispute-amazonpay',
+        title: 'A buyer disputes an Amazon Pay charge',
+        intro:
+          'Support answers Amazon Pay disputes from the same code as the Stripe ones: read the dispute, and contest it with a text while it waits for an answer.',
+        kind: 'code',
+        source: 'payment-mono/docs/use-cases.md (payment-u488)',
+        code: `// src/support/disputes.ts
+const dispute = await amazonpay.getDispute(disputeId);
+if (dispute.status === 'needs-response') {
+  await amazonpay.answerDispute({ disputeId, action: 'contest', evidence });
+}`,
+      },
+    ],
+    nest: 'Checkout.com’s customers and instruments, Adyen’s shopper reference and Mercado Pago’s customers each need a service of their own; Amazon Pay’s dispute states and reason codes are mapped by hand, and Mercado Pago’s chargeback id, a number too long for `JSON.parse`, arrives wrong by a few digits.',
+  },
+  {
     id: 'providers',
     level: 'extend',
     label: 'The providers, and what is not verified',
     summary:
-      'Global (Stripe, Adyen, PayPal, Checkout.com, Mollie, Square, Braintree, Paddle, Amazon Pay), regional (Razorpay in India, Mercado Pago in Latin America, WeChat Pay in China) and Turkish (iyzico, PayTR, Craftgate). The scope is one-off payments and hosted checkout, and payouts in their own area (above): subscriptions and billing, marketplaces and split payments, disputes and saved cards are later phases, each an area of its own; the banks’ virtual POS of Turkey stay out as long as they post card data from the merchant. Every driver has passed `paymentSuite` against a fake of its provider; the runs on sandbox accounts, and what the fakes could only guess (the content type of PayTR’s real answers, whether Mollie’s `amountRemaining` can exceed a payment with a surcharge or a gift card, Adyen’s session answer and conflict code, Square’s decline status, PayPal’s issue names, Braintree’s decline codes, iyzico’s signature of an answer with a missing field, Amazon Pay’s sandbox, WeChat Pay’s error codes), are still to do. The packages export their values: the base `PAYMENT_DEFAULT_NAME` (`main`), `PAYMENT_CALL_TIMEOUT_MS` (1 minute), `PAYMENT_WEBHOOK_TOLERANCE_MS` (5 minutes), and the value lists `PaymentStatusItems`, `PaymentRefundStatusItems`, `PaymentActionKindItems` (`redirect`, `client`), `PaymentCaptureModeItems` (`automatic`, `manual`) and `PaymentFeatureItems`; each driver its addresses, `PAYMENT_STRIPE_BASE_URL` (`https://api.stripe.com`), `PAYMENT_ADYEN_TEST_URL` (`https://checkout-test.adyen.com`), `PAYMENT_PAYPAL_BASE_URL` and `PAYMENT_PAYPAL_SANDBOX_URL` (`https://api-m.sandbox.paypal.com`), `PAYMENT_MOLLIE_BASE_URL`, `PAYMENT_SQUARE_BASE_URL` and `PAYMENT_SQUARE_SANDBOX_URL` (`https://connect.squareupsandbox.com`), `PAYMENT_BRAINTREE_BASE_URL` and `PAYMENT_BRAINTREE_SANDBOX_URL`, `PAYMENT_RAZORPAY_BASE_URL`, `PAYMENT_MERCADOPAGO_BASE_URL` (`https://api.mercadopago.com`), `PAYMENT_PAYTR_BASE_URL` (`https://www.paytr.com`), `PAYMENT_CRAFTGATE_BASE_URL` and `PAYMENT_CRAFTGATE_SANDBOX_BASE_URL`, `PAYMENT_PADDLE_BASE_URL` and `PAYMENT_PADDLE_SANDBOX_URL` (`https://sandbox-api.paddle.com`), `PAYMENT_IYZICO_BASE_URL` and `PAYMENT_IYZICO_SANDBOX_BASE_URL` (`https://sandbox-api.iyzipay.com`), `PAYMENT_AMAZONPAY_HOSTS` (`na`, `eu`, `jp`) and `PAYMENT_WECHATPAY_BASE_URL` (`https://api.mch.weixin.qq.com`); and the versions and signatures they pin, `PAYMENT_ADYEN_API_VERSION` (`v72`), `PAYMENT_SQUARE_API_VERSION` (`2026-11-18`), `PAYMENT_BRAINTREE_VERSION` (`2019-01-01`), `PAYMENT_AMAZONPAY_ALGORITHM` (`AMZN-PAY-RSASSA-PSS-V2`) and `PAYMENT_WECHATPAY_SCHEME` (`WECHATPAY2-SHA256-RSA2048`).',
+      'Global (Stripe, Adyen, PayPal, Checkout.com, Mollie, Square, Braintree, Paddle, Amazon Pay), regional (Razorpay in India, Mercado Pago in Latin America, WeChat Pay in China) and Turkish (iyzico, PayTR, Craftgate). The scope is one-off payments and hosted checkout, and payouts in their own area (above): disputes and saved cards are in the base (above, for the drivers whose provider has them); subscriptions and billing, marketplaces and split payments are later phases, each an area of its own; the banks’ virtual POS of Turkey stay out as long as they post card data from the merchant. Every driver has passed `paymentSuite` against a fake of its provider; the runs on sandbox accounts, and what the fakes could only guess (the content type of PayTR’s real answers, whether Mollie’s `amountRemaining` can exceed a payment with a surcharge or a gift card, Adyen’s session answer and conflict code, Square’s decline status, PayPal’s issue names, Braintree’s decline codes, iyzico’s signature of an answer with a missing field, Amazon Pay’s sandbox, WeChat Pay’s error codes), are still to do. The packages export their values: the base `PAYMENT_DEFAULT_NAME` (`main`), `PAYMENT_CALL_TIMEOUT_MS` (1 minute), `PAYMENT_WEBHOOK_TOLERANCE_MS` (5 minutes), and the value lists `PaymentStatusItems`, `PaymentRefundStatusItems`, `PaymentActionKindItems` (`redirect`, `client`), `PaymentCaptureModeItems` (`automatic`, `manual`) and `PaymentFeatureItems`; each driver its addresses, `PAYMENT_STRIPE_BASE_URL` (`https://api.stripe.com`), `PAYMENT_ADYEN_TEST_URL` (`https://checkout-test.adyen.com`), `PAYMENT_PAYPAL_BASE_URL` and `PAYMENT_PAYPAL_SANDBOX_URL` (`https://api-m.sandbox.paypal.com`), `PAYMENT_MOLLIE_BASE_URL`, `PAYMENT_SQUARE_BASE_URL` and `PAYMENT_SQUARE_SANDBOX_URL` (`https://connect.squareupsandbox.com`), `PAYMENT_BRAINTREE_BASE_URL` and `PAYMENT_BRAINTREE_SANDBOX_URL`, `PAYMENT_RAZORPAY_BASE_URL`, `PAYMENT_MERCADOPAGO_BASE_URL` (`https://api.mercadopago.com`), `PAYMENT_PAYTR_BASE_URL` (`https://www.paytr.com`), `PAYMENT_CRAFTGATE_BASE_URL` and `PAYMENT_CRAFTGATE_SANDBOX_BASE_URL`, `PAYMENT_PADDLE_BASE_URL` and `PAYMENT_PADDLE_SANDBOX_URL` (`https://sandbox-api.paddle.com`), `PAYMENT_IYZICO_BASE_URL` and `PAYMENT_IYZICO_SANDBOX_BASE_URL` (`https://sandbox-api.iyzipay.com`), `PAYMENT_AMAZONPAY_HOSTS` (`na`, `eu`, `jp`) and `PAYMENT_WECHATPAY_BASE_URL` (`https://api.mch.weixin.qq.com`); and the versions and signatures they pin, `PAYMENT_ADYEN_API_VERSION` (`v72`), `PAYMENT_SQUARE_API_VERSION` (`2026-11-18`), `PAYMENT_BRAINTREE_VERSION` (`2019-01-01`), `PAYMENT_AMAZONPAY_ALGORITHM` (`AMZN-PAY-RSASSA-PSS-V2`) and `PAYMENT_WECHATPAY_SCHEME` (`WECHATPAY2-SHA256-RSA2048`).',
     examples: [],
     nest: 'Each provider’s SDK, its own sandbox and its own notification format.',
   },
@@ -538,7 +582,8 @@ export const PAYMENTS_DRIVERS: readonly {
     pkg: '@leyyo/payment-adyen',
     cls: 'PaymentAdyen',
     config: 'PAYMENT_ADYEN_CONFIG',
-    speaks: 'Checkout API v72 sessions, payments, captures, refunds, HMAC notifications',
+    speaks:
+      'Checkout API v72 sessions, payments, captures, refunds, HMAC notifications; stored payment methods under the merchant’s own id of the customer (`shopperReference`), `storedMethodModel` (`CardOnFile`, `UnscheduledCardOnFile`, `Subscription`)',
   },
   {
     pkg: '@leyyo/payment-paypal',
@@ -551,7 +596,7 @@ export const PAYMENTS_DRIVERS: readonly {
     cls: 'PaymentCheckoutcom',
     config: 'PAYMENT_CHECKOUTCOM_CONFIG',
     speaks:
-      'Payments, the Hosted Payments Page, `Cko-Signature`; the current or the previous platform (`PaymentCheckoutcomPlatform`)',
+      'Payments, the Hosted Payments Page, `Cko-Signature`, disputes, customers and instruments (`tok_...` saved, `src_...` paid); the current or the previous platform (`PaymentCheckoutcomPlatform`)',
   },
   {
     pkg: '@leyyo/payment-mollie',
@@ -582,7 +627,8 @@ export const PAYMENTS_DRIVERS: readonly {
     pkg: '@leyyo/payment-mercadopago',
     cls: 'PaymentMercadopago',
     config: 'PAYMENT_MERCADOPAGO_CONFIG',
-    speaks: 'Checkout Pro preferences, payments, refunds, `x-signature`',
+    speaks:
+      'Checkout Pro preferences, payments, refunds, `x-signature`, the chargeback notification; customers and cards (a saved card paid with a new token of its card form), `identificationType` for the national id (`CPF`, `DNI`, `RUT`)',
   },
   {
     pkg: '@leyyo/payment-paytr',
@@ -614,7 +660,7 @@ export const PAYMENTS_DRIVERS: readonly {
     cls: 'PaymentAmazonpay',
     config: 'PAYMENT_AMAZONPAY_CONFIG',
     speaks:
-      'API v2 Checkout Sessions, charges, captures, refunds; requests signed by `paymentAmazonpaySigner` (`PaymentAmazonpaySigner`, RSASSA-PSS over a `PaymentAmazonpayCanonical` request, `PaymentAmazonpayCredentials`), a region (`PaymentAmazonpayRegion`)',
+      'API v2 Checkout Sessions, charges, captures, refunds, disputes (`getDispute`, accept, contest); requests signed by `paymentAmazonpaySigner` (`PaymentAmazonpaySigner`, RSASSA-PSS over a `PaymentAmazonpayCanonical` request, `PaymentAmazonpayCredentials`), a region (`PaymentAmazonpayRegion`)',
   },
   {
     pkg: '@leyyo/payment-wechatpay',
@@ -623,6 +669,28 @@ export const PAYMENTS_DRIVERS: readonly {
     speaks:
       'API v3 Native and H5 orders (`PaymentWechatpayMode`), closes, refunds; requests signed and notifications verified by `paymentWechatpaySigner` (`PaymentWechatpaySigner`, `PaymentWechatpayCredentials`, `PaymentWechatpaySigned`), encrypted resources decrypted (`PaymentWechatpayResource`)',
   },
+];
+
+/** Disputes and what is kept at the provider, per driver (payment-mono README): `✓` has it, `·` not. */
+export const PAYMENTS_DISPUTES: readonly {
+  driver: string;
+  events: string;
+  get: string;
+  answer: string;
+  customers: string;
+  methods: string;
+}[] = [
+  { driver: 'Stripe', events: '✓', get: '✓', answer: '✓', customers: '✓', methods: '✓' },
+  { driver: 'Adyen', events: '✓', get: '·', answer: '·', customers: '·', methods: '✓' },
+  { driver: 'PayPal', events: '✓', get: '✓', answer: 'accept', customers: '·', methods: '✓' },
+  { driver: 'Checkout.com', events: '✓', get: '✓', answer: '✓', customers: '✓', methods: '✓' },
+  { driver: 'Mollie', events: '·', get: '·', answer: '·', customers: '✓', methods: '·' },
+  { driver: 'Square', events: '✓', get: '✓', answer: '✓', customers: '✓', methods: '✓' },
+  { driver: 'Braintree', events: '✓', get: '✓', answer: '✓', customers: '✓', methods: '✓' },
+  { driver: 'Razorpay', events: '✓', get: '✓', answer: 'accept', customers: '·', methods: '·' },
+  { driver: 'Mercado Pago', events: '✓', get: '·', answer: '·', customers: '✓', methods: '✓' },
+  { driver: 'Paddle', events: '✓', get: '·', answer: '·', customers: '·', methods: '·' },
+  { driver: 'Amazon Pay', events: '·', get: '✓', answer: '✓', customers: '·', methods: '·' },
 ];
 
 /** The types of the payment area. */

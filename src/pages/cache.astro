@@ -43,6 +43,12 @@ const DRIVER_NOTES: Readonly<Record<string, { server: string; topology: string }
     topology:
       'one server (`host:port`); no `SCAN`, so no `deleteByPrefix`; links and references in steps',
   },
+  '@leyyo/cache-upstash': {
+    server:
+      'Upstash Redis over its REST API (HTTPS), on `@upstash/redis`; experimental, no stability promise yet',
+    topology:
+      'one HTTP request per command, no socket kept open (serverless, edge, short-lived jobs); the Lua scripts of the Redis drivers over `EVAL`; tested against the REST emulator `ly-upstash`',
+  },
 };
 const configs = catalogs.configs.filter((c) => DRIVER_NOTES[c.package] !== undefined);
 const drivers = configs.map((c) => {
@@ -84,7 +90,7 @@ const MORE = [
   },
   {
     pkg: '@leyyo/cache-testing',
-    what: '`cacheSuite`, the shared suite of every driver; a dev dependency next to Vitest, which it loads',
+    what: '`cacheSuite`, the shared suite of every driver against its server, and `cacheDownSuite`, what every driver does when its server cannot be reached; a dev dependency next to Vitest, which it loads',
   },
   {
     pkg: '@leyyo/cache-aside',
@@ -96,7 +102,7 @@ const MORE = [
 <StarlightPage
   frontmatter={{
     title: 'Caches',
-    description: `How a ${line.label} service uses a cache (Redis, Valkey, Memcached): one API on every driver, keys with the service's prefix and a TTL, cache-aside with "not found" kept too, @Cacheable on service methods, revisions that keep an old value out, one load per key, errors by class, optional caches, the topologies of Redis, and a driver of your own.`,
+    description: `How a ${line.label} service uses a cache (Redis, Valkey, Memcached, Upstash): one API on every driver, keys with the service's prefix and a TTL, cache-aside with "not found" kept too, @Cacheable on service methods, revisions that keep an old value out, one load per key, errors by class, optional caches, the topologies of Redis, and a driver of your own.`,
   }}
   headings={partHeadings(CACHE_SECTIONS)}
 >
@@ -303,8 +309,8 @@ const MORE = [
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, Redis, Valkey, Memcached, node-redis and ioredis are projects of their own authors;
-    leyyo is not affiliated with them.
+    NestJS, Redis, Valkey, Memcached, Upstash, node-redis and ioredis are projects of their own
+    authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

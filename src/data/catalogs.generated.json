@@ -338,6 +338,83 @@
       ]
     },
     {
+      "name": "BrokerSchemaIdInvalidError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaIdInvalidError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "A message of {{topic}} on broker {{connection}} has no valid Schema-Id",
+      "params": [
+        "topic",
+        "connection"
+      ]
+    },
+    {
+      "name": "BrokerSchemaIncompatibleError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaIncompatibleError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The schema of {{topic}} is not compatible with the schemas of the subject {{subject}}",
+      "params": [
+        "topic",
+        "subject"
+      ]
+    },
+    {
+      "name": "BrokerSchemaRegistryAuthenticationError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaRegistryAuthenticationError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "BaseError",
+      "message": "The schema registry of broker {{connection}} refused the credentials or a grant ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BrokerSchemaRegistryUnavailableError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaRegistryUnavailableError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "The schema registry of broker {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BrokerSchemaTypeUnsupportedError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaTypeUnsupportedError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The schema {{schemaId}} of {{topic}} is {{schemaType}}, not a JSON Schema",
+      "params": [
+        "schemaId",
+        "topic",
+        "schemaType"
+      ]
+    },
+    {
+      "name": "BrokerSchemaUnknownError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaUnknownError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The schema registry of broker {{connection}} does not know the schema of {{topic}}",
+      "params": [
+        "connection",
+        "topic"
+      ]
+    },
+    {
       "name": "BucketAuthenticationError",
       "fqn": "leyyo.bucket.BucketAuthenticationError",
       "package": "@leyyo/bucket",
@@ -4177,6 +4254,20 @@
       ]
     },
     {
+      "name": "MasterKeyUnavailableError",
+      "fqn": "leyyo.protect.MasterKeyUnavailableError",
+      "package": "@leyyo/protect",
+      "parent": "ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "The master key {{masterId}} of {{provider}} cannot {{operation}} a data key now",
+      "params": [
+        "masterId",
+        "provider",
+        "operation"
+      ]
+    },
+    {
       "name": "ProtectedPayloadExpiredError",
       "fqn": "leyyo.protect.ProtectedPayloadExpiredError",
       "package": "@leyyo/protect",
@@ -7904,6 +7995,106 @@
         {
           "name": "insecure",
           "env": "BROKER_RABBITMQ_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "BrokerSchemaRegistryConfig",
+      "fqn": "leyyo.broker.schema.BrokerSchemaRegistryConfig",
+      "package": "@leyyo/broker-schema-registry",
+      "isNamed": true,
+      "prefix": "BROKER_SCHEMA_REGISTRY",
+      "fields": [
+        {
+          "name": "url",
+          "env": "BROKER_SCHEMA_REGISTRY_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "client",
+          "env": "BROKER_SCHEMA_REGISTRY_CLIENT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "user",
+          "env": "BROKER_SCHEMA_REGISTRY_USER",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "BROKER_SCHEMA_REGISTRY_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "token",
+          "env": "BROKER_SCHEMA_REGISTRY_TOKEN",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "timeoutMs",
+          "env": "BROKER_SCHEMA_REGISTRY_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "shouldRegister",
+          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_REGISTER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "shouldValidate",
+          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_VALIDATE",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isRequired",
+          "env": "BROKER_SCHEMA_REGISTRY_IS_REQUIRED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "compatibility",
+          "env": "BROKER_SCHEMA_REGISTRY_COMPATIBILITY",
+          "type": "leyyo.broker.schema.SchemaCompatibility | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "maxSchemas",
+          "env": "BROKER_SCHEMA_REGISTRY_MAX_SCHEMAS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BROKER_SCHEMA_REGISTRY_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_SCHEMA_REGISTRY_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -11864,6 +12055,30 @@
           "isSecret": false
         },
         {
+          "name": "indexWaitMs",
+          "env": "DOCUMENT_DYNAMODB_INDEX_WAIT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "DOCUMENT_DYNAMODB_DEFAULT_INDEX_WAIT_MS",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "indexRefreshMs",
+          "env": "DOCUMENT_DYNAMODB_INDEX_REFRESH_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "DOCUMENT_DYNAMODB_DEFAULT_INDEX_REFRESH_MS",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "indexFillSegmentCount",
+          "env": "DOCUMENT_DYNAMODB_INDEX_FILL_SEGMENT_COUNT",
+          "type": "leyyo.core.Integer",
+          "initial": "DOCUMENT_DYNAMODB_DEFAULT_INDEX_FILL_SEGMENT_COUNT",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "insecure.reason",
           "env": "DOCUMENT_DYNAMODB_INSECURE_REASON",
           "type": "leyyo.core.PlainText | undefined",
@@ -13750,6 +13965,57 @@
       ]
     },
     {
+      "name": "AirbrakeConfig",
+      "fqn": "leyyo.error.airbrake.AirbrakeConfig",
+      "package": "@leyyo/error-airbrake",
+      "prefix": "ERROR_AIRBRAKE",
+      "fields": [
+        {
+          "name": "host",
+          "env": "ERROR_AIRBRAKE_HOST",
+          "type": "leyyo.core.PlainText",
+          "initial": "'https://api.airbrake.io'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "projectId",
+          "env": "ERROR_AIRBRAKE_PROJECT_ID",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "projectKey",
+          "env": "ERROR_AIRBRAKE_PROJECT_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "environment",
+          "env": "ERROR_AIRBRAKE_ENVIRONMENT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "ERROR_AIRBRAKE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "ERROR_AIRBRAKE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "ElasticConfig",
       "fqn": "leyyo.error.elastic.ElasticConfig",
       "package": "@leyyo/error-elastic",
@@ -13793,6 +14059,50 @@
         {
           "name": "insecure",
           "env": "ERROR_ELASTIC_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "ExceptionlessConfig",
+      "fqn": "leyyo.error.exceptionless.ExceptionlessConfig",
+      "package": "@leyyo/error-exceptionless",
+      "prefix": "ERROR_EXCEPTIONLESS",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "ERROR_EXCEPTIONLESS_API_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "serverUrl",
+          "env": "ERROR_EXCEPTIONLESS_SERVER_URL",
+          "type": "leyyo.core.PlainText",
+          "initial": "'https://collector.exceptionless.io'",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "environment",
+          "env": "ERROR_EXCEPTIONLESS_ENVIRONMENT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "ERROR_EXCEPTIONLESS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "ERROR_EXCEPTIONLESS_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -14040,6 +14350,20 @@
           "isSecret": false
         },
         {
+          "name": "streamBatchRows",
+          "env": "GRAPHDB_ARANGO_STREAM_BATCH_ROWS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "streamIdleTimeoutMs",
+          "env": "GRAPHDB_ARANGO_STREAM_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "GRAPHDB_ARANGO_EAGER",
           "type": "boolean | undefined",
@@ -14191,6 +14515,20 @@
           "isSecret": false
         },
         {
+          "name": "streamBatchRows",
+          "env": "GRAPHDB_DGRAPH_STREAM_BATCH_ROWS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "streamIdleTimeoutMs",
+          "env": "GRAPHDB_DGRAPH_STREAM_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "GRAPHDB_DGRAPH_EAGER",
           "type": "boolean | undefined",
@@ -14291,6 +14629,20 @@
           "isSecret": false
         },
         {
+          "name": "streamBatchRows",
+          "env": "GRAPHDB_GREMLIN_STREAM_BATCH_ROWS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "streamIdleTimeoutMs",
+          "env": "GRAPHDB_GREMLIN_STREAM_IDLE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "eager",
           "env": "GRAPHDB_GREMLIN_EAGER",
           "type": "boolean | undefined",
@@ -14380,6 +14732,20 @@
         {
           "name": "queryTimeoutMs",
           "env": "GRAPHDB_MEMGRAPH_QUERY_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "streamBatchRows",
+          "env": "GRAPHDB_MEMGRAPH_STREAM_BATCH_ROWS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "streamIdleTimeoutMs",
+          "env": "GRAPHDB_MEMGRAPH_STREAM_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
@@ -14499,6 +14865,20 @@
         {
           "name": "queryTimeoutMs",
           "env": "GRAPHDB_NEO4J_QUERY_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "streamBatchRows",
+          "env": "GRAPHDB_NEO4J_STREAM_BATCH_ROWS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "streamIdleTimeoutMs",
+          "env": "GRAPHDB_NEO4J_STREAM_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer | undefined",
           "isOptional": true,
           "isSecret": false
@@ -17816,6 +18196,13 @@
           "isSecret": true
         },
         {
+          "name": "storedMethodModel",
+          "env": "PAYMENT_ADYEN_STORED_METHOD_MODEL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "baseUrl",
           "env": "PAYMENT_ADYEN_BASE_URL",
           "type": "leyyo.core.PlainText | undefined",
@@ -18264,6 +18651,13 @@
         {
           "name": "notificationUrl",
           "env": "PAYMENT_MERCADOPAGO_NOTIFICATION_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "identificationType",
+          "env": "PAYMENT_MERCADOPAGO_IDENTIFICATION_TYPE",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
           "isSecret": false
@@ -19142,6 +19536,7 @@
           "name": "masterKeys",
           "env": "PROTECT_MASTER_KEYS",
           "type": "List<leyyo.core.PlainText>",
+          "initial": "[]",
           "isOptional": false,
           "isSecret": true
         },
@@ -30486,6 +30881,13 @@
           "initial": "1000",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "unwrapCacheMs",
+          "type": "leyyo.core.Integer",
+          "initial": "86_400_000",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -30757,6 +31159,20 @@
       ]
     },
     {
+      "name": "SchemaCompatibility",
+      "fqn": "leyyo.broker.schema.SchemaCompatibility",
+      "package": "@leyyo/broker-schema-registry",
+      "values": [
+        "backward",
+        "backward-transitive",
+        "forward",
+        "forward-transitive",
+        "full",
+        "full-transitive",
+        "none"
+      ]
+    },
+    {
       "name": "BucketConnectionScope",
       "fqn": "leyyo.bucket.BucketConnectionScope",
       "package": "@leyyo/bucket",
@@ -30993,7 +31409,8 @@
       "values": [
         "crud",
         "scheduler",
-        "serverless"
+        "serverless",
+        "events"
       ]
     },
     {
@@ -31828,6 +32245,25 @@
       "fqn": "leyyo.history.HistoryEvent",
       "package": "@leyyo/history-contracts",
       "values": []
+    },
+    {
+      "name": "HistoryRevealMode",
+      "fqn": "leyyo.history.reader.HistoryRevealMode",
+      "package": "@leyyo/history-reader",
+      "values": [
+        "required",
+        "when-ready",
+        "off"
+      ]
+    },
+    {
+      "name": "HistoryTableSource",
+      "fqn": "leyyo.history.store.HistoryTableSource",
+      "package": "@leyyo/history-store",
+      "values": [
+        "schema-step",
+        "migrations"
+      ]
     },
     {
       "name": "DurationKind",
@@ -32834,6 +33270,26 @@
       ]
     },
     {
+      "name": "RealRunKind",
+      "fqn": "leyyo.test.RealRunKind",
+      "package": "@leyyo/test",
+      "values": [
+        "account",
+        "server",
+        "container",
+        "emulator"
+      ]
+    },
+    {
+      "name": "RealRunResult",
+      "fqn": "leyyo.test.RealRunResult",
+      "package": "@leyyo/test",
+      "values": [
+        "pass",
+        "fail"
+      ]
+    },
+    {
       "name": "BikeCategory",
       "package": "@leyyo/test-velo",
       "values": [
@@ -33834,7 +34290,7 @@
       "parent": "DocumentBase<DynamoDBDocumentClient, DocumentDynamodbOptions>",
       "file": "src/dynamodb.ts",
       "source": "workspaces/dynamodb/src/dynamodb.ts",
-      "line": 186
+      "line": 203
     },
     {
       "name": "DocumentFirestore",
@@ -34122,7 +34578,7 @@
       "parent": "GraphdbBase<Database, GraphdbArangoOptions>",
       "file": "src/arango.ts",
       "source": "workspaces/arango/src/arango.ts",
-      "line": 86
+      "line": 89
     },
     {
       "name": "GraphdbArcade",
@@ -34158,7 +34614,7 @@
       "parent": "GraphdbBase<GremlinClient, GraphdbGremlinOptions>",
       "file": "src/gremlin.ts",
       "source": "workspaces/gremlin/src/gremlin.ts",
-      "line": 141
+      "line": 147
     },
     {
       "name": "GraphdbMemgraph",
@@ -34554,7 +35010,7 @@
       "parent": "PaymentBase<HttpClient, PaymentAdyenOptions>",
       "file": "src/adyen.ts",
       "source": "workspaces/adyen/src/adyen.ts",
-      "line": 173
+      "line": 204
     },
     {
       "name": "PaymentAmazonpay",
@@ -34566,7 +35022,7 @@
       "parent": "PaymentBase<PaymentAmazonpayNative, PaymentAmazonpayOptions>",
       "file": "src/amazonpay.ts",
       "source": "workspaces/amazonpay/src/amazonpay.ts",
-      "line": 164
+      "line": 194
     },
     {
       "name": "PaymentBraintree",
@@ -34590,7 +35046,7 @@
       "parent": "PaymentBase<HttpClient, PaymentCheckoutcomOptions>",
       "file": "src/checkoutcom.ts",
       "source": "workspaces/checkoutcom/src/checkoutcom.ts",
-      "line": 246
+      "line": 276
     },
     {
       "name": "PaymentCraftgate",
@@ -34626,7 +35082,7 @@
       "parent": "PaymentBase<HttpClient, PaymentMercadopagoOptions>",
       "file": "src/mercadopago.ts",
       "source": "workspaces/mercadopago/src/mercadopago.ts",
-      "line": 132
+      "line": 166
     },
     {
       "name": "PaymentMollie",
@@ -36057,7 +36513,7 @@
       "parent": "WidecolumnBase<MemoryWidecolumnStore>",
       "file": "src/testing/memory.ts",
       "source": "workspaces/base/src/testing/memory.ts",
-      "line": 46
+      "line": 62
     },
     {
       "name": "WidecolumnAzure",
@@ -36081,7 +36537,7 @@
       "parent": "WidecolumnBase<Instance, WidecolumnBigtableOptions>",
       "file": "src/bigtable.ts",
       "source": "workspaces/bigtable/src/bigtable.ts",
-      "line": 87
+      "line": 126
     },
     {
       "name": "WidecolumnCassandra",
@@ -36093,7 +36549,7 @@
       "parent": "WidecolumnBase<Client, WidecolumnCassandraOptions>",
       "file": "src/cassandra.ts",
       "source": "workspaces/cassandra/src/cassandra.ts",
-      "line": 124
+      "line": 129
     },
     {
       "name": "WidecolumnHbase",
@@ -36105,7 +36561,7 @@
       "parent": "WidecolumnBase<HttpClient, WidecolumnHbaseOptions, WidecolumnHbaseConf>",
       "file": "src/hbase.ts",
       "source": "workspaces/hbase/src/hbase.ts",
-      "line": 101
+      "line": 111
     }
   ],
   "objects": [
@@ -36515,7 +36971,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 65,
+      "line": 68,
       "targets": [
         "class"
       ]
@@ -36527,7 +36983,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 73,
+      "line": 76,
       "targets": [
         "method"
       ]
@@ -36553,6 +37009,135 @@
       "values": [
         "in-process",
         "single-try"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaIdInvalidError",
+      "kind": "error",
+      "name": "BrokerSchemaIdInvalidError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-id-invalid.error.ts",
+      "line": 8,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "A message of {{topic}} on broker {{connection}} has no valid Schema-Id",
+      "params": [
+        "topic",
+        "connection"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaIncompatibleError",
+      "kind": "error",
+      "name": "BrokerSchemaIncompatibleError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-incompatible.error.ts",
+      "line": 9,
+      "status": 409,
+      "isInherited": true,
+      "parent": "ConflictError",
+      "message": "The schema of {{topic}} is not compatible with the schemas of the subject {{subject}}",
+      "params": [
+        "topic",
+        "subject"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaRegistryAuthenticationError",
+      "kind": "error",
+      "name": "BrokerSchemaRegistryAuthenticationError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-registry-authentication.error.ts",
+      "line": 8,
+      "parent": "BaseError",
+      "message": "The schema registry of broker {{connection}} refused the credentials or a grant ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaRegistryConfig",
+      "kind": "config",
+      "name": "BrokerSchemaRegistryConfig",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/config/broker-schema-registry.config.ts",
+      "line": 80,
+      "prefix": "BROKER_SCHEMA_REGISTRY"
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaRegistryUnavailableError",
+      "kind": "error",
+      "name": "BrokerSchemaRegistryUnavailableError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-registry-unavailable.error.ts",
+      "line": 9,
+      "status": 503,
+      "isInherited": true,
+      "parent": "ServiceUnavailableError",
+      "message": "The schema registry of broker {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaTypeUnsupportedError",
+      "kind": "error",
+      "name": "BrokerSchemaTypeUnsupportedError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-type-unsupported.error.ts",
+      "line": 8,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The schema {{schemaId}} of {{topic}} is {{schemaType}}, not a JSON Schema",
+      "params": [
+        "schemaId",
+        "topic",
+        "schemaType"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaUnknownError",
+      "kind": "error",
+      "name": "BrokerSchemaUnknownError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-unknown.error.ts",
+      "line": 8,
+      "status": 422,
+      "isInherited": true,
+      "parent": "UnprocessableContentError",
+      "message": "The schema registry of broker {{connection}} does not know the schema of {{topic}}",
+      "params": [
+        "connection",
+        "topic"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.SchemaCompatibility",
+      "kind": "literal",
+      "name": "SchemaCompatibility",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/literals.ts",
+      "line": 6,
+      "values": [
+        "backward",
+        "backward-transitive",
+        "forward",
+        "forward-transitive",
+        "full",
+        "full-transitive",
+        "none"
       ]
     },
     {
@@ -38153,7 +38738,8 @@
       "values": [
         "crud",
         "scheduler",
-        "serverless"
+        "serverless",
+        "events"
       ]
     },
     {
@@ -41665,7 +42251,7 @@
       "package": "@leyyo/document-dynamodb",
       "repo": "document-mono",
       "source": "workspaces/dynamodb/src/config/dynamodb.config.ts",
-      "line": 62,
+      "line": 105,
       "parent": "awsCredentials.fieldsOf(Object)",
       "prefix": "DOCUMENT_DYNAMODB"
     },
@@ -42994,6 +43580,16 @@
       ]
     },
     {
+      "fqn": "leyyo.error.airbrake.AirbrakeConfig",
+      "kind": "config",
+      "name": "AirbrakeConfig",
+      "package": "@leyyo/error-airbrake",
+      "repo": "error-mono",
+      "source": "workspaces/airbrake/src/config/airbrake.config.ts",
+      "line": 9,
+      "prefix": "ERROR_AIRBRAKE"
+    },
+    {
       "fqn": "leyyo.error.elastic.ElasticConfig",
       "kind": "config",
       "name": "ElasticConfig",
@@ -43012,6 +43608,16 @@
       "source": "workspaces/base/src/config/error-reports.config.ts",
       "line": 8,
       "prefix": "ERROR"
+    },
+    {
+      "fqn": "leyyo.error.exceptionless.ExceptionlessConfig",
+      "kind": "config",
+      "name": "ExceptionlessConfig",
+      "package": "@leyyo/error-exceptionless",
+      "repo": "error-mono",
+      "source": "workspaces/exceptionless/src/config/exceptionless.config.ts",
+      "line": 9,
+      "prefix": "ERROR_EXCEPTIONLESS"
     },
     {
       "fqn": "leyyo.error.sentry.SentryConfig",
@@ -45742,6 +46348,33 @@
           "isOptional": true,
           "isSecret": false
         }
+      ]
+    },
+    {
+      "fqn": "leyyo.history.reader.HistoryRevealMode",
+      "kind": "literal",
+      "name": "HistoryRevealMode",
+      "package": "@leyyo/history-reader",
+      "repo": "history-mono",
+      "source": "workspaces/reader/src/literals.ts",
+      "line": 7,
+      "values": [
+        "required",
+        "when-ready",
+        "off"
+      ]
+    },
+    {
+      "fqn": "leyyo.history.store.HistoryTableSource",
+      "kind": "literal",
+      "name": "HistoryTableSource",
+      "package": "@leyyo/history-store",
+      "repo": "history-mono",
+      "source": "workspaces/store/src/literals.ts",
+      "line": 7,
+      "values": [
+        "schema-step",
+        "migrations"
       ]
     },
     {
@@ -49187,7 +49820,7 @@
       "package": "@leyyo/payment-adyen",
       "repo": "payment-mono",
       "source": "workspaces/adyen/src/config/adyen.config.ts",
-      "line": 41,
+      "line": 47,
       "prefix": "PAYMENT_ADYEN"
     },
     {
@@ -49271,7 +49904,7 @@
       "package": "@leyyo/payment-mercadopago",
       "repo": "payment-mono",
       "source": "workspaces/mercadopago/src/config/mercadopago.config.ts",
-      "line": 27,
+      "line": 33,
       "prefix": "PAYMENT_MERCADOPAGO"
     },
     {
@@ -50014,6 +50647,24 @@
       "values": [
         "supported",
         "unsupported"
+      ]
+    },
+    {
+      "fqn": "leyyo.protect.MasterKeyUnavailableError",
+      "kind": "error",
+      "name": "MasterKeyUnavailableError",
+      "package": "@leyyo/protect",
+      "repo": "protect-mono",
+      "source": "workspaces/base/src/errors/master-key-unavailable.error.ts",
+      "line": 22,
+      "status": 503,
+      "isInherited": true,
+      "parent": "ServiceUnavailableError",
+      "message": "The master key {{masterId}} of {{provider}} cannot {{operation}} a data key now",
+      "params": [
+        "masterId",
+        "provider",
+        "operation"
       ]
     },
     {
@@ -56426,6 +57077,34 @@
       "params": [
         "template",
         "engine"
+      ]
+    },
+    {
+      "fqn": "leyyo.test.RealRunKind",
+      "kind": "literal",
+      "name": "RealRunKind",
+      "package": "@leyyo/test",
+      "repo": "test-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 7,
+      "values": [
+        "account",
+        "server",
+        "container",
+        "emulator"
+      ]
+    },
+    {
+      "fqn": "leyyo.test.RealRunResult",
+      "kind": "literal",
+      "name": "RealRunResult",
+      "package": "@leyyo/test",
+      "repo": "test-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 8,
+      "values": [
+        "pass",
+        "fail"
       ]
     },
     {

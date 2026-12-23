@@ -32,8 +32,16 @@ const PACKAGES = [
     what: 'the contract `HistoryApi`, its remote `HistoryRemote`, the DTOs `HistoryEntryDto`, `HistoryValueDto`, `HistoryRecordQuery`, `HistoryFilter` and `HistoryRemoteConfig`',
   },
   {
+    pkg: '@leyyo/history-store',
+    what: 'experimental (0.1.0): the table `histories` on a SQL connection, `HistoryStore` and `HistoryRecorder`, for an application that keeps its history without the service and without a broker',
+  },
+  {
+    pkg: '@leyyo/history-reader',
+    what: 'experimental (0.1.0): `HistoryReader`, the reads with protected values revealed by `reveal`, and the routes of `HistoryApi` on the application’s own server',
+  },
+  {
     pkg: '@leyyo/history-service',
-    what: 'the application (never published): `HistoryConsumer`, `HistoryStore`, `HistoryController`, `HistoryAppSetup`, `HistoryConfig`; on port 7252',
+    what: 'the application (never published), over the store and the reader: `HistoryConsumer`, `HistoryAppSetup`, `HistoryConfig`; on port 7252',
   },
 ];
 

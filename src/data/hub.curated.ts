@@ -393,6 +393,31 @@ out('digest', digest);`,
     nest: 'Nothing reports what a service connects to or which routes it serves; a registry of services is kept by hand or read from the gateway.',
   },
   {
+    id: 'hook-server',
+    level: 'scale',
+    label: 'The central application: the reference hook server',
+    summary:
+      'The other side of the hook transports is a central application. leyyo/playbook-mono ships a reference one, `@leyyo/playbook-hook`: a plumbing of channels and polls (`/leyyo/hooks`, shared and broadcast) with one module per area (data sources, scheduler, errors, logger, maintenance). Since 2026-12-23 it keeps its state in two stores behind contracts, attached as every Leyyo area’s are: `HookChannelStore` holds the items of every channel, their sequence numbers and the cursors of the shared-poll groups; `HookRegistryStore` holds the modules’ entries (maintenances, levels, rules, pods, jobs, runs, connections) and the counters behind the command versions. `HookAppSetup` attaches them from `HOOK_STORE_DRIVER`, unless the application attached its own first. `memory` is the default: one process, nothing survives a restart; it is free on a developer machine and in `development` and `test`, and anywhere else the start fails with `leyyo.playbook.hook.store.memory-refused` unless `HOOK_STORE_MEMORY_REASON` says why memory is enough. `postgres` keeps them as system records of `@leyyo/record` on the database of the `SQL_POSTGRES_*` keys (tables `leyyo_playbook_hook_*`, made by the schema step `records.playbook_hook.main`); another database takes its record store and `HookStoreRecords` attached in code. **A restart keeps everything but the statistics**: the queued commands are still on their channels, the pods get the same maintenances, levels and rules, new command versions go on above the old ones, and the panel still lists the pods, runs and connections; the error counts and `dropped` counters start at zero. **Replicas share the poll cursors**: every replica appends to one sequence per channel with no hole and no number twice (an item is the record of the key `(channel, n)`, inserted only if absent), and a shared-poll group has one cursor for all of them, written at the revision it was read, so each item reaches one poll of the group, whichever replica answers, and none is passed over. What the operators set is read from the store before it is changed and before a pod is answered, so every replica answers alike; the list routes may be up to `HOOK_STORE_REFRESH_MS` (2 s) behind, the time after which each replica loads its copies again. **Replicas share what the services tell**: an event of a scheduler, a connection or a logger declaration changes its entity in the store with an atomic read-modify-write, so the replica that takes it need not have seen the events before it: a beat keeps what the announcement told, a run lands under the service of its pod and is never set back by a late event, a close reaches the connection another replica saw open. The bounds (`REGISTRY_MAX_PODS`, `_RUNS`, `_CONNECTIONS`, `_LOGGER_NAMES`) are counted in the store, not per replica, and a prune forgets only what is still aged out there; the list routes may be `HOOK_STORE_REFRESH_MS` behind for what another replica took. **Per replica, by decision**: the error counts and their alerts. Each replica counts the errors it took, the list shows the counts of the replica that answers, and an alert of `count` within `withinMs` is sent when one replica alone took that many, so with replicas set `count` to the share of one (a shared count would be a contended write per raised error, at its worst during an incident). A prune of the channel store also removes the items and groups of a relay channel whose head is gone. `HOOK_STORE_SCHEMA` names the PostgreSQL schema of the tables (`public` when unset). Verified by the tests on the memory record store (the two-replica tests of the modules run there only) and on PostgreSQL (`ly-postgres`): the real start with `HOOK_STORE_DRIVER=postgres` in a schema of its own, what another replica writes arriving through the refresh loop, and a restart that loads everything again; not on the document stores.',
+    examples: [
+      {
+        id: 'hub-hook-server',
+        title: 'Deploy the central application during a migration',
+        intro:
+          'An operator turned Velo’s checkout routes off for a migration and set `debug` on one class of billing; an hour later the hook server is deployed again. With everything in memory, a billing pod that starts afterwards would hear “nothing”, open the routes mid-migration, and a command queued for it would be gone. The server keeps its state on PostgreSQL instead.',
+        kind: 'code',
+        code: `// src/main.ts of the hook server
+HookStoreRecords.create().configure({ store: 'main' }).attach();
+// or, by config: HOOK_STORE_DRIVER=postgres with the SQL_POSTGRES_* keys
+// HOOK_STORE_REFRESH_MS=2000: each replica loads its copies again this often
+// HOOK_STORE_SCHEMA: the PostgreSQL schema of the tables, public when unset
+// HOOK_STORE_DRIVER=memory outside development and test: HOOK_STORE_MEMORY_REASON='one pod, a demo'`,
+        result:
+          'After the deploy the pods get the same maintenances and levels, and the queued command is still on its channel; two replicas hand each shared-poll item to one pod.',
+      },
+    ],
+    nest: 'There is no such server to compare; a team that builds one writes its own tables for the queued commands and the settings, and a broker’s consumer groups for one-of-many delivery.',
+  },
+  {
     id: 'policies',
     level: 'extend',
     label: 'Topic policies and paused readers',

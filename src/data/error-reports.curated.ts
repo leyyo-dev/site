@@ -1,5 +1,6 @@
 /**
- * The error reports page (`/error-reports/`): `@leyyo/error` and `@leyyo/error-sentry` of
+ * The error reports page (`/error-reports/`): `@leyyo/error` and its targets (`-sentry`, `-elastic`,
+ * `-airbrake`, `-exceptionless`) of
  * leyyo/error-mono, which send the errors of a service to an outside error tracker (not the error
  * classes, which are `@leyyo/core`'s and have the page `/error-classes/`). Each example's code is
  * shown as it is written here and run as it is by `npm run examples:generate error-reports`
@@ -33,7 +34,7 @@ export const ERROR_REPORTS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'What it is: the errors of a service, at a tracker',
     summary:
-      '`@leyyo/error` sends the errors of a service to an outside error tracker; `@leyyo/error-sentry` is its first target. It is not where the error classes live: `BaseError`, `DeveloperError` and the HTTP errors are `@leyyo/core`’s (the Errors page). The core hands over every error that ends a call, wherever it was thrown (an enricher, a check, the input pipeline, an interceptor of the whole application, the handler), and the fatal ones (an uncaught exception, an unhandled rejection, a failed start); `@leyyo/error` decides which of them go, masks them as a log line is masked, and gives them to the target. Nothing is added to the pipeline, and a service without the package pays nothing. Datadog, New Relic, Axiom and Honeycomb need no target: they take OTLP, which `@leyyo/app-otel` sends; GlitchTip and a self-hosted Sentry take the Sentry target.',
+      '`@leyyo/error` sends the errors of a service to an outside error tracker; `@leyyo/error-sentry` is its first target. It is not where the error classes live: `BaseError`, `DeveloperError` and the HTTP errors are `@leyyo/core`’s (the Errors page). The core hands over every error that ends a call, wherever it was thrown (an enricher, a check, the input pipeline, an interceptor of the whole application, the handler), and the fatal ones (an uncaught exception, an unhandled rejection, a failed start); `@leyyo/error` decides which of them go, masks them as a log line is masked, and gives them to the target. Nothing is added to the pipeline, and a service without the package pays nothing. Datadog, New Relic, Axiom and Honeycomb need no target: they take OTLP, which `@leyyo/app-otel` sends; GlitchTip and a self-hosted Sentry take the Sentry target, an Errbit the Airbrake target. Elastic APM, Airbrake and Exceptionless have targets of their own.',
     examples: [],
     nest: 'An exception filter of your own that calls the tracker’s SDK, or the SDK’s own Nest module (`@sentry/nestjs`), which instruments the process globally and reports what its filter sees.',
   },
@@ -257,6 +258,60 @@ const container = new Container({ classes: [ElasticHost /* , HttpServerHost, ...
     nest: '`elastic-apm-node` started before anything else is imported, with a filter that calls `apm.captureError`; the agent instruments the process on its own.',
   },
   {
+    id: 'airbrake',
+    level: 'scale',
+    label: 'Airbrake and Errbit: `AirbrakeHost`',
+    summary:
+      '`AirbrakeHost` of `@leyyo/error-airbrake` (2.0.1, experimental) sends the reports to Airbrake, or to a self-hosted Errbit, which takes the same API. Add it to the classes of the container and set `ERROR_AIRBRAKE_PROJECT_KEY`: every report goes as one JSON notice to the notice API (`POST /api/v3/projects/{id}/notices`) through `HttpClient` of `@leyyo/http`, so any http-client provider serves it; without the key nothing goes. Which errors go, the rules, the hub and the flush at the stop are those of `@leyyo/error`.\n\n**Not the notifier.** Each `Notifier` of `@airbrake/node` adds handlers of the process (`uncaughtException` and `unhandledRejection`, which end the process, and `beforeExit`) and asks Airbrake for a remote config. Here the uncaught errors are the core’s to hand over, and the target only sends the masked reports: one request each, in the background, with a signal of its own. A notice the server refuses is logged as a warning, never thrown. The project key goes in the `Authorization` header, never in the address.\n\n**The notice.** `errors[0].type` is the error’s FQN and `errors[0].message` the message filled with the masked params, with the frames of the stack as the `backtrace`. `context.severity` is `error` for a 5xx or a developer error and `warning` otherwise; `context` also carries the environment, the service’s name and version and the pod. `environment` carries `error_status`, `correlation_id`, `trace_id`, `span_id`, `ctx_kind`, the call fields and the items of a `MultipleError`; `params` the masked params; `session` stays empty.\n\n**Settings.** `ERROR_AIRBRAKE_PROJECT_KEY` (a secret; the API key of the app in Errbit), `ERROR_AIRBRAKE_PROJECT_ID` (part of the notice address, required with a key; any id for an Errbit), `ERROR_AIRBRAKE_HOST` (`https://api.airbrake.io` by default; the address of an Errbit), `ERROR_AIRBRAKE_ENVIRONMENT` (`DEPLOY_ENV` by default). A plain `http://` host off loopback is refused at start (`leyyo.core.transport.refused`) unless `ERROR_AIRBRAKE_INSECURE_REASON` says why.\n\n**Tried on a real Errbit.** The tests run against a fake notice API on a local HTTP server, and two more against a real Errbit when its keys are set (the `ly-errbit` container gives them): a reported error shows, masked, as a problem of the app, and a key Errbit does not know is refused with `422`, logged and never thrown. Both passed on 2026-12-23 (Errbit on Rails 8.1): Errbit takes the key from the `Authorization: Bearer ...` header, as the target sends it, and keeps the notice as sent (the type, the message, the backtrace, the component, the host name, the params).',
+    examples: [
+      {
+        id: 'error-reports-airbrake',
+        title: 'The rentals service reports to an Errbit of its own',
+        intro: 'One host, an http-client provider and three keys.',
+        source: 'error-mono workspaces/airbrake/README.md "Setup", "Settings"',
+        kind: 'code',
+        code: `// src/main.ts
+import { Container } from '@leyyo/core';
+import { AirbrakeHost } from '@leyyo/error-airbrake';
+import { FetchProvider } from '@leyyo/http-fetch';
+
+FetchProvider.create().attach(); // any http-client provider of @leyyo/http
+const container = new Container({ classes: [AirbrakeHost /* , HttpServerHost, ... */] });
+
+// .env
+// ERROR_AIRBRAKE_HOST=https://errbit.velo.example
+// ERROR_AIRBRAKE_PROJECT_ID=1
+// ERROR_AIRBRAKE_PROJECT_KEY=...`,
+      },
+    ],
+    nest: '`@airbrake/node`: a `Notifier` made at start, with a filter that hands it the exception; the notifier adds handlers of the process on its own and asks for a remote config.',
+  },
+  {
+    id: 'exceptionless',
+    level: 'scale',
+    label: 'Exceptionless: `ExceptionlessHost`',
+    summary:
+      '`ExceptionlessHost` of `@leyyo/error-exceptionless` (2.0.1, experimental) sends the reports to Exceptionless, or to a self-hosted Exceptionless server, as error events. Add it to the classes of the container and set `ERROR_EXCEPTIONLESS_API_KEY`: it loads `@exceptionless/node` (`await import`) and gives `errorReports` a target; without the key nothing goes and the SDK is never loaded. Which errors go, the rules, the hub and the flush at the stop are those of `@leyyo/error`.\n\n**A plain client.** The client is the SDK’s plain `ExceptionlessClient`, one of its own, not the `Exceptionless` instance with the plugins of Node.js: it adds no handlers of the process, reads nothing of the machine, the modules or the requests, and writes no `.exceptionless` folder. The SDK sends the events in batches of 50, every 10 seconds; a flush and the stop send those left at once. A batch the server refuses is logged as a warning, never thrown; the SDK keeps its events and the next flush sends them. Its duplicate check is off, since the reports are already bounded by `ERROR_MAX_PER_SECOND` and a flush has to send all of them; each request has a time limit of 10 seconds.\n\n**The event.** `type` is `error`; `data.@error.type` is the error’s FQN and the message is filled with the masked params, with the frames of the stack. `data.@level` is `error` for a 5xx or a developer error and `warn` otherwise; the tags are the environment and `developer-error` on a developer error. `data` also carries the service, `error_status`, `correlation_id`, `trace_id`, `span_id`, `ctx_kind`, `leyyo_answered_as`, the masked params, the items of a `MultipleError` and the call fields.\n\n**Settings.** `ERROR_EXCEPTIONLESS_API_KEY` (a secret; one shorter than 10 characters is refused at start, `leyyo.error.exceptionless.short-api-key`, since the SDK would drop every event without a word), `ERROR_EXCEPTIONLESS_SERVER_URL` (`https://collector.exceptionless.io` by default; the address of a self-hosted server), `ERROR_EXCEPTIONLESS_ENVIRONMENT` (`DEPLOY_ENV` by default). A plain `http://` address off loopback is refused at start (`leyyo.core.transport.refused`) unless `ERROR_EXCEPTIONLESS_INSECURE_REASON` says why.\n\n**Tried on a real server.** The tests run against a fake Exceptionless server on a local HTTP server, and two more against a real one when its keys are set (the `ly-exceptionless` container gives them): a reported error shows, masked, as an error event with its type, level, status and params, and a key the server does not know is refused with `401`, logged and never thrown. Both passed on 2026-12-23 (Exceptionless 8.10.3).',
+    examples: [
+      {
+        id: 'error-reports-exceptionless',
+        title: 'The rentals service reports to Exceptionless',
+        intro: 'One host and one key; the SDK is loaded only with the key.',
+        source: 'error-mono workspaces/exceptionless/README.md "Setup", "Settings"',
+        kind: 'code',
+        code: `// src/main.ts
+import { Container } from '@leyyo/core';
+import { ExceptionlessHost } from '@leyyo/error-exceptionless';
+
+const container = new Container({ classes: [ExceptionlessHost /* , HttpServerHost, ... */] });
+
+// .env
+// ERROR_EXCEPTIONLESS_API_KEY=...`,
+      },
+    ],
+    nest: 'The `Exceptionless` instance of `@exceptionless/node`, with its plugins of Node.js, and a filter that hands it the exception; the plugins read the machine, the modules and the requests on their own.',
+  },
+  {
     id: 'hub',
     level: 'scale',
     label: 'The rules from the hub, while the service runs',
@@ -297,7 +352,7 @@ hubAreas.errorReports(errorReports);
     level: 'build',
     label: 'Settings',
     summary:
-      'Of `@leyyo/error`: `ERROR_INCLUDE` and `ERROR_EXCLUDE` (names separated by `;`, empty by default; an exclusion never drops a mandatory error), `ERROR_MAX_PER_SECOND` (`10`; `0` sets no limit) and `ERROR_FLUSH_TIMEOUT_MS` (`2000`, for every target). Of `@leyyo/error-sentry`: `ERROR_SENTRY_DSN` (a secret; without it nothing goes), `ERROR_SENTRY_ENVIRONMENT` (`DEPLOY_ENV` by default), `ERROR_SENTRY_RELEASE` (`{serviceName}@{version}` by default) and `ERROR_SENTRY_INSECURE_REASON`. A driver’s keys carry its prefix under the area (`ERROR_SENTRY_*`, like `BROKER_KAFKA_*`). The environment and the release also take the names the Sentry SDKs read (`SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`) as aliases; the DSN has none, since the core refuses an alias for a secret: set `ERROR_SENTRY_DSN`.',
+      'Of `@leyyo/error`: `ERROR_INCLUDE` and `ERROR_EXCLUDE` (names separated by `;`, empty by default; an exclusion never drops a mandatory error), `ERROR_MAX_PER_SECOND` (`10`; `0` sets no limit) and `ERROR_FLUSH_TIMEOUT_MS` (`2000`, for every target). Of `@leyyo/error-sentry`: `ERROR_SENTRY_DSN` (a secret; without it nothing goes), `ERROR_SENTRY_ENVIRONMENT` (`DEPLOY_ENV` by default), `ERROR_SENTRY_RELEASE` (`{serviceName}@{version}` by default) and `ERROR_SENTRY_INSECURE_REASON`. A driver’s keys carry its prefix under the area (`ERROR_SENTRY_*`, like `BROKER_KAFKA_*`). The environment and the release also take the names the Sentry SDKs read (`SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`) as aliases; the DSN has none, since the core refuses an alias for a secret: set `ERROR_SENTRY_DSN`. The keys of `ERROR_ELASTIC_*`, `ERROR_AIRBRAKE_*` and `ERROR_EXCEPTIONLESS_*` are in the sections of their targets above.',
     examples: [],
     nest: 'The options object of `Sentry.init`, read from `process.env` by hand.',
   },

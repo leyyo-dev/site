@@ -2,7 +2,7 @@
 /**
  * The graph database page, in four parts: what it is (the drivers and their own keys, the server
  * options every driver takes, the setup, the members, the errors), getting started (nodes and
- * edges, walks, queries in each language), in production (constraints, transactions, records, a
+ * edges, walks, queries in each language), in production (constraints, transactions, records, streams, a
  * service and its tests, time limits and the HTTP drivers, errors and optional connections, the
  * drivers and migrations, health and hooks) and extending (a driver of your own). The examples
  * are in `src/data/graphdb.curated.ts`; their outputs are in `src/data/graphdb.generated.json`;
@@ -38,6 +38,8 @@ const SERVER_KEYS = new Set([
   'POOL_IDLE_TIMEOUT_MS',
   'CONNECT_TIMEOUT_MS',
   'QUERY_TIMEOUT_MS',
+  'STREAM_BATCH_ROWS',
+  'STREAM_IDLE_TIMEOUT_MS',
 ]);
 
 /** What each driver runs on and what it has, by package. */
@@ -192,12 +194,14 @@ const MORE = [
     <p class="ly-small">
       Under each driver’s prefix: <code>{'GRAPHDB_{DRIVER}_URL'}</code>, <code>_DATABASE</code>,{' '}
       <code>_USER</code>, <code>_PASSWORD</code> (secret), <code>_POOL</code>,{' '}
-      <code>_CONNECT_TIMEOUT_MS</code>, <code>_QUERY_TIMEOUT_MS</code>, <code>_EAGER</code>. A time
-      limit is a whole number of milliseconds; another value is a developer error when the options
-      are read. <code>GRAPHDB_EAGER</code> of <code>GraphdbConfig</code> sets <code>eager</code> for
-      every graph connection and wins; a connection named other than <code>main</code> reads its own
-      key (<code>GRAPHDB_NEO4J_SOCIAL_EAGER</code>). The library of Neo4j (Memgraph’s too),
-      ArangoDB, Dgraph and Gremlin is at its driver’s <code>/sdk</code> entry (
+      <code>_CONNECT_TIMEOUT_MS</code>, <code>_QUERY_TIMEOUT_MS</code>, <code>_EAGER</code>, and
+      <code>_STREAM_BATCH_ROWS</code>, <code>_STREAM_IDLE_TIMEOUT_MS</code> (not in the configs of
+      ArcadeDB and Neptune, which read a stream whole). A time limit is a whole number of
+      milliseconds; another value is a developer error when the options are read.{' '}
+      <code>GRAPHDB_EAGER</code> of <code>GraphdbConfig</code> sets <code>eager</code> for every
+      graph connection and wins; a connection named other than <code>main</code> reads its own key (
+      <code>GRAPHDB_NEO4J_SOCIAL_EAGER</code>). The library of Neo4j (Memgraph’s too), ArangoDB,
+      Dgraph and Gremlin is at its driver’s <code>/sdk</code> entry (
       <code>@leyyo/graphdb-neo4j/sdk</code>, ...), no longer at its main entry.
     </p>
 

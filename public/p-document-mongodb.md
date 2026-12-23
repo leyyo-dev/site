@@ -217,7 +217,11 @@ entry (`@leyyo/document-mongodb/sdk`, `-couchbase/sdk`, `-firestore/sdk`, `-dyna
 `-cosmos/sdk`). `.configure({ eager: true })`, `DOCUMENT_{DRIVER}_EAGER` or the area's
 `DOCUMENT_EAGER` (which wins) open it at bootstrap again where that matters more; the memory store
 is eager by default. The drivers built on the MongoDB and Couchbase stores (GridFS, search, vector,
-time series) read `DOCUMENT_MONGODB_EAGER` / `DOCUMENT_COUCHBASE_EAGER` through their fallback.
+time series) read `DOCUMENT_MONGODB_EAGER` / `DOCUMENT_COUCHBASE_EAGER` through their fallback. A
+store attached later than the start of `DocumentHost` (inside a bootstrap or a ready hook of the
+application, or while it runs) joins the same way, nothing to declare: its config is checked, its
+first call opens it, an eager one opens at once, and it closes at shutdown (2026-12-23,
+document-t304 … document-t311).
 
 ```ts
 DocumentMongodb.configure(DOCUMENT_MONGODB_CONFIG); // checked at start, opened by its first call

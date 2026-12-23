@@ -31,11 +31,15 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/protect',
-    what: '`dataProtection`, protectors and signatures, `keyRing` and its rotation, the store contract `ProtectionKeyStore`, `ProtectConfig`, `ProtectSettings`, `ProtectionHost`, the four errors',
+    what: '`dataProtection`, protectors and signatures, `keyRing` and its rotation, the store contract `ProtectionKeyStore`, `ProtectConfig`, `ProtectSettings`, `ProtectionHost`, `masterKeys` and the contract `MasterKeyProvider`, the errors',
   },
   {
     pkg: '@leyyo/protect/testing',
     what: '`MemoryKeyStore`, a key store in memory for tests and samples',
+  },
+  {
+    pkg: '@leyyo/protect-aws, -gcp, -azure, -vault',
+    what: 'master key providers on AWS KMS, Google Cloud KMS, Azure Key Vault and Vault Transit (or OpenBao), for `masterKeys.use(...)`; experimental; `-vault` verified on a real Vault (`ly-vault`), the other three on fakes of their clients only',
   },
   {
     pkg: '@leyyo/protect-entity',
@@ -84,6 +88,8 @@ const SETTING_MEANS: Record<string, string> = {
   refreshMs: 'every pod reloads the ring this often (1 hour)',
   unknownKeyRefreshMs: 'the shortest wait between reloads asked for by an unknown key (10 s)',
   maxKeys: 'the newest keys the ring holds; older ones are left out with a warning',
+  unwrapCacheMs:
+    'with a key management service: an unwrapped data key not confirmed by the service within this time is not used (1 day)',
 };
 ---
 
@@ -224,8 +230,8 @@ const SETTING_MEANS: Record<string, string> = {
     <p class="ly-small">
       <code>ProtectSettings</code> (<code>leyyo.protect.ProtectSettings</code> in the settings
       files), times in milliseconds. They must hold{' '}
-      <code>refreshMs &lt; activationDelayMs &lt;= renewBeforeMs &lt; keyLifetimeMs</code>, checked
-      when the ring loads.
+      <code>refreshMs &lt; activationDelayMs &lt;= renewBeforeMs &lt; keyLifetimeMs</code> and{' '}
+      <code>2 * refreshMs &lt;= unwrapCacheMs</code>, checked when the ring loads.
     </p>
 
     <h3 id="the-members">What it does</h3>

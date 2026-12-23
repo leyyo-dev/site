@@ -127,7 +127,7 @@
       },
       {
         "label": "revocation",
-        "code": "[\n  \"list\",\n  \"update 1: revokedAt, revokeReason\",\n  \"list\",\n  \"list\",\n  \"insert 2: true\",\n  \"list\"\n]"
+        "code": "[\n  \"list\",\n  \"update 1: revokedAt, revokeReason, masterId, wrapped\",\n  \"list\",\n  \"list\",\n  \"insert 2: true\",\n  \"list\"\n]"
       }
     ]
   }

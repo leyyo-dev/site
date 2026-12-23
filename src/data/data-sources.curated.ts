@@ -359,6 +359,39 @@ await app.stop(); // hide`,
     nest: 'Each driver throws its own errors (`QueryFailedError` with a code, `MongoServerSelectionError`, `ECONNREFUSED`); an application maps them to statuses and decides what "down" means in a Terminus health indicator of its own.',
   },
   {
+    id: 'late-attach',
+    level: 'scale',
+    label: 'A connection attached after the start began',
+    summary:
+      '`.attach()` works at any time: before the start, inside a bootstrap or a ready hook of the application (a driver chosen by the config, loaded with `await import(...)`), or while the application runs. The host of the area takes the connection in as it is attached, with no `before:` or other declaration by the application (`@OnBootstrap({ before: [SqlHost] })` works too, and stays allowed): `SqlHost` of `@leyyo/sql` (2.0.50), `RecordStoreHost` of `@leyyo/record` (0.1.11), `CacheHost` of `@leyyo/cache` (2.0.43), `DocumentHost` of `@leyyo/document` (2.0.43) and `SearchHost` of `@leyyo/search` (2.0.47). Before, the hook ran after the host had opened what was attached before the start, so the new connection was unknown to it and its first statement failed as unavailable, though the server was up. Now its first statement (command, call) opens it, an eager one before the application runs; it has its health check and closes at shutdown, like one attached before the start. The order of the hooks does not matter: whichever hook uses the connection first opens it, once, and a record store call made while its open is under way waits for that open instead of failing as unavailable. During the start a wrong config key or an eager connection that cannot open still stops the start, with the same error: the `ready` and `verify` hook `connectLate` of the host (`SqlHost.connectLate`, `CacheHost.connectLate`, ...) waits for the late opens and throws the first failure, so nothing fails silently. After the start such a failure is logged as an error (`A SQL connection attached after the start failed`) and the statement fails with it. The shutdown hook closes every attached connection, late ones included; one attached after it is not opened. The module of the area (or of a driver) must be imported before `lifecycle.start()`, as for every class with hooks: a host first loaded by an `import()` inside a hook never joins the start (core warns `leyyo.core.class.late.linked`). The virtual SQL layers keep their rule: a Kysely or knex instance attached after `SqlKyselyHost` or `SqlKnexHost` ran is never resolved and fails with the layer’s `not-resolved` developer error.',
+    examples: [
+      {
+        id: 'data-sources-late-attach',
+        title: 'The database the config names, attached in a bootstrap hook',
+        intro:
+          'A service reads from its config which database it runs on, so it loads the driver and attaches the connection in a bootstrap hook, once the config is loaded. Nothing else is declared: `SqlHost` takes the connection in as it is attached.',
+        kind: 'code',
+        source: 'sql-mono/docs/use-cases.md (sql-u449), docs/design.md',
+        result:
+          'the connection opens on its first statement, has its health check and closes at shutdown; a wrong `SQL_POSTGRES_*` key still stops the start, through `SqlHost.connectLate`.',
+        code: `// src/app-setup.ts
+import { config, Injectable, OnBootstrap } from '@leyyo/core';
+
+@Injectable()
+class AppSetup {
+  @OnBootstrap()
+  async attach(): Promise<void> {
+    if (config.get(StoreConfig).driver === 'postgres') {
+      const { SqlPostgres, SQL_POSTGRES_CONFIG } = await import('@leyyo/sql-postgres');
+      SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // opened by its first statement
+    }
+  }
+}`,
+      },
+    ],
+    nest: 'A connection that depends on the config is `TypeOrmModule.forRootAsync` with a factory: the module system orders it, and the data source is initialized with the module. A data source created later by hand (`new DataSource(...)`) is the application’s to initialize and to destroy.',
+  },
+  {
     id: 'run-time',
     level: 'scale',
     label: 'Settings while the service runs',

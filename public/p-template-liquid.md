@@ -82,8 +82,8 @@ and `@leyyo/template-liquid` (`.liquid`) are providers of the template area next
 same layers of the assets, the same partial names (never `..`), the same HTML escaping (the same
 text on every engine), the same helpers in each one's syntax (`{{date at}}`, `{{ at | date }}`)
 and the same errors. Neither reads the machinery of objects; Handlebars loses `{{log}}`, Liquid
-reads own properties only. Nunjucks and Pug wait for a decision: Pug templates run any JavaScript
-(the reason EJS and Eta were refused), and Nunjucks does not sandbox its templates.
+reads own properties only. Nunjucks came later, with a lookup of its own (below). Pug waits for a
+decision: its templates run any JavaScript (the reason EJS and Eta were refused).
 
 **What it brings.**
 

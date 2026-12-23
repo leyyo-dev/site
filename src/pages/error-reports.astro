@@ -20,17 +20,19 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
 <StarlightPage
   frontmatter={{
     title: 'Error reports',
-    description: `How a ${line.label} service sends its errors to an outside tracker: every 5xx and developer error, the 4xx its name rules choose, masked, with the call's context; Sentry, or a target of your own.`,
+    description: `How a ${line.label} service sends its errors to an outside tracker: every 5xx and developer error, the 4xx its name rules choose, masked, with the call's context; Sentry, Elastic APM, Airbrake, Exceptionless, or a target of your own.`,
   }}
   headings={ERROR_REPORTS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
 >
   <p>
     <code>@leyyo/error</code> sends the errors of a service to an outside error tracker, and{' '}
-    <code>@leyyo/error-sentry</code> is its Sentry target. The error classes themselves are part of{' '}
-    <code>@leyyo/core</code> and have <a href="/error-classes/">a page of their own</a>. Each
-    example is a small piece of a bike rental app, Velo. It runs as it is shown, against the
-    packages, with a target that keeps the reports instead of a tracker; a <code>// →</code> comment
-    shows what a line printed, and a longer value is shown under the code.
+    <code>@leyyo/error-sentry</code>, <code>@leyyo/error-elastic</code>,{' '}
+    <code>@leyyo/error-airbrake</code> and <code>@leyyo/error-exceptionless</code> are its targets.
+    The error classes themselves are part of <code>@leyyo/core</code> and have{' '}
+    <a href="/error-classes/">a page of their own</a>. Each example is a small piece of a bike
+    rental app, Velo. It runs as it is shown, against the packages, with a target that keeps the
+    reports instead of a tracker; a <code>// →</code> comment shows what a line printed, and a
+    longer value is shown under the code.
   </p>
 
   {ERROR_REPORTS_SECTIONS.map((s) => (
@@ -38,7 +40,8 @@ const outputs = generated.outputs as Record<string, readonly { label: string; co
   ))}
 
   <p class="ly-note">
-    NestJS and Sentry are projects of their own authors; leyyo is not affiliated with them.
+    NestJS, Sentry, Elastic, Airbrake, Errbit and Exceptionless are projects of their own authors;
+    leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

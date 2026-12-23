@@ -65,6 +65,10 @@ const MORE = [
     what: '`AedesProvider`, an MQTT broker inside the process (MQTT 3.1.1 over TCP), with the authentication hooks of Aedes',
   },
   {
+    pkg: '@leyyo/mqtt-aedes-redis',
+    what: '`AedesRedis`, several pods of that broker behind one address: its state in the Redis of a `CacheIoredis` connection, its publishes across pods over Redis pub/sub (experimental, Node.js only)',
+  },
+  {
     pkg: '@leyyo/mqtt/testing',
     what: '`MqttMemory`, a server in memory for tests (`hasProperties: false` acts as MQTT 3.1.1); it opens at the start unless `eager: false` and loads without Vitest',
   },

@@ -423,6 +423,49 @@ ${STOP}`,
     nest: 'Indexes in the schema of Mongoose (`autoIndex`, made by every instance at start) or by hand; migrations from a library of your choice.',
   },
   {
+    id: 'dynamodb-indexes',
+    principles: ['fail-fast'],
+    level: 'scale',
+    label: 'Indexes on DynamoDB: a global secondary index, and a Query through it',
+    summary:
+      'On DynamoDB (`@leyyo/document-dynamodb` 2.0.24) `collection.ensureIndex({ name, fields })` creates a global secondary index of the table (`UpdateTable`): the first field is its partition key, the second (when there is one) its sort key. A query is then a `Query` on the index when one fits it, and a scan with a filter otherwise.\n\n**Which index a query uses.** An index fits when the conditions of the top level (joined with AND) hold an equality (`eq`, `true`, `false`) on its first field; a condition on its second field narrows the query too (`eq`, `gt`, `gte`, `lt`, `lte`, `between`, `starts`). Among several the one that narrows most wins: an equality on the sort key, then a range on it, then the partition key alone, the name breaking a tie. Every condition stays in the `FilterExpression`, so a `Query` answers exactly what the scan would. Without a fitting index, inside an `or` or an `any`, and for `in`, the query is a scan as before.\n\n**What an index changes.** A `Query` on an index is eventually consistent, since DynamoDB refuses `ConsistentRead` on a global secondary index; a read that asks for consistency (`isConsistent: true`) never uses one and scans the table, and `get`, `getMany` and every scan stay strongly consistent. A document whose field is missing, `null`, a list or an object is not in the index; only an equality on the first field uses it, which never matches such a document, so nothing is lost, and a query that must find them (`undefined`, `null`, `not-eq`) scans. The index holds a copy of every item (projection `ALL`), so a write costs one more write per index; its billing mode is the table’s. The order never comes from the index: a sorted query reads through it and is sorted by the base, within the scan limit, which then counts only the documents of its key, and `count` counts the documents of the index’s key on the server. A third field and the conditions of a partial index (`where`) are left out, a list index (`isList`) makes nothing, and `unique` is refused.\n\n**How it is kept.** Each indexed path has a copy next to the body, `ix.{path}`, written with every write of the item (also in transactions), a text for every scalar (`s:`, `n:` in a form that sorts as numbers do, `b:0` / `b:1`). `ensureIndex` waits until the index is `ACTIVE` (`indexWaitMs`, 10 minutes; past it `DocumentTimeoutError`, and the next call goes on; `0` waits without a limit), lets it settle, gives the documents written before their copies, then marks the index ready; queries use it only once it is ready, so a half-filled index never hides documents. An index with the same fields is left alone; one of the same name with other fields is `leyyo.document.dynamodb.index-differs`. DynamoDB builds one index of a table at a time, so calls for the same table run one after the other. An index made by other code is never used and never touched.\n\n**Rights.** A store reads a table’s indexes on its first read or write of the table and again every `indexRefreshMs` (60 s), so the runtime role needs `dynamodb:DescribeTable`; `ensureIndex` also needs `dynamodb:UpdateTable`, which belongs to the migration, not the service.\n\n**Settling, while other processes write.** A process that was already writing learns a new index only when it reads the indexes again, up to `indexRefreshMs` later, and writes without the copies until then. So `ensureIndex` fills a new index only once `indexRefreshMs` and the allowance of a write under way (the same again, at least 100 ms and at most 5 s) have passed since it first saw the index: 65 s by default, counted while DynamoDB builds the index, so a large table pays nothing extra and a small one waits about a minute, once per index. By then every writer copies the paths itself, the fill reaches everything written before, and only then readers use the index. Every process that writes a table runs with the same `indexRefreshMs` as the one that creates its indexes, or a shorter one. A write that takes longer than that from reading the indexes to its answer (retries of a throttled table) reads them again and writes the copies of an index that came in between itself, under the document’s CAS. What is left, a process that dies in that moment or a write DynamoDB applied after its caller gave up on it, is mended by `collection.fillIndexes()`, which writes the copies of every document again.\n\n**The fill.** It reads the table in `indexFillSegmentCount` parallel segments (8; 1 to 64), page by page, and writes only the documents whose copies differ, each under its CAS: a document that changes in between is read again, never overwritten. More segments fill a large table faster and use more of its capacity at once; a segment that fails stops the others and fails the call, and the next call starts the fill again. The keys: `DOCUMENT_DYNAMODB_INDEX_WAIT_MS` (600000), `DOCUMENT_DYNAMODB_INDEX_REFRESH_MS` (60000) and `DOCUMENT_DYNAMODB_INDEX_FILL_SEGMENT_COUNT` (8).',
+    examples: [
+      {
+        id: 'document-dynamodb-indexes',
+        title: 'Open orders above 100, without a scan of the whole table',
+        intro:
+          'The orders table on DynamoDB grew past its scan limit, and the support list of open orders above 100 began to fail. A migration creates an index on the status and the total; the same `find` then runs as a `Query` on it, eventually consistent.',
+        source: 'document-mono workspaces/dynamodb/README.md "Indexes"',
+        kind: 'code',
+        code: `// src/migrations/0004-orders-status.ts: the migration's role has dynamodb:UpdateTable
+import { DOCUMENT_DYNAMODB_CONFIG, DocumentDynamodb } from '@leyyo/document-dynamodb';
+
+export async function up(db: DocumentDynamodb): Promise<void> {
+  // waits until ACTIVE, lets it settle (65 s by default), fills it in parallel, then marks it ready
+  await db.collection('orders').ensureIndex({ name: 'ix_orders_status_total', fields: ['status', 'total'] });
+}
+
+// src/main.ts: the store, kept with its driver type
+export const store = DocumentDynamodb.create().configure(DOCUMENT_DYNAMODB_CONFIG).attach(); // DOCUMENT_DYNAMODB_*
+
+// src/commands/fill-order-indexes.ts: after a writer died between reading the indexes and its answer
+await store.collection('orders').fillIndexes(); // DOCUMENT_DYNAMODB_INDEX_FILL_SEGMENT_COUNT segments in parallel
+
+// src/support/open-orders.service.ts: the runtime role needs dynamodb:DescribeTable
+const orders = store.collection('orders');
+// A Query on the index: status is its partition key, total narrows its sort key
+await orders.find({
+  where: [
+    { path: 'status', op: 'eq', values: ['open'] },
+    { path: 'total', op: 'gte', values: [100] },
+    { path: 'owner.id', op: 'eq', values: ['u1'] }, // the filter
+  ],
+});`,
+      },
+    ],
+    nest: 'A global secondary index made in the console or by infrastructure code, and each query written by hand as a `Query` with its `KeyConditionExpression` or as a `Scan`.',
+  },
+  {
     id: 'scan',
     level: 'extend',
     label: 'What a store cannot answer: the scan of the base',
@@ -604,6 +647,6 @@ export const DOCUMENT_MEMBERS: readonly { member: string; does: string }[] = [
   },
   {
     member: 'ensureCollection(), ensureIndex(index)',
-    does: 'run by a migration, never on connect',
+    does: 'run by a migration, never on connect; on DynamoDB a global secondary index, and `fillIndexes()` writes the copies of every document again',
   },
 ];

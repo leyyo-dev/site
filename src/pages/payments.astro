@@ -2,7 +2,7 @@
 /**
  * The payments page, in four parts: what it is (one area, fifteen providers), getting started (a
  * hosted checkout, the checks, money in minor units), in production (the life of a payment,
- * idempotency, notifications, a driver, errors) and the guru part (the providers and what is not
+ * idempotency, notifications, a driver, errors, payouts, disputes and saved cards) and the guru part (the providers and what is not
  * verified, a driver of your own). The examples are in `src/data/payments.curated.ts`; their
  * outputs are in `src/data/payments.generated.json`.
  */
@@ -14,6 +14,7 @@ import { partsOf } from '../components/inline';
 import { lineTool } from '../data/versions';
 import generated from '../data/payments.generated.json';
 import {
+  PAYMENTS_DISPUTES,
   PAYMENTS_DRIVERS,
   PAYMENTS_HTTP_MEMBERS,
   PAYMENTS_SECTIONS,
@@ -28,7 +29,7 @@ const inline = (text: string) => partsOf(text);
 <StarlightPage
   frontmatter={{
     title: 'Payments',
-    description: `How a ${line.label} service takes payments through one area and fifteen providers (Stripe, Adyen, PayPal, Checkout.com, Mollie, iyzico, PayTR, Craftgate and more): hosted checkout and provider tokens so no card number is ever taken, amounts in ISO 4217 minor units, idempotency keys, verified notifications and errors by what they mean.`,
+    description: `How a ${line.label} service takes payments through one area and fifteen providers (Stripe, Adyen, PayPal, Checkout.com, Mollie, iyzico, PayTR, Craftgate and more): hosted checkout and provider tokens so no card number is ever taken, amounts in ISO 4217 minor units, idempotency keys, verified notifications, disputes and saved cards, and errors by what they mean.`,
   }}
   headings={partHeadings(PAYMENTS_SECTIONS)}
 >
@@ -73,6 +74,43 @@ const inline = (text: string) => partsOf(text);
                 <code>{d.config}</code>
               </td>
               <td>{inline(d.speaks).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3 id="the-disputes">Disputes and saved methods</h3>
+    <p>
+      Per driver: <em>events</em> means its <code>verify</code> names a dispute in its events,
+      <em>accept</em> that <code>answerDispute</code> takes only that action; <code>·</code> fails
+      with <code>PaymentUnsupportedError</code> before any call. The other drivers have none of them
+      yet. Verified against fakes of the providers only.
+    </p>
+    <div class="ly-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>Dispute events</th>
+            <th>
+              <code>getDispute</code>
+            </th>
+            <th>
+              <code>answerDispute</code>
+            </th>
+            <th>Saved customers</th>
+            <th>Saved methods</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PAYMENTS_DISPUTES.map((d) => (
+            <tr>
+              <td>{d.driver}</td>
+              <td>{d.events}</td>
+              <td>{d.get}</td>
+              <td>{d.answer}</td>
+              <td>{d.customers}</td>
+              <td>{d.methods}</td>
             </tr>
           ))}
         </tbody>

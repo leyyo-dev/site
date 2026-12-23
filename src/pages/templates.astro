@@ -57,7 +57,8 @@ if (escapes === undefined) throw new TypeError('templates: TemplateEscape is not
       <a href="/texts/">language files</a> in the caller’s language, dates, numbers and money in the
       caller’s locale, values of the config, the <a href="/call-context/">call context</a> and the
       application. A template reads only its data and these helpers, never globals of the engine or
-      of the process. The engine today is Mustache: logic-less, the format of the texts themselves.
+      of the process. The engines are Mustache (logic-less, the format of the texts themselves),
+      Handlebars, Liquid and Nunjucks.
     </p>
 
     <h3 id="the-packages">The packages</h3>
@@ -227,8 +228,8 @@ if (escapes === undefined) throw new TypeError('templates: TemplateEscape is not
   </PartedSections>
 
   <p class="ly-note">
-    NestJS, Mustache, Handlebars, EJS and Eta are projects of their own authors; leyyo is not
-    affiliated with them.
+    NestJS, Mustache, Handlebars, Liquid, Nunjucks, Jinja, EJS, Eta and Pug are projects of their
+    own authors; leyyo is not affiliated with them.
   </p>
   <SeeAlso />
 </StarlightPage>

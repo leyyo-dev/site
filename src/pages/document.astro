@@ -2,8 +2,8 @@
 /**
  * The document store page, in four parts: what it is (the drivers, what each store runs itself,
  * the operators, the setup and the members, the errors), getting started (a store and its
- * documents, queries), in production (CAS, transactions, groups, errors, indexes by migrations)
- * and extending (the scan of the base, a driver of your own). The examples are in
+ * documents, queries), in production (CAS, transactions, groups, errors, indexes by migrations,
+ * DynamoDB's indexes) and extending (the scan of the base, a driver of your own). The examples are in
  * `src/data/document.curated.ts`; their outputs are in `src/data/document.generated.json`; the
  * drivers and the errors come from `src/data/catalogs.generated.json`.
  */
@@ -33,7 +33,8 @@ const DRIVER_NOTES: Readonly<Record<string, { store: string; native: string }>> 
   },
   '@leyyo/document-dynamodb': {
     store: 'DynamoDB, on `@aws-sdk/client-dynamodb`',
-    native: 'most conditions; `ends`, `matches`, order and groups through the scan',
+    native:
+      'a `Query` on a global secondary index when one fits, else a scan with a filter; `ends`, `matches`, `any`, order and groups through the scan of the base',
   },
   '@leyyo/document-firestore': {
     store: 'Firestore, on `@google-cloud/firestore`',

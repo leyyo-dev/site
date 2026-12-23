@@ -14,8 +14,8 @@
     "/api-docs/": {
       "title": "OpenAPI and AsyncAPI documents",
       "published": "2026-11-22",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/asserts/": {
       "title": "Asserts",
@@ -27,13 +27,13 @@
       "title": "Behind a gateway",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/bucket/": {
       "title": "Object storage",
@@ -50,8 +50,8 @@
     "/cache/": {
       "title": "Caches",
       "published": "2026-11-22",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/call-context/": {
       "title": "Call context",
@@ -147,13 +147,13 @@
       "title": "Data protection",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797995984
     },
     "/data-sources/": {
       "title": "How data sources work",
       "published": "2026-11-25",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -206,8 +206,8 @@
     "/document/": {
       "title": "Document stores",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795810493
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -243,7 +243,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -266,8 +266,8 @@
     "/error-reports/": {
       "title": "Error reports",
       "published": "2026-12-16",
-      "updated": "2026-12-16",
-      "at": 1797439407
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/extend/": {
       "title": "Overview",
@@ -309,13 +309,13 @@
       "title": "Glossary",
       "published": "2026-11-27",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/graphdb/": {
       "title": "Graph databases",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795810493
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/graphql/": {
       "title": "GraphQL",
@@ -333,7 +333,7 @@
       "title": "Handlers and middleware",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/health-metrics-traces/": {
       "title": "Health, metrics and traces",
@@ -345,7 +345,7 @@
       "title": "Record history",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797995984
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -363,13 +363,13 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/hub/": {
       "title": "The hub",
       "published": "2026-11-22",
-      "updated": "2026-12-17",
-      "at": 1797511335
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/iam/": {
       "title": "Security",
@@ -387,13 +387,13 @@
       "title": "Lazy loading",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/legacy-systems/": {
       "title": "Legacy systems",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/lifecycle/": {
       "title": "Lifecycle and shutdown",
@@ -747,7 +747,7 @@
       "title": "MQTT",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797995984
     },
     "/newsletter/": {
       "title": "Newsletter",
@@ -765,7 +765,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797995984
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -795,7 +795,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797995984
     },
     "/packages/": {
       "title": "Packages",
@@ -807,7 +807,7 @@
       "title": "Payments",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797995984
     },
     "/personal-data/": {
       "title": "Personal data",
@@ -861,7 +861,7 @@
       "title": "Reading headers",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/records/": {
       "title": "Records",
@@ -980,8 +980,8 @@
     "/templates/": {
       "title": "Templates",
       "published": "2026-11-25",
-      "updated": "2026-11-25",
-      "at": 1795564768
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/test-containers/": {
       "title": "Test containers",
@@ -992,8 +992,8 @@
     "/test-kit/": {
       "title": "Testing",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/text-tools/": {
       "title": "Text tools",
@@ -1107,7 +1107,7 @@
       "title": "Validators",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/vector/": {
       "title": "Vector stores",
@@ -1155,7 +1155,7 @@
       "title": "WebSocket",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987507
+      "at": 1797987588
     },
     "/which-one/": {
       "title": "Which one to use",
@@ -1166,8 +1166,8 @@
     "/widecolumn/": {
       "title": "Wide-column databases",
       "published": "2026-11-22",
-      "updated": "2026-11-27",
-      "at": 1795810493
+      "updated": "2026-12-23",
+      "at": 1797995984
     },
     "/work-after-the-answer/": {
       "title": "Work after the answer",
