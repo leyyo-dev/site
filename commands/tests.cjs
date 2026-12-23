@@ -89,9 +89,9 @@ function testsOf(file) {
   let dynamic = 0;
   // A call at the start of its line, as the formatter writes it: never one inside a string of the
   // test (a test of a code generator that writes tests). `test.skipIf(cond)(...)` and
-  // `test.runIf(cond)(...)` are tests too (scheduler-t227), and so is `test('9.1')(...)` of a shared suite,
+  // `test.runIf(cond)(...)` are tests too (scheduler-t227), also with a call in the condition (orm-t244), and so is `test('9.1')(...)` of a shared suite,
   // whose first call only picks the test function (widecolumn-t165).
-  const re = /^([ \t]*)(describe|test|it)(?:\.(?:each\([^)]*\)|skipIf\([^)]*\)|runIf\([^)]*\)|skip|only|todo|concurrent))?(?:\('[^'\n]*'\))?\(\s*(['"`])((?:\\.|(?!\3).)*)\3/gms;
+  const re = /^([ \t]*)(describe|test|it)(?:\.(?:each\((?:[^()]|\([^()]*\))*\)|skipIf\((?:[^()]|\([^()]*\))*\)|runIf\((?:[^()]|\([^()]*\))*\)|skip|only|todo|concurrent))?(?:\('[^'\n]*'\))?\(\s*(['"`])((?:\\.|(?!\3).)*)\3/gms;
   for (const m of text.matchAll(re)) {
     const indent = m[1].length;
     while (suites.length > 0 && suites[suites.length - 1].indent >= indent) suites.pop();

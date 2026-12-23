@@ -32,6 +32,9 @@
         ],
         "push": [
           "broker-d366"
+        ],
+        "deadlines": [
+          "broker-d484"
         ]
       },
       "rest": [
@@ -564,7 +567,8 @@
           "mqtt-d184"
         ],
         "timeouts": [
-          "mqtt-d186"
+          "mqtt-d186",
+          "mqtt-d301"
         ],
         "checks": [
           "mqtt-d189"
@@ -614,6 +618,9 @@
           "pubsub-d143",
           "pubsub-d150"
         ],
+        "lazy-subscribers": [
+          "pubsub-d256"
+        ],
         "timeouts": [
           "pubsub-d144"
         ],
@@ -636,7 +643,8 @@
         ],
         "errors": [
           "queue-d169",
-          "queue-d181"
+          "queue-d181",
+          "queue-d332"
         ],
         "push": [
           "queue-d170",
@@ -776,6 +784,7 @@
     "broker-d365": "A publish-only service opens its broker on its first publish",
     "broker-d366": "A publish-only service opens its broker on its first publish",
     "broker-d367": "A publish-only service opens its broker on its first publish",
+    "broker-d484": "A message nobody waits for anymore is not run",
     "broker-d283": "At parity with NestJS",
     "bucket-d294": "A bucket that opens on its first call (2026-11-27)",
     "bucket-d296": "A bucket that opens on its first call (2026-11-27)",
@@ -864,7 +873,7 @@
     "entity-d525": "Workers that are safe to run twice (2026-11-02)",
     "entity-d527": "Search fed from the outbox (2026-11-08)",
     "entity-d529": "A ClickHouse replica for reports and BI (2026-11-13)",
-    "entity-d532": "Lifecycle events for a history service (2026-11-18)",
+    "entity-d532": "Lifecycle events for a reader the application attaches (2026-11-18, changed 2026-12-23)",
     "file-d47": "Large uploads that survive a cut (2026-11-26)",
     "file-d74": "A file a record keeps, in a file service of the company's own (2026-11-27)",
     "file-d116": "A file download that resumes, caches and never lies about its type (2026-11-27)",
@@ -895,6 +904,7 @@
     "mqtt-d182": "Topic templates for publishers",
     "mqtt-d184": "Correlation id and data version as MQTT 5 user properties",
     "mqtt-d186": "A time limit for every handler, and a bounded backlog",
+    "mqtt-d301": "A message with a deadline",
     "mqtt-d189": "Topic policies and endpoint reports",
     "mqtt-d223": "A connection opens when it is first used",
     "mqtt-d225": "A connection opens when it is first used",
@@ -912,6 +922,7 @@
     "pubsub-d139": "Signals every pod must see, on Redis, NATS or PostgreSQL",
     "pubsub-d141": "Sharing the connection of the cache or the database",
     "pubsub-d143": "Correlation id, data version and baggage in headers",
+    "pubsub-d256": "A signal that is worth nothing after a time",
     "pubsub-d144": "A time limit for every handler, with an abort signal",
     "pubsub-d146": "Bounded memory: pending messages and channel markers",
     "pubsub-d150": "Channel policies and endpoint reports",
@@ -928,6 +939,7 @@
     "queue-d179": "Queue policies and endpoint reports",
     "queue-d181": "A time limit on every call to the server",
     "queue-d217": "The longest delay of a driver",
+    "queue-d332": "A job that is worth nothing after a time",
     "queue-d218": "Jobs pushed by a platform",
     "queue-d250": "A queue connection opens when it is first used",
     "queue-d252": "A queue connection opens when it is first used",
