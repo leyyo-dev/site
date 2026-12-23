@@ -579,7 +579,6 @@ export class RentalsController extends RentalsApi {
 const CLIENT_TEST = `import { strict as assert } from 'node:assert';
 import { describe, test } from 'vitest';
 import { NotFoundError, ValidationError } from '@leyyo/core';
-import type { Email } from '@leyyo/rule-types';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import '@leyyo/sql-migrate';
 import { vitestKit } from '@leyyo/test/vitest';
@@ -589,9 +588,10 @@ import '../src/literals.ts';
 import '../src/rentals.controller.ts';
 import { RentalsRemote } from '../src/rentals.remote.ts';
 
-// An Email is a format: code that writes one by hand says so.
-const ada = 'ada@velo.example' as Email;
-const grace = 'grace@velo.example' as Email;
+// The remote extends remoteContract.of(RentalsApi): a rider is a plain string here, the
+// server checks it.
+const ada = 'ada@velo.example';
+const grace = 'grace@velo.example';
 
 describe('rentals, called through the contract', () => {
   // remote: true sends the calls of RentalsRemote to the in-memory server of this application.
@@ -627,7 +627,7 @@ describe('rentals, called through the contract', () => {
     await assert.rejects(rentals.rent({ bikeId: 'b-99', rider: grace, hours: 1 }), NotFoundError);
     await assert.rejects(rentals.current({ bikeId: 'b-99' }), NotFoundError);
     await assert.rejects(
-      rentals.rent({ bikeId: 'b-17', rider: 'grace' as Email, hours: 100 }),
+      rentals.rent({ bikeId: 'b-17', rider: 'grace', hours: 100 }),
       (e) => e instanceof ValidationError && e.items.length === 2,
     );
   });

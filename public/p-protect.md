@@ -453,7 +453,8 @@ before the ring loads. Two pods that make a key at once collide on the primary k
 loads the other's; a missing table outside development stops the start with a developer error that
 names the deploy step.
 
-**protect-u81** protect-t73, protect-t74, protect-t75, protect-t76, protect-t77, protect-t80
+**protect-u81** protect-t73, protect-t74, protect-t75, protect-t76, protect-t77, protect-t80,
+protect-t127, protect-t128, protect-t129
 
 ### Finding a customer by an e-mail address that is stored encrypted (2026-12-18, protect-45)
 

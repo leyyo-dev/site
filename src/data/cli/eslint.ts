@@ -35,7 +35,7 @@ export const COMMAND: CliCommand = {
         [
           '`leyyo/topic-name`',
           '`error`',
-          'topics, channels and queues are `<domain>.<name>` in kebab-case, never `.dlq`; MQTT topics `<domain>/<segment>/...`; a name in a variable is left alone',
+          'the names of a transport, each by its rule (the logical name, never a driver’s wire form): topics, channels and queues are `<domain>.<name>` in kebab-case; a topic carries no version but a last `v2`, `v3`, ..., is never Leyyo’s (`leyyo.`), and only a listener names a `.dlq`; MQTT filters and topics `<domain>/<segment>/...`; the `purpose` of `@Listener` and the `group` of `@OnTopic` one kebab-case name; a name in a variable is left alone',
         ],
         [
           '`leyyo/developer-error-key`',

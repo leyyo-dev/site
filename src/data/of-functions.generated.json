@@ -1068,7 +1068,7 @@
       "signature": "(request: WsUpgradeRequest) => WsHandshake",
       "doc": "The handshake of an upgrade request.",
       "file": "workspaces/base/src/ws/provider.ts",
-      "line": 291
+      "line": 292
     },
     {
       "name": "hashOf",
@@ -1258,7 +1258,7 @@
       "signature": "(key: string, value: DocumentValue) => Item",
       "doc": "The item of a document.",
       "file": "workspaces/cosmos/src/cosmos.ts",
-      "line": 654
+      "line": 658
     },
     {
       "name": "itemsOf",
@@ -1809,6 +1809,16 @@
       "doc": "The name of a gRPC status code, e.g.",
       "file": "workspaces/base/src/wire/status.ts",
       "line": 124
+    },
+    {
+      "name": "nameOf",
+      "call": "mqtts.nameOf",
+      "package": "@leyyo/mqtt",
+      "repo": "mqtt-mono",
+      "signature": "(ref?: MqttRef, container?: Container) => string",
+      "doc": "The name of the connection `ref` names, without reading the pool for a name.",
+      "file": "workspaces/base/src/pool.ts",
+      "line": 59
     },
     {
       "name": "nameOf",
@@ -2398,7 +2408,7 @@
       "signature": "(ref?: MqttRef, container?: Container) => MqttBase",
       "doc": "The connection `ref` names.",
       "file": "workspaces/base/src/pool.ts",
-      "line": 50
+      "line": 51
     },
     {
       "name": "of",
@@ -2718,7 +2728,7 @@
       "signature": "(collection: string, key: string) => string",
       "doc": "The partition key value of a document.",
       "file": "workspaces/cosmos/src/cosmos.ts",
-      "line": 278
+      "line": 282
     },
     {
       "name": "partsOf",

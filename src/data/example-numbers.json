@@ -1491,7 +1491,7 @@
       }
     },
     "remote": {
-      "next": 20,
+      "next": 21,
       "examples": {
         "remote-client": { "n": 1 },
         "remote-errors": { "n": 2 },
@@ -1511,7 +1511,8 @@
         "remote-own-provider": { "n": 16 },
         "remote-limits-path": { "n": 17 },
         "remote-limits-header": { "n": 18 },
-        "remote-third-party-401": { "n": 19 }
+        "remote-third-party-401": { "n": 19 },
+        "remote-contract-unbranded": { "n": 20 }
       }
     },
     "resilience": {

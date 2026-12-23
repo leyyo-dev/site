@@ -34254,7 +34254,7 @@
       "parent": "DocumentBase<CosmosClient, DocumentCosmosOptions>",
       "file": "src/cosmos.ts",
       "source": "workspaces/cosmos/src/cosmos.ts",
-      "line": 198
+      "line": 202
     },
     {
       "name": "DocumentCouchbase",
@@ -35547,7 +35547,7 @@
       "parent": "SearchBase<RedisSearchClient, SearchRedisOptions>",
       "file": "src/redis.ts",
       "source": "workspaces/redis/src/redis.ts",
-      "line": 131
+      "line": 136
     },
     {
       "name": "SearchSolr",
@@ -36914,7 +36914,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 157,
+      "line": 158,
       "targets": [
         "class"
       ]
@@ -36959,7 +36959,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/listener.ts",
-      "line": 165,
+      "line": 166,
       "targets": [
         "method"
       ]
@@ -46001,7 +46001,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 146,
+      "line": 147,
       "targets": [
         "class"
       ]
@@ -46029,7 +46029,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 182,
+      "line": 183,
       "targets": [
         "method"
       ]
@@ -46463,7 +46463,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 174,
+      "line": 175,
       "targets": [
         "class"
       ]
@@ -50908,7 +50908,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 147,
+      "line": 150,
       "targets": [
         "method"
       ]
@@ -51061,7 +51061,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/subscriber.ts",
-      "line": 139,
+      "line": 142,
       "targets": [
         "class"
       ]
@@ -51163,7 +51163,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 151,
+      "line": 168,
       "targets": [
         "method"
       ]
@@ -51382,7 +51382,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/worker.ts",
-      "line": 143,
+      "line": 160,
       "targets": [
         "class"
       ]
@@ -58516,7 +58516,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 214,
+      "line": 215,
       "targets": [
         "method"
       ]
@@ -58528,7 +58528,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 210,
+      "line": 211,
       "targets": [
         "method"
       ]
@@ -58540,7 +58540,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 218,
+      "line": 219,
       "targets": [
         "method"
       ]
@@ -58552,7 +58552,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 189,
+      "line": 190,
       "targets": [
         "method"
       ]
@@ -58642,7 +58642,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 181,
+      "line": 182,
       "targets": [
         "class"
       ]

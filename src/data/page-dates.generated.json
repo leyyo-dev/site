@@ -15,7 +15,7 @@
       "title": "OpenAPI and AsyncAPI documents",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/asserts/": {
       "title": "Asserts",
@@ -33,7 +33,7 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987588
+      "at": 1798000224
     },
     "/bucket/": {
       "title": "Object storage",
@@ -51,7 +51,7 @@
       "title": "Caches",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/call-context/": {
       "title": "Call context",
@@ -147,13 +147,13 @@
       "title": "Data protection",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/data-sources/": {
       "title": "How data sources work",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -207,7 +207,7 @@
       "title": "Document stores",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -267,7 +267,7 @@
       "title": "Error reports",
       "published": "2026-12-16",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/extend/": {
       "title": "Overview",
@@ -315,7 +315,7 @@
       "title": "Graph databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/graphql/": {
       "title": "GraphQL",
@@ -333,7 +333,7 @@
       "title": "Handlers and middleware",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987588
+      "at": 1798000224
     },
     "/health-metrics-traces/": {
       "title": "Health, metrics and traces",
@@ -345,7 +345,7 @@
       "title": "Record history",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -369,7 +369,7 @@
       "title": "The hub",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/iam/": {
       "title": "Security",
@@ -387,7 +387,7 @@
       "title": "Lazy loading",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987588
+      "at": 1798000224
     },
     "/legacy-systems/": {
       "title": "Legacy systems",
@@ -747,7 +747,7 @@
       "title": "MQTT",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/newsletter/": {
       "title": "Newsletter",
@@ -765,7 +765,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1798000224
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -795,7 +795,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/packages/": {
       "title": "Packages",
@@ -807,7 +807,7 @@
       "title": "Payments",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/personal-data/": {
       "title": "Personal data",
@@ -879,7 +879,7 @@
       "title": "Remote client",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797984160
+      "at": 1798000224
     },
     "/resilience/": {
       "title": "Retries and circuit breakers",
@@ -981,7 +981,7 @@
       "title": "Templates",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/test-containers/": {
       "title": "Test containers",
@@ -993,7 +993,7 @@
       "title": "Testing",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/text-tools/": {
       "title": "Text tools",
@@ -1058,8 +1058,8 @@
     "/tutorial-rentals/": {
       "title": "Tutorial: a rental service",
       "published": "2026-11-25",
-      "updated": "2026-12-03",
-      "at": 1796299208
+      "updated": "2026-12-23",
+      "at": 1798000224
     },
     "/tutorial-security/": {
       "title": "Tutorial: security",
@@ -1167,7 +1167,7 @@
       "title": "Wide-column databases",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797995984
+      "at": 1797996120
     },
     "/work-after-the-answer/": {
       "title": "Work after the answer",

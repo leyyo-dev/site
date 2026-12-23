@@ -30,6 +30,16 @@
         "code": "{\n  \"model\": \"Trail Blazer\",\n  \"since\": new Date(\"2024-05-01T00:00:00.000Z\")\n}"
       }
     ],
+    "remote-contract-unbranded": [
+      {
+        "label": "rider",
+        "code": "\"ada@velo.example\""
+      },
+      {
+        "label": "body",
+        "code": "\"{\\\"bikeId\\\":\\\"b-17\\\",\\\"rider\\\":\\\"ada@velo.example\\\"}\""
+      }
+    ],
     "remote-retry": [
       {
         "label": "answer.body",
