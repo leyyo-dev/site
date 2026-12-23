@@ -750,7 +750,7 @@ class BikeController {
     level: 'scale',
     label: 'Routes checked once, when the table is built',
     summary:
-      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `leyyo.core.InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in and whatever routes of other lengths were added between them. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same. Why a route without security is closed where the environment is production, staging or not stated: so a forgotten `@Authenticate` never ships an open route. The check is of HTTP routes only (`leyyo.server.route.unsecured` is a key of the server): a broker listener is not a route and is not closed for having no security decorator; `@Authenticate` on a listener method verifies a token the publisher sent with the message. Why a warning and not a failed start: a problem of one route never stops the service; that route is closed and the others serve.",
+      "The route table is checked as it is built, never per call: the same route twice, two routes one request can not tell apart (`/categories/:id` and `/categories/:slug`), a `:param` no field reads, body fields on a `GET` (proxies drop them), a 204 that declares an answer type (`@Output('undefined')` says it answers nothing, and that route stays open), and a route with neither security nor `@Public`. Each is a developer warning naming the handler, and the route it is about is closed: it answers 500 (a hidden `leyyo.core.InternalError` to the client), while the other routes run, so one mistake never takes the service down. A route without security is closed in production and staging, and in a process that states no environment (neither `DEPLOY_ENV` nor `NODE_ENV`; its start logs a warning); in development and test it is the warning only. Routes are matched by specificity, the same on every provider: a fixed part wins over a `:param` at the same place, whatever order they were written in and whatever routes of other lengths were added between them. A part of a path is fixed text, a parameter (`:name`), a parameter with a pattern (`:shelfId(\\d+)`: one part, whose decoded value the pattern must match as a whole) or, as the last part only, a wildcard (`*path`: the rest of the path, one part or more; its `@Path` value is the decoded parts joined with `/`). At one place they are tried in that order, fixed text, the parameter with a pattern, the parameter, the wildcard, never in the order the code wrote them, and alike on the own router, Express and Fastify. So `/shelves/:shelfId(\\d+)` and `/shelves/:name` live side by side: a value the pattern refuses goes on to the next route. A trailing `/` is no part, and a wildcard never takes an empty rest (`/files/` is no `/files/*path`). A pattern runs on what a client sends, so it is checked when the route is declared (`leyyo.http.invalid-path`, with the problem in its `problem` param): no slash, space, group or backreference, at most 100 characters, and it must compile; a wildcard in the middle of a path and an optional part are refused the same way. The `route` label of the metrics and the access log leaves the pattern out (`/shelves/:shelfId`), so the label stays the same when the pattern changes. `routePath` of `@leyyo/common-http` (`parse`, `problemOf`, `plain`, `patternOf`) is the one place that knows this syntax, for servers, clients and API documents, and `HttpRoute.params` names the wildcards too. In the example the start warns of the two category routes, of `:brandId` that `BrandDto` does not read, of `GET /stock/:bikeId` without security (it still answers in development) and of `DELETE /returns/:bikeId`, a 204 that declares an answer (the `POST` with `@Output('undefined')` answers its 204); `leyyo.core.security.none` adds that with no security layer attached the stock route is open to every caller all the same. Why a route without security is closed where the environment is production, staging or not stated: so a forgotten `@Authenticate` never ships an open route. The check is of HTTP routes only (`leyyo.server.route.unsecured` is a key of the server): a broker listener is not a route and is not closed for having no security decorator; `@Authenticate` on a listener method verifies a token the publisher sent with the message. Why a warning and not a failed start: a problem of one route never stops the service; that route is closed and the others serve.",
     examples: [
       {
         id: 'http-api-route-checks',
@@ -883,6 +883,77 @@ out('brand.status', brand.status); // :brandId never reached the field id
 
 const cancel = await request('DELETE /returns/b-17');
 out('cancel.status', cancel.status); // and no body
+await app.stop(); // hide`,
+      },
+      {
+        id: 'http-api-route-patterns',
+        title: 'Shelves by number, by name, and the files on them',
+        intro:
+          'The warehouse labels its shelves with numbers, but the old ones still carry names, and the scanned papers of a shelf sit in folders below it. One route takes a shelf by number, a second one by name, and a wildcard takes the path of a file. `\\d+` lets only digits into the first route; `top` goes on to the name route, whichever was written first. `request` stands for a client (hidden).',
+        kind: 'run',
+        logs: false,
+        code: `// src/warehouse/shelf.controller.ts
+import { Field, Input, Output } from '@leyyo/core';
+import { Get, Path } from '@leyyo/common-http';
+import { Public } from '@leyyo/security';
+import { Controller, HttpServerHost } from '@leyyo/server';
+import { testKit } from '@leyyo/test'; // hide
+
+class ShelfNameDto {
+  @Path()
+  @Field('leyyo.core.PlainText')
+  name!: string;
+}
+class ShelfDto {
+  @Path()
+  @Field('leyyo.core.PlainText')
+  shelfId!: string;
+}
+class ShelfFileDto {
+  @Path()
+  @Field('leyyo.core.PlainText')
+  shelfId!: string;
+
+  @Path()
+  @Field('leyyo.core.PlainText')
+  path!: string; // the parts of the wildcard, joined with /
+}
+
+@Controller({ path: '/shelves' })
+@Public()
+class ShelfController {
+  @Get('/:name')
+  @Input(ShelfNameDto)
+  @Output('string')
+  named(input: ShelfNameDto): string {
+    return \`shelf named \${input.name}\`;
+  }
+
+  @Get('/:shelfId(\\\\d+)')
+  @Input(ShelfDto)
+  @Output('string')
+  one(input: ShelfDto): string {
+    return \`shelf \${input.shelfId}\`;
+  }
+
+  @Get('/:shelfId(\\\\d+)/files/*path')
+  @Input(ShelfFileDto)
+  @Output('string')
+  file(input: ShelfFileDto): string {
+    return \`file \${input.path} of shelf \${input.shelfId}\`;
+  }
+}
+
+// hide-start
+const app = await testKit.app({ classes: [ShelfController, HttpServerHost] });
+const request = (line: string) => app.inject({ method: line.split(' ')[0], path: line.split(' ')[1] } as never);
+// hide-end
+const twelve = await request('GET /shelves/12'); // the pattern takes digits
+out('GET /shelves/12', twelve.body); // hide
+const top = await request('GET /shelves/top'); // refused by the pattern, so the name route
+out('GET /shelves/top', top.body); // hide
+const photo = await request('GET /shelves/12/files/2026/photo%20one.jpg'); // the rest, decoded
+out('GET /shelves/12/files/2026/photo%20one.jpg', photo.body); // hide
 await app.stop(); // hide`,
       },
     ],
@@ -1916,6 +1987,10 @@ export const HTTP_AUTHOR_MEMBERS: readonly { member: string; does: string }[] = 
     does: '`add(route)`, `match(method, path)` and `methodsOf(path)` (for `Allow`) for a provider without a router; the order by specificity it keeps, and the order Express is given its routes in',
   },
   {
+    member: 'routeShapeOf(path), routeParamNamesOf(path), routeParamNameOf(part)',
+    does: 'the shape of a route path with its names left out (`/files/*` for `/files/*path`, `/orders/:(\\d+)` for `/orders/:id(\\d+)`; two routes of one method with one shape take the same requests), the names of its parameters in order with a last wildcard among them, and the name of one part (`:id(\\d+)` is `id`, `*path` is `path`), for a provider that hands its framework the routes',
+  },
+  {
     member: 'replyPayload(reply), replyHeaders(reply)',
     does: 'the bytes or text of a reply with its media type (the version of the route from 2), and its headers with lists as arrays',
   },
@@ -1955,6 +2030,10 @@ export const HTTP_AUTHOR_MEMBERS: readonly { member: string; does: string }[] = 
   {
     member: 'joinPath(...parts)',
     does: "`@leyyo/common-http`: path parts joined with one `/` each, empty parts left out (`('/orders', '/:id')` is `/orders/:id`)",
+  },
+  {
+    member: 'routePath',
+    does: '`@leyyo/common-http`: the one reader of the path syntax (fixed text, `:name`, `:name(pattern)`, a last `*name`): `parse(path)` into `RoutePathPart`s, `problemOf(path)` for why a path is no route path, `plain(path)` without its patterns (the form of labels and logs), `patternOf(part)` the pattern of a part, anchored at both ends',
   },
   {
     member: 'declaredSourcesOf(cls), sourcesOf(route, cls)',

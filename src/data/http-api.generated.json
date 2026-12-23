@@ -180,6 +180,20 @@
         "code": "500"
       }
     ],
+    "http-api-route-patterns": [
+      {
+        "label": "GET /shelves/12",
+        "code": "\"shelf 12\""
+      },
+      {
+        "label": "GET /shelves/top",
+        "code": "\"shelf named top\""
+      },
+      {
+        "label": "GET /shelves/12/files/2026/photo%20one.jpg",
+        "code": "\"file 2026/photo one.jpg of shelf 12\""
+      }
+    ],
     "http-api-error-answers": [
       {
         "label": "standard.status",

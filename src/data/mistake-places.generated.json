@@ -304,11 +304,11 @@
         ],
         "streams": [
           "common-d1273",
-          "security-d197",
-          "security-d210",
           "server-d294"
         ],
         "route-checks": [
+          "security-d197",
+          "security-d210",
           "server-d289",
           "server-d305",
           "server-d307"

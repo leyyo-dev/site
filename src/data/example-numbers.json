@@ -900,7 +900,7 @@
       }
     },
     "http-api": {
-      "next": 31,
+      "next": 32,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -931,7 +931,8 @@
         "http-api-idempotency": { "n": 27 },
         "http-api-input-interface-headers": { "n": 28 },
         "http-api-route-options": { "n": 29 },
-        "http-api-input-for": { "n": 30 }
+        "http-api-input-for": { "n": 30 },
+        "http-api-route-patterns": { "n": 31 }
       }
     },
     "hub": {
