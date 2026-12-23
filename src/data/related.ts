@@ -21,6 +21,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/isolated-workers/': 'Isolated workers',
   '/host-root-files/': 'Host-root files',
   '/work-after-the-answer/': 'Work after the answer',
+  '/setup-reasons/': 'Setups with a reason',
   '/scheduled-entry-point/': 'Scheduled entry point',
   '/deprecating-an-api/': 'Deprecating an API',
   '/deprecations/': 'Deprecated objects',

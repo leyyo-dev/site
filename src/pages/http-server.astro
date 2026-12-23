@@ -65,7 +65,8 @@ const OPTIONS = [
   },
   {
     option: 'requestTimeoutMs, headersTimeoutMs, keepAliveTimeoutMs',
-    value: '300 s, 60 s, 72 s: a slow client can not hold a connection',
+    value:
+      '300 s, 60 s, 72 s: a slow client can not hold a connection; the 408 of headers that never arrived is answered in the application’s context, with its correlation id and without the `services` of a call inside the platform (server 2.0.140)',
   },
   {
     option: 'drainTimeoutMs',

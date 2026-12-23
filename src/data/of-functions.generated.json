@@ -1078,7 +1078,7 @@
       "signature": "(request: WsUpgradeRequest) => WsHandshake",
       "doc": "The handshake of an upgrade request.",
       "file": "workspaces/base/src/ws/provider.ts",
-      "line": 292
+      "line": 308
     },
     {
       "name": "hashOf",
@@ -1138,7 +1138,7 @@
       "signature": "(address: string) => string",
       "doc": "The host of an address as `check` reads it.",
       "file": "workspaces/core/src/infra/transport-policy.ts",
-      "line": 115
+      "line": 117
     },
     {
       "name": "idOf",
@@ -1738,7 +1738,7 @@
       "signature": "(path: string) => string[]",
       "doc": "The methods with a route for `path`, in the order they were added.",
       "file": "workspaces/base/src/server/router.ts",
-      "line": 295
+      "line": 317
     },
     {
       "name": "mssqlOf",
@@ -1948,7 +1948,7 @@
       "signature": "(ctx: HandlerContext) => Session",
       "doc": "The session of the call of `ctx`.",
       "file": "workspaces/session/src/sessions.ts",
-      "line": 245
+      "line": 246
     },
     {
       "name": "of",
@@ -2548,7 +2548,7 @@
       "signature": "(question: ParentQuestion) => Promise<ParentRecords | \"none\">",
       "doc": "The parents for the caller.",
       "file": "workspaces/security/src/record-parents.ts",
-      "line": 67
+      "line": 75
     },
     {
       "name": "of",
@@ -3088,7 +3088,7 @@
       "signature": "() => DeveloperError | undefined",
       "doc": "What a route of links made for one use needs at the start.",
       "file": "workspaces/base/src/server/signed-links.ts",
-      "line": 94
+      "line": 96
     },
     {
       "name": "rejectionCodeOf",
@@ -3416,7 +3416,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1436
+      "line": 1455
     },
     {
       "name": "shapeClassOf",
@@ -3966,7 +3966,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4149
+      "line": 4168
     },
     {
       "name": "viewOf",

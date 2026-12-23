@@ -117,7 +117,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798049389
+      "at": 1798057617
     },
     "/config/": {
       "title": "Config",
@@ -147,7 +147,7 @@
       "title": "Data protection",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798044142
+      "at": 1798057617
     },
     "/data-sources/": {
       "title": "How data sources work",
@@ -333,7 +333,7 @@
       "title": "Handlers and middleware",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798000373
+      "at": 1798057617
     },
     "/health-metrics-traces/": {
       "title": "Health, metrics and traces",
@@ -363,19 +363,19 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797987588
+      "at": 1798057617
     },
     "/hub/": {
       "title": "The hub",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1797996120
+      "at": 1798057617
     },
     "/iam/": {
       "title": "Security",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798049520
+      "at": 1798049615
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -399,7 +399,7 @@
       "title": "Lifecycle and shutdown",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798049520
+      "at": 1798049615
     },
     "/literal-catalog/": {
       "title": "Literal catalog",
@@ -459,7 +459,7 @@
       "title": "The manifest of a package",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798049520
+      "at": 1798049615
     },
     "/measured-abort/": {
       "title": "Measured: The client leaves mid-request",
@@ -572,8 +572,8 @@
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-23",
+      "at": 1798057617
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -638,8 +638,8 @@
     "/measured-roles/": {
       "title": "Measured: Roles and the current user",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-23",
+      "at": 1798057617
     },
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
@@ -765,7 +765,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-23",
-      "at": 1798049389
+      "at": 1798057617
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -783,7 +783,7 @@
       "title": "Outbox",
       "published": "2026-12-07",
       "updated": "2026-12-23",
-      "at": 1797982492
+      "at": 1798057617
     },
     "/overrider/": {
       "title": "Overrider",
@@ -795,13 +795,13 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798049389
+      "at": 1798057617
     },
     "/packages/": {
       "title": "Packages",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798044142
+      "at": 1798057617
     },
     "/payments/": {
       "title": "Payments",
@@ -843,7 +843,7 @@
       "title": "Providers and connections",
       "published": "2026-11-22",
       "updated": "2026-12-23",
-      "at": 1798015971
+      "at": 1798057617
     },
     "/pubsub/": {
       "title": "Pub/sub",
@@ -929,6 +929,12 @@
       "updated": "2026-11-22",
       "at": 1795353465
     },
+    "/setup-reasons/": {
+      "title": "Setups with a reason",
+      "published": "2026-12-23",
+      "updated": "2026-12-23",
+      "at": 1798057617
+    },
     "/sms/": {
       "title": "SMS",
       "published": "2026-11-22",
@@ -957,7 +963,7 @@
       "title": "Stereotype catalog",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1798044142
+      "at": 1798057617
     },
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",
@@ -1155,7 +1161,7 @@
       "title": "WebSocket",
       "published": "2026-11-25",
       "updated": "2026-12-23",
-      "at": 1797987588
+      "at": 1798057617
     },
     "/which-one/": {
       "title": "Which one to use",

@@ -1455,6 +1455,12 @@
         "queues-outbox": { "n": 26 }
       }
     },
+    "reasons": {
+      "next": 2,
+      "examples": {
+        "reasons-lock": { "n": 1 }
+      }
+    },
     "records": {
       "next": 17,
       "examples": {

@@ -221,6 +221,7 @@ export const GROUPS: readonly Group[] = [
     pages: [
       { link: '/config/', label: 'Config' },
       { link: '/settings/', label: 'Settings' },
+      { link: '/setup-reasons/', label: 'Setups with a reason' },
     ],
     planned: ['the central config server'],
   },

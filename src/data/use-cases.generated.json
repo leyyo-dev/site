@@ -3592,7 +3592,7 @@
                   "name": "a rolling session ends maxLifetimeMs after its creation however often it is used",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 587
+                  "line": 651
                 }
               ]
             }
@@ -3664,21 +3664,21 @@
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 618
+                  "line": 682
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 644
+                  "line": 708
                 },
                 {
                   "id": "caller-t230",
                   "name": "@CallerSessionId and @CallerSession read the store once per call",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 700
+                  "line": 764
                 }
               ]
             },
@@ -3706,14 +3706,14 @@
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 618
+                  "line": 682
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 644
+                  "line": 708
                 }
               ]
             }
@@ -3768,7 +3768,7 @@
                   "name": "a sweep the store never answers is given up after sweepTimeoutMs; the next one runs",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 507
+                  "line": 571
                 },
                 {
                   "id": "caller-t202",
@@ -3782,7 +3782,7 @@
                   "name": "a store that fails to save after the handler is logged; the call keeps its answer",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 566
+                  "line": 630
                 }
               ]
             }
@@ -3824,70 +3824,70 @@
                   "name": "a repeat gets the first answer again, exactly, and the handler ran once",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 225
+                  "line": 226
                 },
                 {
                   "id": "caller-t246",
                   "name": "two calls with one key at the same time run the handler once; the other gets 409",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 242
+                  "line": 243
                 },
                 {
                   "id": "caller-t247",
                   "name": "the key with another body is refused with 422, after the call and while it runs",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 265
+                  "line": 266
                 },
                 {
                   "id": "caller-t248",
                   "name": "the order of the body fields does not matter; another route parameter does",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 286
+                  "line": 287
                 },
                 {
                   "id": "caller-t250",
                   "name": "a call whose holder died is taken over once its lease ended",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 349
+                  "line": 350
                 },
                 {
                   "id": "caller-t251",
                   "name": "a 5xx frees the key: the repeat runs the handler again",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 374
+                  "line": 375
                 },
                 {
                   "id": "caller-t252",
                   "name": "a 4xx is kept: the repeat gets the same error without running the handler",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 397
+                  "line": 398
                 },
                 {
                   "id": "caller-t253",
                   "name": "a route that requires the key refuses a call without it with 400; others run it",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 412
+                  "line": 413
                 },
                 {
                   "id": "caller-t255",
                   "name": "keys are scoped by the caller and the tenant, never shared between them",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 433
+                  "line": 434
                 },
                 {
                   "id": "caller-t256",
                   "name": "@Pii fields are encrypted in the store and whole in the replay",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 522
+                  "line": 523
                 }
               ]
             },
@@ -3901,7 +3901,7 @@
                   "name": "a call whose holder died is taken over once its lease ended",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 349
+                  "line": 350
                 }
               ]
             },
@@ -3915,14 +3915,14 @@
                   "name": "@Pii fields are encrypted in the store and whole in the replay",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 522
+                  "line": 523
                 },
                 {
                   "id": "caller-t257",
                   "name": "without @leyyo/protect an answer with @Pii is sent but not stored; the key is freed",
                   "package": "@leyyo/caller-idempotency",
                   "file": "workspaces/idempotency/test/idempotency.test.ts",
-                  "line": 533
+                  "line": 534
                 }
               ]
             }
@@ -6454,7 +6454,7 @@
           "title": "The services of a monorepo run together with one command (2026-12-23)",
           "isPlanned": false,
           "line": 1247,
-          "body": "**Situation.** A monorepo holds an orders service, a billing service and the web API that calls\nboth. To try one screen the developer opens three terminals, starts Postgres and Redis, starts\neach service, finds that two of them want port 3000, and edits the `.env` of the web API until\n`ORDER_REMOTE_BASE_URL` points at the port orders happened to get. The next developer does it\nagain.\n\n**In NestJS.** `nest start <project>` runs one application of a monorepo; several are run with\n`concurrently`, `npm-run-all` or a `docker-compose.yml` the team writes and keeps. Nest has no\nremote of a contract, so nothing knows which service calls which; the addresses are `.env` values\nkept by hand. The servers are the team's compose file too.\n\n**What Leyyo offers.** `leyyo dev` at the root of the monorepo (or `leyyo dev orders web` for\nsome of them) gets the servers of all the services ready, each container once, checks that no two\nservices listen on one port, gives every service the local URL of the services its remotes call\nand runs all the `dev` scripts in one terminal.\n\n```bash\nleyyo dev\n# INFO  leyyo.cli.Dev  address  service=web key=ORDER_REMOTE_BASE_URL value=http://127.0.0.1:8041\n# orders | INFO  leyyo.server  listening  port=8041\n# web    | INFO  leyyo.server  listening  port=8042\n# web    | GET /orders 200 12ms\n```\n\n- The address is found from the code: the remote reads `config.get(OrderRemoteConfig).baseUrl`,\n  the section's key is `ORDER_REMOTE_BASE_URL`, and the one service whose controller serves\n  `OrderApi` is where it points. A call the code does not show so is named once in the caller's\n  package.json: `\"leyyo\": { \"dev\": { \"calls\": { \"BILLING_URL\": \"billing\" } } }`.\n- The address goes into the environment of the process, not into `.env`; a value the developer\n  set in `.env` (a staging service) stays and is reported.\n- Two services on one port are an error that names both, before a container or a process starts.\n- A service that ends is reported with its exit code; the others keep running. Ctrl-C stops them\n  all, each given time to drain; the containers stay for the next run. `--restart` starts a\n  service that failed again, after 1 s, 2 s, 4 s ... up to 30 s; without it nothing is started\n  again, so a broken script shows its error once instead of in a loop.\n- A service starts after the services it calls answer on their ports, so the web API's first\n  call does not meet an orders service that still boots. The order is read from the same\n  remotes as the addresses; a cycle and a service that is slow to answer are warnings, never a\n  stop.\n- Each process gets `OTEL_SERVICE_NAME` (its package name without the scope), so the traces of\n  the dashboard carry the names of the services, not one name for all.\n- A service the web API calls that is not part of the run (billing lives in another\n  repository) is named in the start summary with the variable to set\n  (`not in the run; no address given  service=web key=BILLING_REMOTE_BASE_URL`), instead of a\n  first call that fails against an empty address.\n- Inside the folder of one application, with `-w` or with one name, `leyyo dev` runs that one\n  service as before.\n\n**What it brings.**\n\n- One command and one terminal instead of a terminal per service and a wiki page of ports.\n- The addresses between services cannot go stale: they are computed on every run from the ports\n  the services really have.\n- The servers are shared as in production-like setups, one Postgres for the services that use\n  it, never a container per service.\n- Nothing new to keep: no compose file of the services, no process file, no second list of who\n  calls whom beside the remotes.",
+          "body": "**Situation.** A monorepo holds an orders service, a billing service and the web API that calls\nboth. To try one screen the developer opens three terminals, starts Postgres and Redis, starts\neach service, finds that two of them want port 3000, and edits the `.env` of the web API until\n`ORDER_REMOTE_BASE_URL` points at the port orders happened to get. The next developer does it\nagain.\n\n**In NestJS.** `nest start <project>` runs one application of a monorepo; several are run with\n`concurrently`, `npm-run-all` or a `docker-compose.yml` the team writes and keeps. Nest has no\nremote of a contract, so nothing knows which service calls which; the addresses are `.env` values\nkept by hand. The servers are the team's compose file too.\n\n**What Leyyo offers.** `leyyo dev` at the root of the monorepo (or `leyyo dev orders web` for\nsome of them) gets the servers of all the services ready, each container once, checks that no two\nservices listen on one port, gives every service the local URL of the services its remotes call\nand runs all the `dev` scripts in one terminal.\n\n```bash\nleyyo dev\n# INFO  leyyo.cli.Dev  address  service=web key=ORDER_REMOTE_BASE_URL value=http://127.0.0.1:8041\n# orders | INFO  leyyo.server  listening  port=8041\n# web    | INFO  leyyo.server  listening  port=8042\n# web    | GET /orders 200 12ms\n```\n\n- The address is found from the code: the remote reads `config.get(OrderRemoteConfig).baseUrl`,\n  the section's key is `ORDER_REMOTE_BASE_URL`, and the one service whose controller serves\n  `OrderApi` is where it points. A call the code does not show so is named once in the caller's\n  package.json: `\"leyyo\": { \"dev\": { \"calls\": { \"BILLING_URL\": \"billing\" } } }`.\n- The address goes into the environment of the process, not into `.env`; a value the developer\n  set in `.env` (a staging service) stays and is reported.\n- Two services on one port are an error that names both, before a container or a process starts.\n  When the cause is a `.env` nobody copied (the service has a `.env.example` with its port and\n  no `.env`, so it would listen on its default), the error names the file to copy.\n- A service that ends is reported with its exit code; the others keep running. Ctrl-C stops them\n  all, each given time to drain; the containers stay for the next run. `--restart` starts a\n  service that failed again, after 1 s, 2 s, 4 s ... up to 30 s; without it nothing is started\n  again, so a broken script shows its error once instead of in a loop.\n- A service starts after the services it calls answer on their ports, so the web API's first\n  call does not meet an orders service that still boots. The order is read from the same\n  remotes as the addresses; a cycle and a service that is slow to answer are warnings, never a\n  stop. A port that answers before its service was started (an earlier run still there,\n  another program) is named too, instead of counting as \"ready\" for those that wait.\n- Each process gets `OTEL_SERVICE_NAME` (its package name without the scope), so the traces of\n  the dashboard carry the names of the services, not one name for all.\n- A service the web API calls that is not part of the run (billing lives in another\n  repository) is named in the start summary with the variable to set\n  (`not in the run; no address given  service=web key=BILLING_REMOTE_BASE_URL`), instead of a\n  first call that fails against an empty address.\n- Inside the folder of one application, with `-w` or with one name, `leyyo dev` runs that one\n  service as before.\n\n**What it brings.**\n\n- One command and one terminal instead of a terminal per service and a wiki page of ports.\n- The addresses between services cannot go stale: they are computed on every run from the ports\n  the services really have.\n- The servers are shared as in production-like setups, one Postgres for the services that use\n  it, never a container per service.\n- Nothing new to keep: no compose file of the services, no process file, no second list of who\n  calls whom beside the remotes.",
           "labels": [
             {
               "id": "cli-u908",
@@ -6473,63 +6473,63 @@
                   "name": "every line carries the name of its service, padded to one width; stdout and stderr stay apart; colours only when asked",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 132
+                  "line": 135
                 },
                 {
                   "id": "cli-t898",
                   "name": "a service that fails is reported with its code and the others keep running; the run ends when all ended",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 174
+                  "line": 177
                 },
                 {
                   "id": "cli-t899",
                   "name": "a stop signal sends SIGTERM to every service and SIGKILL to one still there after the wait; a second signal kills at once; an end after a stop is no failure",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 203
+                  "line": 206
                 },
                 {
                   "id": "cli-t900",
                   "name": "every application of the monorepo runs; a server several need is made ready once, each .env gets the keys of its own drivers",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 463
+                  "line": 466
                 },
                 {
                   "id": "cli-t901",
                   "name": "two services on one port stop the command before anything starts, naming both; the port of a service is the one of its .env, else the default of its config section",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 509
+                  "line": 512
                 },
                 {
                   "id": "cli-t902",
                   "name": "a service whose remote calls the contract another serves gets its URL in the variable the remote reads, in the environment of its process; its .env is not touched and a value set there stays",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 558
+                  "line": 561
                 },
                 {
                   "id": "cli-t903",
                   "name": "calls of leyyo.dev names a called service the remotes do not show; two services that serve one contract give no address until calls picks one",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 597
+                  "line": 600
                 },
                 {
                   "id": "cli-t904",
                   "name": "names pick the services; an unknown name, a service without a dev script and two that set one server differently fail before anything starts; --stop stops the containers of all",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 666
+                  "line": 669
                 },
                 {
                   "id": "cli-t905",
                   "name": "the command: at the root of a monorepo it runs every application, in the folder of one or with one name that one alone; it fails when a service failed (real npm processes)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 730
+                  "line": 733
                 },
                 {
                   "id": "cli-t906",
@@ -6543,70 +6543,91 @@
                   "name": "real processes: each leads a group of its own, a stop reaches the process it started too, and the exit codes are theirs",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 244
+                  "line": 247
                 },
                 {
                   "id": "cli-t909",
                   "name": "the order of the services: a caller after those it calls; a name outside the run and a call to itself are left out; a cycle is named as a closed path and its members wait for none of it, the others keep their order",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 809
+                  "line": 812
                 },
                 {
                   "id": "cli-t910",
                   "name": "a service with after starts only once the port of each service it waits for answers; one nobody waits for is never asked; a stop while it waits ends the run without starting it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 864
+                  "line": 867
                 },
                 {
                   "id": "cli-t911",
                   "name": "a service that does not answer in time, or that ended before it did, is a warning and those that wait for it start anyway; one without a port counts as ready once started; services that wait for each other start together and the cycle is named",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 923
+                  "line": 926
                 },
                 {
                   "id": "cli-t912",
                   "name": "with isRestart a service that failed is started again, each wait twice the one before up to the longest; one that ended with 0 or could not be started is not; the last end counts and carries the restarts",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 999
+                  "line": 1002
                 },
                 {
                   "id": "cli-t913",
                   "name": "a service that stayed up long enough waits the first wait again after its next crash; a stop while a service waits to be started again ends the run, and its failure stays",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1056
+                  "line": 1059
                 },
                 {
                   "id": "cli-t914",
                   "name": "a service starts after the services it was given the address of answer on their ports; an address the developer kept and isOrdered false make no order; two that call each other are named and start together",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1092
+                  "line": 1095
                 },
                 {
                   "id": "cli-t915",
                   "name": "every process gets OTEL_SERVICE_NAME: its package name without the scope, the one of its .env when that sets it; a name the shell sets for all is not passed on",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1172
+                  "line": 1175
                 },
                 {
                   "id": "cli-t916",
                   "name": "a remote whose contract no service of the run serves and a calls entry of a service outside the run get no address; each is named with the variable to set and whether the developer set it; the addresses given are http",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1211
+                  "line": 1214
                 },
                 {
                   "id": "cli-t917",
                   "name": "the command: --restart starts a dev script that failed again and the command succeeds once it ends with 0; without it the command fails; --no-wait starts a caller without waiting (real npm processes)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1276
+                  "line": 1279
+                },
+                {
+                  "id": "cli-t959",
+                  "name": "the port of a service others wait for that answers before the service was started is held by something else: the service is named in portHeld, it and those that wait for it start at once and the port is not asked again; a free port is waited for as before; a stop while the port is asked starts nothing",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/dev-services.test.ts",
+                  "line": 1312
+                },
+                {
+                  "id": "cli-t960",
+                  "name": "a real SIGINT to the process of the runner, as Ctrl-C of a terminal sends it: every service gets SIGTERM in its own group and drains, the process they started ends too, the run answers stoppedBy without a failure and the process ends with 0; a process that exits another way leaves no service behind",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/dev-services.test.ts",
+                  "line": 1409
+                },
+                {
+                  "id": "cli-t961",
+                  "name": "two services on one port because one has no .env beside a .env.example that names a port: the refusal names the example to copy and its port; with a .env, or an example without a port, it names the port to set",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/dev-services.test.ts",
+                  "line": 1529
                 }
               ]
             }
@@ -6617,7 +6638,7 @@
           "slug": "cli-u949",
           "title": "A manifest says which class it means, across packages (2026-12-23)",
           "isPlanned": false,
-          "line": 1309,
+          "line": 1312,
           "body": "**Situation.** A tool reads the manifest of a package to learn what an error extends, which DTO a\nroute takes, which entity a relation points to. The manifest said `BadRequestError`, `PageQuery`,\n`Brand`: names without their package. Two packages may each have a `Plain` or a `BaseJob`, and a\nreader that follows `extends` over three packages could only match by name and hope.\n\n**In NestJS.** There is no static description of a package. The Swagger plugin and the CLI read\nthe TypeScript program of one application; nothing names a class of a library outside it.\n\n**What Leyyo offers.** Every reference of a manifest has one of three forms: `OrderDto` (the same\npackage), `leyyo.core.BadRequestError` (another namespace, by its FQN), `@leyyo/sql/SqlDriverBase`\nor `kafkajs/Kafka` (another package, a class without an FQN). The name is the one the package\nexports, whatever alias the import gave it; a subpath stays (`@leyyo/core/testing/TestStage`); a\ndefault export is `@package/default`. `manifestRef` of `@leyyo/cli-manifest` reads them and\nresolves one over the manifests at hand.\n\n**What it brings.**\n\n- `leyyo doctor` follows the class decorators a class inherits through the right classes: a\n  namesake of another package is another class.\n- `leyyo gen` finds the handler an undecorated override takes over from a base class two packages\n  up, by the reference of each parent.\n- `leyyo dev` gives a service the address of the one that serves the contract its remote imports\n  from that service's package; a contract of the same name in a third service is not mistaken\n  for it.\n- A site or an agent that lists what extends `leyyo.core.ConflictError` asks for one string.\n- The form is the one `fields[].type` already has, so a reader learns one rule.\n\n**Why this shape.** No second property (`parentFqn`): two fields that say the same thing drift.\nA class without an FQN still needs a name that is unique across packages, and the package with\nthe exported name is the one every importer already writes. A package therefore cannot hold two\nclasses of one name: `leyyo-build manifest` refuses it and names both files and lines.",
           "labels": [
             {
@@ -6672,7 +6693,7 @@
                   "name": "a remote that calls the contract of another package finds the service that defines it, by the reference; a namesake contract of a third service is another contract",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 643
+                  "line": 646
                 },
                 {
                   "id": "cli-t942",
@@ -6732,7 +6753,7 @@
           "slug": "cli-u958",
           "title": "A service starts without reading its whole manifest (2026-12-23)",
           "isPlanned": false,
-          "line": 1345,
+          "line": 1348,
           "body": "**The rule.** A running service reads only the summary at its start; the details of the manifest\nare read only when a developer asks for them.\n\n**The problem.** The manifest of a package lists every class, route, field and usage; for a large\npackage it is hundreds of kilobytes. A service read and parsed it at every start, for two values:\nthe namespace the package was built with and its project group.\n\n**What the build does.** `leyyo-build manifest` writes `dist/leyyo.summary.json` beside the\nmanifest, from the manifest it has just built: `version`, `package`, `namespace`, `project`, and\nnothing else. Both ship in `dist`.\n\n```json\n{\n  \"version\": 1,\n  \"package\": { \"name\": \"@acme/orders\", \"version\": \"1.2.3\" },\n  \"namespace\": { \"prefix\": \"acme.orders\", \"derivedFrom\": \"@acme/orders\" },\n  \"project\": \"shop\"\n}\n```\n\n**What it brings.**\n\n- The start of a service reads a file of a few lines per package, whatever the package holds.\n- `leyyo doctor`, `leyyo gen`, `leyyo search`, a site or an agent still read the full manifest,\n  when a developer asks.\n- The two files cannot drift unnoticed: `leyyo doctor` names a missing or differing summary with\n  its fix (the build), and `leyyo publish` refuses to publish such a package.",
           "labels": [
             {
@@ -6791,7 +6812,7 @@
           "slug": "cli-u62",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 1377,
+          "line": 1380,
           "body": "- Builds are plain `npm run build` (tsc, then `leyyo-build manifest`), like `nest build`;\n  `leyyo minify` runs terser over `dist` with class and function names kept.\n- `leyyo start` and `nest start --watch` both run the application in development.\n- `--help` on every command prints its description and never runs it.",
           "labels": [
             {
@@ -11553,35 +11574,35 @@
                   "name": "a DTO given as the fields is masked by its class, as under a key; also as fixed fields of child",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/log.test.ts",
-                  "line": 1316
+                  "line": 1331
                 },
                 {
                   "id": "common-t1420",
                   "name": "a DTO given as the fields stays masked through a writer and in a line held before the config loads",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/log.test.ts",
-                  "line": 1329
+                  "line": 1344
                 },
                 {
                   "id": "common-t1421",
                   "name": "plain objects as fields keep their behaviour: merged with child fields, later keys win, child fields fixed",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/log.test.ts",
-                  "line": 1356
+                  "line": 1371
                 },
                 {
                   "id": "common-t1422",
                   "name": "error params given as a DTO are masked by its class in the line and in the public JSON, also when wrapping",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/log.test.ts",
-                  "line": 1374
+                  "line": 1389
                 },
                 {
                   "id": "common-t1423",
                   "name": "the params of a developer warning given as a DTO are masked by its class",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/log.test.ts",
-                  "line": 1388
+                  "line": 1403
                 }
               ]
             }
@@ -13017,28 +13038,28 @@
                   "name": "a payload of another purpose is invalid",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 99
+                  "line": 108
                 },
                 {
                   "id": "protect-t22",
                   "name": "the first key is active at once, wrapped in the store",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 271
+                  "line": 280
                 },
                 {
                   "id": "protect-t23",
                   "name": "rotation: a new key before expiry, the default after the delay, old payloads still read",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 291
+                  "line": 300
                 },
                 {
                   "id": "protect-t26",
                   "name": "revocation: payloads of the key fail, a new default is made at once",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 338
+                  "line": 347
                 },
                 {
                   "id": "caller-t77",
@@ -13052,7 +13073,7 @@
                   "name": "a payload is bound to its field and tenant; the cache keeps it (site card encrypted-fields)",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 231
+                  "line": 242
                 },
                 {
                   "id": "protect-t44",
@@ -13073,14 +13094,14 @@
                   "name": "a payload of a key the ring does not know fails and reloads the ring",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 197
+                  "line": 206
                 },
                 {
                   "id": "protect-t28",
                   "name": "two pods making the first key at once leave one key and one default",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 386
+                  "line": 395
                 },
                 {
                   "id": "caller-t79",
@@ -13101,21 +13122,21 @@
                   "name": "missing or wrong master keys are developer errors, without their values",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 730
+                  "line": 739
                 },
                 {
                   "id": "protect-t34",
                   "name": "a ring without a store loads from a memory main in test, refused in production without a reason",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 819
+                  "line": 828
                 },
                 {
                   "id": "entity-t138",
                   "name": "an entity with encrypted fields without data protection is a developer error at start",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 202
+                  "line": 213
                 }
               ]
             }
@@ -13146,21 +13167,21 @@
                   "name": "warns on a type nobody defines below a known namespace",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 74
+                  "line": 99
                 },
                 {
                   "id": "common-t482",
                   "name": "warns on the required keys set in no env file, at their fields",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 226
+                  "line": 251
                 },
                 {
                   "id": "common-t483",
                   "name": "the fix adds the key to .env.example",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 237
+                  "line": 262
                 },
                 {
                   "id": "common-t1175",
@@ -13202,14 +13223,14 @@
                   "name": "a package without env files is not checked",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 249
+                  "line": 274
                 },
                 {
                   "id": "common-t487",
                   "name": "loads nothing of the core: only node:, its own folder and the pure key-name",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 301
+                  "line": 326
                 },
                 {
                   "id": "common-t1177",
@@ -13759,21 +13780,21 @@
                   "name": "the round leyyo.delayed of scheduledRounds ticks the untimed runner from the start until the drain",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 650
+                  "line": 719
                 },
                 {
                   "id": "delayed-t76",
                   "name": "the round of scheduledRounds runs nothing while the runner keeps its own timer",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 670
+                  "line": 739
                 },
                 {
                   "id": "webhook-t133",
                   "name": "the round leyyo.webhook of scheduledRounds sends for the untimed sender from the start until the drain",
                   "package": "@leyyo/webhook",
                   "file": "workspaces/base/test/webhooks.test.ts",
-                  "line": 751
+                  "line": 752
                 },
                 {
                   "id": "scheduler-t274",
@@ -13794,14 +13815,14 @@
                   "name": "a round of the timer is pending work of backgroundWork until it ends",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 683
+                  "line": 752
                 },
                 {
                   "id": "webhook-t134",
                   "name": "a round of the timer is pending work of backgroundWork until it ends",
                   "package": "@leyyo/webhook",
                   "file": "workspaces/base/test/webhooks.test.ts",
-                  "line": 771
+                  "line": 772
                 },
                 {
                   "id": "flow-t223",
@@ -13822,14 +13843,14 @@
                   "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 540
+                  "line": 604
                 },
                 {
                   "id": "file-t133",
                   "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
                   "package": "@leyyo/file-chunked",
                   "file": "workspaces/chunked/test/setup.test.ts",
-                  "line": 199
+                  "line": 264
                 },
                 {
                   "id": "app-t173",
@@ -14490,7 +14511,7 @@
                   "name": "lines written while the application starts wait for the log setup",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/log.test.ts",
-                  "line": 1256
+                  "line": 1271
                 },
                 {
                   "id": "common-t705",
@@ -14763,6 +14784,24 @@
           "isPlanned": false,
           "line": 3266,
           "body": "**Situation.** A service starts in a pod. Two things of its build matter then: the namespace its\nFQNs were built with (a renamed package must not change them silently) and its project group (the\nimage has no monorepo to read it from). Both stood in `dist/leyyo.manifest.json`, the catalog of\nthe whole package: 139 KB for `@leyyo/core`, read and parsed for two keys.\n\n**What Leyyo offers.** The build writes `dist/leyyo.summary.json` beside the manifest: `version`,\n`package` (`name`, `version`), `namespace` (`prefix`, `derivedFrom`) and `project`.\n`namespaceTool.lockOf` and `readProject` read only that file (common-t2088, common-t2089).\n\n**Why this shape.** A start should do nothing a developer did not ask for (see \"Start reports\nonly when the application asks\"): the manifest's details are for a developer who asks\n(`memberOnlyReport.log()`, the editor), the summary is for the running service. There is no\nfallback to the manifest and no branch for an older manifest's `fqnPrefix`: a package without a\nsummary behaves as one without a manifest did, no lock and no project from the build\n(common-t2090), and a broken summary counts as none (common-t2091), as a broken manifest did. The\ngain is small and measured, not guessed: about 13 µs against about 300 µs a read\n(`workspaces/core/bench/summary.bench.ts`; Apple M3 Max, Node.js 26.12.1, 2026-12-23). Decided by\nthe user on 2026-12-23.",
+          "labels": []
+        },
+        {
+          "id": null,
+          "slug": "a-refused-call-is-quiet-on-the-defaults-2026-12-23",
+          "title": "A refused call is quiet on the defaults (2026-12-23)",
+          "isPlanned": false,
+          "line": 3287,
+          "body": "**Situation.** A public service answers many 404 and 422: a crawler asks for paths that do not\nexist, a form is sent half filled. Its log runs at `info`. Since 2026-12-17 every such call wrote\nits `handler finished` line at `info`, so the log filled with the callers' mistakes, and so did a\ncall whose client went away before the answer.\n\n**What Leyyo offers.** A call refused by a client error writes nothing at `info`: its duration line\nhas the level of its duration kind like any other call (`debug` when it was quick) and still\ncarries the `status`, and the error itself stays the `debug` line `handler refused the call`. A 5xx\nstill writes `handler failed` at `error` (common-t2095), and a call whose caller left writes no\nline at `info` either, also when the handler rethrows the reason of its signal (common-t2096). A\nteam that wants refused calls in its log turns on the access line of the server, which carries the\nstatus of every answer.\n\n**Why this shape.** A refusal is the caller's mistake, not an event of the service; the line also\ncost most of a refused call (21 µs against 6 µs a 404 in `workspaces/core/bench/request.bench.ts`;\nApple M3 Max, Node.js 26.12.1, 2026-12-23). Decided by the user on 2026-12-23, back to the\nbehaviour before 2026-12-17.",
+          "labels": []
+        },
+        {
+          "id": null,
+          "slug": "what-a-call-left-read-without-entering-it-again-2026-12-23",
+          "title": "What a call left, read without entering it again (2026-12-23)",
+          "isPlanned": false,
+          "line": 3307,
+          "body": "**Situation.** A transport answers a call and needs what the call left in its context: the language\na middleware set, for `Content-Language`; a preference the handler applied. `invoke` has answered\nby then, so the transport is outside the call's context and had to enter it again\n(`asl.capture()` and a run in it) for a few reads.\n\n**What Leyyo offers.** `plan.invoke(raw, prepare, after)`: `after(ctx)` runs in the call's context\nonce the call ended, after its outcome is written and before `invoke` answers; what it throws is\nlogged, never thrown (common-t2099).\n\n**Why this shape.** The call is still in its context when it ends, so the read costs nothing\nthere; entering a context again is a switch of the async storage each way (5.57 against 5.26 µs a\ncall in `workspaces/core/bench/request.bench.ts`; Apple M3 Max, Node.js 26.12.1, 2026-12-23). A\ncapture whose keys are read from outside was the other way; it would need a reader per rule set\n(the language, the preferences), where `after` reuses the getters as they are. A proposal of the\nsession that works the todo (server-532), not decided by the user.",
           "labels": []
         }
       ]
@@ -18691,7 +18730,7 @@
           "title": "The outbox relay and the trash purge on a platform cron (2026-11-28)",
           "isPlanned": false,
           "line": 1377,
-          "body": "**Situation.** A service runs on an edge runtime (Cloudflare Workers) or as a Kubernetes CronJob:\nnothing runs between two calls, so the relay's loop and the trash purge never come round,\nand the outbox fills while the trash is never emptied.\n\n**In NestJS.** `@nestjs/schedule` runs `@Cron` and `@Interval` methods on timers of a long-lived\nprocess; on a cron platform the application writes its own entry point that calls each job by\nhand, with no deadline and no shared order.\n\n**What Leyyo offers.** `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds`\nof `@leyyo/core`; the platform's handler calls `scheduledRounds.run({ at, cron, deadline,\nwaitUntil })`, and every loop added with `entityLoops.add` is ticked once (`tick` is required on\nan `EntityLoop`): `relay.tick(deadline)` drains the outbox batch by batch, `worker.tick(deadline)`\npurges the trash at most once per `TrashSettings.intervalMs`. Under `isolateBackgroundWorkHost`\nthe ticks are the only way the loops run: a started loop runs no round of its own there.\n\n```ts\nconst worker = new EntityWorker();\nentityLoops.add(worker);\nEntityOutbox.create()\n  .configure({ handlers: [worker] })\n  .attach(); // without a broker\n// in the Workers `scheduled` handler\nawait scheduledRounds.run({ at: new Date(controller.scheduledTime), cron: controller.cron });\n```\n\n**What it brings.**\n\n- One setup for a long-lived pod and a cron platform: a started loop does nothing at a tick, so\n  the same code runs both ways without doing the work twice.\n- No work starts after the deadline of the invocation; what is left goes at the next tick.\n- A failed tick is logged and the other loops still run; the purge keeps its interval even when\n  the cron ticks every minute.",
+          "body": "**Situation.** A service runs on an edge runtime (Cloudflare Workers) or as a Kubernetes CronJob:\nnothing runs between two calls, so the relay's loop and the trash purge never come round,\nand the outbox fills while the trash is never emptied.\n\n**In NestJS.** `@nestjs/schedule` runs `@Cron` and `@Interval` methods on timers of a long-lived\nprocess; on a cron platform the application writes its own entry point that calls each job by\nhand, with no deadline and no shared order.\n\n**What Leyyo offers.** `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds`\nof `@leyyo/core`; the platform's handler calls `scheduledRounds.run({ at, cron, deadline,\nwaitUntil })`, and every loop added with `entityLoops.add` is ticked once (`tick` is required on\nan `EntityLoop`): `relay.tick(deadline)` drains the outbox batch by batch, `worker.tick(deadline)`\npurges the trash at most once per `TrashSettings.intervalMs`. Under `isolateBackgroundWorkHost`\nthe ticks are the only way the loops run: a started loop runs no round of its own there. The\none-time job of `new EntityWorker({ encryptsStored: true })` runs at the ticks there too, within\nthe deadline, each tick going on after the last record the one before handled.\n\n```ts\nconst worker = new EntityWorker();\nentityLoops.add(worker);\nEntityOutbox.create()\n  .configure({ handlers: [worker] })\n  .attach(); // without a broker\n// in the Workers `scheduled` handler\nawait scheduledRounds.run({ at: new Date(controller.scheduledTime), cron: controller.cron });\n```\n\n**What it brings.**\n\n- One setup for a long-lived pod and a cron platform: a started loop does nothing at a tick, so\n  the same code runs both ways without doing the work twice.\n- No work starts after the deadline of the invocation; what is left goes at the next tick.\n- A failed tick is logged and the other loops still run; the purge keeps its interval even when\n  the cron ticks every minute.",
           "labels": [
             {
               "id": "entity-u649",
@@ -18721,7 +18760,7 @@
           "slug": "entity-u650",
           "title": "A client per request is never kept by a record store (2026-11-28)",
           "isPlanned": false,
-          "line": 1414,
+          "line": 1416,
           "body": "**Situation.** A SQL database or a document store runs with a client per request\n(`connectionScope: 'request'`), because the runtime forbids reusing a socket across requests. An\nentity adapter that keeps the driver's client beyond a request (a statement, a transaction's\nconnection) would use the socket of a finished request and fail at random.\n\n**In NestJS.** TypeORM and Mongoose keep one pool for the process; a client per request is wired\nby hand, and nothing tells a repository that the client it holds belongs to a request.\n\n**What Leyyo offers.** `store.connectionScope` tells the scope of the store's connection, and an\nadapter lists the scopes it runs on (`connectionScopes`, `process` only today). A connection\nwhose scope its adapter does not run stops the start with `leyyo.record.store.unsupported-scope`,\nwhich names the store, the adapter, the scope and the scopes it runs on.\n\n**What it brings.**\n\n- The mismatch shows at the start, before the connection is opened, never as a broken socket on\n  a user's call.\n- An adapter made for a client per request says so in one getter; the others stay safe without a\n  change.",
           "labels": [
             {
@@ -18745,7 +18784,7 @@
           "slug": "entity-u667",
           "title": "The kind of a relation, written out and never stored (2026-12-02)",
           "isPlanned": false,
-          "line": 1438,
+          "line": 1440,
           "body": "**Situation.** Velo's sales service draws its model for a review: an order has a company, a\ncompany profile belongs to exactly one company, an order has tags. The reviewer asks which side is\n\"many\", and where a company's orders are; the answer is only in the developers' heads, and a\n`kind: 'one-to-one'` option written next to the relation would one day disagree with the `@Unique`\nthat really makes it one.\n\n**In NestJS.** TypeORM asks for the kind as the decorator itself (`@ManyToOne`, `@OneToOne`,\n`@OneToMany`, `@ManyToMany`), and the uniqueness of a one-to-one is a separate `@JoinColumn` and\nindex that may not match it; Mongoose has no kind at all, only `ref`.\n\n**What Leyyo offers.** The kind follows from what is stored: `@Relation(() => Company)` is\n`many-to-one`, with `@Unique()` `one-to-one`, with `isMany: true` `many-to-many`. The side that\nis not stored is named with `@Inverse(() => Order, 'company') orders` on `Company`, read as\n`one-to-many`. The kind is in the definition (`relation.kind`), the graph's edges, the models\nannounced to the entity hooks and the JSON Schema of the field\n(`x-leyyo.relation: { target, kind, role }`), so OpenAPI shows it with no extra work. An inverse\nthat names a field that is no relation back to its entity stops the start\n(`leyyo.entity.invalid-inverse`).\n\n**What it brings.**\n\n- One source for the kind: the option that makes a relation unique is the one that makes it\n  one-to-one.\n- Documents, diagrams and generated clients see both sides of a relation, the stored and the\n  inverse one, without a join table or a second copy of the ref.\n- A typo in an inverse shows at the start, not as an empty list in a diagram.",
           "labels": [
             {
@@ -18797,7 +18836,7 @@
           "slug": "entity-u668",
           "title": "A parent owns its children: `role: 'parent'` (2026-12-02)",
           "isPlanned": false,
-          "line": 1469,
+          "line": 1471,
           "body": "**Situation.** An order line belongs to its order: when the order goes to the trash its lines go\nwith it, and a line follows its order's ref. A line's tag is only an association. Both are\n`@Relation`s, and the developer spelled `onDelete: 'cascade', mode: 'current'` on every line-like\nrelation, while a reader of the model could not tell ownership from a peer that happens to\ncascade. A folder tree had the same problem with its `parent`.\n\n**In NestJS.** TypeORM's `onDelete: 'CASCADE'` and `cascade: true` are database and save options;\nnothing says which side owns the other, and a tree needs `@Tree` with its own tables or columns.\n\n**What Leyyo offers.** `@Relation(() => Order, { role: 'parent' })`, seen from the child, `peer` by\ndefault. A parent defaults `onDelete` to `cascade` and `mode` to `current`; the options given win\n(`{ role: 'parent', onDelete: 'keep' }` keeps a line whose order is gone). A parent is single. A\nparent relation to the same entity is a tree, with `@Inverse(() => Folder, 'parent') children`\nfor the other side. The role is in the definition, the graph, the announced models and the JSON\nSchema next to the kind.\n\n**What it brings.**\n\n- Ownership is said once, by name; the delete and follow behaviour come with it.\n- Documents and diagrams draw a part of a whole apart from an association.\n- A tree is a plain relation: trashing a node trashes its subtree, with no tree\n  tables.",
           "labels": [
             {
@@ -18842,7 +18881,7 @@
           "slug": "entity-u952",
           "title": "Quantities in every unit of their kind (2026-12-18, todo entity-654)",
           "isPlanned": false,
-          "line": 1496,
+          "line": 1498,
           "body": "**Situation.** A shop sells parcels weighed in kilograms and in pounds, fabric by the metre and by\nthe yard. A list sorted by weight, a filter \"under 5 kg\" or a report of the total weight needs one\nunit, but every record keeps the unit it was entered in.\n\n**In NestJS.** Nothing built in: a service converts by hand before it writes (often into a second\ncolumn), or every query converts with a `CASE` per unit; libraries such as `convert-units` only\nconvert values.\n\n**What Leyyo offers.** `@Units('weight')` on a field of the entity: clients write\n`{ unit: { id: 'lb' }, quantity: 1 }`, the repository stores the quantity in every unit of the\nkind (`values`), at fixed factors, on every write of the field. The kinds `weight`, `length`,\n`volume` and `area` and their units are literals of `@leyyo/entity-types`, shared with front ends;\n`unitTable` converts at the same factors.\n\n**What it brings.**\n\n- Lists, filters and reports use one unit (`weight.values.kg`) whatever unit a record was entered in.\n- The unit the user entered stays as entered, with its quantity.\n- A wrong unit is `InvalidUnitError` (422), never a silent conversion.",
           "labels": [
             {
@@ -18887,7 +18926,7 @@
           "slug": "entity-u953",
           "title": "Entities on SQLite, with no server (2026-12-18, todo entity-551)",
           "isPlanned": false,
-          "line": 1520,
+          "line": 1522,
           "body": "**Situation.** A tutorial, a tool or a small service of one process wants entities (refs, trash,\nhistory, unique keys) but no database server: no container to start, no password to set. The\nrentals tutorial of the site used plain `@leyyo/sql-sqlite` with migrations for lack of a store.\n\n**In NestJS.** TypeORM or Prisma on SQLite, with an entity class per table and migrations for its\ncolumns; the repository logic (soft delete, revisions, outbox) is the application's own.\n\n**What Leyyo offers.** `@leyyo/record-sqlite` (leyyo/record-mono): the record store on SQLite over\n`@leyyo/sql-sqlite`, the built-in `node:sqlite`, so nothing native to install.\n`SqlSqlite.create('main').configure({ file: './data/app.db' }).attach()` and\n`SqliteRecordStore.create().attach()` are the whole setup; a test takes `':memory:'`. A collection\nis a table `(key, value JSON text, cas)`; conditions, orders and groups run in SQLite's JSON\nfunctions; unique keys are expression indexes; a transaction holds the one connection, so the\nrepository's write, its unique keys, trash and outbox event go in together.\n\n**What it brings.**\n\n- The same entities and repositories as on PostgreSQL, so an application moves to a server store by\n  changing two lines of setup.\n- Tests of the repositories without a container: the shared record suites and the repository tests\n  of `@leyyo/entity` pass on a database in memory.\n- Its limits are stated, not hidden: one process writes at a time (a transaction holds the\n  database), claims take the CAS loop, and a list index makes nothing.",
           "labels": [
             {
@@ -18946,7 +18985,7 @@
           "slug": "entity-u960",
           "title": "An encrypted value that cannot be moved to another record (2026-12-18, todo protect-5)",
           "isPlanned": false,
-          "line": 1548,
+          "line": 1550,
           "body": "**Situation.** A clinic keeps the IBAN of each patient encrypted. Someone with write access to the\ndatabase (a support tool, a leaked replica credential) copies the payload of a rich patient's IBAN\ninto their own record of the same clinic, so refunds go to that account; the payload is genuine,\nso it decrypts.\n\n**In NestJS.** Column encryption (TypeORM transformers, Prisma middleware) encrypts the value\nalone; nothing ties it to its row, so a copied cipher text decrypts anywhere the key is.\n\n**What Leyyo offers.** The payload of an `@Encrypted` field is bound to its record: the record id\nis the last purpose of its chain, after the entity, the field and the isolation values, so a copy\nin another record fails with `ProtectedPayloadInvalidError`. Records written before are read as\nthey are; their next write, or one run of `encryptStored` after the deploy, binds them.\n\n**What it brings.**\n\n- A payload is good for one field of one record of one tenant, and nowhere else.\n- The migration is the job the application already runs for encrypted fields, in place, under\n  the CAS of each record, without hooks and without moving `updatedAt`.",
           "labels": [
             {
@@ -18959,28 +18998,28 @@
                   "name": "a payload is bound to its record: moved to another record of the same tenant it cannot be read",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 545
+                  "line": 700
                 },
                 {
                   "id": "entity-t956",
                   "name": "a payload written without the record id is read, bound at the next write and by encryptStored",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 560
+                  "line": 715
                 },
                 {
                   "id": "entity-t910",
                   "name": "encryptStored protects the clear values of every isolation, trashed records too; null, missing and payloads stay",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 447
+                  "line": 458
                 },
                 {
                   "id": "entity-t911",
                   "name": "a value of the form of a payload that opens with no purpose stays and is logged without its value",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 488
+                  "line": 499
                 }
               ]
             }
@@ -18991,7 +19030,7 @@
           "slug": "entity-u961",
           "title": "Finding a record by a value that is stored encrypted (2026-12-18, todo protect-45)",
           "isPlanned": false,
-          "line": 1571,
+          "line": 1573,
           "body": "**Situation.** A CRM keeps a customer's e-mail address encrypted, but the support desk types an\naddress to find the customer, and an import looks up the existing customer by it.\n\n**In NestJS.** Either the address is kept in clear next to the cipher text, or the application\nadds a hash column by hand, often an unkeyed SHA-256 that anyone with the table reverses by\nhashing the addresses they know, and keeps it in step with the key rotation itself.\n\n**What Leyyo offers.** `@Encrypted({ isSearchable: true })`: every write keeps a blind index of\nthe value (an HMAC under a key of the same ring, narrowed by the entity, the field and the\ntenant), and a list filter `eq`, `in`, `not-eq` or `not-in` of the field is turned into a filter\nof the index under every key not revoked, so a record indexed before a rotation is still found.\n`encryptStored` adds the index to records written before the field became searchable.\n\n**What it brings.**\n\n- Exact search on a value the store never holds in clear; a stolen table alone gives no address\n  back, since an index cannot be tried without the data key.\n- The same keys, rotation and revocation as the payload; no second secret to keep.\n- Its limits are stated: equal values show as equal, other operators and sorting are refused,\n  and the application stores one spelling of a value.",
           "labels": [
             {
@@ -19004,21 +19043,21 @@
                   "name": "a searchable encrypted field keeps a blind index and is found by eq and in, never in clear",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 623
+                  "line": 778
                 },
                 {
                   "id": "entity-t958",
                   "name": "other operators, sorting, a field that is not searchable and a filter across isolations are refused",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 659
+                  "line": 814
                 },
                 {
                   "id": "entity-t959",
                   "name": "after a key rotation older indexes are still found; encryptStored adds a missing index",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 691
+                  "line": 846
                 }
               ]
             }
@@ -19029,7 +19068,7 @@
           "slug": "entity-u967",
           "title": "Telling a customer that the order shipped, on the channels they chose (2026-12-18, todo entity-23)",
           "isPlanned": false,
-          "line": 1596,
+          "line": 1598,
           "body": "**Situation.** When an order ships, its customer gets a notice in the app's inbox and, if they\nturned it on, a mail; the shop's staff get a mail. The notice must go when the order really\nshipped (not for a write that rolled back) and must not be lost when the mail server is down.\n\n**In NestJS.** No notification system: an event emitter or a queue job is fired after the save,\noutside its transaction, so a crash in between loses it, and each channel and the user's choice\nof channels are written by hand.\n\n**What Leyyo offers.** A class per notification (`EntityNotification`, as Laravel's) with its\nchannels and its content per channel; `ctx.notify(recipients, notification)` from a record hook\nwrites one delivery per recipient and chosen channel into the outbox, in the write's transaction\nfrom a `before*` hook. `notifier` hands each delivery to its channel at least once, each with an\nid to send it once; `InboxNotificationChannel` keeps an inbox in the record store with paging,\nunread counts and read marks, and mail, SMS or websocket packages add their channels.\n\n**What it brings.**\n\n- A notice goes only for a committed write, and survives a crash or a channel that is down.\n- One channel that fails holds back only its own deliveries.\n- The recipient chooses the channels; the notification decides what each one shows.",
           "labels": [
             {
@@ -19074,7 +19113,7 @@
           "slug": "entity-u969",
           "title": "A search server that ignores the hidden fields of a caller (2026-12-18, todo entity-731)",
           "isPlanned": false,
-          "line": 1621,
+          "line": 1623,
           "body": "**Situation.** HR staff may not see the salary band of an employee, but they search the employee\nlist by text. The search is answered by a server of another team, which may not know of the hidden\nfields: if it searched the band too, the records it returned for \"platinum\" would tell the band.\n\n**In NestJS.** Field rules and the search engine are separate; nothing makes sure the search kept\nout what the caller may not see.\n\n**What Leyyo offers.** The repository hands the search the hidden paths and takes its ids only\nwhen the answer says it kept the search outside them (`isNarrowed: true`, which the built-in\n`searchIndexHook` sets); otherwise the search is refused as a search the caller may not make, and\na developer warning names the entity.\n\n**What it brings.**\n\n- A search answerer that is not up to date fails closed, never shows a hidden value.\n- Works through a transport, since the promise travels in the answer.\n- Records indexed before the security package was installed have no texts by field, so such a\n  caller does not find them: the first such search of the entity logs one warning that names\n  `repo.reindex()`, once per entity (decided by the user, 2026-12-23).",
           "labels": [
             {
@@ -19112,7 +19151,7 @@
           "slug": "entity-u983",
           "title": "A search of several words by a caller with hidden fields (2026-12-19, todo entity-731)",
           "isPlanned": false,
-          "line": 1645,
+          "line": 1647,
           "body": "**Situation.** HR staff may not see the notes of an employee. They search \"ela gold\": Ela's name\nis in one field, her band `gold` in another, both fields they see. The search found nothing: for\nsuch a caller the texts are kept field by field, so the hidden ones can be left out, and no single\nfield held both words. A caller who sees every field found her.\n\n**In NestJS.** The search engine and the field rules do not know each other; a search that honours\nhidden fields is written by hand.\n\n**What Leyyo offers.** `searchIndexHook` searches such a text word by word: the records of the\nrarest word, kept while every other word stands in a field of theirs the caller sees. \"ela gold\"\nfinds Ela; \"ela falcon\", where `falcon` stands only in her hidden note, finds nothing.\n\n**What it brings.**\n\n- A caller with hidden fields searches like everybody else, on the fields left to them.\n- A hidden field still never answers: a word found only there does not count.\n- It needs nothing of the engine, so it is the same on every one of them.",
           "labels": [
             {
@@ -19136,7 +19175,7 @@
           "slug": "entity-u984",
           "title": "The central application knows which entity lives where (2026-12-19, todo entity-962)",
           "isPlanned": false,
-          "line": 1667,
+          "line": 1669,
           "body": "**Situation.** A central application names the entities its consumers follow (a history\nconsumer the application attaches, for one). It had no list to name them from: a service\ndeclared its views, not its entities.\n\n**What Leyyo offers.** At start every service sends `entity.declared` with `entities`, the FQNs of\nits repositories, next to its views. The central application makes its list of followed\nentities of it, and tells its consumers when a service comes with a new one.\n\n**What it brings.**\n\n- A new entity is known to the central application without a deploy of its consumers or a change\n  of their settings.\n- One declaration for every central product that needs to know the entities of a service.",
           "labels": [
             {
@@ -19160,7 +19199,7 @@
           "slug": "entity-u985",
           "title": "A history value cannot be read as a record value (2026-12-19)",
           "isPlanned": false,
-          "line": 1685,
+          "line": 1687,
           "body": "**Situation.** The email of a customer goes into the history protected. Were its purpose one\ndotted text, `entity.history.<FQN>.email`, the record payload of an entity named `history.<FQN>`\nwould share it; someone who may write the store could move a payload from one to the other and\nhave it opened there.\n\n**What Leyyo offers.** A history value is protected with a chain of purposes of its own: `entity`,\n`history`, the FQN, the field, then the isolation values. `@leyyo/protect` keeps the parts of a\nchain apart, so no FQN with dots makes the purposes of another kind of payload. A history\nconsumer the application attaches opens the values with the same chain, and a record is read with its\nchain only: a payload of one dotted purpose opens nowhere.\n\n**What it brings.**\n\n- A value written today shares its purposes with no other kind of payload.\n- One rule for every reader: the chain, nothing else (entity-t725).",
           "labels": [
             {
@@ -19180,7 +19219,7 @@
                   "name": "the purposes of a record payload are a chain; a payload of one dotted purpose is refused",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/encrypted.test.ts",
-                  "line": 278
+                  "line": 289
                 }
               ]
             }
@@ -19191,7 +19230,7 @@
           "slug": "entity-u1004",
           "title": "Two writes that must happen together (2026-12-23, todo entity-778)",
           "isPlanned": false,
-          "line": 1705,
+          "line": 1707,
           "body": "**Situation.** Velo swaps the prices of two bikes: the first update goes through, the second\nnames a bike that is not there. The first price stays changed, and the history keeps an entry of\na swap that never happened as a whole.\n\n**In NestJS.** `dataSource.transaction(async (manager) => ...)` of TypeORM rolls both back; an\naudit package that writes on a connection of its own still keeps an entry of the first.\n\n**What Leyyo offers.** `repositories.transaction` over one record store: every write a repository\nof the store makes inside the work commits with the others or not at all, with its unique keys\nand its outbox events.\n\n```ts\nawait repositories.transaction(async (tx) => {\n  const bikes = tx.of(Bike);\n  await bikes.update(first, { price: secondPrice });\n  await bikes.update(second, { price: firstPrice });\n});\n```\n\n**What it brings.**\n\n- After a failed second write the first does not stay, and neither does its lifecycle event (when\n  something reads it), so a history consumer has no entry of it (entity-t990).\n- Events, `after*` hooks and the caches learn the writes only once they are committed\n  (entity-t989, entity-t991, entity-t999).\n- A record written in the work is read there as written: an order and its lines go in together\n  (entity-t992).\n- A write of another store, or a store without transactions, is a clear developer error, never\n  a transaction in name only (entity-t995, entity-t996).\n\n**Why it is shaped this way.** Every write was a store transaction already, with its events in\nthe outbox of the same store; joining them into one needs no second mechanism and keeps \"the\nevent leaves only if the record stayed\" for several records too. The stores have no two-phase\ncommit, so one transaction is one store.\n\nentity-t995, entity-t996, entity-t997, entity-t998, entity-t999",
           "labels": [
             {
@@ -19250,7 +19289,7 @@
           "slug": "entity-u1005",
           "title": "A discount on every bike of a category (2026-12-23, todo entity-778)",
           "isPlanned": false,
-          "line": 1745,
+          "line": 1747,
           "body": "**Situation.** Velo gives ten percent on every city bike. The service lists the bikes and calls\n`update` in a loop it wrote itself: paging, the records that change while it runs, and stopping\nat shutdown are its own business.\n\n**In NestJS.** `repository.update({ category: 'city' }, { discount: 10 })` of TypeORM is one\nstatement: fast, but no subscriber sees the rows, so no audit entry and no event per record.\n\n**What Leyyo offers.** `repo.updateMany(filter, patch)`: a bulk job that changes every record a\nlist filter matches, each with a full `update` of its own.\n\n```ts\nconst count = await bikes.updateMany(\n  { where: [{ name: 'category', op: 'eq', values: ['city'] }] },\n  { discount: 10 },\n);\n```\n\n**What it brings.**\n\n- One `record-updated` per record, so the history, the search and the caches follow every bike\n  (entity-t1000).\n- The rules of a write hold for each record: field rules, hooks, unique values.\n- A filter is required, so no call changes every record by accident (entity-t1001).\n- Inside `repositories.transaction` it is all or none; on its own what was written before an\n  error stays (entity-t1002, entity-t1003).",
           "labels": [
             {
@@ -19295,7 +19334,7 @@
           "slug": "entity-u76",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 1775,
+          "line": 1777,
           "body": "- Named connections opened and closed by the lifecycle, with typed lazy injection: what\n  `TypeOrmModule` and `@InjectDataSource` give for the ORMs Nest wraps.\n- `native` access to the underlying driver, as a raw connection in Nest.\n- Index and DDL management for relational databases: the ORMs' migrations remain the stronger\n  tool there; Leyyo's entity layer keeps JSON documents and does not replace them.",
           "labels": [{ "id": "entity-u76", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -25988,28 +26027,28 @@
                   "name": "renew, release and check with a lease whose key another holder took throw LockLostError and abort its signal",
                   "package": "@leyyo/lock",
                   "file": "workspaces/base/test/locks.test.ts",
-                  "line": 222
+                  "line": 230
                 },
                 {
                   "id": "lock-t21",
                   "name": "withLock runs the work with the lease, frees the key and gives the result",
                   "package": "@leyyo/lock",
                   "file": "workspaces/base/test/locks.test.ts",
-                  "line": 405
+                  "line": 413
                 },
                 {
                   "id": "lock-t23",
                   "name": "the renewal loop holds the key past its first lease while the work runs",
                   "package": "@leyyo/lock",
                   "file": "workspaces/base/test/locks.test.ts",
-                  "line": 639
+                  "line": 647
                 },
                 {
                   "id": "lock-t24",
                   "name": "the renewal loop aborts the signal with LockLostError once another holder took the key",
                   "package": "@leyyo/lock",
                   "file": "workspaces/base/test/locks.test.ts",
-                  "line": 654
+                  "line": 662
                 }
               ]
             },
@@ -26044,7 +26083,7 @@
                   "name": "withLock throws LockLostError after work that lost its lock",
                   "package": "@leyyo/lock",
                   "file": "workspaces/base/test/locks.test.ts",
-                  "line": 667
+                  "line": 675
                 }
               ]
             }
@@ -28807,6 +28846,15 @@
           "line": 76,
           "body": "**Situation.** A service writes \"send the pickup reminder\" with the order, in one transaction. The\nbroker is down for an hour; the relay then sends a reminder for a pickup that has passed.\n\n**In NestJS.** No outbox and no message deadline in the framework; a hand-written outbox table gets\nan `expires_at` column and the consumer a check of its own.\n\n**What Leyyo offers.** `publish` and `enqueue` of an outbox take the `deadline` of `@leyyo/broker`\nand `@leyyo/queue` (server-441). It is a point in time, never a time left, so the wait in the outbox\ndoes not stretch it; the relay hands it on and the consumer side does not run a late message\n(outbox-t103, outbox-t104, outbox-t105).\n\n```ts\nawait outboxes.get().in(tx).publish('orders.pickup-reminder', { orderId }, { deadline: pickupAt });\n```\n\n**What it does not bring.** The relay still sends a message whose deadline passed; the broker or\nthe queue is the one that ends it, by its own rule (dead letters, `failed`).",
           "labels": []
+        },
+        {
+          "id": null,
+          "slug": "an-outbox-on-an-edge-host-the-relay-runs-at-the-ticks-only-2026-12-23",
+          "title": "An outbox on an edge host: the relay runs at the ticks only (2026-12-23)",
+          "isPlanned": false,
+          "line": 96,
+          "body": "**Situation.** An order service runs on an edge platform: an isolate lives for a call and is frozen\nwhen the call ends. Its outbox relay was started like on Node.js: a loop nobody awaits. The first\nround was cut with the call that started it, its claimed messages held until their lease ended,\nand every later round ran inside some unrelated request, past the deadline of the cron invocation.\n\n**In NestJS.** No outbox in the framework; a hand-written relay is a `setInterval` or a `@Cron`\nof `@nestjs/schedule`, neither of which runs on an isolate. The team writes a second relay for the\n`scheduled` handler and keeps the two in step.\n\n**What Leyyo offers.** One relay for both hosts (entity-648). With\n`backgroundWork.use(isolateBackgroundWorkHost)` the started relays run no loop, wait or `LISTEN`;\nthe round `leyyo.outbox.relays` of `scheduledRounds` empties each outbox at a tick, awaited, with\nno batch started after the deadline and the running one ended between two messages, its unsent\nclaims given back. The drain waits for a running tick (outbox-t107 to outbox-t112). The service's\ncode is the same on Node.js and on the edge.\n\n**What it does not bring.** A write is not sent right after its commit there: it waits for the next\ntick, so the delay is the period of the cron. A memory outbox holds its messages only as long as\nits isolate lives; outside development and test it runs there with a stated reason\n(`OUTBOX_MEMORY_REASON`), like on Node.js, and the start says what it risks.",
+          "labels": []
         }
       ]
     },
@@ -30702,7 +30750,7 @@
           "title": "The hook server survives a restart (2026-12-23)",
           "isPlanned": false,
           "line": 300,
-          "body": "**Situation.** An operator turned the checkout routes off for a migration and set `debug` on one\nclass of the billing service. The hook server is deployed again an hour later. A billing pod that\nstarts after that asks for its levels and its maintenances; a command queued for a pod that polls\nevery few seconds was not read yet. With everything in memory the new process answers \"nothing\",\nthe pod opens the routes in the middle of the migration, and the queued command is gone.\n\n**In NestJS.** There is no such server to compare; a team that builds one writes its own tables\nfor the queued commands and the settings, and decides per feature what is stored.\n\n**What Leyyo offers.** The server keeps its state in two stores behind contracts, attached by the\napplication as every Leyyo area does (leyyo/common-mono `docs/stores.md`): memory for one process\nand for tests, the system records of `@leyyo/record` for anything that must stay.\n\n```ts\nHookStoreRecords.create().configure({ store: 'main' }).attach();\n// or, by config: HOOK_STORE_DRIVER=postgres with the SQL_POSTGRES_* keys\n```\n\nThe items of the channels and the cursors of the shared-poll groups are records; each module\nwrites what it changes through to the registry store and builds its copy from it at the start.\n\n**What it brings.** After a restart the pods get the same maintenances, levels and rules, the\nversions of new commands go on above the old ones, the queued commands are still on their\nchannels, and the panel still lists the pods, runs and connections. Memory stays the default on a\ndeveloper machine; anywhere else it must be chosen with a reason (`HOOK_STORE_MEMORY_REASON`), so\nnobody runs a server in production that forgets its maintenances without having decided so.\n\n**Why it is shaped this way.** The modules answer hot reads (the rule of every raised error) from\ntheir own maps, so the maps stay and the store is written through and loaded from, instead of\nevery read going to the database. The error counts are statistics since the start and are not\nstored.",
+          "body": "**Situation.** An operator turned the checkout routes off for a migration and set `debug` on one\nclass of the billing service. The hook server is deployed again an hour later. A billing pod that\nstarts after that asks for its levels and its maintenances; a command queued for a pod that polls\nevery few seconds was not read yet. With everything in memory the new process answers \"nothing\",\nthe pod opens the routes in the middle of the migration, and the queued command is gone.\n\n**In NestJS.** There is no such server to compare; a team that builds one writes its own tables\nfor the queued commands and the settings, and decides per feature what is stored.\n\n**What Leyyo offers.** The server keeps its state in two stores behind contracts, attached by the\napplication as every Leyyo area does (leyyo/common-mono `docs/stores.md`): memory for one process\nand for tests, the system records of `@leyyo/record` for anything that must stay.\n\n```ts\nHookStoreRecords.create().configure({ store: 'main' }).attach();\n// or, by config: HOOK_STORE_DRIVER=postgres with the SQL_POSTGRES_* keys\n```\n\nThe items of the channels and the cursors of the shared-poll groups are records; each module\nwrites what it changes through to the registry store and builds its copy from it at the start.\n\n**What it brings.** After a restart the pods get the same maintenances, levels and rules, the\nversions of new commands go on above the old ones, the queued commands are still on their\nchannels, and the panel still lists the pods, runs and connections. Memory stays the default on a\ndeveloper machine (`development`, `test`); anywhere else it must be chosen with a reason\n(`HOOK_STORE_MEMORY_REASON`, or `memory: { reason }` of `hookStores.attachMemory`), so\nnobody runs a server in production that forgets its maintenances without having decided so.\n\n**Why it is shaped this way.** The modules answer hot reads (the rule of every raised error) from\ntheir own maps, so the maps stay and the store is written through and loaded from, instead of\nevery read going to the database. The error counts are statistics since the start and are not\nstored.",
           "labels": [
             {
               "id": "playbook-u157",
@@ -30714,28 +30762,28 @@
                   "name": "a restart keeps the items and the cursor of a group",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 134
+                  "line": 144
                 },
                 {
                   "id": "playbook-t153",
                   "name": "a restart keeps what the operators set, and the versions go on above the old ones",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 352
+                  "line": 362
                 },
                 {
                   "id": "playbook-t154",
                   "name": "a restart keeps the pods, jobs and runs of the schedulers and the connections",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 382
+                  "line": 392
                 },
                 {
                   "id": "playbook-t156",
                   "name": "memory stores are refused outside a developer machine, development and test, unless a reason is stated",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 454
+                  "line": 464
                 }
               ]
             }
@@ -30746,7 +30794,7 @@
           "slug": "playbook-u158",
           "title": "Replicas of the hook server hand each command to one pod (2026-12-23)",
           "isPlanned": false,
-          "line": 336,
+          "line": 337,
           "body": "**Situation.** The hook server runs as two replicas behind a load balancer. Three pods of the\nbilling service poll `scheduler.trigger-job` as one group (`mode=shared`): a trigger must run\nonce. The polls land on either replica. If each replica kept the group's cursor itself, both would\nhand the same trigger out, and a job would run twice; if they shared it carelessly (read, then\nwrite), two polls at the same moment would still both get it, or a cursor would jump over an item\nthat another replica was just writing.\n\n**In NestJS.** Nothing comparable; a team would reach for a broker's consumer groups, which is\nwhat the broker transport of the hooks is for. The HTTP transport exists for services without a\nbroker, and it needs the same promise.\n\n**What Leyyo offers.** On the records store the replicas share one sequence per channel and one\ncursor per group, with two atomic steps built from what every record store has\n(`insertIfAbsent` and writes by revision):\n\n- an item of number `n` is the record of the key `(channel, n)`; a writer inserts at the first\n  free number, so `n` exists only once `n - 1` does and a read never passes an item that is still\n  to come;\n- a shared poll reads the cursor with its revision and writes the new cursor at that revision\n  before it answers; the replica that loses reads again.\n\n**What it brings.** Each item reaches one poll of the group, whichever replica answers, and none\nis passed over; a relay channel between two services keeps its order across replicas. What the\noperators set is read from the store before a pod is answered, so both replicas answer alike.\n\n**Why it is shaped this way.** A counter record plus item records is the obvious design and is\nwrong: between the counter and the item a reader passes the missing number. Making the item's own\nkey the claim removes that moment. The pods, runs and connections of the registries are exact\nbetween replicas too, in their own way (the next use case).",
           "labels": [
             {
@@ -30759,28 +30807,28 @@
                   "name": "two replicas that append at once give every item its own number, without a hole",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 158
+                  "line": 168
                 },
                 {
                   "id": "playbook-t146",
                   "name": "two replicas that poll one group while items are written hand each item out once, and none is passed over",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 177
+                  "line": 187
                 },
                 {
                   "id": "playbook-t150",
                   "name": "a read that misses an item in the middle stops before the hole, and the cursor waits there",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 289
+                  "line": 299
                 },
                 {
                   "id": "playbook-t155",
                   "name": "what another replica wrote is answered here: a pod that asks gets the rule and the version of the last change",
                   "package": "@leyyo/playbook-hook",
                   "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 424
+                  "line": 434
                 }
               ]
             }
@@ -30791,7 +30839,7 @@
           "slug": "playbook-u170",
           "title": "Two replicas of the hook server tell one story about a pod (2026-12-23)",
           "isPlanned": false,
-          "line": 370,
+          "line": 371,
           "body": "**Situation.** The hook server runs as two replicas behind one address. A billing pod announces\nits jobs; the request lands on replica A. Two seconds later its first heartbeat lands on replica\nB, then the start of a run. B has not read the store since the announcement. If each replica\nwrote the pod as its own copy knows it, B would write a pod that never announced (no\n`announcedAt`), file the run under the service `unknown`, and a `closed` event of a connection\nthat A saw open would be dropped by B as \"never opened\". With both replicas dropping the oldest\npods over the bound from their own copies, the panel would show fewer pods than the bound allows,\nand a different set after every refresh.\n\n**In NestJS.** Nothing comparable ships; a team that scales such a registry out moves the state\nto a database and usually writes whole rows from each instance (the last write wins), or puts a\nlock around every event.\n\n**What Leyyo offers.** The registry store of the server has one more step, built on `modify` of\n`@leyyo/record` (a read and a write at the revision read, again on a lost race):\n\n```ts\nawait store.modify('scheduler-pod', pod, (current) => ({\n  ...current, // what the announcement told, whichever replica took it\n  lastBeatAt: at,\n}));\n```\n\nEvery event of a scheduler, a connection or a logger declaration changes its entity that way, and\nthe replica's copy takes what the store holds afterwards. The bounds are counted in the store and\nthe oldest entries are removed only while they are still as they were listed; a prune forgets a\npod only while it is still aged out in the store.\n\n**What it brings.** Whichever replica takes an event, the result is the one a single server\nwould have reached: the pod keeps its announcement, the run has its service, a finished run is\nnot set back to running by a late progress event, and the store keeps exactly the bound. An\nevent is answered only once its change is in the store, so a transport that got no answer sends\nit again.\n\n**Why it is shaped this way.** The reads stay on the copy (the panel lists thousands of pods; a\nprune walks all of them), only the writes moved: a copy may be behind, but nothing is ever\nwritten from it. A service and its pods are separate entries, so a service is removed only at\nthe stamp it was read with, and an announcement stamps it again after its pod is written; that\ncloses the one race two entries leave open, without a lock and without putting every pod of a\nservice into one contended record. The error counts stay per replica on purpose: a shared count\nis a contended write per raised error, at its worst during an incident (`docs/design.md`, 4.4).\n\nplaybook-t165, playbook-t166, playbook-t167, playbook-t168, playbook-t169",
           "labels": [
             {
@@ -30863,7 +30911,7 @@
                   "name": "only the canonical base64url text of a payload or a signature opens",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 155
+                  "line": 164
                 }
               ]
             },
@@ -30877,14 +30925,14 @@
                   "name": "a store whose keys none of the master keys unwraps stops the load, no key is made",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 789
+                  "line": 798
                 },
                 {
                   "id": "protect-t27",
                   "name": "master key rotation: the old master unwraps, the new one wraps, rewrap moves every key",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 352
+                  "line": 361
                 }
               ]
             }
@@ -30967,21 +31015,21 @@
                   "name": "a blind index is the same for the same text and purposes, apart for another text or purpose",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 1063
+                  "line": 1140
                 },
                 {
                   "id": "protect-t84",
                   "name": "after a rotation blindAll finds the index of the older key; a revoked key is left out",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 1083
+                  "line": 1160
                 },
                 {
                   "id": "protect-t85",
                   "name": "nothing is indexed before the ring is loaded",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 1097
+                  "line": 1174
                 }
               ]
             }
@@ -31005,42 +31053,42 @@
                   "name": "a revocation wraps the key again, as a revoked one; a pod that starts reads it as revoked",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 573
+                  "line": 582
                 },
                 {
                   "id": "protect-t88",
                   "name": "attack: revokedAt removed from the record; the key stays revoked and its payloads say tampered",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 585
+                  "line": 594
                 },
                 {
                   "id": "protect-t89",
                   "name": "attack: the record put back as it was before; a running pod remembers the revocation",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 601
+                  "line": 610
                 },
                 {
                   "id": "protect-t90",
                   "name": "attack: the record put back before a pod starts; PROTECT_REVOKED_KEYS keeps the key revoked",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 615
+                  "line": 624
                 },
                 {
                   "id": "protect-t91",
                   "name": "the stated limit: without PROTECT_REVOKED_KEYS a pod that starts after the record was put back reads it as live",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 626
+                  "line": 635
                 },
                 {
                   "id": "protect-t92",
                   "name": "a signature of a key whose revocation was lifted is refused as tampered",
                   "package": "@leyyo/protect",
                   "file": "workspaces/base/test/protect.test.ts",
-                  "line": 634
+                  "line": 643
                 }
               ]
             }
@@ -38888,6 +38936,15 @@
           "line": 1191,
           "body": "**Situation.** A team attaches its HTTP server in a class of its own, and one day the line moves\ninto a ready hook, or into code that runs after the start. The application has no controllers of\nits own (it serves the documents, a WebSocket endpoint or gRPC-Web), so nothing fails: the start\npasses, and the port is never opened.\n\n**In NestJS.** There is no late attach: the HTTP adapter is an argument of `NestFactory.create`,\nso the application cannot exist without it. A second server started by hand is the team's own\ncode, and Nest's routes, pipes and filters are not on it.\n\n**What Leyyo offers.** A provider is attached by a line of the application, at a moment the\napplication chooses, so the moment is checked: `HttpServerHost` mounts the routes when the\napplication gets ready, and from then until it stops an HTTP server attached to the area is\nrefused in its own `attach()` with `leyyo.http.late-server`, whose stack is the line to move and\nwhose fix names where it belongs (before the start or in a bootstrap hook).\n\n**Why it is shaped this way.** A late data source is opened late, and a late WebSocket or gRPC\nserver joins; a late HTTP server is refused instead, because the other packages hand it their\nroutes once, at `ready`, and cannot do it again: a server mounted late would listen without the\ndocuments, the upgrades and the infra endpoints. A clear failure at the start is better than a\nserver that answers half of the application (record-39, decided by proposal 2026-12-23).\n\n**What it does not bring.** A way to attach a server while the application runs; a second\napplication of the process (after the shutdown of the first) attaches as before.\n\nserver-t677, server-t678, server-t679, server-t680, server-t681, server-t682",
           "labels": []
+        },
+        {
+          "id": null,
+          "slug": "a-request-pays-only-for-what-is-read-2026-12-23",
+          "title": "A request pays only for what is read (2026-12-23)",
+          "isPlanned": false,
+          "line": 1219,
+          "body": "**What it is.** The fixed cost of a request was measured and cut (server-532): a GET of one\nrecord through the memory server went from 4.5 to 3.7 µs on the built package and from 6.8 to\n5.0 µs in a bundle that keeps function names; `npm run bench` reproduces a later request (memory\nand `node:http`), start to first answer by the number of routes, and the first calls of a process.\n\n**Who needs it.** A service with many small calls (a gateway behind another, the bulk endpoint, a\nfunction billed by the millisecond), and whoever changes the request path and wants to know what\nthe change cost before it ships.\n\n**How it shows.** Nothing changes in what a route answers. Without a metrics package, the access\nlog and `serverTiming`, the server takes no time of a request and builds no labels; with\n`SERVER_LOOP_HOLD_WARN_MS=0` or before it listens, the loop watch counts no route. The setters of\n`HTTP_RESPONSE` work when they are taken off the object, as before.\n\n**Why it is shaped this way.** Each cut removes work nobody read (prd.11) or work done twice, never\na feature behind a switch: the measures come back the moment something reads them. The benches run\nthe built packages in a fresh worker, because a number taken through the test runner's loader\nmeasures the loader. They are not part of `npm run check`: a time depends on the machine.\n\n**What it does not bring.** A lower cost in `@leyyo/core` (about 45 % of a memory request, 20 % of a\n`node:http` one) or in Node.js's HTTP server; `docs/design.md` lists what is left there.\n\nserver-t694, server-t695, server-t696, server-t697, server-t698, server-t699, server-t700",
+          "labels": []
         }
       ]
     },
@@ -42490,42 +42547,42 @@
                   "name": "github: a replay with another X-GitHub-Delivery runs once",
                   "package": "@leyyo/webhook-receiver",
                   "file": "workspaces/receiver/test/verify-webhook.test.ts",
-                  "line": 373
+                  "line": 381
                 },
                 {
                   "id": "webhook-t145",
                   "name": "shopify: a replay with another X-Shopify-Webhook-Id runs once",
                   "package": "@leyyo/webhook-receiver",
                   "file": "workspaces/receiver/test/verify-webhook.test.ts",
-                  "line": 381
+                  "line": 389
                 },
                 {
                   "id": "webhook-t146",
                   "name": "qstash: a replay with another Upstash-Message-Id runs once",
                   "package": "@leyyo/webhook-receiver",
                   "file": "workspaces/receiver/test/verify-webhook.test.ts",
-                  "line": 389
+                  "line": 397
                 },
                 {
                   "id": "webhook-t147",
                   "name": "two genuine deliveries with different signatures both run",
                   "package": "@leyyo/webhook-receiver",
                   "file": "workspaces/receiver/test/verify-webhook.test.ts",
-                  "line": 398
+                  "line": 406
                 },
                 {
                   "id": "webhook-t148",
                   "name": "the same delivery on two paths of one store runs once",
                   "package": "@leyyo/webhook-receiver",
                   "file": "workspaces/receiver/test/verify-webhook.test.ts",
-                  "line": 414
+                  "line": 422
                 },
                 {
                   "id": "webhook-t149",
                   "name": "qstash: the key is the jti of the signed token, kept until its exp when that is sooner than keepMs",
                   "package": "@leyyo/webhook-receiver",
                   "file": "workspaces/receiver/test/verify-webhook.test.ts",
-                  "line": 424
+                  "line": 432
                 },
                 {
                   "id": "webhook-t150",
@@ -42584,7 +42641,7 @@
           "title": "Authentication after the upgrade, never in the URL (2026-11-15)",
           "isPlanned": true,
           "line": 114,
-          "body": "**Situation.** A browser cannot set headers on a WebSocket. Teams put the token in the query\nstring, where it ends up in proxy logs and browser history, or in a cookie, which opens the door\nto cross-site socket hijacking.\n\n**In NestJS.** Nothing is prescribed. A typical gateway reads a token from the handshake in\n`handleConnection` (Socket.IO's `handshake.auth` keeps it out of the URL; plain ws has no such\nplace, so the query string is used), and a guard checks each message. A connection that never\nauthenticates stays open.\n\n**What Leyyo offers.** The client sends a reserved `auth` message after the upgrade, and\n`@OnAuthenticate()` handlers verify it with the application's own security middleware.\n`isAuthRequired` refuses every other message until then (401, `UnauthenticatedConnectionError`)\nand sends it nothing; `authTimeoutMs` closes a connection that never authenticates (1008).\n\n```ts\n@WsController()\nexport class OrderSocket {\n  @OnAuthenticate()\n  @Authenticate() // @leyyo/security; reads the auth message's headers as CALL_REQUEST\n  signedIn(_input: undefined, ctx: HandlerContext): void { ... }\n}\n\nWsLibProvider.create().ws({ path: '/ws', isAuthRequired: true, authTimeoutMs: 5_000 }).attach();\n```\n\n```jsonc\n{ \"type\": \"auth\", \"id\": \"1\", \"data\": { \"authorization\": \"Bearer ...\" } }\n```\n\n**What it brings.**\n\n- Credentials never travel in a URL; leyyo/caller-mono and `@leyyo/security-jwt` no longer read\n  them from the query.\n- An unauthenticated connection learns nothing: every type is answered 401, with or without a\n  handler, and no broadcast or room message reaches it.\n- A new `auth` before the token expires refreshes the credentials; `isAuthenticated` tells a first\n  sign-in from a refresh.\n- Only the headers of `credentialHeaders` (default `authorization`) are taken from the message.\n\n**Why it is shaped this way.** The base package does not depend on `@leyyo/security`; the\napplication puts its middleware on the handler. Both settings are off by default\n(`WS_IS_AUTH_REQUIRED`, `WS_AUTH_TIMEOUT_MS`), because not every service authenticates its\nsockets; either one without an `@OnAuthenticate` handler fails at mount\n(`leyyo.websocket.no-authenticate`).",
+          "body": "**Situation.** A browser cannot set headers on a WebSocket. Teams put the token in the query\nstring, where it ends up in proxy logs and browser history, or in a cookie, which opens the door\nto cross-site socket hijacking.\n\n**In NestJS.** Nothing is prescribed. A typical gateway reads a token from the handshake in\n`handleConnection` (Socket.IO's `handshake.auth` keeps it out of the URL; plain ws has no such\nplace, so the query string is used), and a guard checks each message. A connection that never\nauthenticates stays open.\n\n**What Leyyo offers.** The client sends a reserved `auth` message after the upgrade, and\n`@OnAuthenticate()` handlers verify it with the application's own security middleware.\n`isAuthRequired` refuses every other message until then (401, `UnauthenticatedConnectionError`)\nand sends it nothing; `authTimeoutMs` closes a connection that never authenticates (1008).\n\n```ts\n@WsController()\nexport class OrderSocket {\n  @OnAuthenticate()\n  @Authenticate() // @leyyo/security; reads the auth message's headers as CALL_REQUEST\n  signedIn(_input: undefined, ctx: HandlerContext): void { ... }\n}\n\nWsLibProvider.create().ws({ path: '/ws', isAuthRequired: true, authTimeoutMs: 5_000 }).attach();\n```\n\n```jsonc\n{ \"type\": \"auth\", \"id\": \"1\", \"data\": { \"authorization\": \"Bearer ...\" } }\n```\n\n**What it brings.**\n\n- Credentials never travel in a URL; leyyo/caller-mono and `@leyyo/security-jwt` no longer read\n  them from the query.\n- An unauthenticated connection learns nothing: every type is answered 401, with or without a\n  handler, and no broadcast or room message reaches it.\n- A new `auth` before the token expires refreshes the credentials; `isAuthenticated` tells a first\n  sign-in from a refresh.\n- A client sends `auth` and its first messages in one go: what comes while the `auth` is verified\n  waits for it and runs in arrival order once it passed (refused with 401 when it did not), at\n  most `maxAuthWaitMessages` (16) messages and `maxAuthWaitBytes` per connection; one more is\n  answered with `AuthWaitFullError` (429). Added 2026-12-23; it has no use case id of its own yet.\n- Only the headers of `credentialHeaders` (default `authorization`) are taken from the message.\n\n**Why it is shaped this way.** The base package does not depend on `@leyyo/security`; the\napplication puts its middleware on the handler. Both settings are off by default\n(`WS_IS_AUTH_REQUIRED`, `WS_AUTH_TIMEOUT_MS`), because not every service authenticates its\nsockets; either one without an `@OnAuthenticate` handler fails at mount\n(`leyyo.websocket.no-authenticate`).",
           "labels": [{ "id": "websocket-u18", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -42592,7 +42649,7 @@
           "slug": "websocket-u19",
           "title": "Connections that close when the token expires (2026-11-15)",
           "isPlanned": true,
-          "line": 163,
+          "line": 167,
           "body": "**Situation.** A user's token expires or is revoked, but the socket stays open for hours and keeps\nreceiving broadcasts and room messages.\n\n**In NestJS.** A per-message guard refuses requests with an expired token, but pushes from the\nserver do not pass a guard; closing the socket at expiry is code the team writes, if it remembers.\n\n**What Leyyo offers.** When the claims the `@OnAuthenticate` handlers verified carry `exp`, the\nconnection is closed at that time (1008, `credentials expired`); an `auth` with new credentials\nbefore it moves the time. Each message's `@Authenticate` still verifies the current credentials,\nso a revoked token is refused from that message on.\n\n**What it brings.**\n\n- Pushes stop with the token; nothing reaches a user who is no longer signed in.\n- No setting to forget: it is always on.",
           "labels": [{ "id": "websocket-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -42601,7 +42658,7 @@
           "slug": "websocket-u20",
           "title": "Rooms and broadcasts across pods (2026-11-06)",
           "isPlanned": true,
-          "line": 183,
+          "line": 187,
           "body": "**Situation.** The service runs on five pods. A user's browser is connected to one of them; an\norder changes on another, and the user must see it.\n\n**In NestJS.** Socket.IO has rooms, and `@socket.io/redis-adapter` carries them across pods; that\nworks well. Plain ws (platform-ws) has no rooms at all, so a team on it builds rooms and a Redis\nfan-out by hand.\n\n**What Leyyo offers.** `wsServer` sends from anywhere in the process, and with a relay its\n`broadcast` and `toRoom` reach every pod. `pubsubRelay()` of `@leyyo/websocket-pubsub` is the\nrelay over `@leyyo/pubsub`, one channel per service (`<service>.ws-message-sent`), on ws and on\nSocket.IO alike.\n\n```ts\nWsLibProvider.create().ws({ path: '/ws', relay: pubsubRelay() }).attach();\n\n// in @OnConnect: connection.join(`users.${userId}`)\nawait wsServer.toRoom(`users.${order.userId}`, 'orders.changed', order);\nawait wsServer.broadcast('prices.changed', prices);\n```\n\n**What it brings.**\n\n- Rooms on plain WebSocket too, and the same code whether one pod or fifty run.\n- A user is reached on any pod through a room the user's connections join.\n- The broker is whichever `@leyyo/pubsub` provider the service already uses, not one more Redis.\n\n**Why it is shaped this way.** Delivery is at most once, like the sockets themselves: a message for\nsockets that are gone is not worth keeping, so a broker with persistence is not used.\n`wsServer.send(connectionId, ...)` stays on this pod, because a connection lives on one pod.",
           "labels": [{ "id": "websocket-u20", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -42610,7 +42667,7 @@
           "slug": "websocket-u21",
           "title": "A relay that browsers can trust (2026-11-15, key required 2026-11-16)",
           "isPlanned": true,
-          "line": 217,
+          "line": 221,
           "body": "**Situation.** Whatever arrives on the relay channel goes straight to browsers. Another publisher\non the same channel, or anyone who gets the channel's credentials, could push messages to every\nuser.\n\n**In NestJS.** The Redis adapter trusts everything on its channels; protecting them is left to the\nRedis setup.\n\n**What Leyyo offers.** The relay's messages are signed with `WS_RELAY_KEY` (`hubSigning` of\n`@leyyo/core`), and a message without a valid signature is dropped. A relay without the key does\nnot start (`leyyo.websocket.pubsub.missing-relay-key`); an unsigned relay is an explicit opt-in\nfor a private network, with a developer warning.\n\n```ts\npubsubRelay(); // WS_RELAY_KEY, and WS_RELAY_PREVIOUS_KEY during a rotation\npubsubRelay({ isUnsignedAllowed: true }); // or WS_RELAY_IS_UNSIGNED_ALLOWED=true\n```\n\n**What it brings.**\n\n- Only the pods of the service can reach its browsers.\n- Every message must have the server's own shape (`type`, plain JSON `data`, `room`, at most\n  `maxPayloadBytes`); anything else is dropped and logged, never sent and never thrown.\n- Keys rotate without downtime (`WS_RELAY_PREVIOUS_KEY`).\n- With a relay, `broadcast` and `toRoom` refuse a type the pods would drop\n  (`leyyo.websocket.invalid-type`), so the mistake shows at the sender.",
           "labels": [{ "id": "websocket-u21", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -42619,8 +42676,8 @@
           "slug": "websocket-u22",
           "title": "Limits a slow or noisy client cannot break",
           "isPlanned": true,
-          "line": 247,
-          "body": "**Situation.** One client floods the server with messages; another reads so slowly that the\nserver's send buffer grows without end; a page on another site opens sockets with the user's\ncookies.\n\n**In NestJS.** Payload size is a library option (`maxPayload`, `maxHttpBufferSize`); limits on\nhandlers in flight and on buffered bytes are not there, and the origin check is the Socket.IO\n`cors` option or code in `handleConnection` for plain ws.\n\n**What Leyyo offers.** The same limits on every provider, in `.ws(...)`:\n\n```ts\nWsLibProvider.create()\n  .ws({\n    path: '/ws',\n    maxPayloadBytes: 1_048_576, // larger: closed with 1009\n    maxMessagesInFlight: 32, // one more: closed with 1008\n    maxBufferedBytes: 4_194_304, // more waiting to go out: closed with 1013\n    allowedOrigins: ['https://app.velo.example'], // default: same origin only\n    pingIntervalMs: 30_000,\n  })\n  .attach();\n```\n\n**What it brings.**\n\n- A client cannot pin the event loop or the memory of a pod.\n- Browsers of other origins are refused by default, without code.\n- A dead connection is found by the heartbeat and closed.",
+          "line": 251,
+          "body": "**Situation.** One client floods the server with messages; another reads so slowly that the\nserver's send buffer grows without end; a page on another site opens sockets with the user's\ncookies.\n\n**In NestJS.** Payload size is a library option (`maxPayload`, `maxHttpBufferSize`); limits on\nhandlers in flight and on buffered bytes are not there, and the origin check is the Socket.IO\n`cors` option or code in `handleConnection` for plain ws.\n\n**What Leyyo offers.** The same limits on every provider, in `.ws(...)`:\n\n```ts\nWsLibProvider.create()\n  .ws({\n    path: '/ws',\n    maxPayloadBytes: 1_048_576, // larger: closed with 1009\n    maxMessagesInFlight: 32, // one more: closed with 1008\n    maxAuthWaitMessages: 16, // one more behind a pending auth: answered with 429, not kept\n    maxBufferedBytes: 4_194_304, // more waiting to go out: closed with 1013\n    allowedOrigins: ['https://app.velo.example'], // default: same origin only\n    pingIntervalMs: 30_000,\n  })\n  .attach();\n```\n\n**What it brings.**\n\n- A client cannot pin the event loop or the memory of a pod.\n- Browsers of other origins are refused by default, without code.\n- A dead connection is found by the heartbeat and closed.",
           "labels": [{ "id": "websocket-u22", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -42628,7 +42685,7 @@
           "slug": "websocket-u23",
           "title": "Contexts per connection and per message",
           "isPlanned": true,
-          "line": 280,
+          "line": 285,
           "body": "**Situation.** Logs of a socket message must carry the user and a correlation id; the trace must\nlink the message to the upgrade request; values set when the connection opened (the user) must be\nthere in every message.\n\n**In NestJS.** The socket object is passed around; correlation ids and async local storage\n(nestjs-cls) are set up by hand per message.\n\n**What Leyyo offers.** A connection runs in a context of kind `ws`, opened at the upgrade with its\ncorrelation id; each message runs in a fork of it, with its own id. `@OnConnect` runs in the\nconnection's context, so what it sets reaches every message. The call fields `wsCall.path`,\n`wsCall.connectionId` and `wsCall.event` are in every log line; the connection itself is in the\nhandler context, `ctx.get(WS_CONNECTION)`, never in the async local storage.\n\n```ts\n@OnConnect()\njoined(_input: undefined, ctx: HandlerContext): void {\n  const connection = ctx.get(WS_CONNECTION);\n  asl.set(USER, connection.handshake.query['user']);\n  connection.join(`users.${connection.handshake.query['user']}`);\n}\n```\n\n**What it brings.**\n\n- Traces and correlation follow the upgrade's `traceparent`; W3C `baggage` sets context fields only\n  when the server trusts it: `isBaggageTrusted` when set, else `PROPAGATION_TRUSTED_KINDS` of\n  `@leyyo/core` (none by default).\n- No socket object leaks into services; they read the context as on every transport.",
           "labels": [{ "id": "websocket-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -42637,7 +42694,7 @@
           "slug": "websocket-u24",
           "title": "Shutdown that drains sockets",
           "isPlanned": true,
-          "line": 313,
+          "line": 318,
           "body": "**Situation.** A rolling deploy stops a pod while sockets are open and messages are in flight.\nClients should reconnect elsewhere cleanly, and no handler should run against a database pool\nthat was already closed.\n\n**In NestJS.** `enableShutdownHooks` closes the gateway's server; open connections are cut, and\nhandlers still running are not awaited.\n\n**What Leyyo offers.** On drain, `WsServerHost` stops the relay, stops taking messages, waits for\nrunning handlers, closes every connection with 1001 (going away), waits for their `@OnDisconnect`\nhandlers and the close handshakes. The waits share one bound, `drainTimeoutMs` (10 s), and the\nclose handshakes `closeTimeoutMs` (5 s).\n\n**What it brings.**\n\n- Clients see 1001 and reconnect to another pod.\n- Handlers finish before later `@OnDrain` and `@OnShutdown` hooks close their resources.\n- A handler that outlives the bound is logged, not waited for forever.",
           "labels": [{ "id": "websocket-u24", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -42646,7 +42703,7 @@
           "slug": "websocket-u25",
           "title": "Endpoints and metrics without extra code (2026-11-11)",
           "isPlanned": true,
-          "line": 335,
+          "line": 340,
           "body": "**Situation.** A platform team wants to know which socket paths and message types a service has,\nwhich are used, and how many connections are open.\n\n**In NestJS.** There is no list of gateway events at runtime beyond `DiscoveryService`, and\nmetrics come from a community package and code per gateway.\n\n**What Leyyo offers.** `wsServer.mount` reports the path and every `@OnMessage` type on the hub\n(`callEndpointTool` of `@leyyo/core`, `area: 'websocket'`, `role: 'server'`), each marked used at\nits first connection or message. A hub attached after the mount reads them again from the server;\nwithout a hub nothing is kept (2026-12-23). `wsMetrics` counts open connections and handled messages\n(`websocket_messages_total`, by type and result) through the core's `metricFactory`.\n\n**What it brings.**\n\n- Unused message types show up in the hub without a log search.\n- Metrics appear once a metrics package is plugged into the core; nothing to wire per gateway.\n- A type no handler takes is counted as `unknown`, so a client cannot blow up the label set.",
           "labels": [{ "id": "websocket-u25", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -42655,7 +42712,7 @@
           "slug": "websocket-u26",
           "title": "WebSocket APIs of API Gateway (planned, todo [2])",
           "isPlanned": true,
-          "line": 357,
+          "line": 362,
           "body": "**Situation.** A service runs on AWS Lambda and still needs sockets.\n\n**In NestJS.** Nothing is built in.\n\n**What Leyyo plans.** `@leyyo/websocket-aws` on API Gateway WebSocket APIs: the connections live in\nthe gateway and the function only sees messages. Not available yet; it waits for an AWS account to\nbe built and tried on.",
           "labels": [{ "id": "websocket-u26", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -42664,7 +42721,7 @@
           "slug": "websocket-u27",
           "title": "Socket.IO long polling (2026-12-23)",
           "isPlanned": false,
-          "line": 369,
+          "line": 374,
           "body": "**Situation.** Some corporate proxies block WebSocket upgrades; Socket.IO falls back to long\npolling there: plain GET and POST requests on the same path.\n\n**In NestJS.** platform-socket.io supports long polling, as Socket.IO does: Engine.IO puts itself\nin front of the HTTP server's listeners. Guards do not run for the handshake (a refusal is a\ndisconnect after the connection opened), and the origin is the `cors` option of the gateway, apart\nfrom the CORS of the HTTP application.\n\n**What Leyyo offers.** Long polling for `SocketIoProvider` when the setup names it; the websocket\ntransport alone stays the default.\n\n```ts\nSocketIoProvider.create()\n  .socketIo({ transports: ['polling', 'websocket'] })\n  .ws({ path: '/ws', allowedOrigins: ['https://app.example.com'] })\n  .attach();\n```\n\n**What it brings.**\n\n- The same handlers, rooms and answers; a connection that began on polling upgrades to websocket\n  when the proxy lets it.\n- It fails at start, with the reason, on an HTTP server that cannot hand plain requests on (a\n  function platform), never at the first client.\n\n**Why it is shaped this way.** Opt-in, because polling needs what the websocket transport does\nnot: the requests of one connection must reach the same pod, so several pods need sticky sessions\nat the load balancer.",
           "labels": [
             {
@@ -42709,7 +42766,7 @@
           "slug": "websocket-u220",
           "title": "Long polling behind the same door as the upgrade (2026-12-23)",
           "isPlanned": false,
-          "line": 402,
+          "line": 407,
           "body": "**Situation.** A service checks who may connect: browsers of its own front end only, with a\ntoken, and no client may flood it. A second way in (plain HTTP requests instead of an upgrade)\nmust not be a way around any of it.\n\n**In NestJS.** The polling requests are Engine.IO's own: its `cors` and `allowRequest` options,\nset apart from the gateway's guards and from what the upgrade is checked with.\n\n**What Leyyo offers.** Every polling request passes the origin check of the upgrade\n(`allowedOrigins`, else the same origin), also one that carries the session id of an open\nconnection; the request that opens a connection runs the security of the `@OnConnect` handlers\nand a refusal is its HTTP answer (401 with its challenge), as for an upgrade; `maxPayloadBytes`\nbounds a posted body (413), and the messages no poll has taken count against `maxBufferedBytes`.\nA browser of an allowed origin gets the CORS headers it needs, from the same list.\n\n**What it does not bring.** An authorization per poll: the session id is the secret of an open\nconnection, as on Socket.IO everywhere; the expiry of a token closes the connection as on the\nwebsocket transport.",
           "labels": [
             {
@@ -42754,7 +42811,7 @@
           "slug": "websocket-u221",
           "title": "A transport without an upgrade on an upgrade source of its own (2026-12-23)",
           "isPlanned": false,
-          "line": 424,
+          "line": 429,
           "body": "**Situation.** A provider written by a team (or a test on a bare `node:http` server) serves a\nlibrary that also speaks plain HTTP, as Socket.IO's long polling does.\n\n**In NestJS.** A custom adapter gets the platform's HTTP server and attaches whatever listeners\nits library wants.\n\n**What Leyyo offers.** `WsUpgradeSource` has an optional `addRawPath({ path, handle })` beside\n`addUpgrade`: the plain requests of a path prefix, as `node:http` made them. The `http-server`\nprovider has it on `node:http` (`HttpServerProvider.addRawPath` of `@leyyo/server`); the ws server\nwraps it as it wraps the upgrades, so a request that comes while the server closes is answered 503\nand the registration is removed with the server. A source without it still fits, and a provider\nthat needs it says so at start.\n\n```ts\nconst source: WsUpgradeSource = {\n  addUpgrade: (upgrade) => upgrades.push(upgrade),\n  addRawPath: (raw) => raws.push(raw), // raw.handle(request, response)\n};\n```",
           "labels": [
             {
@@ -42785,7 +42842,7 @@
           "slug": "websocket-u147",
           "title": "Calling the routes through the socket (2026-11-26)",
           "isPlanned": false,
-          "line": 448,
+          "line": 453,
           "body": "**Situation.** A dashboard keeps one WebSocket open for hours and calls a dozen routes a minute.\nEach HTTP request pays its headers, its TLS round trips behind some proxies and its token check\nagain; the team would rather send the calls through the socket it already has, without writing\nevery route a second time as a message handler.\n\n**In NestJS.** A gateway handler is a different thing from a controller route: the same use case\nis written twice (a `@SubscribeMessage` and a `@Get`), with its own pipes and guards on each, or\nthe client keeps both a socket and an HTTP client.\n\n**What Leyyo offers.** `wsLive({ calls: true })` of `@leyyo/websocket-live`, a plug of the server:\nthe `http` message runs a route through `httpServer.dispatch`, so its input pipeline, middleware,\nsecurity and rate limiters run as for a request; the answer is `{ status, headers, body }` with\n`replyTo`.\n\n```ts\nWsLibProvider.create()\n  .ws({ path: '/ws', plugs: [wsLive({ calls: true })] })\n  .attach();\n// client: { \"type\": \"http\", \"id\": \"7\", \"data\": { \"method\": \"GET\", \"path\": \"/orders-api/users/7\" } }\n```\n\n**What it brings.**\n\n- One route, two transports; nothing is written twice.\n- The caller is the connection (its `auth` message), never the message: a message may set only\n  the allowed headers, the rules of a bulk entry (`virtualCallHeaders`).\n- A connection that calls before it authenticated is closed (no token, no connection), and at the\n  token's expiry the running calls get a short grace before the close.\n\n**Why it is shaped this way.** A plug and not a change of the base package, so a WebSocket service\nthat does not use it behaves as before. Streams and files stay on HTTP: an answer through the\nsocket is one message (406, 415).",
           "labels": [
             {
@@ -42858,7 +42915,7 @@
           "slug": "websocket-u148",
           "title": "Records that changed, told to the screens that show them (2026-11-26)",
           "isPlanned": false,
-          "line": 489,
+          "line": 494,
           "body": "**Situation.** Several users look at the same list of customers. When one edits a record, the\nothers should see it without polling, but a push must never leak a field or a tenant's record to\nsomeone who may not see it.\n\n**In NestJS.** The application writes it: a gateway, an event listener per entity, rooms per\ntenant, and a filter per receiver of what each one may see.\n\n**What Leyyo offers.** `wsLive({ events })`: the lifecycle topics of an entity\n(`user.record-updated`, ...) come from the hub on every pod; a client subscribes to declared\ntopics, a room per topic and tenant, refused with 403 when its caller may not list the entity\n(`permissionCheck`). The event is thin, `{ id, revision }`; the client fetches the record with a\ncall, whose route applies the record and field rules.\nThe entity area writes a lifecycle event only for a reader; the mounted plug declares itself the\nreader of its topics for the repositories of its process, and a service that writes the records\nelsewhere declares it with `entities.hook({ lifecycle })`.\n\n```ts\nwsLive({\n  events: {\n    topics: {\n      'user.record-updated': {\n        permission: { action: 'list', resource: 'app.User' },\n        isolation: ['tenant'],\n      },\n    },\n    isolationOf: () => ({ tenant: asl.find(TENANT) }),\n  },\n});\n```\n\n**What it brings.**\n\n- No polling, and no filtering per receiver: an event leaks nothing a call would not show.\n- One name of an event on the broker and on the socket.\n- The plug needs no import of `@leyyo/entity`.\n\n**Why it is shaped this way.** A list of changed fields would name a field the receiver may not\nsee, so the event carries none; the revision lets the client skip events out of order.",
           "labels": [
             {
@@ -42910,7 +42967,7 @@
           "slug": "websocket-u149",
           "title": "Catching up after a reconnect (2026-11-26)",
           "isPlanned": false,
-          "line": 534,
+          "line": 539,
           "body": "**Situation.** A phone loses its network for twenty seconds in a lift. When it connects again, the\nscreen must not stay silently out of date.\n\n**In NestJS.** Nothing is built in; Socket.IO's connection state recovery replays packets only on\nthe same server and adapter.\n\n**What Leyyo offers.** Every live event carries a `position`; `subscribe` with `since` replays the\nevents after it from a short buffer per room (`WS_LIVE_BUFFER_SIZE`, `WS_LIVE_BUFFER_MS`), on any\npod, or sends `resync` when the buffer no longer reaches back, and the client loads its screen\nagain. The front end takes the shapes from `@leyyo/websocket-types`.\n\n**What it brings.**\n\n- No silent gaps: either the missed events or a `resync`.\n- The buffer is a cache: losing it (a pod restart) only costs a `resync`.\n\n**Why it is shaped this way.** Every pod hears the same events, so each keeps its own buffer and a\nclient may resume anywhere; a store shared between pods would add a dependency to save a reload.",
           "labels": [
             {
@@ -42969,7 +43026,7 @@
           "slug": "websocket-u152",
           "title": "The catalog of live events, in the documents and the endpoints (2026-11-26)",
           "isPlanned": false,
-          "line": 559,
+          "line": 564,
           "body": "**Situation.** A front-end team builds on the live events of a service: which topics exist, who may\nsubscribe, what an event and a subscription look like. They should not read the service's code to\nfind out, and the central application should see that the service serves those topics.\n\n**In NestJS.** A gateway's events are declared nowhere a tool reads; nestjs-asyncapi (a community\npackage) needs `@AsyncApiPub` / `@AsyncApiSub` next to every one, written a second time.\n\n**What Leyyo offers.** `wsLive(...)` gives its `catalog`: the messages it takes (`http`,\n`subscribe`, `unsubscribe`) and sends (every declared topic, `resync`) with the JSON Schemas of\n`@leyyo/websocket-types`, each topic with its permission and isolation. The AsyncAPI document of\n`@leyyo/doc-asyncapi` writes them on the server's `ws` channel, with the `auth` message, and the\nserver reports the plug's types and topics as call endpoints of its path.\n\n**What it brings.**\n\n- One declaration, the topics on the plug, feeds the subscription checks, the document and the hub.\n- A front end sees each topic's permission and isolation before it subscribes.\n\n**Why it is shaped this way.** The catalog is plain JSON on the plug, which the `ws` provider holds,\nso leyyo/doc-mono reads it from the provider registry without importing Live, and Live never\nimports the documents.",
           "labels": [
             {
@@ -43014,7 +43071,7 @@
           "slug": "websocket-u160",
           "title": "A message contract shared with the front ends (2026-11-26)",
           "isPlanned": false,
-          "line": 585,
+          "line": 590,
           "body": "**Situation.** A front end sends `orders.create` over the socket and listens to `orders.changed`.\nIts developers retype the message names and the shapes of every input, answer and event by hand,\nand a renamed type or a new field on the server breaks the screen only at run time.\n\n**In NestJS.** `@SubscribeMessage('orders.create')` names an event in the gateway only; nothing\nshares the set of events, their payloads or what the server emits with a client. Teams write a\nshared interface file by hand, or use Socket.IO's typed `Server<ClientToServerEvents,\nServerToClientEvents>`, which types the emitter but not the answers of acknowledgements and binds\nthe types to Socket.IO.\n\n**What Leyyo offers.** The service's types package declares the contract once, types only: the\nliteral of the message types, `WsMessages<OrderSocketType, { ... }>` (type to input and output)\nand the map of what the server sends unasked, joined as `WsContract`. The backend's `@WsApi` class\ndeclares the same messages with their DTOs, checked against that contract when the code compiles\n(`@WsApi<OrderSocketContract>({ types: OrderSocketTypeItems, sends: { ... } })`); the\n`@WsController` extends it, and the server does not start when a method is missing or serves\nanother type, input or output. A front end types its own client with `WsContractSocket`:\n`socket.send('orders.create', input)` gives the answer's type, and a wrong type or input does not\ncompile.\n\n**What it brings.**\n\n- One list of types and one map of shapes, used by the server, the front ends and the AsyncAPI\n  document (which writes the `sends` as `send` operations).\n- Drift is caught early: in the compiler (the literal against the maps, `sends` against the\n  contract), at start (the controller against the class), never by a user.\n- It works on plain WebSocket and on Socket.IO alike; the front end keeps its own client.\n\n**Why it is shaped this way.** It follows `@HttpApi`: a class the controller extends, its methods\nthe declarations. A front end never runs Leyyo code (the leyyo `web` rule), so its side is types\nonly, in the types package, and `@leyyo/websocket-types` holds the generic helpers. The start check\nis stricter than HTTP's editor check, since a socket has no route table a client could read to find\na missing message.",
           "labels": [
             {
@@ -43108,7 +43165,7 @@
           "slug": "websocket-u177",
           "title": "A rarely used message handler loaded on its first message (2026-11-27)",
           "isPlanned": false,
-          "line": 625,
+          "line": 630,
           "body": "**Situation.** A dashboard's socket takes a dozen message types. One of them, `reports.build`,\nis handled by a heavy class that pulls in a report engine and its templates; a user asks for it a\nfew times a week. Every pod imports that class at start and keeps it in memory, and a cold start\npays its import every time.\n\n**In NestJS.** A gateway is a provider found by the module graph at start, so its class and its\nimports load with the module. `LazyModuleLoader` loads a module on demand, but only from code that\ncalls it; the team either keeps the gateway eager or writes a thin `@SubscribeMessage` handler that\nloads the heavy module by hand and answers its failure itself.\n\n**What Leyyo offers.** `wsServer.lazy('velo.reports.ReportSocket', { types: ['reports.build'] })`\ndeclares the controller by the FQN of its class, an entry of a unit. Its types are routed,\nchecked against the other controllers and the plugs, and reported on the hub from the start; the\nclass is imported on the first message of one of them, once, shared by the messages that arrive\ntogether, and not on a connection, which nearly every pod gets right after its start. An FQN that\nno unit lists stops the start. A load that fails answers that message with the hidden 500; the\nconnection stays open and the next message loads again. With `isAuthRequired` a connection that\nhas not authenticated never triggers a load.\n\n```ts\nexport const reportsUnit = defineUnit('velo.reports.ReportsUnit', {\n  entries: { 'velo.reports.ReportSocket': () => import('./report.socket.ts') },\n});\n\nwsServer.lazy('velo.reports.ReportSocket', { types: ['reports.build'] });\n```\n\n**What it brings.**\n\n- A pod whose users never ask for the message never loads the class; the cold start skips its\n  import.\n- A typo in the FQN, or a type another controller takes, fails the start, not the first message.\n- A broken module costs the answers of its messages, never the connections.\n\n**Why it is shaped this way.** A lazy class takes only `@OnMessage` methods: the connection\nhandlers run for every connection and decide at start how connections are secured. The transport\nlibrary still loads at start, since `native` is used before any connection and the upgrade would\nturn async.",
           "labels": [
             {
@@ -43146,7 +43203,7 @@
           "slug": "websocket-u180",
           "title": "A WebSocket provider on an upgrade source of its own (2026-11-28)",
           "isPlanned": false,
-          "line": 668,
+          "line": 673,
           "body": "**Situation.** A team writes a provider of its own: for a host that is not the `http-server`\nprovider (a bare `node:http` server in a test, a runtime with fetch-style requests), or to try a\nlibrary Leyyo has no provider for. Its handshake (path, query, headers, the caller's address) must\ncome out exactly as the built-in providers make it, because security, rate limits and the call\nfields read it.\n\n**In NestJS.** A custom adapter implements `WebSocketAdapter` (often by extending\n`AbstractWsAdapter`) and receives the platform's HTTP server; reading the request of a connection\nis left to each adapter and its library.\n\n**What Leyyo offers.** `WsProvider.start` takes a `WsUpgradeSource`, anything with\n`addUpgrade(upgrade)`; the `http-server` provider is one. `handshakeOf` builds the handshake from\na `WsUpgradeRequest` (`url`, `headers`, `remoteAddress`), the parts a Node.js request and a fetch\n`Request` both have.\n\n```ts\nconst source: WsUpgradeSource = { addUpgrade: (upgrade) => upgrades.push(upgrade) };\nws.start(source, '/edge/ws', sessions);\n\nhandshakeOf({ url: 'https://shop.test/shop/ws?room=a', headers: { Origin: 'https://shop.test' } });\n// { path: '/shop/ws', query: { room: 'a' }, headers: { origin: 'https://shop.test' } }\n```\n\n**What it brings.**\n\n- A provider can be started and tested without an HTTP server provider.\n- One handshake for every provider: header names in lower case, repeated headers joined, `ip` and\n  `peer` only from the connection's address, never from `X-Forwarded-For`.\n\n**Why it is shaped this way.** The provider needs only the upgrades of its path and three parts\nof the request; taking the whole `HttpServerProvider` or a Node.js `IncomingMessage` would tie\nevery provider to `node:http`.",
           "labels": [
             {
@@ -43177,7 +43234,7 @@
           "slug": "websocket-u182",
           "title": "The handlers of the application, not of the process (2026-11-28)",
           "isPlanned": false,
-          "line": 705,
+          "line": 710,
           "body": "**Situation.** A test starts an application with its own `classes`: the orders socket and the\nserver host. The test file also imports another socket controller, which takes the same message\ntype for another test. Mounting every controller defined in the process would fail the start on\nthe duplicate type, or serve a handler the application never listed.\n\n**In NestJS.** A gateway is served when its module is imported into the testing module; a\ngateway outside the module graph is not, so the module graph decides.\n\n**What Leyyo offers.** `WsServerHost` mounts the `@WsController` classes of its application's\ncontainer (`containerOf(this)`), and lazy controllers load into that container, as the HTTP\nserver, the broker listeners and the scheduler do. `wsServer.mount({ container })` and\n`wsServer.mount({ controllers })` choose the same way by hand; `wsServer.mount()` takes the global\ncontainer.\n\n```ts\nconst lifecycle = testTool.lifecycle([WsServerHost, OrderSocket]);\nawait lifecycle.start();\nwsServer.types; // ['orders.create']: the other socket of the file is not mounted\n```\n\n**What it brings.**\n\n- Two applications, or two tests, in one process serve only their own handlers.\n- The overrides of a test container reach the handlers, lazy ones included.\n- A server attached after the host mounted (2026-12-23, record-39): an application without\n  controllers (it only sends, or Live takes its messages) that attaches its `ws` provider inside\n  a ready hook after the host's, or while it runs, used to get nothing, silently: no upgrade, no\n  health check, no relay. The host now mounts it in the attach, with the same container, checks\n  it, starts its relay at `serve` (at once when the application already runs) and closes it at\n  the drain; a mount that cannot work (no HTTP server) fails at the attach line.",
           "labels": [
             {
@@ -43215,7 +43272,7 @@
           "slug": "websocket-u211",
           "title": "Notifications of the records on the user's open sockets (2026-12-18)",
           "isPlanned": false,
-          "line": 740,
+          "line": 745,
           "body": "**Situation.** An order is shipped and the customer, who has the shop open in two tabs, should see\nit at once. The record hook of the order sends an `OrderShipped` notification of `@leyyo/entity`\nthrough the outbox; something has to put each delivery for the socket channel on the customer's\nconnections, whichever pod holds them.\n\n**In NestJS.** The gateway's server is injected into a notification service written by hand, which\nemits to a room per user; across pods it needs the Redis adapter, and the link to the commit of\nthe record is the application's own.\n\n**What Leyyo offers.** `WsNotificationChannel` of `@leyyo/websocket/notification` is the\n`websocket` channel of `notifier`: `notifier.use(new WsNotificationChannel())`. A delivery goes to\nthe room of its recipient (`users.<id>`, the room the `@OnAuthenticate` handler joins; `roomOf`\nfor another) through `wsServer.toRoom`, so the relay carries it to every pod. The client gets a\n`notification` message with the delivery's id, the notification's name and what it renders for\nthe channel. `@leyyo/entity` is an optional peer.\n\n**What it brings.**\n\n- Every open socket of the user gets it, on any pod; the same id lets a client drop a delivery the\n  outbox handed over twice.\n- A user with no open socket gets nothing and nothing waits: the inbox channel keeps what must not\n  be missed.",
           "labels": [
             {
@@ -43253,7 +43310,7 @@
           "slug": "websocket-u29",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 767,
+          "line": 772,
           "body": "Some features work about as well in Nest, natively or with a well-known package, and need no story\nof their own:\n\n- Gateways on ws and on Socket.IO on the HTTP port, with per-message pipes, validation and guards.\n- Rooms on Socket.IO, and Socket.IO across pods with `@socket.io/redis-adapter`.\n- `@OnConnect` and `@OnDisconnect` and Nest's `handleConnection` and `handleDisconnect`.\n- Heartbeats and the payload size limit, as options of the libraries.",
           "labels": [{ "id": "websocket-u29", "kind": "use-case", "text": null, "tests": [] }]
         }

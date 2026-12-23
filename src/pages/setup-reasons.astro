@@ -1,0 +1,45 @@
+---
+/**
+ * The page of setups that run with a reason (`/setup-reasons/`), the leyyo rule prd.12. The
+ * examples are in `src/data/reasons.curated.ts`; their outputs are in
+ * `src/data/reasons.generated.json`, written by `npm run examples:generate reasons` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/reasons.generated.json';
+import { REASONS_SECTIONS } from '../data/reasons.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Setups with a reason',
+    description: `How ${line.label} treats a setup it does not prefer but does not forbid (a memory store outside development, a connection without TLS, a trusted transport): refused at the start without a reason, run and logged once with one, by an option or a variable, with the output of running each example.`,
+  }}
+  headings={REASONS_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A memory store on one pod, a database on a private network without TLS: these work, and leyyo
+    does not recommend them. It asks for one thing before it runs them, the reason. Each example is
+    a small piece of a bike rental app, Velo. It runs as it is shown, against the published
+    packages; a longer value is shown under the code.
+  </p>
+
+  {REASONS_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="reasons" natural />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>
