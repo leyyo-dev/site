@@ -715,8 +715,10 @@
     },
     "sql": {
       "sections": {
+        "connect": [
+          "sql-d302"
+        ],
         "connection-scope": [
-          "sql-d302",
           "sql-d316"
         ]
       },

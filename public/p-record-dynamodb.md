@@ -31,11 +31,18 @@ DynamoRecordStore.create().store('main').attach(); // the record store `main`
 - Its tests run the shared tests of `@leyyo/record-testing` on a real server; see the workspace's
   `test/dynamodb.test.ts` for the variables.
 
+## Pitfalls
+
+### Capabilities
+
+- `DynamoRecordStore`: `hasConcurrentIndexes: true`
+
 ## Signatures
 
 ```ts
 class DynamoRecordStore extends DocumentRecordStore<DocumentDynamodb> {
   static create(name?: string): DynamoRecordStoreSetup;
+  get capabilities(): StoreCapabilities;
   get recordCapabilities(): StoreRecordCapabilities;
 }
 class DynamoRecordStoreSetup extends DocumentRecordStoreSetup<DynamoRecordStore, DocumentDynamodb> {}

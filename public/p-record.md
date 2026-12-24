@@ -871,6 +871,7 @@ abstract class RecordStore<N = unknown> {
 interface StoreCapabilities {
   readonly hasUniqueIndexes: boolean;
   readonly hasTransactions: boolean;
+  readonly hasConcurrentIndexes?: boolean;
 }
 interface StoreRecordCapabilities {
   readonly claimDue: StoreCapabilityMode;

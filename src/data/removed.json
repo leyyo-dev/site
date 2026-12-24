@@ -425,6 +425,49 @@
       }
     },
     {
+      "key": "leyyo.flow.code.CodeFailedError",
+      "package": "@leyyo/flow-code",
+      "removedIn": "0.1.9",
+      "last": {
+        "fqn": "leyyo.flow.code.CodeFailedError",
+        "kind": "error",
+        "name": "CodeFailedError",
+        "package": "@leyyo/flow-code",
+        "repo": "flow-mono",
+        "source": "workspaces/code/src/errors/code-failed.error.ts",
+        "line": 5,
+        "status": 422,
+        "isInherited": true,
+        "parent": "leyyo.core.UnprocessableContentError",
+        "message": "The code failed with {{name}}: {{reason}}",
+        "params": [
+          "name",
+          "reason"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.code.CodeLimitError",
+      "package": "@leyyo/flow-code",
+      "removedIn": "0.1.9",
+      "last": {
+        "fqn": "leyyo.flow.code.CodeLimitError",
+        "kind": "error",
+        "name": "CodeLimitError",
+        "package": "@leyyo/flow-code",
+        "repo": "flow-mono",
+        "source": "workspaces/code/src/errors/code-limit.error.ts",
+        "line": 5,
+        "status": 422,
+        "isInherited": true,
+        "parent": "leyyo.core.UnprocessableContentError",
+        "message": "The code was stopped at its {{limit}} limit",
+        "params": [
+          "limit"
+        ]
+      }
+    },
+    {
       "key": "leyyo.flow.entity.FlowRunRecord",
       "package": "@leyyo/flow-entity",
       "removedIn": "0.1.19",
@@ -2031,6 +2074,41 @@
       }
     },
     {
+      "key": "leyyo.document.migrate.late-source",
+      "package": "@leyyo/document-migrate",
+      "removedIn": "2.0.17",
+      "last": {
+        "key": "leyyo.document.migrate.late-source",
+        "kind": "warning",
+        "message": "The document store {store.name} ({store.tech}) was attached after the start: its {skipped.join(' and ')} did not run",
+        "hint": "The steps of the start (DOCUMENT_MIGRATE_ON_START, DOCUMENT_SEED_ON_START) run for the stores attached before the start ended; one attached while the application runs gets none, and nothing counted its pending steps: that needs its history, so an open store.",
+        "fix": "Call await documentMigrate.migrate(['--{store.tech}', '{store.name}']) (and documentMigrate.seed with the same arguments) after the attach, or attach the store in a bootstrap or ready hook, where the start runs them.",
+        "packages": [
+          "@leyyo/document-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "document-mono",
+            "file": "workspaces/migrate/src/start-runs.ts",
+            "line": 84,
+            "message": "The document store {store.name} ({store.tech}) was attached after the start: its {skipped.join(' and ')} did not run"
+          }
+        ],
+        "tests": [
+          {
+            "id": "sql-t461",
+            "name": "a store attached while the application runs is warned of once, with what did not run and how to run it; one attached during the start, or with nothing to run at start, is not",
+            "package": "@leyyo/document-migrate",
+            "repo": "document-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 348
+          }
+        ],
+        "example": "test('[sql-t461] a store attached while the application runs is warned of once, with what did not run and how to run it; one attached during the start, or with nothing to run at start, is not', async () => {\n  @Injectable()\n  class ReadySetup {\n    /** Attaches one in the last stage the start still serves. */\n    @OnReady()\n    attach(): void {\n      DocumentMemory.create('ready').configure({}).attach();\n    }\n  }\n  const onStart = (value: string): void => {\n    config.$testReset();\n    config.load({\n      sources: [\n        testTool.source(\n          { DEPLOY_ENV: 'test', DOCUMENT_MIGRATE_ON_START: value, DOCUMENT_SEED_ON_START: value },\n          'env',\n        ),\n      ],\n    });\n  };\n  DocumentMemory.create().configure({}).attach();\n  onStart('true');\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lifecycle = testTool.lifecycle([\n    DocumentSeedHost,\n    ReadySetup,\n    DocumentMigrateHost,\n    DocumentHost,\n  ]);\n// …",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.email.acs.insecure-endpoint",
       "package": "@leyyo/email-acs",
       "removedIn": "0.1.17",
@@ -2615,6 +2693,32 @@
             "file": "workspaces/records/src/record-collection.ts",
             "line": 723,
             "message": "{_label} is queried by fields of no index: {missing.join(', ')}"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.entity.schema.late-source",
+      "package": "@leyyo/entity",
+      "removedIn": "2.0.137",
+      "last": {
+        "key": "leyyo.entity.schema.late-source",
+        "kind": "warning",
+        "message": "The collection {collection} of {repo.definition.fqn} on the record store {name} ({tech}) was not made at the start: the store was attached, or the repository made, after it",
+        "hint": "The start makes the collections and indexes (ENTITY_SCHEMA_ON_START, SCHEMA_ON_START) of the repositories and record stores it finds at bootstrap, in its ready hooks and at verify; what comes while the application runs gets none, and on a store that makes nothing by itself the first write meets a missing table.",
+        "fix": "Call await entitySchema.apply({ stores: ['{name}'], onlyNew: true }) after the attach, or attach the record store and make the repository in a bootstrap or ready hook, where the start makes their schema.",
+        "packages": [
+          "@leyyo/entity"
+        ],
+        "sites": [
+          {
+            "repo": "entity-mono",
+            "file": "workspaces/base/src/entity-schema.ts",
+            "line": 303,
+            "message": "The collection {collection} of {repo.definition.fqn} on the record store {name} ({tech}) was not made at the start: the store was attached, or the repository made, after it"
           }
         ],
         "tests": [],
