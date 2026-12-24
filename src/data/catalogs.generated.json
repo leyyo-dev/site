@@ -41794,7 +41794,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/di/container.ts",
-      "line": 120,
+      "line": 129,
       "targets": [
         "class"
       ]
@@ -47389,7 +47389,7 @@
       "package": "@leyyo/graphql-federation",
       "repo": "graphql-mono",
       "source": "workspaces/federation/src/decorators.ts",
-      "line": 145,
+      "line": 148,
       "targets": [
         "class",
         "field",

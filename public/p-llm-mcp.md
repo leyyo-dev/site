@@ -262,8 +262,8 @@ interface ToolSetOptions {
   readonly pipeline?: PipelineSettings;
 }
 const MCP_CONTEXT: "mcp";
-const McpTools: (() => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").DecoratorDef<undefined>>;
-const Tool: ((options?: ToolOptions) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").DecoratorDef<T…
+const McpTools: (() => (value: unknown, context: ClassDecoratorContext<abstract new (...args: any) => any> | import("@leyyo/core").RestrictedClassContext | Cla…
+const Tool: ((options?: ToolOptions) => (value: unknown, context: ClassDecoratorContext<abstract new (...args: any) => any> | import("@leyyo/core").RestrictedC…
 const toolReader: ToolReader;
 interface ToolEntry {
   readonly member: string;

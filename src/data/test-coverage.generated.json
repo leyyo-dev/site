@@ -497,7 +497,7 @@
     "branches": 100
   },
   "@leyyo/cli": {
-    "version": "2.0.169",
+    "version": "2.0.170",
     "lines": 92.1,
     "statements": 92.1,
     "functions": 94.5,
@@ -679,7 +679,7 @@
     "branches": 80.5
   },
   "@leyyo/create": {
-    "version": "2.0.110",
+    "version": "2.0.111",
     "lines": 100,
     "statements": 100,
     "functions": 100,
@@ -2385,13 +2385,6 @@
     "statements": 98.5,
     "functions": 97.4,
     "branches": 86.4
-  },
-  "@leyyo/search-manticore": {
-    "version": "2.0.25",
-    "lines": 39.9,
-    "statements": 40.8,
-    "functions": 25.7,
-    "branches": 22.2
   },
   "@leyyo/search-meili": {
     "version": "2.0.24",

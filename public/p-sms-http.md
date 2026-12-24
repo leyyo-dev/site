@@ -70,5 +70,5 @@ class SmsReportApi {
 
 ```ts
 const SMS_REPORTS: import("@leyyo/core").Token<readonly SmsReport[]>;
-const SmsReports: ((connection?: string) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").Middleware…
+const SmsReports: ((connection?: string) => (value: unknown, context: import("@leyyo/core").RestrictedClassContext | ClassDecoratorContext<abstract new (...arg…
 ```
