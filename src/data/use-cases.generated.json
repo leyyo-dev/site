@@ -3439,7 +3439,7 @@
           "title": "At parity with NestJS",
           "isPlanned": true,
           "line": 294,
-          "body": "- Get, set and delete with a TTL, and joining concurrent loads of one key (`wrap`): cache-manager\n  does the same.\n- Redis through node-redis or ioredis (Sentinel included), and Memcached: Keyv has stores for them.",
+          "body": "- Get, set and delete with a TTL, and joining concurrent loads of one key (`wrap`): cache-manager\n  does the same.\n- Redis through node-redis or ioredis (Redis Sentinel with ioredis only), and Memcached: Keyv has\n  stores for them.",
           "labels": [{ "id": "cache-u17", "kind": "use-case", "text": null, "tests": [] }]
         }
       ]
@@ -6564,14 +6564,14 @@
                   "name": "names pick the services; an unknown name, a service without a dev script and two that set one server differently fail before anything starts; --stop stops the containers of all",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 669
+                  "line": 701
                 },
                 {
                   "id": "cli-t905",
                   "name": "the command: at the root of a monorepo it runs every application, in the folder of one or with one name that one alone; it fails when a service failed (real npm processes)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 733
+                  "line": 765
                 },
                 {
                   "id": "cli-t906",
@@ -6592,84 +6592,84 @@
                   "name": "the order of the services: a caller after those it calls; a name outside the run and a call to itself are left out; a cycle is named as a closed path and its members wait for none of it, the others keep their order",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 812
+                  "line": 844
                 },
                 {
                   "id": "cli-t910",
                   "name": "a service with after starts only once the port of each service it waits for answers; one nobody waits for is never asked; a stop while it waits ends the run without starting it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 867
+                  "line": 899
                 },
                 {
                   "id": "cli-t911",
                   "name": "a service that does not answer in time, or that ended before it did, is a warning and those that wait for it start anyway; one without a port counts as ready once started; services that wait for each other start together and the cycle is named",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 926
+                  "line": 958
                 },
                 {
                   "id": "cli-t912",
                   "name": "with isRestart a service that failed is started again, each wait twice the one before up to the longest; one that ended with 0 or could not be started is not; the last end counts and carries the restarts",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1002
+                  "line": 1034
                 },
                 {
                   "id": "cli-t913",
                   "name": "a service that stayed up long enough waits the first wait again after its next crash; a stop while a service waits to be started again ends the run, and its failure stays",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1059
+                  "line": 1091
                 },
                 {
                   "id": "cli-t914",
                   "name": "a service starts after the services it was given the address of answer on their ports; an address the developer kept and isOrdered false make no order; two that call each other are named and start together",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1095
+                  "line": 1127
                 },
                 {
                   "id": "cli-t915",
                   "name": "every process gets OTEL_SERVICE_NAME: its package name without the scope, the one of its .env when that sets it; a name the shell sets for all is not passed on",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1175
+                  "line": 1207
                 },
                 {
                   "id": "cli-t916",
                   "name": "a remote whose contract no service of the run serves and a calls entry of a service outside the run get no address; each is named with the variable to set and whether the developer set it; the addresses given are http",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1214
+                  "line": 1246
                 },
                 {
                   "id": "cli-t917",
                   "name": "the command: --restart starts a dev script that failed again and the command succeeds once it ends with 0; without it the command fails; --no-wait starts a caller without waiting (real npm processes)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1279
+                  "line": 1311
                 },
                 {
                   "id": "cli-t959",
                   "name": "the port of a service others wait for that answers before the service was started is held by something else: the service is named in portHeld, it and those that wait for it start at once and the port is not asked again; a free port is waited for as before; a stop while the port is asked starts nothing",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1312
+                  "line": 1344
                 },
                 {
                   "id": "cli-t960",
                   "name": "a real SIGINT to the process of the runner, as Ctrl-C of a terminal sends it: every service gets SIGTERM in its own group and drains, the process they started ends too, the run answers stoppedBy without a failure and the process ends with 0; a process that exits another way leaves no service behind",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1409
+                  "line": 1441
                 },
                 {
                   "id": "cli-t961",
                   "name": "two services on one port because one has no .env beside a .env.example that names a port: the refusal names the example to copy and its port; with a .env, or an example without a port, it names the port to set",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/dev-services.test.ts",
-                  "line": 1529
+                  "line": 1561
                 }
               ]
             }
@@ -6681,7 +6681,7 @@
           "title": "A manifest says which class it means, across packages (2026-12-23)",
           "isPlanned": false,
           "line": 1338,
-          "body": "**Situation.** A tool reads the manifest of a package to learn what an error extends, which DTO a\nroute takes, which entity a relation points to. The manifest said `BadRequestError`, `PageQuery`,\n`Brand`: names without their package. Two packages may each have a `Plain` or a `BaseJob`, and a\nreader that follows `extends` over three packages could only match by name and hope.\n\n**In NestJS.** There is no static description of a package. The Swagger plugin and the CLI read\nthe TypeScript program of one application; nothing names a class of a library outside it.\n\n**What Leyyo offers.** Every reference of a manifest has one of three forms: `OrderDto` (the same\npackage), `leyyo.core.BadRequestError` (another namespace, by its FQN), `@leyyo/sql/SqlDriverBase`\nor `kafkajs/Kafka` (another package, a class without an FQN). The name is the one the package\nexports, whatever alias the import gave it; a subpath stays (`@leyyo/core/testing/TestStage`); a\ndefault export is `@package/default`. `manifestRef` of `@leyyo/cli-manifest` reads them and\nresolves one over the manifests at hand.\n\n**What it brings.**\n\n- `leyyo doctor` follows the class decorators a class inherits through the right classes: a\n  namesake of another package is another class.\n- `leyyo gen` finds the handler an undecorated override takes over from a base class two packages\n  up, by the reference of each parent.\n- `leyyo dev` gives a service the address of the one that serves the contract its remote imports\n  from that service's package; a contract of the same name in a third service is not mistaken\n  for it.\n- A site or an agent that lists what extends `leyyo.core.ConflictError` asks for one string.\n- The form is the one `fields[].type` already has, so a reader learns one rule.\n\n**Why this shape.** No second property (`parentFqn`): two fields that say the same thing drift.\nA class without an FQN still needs a name that is unique across packages, and the package with\nthe exported name is the one every importer already writes. A package therefore cannot hold two\nclasses of one name: `leyyo-build manifest` refuses it and names both files and lines.",
+          "body": "**Situation.** A tool reads the manifest of a package to learn what an error extends, which DTO a\nroute takes, which entity a relation points to. The manifest said `BadRequestError`, `PageQuery`,\n`Brand`: names without their package. Two packages may each have a `Plain` or a `BaseJob`, and a\nreader that follows `extends` over three packages could only match by name and hope.\n\n**In NestJS.** There is no static description of a package. The Swagger plugin and the CLI read\nthe TypeScript program of one application; nothing names a class of a library outside it.\n\n**What Leyyo offers.** Every reference of a manifest has one of four forms: `OrderDto` (the same\npackage), `billing/address#Address` (the same package, when two of its classes have the name), `leyyo.core.BadRequestError` (another namespace, by its FQN), `@leyyo/sql/SqlDriverBase`\nor `kafkajs/Kafka` (another package, a class without an FQN). The name is the one the package\nexports, whatever alias the import gave it; a subpath stays (`@leyyo/core/testing/TestStage`); a\ndefault export is `@package/default`. `manifestRef` of `@leyyo/cli-manifest` reads them and\nresolves one over the manifests at hand.\n\n**What it brings.**\n\n- `leyyo doctor` follows the class decorators a class inherits through the right classes: a\n  namesake of another package is another class.\n- `leyyo gen` finds the handler an undecorated override takes over from a base class two packages\n  up, by the reference of each parent.\n- `leyyo dev` gives a service the address of the one that serves the contract its remote imports\n  from that service's package; a contract of the same name in a third service is not mistaken\n  for it.\n- A site or an agent that lists what extends `leyyo.core.ConflictError` asks for one string.\n- The form is the one `fields[].type` already has, so a reader learns one rule.\n\n**Why this shape.** No second property (`parentFqn`): two fields that say the same thing drift.\nA class without an FQN still needs a name that is unique across packages, and the package with\nthe exported name is the one every importer already writes. Inside a package a file and a name are\none class, so `src/billing/address.ts` and `src/shipping/address.ts` may each have their `Address`,\nas in any TypeScript or NestJS application: nothing is renamed for the manifest, `leyyo list routes`\nshows which of the two a route takes, and an import from the package is followed to the one its\nentry point exports.",
           "labels": [
             {
               "id": "cli-u949",
@@ -6693,42 +6693,42 @@
                   "name": "a value is read by its form: with a slash a package, else dotted an FQN, else a local name; the rest is an expression",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 72
+                  "line": 71
                 },
                 {
                   "id": "cli-t936",
                   "name": "parent of an entry and of a usage: a name of the package, the FQN of another, @package/Name without one; type arguments after it, a call as written",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 142
+                  "line": 141
                 },
                 {
                   "id": "cli-t937",
                   "name": "input, output and throws of a route take the three forms; a type written as a string and a call stay as written",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 195
+                  "line": 194
                 },
                 {
                   "id": "cli-t938",
                   "name": "contract of a controller and of a remote, and input of a handler and of a GraphQL operation, take the three forms",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 237
+                  "line": 236
                 },
                 {
                   "id": "cli-t939",
                   "name": "target of an entity relation takes the three forms and has no fqn beside it; an inverse too",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 299
+                  "line": 298
                 },
                 {
                   "id": "cli-t940",
                   "name": "the name is the one the package exports, never the alias; a subpath stays; a default export is default; a namespace import is read through",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 350
+                  "line": 349
                 },
                 {
                   "id": "cli-t941",
@@ -6742,18 +6742,18 @@
                   "name": "a linked dependency is read from its sources for its FQNs, also when the two depend on each other, and read again when its sources change",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 409
+                  "line": 408
                 },
                 {
                   "id": "cli-t943",
-                  "name": "two classes of one name in a package are found with both files and lines",
+                  "name": "two classes of one name in a package are listed with the reference, file and line of each; a package without any has no list",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 451
+                  "line": 450
                 },
                 {
                   "id": "cli-t944",
-                  "name": "the manifest is not written while two classes of the package have the same name; both files and lines are named",
+                  "name": "a package with two classes of one name builds without a word, and llms.md says how each is imported",
                   "package": "@leyyo/build",
                   "file": "workspaces/build/test/fill.test.ts",
                   "line": 53
@@ -6763,28 +6763,63 @@
                   "name": "an error that extends DeveloperError of @leyyo/core needs no text, in each form; a class of that name of another package does",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 472
+                  "line": 465
                 },
                 {
                   "id": "cli-t946",
                   "name": "the inherited class decorators are followed across packages by the reference of each parent; a namesake of another package is another class; an unknown link skips the check",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 552
+                  "line": 545
                 },
                 {
                   "id": "cli-t947",
                   "name": "an undecorated override takes the handler decorators of a dependency class, found by the import and then by the reference of each parent",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 631
+                  "line": 624
                 },
                 {
                   "id": "cli-t948",
                   "name": "a listing shows the name of a referenced object; the standard routes of an entity are found by the call its contract extends",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest-ref.test.ts",
-                  "line": 696
+                  "line": 689
+                },
+                {
+                  "id": "cli-t986",
+                  "name": "a reference to a class whose name is not unique says its file, however the file reaches it; the others stay the bare name",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/same-names.test.ts",
+                  "line": 117
+                },
+                {
+                  "id": "cli-t987",
+                  "name": "a class of another package is the one the entry point exports by that name: a subpath, a pattern, a renamed export; linked and installed alike",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/same-names.test.ts",
+                  "line": 226
+                },
+                {
+                  "id": "cli-t988",
+                  "name": "doctor, gen, list and the baggage budget read the class the source means, not its namesake",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/same-names.test.ts",
+                  "line": 258
+                },
+                {
+                  "id": "cli-t989",
+                  "name": "a service with two contracts of one name calls the services that serve each, by the file of its copy; two config sections of one name are told apart",
+                  "package": "@leyyo/cli",
+                  "file": "workspaces/base/test/dev-services.test.ts",
+                  "line": 669
+                },
+                {
+                  "id": "cli-t990",
+                  "name": "two classes that get one FQN are told with both files and how one gets its own: the area form, or a name",
+                  "package": "@leyyo/cli-manifest",
+                  "file": "workspaces/manifest/test/same-names.test.ts",
+                  "line": 413
                 }
               ]
             }
@@ -6795,7 +6830,7 @@
           "slug": "cli-u958",
           "title": "A service starts without reading its whole manifest (2026-12-23)",
           "isPlanned": false,
-          "line": 1374,
+          "line": 1377,
           "body": "**The rule.** A running service reads only the summary at its start; the details of the manifest\nare read only when a developer asks for them.\n\n**The problem.** The manifest of a package lists every class, route, field and usage; for a large\npackage it is hundreds of kilobytes. A service read and parsed it at every start, for two values:\nthe namespace the package was built with and its project group.\n\n**What the build does.** `leyyo-build manifest` writes `dist/leyyo.summary.json` beside the\nmanifest, from the manifest it has just built: `version`, `package`, `namespace`, `project`, and\nnothing else. Both ship in `dist`.\n\n```json\n{\n  \"version\": 1,\n  \"package\": { \"name\": \"@acme/orders\", \"version\": \"1.2.3\" },\n  \"namespace\": { \"prefix\": \"acme.orders\", \"derivedFrom\": \"@acme/orders\" },\n  \"project\": \"shop\"\n}\n```\n\n**What it brings.**\n\n- The start of a service reads a file of a few lines per package, whatever the package holds.\n- `leyyo doctor`, `leyyo gen`, `leyyo search`, a site or an agent still read the full manifest,\n  when a developer asks.\n- The two files cannot drift unnoticed: `leyyo doctor` names a missing or differing summary with\n  its fix (the build), and `leyyo publish` refuses to publish such a package.",
           "labels": [
             {
@@ -6854,7 +6889,7 @@
           "slug": "cli-u62",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 1406,
+          "line": 1409,
           "body": "- Builds are plain `npm run build` (tsc, then `leyyo-build manifest`), like `nest build`;\n  `leyyo minify` runs terser over `dist` with class and function names kept.\n- `leyyo start` and `nest start --watch` both run the application in development.\n- `--help` on every command prints its description and never runs it.",
           "labels": [
             {
@@ -7487,7 +7522,7 @@
                   "name": "without COLUMNAR_MIGRATE_ON_START the host reads the history without the lock and warns of steps the code lacks; a missing history stays missing",
                   "package": "@leyyo/columnar-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 277
+                  "line": 278
                 }
               ]
             }
@@ -7499,7 +7534,7 @@
           "title": "A columnar connection that opens on its first call (2026-11-27)",
           "isPlanned": false,
           "line": 300,
-          "body": "**Situation.** A service attaches a ClickHouse connection for its event dashboards and a Snowflake\nwarehouse that only a monthly export reads. Its pods start often (autoscaling, deploys), and every\nstart loads `@clickhouse/client` and `snowflake-sdk`, logs in to Snowflake and runs a check on\nboth, though most pods never touch the warehouse before they are replaced. A CLI task of the same\nimage pays the same to run one statement.\n\n**In NestJS.** There is no official module: teams make each client in a provider factory, which\nruns when the module starts. The library is imported with the module, and whether the client\nconnects at start (Snowflake's `connect`, a check query) or on its first query depends on each\nclient and on the code around it.\n\n**What Leyyo offers.** A connection opens on its first `execute`, `insert`, `ping` or record; its\nconfig is still read and checked at start, with every other section, so a missing key stops the\nstart. The driver loads its library only when the connection opens, and keeps it out of its main\nentry (`@leyyo/columnar-snowflake/sdk`). `.configure({ eager: true })`,\n`COLUMNAR_SNOWFLAKE_EAGER` or `COLUMNAR_EAGER` opens it at bootstrap again where that matters\nmore. DuckDB in memory, the test database, still opens at start.\n\n```ts\nColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG); // checked at start, opened by its first call\nColumnarSnowflake.named('dwh').configure(COLUMNAR_SNOWFLAKE_CONFIG); // COLUMNAR_SNOWFLAKE_DWH_EAGER=true to open it at start\n\nawait columnars.get().execute('SELECT 1');\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` without a ping until the connection opens, so a connection nobody used\n  yet never takes a pod out of traffic, and on BigQuery runs no query job.\n- Concurrent first calls share one open.\n- A first open that fails costs one call: a required connection fails it and tries again on its\n  next; an optional one is marked down, fails its calls at once and is opened again in the\n  background.\n- The cost moves to the first call: it pays the connect and the load, and a wrong secret or an\n  unreachable server shows there, not at start. `COLUMNAR_EAGER=true` brings the start-time check\n  back without a code change.\n- Migrations and seeds at start open only the connections they have steps for.\n- A connection attached later than the start of `ColumnarHost` (inside a bootstrap or a ready hook\n  of the application, or while it runs) joins the same way, nothing to declare: its config is\n  checked, its first call opens it, an eager one opens at once, and it closes at shutdown\n  (2026-12-23).\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nonly: refused at attach, or at start when the options come from a config, never ignored.\n\nrequest and still opens on its first call; `eager` with it is refused\n(`leyyo.columnar.eager-request`), the option at attach, or `COLUMNAR_EAGER=true` at start.",
+          "body": "**Situation.** A service attaches a ClickHouse connection for its event dashboards and a Snowflake\nwarehouse that only a monthly export reads. Its pods start often (autoscaling, deploys), and every\nstart loads `@clickhouse/client` and `snowflake-sdk`, logs in to Snowflake and runs a check on\nboth, though most pods never touch the warehouse before they are replaced. A CLI task of the same\nimage pays the same to run one statement.\n\n**In NestJS.** There is no official module: teams make each client in a provider factory, which\nruns when the module starts. The library is imported with the module, and whether the client\nconnects at start (Snowflake's `connect`, a check query) or on its first query depends on each\nclient and on the code around it.\n\n**What Leyyo offers.** A connection opens on its first `execute`, `insert`, `ping` or record; its\nconfig is still read and checked at start, with every other section, so a missing key stops the\nstart. The driver loads its library only when the connection opens, and keeps it out of its main\nentry (`@leyyo/columnar-snowflake/sdk`). `.configure({ eager: true })`,\n`COLUMNAR_SNOWFLAKE_EAGER` or `COLUMNAR_EAGER` opens it at bootstrap again where that matters\nmore. DuckDB in memory, the test database, still opens at start.\n\n```ts\nColumnarClickhouse.configure(COLUMNAR_CLICKHOUSE_CONFIG); // checked at start, opened by its first call\nColumnarSnowflake.named('dwh').configure(COLUMNAR_SNOWFLAKE_CONFIG); // COLUMNAR_SNOWFLAKE_DWH_EAGER=true to open it at start\n\nawait columnars.get().execute('SELECT 1');\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` without a ping until the connection opens, so a connection nobody used\n  yet never takes a pod out of traffic, and on BigQuery runs no query job.\n- Concurrent first calls share one open.\n- A first open that fails costs one call: a required connection fails it and tries again on its\n  next; an optional one is marked down, fails its calls at once and is opened again in the\n  background.\n- The cost moves to the first call: it pays the connect and the load, and a wrong secret or an\n  unreachable server shows there, not at start. `COLUMNAR_EAGER=true` brings the start-time check\n  back without a code change.\n- Migrations and seeds at start open only the connections they have steps for.\n- A connection attached in a later hook of the start is migrated before it is seeded, before the\n  application counts as running; one attached while it runs is warned of (2026-12-24).\n- A connection attached later than the start of `ColumnarHost` (inside a bootstrap or a ready hook\n  of the application, or while it runs) joins the same way, nothing to declare: its config is\n  checked, its first call opens it, an eager one opens at once, and it closes at shutdown\n  (2026-12-23).\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nonly: refused at attach, or at start when the options come from a config, never ignored.\n\nrequest and still opens on its first call; `eager` with it is refused\n(`leyyo.columnar.eager-request`), the option at attach, or `COLUMNAR_EAGER=true` at start.",
           "labels": [
             {
               "id": "columnar-u227",
@@ -7546,7 +7581,7 @@
                   "name": "COLUMNAR_MIGRATE_ON_START opens the connections with steps; one without steps, or a start without it and without the check, leaves them idle",
                   "package": "@leyyo/columnar-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 327
+                  "line": 328
                 },
                 {
                   "id": "columnar-t264",
@@ -7567,7 +7602,21 @@
                   "name": "a connection attached while the application runs is warned of once (its steps did not run), opens on its first call and closes at shutdown",
                   "package": "@leyyo/columnar-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 363
+                  "line": 364
+                },
+                {
+                  "id": "columnar-t268",
+                  "name": "a columnar connection attached after the migrate host ran is migrated, then seeded, in the same start: in a bootstrap hook before the ready stage, in a ready hook at verify; a failing one stops the start, a task leaves all of it to its own run",
+                  "package": "@leyyo/columnar-migrate",
+                  "file": "workspaces/migrate/test/migrate.test.ts",
+                  "line": 489
+                },
+                {
+                  "id": "columnar-t269",
+                  "name": "a columnar connection attached while the application runs gets no steps and is warned of; a start without a late one runs each step once and logs nothing more",
+                  "package": "@leyyo/columnar-migrate",
+                  "file": "workspaces/migrate/test/migrate.test.ts",
+                  "line": 559
                 }
               ]
             },
@@ -12789,7 +12838,7 @@
                   "name": "the statements of the repositories join the method’s transaction; an inner one joins it too",
                   "package": "@leyyo/sql-sqlite",
                   "file": "workspaces/sqlite/test/sqlite.test.ts",
-                  "line": 557
+                  "line": 558
                 },
                 {
                   "id": "cache-t38",
@@ -12838,7 +12887,7 @@
                   "name": "mandatory needs an open transaction, never refuses one, supports takes either",
                   "package": "@leyyo/sql-sqlite",
                   "file": "workspaces/sqlite/test/sqlite.test.ts",
-                  "line": 569
+                  "line": 570
                 }
               ]
             },
@@ -12897,28 +12946,28 @@
                   "name": "a class suppression silences the warnings about the class and its members, at debug with the reason",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 172
+                  "line": 173
                 },
                 {
                   "id": "common-t403",
                   "name": "a method suppression silences only the warnings about that member",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 196
+                  "line": 197
                 },
                 {
                   "id": "common-t409",
                   "name": "at start, @Suppress on a config class silences its unmatched keys",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 313
+                  "line": 315
                 },
                 {
                   "id": "common-t411",
                   "name": "security.none listed in WarningSettings is logged at debug with its reason",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 428
+                  "line": 430
                 },
                 {
                   "id": "cli-t275",
@@ -12939,14 +12988,14 @@
                   "name": "a subclass inherits the suppression of its parent",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 220
+                  "line": 221
                 },
                 {
                   "id": "common-t413",
                   "name": "a warning about a class is silenced for every class; @Suppress is narrower",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 467
+                  "line": 469
                 },
                 {
                   "id": "common-t779",
@@ -12967,21 +13016,21 @@
                   "name": "a key of a developer error and an empty reason fail at decoration",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 227
+                  "line": 228
                 },
                 {
                   "id": "common-t407",
                   "name": "several keys on one target are allowed; the same key twice is not",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 246
+                  "line": 248
                 },
                 {
                   "id": "common-t412",
                   "name": "a key that is not a warning key or an empty reason fails the settings",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/developer-warning.test.ts",
-                  "line": 452
+                  "line": 454
                 }
               ]
             },
@@ -15804,7 +15853,7 @@
                   "name": "a lookup failing with a network code of core, also in its cause, is DocumentUnavailableError",
                   "package": "@leyyo/document-mongodb",
                   "file": "workspaces/mongodb/test/errors.test.ts",
-                  "line": 66
+                  "line": 78
                 }
               ]
             }
@@ -17651,7 +17700,7 @@
                   "name": "to handlers: each gets the id of the event, the one a broker gets as the header, and the same one when the event is tried again",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/entity-outbox.test.ts",
-                  "line": 256
+                  "line": 286
                 }
               ]
             },
@@ -22801,7 +22850,7 @@
                   "name": "without GRAPHDB_MIGRATE_ON_START the host reads the history without the lock and warns of steps the code lacks; a missing history stays missing",
                   "package": "@leyyo/graphdb-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 244
+                  "line": 245
                 }
               ]
             }
@@ -22813,7 +22862,7 @@
           "title": "A graph connection that opens on its first call (2026-11-27)",
           "isPlanned": false,
           "line": 414,
-          "body": "**Situation.** A service attaches a Neo4j connection for its recommendations and an ArangoDB one\nthat only an admin report reads. Its pods start often (autoscaling, deploys), and every start loads\nneo4j-driver and arangojs, connects to both servers and waits for them, though most pods never run\nthe report before they are replaced. A CLI task of the same image pays the same to run one query.\n\n**In NestJS.** A graph client made in a custom provider's factory or in `onModuleInit` is loaded\nwith the module and connects when the module starts; the community Neo4j modules do the same.\nOpening late means writing the lazy client by hand, per provider.\n\n**What Leyyo offers.** A graph connection opens on its first call (`execute`, `transaction`, a\nrecord, a ping); its config is still read and checked at start, so a missing key stops the start.\nThe driver loads its library only when the connection opens, and keeps it out of its main entry\n(`@leyyo/graphdb-neo4j/sdk`, `-arango/sdk`, `-dgraph/sdk`, `-gremlin/sdk`).\n`.configure({ eager: true })`, `GRAPHDB_{DRIVER}_EAGER` or the area's `GRAPHDB_EAGER` (which wins)\nopen it at bootstrap again where that matters more; the memory graph is eager by default.\n\n```ts\nGraphdbNeo4j.create().configure(GRAPHDB_NEO4J_CONFIG).attach(); // checked at start, opened by its first call\nGraphdbArango.create('reports').configure(GRAPHDB_ARANGO_CONFIG).attach(); // GRAPHDB_ARANGO_REPORTS_EAGER=true to open it at start\n// GRAPHDB_EAGER=true: every graph connection opens at start, without a code change\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` (idle) without a ping until the connection opens, so a connection\n  nobody used yet never takes a pod out of traffic.\n- Concurrent first calls share one open.\n- A first open that fails costs one call: a required connection fails it and tries again on its\n  next; an optional one is marked down, fails its calls at once and is opened again in the\n  background.\n- The cost moves to the first call: it pays the connect and the load, and a wrong password or an\n  unreachable server shows there, not at start. `GRAPHDB_EAGER=true` brings the start-time check\n  back without a code change.\n- Migrations and seeds at start open only the connections they have steps for.\n- A connection attached later than the start of `GraphHost` (inside a bootstrap or a ready hook of\n  the application, or while it runs) joins the same way, nothing to declare: its config is checked,\n  its first call opens it, an eager one opens at once, and it closes at shutdown (2026-12-23).\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nrefused at attach, or at start when the options come from a config, never ignored.\n\nrequest, and a connection of that scope still opens on its first call.\n\n(`leyyo.graphdb.eager-request`), the option at attach, or `GRAPHDB_EAGER=true` at start; never\nignored.",
+          "body": "**Situation.** A service attaches a Neo4j connection for its recommendations and an ArangoDB one\nthat only an admin report reads. Its pods start often (autoscaling, deploys), and every start loads\nneo4j-driver and arangojs, connects to both servers and waits for them, though most pods never run\nthe report before they are replaced. A CLI task of the same image pays the same to run one query.\n\n**In NestJS.** A graph client made in a custom provider's factory or in `onModuleInit` is loaded\nwith the module and connects when the module starts; the community Neo4j modules do the same.\nOpening late means writing the lazy client by hand, per provider.\n\n**What Leyyo offers.** A graph connection opens on its first call (`execute`, `transaction`, a\nrecord, a ping); its config is still read and checked at start, so a missing key stops the start.\nThe driver loads its library only when the connection opens, and keeps it out of its main entry\n(`@leyyo/graphdb-neo4j/sdk`, `-arango/sdk`, `-dgraph/sdk`, `-gremlin/sdk`).\n`.configure({ eager: true })`, `GRAPHDB_{DRIVER}_EAGER` or the area's `GRAPHDB_EAGER` (which wins)\nopen it at bootstrap again where that matters more; the memory graph is eager by default.\n\n```ts\nGraphdbNeo4j.create().configure(GRAPHDB_NEO4J_CONFIG).attach(); // checked at start, opened by its first call\nGraphdbArango.create('reports').configure(GRAPHDB_ARANGO_CONFIG).attach(); // GRAPHDB_ARANGO_REPORTS_EAGER=true to open it at start\n// GRAPHDB_EAGER=true: every graph connection opens at start, without a code change\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` (idle) without a ping until the connection opens, so a connection\n  nobody used yet never takes a pod out of traffic.\n- Concurrent first calls share one open.\n- A first open that fails costs one call: a required connection fails it and tries again on its\n  next; an optional one is marked down, fails its calls at once and is opened again in the\n  background.\n- The cost moves to the first call: it pays the connect and the load, and a wrong password or an\n  unreachable server shows there, not at start. `GRAPHDB_EAGER=true` brings the start-time check\n  back without a code change.\n- Migrations and seeds at start open only the connections they have steps for.\n- A connection attached in a later hook of the start is migrated before it is seeded, before the\n  application counts as running; one attached while it runs is warned of (2026-12-24).\n- A connection attached later than the start of `GraphHost` (inside a bootstrap or a ready hook of\n  the application, or while it runs) joins the same way, nothing to declare: its config is checked,\n  its first call opens it, an eager one opens at once, and it closes at shutdown (2026-12-23).\n- `connectionScope` (`process`, `request`) is in the options already, so a driver that opens a\n  client per request on an edge runtime comes later without changing the API; the open on the\n  first call stays as it is.\n\n\nrefused at attach, or at start when the options come from a config, never ignored.\n\nrequest, and a connection of that scope still opens on its first call.\n\n(`leyyo.graphdb.eager-request`), the option at attach, or `GRAPHDB_EAGER=true` at start; never\nignored.",
           "labels": [
             {
               "id": "graphdb-u168",
@@ -22846,7 +22895,7 @@
                   "name": "GRAPHDB_MIGRATE_ON_START opens the connections with steps; one without steps, or a start without it and without the check, leaves them idle",
                   "package": "@leyyo/graphdb-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 294
+                  "line": 295
                 },
                 {
                   "id": "graphdb-t232",
@@ -22867,7 +22916,21 @@
                   "name": "a connection attached while the application runs is warned of once (its steps did not run), opens on its first call and closes at shutdown",
                   "package": "@leyyo/graphdb-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 328
+                  "line": 329
+                },
+                {
+                  "id": "graphdb-t236",
+                  "name": "a graph connection attached after the migrate host ran is migrated, then seeded, in the same start: in a bootstrap hook before the ready stage, in a ready hook at verify; a failing one stops the start, a task leaves all of it to its own run",
+                  "package": "@leyyo/graphdb-migrate",
+                  "file": "workspaces/migrate/test/migrate.test.ts",
+                  "line": 452
+                },
+                {
+                  "id": "graphdb-t237",
+                  "name": "a graph connection attached while the application runs gets no steps and is warned of; a start without a late one runs each step once and logs nothing more",
+                  "package": "@leyyo/graphdb-migrate",
+                  "file": "workspaces/migrate/test/migrate.test.ts",
+                  "line": 522
                 }
               ]
             },
@@ -22920,7 +22983,7 @@
           "slug": "graphdb-u21",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 470,
+          "line": 472,
           "body": "- **The library's own client.** `native` gives the driver of the library (neo4j-driver's\n  `Driver`, arangojs's `Database`, ...), as a hand-written Nest provider would.\n- **Several named connections.** Possible in Nest with one injection token per connection; Leyyo\n  names them in `create(name)` and reads their config keys from the name.",
           "labels": [{ "id": "graphdb-u21", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -26265,7 +26328,7 @@
                   "name": "steps come from the source set; on Node.js the disk by default, a bundle on an edge runtime",
                   "package": "@leyyo/migrate",
                   "file": "workspaces/base/test/migrate.test.ts",
-                  "line": 560
+                  "line": 561
                 }
               ]
             }
@@ -26334,14 +26397,14 @@
                   "name": "a check without the lock warns of the steps the history has and the code does not",
                   "package": "@leyyo/migrate",
                   "file": "workspaces/base/test/migrate.test.ts",
-                  "line": 289
+                  "line": 290
                 },
                 {
                   "id": "migrate-t40",
                   "name": "the runner checks the connections with steps; a history it cannot read is skipped",
                   "package": "@leyyo/migrate",
                   "file": "workspaces/base/test/migrate.test.ts",
-                  "line": 322
+                  "line": 323
                 },
                 {
                   "id": "sql-t414",
@@ -27973,42 +28036,42 @@
                   "name": "a wrong namespace, packetTtlSeconds or maxSessionDelivery, a cache connection that is not ioredis, a Redis Cluster and a proxy are developer errors",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 341
+                  "line": 510
                 },
                 {
                   "id": "mqtt-t315",
                   "name": "a publish on one pod reaches the subscribers of the other with QoS 0, 1 and 2, once each, and an unsubscribed filter stops for that client only",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 497
+                  "line": 663
                 },
                 {
                   "id": "mqtt-t316",
                   "name": "a retained message stored through one pod is given to a new subscriber of the other, until it is cleared",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 527
+                  "line": 693
                 },
                 {
                   "id": "mqtt-t317",
                   "name": "a persistent session moves between the pods: a message queued while the client was away is given on the other pod, and lives for packetTtlSeconds",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 550
+                  "line": 716
                 },
                 {
                   "id": "mqtt-t318",
                   "name": "the will of a client that drops off one pod reaches a subscriber of the other",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 581
+                  "line": 747
                 },
                 {
                   "id": "mqtt-t320",
                   "name": "a client id that connects to a second pod is closed on the first",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 616
+                  "line": 782
                 }
               ]
             }
@@ -28020,7 +28083,7 @@
           "title": "A clustered broker says what a lost Redis costs",
           "isPlanned": false,
           "line": 782,
-          "body": "**Situation.** Redis runs as a cache: in memory, without disk. A clustered broker keeps its\nretained messages, persistent sessions and queued messages only there. A team that reads \"sessions\nsurvive\" expects them to survive Redis too, and learns otherwise in an incident.\n\n**In NestJS.** Nothing; the hand-wired libraries throw from an unhandled `error` event of their\nconnections or hang the shutdown when Redis is away.\n\n**What Leyyo offers.** The README of `@leyyo/mqtt-aedes-redis` has the table of what holds: a pod\nmay stop or die, Redis may be away for a while, and a Redis that restarts without its data takes\nevery retained message, session, queue and will with it. In code: a Redis that cannot be reached\nat the start fails the start with a 503 and leaves no listening port; a Redis lost while running\nis logged once per connection and once when it is back, the pods subscribe again and messages\ncross again; a shutdown while it is away ends within seconds.\n\n**What it brings.**\n\n- The choice is made knowingly: a fleet that must not lose a queued command takes a Redis that\n  persists, a durable persistence through `.aedes({ persistence, mq })`, or a broker of its own.\n  Leyyo builds no durable store of its own for the clustered broker (the user, 2026-12-23).\n- A setup that was never run is refused instead of half supported: a Redis Cluster, a proxy and\n  Sentinel fail the start by name, with the reason and what to use (mqtt-t312, mqtt-t368).\n- No process that ends on a Redis error, and no deploy that hangs on one.\n- Between pods a subscriber with a clean session can miss a QoS 1 message while its pod has lost\n  Redis; one with a persistent session gets it at its next connect. The README says so.",
+          "body": "**Situation.** Redis runs as a cache: in memory, without disk. A clustered broker keeps its\nretained messages, persistent sessions and queued messages only there. A team that reads \"sessions\nsurvive\" expects them to survive Redis too, and learns otherwise in an incident.\n\n**In NestJS.** Nothing; the hand-wired libraries throw from an unhandled `error` event of their\nconnections or hang the shutdown when Redis is away.\n\n**What Leyyo offers.** The README of `@leyyo/mqtt-aedes-redis` has the table of what holds: a pod\nmay stop or die, Redis may be away for a while, and a Redis that restarts without its data takes\nevery retained message, session, queue and will with it. In code: a Redis that cannot be reached\nat the start fails the start with a 503 and leaves no listening port; a Redis lost while running\nis logged once per connection and once when it is back, the pods subscribe again and messages\ncross again; a shutdown while it is away ends within seconds.\n\n**What it brings.**\n\n- The choice is made knowingly: a fleet that must not lose a queued command takes a Redis that\n  persists, a durable persistence through `.aedes({ persistence, mq })`, or a broker of its own.\n  Leyyo builds no durable store of its own for the clustered broker (the user, 2026-12-23).\n- A setup that does not hold is refused instead of half supported: a Redis Cluster and a proxy\n  fail the start by name, with the reason and what to use (mqtt-t312).\n- A Redis that fails over is supported and measured: on Sentinel the pods follow the new primary\n  within seconds, and the README says which acknowledged messages a failover can lose (mqtt-t375,\n  mqtt-t376).\n- No process that ends on a Redis error, and no deploy that hangs on one.\n- Between pods a subscriber with a clean session can miss a QoS 1 message while its pod has lost\n  Redis; one with a persistent session gets it at its next connect. The README says so.",
           "labels": [
             {
               "id": "mqtt-u322",
@@ -28039,35 +28102,49 @@
                   "name": "a wrong namespace, packetTtlSeconds or maxSessionDelivery, a cache connection that is not ioredis, a Redis Cluster and a proxy are developer errors",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 341
+                  "line": 510
                 },
                 {
                   "id": "mqtt-t313",
                   "name": "when the broker's own connections cannot open, the start fails with MqttUnavailableError and they are released",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 466
+                  "line": 632
                 },
                 {
                   "id": "mqtt-t314",
                   "name": "a Redis that cannot be reached fails the start of the broker with a 503 and leaves no listening port",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 369
+                  "line": 538
                 },
                 {
                   "id": "mqtt-t321",
                   "name": "a lost Redis is told once per connection, its return too, and messages cross the pods again; a close while it is away does not hang",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 631
+                  "line": 797
                 },
                 {
                   "id": "mqtt-t368",
-                  "name": "a cache connection set up for Redis Sentinel is refused by name when the broker starts, before any connection opens, and leaves no listening port",
+                  "name": "a cache connection set up for Redis Sentinel without addresses, without the name of the primary or for a replica is refused by the option before a connection opens; sentinels that do not answer fail the start with a 503",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 417
+                  "line": 586
+                },
+                {
+                  "id": "mqtt-t375",
+                  "name": "over a failover ordered by hand every connection of the pods moves to the new primary, and retained messages, sessions, queued QoS 1 and 2 messages, subscriptions and wills are there; a pod whose connections are on two servers takes messages only once they are on one",
+                  "package": "@leyyo/mqtt-aedes-redis",
+                  "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
+                  "line": 1100
+                },
+                {
+                  "id": "mqtt-t376",
+                  "name": "when the primary is lost (%s) the pod is DOWN and closes who connects, a QoS 2 publish gets no PUBREC and is delivered once after the failover, and the session, its subscription and the retained message are there on the new primary",
+                  "package": "@leyyo/mqtt-aedes-redis",
+                  "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
+                  "line": 1178
                 }
               ]
             }
@@ -28078,7 +28155,7 @@
           "slug": "mqtt-u335",
           "title": "A pod whose broker lost Redis is seen, and its clients are told the truth",
           "isPlanned": false,
-          "line": 811,
+          "line": 814,
           "body": "**Situation.** The embedded broker runs on several pods and Redis goes away for a minute. The\npods keep listening, so the load balancer and the dashboard see nothing; devices publish into a\nbroker that cannot deliver. The team wants the pod marked, and wants to know what a device sees\nmeanwhile, before it happens in production.\n\n**In NestJS.** Nothing; Aedes with its Redis libraries logs errors of the connections. A health\nindicator is written by hand for connections the application did not make. With the libraries'\ndefault connections a command queued during the outage is sent when Redis is back, so a QoS 2\nmessage whose record arrived late is answered as a duplicate and never published, and a\nsubscribe during the outage ends the process (the stream of retained messages has no error\nlistener).\n\n**What Leyyo offers.** The broker has a health check, `mqtt-broker-<name>`: it listens, and the\nthree Redis connections of `AedesRedis` answer; otherwise the check is `DOWN` with the state of\neach connection. The check of a clustered broker is critical: the pod is not ready and gets no\nnew connection until Redis is back, and it is not restarted (the user, 2026-12-23; the broker of\none pod stays non-critical). While Redis is away a publish is refused by closing\nits publisher at once, nothing is written late, a subscribe is answered and works when Redis is\nback, and a connect is closed without a CONNACK. The README says each case, with the one that\ncosts a message: Aedes acknowledges QoS 1 before it publishes.\n\n**What it brings.**\n\n- The outage shows on the readiness report, per connection, instead of only in the logs, and no\n  device is sent to a pod that would close it: the pod leaves the Service until Redis is back.\n- A QoS 2 message sent again after the outage is delivered once, not lost, also when the three\n  Redis connections of the pod come back one after the other: the pod takes messages only when\n  all of them are back and it is subscribed again.\n- A device with a persistent session that reconnects while a command for it is being published\n  gets its CONNACK first, so its client library connects.\n- No process that ends because a device subscribed at the wrong moment.\n- Devices that reconnect by themselves get back in when Redis is back, with their sessions.",
           "labels": [
             {
@@ -28091,35 +28168,35 @@
                   "name": "while Redis is away a QoS 0 publish is taken and a QoS 1 publish is acknowledged, neither reaches a subscriber, not even on the same pod, and the publisher is closed",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 676
+                  "line": 880
                 },
                 {
                   "id": "mqtt-t326",
                   "name": "while Redis is away a QoS 2 publish gets no PUBREC and its publisher is closed; sent again in its session once Redis is back, it is delivered once",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 697
+                  "line": 901
                 },
                 {
                   "id": "mqtt-t327",
                   "name": "a subscribe while Redis is away is answered at the command timeout without its retained messages, the client stays, and the subscription takes messages of the other pod once Redis is back",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 721
+                  "line": 925
                 },
                 {
                   "id": "mqtt-t328",
                   "name": "a connect while Redis is away is closed without a CONNACK, with a clean and with a persistent session; once Redis is back the session is there with its subscription",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 746
+                  "line": 950
                 },
                 {
                   "id": "mqtt-t329",
                   "name": "the health check of a clustered broker is UP while its three Redis connections answer, DOWN with their states while Redis is away, UP again when it is back, and fails once the broker closed",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 768
+                  "line": 972
                 },
                 {
                   "id": "mqtt-t330",
@@ -28147,7 +28224,7 @@
                   "name": "while only the subscribing connection of a pod is away the pod takes no QoS 2 publish and its health is DOWN; once it subscribed again the message sent again is delivered once",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 838
+                  "line": 1042
                 },
                 {
                   "id": "mqtt-t360",
@@ -28189,14 +28266,14 @@
                   "name": "the health check of a broker clustered on Redis is registered as critical, the one of a broker on one pod stays non-critical",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 387
+                  "line": 556
                 },
                 {
                   "id": "mqtt-t369",
                   "name": "the critical check a host registered for a clustered broker answers UP while Redis is there, DOWN with the states while it is away and UP again when it is back, and never throws meanwhile",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 795
+                  "line": 999
                 }
               ]
             }
@@ -28207,7 +28284,7 @@
           "slug": "mqtt-u323",
           "title": "Two brokers on one Redis stay apart",
           "isPlanned": false,
-          "line": 848,
+          "line": 851,
           "body": "**Situation.** Two services run an embedded broker each and share one Redis, or staging and a\npreview environment do. Redis pub/sub has one channel space for all databases and users, and the\nlibraries write fixed keys (`retained`, `clients`): the two brokers would deliver each other's\nmessages and overwrite each other's sessions.\n\n**In NestJS.** Nothing; a Redis of its own per broker, or key and channel prefixes set by hand in\ntwo libraries.\n\n**What Leyyo offers.** Every key and channel of the broker is under\n`<cache prefix>:<namespace>:`. The cache prefix is the service name by default, so two services\nare apart without a setting; `AedesRedis.create({ namespace })` separates two brokers of one\nservice.\n\n**What it brings.**\n\n- A shared Redis is safe by default; no message of one fleet reaches the other.\n- The keys of a broker are found and removed by one prefix.",
           "labels": [
             {
@@ -28220,7 +28297,7 @@
                   "name": "two brokers on one Redis with namespaces of their own share neither messages nor keys",
                   "package": "@leyyo/mqtt-aedes-redis",
                   "file": "workspaces/aedes-redis/test/aedes-redis.test.ts",
-                  "line": 598
+                  "line": 764
                 }
               ]
             }
@@ -28231,7 +28308,7 @@
           "slug": "mqtt-u25",
           "title": "Connections by DI token (planned, todo [8])",
           "isPlanned": true,
-          "line": 870,
+          "line": 873,
           "body": "**Situation.** `@MqttSubscriber({ mqtt })` and `@MqttPublisher({ mqtt })` take a connection by\nname only.\n\n**What Leyyo plans.** A DI token or the instance as the other forms, as for every provider area.\n\n**What it would bring.** A library can ship subscribers bound to a connection without knowing the\nname the application gives it.",
           "labels": [{ "id": "mqtt-u25", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -28240,7 +28317,7 @@
           "slug": "mqtt-u220",
           "title": "A job in an isolated worker publishes on the main thread's connection",
           "isPlanned": false,
-          "line": 882,
+          "line": 885,
           "body": "**Situation.** A nightly job runs in an isolated worker of `@leyyo/core` so that its heavy imports\nare freed after each run. At its end it must send a command to the devices it checked. A connection\nof its own in the worker would start on every run and add one more client to the server per worker\nalive.\n\n**In NestJS.** A `worker_threads` worker has none of the application's providers: the team creates a\nclient in the worker, or posts its own messages to the main thread and carries the correlation id\nand the trace by hand.\n\n**What Leyyo offers.** In an isolated worker the `@PublishTopic` methods and `publish` go to the\nmain thread through `isolated.relay` of `@leyyo/core`, which publishes on its open connection of the\nsame name, in the context of the worker's call: the message carries the worker's correlation id and\npropagated fields, and the headers, metrics and policies are the main thread's. An error of the main\nthread (a reserved header) fails the worker's call as its own class. Nothing opens or subscribes in\nthe worker.\n\n**What it brings.**\n\n- A class moves into a worker without changing how it publishes.\n- One connection per pod, whatever runs in its workers.\n- About 25 to 27 µs a call (`bench/relay.bench.ts` of the base), against the tens of milliseconds a worker costs anyway.",
           "labels": [
             {
@@ -28264,7 +28341,7 @@
           "slug": "mqtt-u26",
           "title": "At parity with NestJS",
           "isPlanned": false,
-          "line": 908,
+          "line": 911,
           "body": "MQTT 3.1.1 and 5 over TCP, TLS and WebSocket, QoS 0 to 2, retained messages, shared subscriptions\n(`group`, `$share/...` on the wire) and MQTT 5 properties are available in Nest's MQTT transport too\n(`MqttRecordBuilder`). Leyyo adds the same API over aws-crt, `clearRetained(topic)` and payload\nformats (`format: 'text'` or `'binary'` besides JSON); health checks (`mqtt-<name>`, an\nUNSUBSCRIBE of a topic no one has) and the metrics `mqtt_messages_published_total`,\n`mqtt_messages_received_total` and `mqtt_message_duration_seconds` come built in, where Nest needs\n`@nestjs/terminus` and `@willsoto/nestjs-prometheus` with code of its own.",
           "labels": [
             {
@@ -40886,7 +40963,7 @@
           "title": "Timeouts that stop waiting forever, and stop the server too (2026-11-15, 2026-11-16)",
           "isPlanned": true,
           "line": 120,
-          "body": "**Situation.** A slow statement holds a connection; the caller gives up, but the statement keeps\nrunning on the server. A pool with no free connection waits without limit.\n\n**In NestJS.** The libraries' defaults, which differ: mysql2 gives up on the client and leaves the\nstatement running; pg has no statement timeout unless the session sets one. Teams discover this in\nproduction.\n\n**What Leyyo offers.** Generous default ceilings on every driver (`SQL_TIMEOUT_DEFAULTS`: connect\n10 s, a free connection 10 s, a statement 5 min, an idle stream 60 s), each configurable. Past its\ntimeout a statement is stopped on the server too: PostgreSQL's `statement_timeout`, SQL Server's\nattention, Oracle's `callTimeout`, and on MySQL a `KILL QUERY` on a separate connection.\n\n**What it brings.**\n\n- A caller gets `SqlTimeoutError` at once; the server does not keep the work running behind it.\n- knex and Kysely over the same pools behave the same.\n- Time and size settings are range-checked at `.attach()` (`leyyo.sql.invalid-options`).\n- Several processes on one SQLite file wait for each other's writes (`busyTimeoutMs`, 5 s,\n  2026-12-24), where plain `node:sqlite` fails at once with \"database is locked\" (sql-t465).",
+          "body": "**Situation.** A slow statement holds a connection; the caller gives up, but the statement keeps\nrunning on the server. A pool with no free connection waits without limit.\n\n**In NestJS.** The libraries' defaults, which differ: mysql2 gives up on the client and leaves the\nstatement running; pg has no statement timeout unless the session sets one. Teams discover this in\nproduction.\n\n**What Leyyo offers.** Generous default ceilings on every driver (`SQL_TIMEOUT_DEFAULTS`: connect\n10 s, a free connection 10 s, a statement 5 min, an idle stream 60 s), each configurable. Past its\ntimeout a statement is stopped on the server too: PostgreSQL's `statement_timeout`, SQL Server's\nattention, Oracle's `callTimeout`, and on MySQL a `KILL QUERY` on a separate connection.\n\n**What it brings.**\n\n- A caller gets `SqlTimeoutError` at once; the server does not keep the work running behind it.\n- knex and Kysely over the same pools behave the same.\n- Time and size settings are range-checked at `.attach()` (`leyyo.sql.invalid-options`).\n- Several processes on one SQLite file wait for each other's writes (`busyTimeoutMs`, 5 s,\n  2026-12-24), where plain `node:sqlite` fails at once with \"database is locked\" (sql-t465); so do\n  transactions that read before they write, and processes that migrate the file at the same time\n  (sql-t466, sql-t467).",
           "labels": [{ "id": "sql-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -40894,7 +40971,7 @@
           "slug": "sql-u16",
           "title": "knex and Kysely on the same connection (2026-11-07, 2026-11-13)",
           "isPlanned": true,
-          "line": 144,
+          "line": 146,
           "body": "**Situation.** Part of the team writes raw SQL, part prefers a query builder. Two libraries usually\nmean two pools, two configs and two sets of errors.\n\n**In NestJS.** `nestjs-knex` and `nestjs-kysely` give a module per library, each with its own pool.\n\n**What Leyyo offers.** `@leyyo/sql-knex` and `@leyyo/sql-kysely` are virtual layers over a database\ntype: they build the type's driver connection, or share an attached one with the same parameters;\nknex runs on the connection's pool, so `await`, transactions and streams work on every type,\nSQL Server and SQLite included.\n\n```ts\nconst kx = SqlKnex.create().configure('postgres').attach();\nawait kx.native('users').where({ id: 7 });\n\nSqlKysely.configure('postgres'); // `main`, reads SQL_POSTGRES_*\n```\n\n**What it brings.**\n\n- One pool per database, whichever API runs the query.\n- The error classes, timeouts and metrics of the driver reach the builders.\n- Other packages register their types (`sqlKnexTypes`), as leyyo/newsql-mono does for CockroachDB,\n  YugabyteDB and TiDB.\n\n\n`undefined` options, and knex swallowed that error after taking the connection, so the stream\nnever ended and kept its connection; `@leyyo/sql-knex` passes `{}` and asks for rows as objects,\nas its queries give them.",
           "labels": [
             { "id": "sql-u16", "kind": "use-case", "text": null, "tests": [] },
@@ -40919,8 +40996,8 @@
           "slug": "sql-u17",
           "title": "Transactions on service methods: `@Transactional` (2026-11-18)",
           "isPlanned": true,
-          "line": 177,
-          "body": "**Situation.** A transfer debits one account and credits another; both must commit or neither.\nPassing a `tx` through every repository call clutters the code and is easy to forget once.\n\n**In NestJS.** `@nestjs-cls/transactional` gives this today, with an adapter per library; plain\nTypeORM or knex code passes the transaction by hand.\n\n**What Leyyo offers.** `@Transactional` runs a service method in a transaction of a connection,\nSpring's way. Inside it every `execute`, `stream` and `batch` of the same connection joins the\ntransaction (an ambient transaction per connection), so repositories need no `tx`.\n\n```ts\n@Injectable()\nclass TransferService {\n  @Transactional({ isolation: 'serializable' })\n  async transfer(from: string, to: string, amount: number): Promise<void> {\n    await this.accounts.debit(from, amount);\n    await this.accounts.credit(to, amount); // the same transaction\n  }\n}\n```\n\n**What it brings.**\n\n- Spring's propagations (`SqlPropagation`): `required`, `requires-new`, `supports`, `mandatory`,\n  `never`, `not-supported`, with `isolation`, `isReadOnly` and `retries` of `transaction(...)`.\n- Work that goes on after the transaction ended runs outside it, never in a closed one.\n- On SQLite, a statement that would wait for its own transaction forever is a developer error\n  instead of a hang.\n- Built on `defineMethodInterceptor` of `@leyyo/core`, like `@Retryable` and `@CircuitBreaker`.",
+          "line": 179,
+          "body": "**Situation.** A transfer debits one account and credits another; both must commit or neither.\nPassing a `tx` through every repository call clutters the code and is easy to forget once.\n\n**In NestJS.** `@nestjs-cls/transactional` gives this today, with an adapter per library; plain\nTypeORM or knex code passes the transaction by hand.\n\n**What Leyyo offers.** `@Transactional` runs a service method in a transaction of a connection,\nSpring's way. Inside it every `execute`, `stream` and `batch` of the same connection joins the\ntransaction (an ambient transaction per connection), so repositories need no `tx`.\n\n```ts\n@Injectable()\nclass TransferService {\n  @Transactional({ isolation: 'serializable' })\n  async transfer(from: string, to: string, amount: number): Promise<void> {\n    await this.accounts.debit(from, amount);\n    await this.accounts.credit(to, amount); // the same transaction\n  }\n}\n```\n\n**What it brings.**\n\n- Spring's propagations (`SqlPropagation`): `required`, `requires-new`, `supports`, `mandatory`,\n  `never`, `not-supported`, with `isolation`, `isReadOnly` and `retries` of `transaction(...)`.\n- Work that goes on after the transaction ended runs outside it, never in a closed one.\n- On SQLite, a statement that would wait for its own transaction forever is a developer error\n  instead of a hang; so is a write that would wait for a transaction of another connection of the\n  same process, which used to freeze it for 5 s (sql-t468).\n- Built on `defineMethodInterceptor` of `@leyyo/core`, like `@Retryable` and `@CircuitBreaker`.",
           "labels": [{ "id": "sql-u17", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -40928,7 +41005,7 @@
           "slug": "sql-u18",
           "title": "Migrations and seeds: `@leyyo/sql-migrate` (2026-11-18)",
           "isPlanned": false,
-          "line": 211,
+          "line": 214,
           "body": "**Situation.** A service changes its schema with each release and needs starting data per\nenvironment. Run by hand, a step is forgotten on one server; run at start by every pod, two pods\napply the same step at once. One project may hold PostgreSQL and MySQL side by side.\n\n**In NestJS.** Nothing of its own: TypeORM's or MikroORM's migrations when that ORM is used (each\nwith its own CLI), or Flyway, Liquibase, Knex migrations beside the application. Seeding is a\nscript of the team's, and nothing keeps two pods from running the same step.\n\n**What Leyyo offers.** Flyway's model in a package on top of the connections. SQL steps are files\nin the application's assets, by driver type and connection name\n(`migrations/postgres/main/V001__create_orders.sql`, `migrations/mysql/reports/...`); TS steps\nare `migrations.define({ connection, version, name, up })`. Seeds go per environment\n(`seeds/{tech}/{connection}/{environment}/S001__roles.sql`, `seeds.define(...)`), and a seed of an\nentity's table goes through its repository, so system fields, caches and events are right.\n\n```bash\nleyyo migrate                     # every connection\nleyyo migrate --mysql reports     # the MySQL connection reports\nleyyo seed --postgres             # the PostgreSQL connection main\nleyyo start --migrate --seed      # the same at start (SQL_MIGRATE_ON_START, SQL_SEED_ON_START)\n```\n\n**What it brings.**\n\n- A history table per connection with a checksum of each SQL file: a changed file is a developer\n  error, a removed one a warning; steps go forward only.\n- One pod runs the steps, the others wait: the database's own lock (an advisory lock,\n  `GET_LOCK`, `sp_getapplock`), held for the run.\n- Each step in a transaction (a savepoint) where the database rolls back DDL; a failed step leaves\n  no history row.\n- Migrations run before anything serves, seeds last in bootstrap, once the container and every\n  connection are up.\n- A pod that does not run them reads the history at start without the lock and warns when it\n  holds a step the code lacks (a pod of an older image on a newer schema; 2026-12-18,\n  `SQL_MIGRATE_SHOULD_CHECK`).",
           "labels": [
             {
@@ -40973,7 +41050,7 @@
           "slug": "sql-u422",
           "title": "An ORM on the connection joins its transaction: `activeNative()` (2026-12-19)",
           "isPlanned": false,
-          "line": 251,
+          "line": 254,
           "body": "**Situation.** A service method is `@Transactional` and writes through Drizzle (or Prisma, Kysely,\nknex) that shares the leyyo connection. The ORM runs on the pool, so its statements take another\nconnection: they are not rolled back with the method, and they do not see what it wrote. On SQLite\nit worked by accident of the one connection; the same code on PostgreSQL did not join.\n\n**In NestJS.** `@nestjs-cls/transactional` has an adapter per library, each keeping the library's\nown transaction object in the request context; a library without an adapter does not join.\n\n**What Leyyo offers.** `db.activeNative()` gives the client of the driver's library that holds the\nopen transaction of the running call (pg's `PoolClient`, a mysql2 or Oracle connection, the\n`Transaction` of mssql or node-firebird, SQLite's `DatabaseSync`), and `undefined` outside one:\n\n```ts\nconst client = db.activeNative() ?? db.native; // the transaction's client, else the pool\nawait drizzle(client).insert(notes).values(note);\n```\n\n**What it brings.**\n\n- One line makes an adapter join: its statements are committed and rolled back with the\n  transaction, also inside a savepoint (`nested`).\n- The rules are in the JSDoc and the README: run statements, never commit, roll back, release or\n  keep the client.\n- A driver that cannot give a client throws `leyyo.sql.no-transaction-native` instead of letting\n  the adapter fall back to the pool and run outside the transaction without a sign.\n- The shared suite checks it on every driver, with a statement of the library's own.",
           "labels": [
             {
@@ -41011,7 +41088,7 @@
           "slug": "sql-u434",
           "title": "knex and Kysely in a `@Transactional` method (2026-12-23)",
           "isPlanned": false,
-          "line": 282,
+          "line": 285,
           "body": "**Situation.** A service method is `@Transactional` and writes one row through the connection and\none through the knex or the Kysely instance that shares it; both must be kept or neither.\n\n**In NestJS.** `@nestjs-cls/transactional` with its Knex or Kysely adapter; the code reads the\ntransaction from `txHost.tx` instead of the injected instance.\n\n**What Leyyo offers.** `SqlKnex.native` and `SqlKysely.native` follow the open transaction of the\nrunning call on PostgreSQL, MySQL and SQLite: nothing to pass, the injected instance stays the\nobject the code uses. A transaction of knex or Kysely begun inside is a savepoint of the open one;\noutside one it is the library's own.\n\nknex also joins on SQL Server and Oracle.\n\n**What it does not bring.** The types other packages register, until they say how (`heldOf`,\n`isJoining`). The isolation level a nested transaction asks for is not applied.",
           "labels": [
             {
@@ -41024,84 +41101,84 @@
                   "name": "a transaction of the connection covers the statements of Kysely: committed with it, rolled back with it",
                   "package": "@leyyo/sql-kysely",
                   "file": "workspaces/kysely/test/transaction.test.ts",
-                  "line": 115
+                  "line": 119
                 },
                 {
                   "id": "sql-t425",
                   "name": "a Kysely transaction inside it is a savepoint, and outside one it is its own",
                   "package": "@leyyo/sql-kysely",
                   "file": "workspaces/kysely/test/transaction.test.ts",
-                  "line": 123
+                  "line": 127
                 },
                 {
                   "id": "sql-t426",
                   "name": "a transaction of the connection covers the statements of Kysely: committed with it, rolled back with it",
                   "package": "@leyyo/sql-kysely",
                   "file": "workspaces/kysely/test/transaction.test.ts",
-                  "line": 140
+                  "line": 190
                 },
                 {
                   "id": "sql-t427",
                   "name": "a Kysely transaction inside it is a savepoint, and outside one it is its own",
                   "package": "@leyyo/sql-kysely",
                   "file": "workspaces/kysely/test/transaction.test.ts",
-                  "line": 148
+                  "line": 198
                 },
                 {
                   "id": "sql-t428",
                   "name": "a transaction of the connection covers the statements of Kysely, and a Kysely transaction inside it is a savepoint",
                   "package": "@leyyo/sql-kysely",
                   "file": "workspaces/kysely/test/transaction.test.ts",
-                  "line": 166
+                  "line": 216
                 },
                 {
                   "id": "sql-t429",
                   "name": "a transaction of the connection covers the statements of knex: committed with it, rolled back with it",
                   "package": "@leyyo/sql-knex",
                   "file": "workspaces/knex/test/transaction.test.ts",
-                  "line": 119
+                  "line": 123
                 },
                 {
                   "id": "sql-t430",
                   "name": "a knex transaction inside it is a savepoint, and outside one it is its own",
                   "package": "@leyyo/sql-knex",
                   "file": "workspaces/knex/test/transaction.test.ts",
-                  "line": 127
+                  "line": 131
                 },
                 {
                   "id": "sql-t431",
                   "name": "a transaction of the connection covers the statements of knex: committed with it, rolled back with it",
                   "package": "@leyyo/sql-knex",
                   "file": "workspaces/knex/test/transaction.test.ts",
-                  "line": 144
+                  "line": 190
                 },
                 {
                   "id": "sql-t432",
                   "name": "a knex transaction inside it is a savepoint, and outside one it is its own",
                   "package": "@leyyo/sql-knex",
                   "file": "workspaces/knex/test/transaction.test.ts",
-                  "line": 152
+                  "line": 198
                 },
                 {
                   "id": "sql-t433",
                   "name": "a transaction of the connection covers the statements of knex, and a knex transaction inside it is a savepoint",
                   "package": "@leyyo/sql-knex",
                   "file": "workspaces/knex/test/transaction.test.ts",
-                  "line": 170
+                  "line": 216
                 },
                 {
                   "id": "sql-t435",
                   "name": "a transaction of the connection covers the statements of knex, and a knex transaction inside it is a savepoint",
                   "package": "@leyyo/sql-knex",
                   "file": "workspaces/knex/test/transaction.test.ts",
-                  "line": 190
+                  "line": 236
                 },
                 {
                   "id": "sql-t436",
                   "name": "a transaction of the connection covers the statements of knex, and a knex transaction inside it is a savepoint",
                   "package": "@leyyo/sql-knex",
                   "file": "workspaces/knex/test/transaction.test.ts",
-                  "line": 211
+                  "line": 257
                 }
               ]
             }
@@ -41112,7 +41189,7 @@
           "slug": "sql-u19",
           "title": "A shared suite every driver passes",
           "isPlanned": true,
-          "line": 302,
+          "line": 305,
           "body": "**Situation.** Five drivers written by hand drift: one maps a timeout differently, one closes its\npool twice.\n\n**In NestJS.** Each module is tested by its own maintainers; nothing checks that they behave alike.\n\n**What Leyyo offers.** `sqlSuite` of `@leyyo/sql-testing` (a dev dependency, next to\nVitest) is the suite every driver must pass: setup checks,\nthe pool, `execute`, the error classes. SQLite runs it always, in memory; the server drivers run it\nwhen their host is set (`SQL_POSTGRES_HOST`, ...).\n\n**What it brings.**\n\n- Behaviour is the same on every database, checked on every change.\n- Unit tests of an application can run on SQLite with the same error classes.",
           "labels": [{ "id": "sql-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -41121,7 +41198,7 @@
           "slug": "sql-u20",
           "title": "Health, metrics and lifecycle hooks of every connection",
           "isPlanned": true,
-          "line": 321,
+          "line": 324,
           "body": "**Situation.** Each connection should show up in readiness checks, count its queries and tell\nother systems when it opened or closed.\n\n**In NestJS.** `@nestjs/terminus` has a TypeORM indicator; Prometheus metrics per connection are\nwritten by hand.\n\n**What Leyyo offers.** Every connection is a connection of `@leyyo/core` with a `ping`, counts\n`sql_queries_total` and `sql_query_duration_seconds`, and sends `opened` and `closed` through\n`sqls.hook(...)`.\n\n**What it brings.**\n\n- Readiness and metrics without wiring, the same for all five databases.",
           "labels": [{ "id": "sql-u20", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -41130,7 +41207,7 @@
           "slug": "sql-u291",
           "title": "\"This e-mail is taken\" as the error of its field (2026-11-26)",
           "isPlanned": false,
-          "line": 339,
+          "line": 342,
           "body": "**Situation.** A sign-up form must say \"this e-mail is already taken\" under the e-mail field. The\ncheck looks like validation, but it needs the database, and checking before the write races: two\nrequests both pass it, so the unique constraint must guard anyway. And the database's errors name\nthe clash each in its own way: PostgreSQL in `detail` (`Key (email)=(ann@example.com)`), SQLite\nin its message (`UNIQUE constraint failed: users.email`), Oracle 23ai with the table and the\ncolumns, MySQL and SQL Server only with the name of the key.\n\n**In NestJS.** The usual answer is an async class-validator constraint (`@IsEmailUnique()`) that\nqueries the repository before the handler runs. Getting the repository into the constraint needs\n`useContainer(app.select(AppModule), { fallbackOnErrors: true })` and an `@Injectable()`\nconstraint class (nest#528 has years of workarounds); the check still races, runs a query on every\nvalidation, and tells strangers which e-mail addresses have accounts. The clash that still\nhappens comes back as the driver's error, which teams parse by hand.\n\n**What Leyyo offers.** Field rules stay synchronous and pure (rule-mono's `CONTRIBUTING.md`, \"Field\nrules are synchronous and pure\"); the write is the check. `SqlDuplicateError` (409) names the\n`table` and the `fields` of the taken key, never the values: from the error itself where the\ndatabase tells the columns (PostgreSQL, SQLite, Oracle 23ai), from `.uniques(...)` of the setup\nwhere it tells only the constraint (MySQL, SQL Server); a declared constraint wins. The service\nturns it into its own error of the field, one class for the kind (`{ entity, field }`), which a\nfront end shows under that field.\n\n```ts\nSqlMysql.create()\n  .configure(SQL_MYSQL_CONFIG)\n  .uniques({ uq_users_email: ['email'] })\n  .attach();\n\ntry {\n  await db.execute('INSERT INTO users (id, email) VALUES (?, ?)', [id, email]);\n} catch (e) {\n  if (e instanceof SqlDuplicateError && e.fields.includes('email')) {\n    throw new FieldTakenError({ entity: 'user', field: 'email' });\n  }\n  throw e;\n}\n```\n\n**What it brings.**\n\n- One round trip and no race: the constraint decides, the error names the field.\n- No async validators, no DI inside them, no query before every write.\n- No values in the params: an e-mail address never reaches a log line or an answer through the\n  error.\n- The same shape on every driver (and Kysely, knex and the ORM adapters, which reuse the mapping),\n  checked by the shared suite.",
           "labels": [
             {
@@ -41196,7 +41273,7 @@
           "slug": "sql-u296",
           "title": "Seeing the statements a connection sends (2026-11-27)",
           "isPlanned": false,
-          "line": 390,
+          "line": 393,
           "body": "**Situation.** A repository, an entity layer or a migration builds its SQL for the developer. When\na list comes back empty or a write is slow, the developer wants to see the statement that went\nout, with its parameters and how long it took, without patching the driver and without writing\nthe password or the e-mail address of a user into the log.\n\n**In NestJS.** TypeORM has `logging: ['query']` and a custom `Logger` class; Prisma has\n`log: ['query']` events; with raw drivers teams wrap `pg.Client.prototype.query` by hand. The\nparameters are written as they are, so personal data reaches the log unless someone masks it.\n\n**What Leyyo offers.** Every statement of every driver is a `debug` line of the logger\n`leyyo.sql.SqlStatements`: the connection, the text, the parameters, whether it ran in a\ntransaction, the rows, the result and the duration. It is turned on by its level,\n`LOG_LEVELS_RULES=leyyo.sql.SqlStatements=debug`; while it is\noff, nothing is built. The parameters go through the logger's masking like every field.\n\n```dotenv\nLOG_LEVELS_RULES=leyyo.sql.SqlStatements=debug\n```\n\n**What it brings.**\n\n- One switch for every driver (and the entity layer on top), no wrapper around the library.\n- Named parameters masked by the PII keys (`@password`, `@email`), any value by the known\n  personal data and its shape.\n- A failed statement names its error class, never its message; a batch names how many sets it\n  sent, never their values.",
           "labels": [
             {
@@ -41255,7 +41332,7 @@
           "slug": "sql-u309",
           "title": "A SQL connection that opens on its first statement (2026-11-27)",
           "isPlanned": false,
-          "line": 425,
+          "line": 428,
           "body": "**Situation.** A service attaches a PostgreSQL connection for a few admin endpoints and a reporting\nreplica that only a nightly job reads. Its pods start often (autoscaling, deploys), and every start\nloads `pg`, opens both pools and waits for them, though most pods never touch the replica before\nthey are replaced. A CLI task of the same image pays the same to run one statement.\n\n**In NestJS.** `TypeOrmModule` initializes its `DataSource` when the module starts and retries\nuntil it connects, unless `manualInitialization` is set and the code calls `initialize()` itself;\nPrisma connects on its first query unless `$connect()` is called. The driver package is imported\nwith the module either way, and whether a connection opens early or late is decided per module in\ncode.\n\n**What Leyyo offers.** A connection opens on its first `execute`, `transaction`, `stream` or\n`batch`; its config is still read and checked at start, with every other section, so a missing key\nstops the start. The driver loads its library only when the connection opens, and keeps it out of\nits main entry (`@leyyo/sql-postgres/sdk`). `.configure({ eager: true })`, `SQL_POSTGRES_EAGER` or\n`SQL_EAGER` opens it at bootstrap again where that matters more.\n\n```ts\nSqlPostgres.configure(SQL_POSTGRES_CONFIG); // checked at start, opened by its first statement\nSqlPostgres.named('reports').configure(SQL_POSTGRES_CONFIG); // SQL_POSTGRES_REPORTS_EAGER=true to open it at start\n\nawait sqls.get().execute('SELECT 1');\n```\n\n**What it brings.**\n\n- A pod that never uses a connection never connects nor loads its library; the start is shorter.\n- The health check is `UP` without a ping until the connection opens, so a connection nobody used\n  yet never takes a pod out of traffic.\n- Concurrent first statements share one open.\n- A first open that fails costs one statement: a required connection fails it and tries again on\n  its next; an optional one is marked down, fails its statements at once and is opened again in\n  the background.\n- The cost moves to the first statement: it pays the connect and the load, and a wrong password\n  or an unreachable server shows there, not at start. `SQL_EAGER=true` brings the start-time check\n  back without a code change.\n- knex and Kysely share the connection as before (`eager` is not a connection parameter) and open\n  it at their own start; migrations and seeds at start open only the connections they have steps\n  for.",
           "labels": [
             {
@@ -41314,7 +41391,7 @@
           "slug": "sql-u449",
           "title": "A connection attached inside a bootstrap hook (2026-12-23)",
           "isPlanned": false,
-          "line": 469,
+          "line": 472,
           "body": "**Situation.** A service reads from its config which database it runs on, so it loads the driver\nand attaches the connection in a bootstrap hook, once the config is loaded. The hook runs after the\nhost of the SQL connections already opened what was attached before the start, so the new\nconnection is unknown to it: the first statement fails as unavailable, though the server is up,\nuntil the application opens and closes the connection by hand.\n\n**In NestJS.** A connection that depends on the config is `TypeOrmModule.forRootAsync` with a\nfactory: the module system orders it, and the data source is initialized with the module. A data\nsource created later by hand (`new DataSource(...)`) is the application's to initialize and to\ndestroy.\n\n**What Leyyo offers.** `.attach()` at any time: before the start, inside a bootstrap or a ready\nhook, or while the application runs. `SqlHost` takes the connection in as it is attached, with no\n`before:` or other declaration by the application.\n\n```ts\n@Injectable()\nclass AppSetup {\n  @OnBootstrap()\n  async attach(): Promise<void> {\n    if (config.get(StoreConfig).driver === 'postgres') {\n      const { SqlPostgres, SQL_POSTGRES_CONFIG } = await import('@leyyo/sql-postgres');\n      SqlPostgres.create().configure(SQL_POSTGRES_CONFIG).attach(); // opened by its first statement\n    }\n  }\n}\n```\n\n**What it brings.**\n\n- The connection opens on its first statement (an eager one before the application runs), has its\n  health check and closes at shutdown, like one attached before the start.\n- A wrong config key or an eager connection that cannot open still stops the start, with the same\n  error; nothing fails silently. After the start such a failure is logged as an error.\n- The order of the hooks does not matter: whichever hook uses the connection first opens it, once.\n\n### Kysely, knex and the migrations on such a connection (2026-12-23)\n\n**Situation.** The same service puts Kysely (or knex) on the connection it attached in its\nbootstrap hook, and ships migrations for it. The hosts of the layers and of the migrations had\nalready run: the Kysely instance failed with `not-resolved` on its first query, and the connection\ngot its seeds without its migrations, or neither.\n\n**In NestJS.** A query builder made by hand in a provider factory is the application's to create\nand destroy; TypeORM's `migrationsRun` belongs to the data source that is initialized, whenever\nthat is.\n\n**What Leyyo offers.** The layer and the migrations follow the connection: a Kysely or knex\ninstance attached late resolves as it is attached (sharing the connection attached before it),\nand `SQL_MIGRATE_ON_START` / `SQL_SEED_ON_START` reach a connection attached inside a bootstrap\nhook before the ready stage, one attached inside a ready hook before the application runs.\n\n**What it brings.**\n\n- A failure (a missing driver, a failing migration) stops the start, as for what was attached\n  before it.\n- Seeds never run on a connection whose migrations did not.\n- A connection attached while the application runs is migrated by the application itself\n  (`sqlMigrate.migrate(['--postgres', name])`): a schema change in a serving process is its\n  decision and its error to handle. It is told once per connection that the steps of\n  the start did not run for it, with the call as the fix (the developer warning\n  `leyyo.sql.migrate.late.source`, 2026-12-23, sql-t460), so a forgotten call is not found in\n  production by a missing table.",
           "labels": [
             {
@@ -41408,7 +41485,7 @@
           "slug": "sql-u310",
           "title": "Oracle thick mode opens at start (2026-11-27)",
           "isPlanned": false,
-          "line": 537,
+          "line": 540,
           "body": "**Situation.** A service talks to an Oracle 11g server through Instant Client (thick mode,\n`SQL_ORACLE_LIB_DIR`) and to a newer one in thin mode. oracledb loads Instant Client once per\nprocess, and never after a connection opened in thin mode. If both connections opened on their\nfirst statement, the order of the first requests would decide whether the thick one can load its\nclient.\n\n**In NestJS.** The application calls `oracledb.initOracleClient(...)` itself, early in `main.ts`,\nbefore any module opens a pool; forgetting it, or a module that opens a thin pool first, shows as\nan error at runtime.\n\n**What Leyyo offers.** A connection in thick mode (`libDir`) is eager by default: it opens at\nbootstrap and loads Instant Client there, before any thin connection opens on its first statement.\nThin connections stay lazy. `eager` of the connection (`SQL_ORACLE_EAGER`) or `SQL_EAGER` still\nwins.\n\n```ts\nSqlOracle.named('legacy').configure(SQL_ORACLE_CONFIG); // SQL_ORACLE_LEGACY_LIB_DIR set: opens at start\nSqlOracle.configure(SQL_ORACLE_CONFIG); // thin: opens on its first statement\n```\n\n**What it brings.**\n\n- Mixed thin and thick connections work whatever order the requests come in.\n- A missing or wrong Instant Client folder fails at start, not on the first request that needs it.\n- No `initOracleClient` call in the application's code.",
           "labels": [
             {
@@ -41432,7 +41509,7 @@
           "slug": "sql-u21",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 567,
+          "line": 570,
           "body": "- Named connections and injection: `TypeOrmModule` and `@InjectDataSource` give the same for\n  TypeORM; TypeORM supports more databases.\n- knex and Kysely themselves: `nestjs-knex` and `nestjs-kysely` wrap the same libraries.\n- One placeholder style for every database is not offered (todo [3], not possible today); each\n  database keeps its own.",
           "labels": [{ "id": "sql-u21", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -43553,10 +43630,10 @@
                 },
                 {
                   "id": "widecolumn-t137",
-                  "name": "WIDECOLUMN_MIGRATE_ON_START opens the connections that have steps; one without stays for its first call; a connection attached after the pass is warned of once (record-39)",
+                  "name": "WIDECOLUMN_MIGRATE_ON_START opens the connections that have steps; one without stays for its first call; a connection attached after the start is warned of once (record-39)",
                   "package": "@leyyo/widecolumn-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 296
+                  "line": 298
                 }
               ]
             },
@@ -43649,7 +43726,7 @@
                   "name": "without WIDECOLUMN_MIGRATE_ON_START the host reads the history without the lock and warns of steps the code lacks; a missing history table stays missing",
                   "package": "@leyyo/widecolumn-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 246
+                  "line": 248
                 }
               ]
             }

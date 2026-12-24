@@ -51,12 +51,13 @@ const byName = (a, b) => a.package.localeCompare(b.package) || a.name.localeComp
 
 /**
  * A manifest reference (cli-manifest 2.0.107): `Name` (same package), `ns.Name` (an FQN) or
- * `@package/Name` (another package, a subpath kept); type arguments may follow. Older manifests
- * carry the bare name. The object's name is what follows the last `.` or `/`, before a `<`.
+ * `@package/Name` (another package, a subpath kept), or `file#Name` (cli-manifest 2.0.110: a name
+ * two classes of the package share); type arguments may follow. Older manifests
+ * carry the bare name. The object's name is what follows the last `#`, `.` or `/`, before a `<`.
  */
 function refName(ref) {
   const bare = (ref ?? '').replace(/<[\s\S]*$/, '').trim();
-  return bare.slice(Math.max(bare.lastIndexOf('.'), bare.lastIndexOf('/')) + 1);
+  return bare.slice(Math.max(bare.lastIndexOf('.'), bare.lastIndexOf('/'), bare.lastIndexOf('#')) + 1);
 }
 
 /** The package a reference names (`@leyyo/broker/BrokerBase` → `@leyyo/broker`); `undefined` otherwise. */

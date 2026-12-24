@@ -2663,6 +2663,31 @@
       "params": []
     },
     {
+      "name": "CodeFailedError",
+      "fqn": "leyyo.flow.code.CodeFailedError",
+      "package": "@leyyo/flow-code",
+      "parent": "leyyo.core.UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The code failed with {{name}}: {{reason}}",
+      "params": [
+        "name",
+        "reason"
+      ]
+    },
+    {
+      "name": "CodeLimitError",
+      "fqn": "leyyo.flow.code.CodeLimitError",
+      "package": "@leyyo/flow-code",
+      "parent": "leyyo.core.UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The code was stopped at its {{limit}} limit",
+      "params": [
+        "limit"
+      ]
+    },
+    {
       "name": "FlowCallDepthError",
       "fqn": "leyyo.flow.engine.FlowCallDepthError",
       "package": "@leyyo/flow-engine",
@@ -34439,7 +34464,7 @@
       "parent": "@leyyo/cache/CacheBase<Redis | Cluster, CacheIoredisOptions>",
       "file": "src/ioredis.ts",
       "source": "workspaces/ioredis/src/ioredis.ts",
-      "line": 57
+      "line": 59
     },
     {
       "name": "CacheMemcached",
@@ -34463,7 +34488,7 @@
       "parent": "@leyyo/cache/CacheBase<RedisClient | RedisClusterClient, CacheRedisOptions>",
       "file": "src/redis.ts",
       "source": "workspaces/redis/src/redis.ts",
-      "line": 125
+      "line": 126
     },
     {
       "name": "CacheUpstash",
@@ -34655,7 +34680,7 @@
       "parent": "@leyyo/document/DocumentBase<MongoClient, DocumentMongodbOptions>",
       "file": "src/mongodb.ts",
       "source": "workspaces/mongodb/src/mongodb.ts",
-      "line": 227
+      "line": 236
     },
     {
       "name": "EmailMemory",
@@ -36591,7 +36616,7 @@
       "parent": "@leyyo/sql/SqlBase<DatabaseSync, SqlSqliteOptions>",
       "file": "src/sqlite.ts",
       "source": "workspaces/sqlite/src/sqlite.ts",
-      "line": 86
+      "line": 90
     },
     {
       "name": "TimeseriesMemory",
@@ -44811,6 +44836,39 @@
       "isInherited": true,
       "parent": "leyyo.core.ContentTooLargeError",
       "message": "A sheet holds at most {{limit}} rows",
+      "params": [
+        "limit"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.code.CodeFailedError",
+      "kind": "error",
+      "name": "CodeFailedError",
+      "package": "@leyyo/flow-code",
+      "repo": "flow-mono",
+      "source": "workspaces/code/src/errors/code-failed.error.ts",
+      "line": 5,
+      "status": 422,
+      "isInherited": true,
+      "parent": "leyyo.core.UnprocessableContentError",
+      "message": "The code failed with {{name}}: {{reason}}",
+      "params": [
+        "name",
+        "reason"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.code.CodeLimitError",
+      "kind": "error",
+      "name": "CodeLimitError",
+      "package": "@leyyo/flow-code",
+      "repo": "flow-mono",
+      "source": "workspaces/code/src/errors/code-limit.error.ts",
+      "line": 5,
+      "status": 422,
+      "isInherited": true,
+      "parent": "leyyo.core.UnprocessableContentError",
+      "message": "The code was stopped at its {{limit}} limit",
       "params": [
         "limit"
       ]

@@ -33,13 +33,13 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/bucket/": {
       "title": "Object storage",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/business-rules/": {
       "title": "Rules",
@@ -117,7 +117,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798092975
     },
     "/config/": {
       "title": "Config",
@@ -153,7 +153,7 @@
       "title": "How data sources work",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -207,7 +207,7 @@
       "title": "Document stores",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798092975
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -243,7 +243,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -375,7 +375,7 @@
       "title": "Security",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -458,8 +458,8 @@
     "/manifest/": {
       "title": "The manifest of a package",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798049615
+      "updated": "2026-12-24",
+      "at": 1798092975
     },
     "/measured-abort/": {
       "title": "Measured: The client leaves mid-request",
@@ -537,7 +537,7 @@
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -573,7 +573,7 @@
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -675,7 +675,7 @@
       "title": "Measured: A soak test: an hour of steady load",
       "published": "2026-12-12",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
@@ -740,14 +740,14 @@
     "/migrate/": {
       "title": "Migrations and seeds",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796331786
+      "updated": "2026-12-24",
+      "at": 1798090246
     },
     "/mqtt/": {
       "title": "MQTT",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798015971
+      "updated": "2026-12-24",
+      "at": 1798092975
     },
     "/newsletter/": {
       "title": "Newsletter",
@@ -765,13 +765,13 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798092975
     },
     "/orm/": {
       "title": "ORM adapters",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1797982492
+      "updated": "2026-12-24",
+      "at": 1798092975
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -795,7 +795,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798092975
     },
     "/packages/": {
       "title": "Packages",
@@ -867,7 +867,7 @@
       "title": "Records",
       "published": "2026-12-07",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
@@ -944,8 +944,8 @@
     "/sql/": {
       "title": "SQL",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798000882
+      "updated": "2026-12-24",
+      "at": 1798092975
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -998,8 +998,8 @@
     "/test-kit/": {
       "title": "Testing",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1797996120
+      "updated": "2026-12-24",
+      "at": 1798090246
     },
     "/text-tools/": {
       "title": "Text tools",
@@ -1131,7 +1131,7 @@
       "title": "Receiving webhooks",
       "published": "2026-11-26",
       "updated": "2026-12-24",
-      "at": 1798089204
+      "at": 1798089320
     },
     "/webhook-routes/": {
       "title": "Webhook routes",

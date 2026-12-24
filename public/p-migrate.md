@@ -70,6 +70,8 @@ Server (`GO`) and Oracle (`/`).
   (`SYSTEM_USER = uuidTool.reserved(1)`) included, and refuse a reserved one everywhere else.
 - **Start.** Each area has its own `*_MIGRATE_ON_START` and `*_SEED_ON_START`; the seed hosts take
   `migrateHooks.seedHook(...)`, so they run after every other bootstrap hook but each other.
+  A source attached after a pass of the start gets its steps in the next one, its migrations always
+  before its seeds (`createStartRuns`, "For an area").
 - **A schema ahead of the code.** Where the migrations do not run at start (`*_MIGRATE_ON_START`
   off, and not a task), the area's host calls `migrateRunner.check(area, 'migration')` at
   bootstrap: each connection with steps reads its history without the lock
@@ -139,6 +141,35 @@ migrateRunner.defineTasks(documentArea);
 The books of `createStepBooks` register their `$testReset` with `testResets` of `@leyyo/core`
 (`leyyo.migrate.<area>.steps`), so the steps a test app defines go with its stop and a later app may
 define the same versions (migrate-t30).
+
+The hosts of an area run its steps at start with `createStartRuns`:
+
+```ts
+const startRuns = createStartRuns({
+  area: columnarArea,
+  label: 'columnar connection',
+  watch: columnars.$leyyo.watch,
+  migrate: () => config.get(ColumnarMigrateConfig),
+  seed: () => config.get(ColumnarSeedConfig),
+  warn: (message, params) => {
+    developerWarnings.warn('leyyo.columnar.migrate.late.source', message, params);
+  },
+});
+```
+
+| Call                  | Hook                                       | Runs                                                                |
+| --------------------- | ------------------------------------------ | ------------------------------------------------------------------- |
+| `startRuns.migrate()` | `@OnBootstrap`, after the host of the pool | the migrations of the attached sources, or their check              |
+| `startRuns.seed()`    | `@OnBootstrap(migrateHooks.seedHook(...))` | the migrations of the sources attached since, then the seeds of all |
+| `startRuns.finish()`  | `@OnVerify`, after the host of the pool    | both for the sources attached inside a ready hook; the start ends   |
+
+A source has each kind of step run once per start, so without a late source the later passes read
+the list of sources and nothing else. A failing step stops the start in each of them. A source
+attached after `finish` gets no steps and is warned of (`warn`), when its migrations or seeds would
+have run at start. In a task the three do nothing: the task runs after the bootstrap stage, over
+everything attached by then. The logic is here once, and not in the host of each area, since the
+same pass was missing in five of them (decided by proposal, 2026-12-24; record-39 of
+leyyo/common-mono).
 
 A target (`MigrateTarget`) holds the lock of its source while the engine works, reads the history
 and applies a step (in a transaction where the store has one). Its optional `applied()` reads the
@@ -291,6 +322,20 @@ interface SeedStepInfo {
 const sqlSplitter: SqlSplitter;
 interface SqlSplitter {
   split(text: string, tech: string): string[];
+}
+function createStartRuns<D, C extends MigrateConnection>(options: StartRunsOptions<D, C>): StartRuns;
+interface StartRuns {
+  migrate(): Promise<void>;
+  seed(): Promise<void>;
+  finish(): Promise<void>;
+}
+interface StartRunsOptions<D, C extends MigrateConnection> {
+  readonly area: MigrateArea<D, C>;
+  readonly label: string;
+  readonly watch: { observe(listener: (connection: C) => void, report: (e: unknown) => void): void; };
+  readonly migrate: () => { readonly onStart: boolean; readonly shouldCheck: boolean; };
+  readonly seed: () => { readonly onStart: boolean; };
+  readonly warn: (message: string, params: ErrorParams) => void;
 }
 const assetStepSource: StepSource;
 interface StepSource {

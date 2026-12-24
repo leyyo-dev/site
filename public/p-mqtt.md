@@ -1303,13 +1303,16 @@ cross again; a shutdown while it is away ends within seconds.
 - The choice is made knowingly: a fleet that must not lose a queued command takes a Redis that
   persists, a durable persistence through `.aedes({ persistence, mq })`, or a broker of its own.
   Leyyo builds no durable store of its own for the clustered broker (the user, 2026-12-23).
-- A setup that was never run is refused instead of half supported: a Redis Cluster, a proxy and
-  Sentinel fail the start by name, with the reason and what to use (mqtt-t312, mqtt-t368).
+- A setup that does not hold is refused instead of half supported: a Redis Cluster and a proxy
+  fail the start by name, with the reason and what to use (mqtt-t312).
+- A Redis that fails over is supported and measured: on Sentinel the pods follow the new primary
+  within seconds, and the README says which acknowledged messages a failover can lose (mqtt-t375,
+  mqtt-t376).
 - No process that ends on a Redis error, and no deploy that hangs on one.
 - Between pods a subscriber with a clean session can miss a QoS 1 message while its pod has lost
   Redis; one with a persistent session gets it at its next connect. The README says so.
 
-**mqtt-u322** mqtt-t311, mqtt-t312, mqtt-t313, mqtt-t314, mqtt-t321, mqtt-t368
+**mqtt-u322** mqtt-t311, mqtt-t312, mqtt-t313, mqtt-t314, mqtt-t321, mqtt-t368, mqtt-t375, mqtt-t376
 
 ## The NestJS way and the Leyyo way
 

@@ -97,7 +97,7 @@ so its keys are `bull:{orders.send}:wait`, `bull:{orders.send}:1`, ... All keys 
 one hash slot, as BullMQ's Lua scripts need, and each queue in a slot of its own, so the queues
 spread over the shards. Errors, logs, metrics, hooks and jobs keep the plain name.
 
-- It works the same on a single server, Sentinel and a Redis Cluster, so moving to a cluster
+- It works the same on a single server, Redis Sentinel (below) and a Redis Cluster, so moving to a cluster
   needs no migration. On a cluster the queue shares a `CacheIoredis` set up with `.cluster()`
   (same `url` and `prefix`); a connection the queue opens itself is a single server.
 - A queue name with `{` or `}` is refused (`leyyo.queue.invalid-queue`).
@@ -113,6 +113,43 @@ spread over the shards. Errors, logs, metrics, hooks and jobs keep the plain nam
   ioredis merges the options of a copy into those of the cluster it copies, so the driver gives
   both timeouts as unset (queue-t238). A blocking read may wait up to the time of the next delayed job, so a
   delayed job runs when it is due, not after a failed read and BullMQ's wait before reading again.
+
+### Redis Sentinel
+
+Give the queue the sentinels in its own `.native(...)`; it then opens a connection of its own:
+
+```ts
+QueueBullmq.create('orders')
+  .configure({ url }) // of the URL only the user, the password, the database and rediss: count
+  .native({
+    sentinels: [{ host: 'sentinel-0', port: 26379 }],
+    name: 'mymaster',
+    sentinelPassword,
+    failoverDetector: true,
+    sentinelCommandTimeout: 2000,
+  })
+  .attach();
+```
+
+- An attached `CacheIoredis` on Sentinel is never shared: a queue shares only connections without
+  `.native(...)`, and Sentinel is set up there. "On Redis Sentinel" of `@leyyo/cache-ioredis` has
+  the options.
+- The worker's connection and BullMQ's copy of it for the blocking reads keep the sentinel options
+  and move to the new primary too (queue-t350).
+- **Set `failoverDetector: true`** unless your `@leyyo/cache-ioredis` sets it itself. Without it the
+  connections stay on the old primary of an ordered failover for about 11 s, and an idle one on a
+  frozen primary far longer.
+- **A job that runs during a failover goes on.** Its handler is not stopped, its lock is renewed on
+  the new primary, and it is completed there once, when the failover ends before the lock does
+  (`lockDurationMs`). In six failovers (three ordered, three with a frozen primary, a lock of 5 s) no
+  job ran twice.
+- `add` fails meanwhile: 0.02 to 0.2 s in an ordered failover, 3.3 to 4.5 s with a frozen primary
+  (`down-after-milliseconds` 2000, a command timeout of 500 ms, 2026-12-24).
+- **An ordered failover can lose an acknowledged job.** Redis answers before its replica has the
+  write, and what the old primary takes in the last moment is gone: one of 959 jobs, whose `add` had
+  given an id, never ran. A lost completion makes the job stall and run again. Jobs that must not
+  be lost go through the outbox or `@leyyo/queue-pgboss`; `min-replicas-to-write 1` on the servers
+  narrows the window.
 
 <!-- lists:start -->
 

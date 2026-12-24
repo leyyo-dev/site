@@ -425,49 +425,6 @@
       }
     },
     {
-      "key": "leyyo.flow.code.CodeFailedError",
-      "package": "@leyyo/flow-code",
-      "removedIn": "0.1.9",
-      "last": {
-        "fqn": "leyyo.flow.code.CodeFailedError",
-        "kind": "error",
-        "name": "CodeFailedError",
-        "package": "@leyyo/flow-code",
-        "repo": "flow-mono",
-        "source": "workspaces/code/src/errors/code-failed.error.ts",
-        "line": 5,
-        "status": 422,
-        "isInherited": true,
-        "parent": "leyyo.core.UnprocessableContentError",
-        "message": "The code failed with {{name}}: {{reason}}",
-        "params": [
-          "name",
-          "reason"
-        ]
-      }
-    },
-    {
-      "key": "leyyo.flow.code.CodeLimitError",
-      "package": "@leyyo/flow-code",
-      "removedIn": "0.1.9",
-      "last": {
-        "fqn": "leyyo.flow.code.CodeLimitError",
-        "kind": "error",
-        "name": "CodeLimitError",
-        "package": "@leyyo/flow-code",
-        "repo": "flow-mono",
-        "source": "workspaces/code/src/errors/code-limit.error.ts",
-        "line": 5,
-        "status": 422,
-        "isInherited": true,
-        "parent": "leyyo.core.UnprocessableContentError",
-        "message": "The code was stopped at its {{limit}} limit",
-        "params": [
-          "limit"
-        ]
-      }
-    },
-    {
       "key": "leyyo.flow.entity.FlowRunRecord",
       "package": "@leyyo/flow-entity",
       "removedIn": "0.1.19",

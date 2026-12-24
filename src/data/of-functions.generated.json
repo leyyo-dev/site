@@ -168,7 +168,7 @@
       "signature": "(value: string | undefined) => RefCall | undefined",
       "doc": "The call a value is written as, `undefined` for anything else.",
       "file": "workspaces/manifest/src/manifest-ref.ts",
-      "line": 114
+      "line": 142
     },
     {
       "name": "callOf",
@@ -248,7 +248,7 @@
       "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
       "doc": "The section class a reference names.",
       "file": "workspaces/core/src/config/engine.ts",
-      "line": 605
+      "line": 606
     },
     {
       "name": "classOf",
@@ -258,7 +258,7 @@
       "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
       "doc": "The section class a reference names.",
       "file": "workspaces/core/src/config/engine.ts",
-      "line": 605
+      "line": 606
     },
     {
       "name": "classOf",
@@ -685,10 +685,10 @@
       "call": "redisSingleServer.errorOf",
       "package": "@leyyo/cache-redis",
       "repo": "cache-mono",
-      "signature": "(user: SingleServerUser, kind: \"cluster\" | \"proxy\", shared?: string) => DeveloperError",
-      "doc": "The developer error for a driver that needs one server and got a cluster node or a proxy.",
+      "signature": "(user: SingleServerUser, kind: Exclude<RedisServerKind, \"single\">, shared?: string) => DeveloperError",
+      "doc": "The developer error for a driver that needs one server and got another kind.",
       "file": "workspaces/redis/src/single-server.ts",
-      "line": 48
+      "line": 49
     },
     {
       "name": "errorOf",
@@ -1408,7 +1408,7 @@
       "signature": "(client: RedisClient) => Promise<RedisServerKind>",
       "doc": "What the server of an open client is (`PING`, then `INFO cluster`).",
       "file": "workspaces/redis/src/single-server.ts",
-      "line": 43
+      "line": 44
     },
     {
       "name": "kindOf",
@@ -1538,7 +1538,7 @@
       "signature": "(word: string, manifests: readonly Manifest[], options?: ListOptions) => Listing | undefined",
       "doc": "The listing of `word` (`errors`, `config`, `routes`...",
       "file": "workspaces/manifest/src/listing.ts",
-      "line": 444
+      "line": 493
     },
     {
       "name": "localeOf",
@@ -1638,7 +1638,7 @@
       "signature": "(key: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a table, in their order.",
       "file": "workspaces/drizzle/src/drizzle.ts",
-      "line": 640
+      "line": 653
     },
     {
       "name": "lookupsOf",
@@ -1668,7 +1668,7 @@
       "signature": "(model: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/prisma/src/prisma.ts",
-      "line": 711
+      "line": 713
     },
     {
       "name": "lookupsOf",
@@ -1678,7 +1678,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/sequelize/src/sequelize.ts",
-      "line": 730
+      "line": 754
     },
     {
       "name": "lookupsOf",
@@ -1688,7 +1688,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of an entity, in their order.",
       "file": "workspaces/typeorm/src/typeorm.ts",
-      "line": 767
+      "line": 773
     },
     {
       "name": "mapErrorOf",
@@ -1768,7 +1768,7 @@
       "signature": "(value: string) => string",
       "doc": "The name of the object a value names, for a listing.",
       "file": "workspaces/manifest/src/manifest-ref.ts",
-      "line": 92
+      "line": 109
     },
     {
       "name": "nameOf",
@@ -2728,7 +2728,7 @@
       "signature": "(module: string) => string",
       "doc": "The package of a module.",
       "file": "workspaces/manifest/src/manifest-ref.ts",
-      "line": 94
+      "line": 111
     },
     {
       "name": "packageOf",
@@ -3476,7 +3476,7 @@
       "signature": "(field: ManifestField, pkg: string, key: string, lookup: readonly Manifest[]) => BaggageFieldCount",
       "doc": "The worst case of one field of a rule set.",
       "file": "workspaces/manifest/src/baggage.ts",
-      "line": 32
+      "line": 33
     },
     {
       "name": "someOf",

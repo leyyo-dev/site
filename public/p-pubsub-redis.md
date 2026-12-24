@@ -55,10 +55,16 @@ PubsubRedis.create('events')
 
 ### One server only
 
-It runs on one Redis server (or Sentinel) only: pub/sub does not span the shards of a Redis
+It runs on one Redis server only: pub/sub does not span the shards of a Redis
 Cluster, and a proxy (Twemproxy) does not pass it. A shared cache connection set up with
 `.cluster()` or `.proxy()`, or a server that answers as a cluster node or a proxy, is the
 developer error `leyyo.cache.redis.not-single-server` of `@leyyo/cache-redis` when the connection opens. Its own connection is set up with `.singleServer(...)` of `@leyyo/cache-redis`, which asks the server before it opens, so a proxy that refuses node-redis's handshake fails at once instead of reconnecting forever; a shared cache connection set up as one server asks its own server the same way (`leyyo.cache.redis.wrong-topology`).
+
+**Redis Sentinel is not supported.** The driver runs on node-redis, through `@leyyo/cache-redis`,
+which does not follow a failover: a connection to the primary stays on the old server when the
+sentinels promote another one. A `CacheIoredis`, which follows one, cannot be shared here: the driver
+listens with the `subscribe` of node-redis. Earlier versions of this README named Sentinel as supported; it never was
+(decided by proposal, 2026-12-24).
 
 - A Redis limit (an `OOM` reply, `maxclients` reached) is `PubsubQuotaError` (429), a command
   that ran out of time `PubsubTimeoutError` (504); neither marks the connection down.

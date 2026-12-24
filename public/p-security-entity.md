@@ -208,14 +208,16 @@ as a deploy step, with `--dry-run`.
 
 - Indexes follow the entity; a new filterable field gets its index at the next run.
 - Stable names (`ix_products_brand_id`), cut with a hash past PostgreSQL's 63 characters.
+- On DynamoDB, where a new index waits a minute for the other writers, the waits overlap: ten new
+  indexes take about as long as one, and a failed one is named while the others are made.
 - Packages add their own paths (`entitySchema.useListPaths`), as `@leyyo/security-entity` does for
   the record ACL.
 - A record store a later hook of the start attaches still gets its schema where the start makes
   it (a late pass at `ready` and `verify`); one attached while the application runs is warned of
-  at its first use, with the call that makes its schema (`leyyo.entity.schema.late-source`,
+  at its first use, with the call that makes its schema (`leyyo.entity.schema.late.source`,
   2026-12-23).
 
-**entity-u57** entity-t1087
+**entity-u57** entity-t1087, entity-t1095, entity-t1096
 
 ### Record rules as query conditions (2026-11-15, moved here 2026-11-16)
 
