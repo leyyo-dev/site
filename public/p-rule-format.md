@@ -362,23 +362,23 @@ const MetricKindItems: readonly [MetricKind, ...MetricKind[]];
 type MetricKind = (typeof ITEMS)[number];
 const PasswordClassItems: readonly [PasswordClass, ...PasswordClass[]];
 type PasswordClass = (typeof ITEMS)[number];
-const IsCountry: import("@leyyo/core").RuleFactory<CountryOptions | undefined>;
-const IsCurrency: import("@leyyo/core").RuleFactory<undefined>;
-const IsLanguage: import("@leyyo/core").RuleFactory<undefined>;
-const IsLocale: import("@leyyo/core").RuleFactory<undefined>;
-const IsSubdivision: import("@leyyo/core").RuleFactory<undefined>;
+const IsCountry: import("@leyyo/core").RuleFactory<CountryOptions | undefined, "field">;
+const IsCurrency: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsLanguage: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsLocale: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsSubdivision: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface CountryOptions {
   readonly alpha?: 2 | 3;
 }
-const IsCardExpiry: import("@leyyo/core").RuleFactory<undefined>;
-const IsEan13: import("@leyyo/core").RuleFactory<undefined>;
-const IsGtin: import("@leyyo/core").RuleFactory<GtinOptions | undefined>;
-const IsIsbn: import("@leyyo/core").RuleFactory<IsbnOptions | undefined>;
-const IsIsin: import("@leyyo/core").RuleFactory<undefined>;
-const IsLei: import("@leyyo/core").RuleFactory<undefined>;
-const IsPostalCode: import("@leyyo/core").RuleFactory<PostalCodeOptions | undefined>;
-const IsUpc: import("@leyyo/core").RuleFactory<undefined>;
-const IsVatNumber: import("@leyyo/core").RuleFactory<VatNumberOptions>;
+const IsCardExpiry: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsEan13: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsGtin: import("@leyyo/core").RuleFactory<GtinOptions | undefined, "field">;
+const IsIsbn: import("@leyyo/core").RuleFactory<IsbnOptions | undefined, "field">;
+const IsIsin: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsLei: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsPostalCode: import("@leyyo/core").RuleFactory<PostalCodeOptions | undefined, "field">;
+const IsUpc: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsVatNumber: import("@leyyo/core").RuleFactory<VatNumberOptions, "field">;
 interface GtinOptions {
   readonly length?: 8 | 12 | 13 | 14;
 }
@@ -391,47 +391,47 @@ interface PostalCodeOptions {
 interface VatNumberOptions {
   readonly country: string;
 }
-const IsBase64Url: import("@leyyo/core").RuleFactory<undefined>;
-const IsHostname: import("@leyyo/core").RuleFactory<undefined>;
-const IsHttpHeaderName: import("@leyyo/core").RuleFactory<undefined>;
-const IsIpCidr: import("@leyyo/core").RuleFactory<IpOptions | undefined>;
-const IsJsonText: import("@leyyo/core").RuleFactory<undefined>;
-const IsJwt: import("@leyyo/core").RuleFactory<undefined>;
-const IsHexColor: import("@leyyo/core").RuleFactory<undefined>;
-const IsRgbColor: import("@leyyo/core").RuleFactory<RgbColorOptions | undefined>;
+const IsBase64Url: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsHostname: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsHttpHeaderName: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsIpCidr: import("@leyyo/core").RuleFactory<IpOptions | undefined, "field">;
+const IsJsonText: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsJwt: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsHexColor: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsRgbColor: import("@leyyo/core").RuleFactory<RgbColorOptions | undefined, "field">;
 interface RgbColorOptions {
   readonly percent?: boolean;
   readonly spaces?: boolean;
 }
-const IsBase32: import("@leyyo/core").RuleFactory<Base32Options | undefined>;
-const IsBase58: import("@leyyo/core").RuleFactory<undefined>;
-const IsBase64: import("@leyyo/core").RuleFactory<Base64Options | undefined>;
-const IsDataUri: import("@leyyo/core").RuleFactory<undefined>;
-const IsHexadecimal: import("@leyyo/core").RuleFactory<undefined>;
-const IsUtf8: import("@leyyo/core").RuleFactory<undefined>;
+const IsBase32: import("@leyyo/core").RuleFactory<Base32Options | undefined, "field">;
+const IsBase58: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsBase64: import("@leyyo/core").RuleFactory<Base64Options | undefined, "field">;
+const IsDataUri: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsHexadecimal: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsUtf8: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface Base32Options {
   readonly crockford?: boolean;
 }
 interface Base64Options {
   readonly urlSafe?: boolean;
 }
-const IsLatitude: import("@leyyo/core").RuleFactory<undefined>;
-const IsLatLong: import("@leyyo/core").RuleFactory<LatLongOptions | undefined>;
-const IsLongitude: import("@leyyo/core").RuleFactory<undefined>;
+const IsLatitude: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsLatLong: import("@leyyo/core").RuleFactory<LatLongOptions | undefined, "field">;
+const IsLongitude: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface LatLongOptions {
   readonly dms?: boolean;
 }
-const IsBic: import("@leyyo/core").RuleFactory<undefined>;
-const IsFqdn: import("@leyyo/core").RuleFactory<FqdnOptions | undefined>;
-const IsHash: import("@leyyo/core").RuleFactory<HashOptions>;
-const IsImei: import("@leyyo/core").RuleFactory<ImeiOptions | undefined>;
-const IsIsrc: import("@leyyo/core").RuleFactory<undefined>;
-const IsIssn: import("@leyyo/core").RuleFactory<IssnOptions | undefined>;
-const IsMacAddress: import("@leyyo/core").RuleFactory<MacOptions | undefined>;
-const IsMimeType: import("@leyyo/core").RuleFactory<undefined>;
-const IsMongoId: import("@leyyo/core").RuleFactory<undefined>;
-const IsPassportNumber: import("@leyyo/core").RuleFactory<PassportOptions>;
-const IsSemVer: import("@leyyo/core").RuleFactory<undefined>;
+const IsBic: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsFqdn: import("@leyyo/core").RuleFactory<FqdnOptions | undefined, "field">;
+const IsHash: import("@leyyo/core").RuleFactory<HashOptions, "field">;
+const IsImei: import("@leyyo/core").RuleFactory<ImeiOptions | undefined, "field">;
+const IsIsrc: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsIssn: import("@leyyo/core").RuleFactory<IssnOptions | undefined, "field">;
+const IsMacAddress: import("@leyyo/core").RuleFactory<MacOptions | undefined, "field">;
+const IsMimeType: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsMongoId: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsPassportNumber: import("@leyyo/core").RuleFactory<PassportOptions, "field">;
+const IsSemVer: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface FqdnOptions {
   readonly requireTld?: boolean;
   readonly allowUnderscores?: boolean;
@@ -455,13 +455,13 @@ interface MacOptions {
 interface PassportOptions {
   readonly country: string;
 }
-const IsConsumerGroup: import("@leyyo/core").RuleFactory<undefined>;
-const IsDotParts: import("@leyyo/core").RuleFactory<DotPartsOptions | undefined>;
-const IsFqn: import("@leyyo/core").RuleFactory<undefined>;
-const IsI18nKey: import("@leyyo/core").RuleFactory<undefined>;
-const IsKafkaTopic: import("@leyyo/core").RuleFactory<undefined>;
-const IsMetricName: import("@leyyo/core").RuleFactory<MetricNameOptions | undefined>;
-const IsRedisKey: import("@leyyo/core").RuleFactory<undefined>;
+const IsConsumerGroup: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsDotParts: import("@leyyo/core").RuleFactory<DotPartsOptions | undefined, "field">;
+const IsFqn: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsI18nKey: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsKafkaTopic: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsMetricName: import("@leyyo/core").RuleFactory<MetricNameOptions | undefined, "field">;
+const IsRedisKey: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface DotPartsOptions {
   readonly min?: number;
   readonly max?: number;
@@ -469,18 +469,18 @@ interface DotPartsOptions {
 interface MetricNameOptions {
   readonly kind?: MetricKind;
 }
-const IsDecimalNumber: import("@leyyo/core").RuleFactory<DecimalNumberOptions | undefined>;
-const IsMoney: import("@leyyo/core").RuleFactory<undefined>;
-const IsNatural: import("@leyyo/core").RuleFactory<undefined>;
-const IsPercent: import("@leyyo/core").RuleFactory<undefined>;
+const IsDecimalNumber: import("@leyyo/core").RuleFactory<DecimalNumberOptions | undefined, "field">;
+const IsMoney: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsNatural: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsPercent: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface DecimalNumberOptions {
   readonly scale?: number;
 }
-const IsFileName: import("@leyyo/core").RuleFactory<undefined>;
-const IsFolder: import("@leyyo/core").RuleFactory<FolderOptions | undefined>;
-const IsOtp: import("@leyyo/core").RuleFactory<OtpOptions | undefined>;
-const IsPassword: import("@leyyo/core").RuleFactory<PasswordOptions | undefined>;
-const IsSafePath: import("@leyyo/core").RuleFactory<undefined>;
+const IsFileName: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsFolder: import("@leyyo/core").RuleFactory<FolderOptions | undefined, "field">;
+const IsOtp: import("@leyyo/core").RuleFactory<OtpOptions | undefined, "field">;
+const IsPassword: import("@leyyo/core").RuleFactory<PasswordOptions | undefined, "field">;
+const IsSafePath: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface FolderOptions {
   readonly absolute?: boolean;
 }
@@ -491,20 +491,20 @@ interface PasswordOptions {
   readonly minLength?: number;
   readonly classes?: readonly PasswordClass[];
 }
-const IsCronExpression: import("@leyyo/core").RuleFactory<undefined>;
-const IsIsoDuration: import("@leyyo/core").RuleFactory<undefined>;
-const IsLocaleDate: import("@leyyo/core").RuleFactory<LocaleDateOptions>;
-const IsUnixTimestamp: import("@leyyo/core").RuleFactory<undefined>;
-const IsYearMonth: import("@leyyo/core").RuleFactory<undefined>;
+const IsCronExpression: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsIsoDuration: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsLocaleDate: import("@leyyo/core").RuleFactory<LocaleDateOptions, "field">;
+const IsUnixTimestamp: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsYearMonth: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface LocaleDateOptions {
   readonly format: string;
 }
-const IsCuid2: import("@leyyo/core").RuleFactory<undefined>;
-const IsKsuid: import("@leyyo/core").RuleFactory<undefined>;
-const IsNanoId: import("@leyyo/core").RuleFactory<NanoIdOptions | undefined>;
-const IsUlid: import("@leyyo/core").RuleFactory<undefined>;
-const IsUrn: import("@leyyo/core").RuleFactory<undefined>;
-const IsXid: import("@leyyo/core").RuleFactory<undefined>;
+const IsCuid2: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsKsuid: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsNanoId: import("@leyyo/core").RuleFactory<NanoIdOptions | undefined, "field">;
+const IsUlid: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsUrn: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsXid: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface NanoIdOptions {
   readonly length?: number;
 }
@@ -514,16 +514,16 @@ const Unescape: import("@leyyo/core").PipeFactory<undefined>;
 interface StripLowOptions {
   readonly keepNewLines?: boolean;
 }
-const IsAlpha: import("@leyyo/core").RuleFactory<LetterOptions | undefined>;
-const IsAlphanumeric: import("@leyyo/core").RuleFactory<LetterOptions | undefined>;
-const IsAscii: import("@leyyo/core").RuleFactory<undefined>;
-const IsByteLength: import("@leyyo/core").RuleFactory<ByteLengthOptions>;
-const IsDecimal: import("@leyyo/core").RuleFactory<DecimalOptions | undefined>;
-const IsDigits: import("@leyyo/core").RuleFactory<undefined>;
-const IsEmoji: import("@leyyo/core").RuleFactory<undefined>;
-const IsLowercase: import("@leyyo/core").RuleFactory<undefined>;
-const IsMultibyte: import("@leyyo/core").RuleFactory<undefined>;
-const IsUppercase: import("@leyyo/core").RuleFactory<undefined>;
+const IsAlpha: import("@leyyo/core").RuleFactory<LetterOptions | undefined, "field">;
+const IsAlphanumeric: import("@leyyo/core").RuleFactory<LetterOptions | undefined, "field">;
+const IsAscii: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsByteLength: import("@leyyo/core").RuleFactory<ByteLengthOptions, "field">;
+const IsDecimal: import("@leyyo/core").RuleFactory<DecimalOptions | undefined, "field">;
+const IsDigits: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsEmoji: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsLowercase: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsMultibyte: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsUppercase: import("@leyyo/core").RuleFactory<undefined, "field">;
 interface ByteLengthOptions {
   readonly min?: number;
   readonly max?: number;

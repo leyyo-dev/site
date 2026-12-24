@@ -300,14 +300,14 @@ interface ExportFormat {
   readonly mediaType: string;
   write(headers: readonly string[], rows: AsyncIterable<readonly ExportCell[]>): AsyncIterable<Uint8Array>;
 }
-const FileExport: (<T>(options: FileExportOptions<T>) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core…
+const FileExport: (<T>(options: FileExportOptions<T>) => (value: unknown, context: import("@leyyo/core").RestrictedClassContext | ClassDecoratorContext<abstrac…
 interface FileExportOptions<T = Record<string, unknown>> {
   readonly columns: readonly ExportColumn<T>[];
   readonly format?: ExportFormat;
   readonly fileName?: string | ((input: unknown) => string | undefined);
 }
 const DOWNLOAD_CACHE_CONTROL: "private, no-cache";
-const FileDownload: (<R>(options?: FileDownloadOptions<R>) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo…
+const FileDownload: (<R>(options?: FileDownloadOptions<R>) => (value: unknown, context: import("@leyyo/core").RestrictedClassContext | ClassDecoratorContext<ab…
 type DownloadDisposition = 'auto' | 'attachment' | 'inline';
 interface FileDownloadOptions<R = never> {
   readonly fileName?: string | ((result: R, input: unknown) => string | undefined);

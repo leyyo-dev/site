@@ -3800,21 +3800,21 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 302
+                  "line": 303
                 },
                 {
                   "id": "caller-t226",
                   "name": "CALLER_LIMIT_IPV6_PREFIX sets the prefix; 128 counts every address; a value out of range fails",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 317
+                  "line": 318
                 },
                 {
                   "id": "caller-t227",
                   "name": "IPv4 addresses, also IPv4-mapped ones, are counted whole; a zone is dropped",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 342
+                  "line": 343
                 },
                 {
                   "id": "caller-t228",
@@ -3849,7 +3849,7 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 302
+                  "line": 303
                 }
               ]
             },
@@ -3932,7 +3932,7 @@
                   "name": "a Redis that does not answer in redisTimeoutMs never holds the call; the instance counts it",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 172
+                  "line": 173
                 },
                 {
                   "id": "caller-t203",
@@ -4103,21 +4103,21 @@
                   "name": "every counted answer carries RateLimit-Policy and RateLimit in their structured form",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 405
+                  "line": 406
                 },
                 {
                   "id": "caller-t279",
                   "name": "a refused call has a=0 and a Retry-After no earlier than the end of the window",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 421
+                  "line": 422
                 },
                 {
                   "id": "caller-t280",
                   "name": "two limiters of one call list both policies; a route bucket and the caller stay hidden",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 432
+                  "line": 450
                 }
               ]
             }
@@ -8015,14 +8015,14 @@
                   "name": "they cast as text and integer do",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1014
+                  "line": 1016
                 },
                 {
                   "id": "common-t775",
                   "name": "their options come from the record and are checked",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1029
+                  "line": 1031
                 },
                 {
                   "id": "cli-t278",
@@ -8081,14 +8081,14 @@
                   "name": "a class decorated with no metadata (before the polyfill) is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 1030
+                  "line": 1035
                 },
                 {
                   "id": "common-t988",
                   "name": "Symbol.metadata replaced after the core set it fails the next decorator",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 1052
+                  "line": 1057
                 },
                 {
                   "id": "common-t430",
@@ -8119,35 +8119,35 @@
                   "name": "records entries and answers queries",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 211
+                  "line": 213
                 },
                 {
                   "id": "common-t957",
                   "name": "enforces once/multiple",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 251
+                  "line": 253
                 },
                 {
                   "id": "common-t960",
                   "name": "override hides the parent entry on the same member; inherit keeps both; none drops",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 306
+                  "line": 308
                 },
                 {
                   "id": "common-t965",
                   "name": "an alias is found by queries on the original and carries defaults",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 485
+                  "line": 487
                 },
                 {
                   "id": "common-t981",
                   "name": "queries and ClearProto take a decorator as its factory too; a wrong value is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 906
+                  "line": 911
                 },
                 {
                   "id": "common-t1019",
@@ -8168,21 +8168,21 @@
                   "name": "ClearProto removes inherited decorators: all, by decorator, by group",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 340
+                  "line": 342
                 },
                 {
                   "id": "common-t964",
                   "name": "the validators are dropped as a group by their tag; the type check stays",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 467
+                  "line": 469
                 },
                 {
                   "id": "common-t966",
                   "name": "an alias can only narrow",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 521
+                  "line": 523
                 }
               ]
             },
@@ -8196,7 +8196,7 @@
                   "name": "rejects a decorator on a wrong target with its location",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 234
+                  "line": 236
                 },
                 {
                   "id": "common-t1017",
@@ -8328,21 +8328,21 @@
                   "name": "assigns, finds and keeps names unique",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 62
+                  "line": 64
                 },
                 {
                   "id": "common-t947",
                   "name": "@Fqn names a class and errors show it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 103
+                  "line": 105
                 },
                 {
                   "id": "common-t982",
                   "name": "builds FQNs from one prefix, also for narrower namespaces",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 933
+                  "line": 938
                 },
                 {
                   "id": "common-t1025",
@@ -8377,7 +8377,7 @@
                   "name": "names anonymous functions without touching existing names",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 93
+                  "line": 95
                 },
                 {
                   "id": "common-t1026",
@@ -8398,14 +8398,14 @@
                   "name": "a target read without an FQN cannot get one later",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 109
+                  "line": 111
                 },
                 {
                   "id": "common-t949",
                   "name": "a static block reading its own FQN is caught at definition",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 123
+                  "line": 125
                 }
               ]
             }
@@ -8471,7 +8471,7 @@
                   "name": "the global registry is shared through globalThis and versioned",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/registry.test.ts",
-                  "line": 779
+                  "line": 784
                 },
                 {
                   "id": "common-t878",
@@ -8749,35 +8749,35 @@
                   "name": "takes the fields of the class from its record, in their order",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 71
+                  "line": 72
                 },
                 {
                   "id": "common-t747",
                   "name": "Partial makes every field of a DTO optional",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 280
+                  "line": 281
                 },
                 {
                   "id": "common-t748",
                   "name": "Pick and Omit keep or drop the named fields",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 289
+                  "line": 290
                 },
                 {
                   "id": "common-t756",
                   "name": "an interface named by its FQN casts to a plain object of its fields",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 489
+                  "line": 490
                 },
                 {
                   "id": "common-t757",
                   "name": "defineShape adds what the type cannot say",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 525
+                  "line": 526
                 },
                 {
                   "id": "common-t1169",
@@ -8798,21 +8798,21 @@
                   "name": "a missing record fails at the first use, never as the class is defined",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 140
+                  "line": 141
                 },
                 {
                   "id": "common-t743",
                   "name": "the files are read once, until a reset",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 165
+                  "line": 166
                 },
                 {
                   "id": "common-t778",
                   "name": "a package that never registers is found from the package that refers to it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1288
+                  "line": 1290
                 }
               ]
             },
@@ -8847,7 +8847,7 @@
                   "name": "a partial type never fills a missing field with a format default",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 873
+                  "line": 875
                 },
                 {
                   "id": "common-t1603",
@@ -8896,21 +8896,21 @@
                   "name": "a utility type over something that is no DTO is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 343
+                  "line": 344
                 },
                 {
                   "id": "common-t758",
                   "name": "defineShape without an FQN, after a use, or twice is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 545
+                  "line": 546
                 },
                 {
                   "id": "common-t779",
                   "name": "a package of another major version than the file was written against is a developer warning",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1295
+                  "line": 1297
                 }
               ]
             },
@@ -8924,14 +8924,14 @@
                   "name": "a project's own class rule of a record or of defineShape checks a shape",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 653
+                  "line": 654
                 },
                 {
                   "id": "common-t1448",
                   "name": "a class tag whose FQN no module defines stops the start too",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1229
+                  "line": 1231
                 }
               ]
             },
@@ -8945,14 +8945,14 @@
                   "name": "a record rule of a type whose validator checks fields only is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 711
+                  "line": 712
                 },
                 {
                   "id": "common-t1447",
                   "name": "a tag whose FQN no module defines stops the start, naming the field and the FQN",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1207
+                  "line": 1209
                 }
               ]
             }
@@ -8976,7 +8976,7 @@
                   "name": "a discriminant picks the member; a wrong one is reported at its field",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 967
+                  "line": 969
                 },
                 {
                   "id": "common-t1130",
@@ -9112,14 +9112,14 @@
                   "name": "a validator FQN as the type implies the validator and its canonical pipe",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 110
+                  "line": 111
                 },
                 {
                   "id": "common-t746",
                   "name": "a validator FQN in @Field casts to its primitive and checks the value",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 238
+                  "line": 239
                 },
                 {
                   "id": "rule-t129",
@@ -9154,7 +9154,7 @@
                   "name": "a validator of the same FQN on the field replaces the implied one",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 124
+                  "line": 125
                 },
                 {
                   "id": "rule-t125",
@@ -9314,28 +9314,28 @@
                   "name": "by default undeclared fields are dropped and logged by key, once a minute",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 737
+                  "line": 739
                 },
                 {
                   "id": "common-t764",
                   "name": "@AllowExtraProperties keeps them, @Strict and extra reject refuse them",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 754
+                  "line": 756
                 },
                 {
                   "id": "common-t766",
                   "name": "too many items or keys are reported, never walked",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 806
+                  "line": 808
                 },
                 {
                   "id": "common-t771",
                   "name": "a @Strict DTO refuses unknown input fields but drops them from an answer",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 939
+                  "line": 941
                 }
               ]
             },
@@ -9370,7 +9370,7 @@
                   "name": "the application default and the marker of a record decide the rest",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 784
+                  "line": 786
                 }
               ]
             }
@@ -9422,14 +9422,14 @@
                   "name": "a server-set field ignores its input value",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 823
+                  "line": 825
                 },
                 {
                   "id": "common-t770",
                   "name": "a server-set field of a required type takes no input and is not checked before the server sets it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 921
+                  "line": 923
                 }
               ]
             },
@@ -9457,7 +9457,7 @@
                   "name": "a cast of an answer logs its dropped fields as output, apart from the input",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 902
+                  "line": 904
                 }
               ]
             },
@@ -10320,35 +10320,35 @@
                   "name": "runs hooks in dependency order at start and in reverse order at stop",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 98
+                  "line": 99
                 },
                 {
                   "id": "common-t808",
                   "name": "`after` overrides the dependency order within a stage",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 155
+                  "line": 156
                 },
                 {
                   "id": "common-t812",
                   "name": "drain hooks run in `draining`, shutdown hooks in `shutdown`",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 259
+                  "line": 260
                 },
                 {
                   "id": "common-t813",
                   "name": "a failing bootstrap hook ends in `failed` after shutting down what was created",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 281
+                  "line": 282
                 },
                 {
                   "id": "common-t815",
                   "name": "shutdown keeps going after a failed hook and reports it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 321
+                  "line": 322
                 }
               ]
             },
@@ -10362,21 +10362,21 @@
                   "name": "LIFECYCLE_STOP_TIMEOUT_MS of the loaded config limits the stop, also a drain hook with a longer limit",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 503
+                  "line": 506
                 },
                 {
                   "id": "common-t826",
                   "name": "an extension whose bootstrap never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 617
+                  "line": 620
                 },
                 {
                   "id": "common-t827",
                   "name": "a deferred load that never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 632
+                  "line": 635
                 }
               ]
             },
@@ -10390,14 +10390,14 @@
                   "name": "one hung hook ends with its share; the hooks after it still run",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 706
+                  "line": 709
                 },
                 {
                   "id": "common-t1611",
                   "name": "the deadline of the caller bounds the stop, and a wrong one is refused",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 750
+                  "line": 753
                 }
               ]
             },
@@ -10411,14 +10411,14 @@
                   "name": "rejects a non-positive timeout and a static hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 573
+                  "line": 576
                 },
                 {
                   "id": "common-t825",
                   "name": "a hook time above the longest timer of Node is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 594
+                  "line": 597
                 }
               ]
             }
@@ -10442,7 +10442,7 @@
                   "name": "verify hooks run after every ready hook and the loads they deferred, before running, in dependency order; a throw stops the start like a ready hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 863
+                  "line": 866
                 }
               ]
             }
@@ -13183,7 +13183,7 @@
                   "name": "a package of another major version than the file was written against is a developer warning",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 1295
+                  "line": 1297
                 }
               ]
             },
@@ -13983,7 +13983,7 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 783
+                  "line": 786
                 }
               ]
             }
@@ -14038,7 +14038,7 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 783
+                  "line": 786
                 },
                 {
                   "id": "scheduler-t273",
@@ -14624,14 +14624,14 @@
                   "name": "concurrent hooks next to each other run together; a plain hook, an injection and after keep them apart",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 1204
+                  "line": 1269
                 },
                 {
                   "id": "common-t1928",
                   "name": "a failed concurrent hook fails the start after its wave ended; a stop hook cannot be concurrent",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 1284
+                  "line": 1349
                 }
               ]
             }
@@ -23295,14 +23295,14 @@
                   "name": "mounts the resolvers of the application at /graphql before the server starts",
                   "package": "@leyyo/graphql-http",
                   "file": "workspaces/http/test/graphql-http.test.ts",
-                  "line": 297
+                  "line": 302
                 },
                 {
                   "id": "graphql-t225",
                   "name": "a resolver defined in the process but not in the application is not served",
                   "package": "@leyyo/graphql-http",
                   "file": "workspaces/http/test/graphql-http.test.ts",
-                  "line": 323
+                  "line": 328
                 }
               ]
             },
@@ -35179,7 +35179,7 @@
                   "name": "a project's own class rule of a record or of defineShape checks a shape",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/infer.test.ts",
-                  "line": 653
+                  "line": 654
                 }
               ]
             },
@@ -38997,7 +38997,7 @@
                   "name": "a 404 is measured without a route, logged with its correlation id and filtered in its call",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/observability.test.ts",
-                  "line": 218
+                  "line": 239
                 }
               ]
             }

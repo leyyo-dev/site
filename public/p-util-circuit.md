@@ -118,7 +118,7 @@ class StockService {
 ## Signatures
 
 ```ts
-const CircuitBreaker: ((options?: CircuitBreakerOptions) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/c…
+const CircuitBreaker: ((options?: CircuitBreakerOptions) => (value: unknown, context: import("@leyyo/core").RestrictedClassContext | ClassDecoratorContext<abst…
 const circuits: Circuits;
 class CircuitOpenError extends ServiceUnavailableError {}
 interface Circuit {

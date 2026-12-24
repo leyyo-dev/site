@@ -320,7 +320,7 @@
       }
     },
     "decorators": {
-      "next": 12,
+      "next": 13,
       "examples": {
         "decorators-define": { "n": 1 },
         "decorators-clear": { "n": 2 },
@@ -332,7 +332,11 @@
         "decorators-authors": { "n": 8 },
         "decorators-authors-builtin": { "n": 9, "gone": true },
         "decorators-authors-order": { "n": 10 },
-        "decorators-authors-replaced": { "n": 11, "gone": true }
+        "decorators-authors-replaced": { "n": 11, "gone": true },
+        "decorators-rules-of-use\n\n**Typed by their targets.** Since core 2.0.290 a decorator made by `def.decorate(...)` is typed by the targets of its definition (`UniversalDecorator<'method'>`), so tsc refuses it on another target with the file and the line (TS1238 on a class, TS1240 on a field, TS1241 on a method), before the registry would refuse it at the import; the standard decorators, the validators of `defineValidator` and the pipes of `definePipe` are typed this way. A definition with an option type names its targets too: `registry.define<AuditOptions, 'class' | 'method'>({ targets: ['class', 'method'], ... })`. A test that puts a decorator on a wrong target on purpose widens it: `@(Url() as UniversalDecorator)`.": {
+          "n": 12,
+          "gone": true
+        }
       }
     },
     "delayed-jobs": {
@@ -925,7 +929,7 @@
       }
     },
     "http-api": {
-      "next": 33,
+      "next": 34,
       "examples": {
         "http-api-lists": { "n": 1 },
         "http-api-versions": { "n": 2 },
@@ -958,7 +962,11 @@
         "http-api-route-options": { "n": 29 },
         "http-api-input-for": { "n": 30 },
         "http-api-route-patterns": { "n": 31 },
-        "http-api-add-raw-path": { "n": 32 }
+        "http-api-add-raw-path": { "n": 32 },
+        "http-api-route-checks\n\n**The warm-up.** A controller and what it injects are made at the first call of its route; the warm-up makes them once the server listens, one route per turn of the event loop, so the first calls find them made, as NestJS makes its providers at bootstrap. It is on outside `development` and `test` when `SERVER_SHOULD_WARM_UP` is not set (since `@leyyo/server` 2.0.150): a developer machine keeps the faster start; `true` or `false` decides everywhere. A route that fails to warm up is left for its first call, and the startup probe of `@leyyo/app-infra` answers 503 until the warm-up is done (`httpServer.isWarm`).": {
+          "n": 33,
+          "gone": true
+        }
       }
     },
     "hub": {
@@ -1032,7 +1040,7 @@
       }
     },
     "lifecycle": {
-      "next": 15,
+      "next": 16,
       "examples": {
         "lifecycle-hooks": { "n": 1 },
         "lifecycle-failures": { "n": 2 },
@@ -1047,7 +1055,11 @@
         "lifecycle-process": { "n": 11, "gone": true },
         "lifecycle-process-env": { "n": 12, "gone": true },
         "lifecycle-process-pod": { "n": 13 },
-        "lifecycle-process-setup": { "n": 14 }
+        "lifecycle-process-setup": { "n": 14 },
+        "stages-run-failed\n\n**A build without `leyyo gen`.** An application without the type records of `leyyo gen` (`types.json`) fails its start outside `development` and `test` (core 2.0.292), since it would otherwise start and fail at the first call of an `inject()` cycle, an `@Infer` class or a handler without `@Input`; on a developer machine it is the warning `leyyo.core.di.records.missing`. `DI_RECORDS_MISSING_REASON='no inject() cycles'` lets such a start go on, logged once with the reason; a test runner’s process (`NODE_ENV=test`) needs none. A bundle for an edge runtime has the records from `leyyo-build assets`.": {
+          "n": 15,
+          "gone": true
+        }
       }
     },
     "literals": {
@@ -1693,7 +1705,7 @@
       }
     },
     "security": {
-      "next": 24,
+      "next": 25,
       "examples": {
         "security-jwt": { "n": 1 },
         "security-provider": { "n": 2 },
@@ -1717,7 +1729,11 @@
         "security-schemes": { "n": 20 },
         "security-fields-iam-down": { "n": 21 },
         "security-app-wide": { "n": 22 },
-        "security-interface-dtos": { "n": 23 }
+        "security-interface-dtos": { "n": 23 },
+        "security-permissions\n\n**Names the compiler knows.** A misspelt `@HasRole('admn')` starts and refuses every caller. An application that knows its names declares them once in `SecurityNames` by declaration merging (`roles`, `groups`, each alone if it likes), and a name that is not one of them does not compile (TS2345) in `@HasRole`, `@DenyRole`, `@HasGroup` and `@DenyGroup`; without it every text is taken, as for names an IAM brings. The check is the compiler’s only: a name built at run time is the developer’s to keep right.": {
+          "n": 24,
+          "gone": true
+        }
       }
     },
     "serverless": {

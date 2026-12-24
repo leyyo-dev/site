@@ -102,5 +102,5 @@ interface SanitizeHtmlOptions {
   readonly allowedAttributes?: Readonly<Record<string, readonly string[]>>;
   readonly allowedSchemes?: readonly string[];
 }
-const NoOperators: (() => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").MiddlewareDef<undefined, "ch…
+const NoOperators: (() => (value: unknown, context: import("@leyyo/core").RestrictedClassContext | ClassDecoratorContext<abstract new (...args: any) => any> | …
 ```

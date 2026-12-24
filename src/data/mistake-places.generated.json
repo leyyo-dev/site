@@ -309,15 +309,16 @@
           "security-d197",
           "security-d210",
           "server-d289",
-          "server-d307"
+          "server-d305",
+          "server-d307",
+          "server-d312"
         ],
         "bodies": [
           "server-d365",
           "server-d369"
         ],
         "add-route": [
-          "server-d291",
-          "server-d305"
+          "server-d291"
         ],
         "versions": [
           "server-d394"
@@ -332,8 +333,7 @@
           "server-d301"
         ],
         "lazy-controllers": [
-          "server-d309",
-          "server-d312"
+          "server-d309"
         ]
       },
       "rest": [

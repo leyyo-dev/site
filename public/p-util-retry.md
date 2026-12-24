@@ -195,7 +195,7 @@ class StockService {
 
 ```ts
 const retryTool: RetryTool;
-const Retryable: ((options: RetryableOptions) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").Decor…
+const Retryable: ((options: RetryableOptions) => (value: unknown, context: ClassDecoratorContext<abstract new (...args: any) => any> | import("@leyyo/core").Re…
 interface RetryAttempt {
   readonly attempt: number;
   readonly error: unknown;

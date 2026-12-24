@@ -228,9 +228,9 @@ export interface SellerDto {
 
 ```ts
 // @leyyo/rule-tr
-const IsTckn: import("@leyyo/core").RuleFactory<undefined>;
-const IsVkn: import("@leyyo/core").RuleFactory<undefined>;
-const IsMersisNo: import("@leyyo/core").RuleFactory<undefined>;
+const IsTckn: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsVkn: import("@leyyo/core").RuleFactory<undefined, "field">;
+const IsMersisNo: import("@leyyo/core").RuleFactory<undefined, "field">;
 type MersisNo = Constrained<'leyyo.rule.tr.IsMersisNo'>;
 type Tckn = Constrained<'leyyo.rule.tr.IsTckn'>;
 type Vkn = Constrained<'leyyo.rule.tr.IsVkn'>;

@@ -12069,6 +12069,13 @@
           "isSecret": false
         },
         {
+          "name": "diRecordsMissingReason",
+          "env": "DI_RECORDS_MISSING_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "gitCommit",
           "env": "GIT_COMMIT",
           "type": "leyyo.core.PlainText | undefined",
@@ -23205,6 +23212,14 @@
           "initial": "false",
           "isOptional": false,
           "isSecret": false
+        },
+        {
+          "name": "fieldAccessDefault",
+          "env": "SECURITY_FIELD_ACCESS_DEFAULT",
+          "type": "leyyo.security.FieldAccessDefault",
+          "initial": "'open'",
+          "isOptional": false,
+          "isSecret": false
         }
       ]
     },
@@ -23534,9 +23549,9 @@
         {
           "name": "shouldLogAccess",
           "env": "SERVER_SHOULD_LOG_ACCESS",
-          "type": "boolean",
-          "initial": "false",
-          "isOptional": false,
+          "type": "boolean | undefined",
+          "initial": "undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -23574,9 +23589,9 @@
         {
           "name": "shouldWarmUp",
           "env": "SERVER_SHOULD_WARM_UP",
-          "type": "boolean",
-          "initial": "false",
-          "isOptional": false,
+          "type": "boolean | undefined",
+          "initial": "undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -34123,6 +34138,15 @@
       ]
     },
     {
+      "name": "FieldAccessDefault",
+      "fqn": "leyyo.security.FieldAccessDefault",
+      "package": "@leyyo/security",
+      "values": [
+        "open",
+        "deny"
+      ]
+    },
+    {
       "name": "FieldOperation",
       "fqn": "leyyo.security.FieldOperation",
       "package": "@leyyo/security",
@@ -41412,7 +41436,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/variants.ts",
-      "line": 76,
+      "line": 79,
       "targets": [
         "field"
       ]
@@ -41497,7 +41521,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 504,
+      "line": 508,
       "targets": [
         "field"
       ]
@@ -41641,7 +41665,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 507,
+      "line": 511,
       "targets": [
         "field"
       ]
@@ -41828,7 +41852,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 171,
+      "line": 179,
       "targets": [
         "method"
       ],
@@ -42448,7 +42472,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 218,
+      "line": 226,
       "targets": [
         "method"
       ]
@@ -42601,7 +42625,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 141,
+      "line": 145,
       "targets": [
         "method"
       ]
@@ -42785,7 +42809,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 214,
+      "line": 222,
       "targets": [
         "method"
       ]
@@ -42797,7 +42821,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/handler/endpoint.ts",
-      "line": 222,
+      "line": 230,
       "targets": [
         "method"
       ]
@@ -43281,7 +43305,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/pipeline/rules.ts",
-      "line": 510,
+      "line": 518,
       "targets": [
         "field"
       ]
@@ -44579,7 +44603,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 1145,
+      "line": 1138,
       "targets": [
         "class"
       ]
@@ -48069,7 +48093,7 @@
       "package": "@leyyo/server",
       "repo": "server-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 176,
+      "line": 181,
       "targets": [
         "class"
       ]
@@ -56989,6 +57013,31 @@
       ]
     },
     {
+      "fqn": "leyyo.security.FieldAccess",
+      "kind": "decorator",
+      "name": "FieldAccess",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "source": "workspaces/base/src/field-access.ts",
+      "line": 135,
+      "targets": [
+        "class"
+      ]
+    },
+    {
+      "fqn": "leyyo.security.FieldAccessDefault",
+      "kind": "literal",
+      "name": "FieldAccessDefault",
+      "package": "@leyyo/security",
+      "repo": "security-mono",
+      "source": "workspaces/base/src/literals.ts",
+      "line": 7,
+      "values": [
+        "open",
+        "deny"
+      ]
+    },
+    {
       "fqn": "leyyo.security.FieldAccessDeniedError",
       "kind": "error",
       "name": "FieldAccessDeniedError",
@@ -57011,7 +57060,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 5,
+      "line": 6,
       "values": [
         "view",
         "set",
@@ -57161,7 +57210,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/security.ts",
-      "line": 293,
+      "line": 329,
       "targets": [
         "class",
         "method"
@@ -57196,7 +57245,7 @@
       "package": "@leyyo/security",
       "repo": "security-mono",
       "source": "workspaces/base/src/config/security.config.ts",
-      "line": 4,
+      "line": 5,
       "prefix": "SECURITY"
     },
     {

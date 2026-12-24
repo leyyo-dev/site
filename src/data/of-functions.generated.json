@@ -298,7 +298,7 @@
       "signature": "(cls: AnyClass) => readonly FieldValidator[]",
       "doc": "The class-level rules of a DTO.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1166
+      "line": 1186
     },
     {
       "name": "codeOf",
@@ -378,7 +378,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1018
+      "line": 1046
     },
     {
       "name": "conflictsOf",
@@ -388,7 +388,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1018
+      "line": 1046
     },
     {
       "name": "connectionOf",
@@ -408,7 +408,7 @@
       "signature": "(instance: object) => Container",
       "doc": "The container that created the instance.",
       "file": "workspaces/core/src/di/container.ts",
-      "line": 1469
+      "line": 1534
     },
     {
       "name": "contentOf",
@@ -468,7 +468,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1314
+      "line": 1342
     },
     {
       "name": "decoratorsOf",
@@ -478,7 +478,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1314
+      "line": 1342
     },
     {
       "name": "defaultSourceOf",
@@ -548,7 +548,7 @@
       "signature": "(cls: AnyClass, member?: string) => DocInfo",
       "doc": "What the doc decorators say about a class (`member` left out) or one of its members.",
       "file": "workspaces/base/src/decorators.ts",
-      "line": 371
+      "line": 373
     },
     {
       "name": "docOf",
@@ -668,7 +668,7 @@
       "signature": "(prefix: string, env?: Readonly<Record<string, string | undefined>>) => Readonly<Record<string, string>>",
       "doc": "The non-empty variables that start with `<prefix>_`, keyed by the rest of the name in camelCase (`LLM_OPENAI_EMBEDDING_MODEL` -> `embeddingModel`).",
       "file": "workspaces/core/src/testing/test-tool.ts",
-      "line": 127
+      "line": 130
     },
     {
       "name": "errorClassOf",
@@ -868,7 +868,7 @@
       "signature": "(cls: AnyClass) => readonly FieldSpec[]",
       "doc": "The fields of a DTO class with their types and rules, in declaration order.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1267
+      "line": 1287
     },
     {
       "name": "fieldsOf",
@@ -898,7 +898,7 @@
       "signature": "(node: TypeNode) => readonly FieldSpec[] | undefined",
       "doc": "The fields of the DTO a type node names.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1134
+      "line": 1154
     },
     {
       "name": "fileOf",
@@ -978,7 +978,7 @@
       "signature": "(name: string) => FormatInfo | undefined",
       "doc": "The format type of a name (`leyyo.core.Email`).",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1587
+      "line": 1607
     },
     {
       "name": "formatPrimitiveOf",
@@ -988,7 +988,7 @@
       "signature": "(name: string) => FormatPrimitive | undefined",
       "doc": "The primitive a format type casts to (`leyyo.core.Integer` → `number`, `leyyo.core.Email` → `string`), by the validator of its FQN.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1578
+      "line": 1598
     },
     {
       "name": "formOf",
@@ -1028,7 +1028,7 @@
       "signature": "(cls: AnyClass) => DtoGenerics",
       "doc": "The type parameters of a DTO class.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 902
+      "line": 922
     },
     {
       "name": "gitDirOf",
@@ -1148,7 +1148,7 @@
       "signature": "(cls: AnyClass) => DecoratorEntry | undefined",
       "doc": "The host entry of a class, if it has one.",
       "file": "workspaces/core/src/handler/endpoint.ts",
-      "line": 250
+      "line": 258
     },
     {
       "name": "hostOf",
@@ -1275,7 +1275,7 @@
       "call": "IsInstanceOf",
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
-      "signature": "(options: readonly AnyClass[]) => import(\"@leyyo/core\").UniversalDecorator",
+      "signature": "(options: readonly AnyClass[]) => import(\"@leyyo/core\").UniversalDecorator<\"field\">",
       "doc": "An instance of one of `classes` (or of a subclass).",
       "file": "workspaces/validator/src/list.ts",
       "line": 237
@@ -1945,7 +1945,7 @@
       "call": "NotInstanceOf",
       "package": "@leyyo/rule-validator",
       "repo": "rule-mono",
-      "signature": "(options: readonly AnyClass[]) => import(\"@leyyo/core\").UniversalDecorator",
+      "signature": "(options: readonly AnyClass[]) => import(\"@leyyo/core\").UniversalDecorator<\"field\">",
       "doc": "Not an instance of any of `classes` (or of their subclasses).",
       "file": "workspaces/validator/src/list.ts",
       "line": 248
@@ -2688,7 +2688,7 @@
       "signature": "(previous: unknown, next: unknown) => WriteOperation | undefined",
       "doc": "The operation a change of a field is.",
       "file": "workspaces/base/src/field-access.ts",
-      "line": 291
+      "line": 326
     },
     {
       "name": "optionsOf",
@@ -3368,7 +3368,7 @@
       "signature": "(decorator: unknown) => RuleUse | undefined",
       "doc": "What a decorator made by `defineValidator` or `definePipe` applies, e.g.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 593
+      "line": 604
     },
     {
       "name": "rulesOf",
@@ -3388,7 +3388,7 @@
       "signature": "(cls: AnyClass) => ReadonlyMap<string, FieldRules>",
       "doc": "The rules of every field of the class that has some, by field name.",
       "file": "workspaces/base/src/field-access.ts",
-      "line": 277
+      "line": 312
     },
     {
       "name": "sampleOf",
@@ -3506,7 +3506,7 @@
       "signature": "(fqn: string) => AnyClass | undefined",
       "doc": "The class that stands for a shape.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1071
+      "line": 1091
     },
     {
       "name": "signatureOf",
@@ -4046,7 +4046,7 @@
       "signature": "(cls: AnyClass, caller?: AccessCaller) => (field: string) => boolean",
       "doc": "Whether the caller may see each field of the class, the rules read once.",
       "file": "workspaces/base/src/field-access.ts",
-      "line": 284
+      "line": 319
     },
     {
       "name": "viewOf",
