@@ -599,7 +599,7 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'sagas',
         title: 'Sagas with compensation, state machines, flows and delayed jobs',
         text: 'Sagas across services undo their completed steps when one is refused and survive the pod; state machines, a flow engine and delayed jobs come with them.',
-        nest: NONE,
+        nest: { kind: 'built-in', name: '@nestjs/workflows 1.0.1, not measured' },
         href: '/outbox-sagas/#saga',
       },
       {

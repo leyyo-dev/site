@@ -255,6 +255,7 @@ const TOPIC_TITLES = {
   'lazy-curve': 'Where lazy loading pays',
   'cold-start': 'Cold start at 50 and at 200 routes',
   cycles: 'Circular dependencies',
+  webhook: 'Webhooks',
 };
 
 /** Topics whose page is not `/measured-<workspace>/`. */
