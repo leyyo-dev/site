@@ -248,7 +248,7 @@
       "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
       "doc": "The section class a reference names.",
       "file": "workspaces/core/src/config/engine.ts",
-      "line": 606
+      "line": 609
     },
     {
       "name": "classOf",
@@ -258,7 +258,7 @@
       "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
       "doc": "The section class a reference names.",
       "file": "workspaces/core/src/config/engine.ts",
-      "line": 606
+      "line": 609
     },
     {
       "name": "classOf",
@@ -298,7 +298,17 @@
       "signature": "(cls: AnyClass) => readonly FieldValidator[]",
       "doc": "The class-level rules of a DTO.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1186
+      "line": 1208
+    },
+    {
+      "name": "clauseOf",
+      "call": "searchExact.clauseOf",
+      "package": "@leyyo/search",
+      "repo": "search-mono",
+      "signature": "(clause: SearchClause) => SearchClause",
+      "doc": "An equality or list clause of a keyword on its digests.",
+      "file": "workspaces/base/src/exact.ts",
+      "line": 35
     },
     {
       "name": "codeOf",
@@ -308,7 +318,7 @@
       "signature": "(e: unknown) => string | undefined",
       "doc": "The network code of an error.",
       "file": "workspaces/core/src/provider/network-errors.ts",
-      "line": 41
+      "line": 48
     },
     {
       "name": "codeOf",
@@ -328,7 +338,7 @@
       "signature": "(status: number) => number",
       "doc": "The gRPC status code of an HTTP status.",
       "file": "workspaces/base/src/wire/status.ts",
-      "line": 126
+      "line": 131
     },
     {
       "name": "codeOf",
@@ -531,6 +541,16 @@
       "line": 47
     },
     {
+      "name": "digestsOf",
+      "call": "searchExact.digestsOf",
+      "package": "@leyyo/search",
+      "repo": "search-mono",
+      "signature": "(document: SearchDocument, shape: SearchIndexShape, withId?: boolean) => Record<string, string | string[]>",
+      "doc": "The digests of a document, by the names of their fields.",
+      "file": "workspaces/base/src/exact.ts",
+      "line": 20
+    },
+    {
       "name": "discriminatorOf",
       "call": "variants.discriminatorOf",
       "package": "@leyyo/core",
@@ -558,7 +578,7 @@
       "signature": "(key: string, value: DocumentValue, rev?: string) => CouchDoc",
       "doc": "The documents of the collection's database as CouchDB keeps them.",
       "file": "workspaces/couchdb/src/couchdb.ts",
-      "line": 446
+      "line": 471
     },
     {
       "name": "duplicateOf",
@@ -608,7 +628,7 @@
       "signature": "(owner: string) => Promise<readonly WebhookEndpointRecord[]>",
       "doc": "The endpoints of an owner that are not disabled.",
       "file": "workspaces/base/src/store.ts",
-      "line": 130
+      "line": 132
     },
     {
       "name": "engineOf",
@@ -628,7 +648,7 @@
       "signature": "(owner: AnyClass, metadata: DecoratorMetadataObject) => AnyClass | undefined",
       "doc": "The entity a field of `owner` belongs to.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 269
+      "line": 275
     },
     {
       "name": "entriesOf",
@@ -678,7 +698,7 @@
       "signature": "(e: unknown) => BucketErrorClass | undefined",
       "doc": "The error class of an error of the file system.",
       "file": "workspaces/fs/src/files.ts",
-      "line": 94
+      "line": 106
     },
     {
       "name": "errorClassOf",
@@ -708,7 +728,7 @@
       "signature": "(answer: StoredAnswer & { readonly kind: \"error\"; }) => BaseError",
       "doc": "The error to throw again.",
       "file": "workspaces/base/src/answer-codec.ts",
-      "line": 102
+      "line": 99
     },
     {
       "name": "errorOf",
@@ -728,7 +748,17 @@
       "signature": "(failure: GrpcFailure) => GrpcErrorAnswer | undefined",
       "doc": "The Leyyo error a failure carries, or `undefined` when it carries none (another server) or its `ErrorInfo` cannot be read (bytes or params that are broken).",
       "file": "workspaces/base/src/wire/status.ts",
-      "line": 149
+      "line": 154
+    },
+    {
+      "name": "errorOf",
+      "call": "OrmMysqlSilenceLimit#errorOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "() => Error",
+      "doc": "The error its caller gets.",
+      "file": "workspaces/base/src/mysql-silence.ts",
+      "line": 73
     },
     {
       "name": "errorOf",
@@ -808,7 +838,7 @@
       "signature": "(cls: AnyClass) => ExtraMode | undefined",
       "doc": "What the DTO does with undeclared input fields by its own word (`@Dto({ extra })`, `@Strict`, `@AllowExtraProperties`, the marker of its record).",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 470
+      "line": 476
     },
     {
       "name": "failureOf",
@@ -828,7 +858,7 @@
       "signature": "(error: GrpcErrorAnswer, status: number, locale?: string) => GrpcFailure",
       "doc": "The failure of an error answer.",
       "file": "workspaces/base/src/wire/status.ts",
-      "line": 137
+      "line": 142
     },
     {
       "name": "fieldsOf",
@@ -868,7 +898,7 @@
       "signature": "(cls: AnyClass) => readonly FieldSpec[]",
       "doc": "The fields of a DTO class with their types and rules, in declaration order.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1287
+      "line": 1309
     },
     {
       "name": "fieldsOf",
@@ -898,7 +928,7 @@
       "signature": "(node: TypeNode) => readonly FieldSpec[] | undefined",
       "doc": "The fields of the DTO a type node names.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1154
+      "line": 1176
     },
     {
       "name": "fileOf",
@@ -938,7 +968,7 @@
       "signature": "(classes: readonly AnyClass[], overlays?: Readonly<Record<string, UiOverlay>>) => ReadonlyMap<string, string>",
       "doc": "The files of the folder by name, their text.",
       "file": "workspaces/base/src/ui-files.ts",
-      "line": 40
+      "line": 41
     },
     {
       "name": "filterOf",
@@ -948,7 +978,7 @@
       "signature": "(range: TimeseriesFieldRange) => string[]",
       "doc": "The `TS.MRANGE` filter of a range.",
       "file": "workspaces/redis/src/redis.ts",
-      "line": 188
+      "line": 200
     },
     {
       "name": "firstOfEqual",
@@ -968,7 +998,7 @@
       "signature": "(root: string, out: string | undefined) => string",
       "doc": "The folder the descriptors go into, for the project at `root`.",
       "file": "workspaces/base/src/ui-files.ts",
-      "line": 35
+      "line": 36
     },
     {
       "name": "formatOf",
@@ -978,7 +1008,7 @@
       "signature": "(name: string) => FormatInfo | undefined",
       "doc": "The format type of a name (`leyyo.core.Email`).",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1607
+      "line": 1629
     },
     {
       "name": "formatPrimitiveOf",
@@ -988,7 +1018,7 @@
       "signature": "(name: string) => FormatPrimitive | undefined",
       "doc": "The primitive a format type casts to (`leyyo.core.Integer` → `number`, `leyyo.core.Email` → `string`), by the validator of its FQN.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1598
+      "line": 1620
     },
     {
       "name": "formOf",
@@ -1028,7 +1058,7 @@
       "signature": "(cls: AnyClass) => DtoGenerics",
       "doc": "The type parameters of a DTO class.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 922
+      "line": 928
     },
     {
       "name": "gitDirOf",
@@ -1098,7 +1128,7 @@
       "signature": "(request: WsUpgradeRequest) => WsHandshake",
       "doc": "The handshake of an upgrade request.",
       "file": "workspaces/base/src/ws/provider.ts",
-      "line": 308
+      "line": 320
     },
     {
       "name": "hashOf",
@@ -1178,7 +1208,7 @@
       "signature": "(key: string) => string",
       "doc": "The id of a key's document.",
       "file": "workspaces/couchdb/src/couchdb.ts",
-      "line": 441
+      "line": 466
     },
     {
       "name": "idsOf",
@@ -1288,7 +1318,7 @@
       "signature": "(key: string, value: DocumentValue) => Item",
       "doc": "The item of a document.",
       "file": "workspaces/cosmos/src/cosmos.ts",
-      "line": 658
+      "line": 704
     },
     {
       "name": "itemsOf",
@@ -1338,7 +1368,7 @@
       "signature": "(value: T) => string",
       "doc": "The key of a value.",
       "file": "workspaces/aside/src/cache-aside.ts",
-      "line": 171
+      "line": 180
     },
     {
       "name": "keyOf",
@@ -1382,13 +1412,23 @@
     },
     {
       "name": "keyOf",
+      "call": "sagaIsolation.keyOf",
+      "package": "@leyyo/flow-saga",
+      "repo": "flow-mono",
+      "signature": "(values: Readonly<Record<string, string>> | undefined) => string",
+      "doc": "The isolation values as one text, the names sorted.",
+      "file": "workspaces/saga/src/saga-isolation.ts",
+      "line": 70
+    },
+    {
+      "name": "keyOf",
       "call": "TimeseriesRedis.keyOf",
       "package": "@leyyo/timeseries-redis",
       "repo": "timeseries-mono",
       "signature": "(measurement: string, field: string, tags?: Readonly<Record<string, string>>) => string",
       "doc": "The key of a field's series.",
       "file": "workspaces/redis/src/redis.ts",
-      "line": 171
+      "line": 183
     },
     {
       "name": "keyOfClass",
@@ -1438,7 +1478,7 @@
       "signature": "(value: unknown) => string",
       "doc": "Kind of a value for messages.",
       "file": "workspaces/core/src/types/walk.ts",
-      "line": 266
+      "line": 275
     },
     {
       "name": "kindOf",
@@ -1508,7 +1548,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1089
+      "line": 1103
     },
     {
       "name": "levelOf",
@@ -1528,7 +1568,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1089
+      "line": 1103
     },
     {
       "name": "lineOf",
@@ -1568,7 +1608,7 @@
       "signature": "(failure: GrpcFailure) => string | undefined",
       "doc": "The locale of a failure's `google.rpc.LocalizedMessage`.",
       "file": "workspaces/base/src/wire/status.ts",
-      "line": 142
+      "line": 147
     },
     {
       "name": "lockOf",
@@ -1608,7 +1648,7 @@
       "signature": "(ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the live records of the ids, in their order.",
       "file": "workspaces/base/src/relations.ts",
-      "line": 62
+      "line": 64
     },
     {
       "name": "lookupsOf",
@@ -1618,7 +1658,7 @@
       "signature": "(input: { ids: string[]; }) => Promise<{ readonly items: readonly DisplayLookup[]; }>",
       "doc": "`POST .../lookups` with `{ ids }`.",
       "file": "workspaces/base/src/relations.ts",
-      "line": 89
+      "line": 91
     },
     {
       "name": "lookupsOf",
@@ -1628,7 +1668,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "The display lookups of the given ids, in one call (`productLookupsOf(ids)`).",
       "file": "workspaces/graphql/src/entity-resolver.ts",
-      "line": 132
+      "line": 139
     },
     {
       "name": "lookupsOf",
@@ -1658,7 +1698,7 @@
       "signature": "(key: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a table, in their order.",
       "file": "workspaces/drizzle/src/drizzle.ts",
-      "line": 653
+      "line": 685
     },
     {
       "name": "lookupsOf",
@@ -1668,7 +1708,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of an entity, in their order.",
       "file": "workspaces/mikroorm/src/mikroorm.ts",
-      "line": 699
+      "line": 752
     },
     {
       "name": "lookupsOf",
@@ -1678,7 +1718,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/mongoose/src/mongoose.ts",
-      "line": 418
+      "line": 416
     },
     {
       "name": "lookupsOf",
@@ -1688,7 +1728,7 @@
       "signature": "(model: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/prisma/src/prisma.ts",
-      "line": 744
+      "line": 780
     },
     {
       "name": "lookupsOf",
@@ -1698,7 +1738,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/sequelize/src/sequelize.ts",
-      "line": 797
+      "line": 834
     },
     {
       "name": "lookupsOf",
@@ -1708,7 +1748,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of an entity, in their order.",
       "file": "workspaces/typeorm/src/typeorm.ts",
-      "line": 820
+      "line": 981
     },
     {
       "name": "mapErrorOf",
@@ -1738,7 +1778,7 @@
       "signature": "(topic: string, own?: Pick<BrokerNatsOptions, \"streamMaxAgeMs\" | \"dlqMaxAgeMs\">) => number",
       "doc": "How long the stream of a topic keeps a message, in milliseconds.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 499
+      "line": 532
     },
     {
       "name": "md5Of",
@@ -1798,7 +1838,7 @@
       "signature": "(settings: object, own?: { readonly trustServerCertificate?: unknown; }) => { readonly options: { readonly encrypt: boolean; readonly trustServerCertificate: boolean; }; readonly tls: TransportTls; }",
       "doc": "The TLS options of SQL Server (tedious, the `mssql` library).",
       "file": "workspaces/base/src/sql-type.ts",
-      "line": 105
+      "line": 113
     },
     {
       "name": "nameOf",
@@ -1878,7 +1918,7 @@
       "signature": "(code: number) => string",
       "doc": "The name of a gRPC status code, e.g.",
       "file": "workspaces/base/src/wire/status.ts",
-      "line": 124
+      "line": 129
     },
     {
       "name": "nameOf",
@@ -1921,6 +1961,16 @@
       "line": 137
     },
     {
+      "name": "nameOf",
+      "call": "searchExact.nameOf",
+      "package": "@leyyo/search",
+      "repo": "search-mono",
+      "signature": "(field: string) => string",
+      "doc": "The digest field of a keyword or of `id`.",
+      "file": "workspaces/base/src/exact.ts",
+      "line": 16
+    },
+    {
       "name": "nameOfNode",
       "call": "contractNames.nameOfNode",
       "package": "@leyyo/core",
@@ -1958,7 +2008,7 @@
       "signature": "(kind: BucketErrorClass, message: string, cause: unknown) => BucketReportedError",
       "doc": "A reported failure of `kind`, caused by `cause` (an error of the library or a lower layer).",
       "file": "workspaces/base/src/bucket-reported.error.ts",
-      "line": 55
+      "line": 57
     },
     {
       "name": "of",
@@ -1998,7 +2048,7 @@
       "signature": "(purpose: string) => AnswerCodec",
       "doc": "The codec of the stored answers of one purpose (`leyyo.caller.idempotency`, `leyyo.caller.cache`).",
       "file": "workspaces/base/src/answer-codec.ts",
-      "line": 287
+      "line": 246
     },
     {
       "name": "of",
@@ -2008,7 +2058,7 @@
       "signature": "(ctx: HandlerContext) => Session",
       "doc": "The session of the call of `ctx`.",
       "file": "workspaces/session/src/sessions.ts",
-      "line": 246
+      "line": 280
     },
     {
       "name": "of",
@@ -2058,7 +2108,7 @@
       "signature": "(record: T) => unknown",
       "doc": "Reads the field's value from a record, for filtering and sorting it.",
       "file": "workspaces/http/src/list-filter.ts",
-      "line": 85
+      "line": 104
     },
     {
       "name": "of",
@@ -2148,7 +2198,7 @@
       "signature": "(raw: unknown) => InputWrite | undefined",
       "doc": "The mark of `raw`, when it has one.",
       "file": "workspaces/core/src/pipeline/input.ts",
-      "line": 455
+      "line": 467
     },
     {
       "name": "of",
@@ -2158,7 +2208,7 @@
       "signature": "(raw: unknown) => { readonly except: ReadonlySet<string>; } | undefined",
       "doc": "The mark of `raw`, when it has one.",
       "file": "workspaces/core/src/pipeline/input.ts",
-      "line": 152
+      "line": 153
     },
     {
       "name": "of",
@@ -2328,7 +2378,7 @@
       "signature": "(entity: AnyClass | string, id: string, options?: TieOptions) => RecordTie",
       "doc": "A tie to a record.",
       "file": "workspaces/entity/src/record-ties.ts",
-      "line": 46
+      "line": 47
     },
     {
       "name": "of",
@@ -2388,7 +2438,7 @@
       "signature": "(cls: AnyClass) => EntityDefinition",
       "doc": "The definition of an entity class.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 274
+      "line": 280
     },
     {
       "name": "of",
@@ -2748,7 +2798,7 @@
       "signature": "(dirs: readonly string[]) => Readonly<Record<string, UiOverlay>>",
       "doc": "The overlays of a designer in the packages at `dirs` (`src/assets/leyyo/ui-overlay/<fqn>.json`), by the FQN of their DTO.",
       "file": "workspaces/base/src/ui-files.ts",
-      "line": 50
+      "line": 51
     },
     {
       "name": "overridesOf",
@@ -2828,7 +2878,7 @@
       "signature": "(ctx: HandlerContext) => unknown",
       "doc": "The parent object of a `@GraphqlField` call.",
       "file": "workspaces/base/src/graphql-engine.ts",
-      "line": 185
+      "line": 191
     },
     {
       "name": "parentsOf",
@@ -2838,7 +2888,7 @@
       "signature": "(ctx: HandlerContext) => readonly unknown[] | undefined",
       "doc": "The parents of a batch field call (`@GraphqlField({ isBatch.",
       "file": "workspaces/base/src/graphql-engine.ts",
-      "line": 190
+      "line": 196
     },
     {
       "name": "partitionOf",
@@ -2848,7 +2898,7 @@
       "signature": "(collection: string, key: string) => string",
       "doc": "The partition key value of a document.",
       "file": "workspaces/cosmos/src/cosmos.ts",
-      "line": 282
+      "line": 291
     },
     {
       "name": "partsOf",
@@ -2859,6 +2909,16 @@
       "doc": "The parts of `urn` when it names `fqn`, decoded.",
       "file": "workspaces/core/src/registry/urn-tool.ts",
       "line": 35
+    },
+    {
+      "name": "patchOf",
+      "call": "searchExact.patchOf",
+      "package": "@leyyo/search",
+      "repo": "search-mono",
+      "signature": "(stored: SearchDocument, shape: SearchIndexShape, withId?: boolean) => Record<string, unknown> | undefined",
+      "doc": "What brings the digests of a stored document to its content.",
+      "file": "workspaces/base/src/exact.ts",
+      "line": 29
     },
     {
       "name": "pathOf",
@@ -2928,7 +2988,7 @@
       "signature": "(recordClass: AnyClass | string) => AnyClass",
       "doc": "The policy class of a record class (or of the class or shape with the FQN).",
       "file": "workspaces/base/src/policy.ts",
-      "line": 108
+      "line": 109
     },
     {
       "name": "portKindOf",
@@ -2938,7 +2998,7 @@
       "signature": "(ref: string, port: string, nodePorts?: readonly { readonly name: string; readonly kind: string; }[]) => string",
       "doc": "The kind of a port of a connector or of a node's own port.",
       "file": "workspaces/engine/src/types.ts",
-      "line": 215
+      "line": 239
     },
     {
       "name": "positionOf",
@@ -3051,6 +3111,26 @@
       "line": 99
     },
     {
+      "name": "publishBytesOf",
+      "call": "publishBytesOf",
+      "package": "@leyyo/mqtt",
+      "repo": "mqtt-mono",
+      "signature": "(topic: string, message: MqttWireOutgoing, hasProperties: boolean) => number",
+      "doc": "The bytes of the whole PUBLISH packet of a message, as a server counts them against its maximum packet size (MQTT 5 §2.1.4, §3.3).",
+      "file": "workspaces/base/src/packet-size.ts",
+      "line": 15
+    },
+    {
+      "name": "queryTimeoutOf",
+      "call": "ormSqlType.queryTimeoutOf",
+      "package": "@leyyo/orm",
+      "repo": "orm-mono",
+      "signature": "(settings: { readonly statementTimeoutMs?: number | undefined; }) => { readonly query_timeout?: number; }",
+      "doc": "The `query_timeout` of `pg` for a pool the ORM opens itself.",
+      "file": "workspaces/base/src/sql-type.ts",
+      "line": 80
+    },
+    {
       "name": "queueNameOf",
       "call": "BrokerAws.queueNameOf",
       "package": "@leyyo/broker-aws",
@@ -3098,7 +3178,7 @@
       "signature": "(record: { readonly entity: string; readonly id: string; readonly isolation?: EntityIsolation; }) => string",
       "doc": "The reference of a record, the same for a tie and for an event of the record (`{entity}|{isolation}|{id}`, the isolation values sorted by name).",
       "file": "workspaces/entity/src/record-ties.ts",
-      "line": 62
+      "line": 63
     },
     {
       "name": "refsOf",
@@ -3128,7 +3208,7 @@
       "signature": "(ids: readonly string[]) => Promise<EntityDocument[]>",
       "doc": "The refs of the live records of the ids, in their order.",
       "file": "workspaces/base/src/relations.ts",
-      "line": 64
+      "line": 66
     },
     {
       "name": "refsOf",
@@ -3138,7 +3218,7 @@
       "signature": "(input: { ids: string[]; }) => Promise<{ readonly items: readonly EntityDocument[]; }>",
       "doc": "`POST .../refs` with `{ ids }`.",
       "file": "workspaces/base/src/relations.ts",
-      "line": 91
+      "line": 93
     },
     {
       "name": "refsOf",
@@ -3238,7 +3318,7 @@
       "signature": "(host: AnyClass, member: string) => GraphQLFieldResolver<unknown, unknown>",
       "doc": "The resolve function of a method with an endpoint of the `graphql` context (a decorator made with `defineEndpoint({ context.",
       "file": "workspaces/base/src/graphql-engine.ts",
-      "line": 94
+      "line": 95
     },
     {
       "name": "resolversOf",
@@ -3248,7 +3328,7 @@
       "signature": "(cls: AnyClass) => readonly GraphqlEndpoint[]",
       "doc": "The resolver methods of a `@GraphqlResolver` class, in written order.",
       "file": "workspaces/base/src/resolver.ts",
-      "line": 385
+      "line": 395
     },
     {
       "name": "resolverTypeOf",
@@ -3258,7 +3338,7 @@
       "signature": "(cls: AnyClass) => AnyClass | undefined",
       "doc": "The type of a `@GraphqlResolver(Type)` class, whose fields it resolves.",
       "file": "workspaces/base/src/resolver.ts",
-      "line": 480
+      "line": 490
     },
     {
       "name": "resultOf",
@@ -3268,7 +3348,7 @@
       "signature": "(answer: StoredAnswer & { readonly kind: \"result\"; }) => unknown",
       "doc": "The result to return again, its personal data decrypted.",
       "file": "workspaces/base/src/answer-codec.ts",
-      "line": 100
+      "line": 97
     },
     {
       "name": "resultOf",
@@ -3368,7 +3448,7 @@
       "signature": "(decorator: unknown) => RuleUse | undefined",
       "doc": "What a decorator made by `defineValidator` or `definePipe` applies, e.g.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 604
+      "line": 610
     },
     {
       "name": "rulesOf",
@@ -3486,7 +3566,7 @@
       "signature": "(pointer: string) => string[]",
       "doc": "The segments of a JSON Pointer, unescaped (`/a~1b/c~0d` is `['a/b', 'c~d']`).",
       "file": "workspaces/base/src/json-patch.ts",
-      "line": 42
+      "line": 43
     },
     {
       "name": "selectOf",
@@ -3496,7 +3576,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1467
+      "line": 1528
     },
     {
       "name": "shapeClassOf",
@@ -3506,7 +3586,7 @@
       "signature": "(fqn: string) => AnyClass | undefined",
       "doc": "The class that stands for a shape.",
       "file": "workspaces/core/src/pipeline/rules.ts",
-      "line": 1091
+      "line": 1097
     },
     {
       "name": "signatureOf",
@@ -3576,7 +3656,7 @@
       "signature": "(settings: object, own: unknown, values: { readonly on: unknown; readonly off: unknown; }) => { readonly options: { readonly ssl?: unknown; }; readonly tls: TransportTls; }",
       "doc": "The `ssl` option of a library whose TLS is one option (pg, mysql2), as the SQL drivers of leyyo set it, with `own` the `ssl` of `.native(...)`.",
       "file": "workspaces/base/src/sql-type.ts",
-      "line": 94
+      "line": 102
     },
     {
       "name": "stagedFileOf",
@@ -3616,7 +3696,7 @@
       "signature": "(thrown: unknown) => number",
       "doc": "The status an error answers with.",
       "file": "workspaces/base/src/answer-codec.ts",
-      "line": 104
+      "line": 101
     },
     {
       "name": "statusOf",
@@ -3636,7 +3716,7 @@
       "signature": "(code: number) => number",
       "doc": "The HTTP status of a gRPC status code.",
       "file": "workspaces/base/src/wire/status.ts",
-      "line": 128
+      "line": 133
     },
     {
       "name": "storageOf",
@@ -3666,7 +3746,7 @@
       "signature": "(topic: string) => string",
       "doc": "The stream of a topic.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 186
+      "line": 188
     },
     {
       "name": "stringOf",
@@ -3846,7 +3926,7 @@
       "signature": "(isOn: boolean, own?: unknown) => TransportTls",
       "doc": "How a pool with TLS `isOn` is protected, when the library's own TLS options are `own` (the `ssl` of `.native(...)`).",
       "file": "workspaces/base/src/sql-type.ts",
-      "line": 87
+      "line": 95
     },
     {
       "name": "tokenOf",
@@ -3996,7 +4076,7 @@
       "signature": "(event: unknown) => ObjectVerdict | undefined",
       "doc": "The verdict of a stored object in an event of the scanning service (GuardDuty's EventBridge event, Defender's Event Grid event), as the application's transport received it.",
       "file": "workspaces/base/src/base.ts",
-      "line": 455
+      "line": 505
     },
     {
       "name": "versionOf",
@@ -4026,7 +4106,7 @@
       "signature": "(cls: AnyClass, caller?: AccessCaller) => (field: string) => boolean",
       "doc": "Whether the caller (the active call's when not given) may see each field of the class.",
       "file": "workspaces/core/src/auth/auth.ts",
-      "line": 178
+      "line": 181
     },
     {
       "name": "viewerOf",
@@ -4036,7 +4116,7 @@
       "signature": "(cls: AnyClass, caller: AccessCaller) => (field: string) => boolean",
       "doc": "Whether the caller may see each field of the class, the rules read once.",
       "file": "workspaces/core/src/auth/auth.ts",
-      "line": 131
+      "line": 134
     },
     {
       "name": "viewerOf",
@@ -4056,7 +4136,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4165
+      "line": 4353
     },
     {
       "name": "viewOf",

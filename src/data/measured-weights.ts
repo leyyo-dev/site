@@ -56,6 +56,7 @@ export const MEASURED_TOPIC_WEIGHTS: Readonly<Record<string, MeasuredWeight>> = 
   ide: 1,
   abort: 2,
   idempotency: 3,
+  webhook: 3,
   'nightly-job': 3,
   'signup-email': 3,
   'soft-delete': 3,

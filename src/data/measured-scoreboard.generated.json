@@ -44,26 +44,39 @@
       "topic": "validation",
       "title": "Validation of the input",
       "page": "/measured-vs-nestjs/#validation",
-      "criterion": "`?inStock=false` with `@Type(() => Boolean)` (A7)",
+      "criterion": "`?inStock=false` (A7)",
       "leyyoRow": "-",
-      "nestRow": "-",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "200, bikes out of stock vs 200, bikes in stock",
-      "tests": "samples-t3"
+      "nestRow": "nest-documented",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "200, bikes not in stock vs the same",
+      "tests": "nvl-t1099"
     },
     {
       "id": "validation-boolean-no-conversion",
       "topic": "validation",
       "title": "Validation of the input",
       "page": "/measured-vs-nestjs/#validation",
-      "criterion": "`?isElectric=false` without a conversion (A7)",
+      "criterion": "`?isElectric=false` (A7)",
       "leyyoRow": "-",
-      "nestRow": "-",
+      "nestRow": "nest-documented",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "200, bikes not electric vs the same with `ParseBoolPipe`",
+      "tests": "nvl-t1100"
+    },
+    {
+      "id": "validation-boolean-text",
+      "topic": "validation",
+      "title": "Validation of the input",
+      "page": "/measured-vs-nestjs/#validation",
+      "criterion": "a text that is no boolean in the query",
+      "leyyoRow": "-",
+      "nestRow": "nest-documented",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "200, bikes not electric vs 400 `isElectric must be a boolean value`",
-      "tests": "samples-t4"
+      "figure": "422 vs 200, read as `false`",
+      "tests": "nvl-t1101"
     },
     {
       "id": "validation-null-optional",
@@ -98,11 +111,11 @@
       "page": "/measured-vs-nestjs/#output-routes",
       "criterion": "`GET /bikes/featured` after `GET /bikes/:id` (A14)",
       "leyyoRow": "-",
-      "nestRow": "-",
+      "nestRow": "nest-specificity",
       "ahead": "leyyo",
-      "margin": "large",
-      "figure": "200, the bike of the week vs 404",
-      "tests": "samples-t9"
+      "margin": "slight",
+      "figure": "200 by default vs 200 with `routeResolutionStrategy: 'specificity'`",
+      "tests": "samples-t9, nvl-t1104, nvl-t1105"
     },
     {
       "id": "output-routes-password-hash",
@@ -111,11 +124,11 @@
       "page": "/measured-vs-nestjs/#output-routes",
       "criterion": "a record with `passwordHash` returned (A10)",
       "leyyoRow": "-",
-      "nestRow": "-",
+      "nestRow": "nest-serializer-schema",
       "ahead": "leyyo",
-      "margin": "large",
-      "figure": "200 without it vs 200 with `passwordHash`",
-      "tests": "samples-t10"
+      "margin": "slight",
+      "figure": "200 without it by `@Output` vs the same with a schema per route",
+      "tests": "samples-t10, nvl-t1106"
     },
     {
       "id": "output-routes-circular-typed",
@@ -124,11 +137,11 @@
       "page": "/measured-vs-nestjs/#output-routes",
       "criterion": "a branch whose bikes point back, with an answer type (A11)",
       "leyyoRow": "-",
-      "nestRow": "-",
+      "nestRow": "nest-serializer-schema",
       "ahead": "leyyo",
-      "margin": "large",
-      "figure": "200 vs 500",
-      "tests": "samples-t11"
+      "margin": "slight",
+      "figure": "200 vs 200 with a schema per route",
+      "tests": "samples-t11, nvl-t1106"
     },
     {
       "id": "output-routes-circular-raw",
@@ -163,11 +176,11 @@
       "page": "/measured-vs-nestjs/#websocket",
       "criterion": "a WebSocket client without a token (A21)",
       "leyyoRow": "-",
-      "nestRow": "-",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "closed with 1008 after 1 s vs stays connected and receives the broadcast",
-      "tests": "samples-t14"
+      "nestRow": "nest-verify-client",
+      "ahead": "nest",
+      "margin": "clear",
+      "figure": "connects, closed with 1008 after 1 s vs refused at the upgrade with 401",
+      "tests": "samples-t14, nvl-t1096"
     },
     {
       "id": "messaging-validation",
@@ -319,11 +332,11 @@
       "page": "/measured-vs-nestjs/#graphql",
       "criterion": "a staff-only note under a public root, guarded per field, default (A27)",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "`null` for all but the staff vs the guard never runs, every caller reads it",
-      "tests": "nvl-t3"
+      "nestRow": "nest-field-resolver-enhancers",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "`null` for all but the staff vs the same, one `FORBIDDEN` per order",
+      "tests": "nvl-t3, nvl-t4"
     },
     {
       "id": "graphql-resolver-errors",
@@ -334,9 +347,9 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "404 a `debug` line, 503 an `error` line named `ServiceUnavailableError` vs nothing logged, both `INTERNAL_SERVER_ERROR`",
-      "tests": "nvl-t5"
+      "margin": "slight",
+      "figure": "503 `ServiceUnavailableError`, a `debug` line for the 404 vs `INTERNAL_SERVER_ERROR`, the outage logged with its stack, nothing for the 404",
+      "tests": "nvl-t5, nvl-t1108"
     },
     {
       "id": "cycles-first-written",
@@ -1240,13 +1253,26 @@
       "topic": "types",
       "title": "Generics and interfaces as DTOs",
       "page": "/measured-types/",
-      "criterion": "an interface as the body",
+      "criterion": "the body of `POST /listings`",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
+      "nestRow": "nest-class",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "422 with five problems vs 400 with five messages",
+      "tests": "nvl-t197, nvl-t198"
+    },
+    {
+      "id": "types-interface-as-rule",
+      "topic": "types",
+      "title": "Generics and interfaces as DTOs",
+      "page": "/measured-types/",
+      "criterion": "the interface itself as the rule of the body",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-class",
       "ahead": "leyyo",
-      "margin": "large",
-      "figure": "validated as written vs 201 for anything",
-      "tests": "nvl-t196, nvl-t198, nvl-t199"
+      "margin": "clear",
+      "figure": "7 lines, no decorator, a generated file vs a class of 19 lines and 16 decorators",
+      "tests": "nvl-t202"
     },
     {
       "id": "types-typia-items",
@@ -1398,11 +1424,24 @@
       "page": "/measured-secrets/",
       "criterion": "the record in a log line, nested, in a list",
       "leyyoRow": "leyyo",
-      "nestRow": "nest, nest-pino-redact",
+      "nestRow": "nest-redact",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "masked at every depth, 3 lines vs clear; 16 `redact` paths",
-      "tests": "nvl-t222, nvl-t223, nvl-t230, nvl-t231"
+      "figure": "masked at every depth vs masked by name; the values copied out under other names clear",
+      "tests": "nvl-t222, nvl-t223, nvl-t230, nvl-t231, nvl-t1102"
+    },
+    {
+      "id": "secrets-plain-store-row",
+      "topic": "secrets",
+      "title": "Personal data and secrets",
+      "page": "/measured-secrets/",
+      "criterion": "a plain row of the store, no DTO, in the log",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-redact",
+      "ahead": "nest",
+      "margin": "clear",
+      "figure": "the tax number clear vs masked",
+      "tests": "nvl-t1102"
     },
     {
       "id": "secrets-error-chain-log",
@@ -1697,11 +1736,11 @@
       "page": "/measured-live/",
       "criterion": "a limit of the config changed while running",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
+      "nestRow": "nest-config-set",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "`@OnConfigChange` runs, invalid values rolled back vs value of the start; a restart",
-      "tests": "nvl-t296, nvl-t297, nvl-t298, nvl-t299, nvl-t300, nvl-t301"
+      "figure": "`@OnConfigChange` runs, invalid values rolled back vs set on the one process called; no rule, rollback or fan-out",
+      "tests": "nvl-t296, nvl-t297, nvl-t298, nvl-t299, nvl-t300, nvl-t301, nvl-t1097"
     },
     {
       "id": "conflict-default-leak",
@@ -2386,11 +2425,11 @@
       "page": "/measured-roles/",
       "criterion": "a typo in a role name",
       "leyyoRow": "-",
-      "nestRow": "nest",
+      "nestRow": "nest, nest-authorization",
       "ahead": "nest",
       "margin": "large",
       "figure": "starts, 403 for everyone, no log vs compile error",
-      "tests": "nvl-t411"
+      "tests": "nvl-t411, nvl-t1110"
     },
     {
       "id": "roles-plain-cases",
@@ -2412,11 +2451,11 @@
       "page": "/measured-roles/",
       "criterion": "a new route under app-wide rules",
       "leyyoRow": "-",
-      "nestRow": "nest",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "401 without token, 200 signed in vs the same",
-      "tests": "nvl-t407"
+      "nestRow": "nest-authorization",
+      "ahead": "nest",
+      "margin": "large",
+      "figure": "200 for every signed-in user vs denied, the start names it and its fix",
+      "tests": "nvl-t407, nvl-t1083"
     },
     {
       "id": "roles-refusal-log",
@@ -2451,11 +2490,11 @@
       "page": "/measured-roles/",
       "criterion": "the user in an event handler",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "the caller vs `(no user)`, no error",
-      "tests": "nvl-t415"
+      "nestRow": "nest-authentication",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "the caller vs the caller",
+      "tests": "nvl-t415, nvl-t1086"
     },
     {
       "id": "roles-event-handler-cls",
@@ -2477,11 +2516,11 @@
       "page": "/measured-roles/",
       "criterion": "a scheduled job beside request-scoped providers",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "runs, no user vs never runs, one warning",
-      "tests": "nvl-t416"
+      "nestRow": "nest-authentication",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "runs, no user vs runs, no user",
+      "tests": "nvl-t416, nvl-t1087"
     },
     {
       "id": "roles-scheduled-job-cls",
@@ -2503,11 +2542,11 @@
       "page": "/measured-roles/",
       "criterion": "instances created by 5 calls",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "0 vs 15",
-      "tests": "nvl-t417"
+      "nestRow": "nest-authentication",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "0 vs 0",
+      "tests": "nvl-t417, nvl-t1087"
     },
     {
       "id": "roles-instances-cls",
@@ -2542,11 +2581,11 @@
       "page": "/measured-roles/",
       "criterion": "a new route with no decorator, rules per controller",
       "leyyoRow": "-",
-      "nestRow": "nest",
+      "nestRow": "nest, nest-authorization",
       "ahead": "leyyo",
       "margin": "large",
       "figure": "a warning at start, 500 in production vs 200 for everyone, nothing logged",
-      "tests": "nvl-t408"
+      "tests": "nvl-t408, nvl-t1111"
     },
     {
       "id": "roles-role-without-auth",
@@ -2568,11 +2607,11 @@
       "page": "/measured-roles/",
       "criterion": "a route both public and with a role",
       "leyyoRow": "-",
-      "nestRow": "nest",
+      "nestRow": "nest-authorization",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "does not start vs 500 for every caller",
-      "tests": "nvl-t410"
+      "figure": "does not start vs starts, 401 for every caller, nothing at start",
+      "tests": "nvl-t410, nvl-t1083"
     },
     {
       "id": "roles-401-detail",
@@ -2984,10 +3023,10 @@
       "page": "/measured-testing/",
       "criterion": "a renamed method in a mocked dependency",
       "leyyoRow": "leyyo",
-      "nestRow": "nest-usevalue",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "compile error vs compiles, a test passes wrongly",
+      "nestRow": "nest-usemocker",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "TS2339, two tests fail vs the same",
       "tests": "nvl-t465, nvl-t466"
     },
     {
@@ -3413,11 +3452,11 @@
       "page": "/measured-ide/",
       "criterion": "the token itself",
       "leyyoRow": "-",
-      "nestRow": "-",
-      "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "definition and five references vs no definition",
-      "tests": "nvl-t524"
+      "nestRow": "nest-constant-token",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "definition and five references vs the same",
+      "tests": "nvl-t524, nvl-t1109"
     },
     {
       "id": "ide-address-to-handler",
@@ -3517,11 +3556,11 @@
       "page": "/measured-ide/",
       "criterion": "rename the token",
       "leyyoRow": "-",
-      "nestRow": "-",
-      "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "5 places, answers as before vs cannot rename",
-      "tests": "nvl-t534"
+      "nestRow": "nest-constant-token",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "5 places, answers as before vs the same",
+      "tests": "nvl-t534, nvl-t1109"
     },
     {
       "id": "ide-import-type",
@@ -3699,11 +3738,11 @@
       "page": "/measured-abort/",
       "criterion": "`POST` with a JSON body, the client that stays",
       "leyyoRow": "-",
-      "nestRow": "nest-request-close",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "201 vs 500",
-      "tests": "nvl-t546, nvl-t555"
+      "nestRow": "nest-gone-signal",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "201, the work stops for the one that leaves vs the same",
+      "tests": "nvl-t546, nvl-t556"
     },
     {
       "id": "abort-time-limit-work",
@@ -3743,6 +3782,19 @@
       "margin": "-",
       "figure": "4 lines, one package vs 6 lines, one package",
       "tests": "nvl-t574, nvl-t575"
+    },
+    {
+      "id": "idempotency-stability",
+      "topic": "idempotency",
+      "title": "Idempotency: the same POST twice",
+      "page": "/measured-idempotency/",
+      "criterion": "the package's stability",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-idempotency",
+      "ahead": "nest",
+      "margin": "clear",
+      "figure": "0.1.23, experimental vs 1.0.1, stable",
+      "tests": "-"
     },
     {
       "id": "idempotency-memory-exception",
@@ -3940,6 +3992,84 @@
       "tests": "nvl-t571"
     },
     {
+      "id": "webhook-signed-bytes",
+      "topic": "webhook",
+      "title": "webhook",
+      "page": null,
+      "criterion": "a push signed over its bytes",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-webhooks",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "204 vs 204",
+      "tests": "nvl-t1074"
+    },
+    {
+      "id": "webhook-raw-body-forgotten",
+      "topic": "webhook",
+      "title": "webhook",
+      "page": null,
+      "criterion": "the raw body option forgotten",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-webhooks",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "nothing to forget vs 500 and an `ERROR` line naming `rawBody: true`",
+      "tests": "nvl-t1074"
+    },
+    {
+      "id": "webhook-refusal-cause",
+      "topic": "webhook",
+      "title": "webhook",
+      "page": null,
+      "criterion": "the cause of a refused push",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-webhooks",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "401 named per cause vs one 401 text, the reason in an event only",
+      "tests": "nvl-t1075"
+    },
+    {
+      "id": "webhook-redelivery",
+      "topic": "webhook",
+      "title": "webhook",
+      "page": null,
+      "criterion": "a redelivery with the same delivery id",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-webhooks",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "runs once vs runs once",
+      "tests": "nvl-t1076"
+    },
+    {
+      "id": "webhook-replay-new-header",
+      "topic": "webhook",
+      "title": "webhook",
+      "page": null,
+      "criterion": "a replay with a new delivery header",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-webhooks",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "runs once vs runs twice on the default receiver; once with the id read from the signed body",
+      "tests": "nvl-t1076"
+    },
+    {
+      "id": "webhook-memory-production",
+      "topic": "webhook",
+      "title": "webhook",
+      "page": null,
+      "criterion": "delivery ids in memory in production",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-webhooks",
+      "ahead": "nest",
+      "margin": "clear",
+      "figure": "starts with a reason and a warning vs refuses the start",
+      "tests": "nvl-t1077"
+    },
+    {
       "id": "nightly-job-pod-dies",
       "topic": "nightly-job",
       "title": "A nightly job across pods",
@@ -3972,11 +4102,11 @@
       "page": "/measured-nightly-job/",
       "criterion": "a forgotten shared store",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "warns or refuses to start vs runs on every pod, silent",
-      "tests": "nvl-t582, nvl-t585, nvl-t593"
+      "nestRow": "nest-locks",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "refused at the start in production vs the same",
+      "tests": "nvl-t585, nvl-t1068"
     },
     {
       "id": "nightly-job-instant",
@@ -4024,11 +4154,11 @@
       "page": "/measured-nightly-job/",
       "criterion": "the night on two pods, as documented",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "1 report vs 2 reports",
-      "tests": "nvl-t582"
+      "nestRow": "nest-locks",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "1 report vs 1 report",
+      "tests": "nvl-t582, nvl-t1066"
     },
     {
       "id": "nightly-job-takeover",
@@ -4037,11 +4167,24 @@
       "page": "/measured-nightly-job/",
       "criterion": "the job asking for a takeover",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
+      "nestRow": "nest-locks",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "`delivery: 'at-least-once'` vs not in the framework",
-      "tests": "nvl-t588"
+      "figure": "`delivery: 'at-least-once'` vs lost, nothing logged, the next 20 to 30 s skipped too",
+      "tests": "nvl-t588, nvl-t1069, nvl-t1070"
+    },
+    {
+      "id": "nightly-job-lock-store",
+      "topic": "nightly-job",
+      "title": "A nightly job across pods",
+      "page": "/measured-nightly-job/",
+      "criterion": "the shared lock store",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-locks",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "a store package vs 45 lines of SQL and a migration the team writes",
+      "tests": "nvl-t1067"
     },
     {
       "id": "nightly-job-misfire",
@@ -4050,11 +4193,11 @@
       "page": "/measured-nightly-job/",
       "criterion": "a time missed while every pod was down",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
+      "nestRow": "nest-locks",
       "ahead": "leyyo",
       "margin": "clear",
       "figure": "one option runs the latest vs skipped",
-      "tests": "nvl-t590"
+      "tests": "nvl-t590, nvl-t1072"
     },
     {
       "id": "nightly-job-overlap",
@@ -4063,11 +4206,11 @@
       "page": "/measured-nightly-job/",
       "criterion": "a run longer than its interval",
       "leyyoRow": "leyyo",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "one run at a time across pods vs the next starts on top",
-      "tests": "nvl-t591"
+      "nestRow": "nest-locks",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "one run at a time across pods vs the same",
+      "tests": "nvl-t591, nvl-t1071"
     },
     {
       "id": "nightly-job-record",
@@ -5389,10 +5532,10 @@
       "page": "/measured-context/",
       "criterion": "objects constructed per order",
       "leyyoRow": "leyyo",
-      "nestRow": "nest-request-scope",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "0 vs 7 in A, 4 in B",
+      "nestRow": "nest-documented, nest-cls",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "0 vs 0",
       "tests": "nvl-t758, nvl-t759"
     },
     {
@@ -5584,11 +5727,11 @@
       "page": "/measured-logs/",
       "criterion": "lines Elasticsearch took",
       "leyyoRow": "leyyo",
-      "nestRow": "nest-json",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "all 44 vs 16 of 25",
-      "tests": "nvl-t783"
+      "nestRow": "nest-json-documented",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "all 44 vs all 25",
+      "tests": "nvl-t783, nvl-t1094"
     },
     {
       "id": "logs-correlation-id",
@@ -5597,11 +5740,11 @@
       "page": "/measured-logs/",
       "criterion": "the correlation id in the index",
       "leyyoRow": "leyyo",
-      "nestRow": "nest-json",
+      "nestRow": "nest-json-documented",
       "ahead": "leyyo",
-      "margin": "large",
-      "figure": "on every line of the call vs not in the index",
-      "tests": "nvl-t784, nvl-t785"
+      "margin": "clear",
+      "figure": "on every line of the call vs `params.correlationId` on the lines the application wrote",
+      "tests": "nvl-t784, nvl-t1095"
     },
     {
       "id": "logs-route-template",
@@ -5766,11 +5909,11 @@
       "page": "/measured-upload/",
       "criterion": "file and fields, a missing file",
       "leyyoRow": "-",
-      "nestRow": "-",
+      "nestRow": "nest-parse-file-pipe",
       "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "one DTO, one 422 vs 500 without `ParseFilePipe`",
-      "tests": "nvl-t808, nvl-t810, nvl-t818"
+      "margin": "slight",
+      "figure": "one DTO, one 422 vs a 400 for the file, then a 400 for the fields",
+      "tests": "nvl-t808, nvl-t1107"
     },
     {
       "id": "upload-client-left-log",
@@ -6969,17 +7112,69 @@
       "tests": "-"
     },
     {
+      "id": "hung-downstream-code-official",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "lines of the application on the official package",
+      "leyyoRow": "-",
+      "nestRow": "nest-resilience",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "186 in 12 files vs 154 in 9",
+      "tests": "-"
+    },
+    {
       "id": "hung-downstream-refused-log",
       "topic": "hung-downstream",
       "title": "A downstream service that hangs",
       "page": "/measured-hung-downstream/",
       "criterion": "the log of a call an open circuit refuses",
       "leyyoRow": "-",
-      "nestRow": "nest-opossum",
+      "nestRow": "nest-opossum, nest-resilience",
       "ahead": "nest",
       "margin": "slight",
       "figure": "2093 bytes per call vs nothing",
-      "tests": "nvl-t908, nvl-t918"
+      "tests": "nvl-t908, nvl-t918, nvl-t1092"
+    },
+    {
+      "id": "hung-downstream-retry-after",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "the 503 of an open breaker",
+      "leyyoRow": "-",
+      "nestRow": "nest-resilience",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "no header vs `Retry-After`",
+      "tests": "nvl-t1092"
+    },
+    {
+      "id": "hung-downstream-forgotten-limit",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "a time limit forgotten",
+      "leyyoRow": "-",
+      "nestRow": "nest-resilience",
+      "ahead": "leyyo",
+      "margin": "large",
+      "figure": "nothing sent, the developer error says where to give it vs the try waits as long as the warehouse, silent",
+      "tests": "nvl-t903, nvl-t1090"
+    },
+    {
+      "id": "hung-downstream-timeout-log",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "the log of a timeout and of the breaker's states",
+      "leyyoRow": "-",
+      "nestRow": "nest-resilience",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "the failed call, `circuit opened`, `circuit closed` vs nothing",
+      "tests": "nvl-t904, nvl-t908, nvl-t909, nvl-t1089, nvl-t1092"
     },
     {
       "id": "hung-downstream-time-limit-load",
@@ -7045,6 +7240,32 @@
       "margin": "-",
       "figure": "not repeated vs not repeated",
       "tests": "nvl-t906, nvl-t916"
+    },
+    {
+      "id": "hung-downstream-post-retry-start",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "a retry asked for a `POST` handler",
+      "leyyoRow": "-",
+      "nestRow": "nest-resilience",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "refused at the call, 500 vs a `WARN` at the start, sent once",
+      "tests": "nvl-t906, nvl-t1091"
+    },
+    {
+      "id": "hung-downstream-policy-post",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "a `POST` through a retry policy in a service",
+      "leyyoRow": "-",
+      "nestRow": "nest-resilience",
+      "ahead": "leyyo",
+      "margin": "large",
+      "figure": "sent once vs sent three times",
+      "tests": "nvl-t906, nvl-t1091"
     },
     {
       "id": "hung-downstream-breaker",
@@ -7742,11 +7963,11 @@
       "page": "/measured-soak/",
       "criterion": "metric series kept bounded",
       "leyyoRow": "leyyo-equipped",
-      "nestRow": "nest-raw-label",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "209 series vs 681,553, RSS 4.3 GiB",
-      "tests": "nvl-t966"
+      "nestRow": "nest-equipped",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "209 vs 194 series, 15 more over the hour on each",
+      "tests": "nvl-t961, nvl-t964"
     },
     {
       "id": "soak-heap-floor",

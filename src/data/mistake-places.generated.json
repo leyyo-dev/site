@@ -355,7 +355,8 @@
           "common-d1277",
           "entity-d523",
           "entity-d529",
-          "entity-d532"
+          "entity-d532",
+          "entity-d1119"
         ],
         "define": [
           "entity-d525"
@@ -871,6 +872,7 @@
     "entity-d527": "Search fed from the outbox (2026-11-08)",
     "entity-d529": "A ClickHouse replica for reports and BI (2026-11-13)",
     "entity-d532": "Lifecycle events for a reader the application attaches (2026-11-18, changed 2026-12-23)",
+    "entity-d1119": "A subscriber that follows one location (2026-12-24)",
     "file-d47": "Large uploads that survive a cut (2026-11-26)",
     "file-d74": "A file a record keeps, in a file service of the company's own (2026-11-27)",
     "file-d116": "A file download that resumes, caches and never lies about its type (2026-11-27)",

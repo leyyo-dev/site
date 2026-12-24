@@ -126,11 +126,11 @@
     "branches": 74.7
   },
   "@leyyo/broker": {
-    "version": "2.0.101",
-    "lines": 92.7,
-    "statements": 92.8,
-    "functions": 91.2,
-    "branches": 85.9
+    "version": "2.0.102",
+    "lines": 92.9,
+    "statements": 93,
+    "functions": 91.3,
+    "branches": 86.2
   },
   "@leyyo/broker-aws": {
     "version": "2.0.52",
@@ -175,11 +175,11 @@
     "branches": 72.9
   },
   "@leyyo/broker-records": {
-    "version": "0.1.3",
-    "lines": 95,
-    "statements": 95,
-    "functions": 94.4,
-    "branches": 92
+    "version": "0.1.4",
+    "lines": 95.2,
+    "statements": 95.2,
+    "functions": 94.7,
+    "branches": 92.6
   },
   "@leyyo/broker-schema-registry": {
     "version": "0.1.10",
@@ -189,10 +189,10 @@
     "branches": 82.5
   },
   "@leyyo/broker-testing": {
-    "version": "2.0.17",
-    "lines": 97.2,
-    "statements": 97,
-    "functions": 92,
+    "version": "2.0.18",
+    "lines": 97.3,
+    "statements": 97.1,
+    "functions": 92.1,
     "branches": 87.2
   },
   "@leyyo/bucket": {
@@ -504,14 +504,14 @@
     "branches": 79.2
   },
   "@leyyo/cli-eslint": {
-    "version": "2.0.59",
-    "lines": 94.6,
-    "statements": 94.7,
-    "functions": 97.3,
-    "branches": 85.7
+    "version": "2.0.60",
+    "lines": 94.8,
+    "statements": 94.9,
+    "functions": 97.5,
+    "branches": 85.8
   },
   "@leyyo/cli-manifest": {
-    "version": "2.0.111",
+    "version": "2.0.112",
     "lines": 93.5,
     "statements": 93.5,
     "functions": 96.1,
@@ -756,11 +756,11 @@
     "branches": 100
   },
   "@leyyo/document": {
-    "version": "2.0.53",
-    "lines": 93.9,
-    "statements": 93.8,
-    "functions": 93.9,
-    "branches": 87.3
+    "version": "2.0.55",
+    "lines": 94.2,
+    "statements": 94.1,
+    "functions": 94.8,
+    "branches": 87.8
   },
   "@leyyo/document-cosmos": {
     "version": "2.0.29",
@@ -966,11 +966,11 @@
     "branches": 100
   },
   "@leyyo/entity": {
-    "version": "2.0.144",
+    "version": "2.0.148",
     "lines": 94.2,
     "statements": 94.3,
     "functions": 95.8,
-    "branches": 86.1
+    "branches": 86.3
   },
   "@leyyo/entity-clickhouse": {
     "version": "2.0.46",
@@ -987,7 +987,7 @@
     "branches": 86.1
   },
   "@leyyo/entity-http": {
-    "version": "2.0.74",
+    "version": "2.0.75",
     "lines": 95.8,
     "statements": 96.4,
     "functions": 86.7,
@@ -1134,11 +1134,11 @@
     "branches": 80
   },
   "@leyyo/flow-expression": {
-    "version": "0.1.9",
-    "lines": 90.9,
-    "statements": 91.5,
-    "functions": 100,
-    "branches": 64.9
+    "version": "0.1.10",
+    "lines": 75.3,
+    "statements": 76.5,
+    "functions": 75,
+    "branches": 50
   },
   "@leyyo/flow-fsm": {
     "version": "0.1.14",
@@ -1476,6 +1476,20 @@
     "functions": 92.1,
     "branches": 89
   },
+  "@leyyo/llm": {
+    "version": "2.0.41",
+    "lines": 96.4,
+    "statements": 96.3,
+    "functions": 93.1,
+    "branches": 94.6
+  },
+  "@leyyo/llm-a2a": {
+    "version": "2.0.1",
+    "lines": 98.8,
+    "statements": 98.8,
+    "functions": 100,
+    "branches": 82
+  },
   "@leyyo/llm-ai-sdk": {
     "version": "2.0.14",
     "lines": 96.3,
@@ -1484,32 +1498,46 @@
     "branches": 91.3
   },
   "@leyyo/llm-anthropic": {
-    "version": "2.0.17",
+    "version": "2.0.19",
     "lines": 95.4,
     "statements": 95.5,
     "functions": 94.6,
     "branches": 90.7
   },
   "@leyyo/llm-azure-openai": {
-    "version": "2.0.16",
+    "version": "2.0.19",
     "lines": 100,
     "statements": 100,
     "functions": 100,
     "branches": 64.3
   },
   "@leyyo/llm-bedrock": {
-    "version": "2.0.19",
+    "version": "2.0.21",
     "lines": 96.7,
     "statements": 96.9,
     "functions": 93.3,
     "branches": 85.2
   },
+  "@leyyo/llm-cohere": {
+    "version": "2.0.3",
+    "lines": 98.1,
+    "statements": 98.3,
+    "functions": 100,
+    "branches": 83.8
+  },
   "@leyyo/llm-google": {
-    "version": "2.0.19",
+    "version": "2.0.21",
     "lines": 98.3,
     "statements": 98.4,
     "functions": 97.9,
     "branches": 93.6
+  },
+  "@leyyo/llm-jina": {
+    "version": "2.0.2",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 100
   },
   "@leyyo/llm-langchain": {
     "version": "2.0.13",
@@ -1518,40 +1546,54 @@
     "functions": 97.4,
     "branches": 86.9
   },
+  "@leyyo/llm-mcp": {
+    "version": "2.0.0",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 82.8
+  },
   "@leyyo/llm-mistral": {
-    "version": "2.0.20",
+    "version": "2.0.22",
     "lines": 95.3,
     "statements": 95.6,
     "functions": 98.1,
     "branches": 85.5
   },
   "@leyyo/llm-ollama": {
-    "version": "2.0.20",
+    "version": "2.0.24",
     "lines": 97.1,
     "statements": 96.7,
     "functions": 93.6,
     "branches": 91.3
   },
   "@leyyo/llm-openai": {
-    "version": "2.0.20",
-    "lines": 95.7,
-    "statements": 96,
+    "version": "2.0.26",
+    "lines": 95.8,
+    "statements": 96.1,
     "functions": 98.9,
-    "branches": 85.6
+    "branches": 85.8
   },
   "@leyyo/llm-qwen": {
-    "version": "2.0.17",
+    "version": "2.0.20",
     "lines": 97.4,
     "statements": 97.8,
     "functions": 93.3,
     "branches": 93.8
   },
   "@leyyo/llm-testing": {
-    "version": "2.0.4",
+    "version": "2.0.6",
     "lines": 99.2,
     "statements": 99.2,
     "functions": 100,
     "branches": 60
+  },
+  "@leyyo/llm-voyage": {
+    "version": "2.0.2",
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 80
   },
   "@leyyo/lock": {
     "version": "2.0.7",
@@ -2386,6 +2428,13 @@
     "functions": 97.4,
     "branches": 86.4
   },
+  "@leyyo/search-manticore": {
+    "version": "2.0.25",
+    "lines": 39.9,
+    "statements": 40.8,
+    "functions": 25.7,
+    "branches": 22.2
+  },
   "@leyyo/search-meili": {
     "version": "2.0.24",
     "lines": 38.3,
@@ -2506,11 +2555,11 @@
     "branches": 92.1
   },
   "@leyyo/server": {
-    "version": "2.0.149",
-    "lines": 93.7,
+    "version": "2.0.153",
+    "lines": 93.8,
     "statements": 93.4,
     "functions": 91.7,
-    "branches": 86.6
+    "branches": 86.7
   },
   "@leyyo/server-aws": {
     "version": "2.0.37",
@@ -2577,9 +2626,9 @@
   },
   "@leyyo/server-koa": {
     "version": "0.1.4",
-    "lines": 100,
-    "statements": 100,
-    "functions": 100,
+    "lines": 98,
+    "statements": 98,
+    "functions": 94.1,
     "branches": 75
   },
   "@leyyo/server-link-document": {
@@ -2604,7 +2653,7 @@
     "branches": 75
   },
   "@leyyo/server-render": {
-    "version": "2.0.21",
+    "version": "2.0.22",
     "lines": 94.2,
     "statements": 93.5,
     "functions": 96.3,
@@ -3037,12 +3086,33 @@
     "functions": 95.3,
     "branches": 88.7
   },
+  "@leyyo/template-handlebars": {
+    "version": "2.0.0",
+    "lines": 88.2,
+    "statements": 88.5,
+    "functions": 80,
+    "branches": 75.6
+  },
+  "@leyyo/template-liquid": {
+    "version": "2.0.0",
+    "lines": 91.1,
+    "statements": 85.2,
+    "functions": 68.6,
+    "branches": 73.2
+  },
   "@leyyo/template-mustache": {
     "version": "2.0.14",
     "lines": 94.9,
     "statements": 95,
     "functions": 89.7,
     "branches": 88.9
+  },
+  "@leyyo/template-nunjucks": {
+    "version": "2.0.1",
+    "lines": 98.9,
+    "statements": 96.4,
+    "functions": 91.8,
+    "branches": 90.1
   },
   "@leyyo/template-sources": {
     "version": "2.0.11",

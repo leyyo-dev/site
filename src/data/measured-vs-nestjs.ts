@@ -206,7 +206,7 @@ Content-Type: application/json
           },
         ],
         reading:
-          'The default setup does not turn "false" into `true`: it refuses the text with a 400. The flip comes with the usual fix, `@Type(() => Boolean)` (`Boolean("false")` is `true`), and with `enableImplicitConversion`, which the default setup leaves out. So the pitfall is real, but it is the pitfall of the fix people copy, not of Nest out of the box. leyyo reads `false` as false in both cases.',
+          'The default setup does not turn "false" into `true`: it refuses the text with a 400. The flip comes with the usual fix, `@Type(() => Boolean)` (`Boolean("false")` is `true`), and with `enableImplicitConversion`, which the default setup leaves out. So the pitfall is real, but it is the pitfall of the fix people copy, not of Nest out of the box. leyyo reads `false` as false in both cases. Written as the validation chapter documents it, with the primitive conversion of `ValidationPipe({ transform: true })` or with `ParseBoolPipe`, NestJS 12.7.6 reads `false` as false too; what stays is a text that is no boolean, `?inStock=maybe`, which leyyo refuses with a 422 and both documented ways read as `false`.',
         versions: { nest: NEST_BASE, leyyo: LEYYO_BASE },
       },
       {
@@ -456,7 +456,7 @@ one(input: CustomerIdDto): CustomerRecord {
           },
         ],
         reading:
-          'Nest sends every field of the object a handler returns, unless the application adds `ClassSerializerInterceptor` and marks the field `@Exclude()`, which the default setup does not. The handler may return the stored record in leyyo too; `@Output(CustomerDto)` is a whitelist, so a field added to the record later never leaks on its own.',
+          'Nest sends every field of the object a handler returns, unless the application adds `ClassSerializerInterceptor` and marks the field `@Exclude()`, which the default setup does not. The handler may return the stored record in leyyo too; `@Output(CustomerDto)` is a whitelist, so a field added to the record later never leaks on its own. NestJS 12.7.6 documents a whitelist as well: `StandardSchemaSerializerInterceptor` with `@SerializeOptions({ schema })` sends the same body, with a schema written next to each class a route returns; a route that forgets the option sends the record as it is.',
         versions: { nest: NEST_BASE, leyyo: LEYYO_BASE },
       },
       {
@@ -544,7 +544,7 @@ log: "message":"handler failed","target":"BranchesController.raw",
           },
         ],
         reading:
-          'Reported as a NestJS pitfall; measured, it is the pitfall of an answer with no declared shape. Through a DTO the back reference is never declared, so it never reaches JSON and leyyo answers 200. With no answer type both answer 500, and the difference is the log: Nest’s shows the TypeError of `JSON.stringify` with the property that closes the circle; leyyo’s names the developer error, the handler and a fix.',
+          'Reported as a NestJS pitfall; measured, it is the pitfall of an answer with no declared shape. Through a DTO the back reference is never declared, so it never reaches JSON and leyyo answers 200. With no answer type both answer 500, and the difference is the log: Nest’s shows the TypeError of `JSON.stringify` with the property that closes the circle; leyyo’s names the developer error, the handler and a fix. With the documented serializer interceptor and a schema, Nest answers the typed route with 200 too.',
         versions: { nest: NEST_BASE, leyyo: LEYYO_BASE },
       },
       {
@@ -603,7 +603,7 @@ featured(): BikeRecord[] {
           },
         ],
         reading:
-          'Express takes the first route that matches, so `featured` is read as the id of a bike. The Nest answer is to keep the order right by hand. leyyo builds one route table and lets a fixed segment win over a parameter wherever the routes are declared.',
+          "Express takes the first route that matches, so `featured` is read as the id of a bike. NestJS 12.7.6 has two options of `NestFactory.create` for it: `routeResolutionStrategy: 'specificity'` lets the fixed segment win and answers 200 the same, and `routeConflictPolicy: { shadow: 'error' }` refuses the start and names both handlers. leyyo does it without an option: one route table, where a fixed segment wins over a parameter wherever the routes are declared.",
         versions: { nest: NEST_BASE, leyyo: LEYYO_BASE },
       },
     ],
@@ -709,7 +709,7 @@ exit code 1`,
         title: 'Keep the news away from a socket that never signed in',
         situation:
           'The shop pushes live news over WebSocket to signed-in customers, and someone opens a socket without a token.',
-        verdict: 'leyyo',
+        verdict: 'weaker',
         nest: [
           {
             file: 'news.gateway.ts',
@@ -777,7 +777,7 @@ closed after 1 s: 1008 "authentication timeout"`,
           },
         ],
         reading:
-          'The guards of a gateway run for its messages, not for the connection (nestjs/nest#882, open since 2018). So the complaint holds for what a gateway sends, a broadcast, and not for what it answers: the guarded message was refused, though as "Internal server error", because the documentation’s HTTP guard throws an `HttpException` where a gateway expects a `WsException`. In leyyo a browser sends its token in the first message after the upgrade (a browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs); a server with `isAuthRequired` sends nothing to a socket before that, and closes it when `authTimeoutMs` runs out.',
+          'The guards of a gateway run for its messages, not for the connection (nestjs/nest#882, open since 2018). So the complaint holds for what a gateway sends, a broadcast, and not for what it answers: the guarded message was refused, though as "Internal server error", because the documentation’s HTTP guard throws an `HttpException` where a gateway expects a `WsException`. In leyyo a browser sends its token in the first message after the upgrade (a browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs); a server with `isAuthRequired` sends nothing to a socket before that, and closes it when `authTimeoutMs` runs out. A gateway that must refuse a client is not written with a guard, though: with `verifyClient` in its options, as the `ws` server documents it, NestJS answers the upgrade request with 401, so the socket never connects. That is earlier than leyyo, whose socket connects, receives nothing and is closed with 1008 after one second.',
         versions: {
           nest: ['NestJS 12.6.3', '@nestjs/websockets 12.6.3', '@nestjs/platform-ws 12.6.3'],
           leyyo: [
@@ -1638,7 +1638,7 @@ batch field calls: 1, reads: 1 order list + 1 customers`,
         title: 'Keep a staff-only note from customers',
         situation:
           'Every order carries a margin note for the staff. The orders query is public, so the note must be guarded on the field itself.',
-        verdict: 'leyyo',
+        verdict: 'weaker',
         nest: [
           {
             file: 'orders.resolver.ts',
@@ -1690,7 +1690,7 @@ the staff: the notes`,
           },
         ],
         reading:
-          "On Nest’s default the guard on a field resolver does not run at all, so every caller reads the note and nothing warns; it runs once `fieldResolverEnhancers: ['guards']` is set, and then a customer gets one FORBIDDEN error per order. leyyo puts the rule on the DTO field, so it holds in every answer that carries an order, GraphQL or HTTP, and a caller without the role reads `null` instead of an error. A public root still reads the caller when a credential comes with the call (`ReadCaller` of `@leyyo/security` 2.0.20), so the staff reads the note there too, and a caller with no token or a bad one gets `null`, never a 401.",
+          "On Nest’s default the guard on a field resolver does not run at all, so every caller reads the note and nothing warns; it runs once `fieldResolverEnhancers: ['guards']` is set, and then a customer gets one FORBIDDEN error per order. leyyo puts the rule on the DTO field, so it holds in every answer that carries an order, GraphQL or HTTP, and a caller without the role reads `null` instead of an error. A public root still reads the caller when a credential comes with the call (`ReadCaller` of `@leyyo/security` 2.0.20), so the staff reads the note there too, and a caller with no token or a bad one gets `null`, never a 401. With that one option both sides give the note to the staff alone; Nest adds one error per order to the answer.",
         versions: {
           nest: ['@nestjs/graphql 14.2.2', '@nestjs/apollo 14.2.2', '@apollo/server 5.5.2'],
           leyyo: ['@leyyo/graphql 2.0.30', '@leyyo/graphql-http 2.0.16', '@leyyo/security 2.0.20'],
@@ -1759,7 +1759,7 @@ the log:
           },
         ],
         reading:
-          'The complaint is that expected errors are logged as errors. On `@nestjs/graphql` 14 it is the other way round: nothing is logged at all, and both answer INTERNAL_SERVER_ERROR, so a client cannot tell a missing order from a server error and a real outage leaves no line to alert on. leyyo keeps the class and the status of each error: the 404 is a debug line, the 503 an error line, and the client reads the error by its name.',
+          'The complaint is that expected errors are logged as errors. On `@nestjs/graphql` 14 it is the other way round for these two: `NotFoundException` and `ServiceUnavailableException` are exceptions NestJS does not log, and both answer INTERNAL_SERVER_ERROR, so a client cannot tell a missing order from a server error. An outage thrown as an error of its own, as the client of a service that is down throws it, is logged at `error` with its stack, so the alert is there on both sides; what stays leyyo’s is the answer. leyyo keeps the class and the status of each error: the 404 is a debug line, the 503 an error line, and the client reads the error by its name.',
         versions: {
           nest: ['@nestjs/graphql 14.2.2', '@nestjs/apollo 14.2.2', '@apollo/server 5.5.2'],
           leyyo: ['@leyyo/graphql 2.0.28', '@leyyo/graphql-http 2.0.16'],

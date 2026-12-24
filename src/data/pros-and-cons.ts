@@ -216,7 +216,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'unsecured',
         title: 'A route, resolver or socket handler without security is flagged',
         text: 'A route, a GraphQL resolver or a WebSocket handler with neither security nor `@Public` is a developer warning in every environment, and is closed in production and staging (it answers a developer error) unless that is turned off.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/authorization (an HTTP route without a check denied and named at the start)',
+        },
         href: '/iam/#unsecured',
       },
       {
@@ -395,7 +398,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'method-decorators',
         title: 'Time limits, retries, circuits, transactions and caching as decorators',
         text: '`@Timeout` answers 504; `@Retryable`, `@CircuitBreaker`, `@Transactional` and `@Cacheable` work on any service method.',
-        nest: { kind: 'community', name: 'typeorm-transactional, @toss/nestjs-aop' },
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/resilience (time limit, retry, breaker); typeorm-transactional for transactions',
+        },
         href: '/resilience/#retryable',
       },
       {
@@ -409,7 +415,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'pii-masking',
         title: 'Personal data masked everywhere',
         text: 'A value marked `@Pii` or `@Secret` is masked in logs, errors, their cause chains and spans, and also where it shows up bare later in the call.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'the redact option of ConsoleLogger (by key name, in the log only)',
+        },
         href: '/personal-data/#log',
       },
     ],
@@ -597,7 +606,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'webhooks',
         title: 'Sending and signing webhooks',
         text: 'Webhooks are sent to the URLs users register and signed; a change emitted from a record’s outbox event with its key is delivered at least once and never added twice.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/webhooks (sent from its outbox, signed, retried)',
+        },
         href: '/webhooks/#emit',
       },
     ],

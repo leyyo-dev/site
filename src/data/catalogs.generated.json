@@ -416,6 +416,19 @@
       ]
     },
     {
+      "name": "BrokerEventHeldError",
+      "fqn": "leyyo.broker.BrokerEventHeldError",
+      "package": "@leyyo/broker",
+      "parent": "leyyo.core.ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The event of a message of the {{topic}} topic on the {{connection}} broker runs in another delivery; the message comes again",
+      "params": [
+        "topic",
+        "connection"
+      ]
+    },
+    {
       "name": "BrokerMessageTooLargeError",
       "fqn": "leyyo.broker.BrokerMessageTooLargeError",
       "package": "@leyyo/broker",
@@ -1615,6 +1628,16 @@
       "params": []
     },
     {
+      "name": "StartAbortedError",
+      "fqn": "leyyo.core.StartAbortedError",
+      "package": "@leyyo/core",
+      "parent": "BaseError",
+      "message": "The start was stopped at the stage {{stage}}",
+      "params": [
+        "stage"
+      ]
+    },
+    {
       "name": "StartCheckError",
       "fqn": "leyyo.core.StartCheckError",
       "package": "@leyyo/core",
@@ -2342,6 +2365,19 @@
       "params": [
         "index",
         "path"
+      ]
+    },
+    {
+      "name": "JsonPatchTooLargeError",
+      "fqn": "leyyo.entity.JsonPatchTooLargeError",
+      "package": "@leyyo/entity",
+      "parent": "leyyo.core.ContentTooLargeError",
+      "status": 413,
+      "isInherited": true,
+      "message": "Operation {{index}} of the JSON Patch copies too much; a patch copies {{maxBytes}} bytes",
+      "params": [
+        "index",
+        "maxBytes"
       ]
     },
     {
@@ -3078,6 +3114,18 @@
       "params": [
         "position",
         "reason"
+      ]
+    },
+    {
+      "name": "ExpressionLimitError",
+      "fqn": "leyyo.flow.expression.ExpressionLimitError",
+      "package": "@leyyo/flow-expression",
+      "parent": "leyyo.core.UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The expression was stopped at its {{limit}} limit",
+      "params": [
+        "limit"
       ]
     },
     {
@@ -38152,6 +38200,23 @@
       ]
     },
     {
+      "fqn": "leyyo.broker.BrokerEventHeldError",
+      "kind": "error",
+      "name": "BrokerEventHeldError",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/errors/broker-event-held.error.ts",
+      "line": 9,
+      "status": 409,
+      "isInherited": true,
+      "parent": "leyyo.core.ConflictError",
+      "message": "The event of a message of the {{topic}} topic on the {{connection}} broker runs in another delivery; the message comes again",
+      "params": [
+        "topic",
+        "connection"
+      ]
+    },
+    {
       "fqn": "leyyo.broker.BrokerMessageTooLargeError",
       "kind": "error",
       "name": "BrokerMessageTooLargeError",
@@ -42964,6 +43029,20 @@
       "repeat": "multiple"
     },
     {
+      "fqn": "leyyo.core.StartAbortedError",
+      "kind": "error",
+      "name": "StartAbortedError",
+      "package": "@leyyo/core",
+      "repo": "common-mono",
+      "source": "workspaces/core/src/lifecycle/start-aborted.error.ts",
+      "line": 6,
+      "parent": "BaseError",
+      "message": "The start was stopped at the stage {{stage}}",
+      "params": [
+        "stage"
+      ]
+    },
+    {
       "fqn": "leyyo.core.StartCheckError",
       "kind": "error",
       "name": "StartCheckError",
@@ -44603,7 +44682,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/decorators.ts",
-      "line": 1138,
+      "line": 1149,
       "targets": [
         "class"
       ]
@@ -44988,6 +45067,23 @@
       "params": [
         "index",
         "path"
+      ]
+    },
+    {
+      "fqn": "leyyo.entity.JsonPatchTooLargeError",
+      "kind": "error",
+      "name": "JsonPatchTooLargeError",
+      "package": "@leyyo/entity",
+      "repo": "entity-mono",
+      "source": "workspaces/base/src/errors/json-patch-too-large.error.ts",
+      "line": 10,
+      "status": 413,
+      "isInherited": true,
+      "parent": "leyyo.core.ContentTooLargeError",
+      "message": "Operation {{index}} of the JSON Patch copies too much; a patch copies {{maxBytes}} bytes",
+      "params": [
+        "index",
+        "maxBytes"
       ]
     },
     {
@@ -46641,6 +46737,22 @@
       "params": [
         "position",
         "reason"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.expression.ExpressionLimitError",
+      "kind": "error",
+      "name": "ExpressionLimitError",
+      "package": "@leyyo/flow-expression",
+      "repo": "flow-mono",
+      "source": "workspaces/expression/src/errors/expression-limit.error.ts",
+      "line": 8,
+      "status": 422,
+      "isInherited": true,
+      "parent": "leyyo.core.UnprocessableContentError",
+      "message": "The expression was stopped at its {{limit}} limit",
+      "params": [
+        "limit"
       ]
     },
     {
