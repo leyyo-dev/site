@@ -352,7 +352,7 @@ out('env', env); // only the merchant is left`,
     level: 'scale',
     label: 'Config that changes while the service runs',
     summary:
-      'With `@leyyo/app-config`, `configChanges.apply(values, { actor, reason })` changes config sections by their `path` and `@ConfigKey` names, the form a config server and the hub send. Only a field someone listens to changes (`config.onChange(Section, field)`, `@OnConfigChange`); a `@Sealed` field never does, nor a secret unless the change is a rotation (`isRotation: true`), and the rest of a change is dropped. A change is checked as a whole with the section’s types and rules: one wrong value refuses all of it. Each section ends in one of `ChangeOutcomeItems` (`applied`, `unchanged`, `refused`, `rolled-back` when a listener failed), and the changes that reached the values stay in `configChanges.audit` with who, why and the values before and after (secrets masked), the newest `CHANGE_AUDIT_LIMIT` (1000) of them, so a long-running service never grows. Settings change the same way through `settingsChanges`.',
+      'With `@leyyo/app-config`, `configChanges.apply(values, { actor, reason })` changes config sections by their `path` and `@ConfigKey` names, the form a config server and the hub send. Only a field someone listens to changes (`config.onChange(Section, field)`, `@OnConfigChange`); a `@Sealed` field never does, nor a secret unless the change is a rotation (`isRotation: true`), and the rest of a change is dropped. A change is checked as a whole with the section’s types and rules: one wrong value refuses all of it. Each section ends in one of `ChangeOutcomeItems` (`applied`, `unchanged`, `refused`, `rolled-back` when a listener failed), which `apply` answers in its results and never throws for the data. Each end is logged with who changed what and why (secrets masked): `changed while running` at `info`, `change rolled back` at `warn`. Nothing is kept: a history of the changes is those log lines, or the results the hub reports. Settings change the same way through `settingsChanges`.',
     examples: [
       {
         id: 'config-changes',
@@ -393,21 +393,6 @@ const [result] = await configChanges.apply(
 );
 out('result.outcome', result?.outcome);
 out('result.error.name', result?.error?.name);`,
-      },
-      {
-        id: 'config-changes-audit',
-        title: 'Answer “when did VAT change, and why?”',
-        intro:
-          'Finance asked when prices started showing 21% and who decided it. The record keeps only the change that reached the values; the refused one never did.',
-        kind: 'run',
-        logs: false,
-        code: `// src/admin/config-history.ts
-import { configChanges } from '@leyyo/app-config';
-
-const [change] = configChanges.audit;
-out('change.actor', change?.actor);
-out('change.reason', change?.reason);
-out('change.changes', change?.changes);`,
       },
     ],
     nest: '`ConfigService` values are read once at the start; a new value is a restart, or a watcher and a reload of your own.',

@@ -3299,7 +3299,7 @@
       "name": "IntrospectionOffError",
       "fqn": "leyyo.graphql.IntrospectionOffError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "Introspection is off",
@@ -3309,7 +3309,7 @@
       "name": "MutationOverGetError",
       "fqn": "leyyo.graphql.MutationOverGetError",
       "package": "@leyyo/graphql",
-      "parent": "MethodNotAllowedError",
+      "parent": "leyyo.core.MethodNotAllowedError",
       "status": 405,
       "isInherited": true,
       "message": "A mutation is sent with POST",
@@ -3319,7 +3319,7 @@
       "name": "OperationInvalidError",
       "fqn": "leyyo.graphql.OperationInvalidError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "The {{field}} of the request must be {{expected}}",
@@ -3332,7 +3332,7 @@
       "name": "PersistedQueryMismatchError",
       "fqn": "leyyo.graphql.PersistedQueryMismatchError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "The query does not have the hash sent with it",
@@ -3342,7 +3342,7 @@
       "name": "PersistedQueryNotFoundError",
       "fqn": "leyyo.graphql.PersistedQueryNotFoundError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "PersistedQueryNotFound",
@@ -3352,7 +3352,7 @@
       "name": "PersistedQueryNotSupportedError",
       "fqn": "leyyo.graphql.PersistedQueryNotSupportedError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "PersistedQueryNotSupported",
@@ -3362,7 +3362,7 @@
       "name": "QueryTooCostlyError",
       "fqn": "leyyo.graphql.QueryTooCostlyError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "The operation costs {{cost}}; at most {{maxCost}} is allowed",
@@ -3375,7 +3375,7 @@
       "name": "QueryTooDeepError",
       "fqn": "leyyo.graphql.QueryTooDeepError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "The operation is {{depth}} fields deep; at most {{maxDepth}} are allowed",
@@ -3388,7 +3388,7 @@
       "name": "QueryTooLargeError",
       "fqn": "leyyo.graphql.QueryTooLargeError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "The operation asks for {{fields}} fields; at most {{maxFields}} are allowed",
@@ -3401,7 +3401,7 @@
       "name": "QueryTooLongError",
       "fqn": "leyyo.graphql.QueryTooLongError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "The operation has more than {{maxTokens}} tokens",
@@ -3413,7 +3413,7 @@
       "name": "UnknownEnumNameError",
       "fqn": "leyyo.graphql.UnknownEnumNameError",
       "package": "@leyyo/graphql",
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
       "message": "{{name}} is not a value of the enum",
@@ -47378,19 +47378,30 @@
           "name": "operationType",
           "type": "'query' | 'mutation' | 'subscription'",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "graphql.operation.type",
+          "kinds": [
+            "graphql"
+          ]
         },
         {
           "name": "operationName",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "attribute": "graphql.operation.name",
+          "kinds": [
+            "graphql"
+          ]
         },
         {
           "name": "field",
           "type": "leyyo.core.PlainText",
           "isOptional": false,
-          "isSecret": false
+          "isSecret": false,
+          "kinds": [
+            "graphql"
+          ]
         }
       ]
     },
@@ -47510,7 +47521,7 @@
       "line": 5,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "Introspection is off",
       "params": []
     },
@@ -47524,7 +47535,7 @@
       "line": 5,
       "status": 405,
       "isInherited": true,
-      "parent": "MethodNotAllowedError",
+      "parent": "leyyo.core.MethodNotAllowedError",
       "message": "A mutation is sent with POST",
       "params": []
     },
@@ -47538,7 +47549,7 @@
       "line": 8,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "The {{field}} of the request must be {{expected}}",
       "params": [
         "field",
@@ -47555,7 +47566,7 @@
       "line": 5,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "The query does not have the hash sent with it",
       "params": []
     },
@@ -47569,7 +47580,7 @@
       "line": 7,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "PersistedQueryNotFound",
       "params": []
     },
@@ -47583,7 +47594,7 @@
       "line": 7,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "PersistedQueryNotSupported",
       "params": []
     },
@@ -47597,7 +47608,7 @@
       "line": 5,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "The operation costs {{cost}}; at most {{maxCost}} is allowed",
       "params": [
         "cost",
@@ -47614,7 +47625,7 @@
       "line": 5,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "The operation is {{depth}} fields deep; at most {{maxDepth}} are allowed",
       "params": [
         "depth",
@@ -47631,7 +47642,7 @@
       "line": 5,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "The operation asks for {{fields}} fields; at most {{maxFields}} are allowed",
       "params": [
         "fields",
@@ -47648,7 +47659,7 @@
       "line": 5,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "The operation has more than {{maxTokens}} tokens",
       "params": [
         "maxTokens"
@@ -47664,7 +47675,7 @@
       "line": 5,
       "status": 400,
       "isInherited": true,
-      "parent": "BadRequestError",
+      "parent": "leyyo.core.BadRequestError",
       "message": "{{name}} is not a value of the enum",
       "params": [
         "name"

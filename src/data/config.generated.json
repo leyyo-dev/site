@@ -106,20 +106,6 @@
         "code": "\"ConfigChangeRefusedError\""
       }
     ],
-    "config-changes-audit": [
-      {
-        "label": "change.actor",
-        "code": "\"ops\""
-      },
-      {
-        "label": "change.reason",
-        "code": "\"new tax law\""
-      },
-      {
-        "label": "change.changes",
-        "code": "{\n  \"vatRate\": {\n    \"previous\": 18,\n    \"next\": 21\n  }\n}"
-      }
-    ],
     "config-mounted-secrets": [
       {
         "label": "in a log line",

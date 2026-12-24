@@ -123,13 +123,13 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798109923
+      "at": 1798111540
     },
     "/config/": {
       "title": "Config",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798015971
+      "updated": "2026-12-24",
+      "at": 1798111540
     },
     "/contact/": {
       "title": "Contact",
@@ -368,14 +368,14 @@
     "/http-server/": {
       "title": "HTTP server",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798111540
     },
     "/hub/": {
       "title": "The hub",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798111540
     },
     "/iam/": {
       "title": "Security",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798110027
+      "at": 1798111540
     },
     "/packages/": {
       "title": "Packages",
@@ -932,8 +932,8 @@
     "/settings/": {
       "title": "Settings",
       "published": "2026-11-22",
-      "updated": "2026-11-22",
-      "at": 1795353465
+      "updated": "2026-12-24",
+      "at": 1798111540
     },
     "/setup-reasons/": {
       "title": "Setups with a reason",

@@ -188,7 +188,7 @@
           "title": "Config changes while running, with rollback (`@leyyo/app-config`, 2026-11-11)",
           "isPlanned": true,
           "line": 362,
-          "body": "**Situation.** A pool is too small under load, a timeout too short. Changing an environment\nvariable means a new rollout of every pod, for one number. And when a team does change values at\nruntime, a wrong value or a listener that throws leaves the service half changed.\n\n**In NestJS.** `@nestjs/config` loads the values once, at start. Changing them while running is\ncode by hand, with no rule on which fields may change, no check of the whole section and no\nrollback.\n\n**What Leyyo offers.** A field changes while running only when someone listens to it; `@Sealed`\nfields never change, `@Secret` ones only through a rotation. A change is checked for the whole\nsection, the listeners run, and a failing or slow listener puts the section back.\n\n```ts\n@Config('shop.Db', { prefix: 'DB', path: 'shop.db' })\nclass DbConfig {\n  @Field('leyyo.core.PlainText')\n  @ConfigKey()\n  @Sealed()\n  host = 'db.local';\n  @Field('leyyo.core.Integer')\n  @ConfigKey({ validate: (v) => Number(v) <= 100 })\n  poolSize = 10;\n}\n\n@Injectable()\nclass Pool {\n  @OnConfigChange(DbConfig, 'poolSize')\n  resize(next: number, previous: number): void {\n    // ...\n  }\n}\n\nconst results = await configChanges.apply(\n  { 'shop.db': { poolSize: 20 } },\n  { actor: 'ops', reason: 'load' },\n);\n```\n\n**What it brings.**\n\n- A value that does not fit refuses the whole change (`ConfigChangeRefusedError`); the old values\n  stay.\n- A failing listener, or one slower than `CONFIG_CHANGES_HANDLER_TIMEOUT_MS` (30 s), rolls the\n  section back and tells the listeners that had run (`ConfigChangeRolledBackError`).\n- `apply` never throws for the data: each section ends `applied`, `unchanged`, `refused` or\n  `rolled-back`, logged and kept in `audit` with secrets masked.\n- The mounted settings files are watched, and `configChanges.schema()` lists the sealed, secret\n  and open fields, so a config server offers only what can change.\n\n**Why it is shaped this way.** Moved out of the core on 2026-11-11: the core keeps only who\nlistens (`config.onChange`, `settings.onChange`, `@OnConfigChange`) and the markers; without this\npackage values stay as they were loaded, and a service that needs no runtime changes loads none\nof this code.",
+          "body": "**Situation.** A pool is too small under load, a timeout too short. Changing an environment\nvariable means a new rollout of every pod, for one number. And when a team does change values at\nruntime, a wrong value or a listener that throws leaves the service half changed.\n\n**In NestJS.** `@nestjs/config` loads the values once, at start. Changing them while running is\ncode by hand, with no rule on which fields may change, no check of the whole section and no\nrollback.\n\n**What Leyyo offers.** A field changes while running only when someone listens to it; `@Sealed`\nfields never change, `@Secret` ones only through a rotation. A change is checked for the whole\nsection, the listeners run, and a failing or slow listener puts the section back.\n\n```ts\n@Config('shop.Db', { prefix: 'DB', path: 'shop.db' })\nclass DbConfig {\n  @Field('leyyo.core.PlainText')\n  @ConfigKey()\n  @Sealed()\n  host = 'db.local';\n  @Field('leyyo.core.Integer')\n  @ConfigKey({ validate: (v) => Number(v) <= 100 })\n  poolSize = 10;\n}\n\n@Injectable()\nclass Pool {\n  @OnConfigChange(DbConfig, 'poolSize')\n  resize(next: number, previous: number): void {\n    // ...\n  }\n}\n\nconst results = await configChanges.apply(\n  { 'shop.db': { poolSize: 20 } },\n  { actor: 'ops', reason: 'load' },\n);\n```\n\n**What it brings.**\n\n- A value that does not fit refuses the whole change (`ConfigChangeRefusedError`); the old values\n  stay.\n- A failing listener, or one slower than `CONFIG_CHANGES_HANDLER_TIMEOUT_MS` (30 s), rolls the\n  section back and tells the listeners that had run (`ConfigChangeRolledBackError`).\n- `apply` never throws for the data: each section ends `applied`, `unchanged`, `refused` or\n  `rolled-back`, logged with secrets masked.\n- The mounted settings files are watched, and `configChanges.schema()` lists the sealed, secret\n  and open fields, so a config server offers only what can change.\n\n**Why it is shaped this way.** Moved out of the core on 2026-11-11: the core keeps only who\nlistens (`config.onChange`, `settings.onChange`, `@OnConfigChange`) and the markers; without this\npackage values stay as they were loaded, and a service that needs no runtime changes loads none\nof this code.",
           "labels": [{ "id": "app-u27", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -206,7 +206,7 @@
           "title": "Secret fields from a secret store, rotated while running (`@leyyo/app-config`, 2026-12-18)",
           "isPlanned": true,
           "line": 457,
-          "body": "**Situation.** The database password lives in AWS Secrets Manager (or GCP Secret Manager, Azure\nKey Vault, Vault, OpenBao) and is rotated there every 30 days. The service must take it at the\nstart and take the new one without a restart, and the password must never show in logs, in the\nconfig schema the hub publishes or in errors.\n\n**In NestJS.** Nothing native; a custom loader in `ConfigModule.forRoot({ load: [...] })` calls the\nSDK once at start. A rotation needs a restart, or a timer and a cache written by hand.\n\n**What Leyyo offers.** A store is a source next to the environment and the files; each cloud is\nits own package, so the service installs only its SDK.\n\n```ts\nimport { secretSources } from '@leyyo/app-config';\nimport { AwsSecretStore, SecretsManagerClient } from '@leyyo/app-config-aws';\n\nsecretSources.use({\n  store: new AwsSecretStore({ client: new SecretsManagerClient({ region: 'eu-west-1' }) }),\n  secrets: { 'shop.db': { password: 'prod/shop-db#password' } },\n});\n```\n\n**What it brings.**\n\n- The secrets load at bootstrap above the environment, all or nothing; only `@Secret` fields take\n  them.\n- Every `CONFIG_SECRETS_REFRESH_MS` (5 minutes) the store is asked again; a new version is applied\n  as a rotation, so `@OnConfigChange(DbConfig, 'password')` reconnects the pool, and a failing\n  listener rolls it back. `secretSources.refresh()` takes a rotation event at once.\n- The value is masked in the audit and the logs, absent from `configChanges.schema()` and from\n  every error; the sources keep only versions.\n- Tests use `SecretStoreMemory` of `@leyyo/app-config/testing` (`set` raises the version, `isDown`\n  fails reads).\n- When a secret cannot be read the cause says why: on Vault a secret that is not there or was\n  deleted is `NotFoundError`, a refused token or a path outside its policy\n  `HttpClientUpstreamError` (403), a server that is away `HttpClientNetworkError`; seen on a real\n  Vault 2.2 (2026-12-23). A deleted secret keeps its last value in the running service.\n- On the clouds the cause is the error of the SDK (2026-12-23, on fakes behind the real SDK\n  clients; no account yet): `ResourceNotFoundException` or `AccessDeniedException` of AWS, the\n  gRPC code of GCP (`NOT_FOUND`, `FAILED_PRECONDITION` for a disabled version,\n  `PERMISSION_DENIED`), a `RestError` of Azure (404 `SecretNotFound`, 403 `Forbidden`). The README\n  of each store has its table.\n- A store that does not answer cannot hold the start: the three cloud stores end a read as a\n  whole at `timeoutMs` (10 s by default, the SDK's tries included) and cancel the call, with\n  `SecretTimeoutError` as the cause. Without it google-gax retried an unreachable service for\n  60 s, and the AWS and Azure clients waited without end on an endpoint that took the connection\n  and never answered (the user, 2026-12-23; app-t283 … app-t286).\n- A `#field` that is a number or a boolean is taken as its text, so the `port` of an AWS RDS\n  secret (`\"port\": 5432`) fills a field without rewriting the secret; an object, an array or\n  `null` stays a `SecretFormatError` (the user, 2026-12-23; app-t282, app-t287 on a real Vault).\n\n**Why it is shaped this way.** A config server never stores secrets; the store that rotates them\nstays their only owner, and the service reads them from there.",
+          "body": "**Situation.** The database password lives in AWS Secrets Manager (or GCP Secret Manager, Azure\nKey Vault, Vault, OpenBao) and is rotated there every 30 days. The service must take it at the\nstart and take the new one without a restart, and the password must never show in logs, in the\nconfig schema the hub publishes or in errors.\n\n**In NestJS.** Nothing native; a custom loader in `ConfigModule.forRoot({ load: [...] })` calls the\nSDK once at start. A rotation needs a restart, or a timer and a cache written by hand.\n\n**What Leyyo offers.** A store is a source next to the environment and the files; each cloud is\nits own package, so the service installs only its SDK.\n\n```ts\nimport { secretSources } from '@leyyo/app-config';\nimport { AwsSecretStore, SecretsManagerClient } from '@leyyo/app-config-aws';\n\nsecretSources.use({\n  store: new AwsSecretStore({ client: new SecretsManagerClient({ region: 'eu-west-1' }) }),\n  secrets: { 'shop.db': { password: 'prod/shop-db#password' } },\n});\n```\n\n**What it brings.**\n\n- The secrets load at bootstrap above the environment, all or nothing; only `@Secret` fields take\n  them.\n- Every `CONFIG_SECRETS_REFRESH_MS` (5 minutes) the store is asked again; a new version is applied\n  as a rotation, so `@OnConfigChange(DbConfig, 'password')` reconnects the pool, and a failing\n  listener rolls it back. `secretSources.refresh()` takes a rotation event at once.\n- The value is masked in the logs, absent from `configChanges.schema()` and from\n  every error; the sources keep only versions.\n- Tests use `SecretStoreMemory` of `@leyyo/app-config/testing` (`set` raises the version, `isDown`\n  fails reads).\n- When a secret cannot be read the cause says why: on Vault a secret that is not there or was\n  deleted is `NotFoundError`, a refused token or a path outside its policy\n  `HttpClientUpstreamError` (403), a server that is away `HttpClientNetworkError`; seen on a real\n  Vault 2.2 (2026-12-23). A deleted secret keeps its last value in the running service.\n- On the clouds the cause is the error of the SDK (2026-12-23, on fakes behind the real SDK\n  clients; no account yet): `ResourceNotFoundException` or `AccessDeniedException` of AWS, the\n  gRPC code of GCP (`NOT_FOUND`, `FAILED_PRECONDITION` for a disabled version,\n  `PERMISSION_DENIED`), a `RestError` of Azure (404 `SecretNotFound`, 403 `Forbidden`). The README\n  of each store has its table.\n- A store that does not answer cannot hold the start: the three cloud stores end a read as a\n  whole at `timeoutMs` (10 s by default, the SDK's tries included) and cancel the call, with\n  `SecretTimeoutError` as the cause. Without it google-gax retried an unreachable service for\n  60 s, and the AWS and Azure clients waited without end on an endpoint that took the connection\n  and never answered (the user, 2026-12-23; app-t283 … app-t286).\n- A `#field` that is a number or a boolean is taken as its text, so the `port` of an AWS RDS\n  secret (`\"port\": 5432`) fills a field without rewriting the secret; an object, an array or\n  `null` stays a `SecretFormatError` (the user, 2026-12-23; app-t282, app-t287 on a real Vault).\n\n**Why it is shaped this way.** A config server never stores secrets; the store that rotates them\nstays their only owner, and the service reads them from there.",
           "labels": [{ "id": "app-u254", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -11069,35 +11069,35 @@
                   "name": "reads typed fields with defaults and casts what is set",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 315
+                  "line": 363
                 },
                 {
                   "id": "common-t241",
                   "name": "keeps setOnce fields and kinds",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 351
+                  "line": 399
                 },
                 {
                   "id": "common-t243",
                   "name": "every call runs in its own context; a field set in one is not seen in another (site card context-every-call)",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 394
+                  "line": 442
                 },
                 {
                   "id": "common-t244",
                   "name": "runs every handler call in its own context",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 471
+                  "line": 519
                 },
                 {
                   "id": "common-t246",
                   "name": "runs lifecycle hooks in an app context",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 486
+                  "line": 534
                 }
               ]
             },
@@ -11111,14 +11111,14 @@
                   "name": "a snapshot leaves out internal values and masks the credential of the caller",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 279
+                  "line": 327
                 },
                 {
                   "id": "common-t250",
                   "name": "setAll checks every value first and writes none when one fails",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 549
+                  "line": 597
                 }
               ]
             },
@@ -11132,14 +11132,14 @@
                   "name": "fields marked render are listed for templates; never with pii",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 709
+                  "line": 757
                 },
                 {
                   "id": "common-t256",
                   "name": "a pii field is never propagated nor a span attribute",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/asl.test.ts",
-                  "line": 733
+                  "line": 781
                 }
               ]
             }
@@ -11668,14 +11668,14 @@
                   "name": "a failing listener rolls the section back and tells those that ran",
                   "package": "@leyyo/app-config",
                   "file": "workspaces/config/test/config-changes.test.ts",
-                  "line": 163
+                  "line": 168
                 },
                 {
                   "id": "app-t65",
                   "name": "a change reaches the fields someone listens to; sealed ones are dropped",
                   "package": "@leyyo/app-config",
                   "file": "workspaces/config/test/settings-changes.test.ts",
-                  "line": 64
+                  "line": 65
                 }
               ]
             },
@@ -14130,13 +14130,6 @@
                   "package": "@leyyo/app-hub",
                   "file": "workspaces/hub/test/error-hub.test.ts",
                   "line": 222
-                },
-                {
-                  "id": "playbook-t131",
-                  "name": "the expiry of the logger levels a prune starts is pending work the stop waits for",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/registry-bounds.test.ts",
-                  "line": 207
                 },
                 {
                   "id": "vector-t233",
@@ -31234,33 +31227,15 @@
     },
     {
       "repo": "playbook-mono",
-      "intro": "The reasons behind features, written down when they were decided, so the examples, the tutorials\nand the getting-started guide (Phase 6 of leyyo/common-mono `todo.md`) can tell the story behind\neach API. One section per feature: the situation, what NestJS does, what Leyyo offers, what it\nbrings and why it is shaped this way. This file covers `@leyyo/playbook-hook`, the reference server\nof Leyyo's hooks (leyyo/common-mono `docs/hooks.md`).",
+      "intro": "The reasons behind features, written down when they were decided, so the examples, the tutorials\nand the getting-started guide (Phase 6 of leyyo/common-mono `todo.md`) can tell the story behind\neach API. One section per feature: the situation, what NestJS does, what Leyyo offers, what it\nbrings and why it is shaped this way. This file covers `@leyyo/playbook-hook`, a sample receiver\nof Leyyo's hooks (leyyo/common-mono `docs/hooks.md`).",
       "cases": [
-        {
-          "id": "playbook-u11",
-          "slug": "playbook-u11",
-          "title": "A central server that sees every service, pod and connection (2026-11-08)",
-          "isPlanned": true,
-          "line": 9,
-          "body": "**Situation.** A platform team runs forty services on Kubernetes. Someone asks: which pods talk to\nthe billing database right now, with which driver and options, and which services share the same\npassword? The answers are spread over deployment yamls, secret stores and the code of each\nservice. Nobody can see the running system as one picture.\n\n**In NestJS.** Nothing. `@nestjs/terminus` tells whether one pod is healthy, Prometheus counts\nthings, but there is no protocol by which a module tells a central place what it opened and how\nit is set up. A team builds a registry by hand in every service, or does without.\n\n**What Leyyo offers.** Every Leyyo area reports its connections through a hook (`{area}.opened`,\n`{area}.closed`, carrying `service` and `pod`), and `@leyyo/playbook-hook` is a server that takes\nthem. A service attaches one transport; the server lists the connections and the shared secrets:\n\n```ts\nimport { HttpClient, httpHookTransport } from '@leyyo/http';\nimport { scheduler } from '@leyyo/scheduler';\n\nconst hooks = httpHookTransport(\n  new HttpClient({ baseUrl: hookConfig.baseUrl, headers: { 'Api-Key': hookConfig.apiKey } }),\n  { pollMs: 5000 },\n);\nscheduler.hook(hooks); // the other areas attach the same transport: sqls.hook(hooks, ...)\n```\n\n```text\nGET  /playbook-hook/registry/sources/connections?limit=20&offset=0\nPOST /playbook-hook/registry/sources/connections/filter   (HttpFilterRequest)\nGET  /playbook-hook/registry/sources/secrets              (every digest, isShared across services)\n```\n\n**What it brings.**\n\n- One place that answers \"who is connected to what, with which options\", per service and pod.\n- Secrets never leave in clear: a field marked `@Secret()` goes out as a digest, and equal digests\n  show which services share a credential (`isShared`), so a leaked password's blast radius is one\n  query away.\n- Hooks never get in the way of the work: they run after it, are not awaited, and a failure is\n  logged and dropped.\n\n**Why it is shaped this way.** Hooks carry metadata, never measurements (no counts, no durations):\nthose are metrics, and sending them would make traffic grow with the work instead of with changes.",
-          "labels": [{ "id": "playbook-u11", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u12",
-          "slug": "playbook-u12",
-          "title": "Operating schedulers of every service from one panel (2026-11-08)",
-          "isPlanned": true,
-          "line": 55,
-          "body": "**Situation.** Jobs run in many services. An operator wants to see every job and its last runs,\ntrigger one with a payload, pause it for a maintenance window, or stop every job of one service\nduring an incident, without a deploy and without opening a shell on a pod.\n\n**In NestJS.** `@nestjs/schedule` gives `SchedulerRegistry`, which works only inside the process.\nRemote control means writing an admin controller in each service, securing it, and calling every\npod by hand. bull-board shows BullMQ queues, not cron jobs.\n\n**What Leyyo offers.** The scheduler module of the server keeps the services, pods, jobs and runs\nthat `@leyyo/scheduler` reports, and its API queues the scheduler's commands; every pod of the\ntarget service picks them up through its transport:\n\n```text\nGET  /playbook-hook/registry/scheduler/jobs?limit=20&offset=0\nPOST /playbook-hook/registry/scheduler/jobs/nightly-report/trigger\n     { \"service\": \"billing\", \"payload\": { \"month\": \"2026-10\" }, \"isDryRun\": true }\nPOST /playbook-hook/registry/scheduler/jobs/nightly-report/pause\n     { \"service\": \"billing\", \"reason\": \"db maintenance\", \"until\": \"2026-11-18T06:00:00Z\" }\nPOST /playbook-hook/registry/scheduler/runs/:runId/cancel\nPOST /playbook-hook/registry/scheduler/stop-all   { \"service\": \"billing\", \"reason\": \"incident\" }\n```\n\n**What it brings.**\n\n- One panel for the jobs of every service: history, pause and resume, enable and disable,\n  schedule changes, cancel a run, dry runs.\n- A command reaches every pod of the service, whether the pod polls over HTTP or consumes from a\n  broker; no pod address is needed.\n- Safe defaults: `stop-all` requires a `service` (422 without it), so one call never stops the\n  whole platform; a trigger with no known target is refused (`SchedulerTargetUnknownError`)\n  instead of running the job in every service that has it.\n\n**Why it is shaped this way.** The target service is a field of the body, not a path segment, so\nevery command keeps one route; the one `DELETE` takes it as `?service=`, as Leyyo reads a\n`DELETE`'s input.",
-          "labels": [{ "id": "playbook-u12", "kind": "use-case", "text": null, "tests": [] }]
-        },
         {
           "id": "playbook-u13",
           "slug": "playbook-u13",
           "title": "Only the server may write commands; services may only report (2026-11-15)",
           "isPlanned": true,
-          "line": 95,
-          "body": "**Situation.** Every service polls the command channels. If any service could post to\n`scheduler.stop-all`, one compromised or buggy service could stop the jobs of all the others.\n\n**In NestJS.** Not applicable: there is no such protocol. A hand-made one usually trusts whatever\nreaches the internal network.\n\n**What Leyyo offers.** A module reserves the channels it writes (`hookChannels.reserve`); a post\nto one is refused with `HookChannelReservedError` (403) whoever sends it. Credentials are split:\nservices report with `HOOK_TOKENS` / `HOOK_API_KEYS`, and only operator credentials\n(`HOOK_OPERATOR_TOKENS`, `HOOK_OPERATOR_API_KEYS`) pass the routes that queue commands\n(`HookOperatorAuth`). With no credentials the routes are open only on a developer machine\n(`IS_LOCAL=true`); anywhere else the start fails (`leyyo.playbook.hook.no-credentials`).\n\n**What it brings.**\n\n- A service token can never become a command; the panel is the only writer.\n- No \"open by accident\" in production: missing credentials stop the start, not the first request.\n- The audit finding (3, 5.1) that a post to a command channel was relayed to every service is\n  closed by construction, not by a convention.",
+          "line": 9,
+          "body": "**Situation.** Every service polls the command channels. If any service could post to\n`scheduler.stop-all`, one compromised or buggy service could stop the jobs of all the others.\n\n**In NestJS.** Not applicable: there is no such protocol. A hand-made one usually trusts whatever\nreaches the internal network.\n\n**What Leyyo offers.** The code of an area reserves the channels it writes (`hookChannels.reserve`); a post\nto one is refused with `HookChannelReservedError` (403) whoever sends it. Credentials are split:\nservices report with `HOOK_TOKENS` / `HOOK_API_KEYS`, and only operator credentials\n(`HOOK_OPERATOR_TOKENS`, `HOOK_OPERATOR_API_KEYS`) pass the routes that queue commands\n(`HookOperatorAuth`). With no credentials the routes are open only on a developer machine\n(`IS_LOCAL=true`); anywhere else the start fails (`leyyo.playbook.hook.no-credentials`).\n\n**What it brings.**\n\n- A service token can never become a command; the panel is the only writer.\n- No \"open by accident\" in production: missing credentials stop the start, not the first request.\n- The audit finding (3, 5.1) that a post to a command channel was relayed to every service is\n  closed by construction, not by a convention.",
           "labels": [{ "id": "playbook-u13", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -31268,85 +31243,16 @@
           "slug": "playbook-u14",
           "title": "Signed commands and signed reports (decided 2026-11-15)",
           "isPlanned": true,
-          "line": 119,
-          "body": "**Situation.** A command travels through a broker or a poll and is applied later by a pod. The pod\nmust know the command came from the hub and is not old; the hub must know a report came from a\nreal service.\n\n**In NestJS.** Nothing built in; `@nestjs/microservices` carries messages without signatures. A\nteam adds HMAC by hand per transport.\n\n**What Leyyo offers.** With `HUB_SIGNING_KEY` (an Ed25519 private key only the server holds) every\ncommand and every answer is signed (`hubSigning.sign`); services hold only the public\n`HUB_VERIFY_KEY`, which can check but never sign. With `HUB_REPORT_KEY`, an event or request\nwithout a valid report signature is refused (`HookReportRefusedError`, 401). A service drops a\ncommand older than `HUB_SIGNATURE_MAX_AGE_MS` (5 minutes).\n\n```bash\nopenssl genpkey -algorithm ed25519 -out hub.pem   # HUB_SIGNING_KEY of the server (secret)\nopenssl pkey -in hub.pem -pubout                  # HUB_VERIFY_KEY of every service\nopenssl rand -base64 48                           # HUB_REPORT_KEY of the server and the services\n```\n\n**What it brings.**\n\n- A stolen service secret cannot forge a command: the services never hold the signing key.\n- A pod that polls late never applies an old command (replay window of 5 minutes).\n- The same protection over HTTP and over a broker.",
+          "line": 33,
+          "body": "**Situation.** A command travels through a broker or a poll and is applied later by a pod. The pod\nmust know the command came from the hub and is not old; the hub must know a report came from a\nreal service.\n\n**In NestJS.** Nothing built in; `@nestjs/microservices` carries messages without signatures. A\nteam adds HMAC by hand per transport.\n\n**What Leyyo offers.** With `HUB_SIGNING_KEY` (an Ed25519 private key only the server holds) every\ncommand and every answer is signed (`hubSigning.sign`); services hold only the public\n`HUB_VERIFY_KEY`, which can check but never sign. With `HUB_REPORT_KEY`, an event or request\nwithout a valid report signature is refused (`HookReportRefusedError`, 401). A service drops a\ncommand older than `HUB_SIGNATURE_MAX_AGE_MS` (5 minutes).\n\n```bash\nopenssl genpkey -algorithm ed25519 -out hub.pem   # HUB_SIGNING_KEY of the server (secret)\nopenssl pkey -in hub.pem -pubout                  # HUB_VERIFY_KEY of every service\nopenssl rand -base64 48                           # HUB_REPORT_KEY of the server and the services\n```\n\n**What it brings.**\n\n- A stolen service secret cannot forge a command: the services never hold the signing key.\n- A pod that polls late never applies an old command (replay window of 5 minutes).",
           "labels": [{ "id": "playbook-u14", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u15",
-          "slug": "playbook-u15",
-          "title": "One contract over HTTP polls or a broker (2026-11-08)",
-          "isPlanned": true,
-          "line": 148,
-          "body": "**Situation.** Some services can reach the central server only over HTTP; others already share a\nNATS or RabbitMQ cluster and should not poll. The server must serve both without two code paths.\n\n**In NestJS.** `@nestjs/microservices` gives transports, but each handler is bound to one\ntransport's patterns, and HTTP polling with cursors and consumer groups is not one of them.\n\n**What Leyyo offers.** The same routes for every area (`POST /leyyo/hooks/{channel}`,\n`.../request`, `GET /leyyo/hooks/{channel}?mode=&group=&after=`), with broadcast and shared polls.\nWith `HOOK_BROKER_DRIVER=nats` or `rabbitmq` the server also consumes `leyyo.{channel}` and\nanswers requests on `leyyo.{channel}.reply`, through the two halves `@leyyo/broker` gives a\nserver, `brokerHookTransport` and `brokerHookReplier`. A service switches with one line:\n`brokerHookTransport(brokers.get())` instead of `httpHookTransport(...)`.\n\n**What it brings.**\n\n- Shared polls: one item reaches one poll of a group (at most once); broadcast polls reach every\n  pod, with no state kept per instance.\n- Request/reply over both transports, with a refusal revived as its Leyyo error class on the\n  client side.\n- Modules never touch a route or a topic, so a new transport changes no module.",
-          "labels": [{ "id": "playbook-u15", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u16",
-          "slug": "playbook-u16",
-          "title": "Areas plug in as modules on a plumbing that knows none (2026-11-08)",
-          "isPlanned": true,
-          "line": 173,
-          "body": "**Situation.** Today the server handles data sources and the scheduler; tomorrow entity search\ndocuments and i18n texts. Each new area must not mean editing the routes or the broker code.\n\n**In NestJS.** Modules exist, but a team would still write a controller and a consumer per area.\n\n**What Leyyo offers.** `hookChannels` is the plumbing; a module registers its channels and writes\ncommands, nothing more:\n\n```ts\nhookChannels.onEvent('scheduler.started', (data, sender) => registry.run('started', data, sender));\nhookChannels.onRequest('scheduler.jobs', (data) => registry.jobs(serviceOf(data)));\nhookChannels.reserve('scheduler.stop-all');\nawait hookChannels.write('scheduler.trigger-job', command);\n```\n\nA channel no module handles is a relay between services (one sends, another polls); a poll never\ncreates one.\n\n**What it brings.**\n\n- A new area is a folder with one `register()`; routes, auth, signing and broker come for free.\n- Wire data is checked field by field; a malformed event is dropped with a warning, never trusted\n  from its type.",
-          "labels": [{ "id": "playbook-u16", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u17",
-          "slug": "playbook-u17",
-          "title": "Bounded memory, with every drop counted (2026-11-08)",
-          "isPlanned": true,
-          "line": 201,
-          "body": "**Situation.** Pod names change on every deployment. A registry keyed by pod grows forever unless\nsomething forgets old pods, and a silent drop hides problems.\n\n**In NestJS.** Not applicable; a hand-made registry usually forgets this until it runs out of\nmemory.\n\n**What Leyyo offers.** Everything the server keeps is bounded by count or age, each with a key:\nitems per channel (`HOOK_RETENTION`), relay channels, poll groups (`HOOK_MAX_GROUPS`,\n`HOOK_GROUP_IDLE_MS`), drained and silent pods (`REGISTRY_DRAINED_POD_TTL_MS`,\n`REGISTRY_SILENT_POD_TTL_MS`), runs and connections. `RegistryPruner` prunes on a timer and every\nread prunes too; what is dropped is logged and counted (`dropped` of `hookChannels`,\n`schedulerRegistry`, `sourceRegistry`).\n\n**What it brings.**\n\n- Safe to run for months through many deployments.\n- A dropped group or a restarted server reads again from the oldest item kept: an item may come\n  twice, never be skipped.\n\n**Why it is shaped this way.** It is a reference of the contract, not a product: everything is in\nmemory, and one process serves everything. Persistence is planned (below).",
-          "labels": [{ "id": "playbook-u17", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u18",
-          "slug": "playbook-u18",
-          "title": "Modules for entity search documents and i18n texts (planned, todo [1])",
-          "isPlanned": true,
-          "line": 227,
-          "body": "Planned: two more modules on `hookChannels`. The entity module takes the search documents of\nleyyo/entity-mono, which are sent with `deliver` instead of `emit` (the sender waits and retries,\nso they are never lost); the i18n module takes the texts of the services. Left for the end of the\nleyyo work.",
-          "labels": [{ "id": "playbook-u18", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u19",
-          "slug": "playbook-u19",
-          "title": "Persistence and replicas (planned, todo [3])",
-          "isPlanned": true,
-          "line": 236,
-          "body": "Planned: keep the registry and the channels in a store and share the shared-poll cursors between\nreplicas, so a restart forgets nothing and the server can run as more than one pod. Today a\nrestart forgets every connection, job, run and queued command.",
-          "labels": [{ "id": "playbook-u19", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u20",
-          "slug": "playbook-u20",
-          "title": "Kafka as the hook broker (2026-12-18)",
-          "isPlanned": false,
-          "line": 244,
-          "body": "**Situation.** The services of a company already send their events over Kafka; the hook server\nshould take their reports there too instead of asking for NATS or RabbitMQ.\n\n**In NestJS.** A Kafka microservice (`Transport.KAFKA`) is started next to the HTTP one, with its\nown consumer setup; each `@EventPattern` joins the same group, and the start waits for nothing.\n\n**What Leyyo offers.** `HOOK_BROKER_DRIVER=kafka` attaches `BrokerKafka` of `@leyyo/broker-kafka`\nwith its `BROKER_KAFKA_*` keys, loaded only then. The broker side subscribes to every channel at\nonce, so the group joins of Kafka, seconds each, end within the ready hook; a subscription that\nfails fails the start and the ones already made are stopped.",
-          "labels": [
-            {
-              "id": "playbook-u20",
-              "kind": "use-case",
-              "text": null,
-              "tests": [
-                {
-                  "id": "playbook-t142",
-                  "name": "are made at once; one that fails fails the start and the others are stopped",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-broker-subscribe.test.ts",
-                  "line": 27
-                }
-              ]
-            }
-          ]
         },
         {
           "id": "playbook-u21",
           "slug": "playbook-u21",
           "title": "Tracing the playbook services (2026-12-18)",
           "isPlanned": false,
-          "line": 259,
+          "line": 61,
           "body": "**Situation.** An example service should show what a real one sends to a tracing backend: a span\nper call, continued across services, with the libraries below it.\n\n**In NestJS.** The OpenTelemetry SDK is set up by hand in a `tracing.ts` loaded before the\napplication (`--require` or `--import`), with the instrumentations chosen one by one; the span\nnames and attributes are those of the instrumentations, not of the application's handlers.\n\n**What Leyyo offers.** Both playbook services start with `--import @leyyo/app-otel/register`\n(their `dev` and `start` scripts) and import `@leyyo/app-otel` in `src/main.ts`. `OtelHost` joins\nthe lifecycle like any injectable: every handler call is a span named after its handler or route,\nwith the attribute names the log lines use, and the OTLP endpoint comes from the `OTEL_*` keys of\nthe specification. A missing Collector fails no start; the stop warns once that the spans were not\nflushed.",
           "labels": [
             {
@@ -31370,151 +31276,9 @@
           "slug": "playbook-u22",
           "title": "The orders example shows DI and the test kit (2026-11-19)",
           "isPlanned": true,
-          "line": 277,
+          "line": 79,
           "body": "**Situation.** A service's store is reached by its controller, and its tests replace the store\nwith a fake, or run a handler without a server, without undoing every singleton by hand.\n\n**In NestJS.** The store is a provider in a module, injected through the constructor; a test builds\n`Test.createTestingModule(...)`, replaces it with `overrideProvider(OrderStore).useValue(fake)`,\nand starts the application (supertest) to reach the routes.\n\n**What Leyyo offers.** `OrderStore` of `@leyyo/playbook-orders` is an `@Injectable()`, and the controller takes\nit with `@Inject(OrderStore) private accessor _store!: OrderStore`, resolved at its first read. The\ntests use `vitestKit.useTestApp({ config, http, overrides })` of `@leyyo/test`: config only from\nthe values given, the in-memory server of the kit (`app.inject`), and\n`overrides: [{ key: OrderStore, provider: { useValue: store } }]` for a fake store that serves the\norders of `veloFactories.orders` (`test/fake-store.test.ts`). `app.call(OrdersController, 'one',\ninput)` runs the handler through its checks, validation and output whitelist without a server.\n\n**What it brings.** No port, no `startOnFreePort` and no list of seven resets: stopping the test\napplication runs every reset registered in `testResets`. The override reads like Nest's, and the\nsame file shows a call with and without the `Api-Key` the check reads.",
           "labels": [{ "id": "playbook-u22", "kind": "use-case", "text": null, "tests": [] }]
-        },
-        {
-          "id": "playbook-u157",
-          "slug": "playbook-u157",
-          "title": "The hook server survives a restart (2026-12-23)",
-          "isPlanned": false,
-          "line": 300,
-          "body": "**Situation.** An operator turned the checkout routes off for a migration and set `debug` on one\nclass of the billing service. The hook server is deployed again an hour later. A billing pod that\nstarts after that asks for its levels and its maintenances; a command queued for a pod that polls\nevery few seconds was not read yet. With everything in memory the new process answers \"nothing\",\nthe pod opens the routes in the middle of the migration, and the queued command is gone.\n\n**In NestJS.** There is no such server to compare; a team that builds one writes its own tables\nfor the queued commands and the settings, and decides per feature what is stored.\n\n**What Leyyo offers.** The server keeps its state in two stores behind contracts, attached by the\napplication as every Leyyo area does (leyyo/common-mono `docs/stores.md`): memory for one process\nand for tests, the system records of `@leyyo/record` for anything that must stay.\n\n```ts\nHookStoreRecords.create().configure({ store: 'main' }).attach();\n// or, by config: HOOK_STORE_DRIVER=postgres with the SQL_POSTGRES_* keys\n```\n\nThe items of the channels and the cursors of the shared-poll groups are records; each module\nwrites what it changes through to the registry store and builds its copy from it at the start.\n\n**What it brings.** After a restart the pods get the same maintenances, levels and rules, the\nversions of new commands go on above the old ones, the queued commands are still on their\nchannels, and the panel still lists the pods, runs and connections. Memory stays the default on a\ndeveloper machine (`development`, `test`); anywhere else it must be chosen with a reason\n(`HOOK_STORE_MEMORY_REASON`, or `memory: { reason }` of `hookStores.attachMemory`), so\nnobody runs a server in production that forgets its maintenances without having decided so.\n\n**Why it is shaped this way.** The modules answer hot reads (the rule of every raised error) from\ntheir own maps, so the maps stay and the store is written through and loaded from, instead of\nevery read going to the database. The error counts are statistics since the start and are not\nstored.",
-          "labels": [
-            {
-              "id": "playbook-u157",
-              "kind": "use-case",
-              "text": null,
-              "tests": [
-                {
-                  "id": "playbook-t144",
-                  "name": "a restart keeps the items and the cursor of a group",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 144
-                },
-                {
-                  "id": "playbook-t153",
-                  "name": "a restart keeps what the operators set, and the versions go on above the old ones",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 362
-                },
-                {
-                  "id": "playbook-t154",
-                  "name": "a restart keeps the pods, jobs and runs of the schedulers and the connections",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 392
-                },
-                {
-                  "id": "playbook-t156",
-                  "name": "memory stores are refused outside a developer machine, development and test, unless a reason is stated",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 464
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "playbook-u158",
-          "slug": "playbook-u158",
-          "title": "Replicas of the hook server hand each command to one pod (2026-12-23)",
-          "isPlanned": false,
-          "line": 337,
-          "body": "**Situation.** The hook server runs as two replicas behind a load balancer. Three pods of the\nbilling service poll `scheduler.trigger-job` as one group (`mode=shared`): a trigger must run\nonce. The polls land on either replica. If each replica kept the group's cursor itself, both would\nhand the same trigger out, and a job would run twice; if they shared it carelessly (read, then\nwrite), two polls at the same moment would still both get it, or a cursor would jump over an item\nthat another replica was just writing.\n\n**In NestJS.** Nothing comparable; a team would reach for a broker's consumer groups, which is\nwhat the broker transport of the hooks is for. The HTTP transport exists for services without a\nbroker, and it needs the same promise.\n\n**What Leyyo offers.** On the records store the replicas share one sequence per channel and one\ncursor per group, with two atomic steps built from what every record store has\n(`insertIfAbsent` and writes by revision):\n\n- an item of number `n` is the record of the key `(channel, n)`; a writer inserts at the first\n  free number, so `n` exists only once `n - 1` does and a read never passes an item that is still\n  to come;\n- a shared poll reads the cursor with its revision and writes the new cursor at that revision\n  before it answers; the replica that loses reads again.\n\n**What it brings.** Each item reaches one poll of the group, whichever replica answers, and none\nis passed over; a relay channel between two services keeps its order across replicas. What the\noperators set is read from the store before a pod is answered, so both replicas answer alike.\n\n**Why it is shaped this way.** A counter record plus item records is the obvious design and is\nwrong: between the counter and the item a reader passes the missing number. Making the item's own\nkey the claim removes that moment. The pods, runs and connections of the registries are exact\nbetween replicas too, in their own way (the next use case).",
-          "labels": [
-            {
-              "id": "playbook-u158",
-              "kind": "use-case",
-              "text": null,
-              "tests": [
-                {
-                  "id": "playbook-t145",
-                  "name": "two replicas that append at once give every item its own number, without a hole",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 168
-                },
-                {
-                  "id": "playbook-t146",
-                  "name": "two replicas that poll one group while items are written hand each item out once, and none is passed over",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 187
-                },
-                {
-                  "id": "playbook-t150",
-                  "name": "a read that misses an item in the middle stops before the hole, and the cursor waits there",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 299
-                },
-                {
-                  "id": "playbook-t155",
-                  "name": "what another replica wrote is answered here: a pod that asks gets the rule and the version of the last change",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-stores.test.ts",
-                  "line": 434
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "playbook-u170",
-          "slug": "playbook-u170",
-          "title": "Two replicas of the hook server tell one story about a pod (2026-12-23)",
-          "isPlanned": false,
-          "line": 371,
-          "body": "**Situation.** The hook server runs as two replicas behind one address. A billing pod announces\nits jobs; the request lands on replica A. Two seconds later its first heartbeat lands on replica\nB, then the start of a run. B has not read the store since the announcement. If each replica\nwrote the pod as its own copy knows it, B would write a pod that never announced (no\n`announcedAt`), file the run under the service `unknown`, and a `closed` event of a connection\nthat A saw open would be dropped by B as \"never opened\". With both replicas dropping the oldest\npods over the bound from their own copies, the panel would show fewer pods than the bound allows,\nand a different set after every refresh.\n\n**In NestJS.** Nothing comparable ships; a team that scales such a registry out moves the state\nto a database and usually writes whole rows from each instance (the last write wins), or puts a\nlock around every event.\n\n**What Leyyo offers.** The registry store of the server has one more step, built on `modify` of\n`@leyyo/record` (a read and a write at the revision read, again on a lost race):\n\n```ts\nawait store.modify('scheduler-pod', pod, (current) => ({\n  ...current, // what the announcement told, whichever replica took it\n  lastBeatAt: at,\n}));\n```\n\nEvery event of a scheduler, a connection or a logger declaration changes its entity that way, and\nthe replica's copy takes what the store holds afterwards. The bounds are counted in the store and\nthe oldest entries are removed only while they are still as they were listed; a prune forgets a\npod only while it is still aged out in the store.\n\n**What it brings.** Whichever replica takes an event, the result is the one a single server\nwould have reached: the pod keeps its announcement, the run has its service, a finished run is\nnot set back to running by a late progress event, and the store keeps exactly the bound. An\nevent is answered only once its change is in the store, so a transport that got no answer sends\nit again.\n\n**Why it is shaped this way.** The reads stay on the copy (the panel lists thousands of pods; a\nprune walks all of them), only the writes moved: a copy may be behind, but nothing is ever\nwritten from it. A service and its pods are separate entries, so a service is removed only at\nthe stamp it was read with, and an announcement stamps it again after its pod is written; that\ncloses the one race two entries leave open, without a lock and without putting every pod of a\nservice into one contended record. The error counts stay per replica on purpose: a shared count\nis a contended write per raised error, at its worst during an incident (`docs/design.md`, 4.4).\n\nplaybook-t165, playbook-t166, playbook-t167, playbook-t168, playbook-t169",
-          "labels": [
-            {
-              "id": "playbook-u170",
-              "kind": "use-case",
-              "text": null,
-              "tests": [
-                {
-                  "id": "playbook-t160",
-                  "name": "a beat or a drain taken by a replica that never loaded the pod merges with what the other took",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-replicas.test.ts",
-                  "line": 200
-                },
-                {
-                  "id": "playbook-t161",
-                  "name": "a run taken by a replica that never loaded its pod lands under its service, and no event replaces a later one",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-replicas.test.ts",
-                  "line": 249
-                },
-                {
-                  "id": "playbook-t162",
-                  "name": "REGISTRY_MAX_PODS and REGISTRY_MAX_RUNS hold in the store when two replicas take new pods and runs at once",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-replicas.test.ts",
-                  "line": 302
-                },
-                {
-                  "id": "playbook-t163",
-                  "name": "a prune forgets a pod only while it is still aged out in the store, and a service only while the store has no pod of it",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-replicas.test.ts",
-                  "line": 338
-                },
-                {
-                  "id": "playbook-t164",
-                  "name": "a service found without a pod is not forgotten when another replica takes an announcement of it meanwhile",
-                  "package": "@leyyo/playbook-hook",
-                  "file": "workspaces/hook/test/hook-replicas.test.ts",
-                  "line": 373
-                }
-              ]
-            }
-          ]
         }
       ]
     },

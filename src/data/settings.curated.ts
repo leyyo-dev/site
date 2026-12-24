@@ -198,9 +198,9 @@ out('result.error.name', result?.error?.name);`,
   {
     id: 'audit',
     level: 'scale',
-    label: 'What the central application sees, and the record of changes',
+    label: 'What the central application sees, and the log of changes',
     summary:
-      'The settings server and the hub never offer what can not change: `settingsChanges.schema()` lists every section with its fields, each marked sealed, secret or open (open: someone listens to it), and the config area of the hub declares it when the service starts. Every change that applied or was rolled back is kept in `audit`, the newest `CHANGE_AUDIT_LIMIT` (1000), with who made it, why, the correlation id of the call and the values before and after (secrets masked), and each is written to the log, so a value that changed is never a mystery.',
+      'The settings server and the hub never offer what can not change: `settingsChanges.schema()` lists every section with its fields, each marked sealed, secret or open (open: someone listens to it), and the config area of the hub declares it when the service starts. Every change that applied or was rolled back is written to the log with who made it and why (secrets masked; `changed while running`, `change rolled back`), and its outcome is in the results of `apply`, so a value that changed is never a mystery. Nothing is kept in the service: a history is the log lines, or the results the hub reports.',
     examples: [
       {
         id: 'settings-audit',
@@ -214,22 +214,6 @@ import { settingsChanges } from '@leyyo/app-config';
 
 const deposit = settingsChanges.schema().find((section) => section.fqn === 'velo.shop.DepositSettings');
 out('deposit.fields', deposit?.fields); // isOpen: someone listens, so a change takes effect`,
-      },
-      {
-        id: 'settings-audit-record',
-        title: 'Answer “who changed the late fee?”',
-        intro:
-          'Support asked whether the late fee had really been set to 80. The record answers: the changes that reached the values this week, the cart limit, the grace period and the fee taken back. The refused one never reached them, so it is not there.',
-        kind: 'run',
-        logs: false,
-        code: `// src/admin/settings-history.ts
-import { settingsChanges } from '@leyyo/app-config';
-
-out('sections', settingsChanges.audit.map((entry) => entry.section));
-
-const last = settingsChanges.audit.at(-1);
-out('last.outcome', last?.outcome);
-out('last.changes', last?.changes);`,
       },
     ],
     nest: 'Nothing kept: who changed what is the log of whatever tool changed it.',

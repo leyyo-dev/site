@@ -14,42 +14,42 @@
     "branches": 85.8
   },
   "@leyyo/app-config": {
-    "version": "2.0.25",
-    "lines": 96.8,
-    "statements": 96.7,
-    "functions": 95,
-    "branches": 89.3
+    "version": "2.0.26",
+    "lines": 96.7,
+    "statements": 96.6,
+    "functions": 94.9,
+    "branches": 89.2
   },
   "@leyyo/app-config-aws": {
-    "version": "2.0.4",
+    "version": "2.0.5",
     "lines": 100,
     "statements": 100,
     "functions": 100,
     "branches": 92.9
   },
   "@leyyo/app-config-azure": {
-    "version": "2.0.4",
+    "version": "2.0.5",
     "lines": 100,
     "statements": 100,
     "functions": 100,
     "branches": 83.3
   },
   "@leyyo/app-config-client": {
-    "version": "2.0.20",
+    "version": "2.0.21",
     "lines": 94.6,
     "statements": 95,
     "functions": 92.9,
     "branches": 81.6
   },
   "@leyyo/app-config-gcp": {
-    "version": "2.0.4",
+    "version": "2.0.5",
     "lines": 100,
     "statements": 100,
     "functions": 100,
     "branches": 90
   },
   "@leyyo/app-config-vault": {
-    "version": "2.0.3",
+    "version": "2.0.4",
     "lines": 100,
     "statements": 100,
     "functions": 100,
@@ -63,7 +63,7 @@
     "branches": 96.7
   },
   "@leyyo/app-hub": {
-    "version": "2.0.26",
+    "version": "2.0.27",
     "lines": 93.4,
     "statements": 94.1,
     "functions": 98.1,
@@ -651,11 +651,11 @@
     "branches": 80.9
   },
   "@leyyo/core": {
-    "version": "2.0.281",
+    "version": "2.0.282",
     "lines": 93.4,
     "statements": 93.5,
     "functions": 94.6,
-    "branches": 86.7
+    "branches": 86.8
   },
   "@leyyo/cqrs": {
     "version": "2.0.18",
@@ -1246,7 +1246,7 @@
     "branches": 34.4
   },
   "@leyyo/graphql": {
-    "version": "2.0.52",
+    "version": "2.0.54",
     "lines": 94.5,
     "statements": 94.4,
     "functions": 93.2,

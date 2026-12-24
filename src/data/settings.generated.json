@@ -56,20 +56,6 @@
         "code": "[\n  {\n    \"field\": \"graceMinutes\",\n    \"key\": \"graceMinutes\",\n    \"isSealed\": false,\n    \"isSecret\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"lateFeeEur\",\n    \"key\": \"lateFeeEur\",\n    \"isSealed\": false,\n    \"isSecret\": false,\n    \"isOpen\": true\n  },\n  {\n    \"field\": \"currency\",\n    \"key\": \"currency\",\n    \"isSealed\": true,\n    \"isSecret\": false,\n    \"isOpen\": false\n  }\n]"
       }
     ],
-    "settings-audit-record": [
-      {
-        "label": "sections",
-        "code": "[\n  \"velo.shop.CartSettings\",\n  \"velo.shop.DepositSettings\",\n  \"velo.shop.DepositSettings\"\n]"
-      },
-      {
-        "label": "last.outcome",
-        "code": "\"rolled-back\""
-      },
-      {
-        "label": "last.changes",
-        "code": "{\n  \"lateFeeEur\": {\n    \"previous\": 9,\n    \"next\": 80\n  }\n}"
-      }
-    ],
     "settings-remote": [
       {
         "label": "closingHour",
