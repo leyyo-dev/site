@@ -10815,14 +10815,6 @@
           "initial": "[]",
           "isOptional": false,
           "isSecret": true
-        },
-        {
-          "name": "shouldReadUnboundSignatures",
-          "env": "CALLER_COOKIE_SHOULD_READ_UNBOUND_SIGNATURES",
-          "type": "boolean",
-          "initial": "true",
-          "isOptional": false,
-          "isSecret": false
         }
       ]
     },

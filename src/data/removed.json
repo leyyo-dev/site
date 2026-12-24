@@ -1214,6 +1214,28 @@
   ],
   "envKeys": [
     {
+      "key": "CALLER_COOKIE_SHOULD_READ_UNBOUND_SIGNATURES",
+      "package": "@leyyo/caller-cookie",
+      "removedIn": "2.0.19",
+      "last": {
+        "key": "CALLER_COOKIE_SHOULD_READ_UNBOUND_SIGNATURES",
+        "field": {
+          "name": "shouldReadUnboundSignatures",
+          "env": "CALLER_COOKIE_SHOULD_READ_UNBOUND_SIGNATURES",
+          "type": "boolean",
+          "initial": "true",
+          "isOptional": false,
+          "isSecret": false
+        },
+        "section": {
+          "name": "CallerCookieConfig",
+          "fqn": "leyyo.caller.CallerCookieConfig",
+          "package": "@leyyo/caller-cookie",
+          "prefix": "CALLER_COOKIE"
+        }
+      }
+    },
+    {
       "key": "HISTORY_REMOTE_BASE_URL",
       "package": "@leyyo/history-contracts",
       "removedIn": "its last version",
