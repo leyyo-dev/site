@@ -4382,32 +4382,6 @@
       "tests": "nvl-t617"
     },
     {
-      "id": "soft-delete-trash-list",
-      "topic": "soft-delete",
-      "title": "Soft delete and restore",
-      "page": "/measured-soft-delete/",
-      "criterion": "listing deleted rows",
-      "leyyoRow": "-",
-      "nestRow": "nest-typeorm",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "`GET /bikes/trash` vs `find({ withDeleted: true })`",
-      "tests": "nvl-t632"
-    },
-    {
-      "id": "soft-delete-trash-security",
-      "topic": "soft-delete",
-      "title": "Soft delete and restore",
-      "page": "/measured-soft-delete/",
-      "criterion": "the trash list without a security setup",
-      "leyyoRow": "-",
-      "nestRow": "nest-typeorm",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "403 until a provider grants it vs open",
-      "tests": "nvl-t632"
-    },
-    {
       "id": "soft-delete-permanent-delete",
       "topic": "soft-delete",
       "title": "Soft delete and restore",
@@ -4451,12 +4425,12 @@
       "topic": "soft-delete",
       "title": "Soft delete and restore",
       "page": "/measured-soft-delete/",
-      "criterion": "soft delete, recover, 404s and list from one option",
+      "criterion": "code of the soft delete; the community row adds recover and the deleted list",
       "leyyoRow": "-",
       "nestRow": "nest-dataui-crud",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "20 files, 207 lines vs 8 files, 81 lines, bikes only",
+      "figure": "19 files, 194 lines vs 8 files, 81 lines, bikes only",
       "tests": "nvl-t622, nvl-t627, nvl-t628, nvl-t629, nvl-t632, nvl-t637, nvl-t639"
     },
     {
@@ -4464,12 +4438,12 @@
       "topic": "soft-delete",
       "title": "Soft delete and restore",
       "page": "/measured-soft-delete/",
-      "criterion": "a second delete, a restore of a live bike, a missing id",
+      "criterion": "a second delete, a missing id",
       "leyyoRow": "-",
       "nestRow": "nest-typeorm",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "404 vs 200 and 201",
+      "figure": "404 vs 200",
       "tests": "nvl-t628, nvl-t629"
     },
     {
@@ -4490,13 +4464,13 @@
       "topic": "soft-delete",
       "title": "Soft delete and restore",
       "page": "/measured-soft-delete/",
-      "criterion": "the SKU of a deleted bike; a restore into a taken SKU",
+      "criterion": "the SKU of a deleted bike",
       "leyyoRow": "-",
       "nestRow": "nest-typeorm",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "201; 409 naming `sku` vs 500; 500",
-      "tests": "nvl-t630, nvl-t631, nvl-t638"
+      "figure": "201 vs 500",
+      "tests": "nvl-t630, nvl-t638"
     },
     {
       "id": "soft-delete-rental-of-deleted",
@@ -4510,32 +4484,6 @@
       "margin": "large",
       "figure": "422 vs 201",
       "tests": "nvl-t626"
-    },
-    {
-      "id": "soft-delete-who-deleted",
-      "topic": "soft-delete",
-      "title": "Soft delete and restore",
-      "page": "/measured-soft-delete/",
-      "criterion": "who deleted, and when",
-      "leyyoRow": "-",
-      "nestRow": "nest-typeorm",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "user, route, time vs time only, shifted by the UTC offset",
-      "tests": "nvl-t633"
-    },
-    {
-      "id": "soft-delete-trash-only-deleted",
-      "topic": "soft-delete",
-      "title": "Soft delete and restore",
-      "page": "/measured-soft-delete/",
-      "criterion": "the trash holds only deleted records",
-      "leyyoRow": "-",
-      "nestRow": "nest-dataui-crud",
-      "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "only deleted, paged vs live rows mixed in",
-      "tests": "nvl-t632"
     },
     {
       "id": "soft-delete-reads-hidden",
@@ -4562,19 +4510,6 @@
       "margin": "-",
       "figure": "does not leak vs does not leak",
       "tests": "nvl-t625"
-    },
-    {
-      "id": "soft-delete-restore",
-      "topic": "soft-delete",
-      "title": "Soft delete and restore",
-      "page": "/measured-soft-delete/",
-      "criterion": "restore",
-      "leyyoRow": "-",
-      "nestRow": "nest-typeorm",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "back vs back",
-      "tests": "nvl-t627"
     },
     {
       "id": "soft-delete-sql-by-hand",

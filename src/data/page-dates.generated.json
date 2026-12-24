@@ -117,7 +117,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/config/": {
       "title": "Config",
@@ -207,7 +207,7 @@
       "title": "Document stores",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -459,7 +459,7 @@
       "title": "The manifest of a package",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/measured-abort/": {
       "title": "Measured: The client leaves mid-request",
@@ -476,8 +476,8 @@
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-config/": {
       "title": "Measured: Config",
@@ -488,14 +488,14 @@
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
-      "updated": "2026-12-12",
-      "at": 1797074830
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -542,8 +542,8 @@
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -554,14 +554,14 @@
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
       "published": "2026-12-03",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
-      "updated": "2026-12-12",
-      "at": 1797074830
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -584,26 +584,26 @@
     "/measured-list/": {
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
-      "updated": "2026-12-10",
-      "at": 1796905919
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796337952
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -614,8 +614,8 @@
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -644,8 +644,8 @@
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
@@ -680,8 +680,8 @@
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
@@ -716,8 +716,8 @@
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796337952
+      "updated": "2026-12-24",
+      "at": 1798099403
     },
     "/measured-upload/": {
       "title": "Measured: A file upload",
@@ -747,7 +747,7 @@
       "title": "MQTT",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/newsletter/": {
       "title": "Newsletter",
@@ -765,13 +765,13 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/orm/": {
       "title": "ORM adapters",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -795,7 +795,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/packages/": {
       "title": "Packages",
@@ -945,7 +945,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798092975
+      "at": 1798093140
     },
     "/standards/": {
       "title": "Standards the code follows",
