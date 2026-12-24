@@ -32,14 +32,14 @@
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798015971
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/bucket/": {
       "title": "Object storage",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798015971
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/business-rules/": {
       "title": "Rules",
@@ -116,8 +116,8 @@
     "/common-mistakes/": {
       "title": "Common mistakes",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/config/": {
       "title": "Config",
@@ -152,8 +152,8 @@
     "/data-sources/": {
       "title": "How data sources work",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798015971
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -206,8 +206,8 @@
     "/document/": {
       "title": "Document stores",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798000882
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -242,8 +242,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798000882
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -374,8 +374,8 @@
     "/iam/": {
       "title": "Security",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798049615
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -536,8 +536,8 @@
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -572,8 +572,8 @@
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -674,8 +674,8 @@
     "/measured-soak/": {
       "title": "Measured: A soak test: an hour of steady load",
       "published": "2026-12-12",
-      "updated": "2026-12-12",
-      "at": 1797089617
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
@@ -764,8 +764,8 @@
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -783,7 +783,7 @@
       "title": "Outbox",
       "published": "2026-12-07",
       "updated": "2026-12-23",
-      "at": 1798057785
+      "at": 1798057899
     },
     "/overrider/": {
       "title": "Overrider",
@@ -794,8 +794,8 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/packages/": {
       "title": "Packages",
@@ -866,8 +866,8 @@
     "/records/": {
       "title": "Records",
       "published": "2026-12-07",
-      "updated": "2026-12-23",
-      "at": 1798015971
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
@@ -1130,8 +1130,8 @@
     "/webhook-receivers/": {
       "title": "Receiving webhooks",
       "published": "2026-11-26",
-      "updated": "2026-11-26",
-      "at": 1795725097
+      "updated": "2026-12-24",
+      "at": 1798089204
     },
     "/webhook-routes/": {
       "title": "Webhook routes",
@@ -1179,7 +1179,7 @@
       "title": "Work after the answer",
       "published": "2026-11-28",
       "updated": "2026-12-23",
-      "at": 1798057785
+      "at": 1798057899
     }
   }
 }

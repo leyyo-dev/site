@@ -523,9 +523,9 @@
     {
       "target": "DynamoDB Local (amazon/dynamodb-local:latest)",
       "kind": "emulator",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "result": "pass",
-      "tests": 56,
+      "tests": 65,
       "repo": "document-mono"
     }
   ],
@@ -533,9 +533,9 @@
     {
       "target": "Firestore emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
       "kind": "emulator",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "result": "pass",
-      "tests": 43,
+      "tests": 53,
       "repo": "document-mono"
     }
   ],
@@ -543,13 +543,53 @@
     {
       "target": "MongoDB 8 (mongo:8)",
       "kind": "container",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "result": "pass",
-      "tests": 53,
+      "tests": 63,
       "repo": "document-mono"
     }
   ],
   "@leyyo/entity": [
+    {
+      "target": "DynamoDB Local (amazon/dynamodb-local:latest)",
+      "kind": "emulator",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 233,
+      "repo": "entity-mono"
+    },
+    {
+      "target": "Firestore emulator (gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators)",
+      "kind": "emulator",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 233,
+      "repo": "entity-mono"
+    },
+    {
+      "target": "MongoDB 8 (mongo:8)",
+      "kind": "container",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 233,
+      "repo": "entity-mono"
+    },
+    {
+      "target": "MySQL 8.4 (mysql:8.4)",
+      "kind": "container",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 237,
+      "repo": "entity-mono"
+    },
+    {
+      "target": "PostgreSQL 16 (postgres:16-alpine)",
+      "kind": "container",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 237,
+      "repo": "entity-mono"
+    },
     {
       "target": "Meilisearch (getmeili/meilisearch:latest)",
       "kind": "container",

@@ -91,7 +91,7 @@ start; a task opens a connection on its first statement on it.
 The steps of the start run once: a connection attached after `ColumnarMigrateHost` ran (inside a
 later hook, or while the application runs) gets no migrations, and one attached after the seeds
 ran no seeds. A developer warning says so once per connection
-(`leyyo.columnar.migrate.late-source`, with what was skipped); call
+(`leyyo.columnar.migrate.late.source`, with what was skipped); call
 `await columnarMigrate.migrate(['--<tech>', name])` (and `columnarMigrate.seed(...)`) after the
 attach, or attach in a bootstrap hook that says `before: [ColumnarHost]` (columnar-t266).
 

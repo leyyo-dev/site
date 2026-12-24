@@ -188,6 +188,9 @@
       "sections": {
         "interface-dtos": [
           "common-d1451"
+        ],
+        "permissions": [
+          "common-d1388"
         ]
       },
       "rest": []
@@ -375,14 +378,6 @@
       "sections": {
         "warnings": [
           "common-d1281"
-        ]
-      },
-      "rest": []
-    },
-    "flow-engine": {
-      "sections": {
-        "application": [
-          "common-d1388"
         ]
       },
       "rest": []

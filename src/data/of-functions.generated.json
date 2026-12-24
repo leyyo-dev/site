@@ -668,7 +668,7 @@
       "signature": "(e: unknown) => BucketErrorClass | undefined",
       "doc": "The error class of an error of the file system.",
       "file": "workspaces/fs/src/files.ts",
-      "line": 75
+      "line": 94
     },
     {
       "name": "errorClassOf",
@@ -1719,6 +1719,16 @@
       "doc": "How long the stream of a topic keeps a message, in milliseconds.",
       "file": "workspaces/nats/src/nats.ts",
       "line": 495
+    },
+    {
+      "name": "md5Of",
+      "call": "bucketDigest.md5Of",
+      "package": "@leyyo/bucket",
+      "repo": "bucket-mono",
+      "signature": "(bytes: Uint8Array) => Promise<Buffer>",
+      "doc": "The MD5 of bytes, for a storage or a contract that asks for this hash (`Content-MD5`, the entity tag of a plain object as S3 gives it).",
+      "file": "workspaces/base/src/digest.ts",
+      "line": 25
     },
     {
       "name": "memberOf",
@@ -2871,6 +2881,16 @@
       "line": 215
     },
     {
+      "name": "positionOf",
+      "call": "dependencyFile.positionOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(text: string, error: unknown) => { readonly line: number; readonly column: number; }",
+      "doc": "Where `text` stops being JSON, for the error `JSON.parse` threw on it.",
+      "file": "workspaces/manifest/src/dependency-file.ts",
+      "line": 40
+    },
+    {
       "name": "primaryOf",
       "call": "mikroormSchemas.primaryOf",
       "package": "@leyyo/orm-mikroorm",
@@ -3416,7 +3436,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1455
+      "line": 1467
     },
     {
       "name": "shapeClassOf",
@@ -3667,6 +3687,16 @@
       "doc": "The system fields `@Entity` declared on `cls`, for the input DTOs made from an entity class, which leave them out (the repository writes them).",
       "file": "workspaces/base/src/decorators.ts",
       "line": 484
+    },
+    {
+      "name": "tagOf",
+      "call": "bucketDigest.tagOf",
+      "package": "@leyyo/bucket",
+      "repo": "bucket-mono",
+      "signature": "(bytes: Uint8Array) => Promise<string>",
+      "doc": "The tag of bytes for a driver that names what it stores itself (the part of a multipart upload).",
+      "file": "workspaces/base/src/digest.ts",
+      "line": 19
     },
     {
       "name": "tagOf",
@@ -3966,7 +3996,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4168
+      "line": 4156
     },
     {
       "name": "viewOf",

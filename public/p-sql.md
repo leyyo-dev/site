@@ -476,6 +476,7 @@ cuts normal work short, each is a field of the driver's options and config, and 
 | `statementTimeoutMs`       | 5 min   | one statement                                                                                       |
 | `streamIdleTimeoutMs`      | 60 s    | a stream whose reader takes no row: it ends, gives its connection back, the next read throws        |
 | `acquireTimeoutMs` (files) | 60 s    | a SQLite statement waiting for the one connection (`SqlFileOptions`)                                |
+| `busyTimeoutMs` (SQLite)   | 5 s     | a SQLite statement waiting for the file's lock, on the thread; `0` never waits (`SqlSqliteOptions`) |
 
 A busy pool is `SqlTimeoutError` (504), never `SqlUnavailableError`: it never marks an optional
 connection down (sql-t87, sql-t252). A driver bounds a wait its library leaves open with `acquireWithin(...)` of
@@ -837,7 +838,7 @@ hook before the ready stage, one attached inside a ready hook before the applica
   (`sqlMigrate.migrate(['--postgres', name])`): a schema change in a serving process is its
   decision and its error to handle. It is told once per connection that the steps of
   the start did not run for it, with the call as the fix (the developer warning
-  `leyyo.sql.migrate.late-source`, 2026-12-23, sql-t460), so a forgotten call is not found in
+  `leyyo.sql.migrate.late.source`, 2026-12-23, sql-t460), so a forgotten call is not found in
   production by a missing table.
 
 **sql-u449** sql-t437, sql-t438, sql-t439, sql-t440, sql-t441, sql-t442, sql-t443, sql-t444, sql-t454, sql-t455, sql-t456

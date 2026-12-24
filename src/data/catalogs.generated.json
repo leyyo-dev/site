@@ -4548,6 +4548,18 @@
       ]
     },
     {
+      "name": "StoreAbortedError",
+      "fqn": "leyyo.record.StoreAbortedError",
+      "package": "@leyyo/record",
+      "parent": "leyyo.core.ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Record store {{connection}} stopped the call for another write or transaction; it may be tried again",
+      "params": [
+        "connection"
+      ]
+    },
+    {
       "name": "StoreChangedError",
       "fqn": "leyyo.record.StoreChangedError",
       "package": "@leyyo/record",
@@ -34244,7 +34256,7 @@
       "parent": "BucketBase<MemoryObjects>",
       "file": "src/testing/memory.ts",
       "source": "workspaces/base/src/testing/memory.ts",
-      "line": 57
+      "line": 59
     },
     {
       "name": "BucketAws",
@@ -34268,7 +34280,7 @@
       "parent": "@leyyo/bucket/BucketBase<BlobServiceClient, BucketAzureOptions, BucketAzureConf>",
       "file": "src/azure.ts",
       "source": "workspaces/azure/src/azure.ts",
-      "line": 153
+      "line": 154
     },
     {
       "name": "BucketB2",
@@ -34304,7 +34316,7 @@
       "parent": "@leyyo/bucket/BucketBase<BucketFsNative, O>",
       "file": "src/fs.ts",
       "source": "workspaces/fs/src/fs.ts",
-      "line": 226
+      "line": 236
     },
     {
       "name": "BucketGarage",
@@ -34328,7 +34340,7 @@
       "parent": "@leyyo/bucket/BucketBase<Storage, BucketGcsOptions>",
       "file": "src/gcs.ts",
       "source": "workspaces/gcs/src/gcs.ts",
-      "line": 136
+      "line": 140
     },
     {
       "name": "BucketGridfs",
@@ -34652,7 +34664,7 @@
       "parent": "@leyyo/document/DocumentBase<MongoClient, DocumentMongodbOptions>",
       "file": "src/mongodb.ts",
       "source": "workspaces/mongodb/src/mongodb.ts",
-      "line": 222
+      "line": 227
     },
     {
       "name": "EmailMemory",
@@ -37323,7 +37335,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 68,
+      "line": 69,
       "targets": [
         "class"
       ]
@@ -37335,7 +37347,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/producer.ts",
-      "line": 76,
+      "line": 77,
       "targets": [
         "method"
       ]
@@ -43397,7 +43409,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/entity-schema.host.ts",
-      "line": 10,
+      "line": 20,
       "prefix": "ENTITY_SCHEMA"
     },
     {
@@ -44024,7 +44036,7 @@
       "package": "@leyyo/entity",
       "repo": "entity-mono",
       "source": "workspaces/base/src/revision.settings.ts",
-      "line": 12
+      "line": 19
     },
     {
       "fqn": "leyyo.entity.SearchLevel",
@@ -51855,6 +51867,22 @@
       "source": "workspaces/base/src/config/records.config.ts",
       "line": 8,
       "prefix": "RECORD"
+    },
+    {
+      "fqn": "leyyo.record.StoreAbortedError",
+      "kind": "error",
+      "name": "StoreAbortedError",
+      "package": "@leyyo/record",
+      "repo": "record-mono",
+      "source": "workspaces/base/src/store/errors/store-aborted.error.ts",
+      "line": 10,
+      "status": 409,
+      "isInherited": true,
+      "parent": "leyyo.core.ConflictError",
+      "message": "Record store {{connection}} stopped the call for another write or transaction; it may be tried again",
+      "params": [
+        "connection"
+      ]
     },
     {
       "fqn": "leyyo.record.StoreCapabilityMode",

@@ -871,7 +871,7 @@ export const BUCKET_MULTIPART_DRIVERS: readonly { drivers: string; how: string; 
     },
     {
       drivers: 'The file system, SFTP',
-      how: 'emulated: the parts in `.leyyo-tmp`, written as one object at the completion, then deleted; on the file system an upload left alone is swept after `sweep.maxAgeMs`',
+      how: 'emulated: the parts in `.leyyo-tmp`, written as one object at the completion, then deleted; on the file system an upload left alone is swept after `sweep.maxAgeMs`. The etag of a part of the file system is the first 32 hex characters of the SHA-256 of its bytes, hashed on the thread pool while they are written, and the object’s etag has the form S3 gives a multipart object, the MD5 of the parts’ tags with their count (`<md5>-2`), so the parts are hashed once (bucket-fs 2.0.34)',
       limits: 'S3’s',
     },
     {

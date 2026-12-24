@@ -1622,6 +1622,41 @@
       }
     },
     {
+      "key": "leyyo.columnar.migrate.late-source",
+      "package": "@leyyo/columnar-migrate",
+      "removedIn": "2.0.19",
+      "last": {
+        "key": "leyyo.columnar.migrate.late-source",
+        "kind": "warning",
+        "message": "The columnar connection {database.name} ({database.tech}) was attached after the start ran its steps: its {skipped.join(' and ')} did not run",
+        "hint": "The steps of the start (COLUMNAR_MIGRATE_ON_START, COLUMNAR_SEED_ON_START) run once, for the connections attached before ColumnarMigrateHost ran (the seeds: before the end of bootstrap); one attached later gets none, and nothing counted its pending steps: that needs its history, so an open connection.",
+        "fix": "Call await columnarMigrate.migrate(['--{database.tech}', '{database.name}']) (and columnarMigrate.seed with the same arguments) after the attach, or attach the connection in a bootstrap hook that says before: [ColumnarHost].",
+        "packages": [
+          "@leyyo/columnar-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "columnar-mono",
+            "file": "workspaces/migrate/src/host.ts",
+            "line": 72,
+            "message": "The columnar connection {database.name} ({database.tech}) was attached after the start ran its steps: its {skipped.join(' and ')} did not run"
+          }
+        ],
+        "tests": [
+          {
+            "id": "columnar-t266",
+            "name": "a connection attached while the application runs is warned of once (its steps did not run), opens on its first call and closes at shutdown",
+            "package": "@leyyo/columnar-migrate",
+            "repo": "columnar-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 360
+          }
+        ],
+        "example": "test('[columnar-t266] a connection attached while the application runs is warned of once (its steps did not run), opens on its first call and closes at shutdown', async () => {\n  config.$testReset();\n  config.load({\n    sources: [\n      testTool.source(\n        {\n          DEPLOY_ENV: 'test',\n          COLUMNAR_MIGRATE_ON_START: 'true',\n          COLUMNAR_SEED_ON_START: 'true',\n        },\n        'env',\n      ),\n    ],\n  });\n  ColumnarDuckdb.create().configure({ file: ':memory:', eager: false }).attach();\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lifecycle = testTool.lifecycle([ColumnarSeedHost, ColumnarMigrateHost, ColumnarHost]);\n  await lifecycle.start();\n  const runtime = ColumnarDuckdb.create('runtime')\n    .configure({ file: ':memory:', eager: false })\n    .attach();\n  try {\n    const late = warn.mock.calls.filter((c) => c[0] === 'leyyo.columnar.migrate.late-source');\n    assert.equal(late.length, 1);\n    testMatch.like(late[0]?.[2], {\n      connection: 'runtime',\n      driver: 'duckdb',\n      skipped: ['migrations', 'seeds'],\n    });\n// …",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.config.server.invalid-answer",
       "package": "@leyyo/app-config-client",
       "removedIn": "2.0.19",
@@ -3827,6 +3862,41 @@
       }
     },
     {
+      "key": "leyyo.graphdb.migrate.late-source",
+      "package": "@leyyo/graphdb-migrate",
+      "removedIn": "2.0.18",
+      "last": {
+        "key": "leyyo.graphdb.migrate.late-source",
+        "kind": "warning",
+        "message": "The graph connection {database.name} ({database.tech}) was attached after the start ran its steps: its {skipped.join(' and ')} did not run",
+        "hint": "The steps of the start (GRAPHDB_MIGRATE_ON_START, GRAPHDB_SEED_ON_START) run once, for the connections attached before GraphdbMigrateHost ran (the seeds: before the end of bootstrap); one attached later gets none, and nothing counted its pending steps: that needs its history, so an open connection.",
+        "fix": "Call await graphdbMigrate.migrate(['--{database.tech}', '{database.name}']) (and graphdbMigrate.seed with the same arguments) after the attach, or attach the connection in a bootstrap hook that says before: [GraphHost].",
+        "packages": [
+          "@leyyo/graphdb-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "graphdb-mono",
+            "file": "workspaces/migrate/src/host.ts",
+            "line": 72,
+            "message": "The graph connection {database.name} ({database.tech}) was attached after the start ran its steps: its {skipped.join(' and ')} did not run"
+          }
+        ],
+        "tests": [
+          {
+            "id": "graphdb-t234",
+            "name": "a connection attached while the application runs is warned of once (its steps did not run), opens on its first call and closes at shutdown",
+            "package": "@leyyo/graphdb-migrate",
+            "repo": "graphdb-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 325
+          }
+        ],
+        "example": "test('[graphdb-t234] a connection attached while the application runs is warned of once (its steps did not run), opens on its first call and closes at shutdown', async () => {\n  config.$testReset();\n  config.load({\n    sources: [\n      testTool.source(\n        {\n          DEPLOY_ENV: 'test',\n          GRAPHDB_MIGRATE_ON_START: 'true',\n          GRAPHDB_SEED_ON_START: 'true',\n        },\n        'env',\n      ),\n    ],\n  });\n  GraphdbMemory.create().configure({ eager: false }).attach();\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lifecycle = testTool.lifecycle([GraphdbSeedHost, GraphdbMigrateHost, GraphHost]);\n  await lifecycle.start();\n  const runtime = GraphdbMemory.create('runtime').configure({ eager: false }).attach();\n  try {\n    const late = warn.mock.calls.filter((c) => c[0] === 'leyyo.graphdb.migrate.late-source');\n    assert.equal(late.length, 1);\n    testMatch.like(late[0]?.[2], {\n      connection: 'runtime',\n      driver: 'memory',\n      skipped: ['migrations', 'seeds'],\n    });\n    assert.match(\n      String(late[0]?.[2]?.['fix']),\n// …",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.history.reader.attached",
       "package": "@leyyo/history-reader",
       "removedIn": "its last version",
@@ -5183,6 +5253,41 @@
       }
     },
     {
+      "key": "leyyo.search.migrate.late-source",
+      "package": "@leyyo/search-migrate",
+      "removedIn": "2.0.25",
+      "last": {
+        "key": "leyyo.search.migrate.late-source",
+        "kind": "warning",
+        "message": "The search engine {engine.name} ({engine.tech}) was attached after the start: its {skipped.join(' and ')} did not run",
+        "hint": "The steps of the start (SEARCH_MIGRATE_ON_START, SEARCH_SEED_ON_START) run for the engines attached before the start ended; one attached while the application runs gets none, and nothing counted its pending steps: that needs its history, so an open engine.",
+        "fix": "Call await searchMigrate.migrate(['--{engine.tech}', '{engine.name}']) (and searchMigrate.seed with the same arguments) after the attach, or attach the engine in a bootstrap or ready hook, where the start runs them.",
+        "packages": [
+          "@leyyo/search-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "search-mono",
+            "file": "workspaces/migrate/src/host.ts",
+            "line": 96,
+            "message": "The search engine {engine.name} ({engine.tech}) was attached after the start: its {skipped.join(' and ')} did not run"
+          }
+        ],
+        "tests": [
+          {
+            "id": "sql-t462",
+            "name": "an engine attached while the application runs is warned of once, with what did not run and how to run it; one attached during the start, or with nothing to run at start, is not",
+            "package": "@leyyo/search-migrate",
+            "repo": "search-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 644
+          }
+        ],
+        "example": "test('[sql-t462] an engine attached while the application runs is warned of once, with what did not run and how to run it; one attached during the start, or with nothing to run at start, is not', async () => {\n  @Injectable()\n  class ReadySetup {\n    /** Attaches one in the last stage the start still serves. */\n    @OnReady()\n    attach(): void {\n      SearchMemory.create('ready').configure({}).attach();\n    }\n  }\n  const onStart = (value: string): void => {\n    config.$testReset();\n    config.load({\n      sources: [\n        testTool.source(\n          { DEPLOY_ENV: 'test', SEARCH_MIGRATE_ON_START: value, SEARCH_SEED_ON_START: value },\n          'env',\n        ),\n      ],\n    });\n  };\n  SearchMemory.create().configure({}).attach();\n  onStart('true');\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lifecycle = testTool.lifecycle([\n    SearchSeedHost,\n    ReadySetup,\n    SearchMigrateHost,\n    SearchHost,\n  ]);\n// …",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.server.route.signed.storeless",
       "package": "@leyyo/server",
       "removedIn": "2.0.94",
@@ -5257,6 +5362,111 @@
             "text": null
           }
         ]
+      }
+    },
+    {
+      "key": "leyyo.sql.migrate.late-source",
+      "package": "@leyyo/sql-migrate",
+      "removedIn": "2.0.29",
+      "last": {
+        "key": "leyyo.sql.migrate.late-source",
+        "kind": "warning",
+        "message": "The SQL connection {database.name} ({database.tech}) was attached after the start: its {skipped.join(' and ')} did not run",
+        "hint": "The steps of the start (SQL_MIGRATE_ON_START, SQL_SEED_ON_START) run for the connections attached before the start ended; one attached while the application runs gets none, and nothing counted its pending steps: that needs its history, so an open connection.",
+        "fix": "Call await sqlMigrate.migrate(['--{database.tech}', '{database.name}']) (and sqlMigrate.seed with the same arguments) after the attach, or attach the connection in a bootstrap or ready hook, where the start runs them.",
+        "packages": [
+          "@leyyo/sql-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "sql-mono",
+            "file": "workspaces/migrate/src/start-runs.ts",
+            "line": 86,
+            "message": "The SQL connection {database.name} ({database.tech}) was attached after the start: its {skipped.join(' and ')} did not run"
+          }
+        ],
+        "tests": [
+          {
+            "id": "sql-t460",
+            "name": "a connection attached while the application runs is warned of once, with what did not run and how to run it; one attached during the start, or with nothing to run at start, is not",
+            "package": "@leyyo/sql-migrate",
+            "repo": "sql-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 569
+          }
+        ],
+        "example": "test('[sql-t460] a connection attached while the application runs is warned of once, with what did not run and how to run it; one attached during the start, or with nothing to run at start, is not', async () => {\n  @Injectable()\n  class LateSetup {\n    /** Attaches a connection in the last stage the start still serves. */\n    @OnReady()\n    attach(): void {\n      SqlSqlite.create('ready').configure(FILE).attach();\n    }\n  }\n  SqlSqlite.create().configure(FILE).attach();\n  config.$testReset();\n  load({ SQL_MIGRATE_ON_START: 'true', SQL_SEED_ON_START: 'true' });\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lifecycle = testTool.lifecycle([SqlSeedHost, LateSetup, SqlMigrateHost, SqlHost]);\n  await lifecycle.start();\n  try {\n    assert.equal(warn.mock.calls.length, 0);\n    const runtime = SqlSqlite.create('runtime').configure(FILE).attach();\n    SqlSqlite.create('reports').configure(FILE).attach();\n    const late = warn.mock.calls.filter((c) => c[0] === 'leyyo.sql.migrate.late-source');\n    assert.deepEqual(\n      late.map((c) => c[2]?.['connection']),\n      ['runtime', 'reports'],\n    );\n    testMatch.like(late[0]?.[2], {\n      connection: 'runtime',\n      driver: 'sqlite',\n      skipped: ['migrations', 'seeds'],\n    });\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.timeseries.migrate.late-source",
+      "package": "@leyyo/timeseries-migrate",
+      "removedIn": "2.0.20",
+      "last": {
+        "key": "leyyo.timeseries.migrate.late-source",
+        "kind": "warning",
+        "message": "The time series connection {connection.name} ({connection.tech}) was attached after the start ran its {skipped.join(' and ')}: they did not run for it",
+        "hint": "The steps of the start (TIMESERIES_MIGRATE_ON_START, TIMESERIES_SEED_ON_START) run once, at bootstrap, for the connections attached by then; one attached after a pass gets none of it, and nothing counted its pending steps: that needs its history, so an open connection.",
+        "fix": "Call await timeseriesMigrate.migrate(['--{connection.tech}', '{connection.name}']) (and timeseriesMigrate.seed with the same arguments) after the attach, or attach it before the start runs the steps (@OnBootstrap({ before: [TimeseriesHost] })).",
+        "packages": [
+          "@leyyo/timeseries-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "timeseries-mono",
+            "file": "workspaces/migrate/src/host.ts",
+            "line": 60,
+            "message": "The time series connection {connection.name} ({connection.tech}) was attached after the start ran its {skipped.join(' and ')}: they did not run for it"
+          }
+        ],
+        "tests": [
+          {
+            "id": "timeseries-t162",
+            "name": "TIMESERIES_MIGRATE_ON_START opens the connections with steps; one without steps, or a start without it and without the check, leaves them idle; a connection attached after the pass is warned of once (record-39)",
+            "package": "@leyyo/timeseries-migrate",
+            "repo": "timeseries-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 392
+          }
+        ],
+        "example": "test('[timeseries-t162] TIMESERIES_MIGRATE_ON_START opens the connections with steps; one without steps, or a start without it and without the check, leaves them idle; a connection attached after the pass is warned of once (record-39)', async () => {\n  const ran: string[] = [];\n  retentionMigration(ran);\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lateWarnings = (): unknown[] =>\n    warn.mock.calls\n      .filter((c) => c[0] === 'leyyo.timeseries.migrate.late-source')\n      .map((c) => c[2]);\n  config.$testReset();\n  config.load({\n    sources: [\n      testTool.source({ DEPLOY_ENV: 'test', TIMESERIES_MIGRATE_ON_START: 'true' }, 'env'),\n    ],\n  });\n  const main = ClientRecordMemory.create().configure({ eager: false }).attach();\n  const other = ClientRecordMemory.create('other').configure({ eager: false }).attach();\n  await new TimeseriesHost().connect();\n  assert.equal(main.isConnected, false);\n  await new TimeseriesMigrateHost().migrate();\n  assert.equal(main.isConnected, true);\n  assert.ok((await main.getRecord(TIMESERIES_MIGRATE_HISTORY_KEY))?.includes('\"migration:1\"'));\n  assert.equal(other.isConnected, false);\n  assert.equal(connections.find('timeseries', 'other')?.isIdle, true);\n  testMatch.same(ran, ['1']);\n  // record-39: one attached after the pass got no migrations in this start; it is said, and\n  // nothing is opened or run for it.\n  assert.equal(lateWarnings().length, 0);\n  const late = ClientRecordMemory.create('late').configure({ eager: false }).attach();\n  testMatch.like(lateWarnings(), [\n// …",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.vector.migrate.late-source",
+      "package": "@leyyo/vector-migrate",
+      "removedIn": "2.0.20",
+      "last": {
+        "key": "leyyo.vector.migrate.late-source",
+        "kind": "warning",
+        "message": "The vector store {connection.name} ({connection.tech}) was attached after the start ran its {skipped.join(' and ')}: they did not run for it",
+        "hint": "The steps of the start (VECTOR_MIGRATE_ON_START, VECTOR_SEED_ON_START) run once, at bootstrap, for the connections attached by then; one attached after a pass gets none of it, and nothing counted its pending steps: that needs its history, so an open connection.",
+        "fix": "Call await vectorMigrate.migrate(['--{connection.tech}', '{connection.name}']) (and vectorMigrate.seed with the same arguments) after the attach, or attach it before the start runs the steps (@OnBootstrap({ before: [VectorHost] })).",
+        "packages": [
+          "@leyyo/vector-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "vector-mono",
+            "file": "workspaces/migrate/src/host.ts",
+            "line": 60,
+            "message": "The vector store {connection.name} ({connection.tech}) was attached after the start ran its {skipped.join(' and ')}: they did not run for it"
+          }
+        ],
+        "tests": [
+          {
+            "id": "vector-t217",
+            "name": "VECTOR_MIGRATE_ON_START opens a store with migrations at start, also one left for its first call; a store without stays closed; a store attached after the pass is warned of once (record-39)",
+            "package": "@leyyo/vector-migrate",
+            "repo": "vector-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 240
+          }
+        ],
+        "example": "test('[vector-t217] VECTOR_MIGRATE_ON_START opens a store with migrations at start, also one left for its first call; a store without stays closed; a store attached after the pass is warned of once (record-39)', async () => {\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lateWarnings = (): unknown[] =>\n    warn.mock.calls.filter((c) => c[0] === 'leyyo.vector.migrate.late-source').map((c) => c[2]);\n  config.$testReset();\n  config.load({\n    sources: [testTool.source({ DEPLOY_ENV: 'test', VECTOR_MIGRATE_ON_START: 'true' }, 'env')],\n  });\n  // Not eager: without the migrations both would open on their first call.\n  const store = VectorMemory.create().configure({ eager: false }).attach();\n  const other = VectorMemory.create('other').configure({ eager: false }).attach();\n  const ran: string[] = [];\n  productsMigration(ran);\n  const host = new VectorHost();\n  await host.connect();\n  try {\n    assert.equal(store.isConnected, false);\n    await new VectorMigrateHost().migrate();\n    assert.equal(store.isConnected, true);\n    assert.equal(connections.find('vector', 'main')?.isIdle, false);\n    testMatch.same(ran, ['1']);\n    assert.equal(await store.hasCollection('products_v1'), true);\n    assert.equal(other.isConnected, false);\n    assert.equal(connections.find('vector', 'other')?.isIdle, true);\n    // record-39: one attached after the pass got no migrations in this start; it is said, and\n    // nothing is opened or run for it.\n    assert.equal(lateWarnings().length, 0);\n    const late = VectorMemory.create('late').configure({ eager: false }).attach();\n    testMatch.like(lateWarnings(), [\n// …",
+        "mistakes": []
       }
     },
     {
@@ -5597,6 +5807,41 @@
           }
         ],
         "example": "test('[webhook-t58] a second store, or a call without one, is a developer error', async () => {\n  const second = testTool.errorOf(() => {\n    webhooks.use(memoryWebhookStore());\n  }) as DeveloperError;\n  assert.equal(second.code, 'leyyo.webhook.store-set');\n  webhooks.$testReset();\n  assert.equal(webhooks.isConfigured, false);\n  await webhooks.start();\n  assert.equal(await testTool.rejectionCodeOf(webhooks.emit(paid())), 'leyyo.webhook.no-store');\n  assert.equal(\n    await testTool.rejectionCodeOf(webhookEndpoints.find('ep_1')),\n    'leyyo.webhook.no-store',\n  );\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.widecolumn.migrate.late-source",
+      "package": "@leyyo/widecolumn-migrate",
+      "removedIn": "2.0.19",
+      "last": {
+        "key": "leyyo.widecolumn.migrate.late-source",
+        "kind": "warning",
+        "message": "The wide-column connection {connection.name} ({connection.tech}) was attached after the start ran its {skipped.join(' and ')}: they did not run for it",
+        "hint": "The steps of the start (WIDECOLUMN_MIGRATE_ON_START, WIDECOLUMN_SEED_ON_START) run once, at bootstrap, for the connections attached by then; one attached after a pass gets none of it, and nothing counted its pending steps: that needs its history, so an open connection.",
+        "fix": "Call await widecolumnMigrate.migrate(['--{connection.tech}', '{connection.name}']) (and widecolumnMigrate.seed with the same arguments) after the attach, or attach it before the start runs the steps (@OnBootstrap({ before: [WidecolumnHost] })).",
+        "packages": [
+          "@leyyo/widecolumn-migrate"
+        ],
+        "sites": [
+          {
+            "repo": "widecolumn-mono",
+            "file": "workspaces/migrate/src/host.ts",
+            "line": 60,
+            "message": "The wide-column connection {connection.name} ({connection.tech}) was attached after the start ran its {skipped.join(' and ')}: they did not run for it"
+          }
+        ],
+        "tests": [
+          {
+            "id": "widecolumn-t137",
+            "name": "WIDECOLUMN_MIGRATE_ON_START opens the connections that have steps; one without stays for its first call; a connection attached after the pass is warned of once (record-39)",
+            "package": "@leyyo/widecolumn-migrate",
+            "repo": "widecolumn-mono",
+            "file": "workspaces/migrate/test/migrate.test.ts",
+            "line": 293
+          }
+        ],
+        "example": "test('[widecolumn-t137] WIDECOLUMN_MIGRATE_ON_START opens the connections that have steps; one without stays for its first call; a connection attached after the pass is warned of once (record-39)', async () => {\n  developerWarnings.$testReset();\n  const warn = vi.spyOn(developerWarnings, 'warn');\n  const lateWarnings = (): unknown[] =>\n    warn.mock.calls\n      .filter((c) => c[0] === 'leyyo.widecolumn.migrate.late-source')\n      .map((c) => c[2]);\n  config.$testReset();\n  config.load({\n    sources: [\n      testTool.source({ DEPLOY_ENV: 'test', WIDECOLUMN_MIGRATE_ON_START: 'true' }, 'env'),\n    ],\n  });\n  const main = WidecolumnMemory.create().configure({ eager: false }).attach();\n  const other = WidecolumnMemory.create('other').configure({ eager: false }).attach();\n  const ran: string[] = [];\n  ridesMigration(ran);\n  const host = new WidecolumnHost();\n  await host.connect();\n  try {\n    testMatch.same([main.isConnected, other.isConnected], [false, false]);\n    await new WidecolumnMigrateHost().migrate();\n    testMatch.same(ran, ['1']);\n    testMatch.same([main.isConnected, other.isConnected], [true, false]);\n    assert.equal(main.native.has('rides'), true);\n    // record-39: one attached after the pass got no migrations in this start; it is said, and\n    // nothing is opened or run for it.\n    assert.equal(lateWarnings().length, 0);\n    const late = WidecolumnMemory.create('late').configure({ eager: false }).attach();\n    testMatch.like(lateWarnings(), [\n// …",
         "mistakes": []
       }
     }

@@ -210,8 +210,12 @@ as a deploy step, with `--dry-run`.
 - Stable names (`ix_products_brand_id`), cut with a hash past PostgreSQL's 63 characters.
 - Packages add their own paths (`entitySchema.useListPaths`), as `@leyyo/security-entity` does for
   the record ACL.
+- A record store a later hook of the start attaches still gets its schema where the start makes
+  it (a late pass at `ready` and `verify`); one attached while the application runs is warned of
+  at its first use, with the call that makes its schema (`leyyo.entity.schema.late-source`,
+  2026-12-23).
 
-**entity-u57**
+**entity-u57** entity-t1087
 
 ### Record rules as query conditions (2026-11-15, moved here 2026-11-16)
 
