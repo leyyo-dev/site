@@ -211,6 +211,173 @@
       "params": []
     },
     {
+      "name": "BillingAuthenticationError",
+      "fqn": "leyyo.billing.BillingAuthenticationError",
+      "package": "@leyyo/billing",
+      "parent": "@leyyo/core/BaseError",
+      "message": "Billing connection {{connection}} was refused its credentials ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingConflictError",
+      "fqn": "leyyo.billing.BillingConflictError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} met a conflicting request ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingDeclinedError",
+      "fqn": "leyyo.billing.BillingDeclinedError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.PaymentRequiredError",
+      "status": 402,
+      "isInherited": true,
+      "message": "A payment of {{connection}} was declined ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingInvalidError",
+      "fqn": "leyyo.billing.BillingInvalidError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.BadRequestError",
+      "status": 400,
+      "isInherited": true,
+      "message": "Billing request for {{connection}} is invalid ({{field}})",
+      "params": [
+        "connection",
+        "field"
+      ]
+    },
+    {
+      "name": "BillingNotFoundError",
+      "fqn": "leyyo.billing.BillingNotFoundError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} has no such record ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingOutcomeUnknownError",
+      "fqn": "leyyo.billing.BillingOutcomeUnknownError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "The outcome of {{op}} on billing connection {{connection}} is not known",
+      "params": [
+        "op",
+        "connection"
+      ]
+    },
+    {
+      "name": "BillingProviderError",
+      "fqn": "leyyo.billing.BillingProviderError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.BadGatewayError",
+      "status": 502,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} failed ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingQuotaError",
+      "fqn": "leyyo.billing.BillingQuotaError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.TooManyRequestsError",
+      "status": 429,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} reached a limit of the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingRejectedError",
+      "fqn": "leyyo.billing.BillingRejectedError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} was refused the request by the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingSignatureError",
+      "fqn": "leyyo.billing.BillingSignatureError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.UnauthorizedError",
+      "status": 401,
+      "isInherited": true,
+      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingTimeoutError",
+      "fqn": "leyyo.billing.BillingTimeoutError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.GatewayTimeoutError",
+      "status": 504,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} did not answer in time ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingUnavailableError",
+      "fqn": "leyyo.billing.BillingUnavailableError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.ServiceUnavailableError",
+      "status": 503,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "name": "BillingUnsupportedError",
+      "fqn": "leyyo.billing.BillingUnsupportedError",
+      "package": "@leyyo/billing",
+      "parent": "leyyo.core.NotImplementedError",
+      "status": 501,
+      "isInherited": true,
+      "message": "Billing connection {{connection}} cannot do {{op}}",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
       "name": "BrokerAuthenticationError",
       "fqn": "leyyo.broker.BrokerAuthenticationError",
       "package": "@leyyo/broker",
@@ -314,6 +481,19 @@
       ]
     },
     {
+      "name": "BrokerValueBinaryError",
+      "fqn": "leyyo.broker.BrokerValueBinaryError",
+      "package": "@leyyo/broker",
+      "parent": "leyyo.core.UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "A message of {{topic}} on broker {{connection}} has a binary value nothing reads",
+      "params": [
+        "topic",
+        "connection"
+      ]
+    },
+    {
       "name": "HookReplyInvalidError",
       "fqn": "leyyo.broker.HookReplyInvalidError",
       "package": "@leyyo/broker",
@@ -393,6 +573,33 @@
       ]
     },
     {
+      "name": "BrokerSchemaPayloadUnfitError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaPayloadUnfitError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "leyyo.core.UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The payload of {{topic}} does not fit its schema at {{path}}: {{reason}}",
+      "params": [
+        "topic",
+        "path",
+        "reason"
+      ]
+    },
+    {
+      "name": "BrokerSchemaPayloadUnreadableError",
+      "fqn": "leyyo.broker.schema.BrokerSchemaPayloadUnreadableError",
+      "package": "@leyyo/broker-schema-registry",
+      "parent": "leyyo.core.UnprocessableContentError",
+      "status": 422,
+      "isInherited": true,
+      "message": "The payload of a message of {{topic}} cannot be read with the schema {{schemaId}}",
+      "params": [
+        "topic",
+        "schemaId"
+      ]
+    },
+    {
       "name": "BrokerSchemaRegistryAuthenticationError",
       "fqn": "leyyo.broker.schema.BrokerSchemaRegistryAuthenticationError",
       "package": "@leyyo/broker-schema-registry",
@@ -423,7 +630,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The schema {{schemaId}} of {{topic}} is {{schemaType}}, not a JSON Schema",
+      "message": "The schema {{schemaId}} of {{topic}} ({{schemaType}}) cannot be used for its payload",
       "params": [
         "schemaId",
         "topic",
@@ -6740,9 +6947,8 @@
         {
           "name": "drainDelayMs",
           "env": "INFRA_DRAIN_DELAY_MS",
-          "type": "leyyo.core.Integer",
-          "initial": "5000",
-          "isOptional": false,
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
           "isSecret": false
         },
         {
@@ -6980,6 +7186,230 @@
           "env": "WEB_LLMS_FULL",
           "type": "boolean",
           "initial": "false",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "BillingConfig",
+      "fqn": "leyyo.billing.BillingConfig",
+      "package": "@leyyo/billing",
+      "prefix": "BILLING",
+      "fields": [
+        {
+          "name": "eager",
+          "env": "BILLING_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "BillingMollieConfig",
+      "fqn": "leyyo.billing.mollie.BillingMollieConfig",
+      "package": "@leyyo/billing-mollie",
+      "isNamed": true,
+      "prefix": "BILLING_MOLLIE",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "BILLING_MOLLIE_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "webhookUrl",
+          "env": "BILLING_MOLLIE_WEBHOOK_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "BILLING_MOLLIE_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "BILLING_MOLLIE_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BILLING_MOLLIE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BILLING_MOLLIE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BILLING_MOLLIE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "BillingPaddleConfig",
+      "fqn": "leyyo.billing.paddle.BillingPaddleConfig",
+      "package": "@leyyo/billing-paddle",
+      "isNamed": true,
+      "prefix": "BILLING_PADDLE",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "BILLING_PADDLE_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "webhookSecret",
+          "env": "BILLING_PADDLE_WEBHOOK_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "checkoutUrl",
+          "env": "BILLING_PADDLE_CHECKOUT_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "apiVersion",
+          "env": "BILLING_PADDLE_API_VERSION",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "BILLING_PADDLE_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "BILLING_PADDLE_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "webhookToleranceMs",
+          "env": "BILLING_PADDLE_WEBHOOK_TOLERANCE_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BILLING_PADDLE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BILLING_PADDLE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BILLING_PADDLE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "BillingStripeConfig",
+      "fqn": "leyyo.billing.stripe.BillingStripeConfig",
+      "package": "@leyyo/billing-stripe",
+      "isNamed": true,
+      "prefix": "BILLING_STRIPE",
+      "fields": [
+        {
+          "name": "secretKey",
+          "env": "BILLING_STRIPE_SECRET_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "webhookSecret",
+          "env": "BILLING_STRIPE_WEBHOOK_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "apiVersion",
+          "env": "BILLING_STRIPE_API_VERSION",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "BILLING_STRIPE_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "BILLING_STRIPE_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "webhookToleranceMs",
+          "env": "BILLING_STRIPE_WEBHOOK_TOLERANCE_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "BILLING_STRIPE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "BILLING_STRIPE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BILLING_STRIPE_INSECURE",
+          "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
         }
@@ -8056,6 +8486,55 @@
       "prefix": "BROKER_SCHEMA_REGISTRY",
       "fields": [
         {
+          "name": "shouldRegister",
+          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_REGISTER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "shouldValidate",
+          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_VALIDATE",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "shouldValidateOutgoing",
+          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_VALIDATE_OUTGOING",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "isRequired",
+          "env": "BROKER_SCHEMA_REGISTRY_IS_REQUIRED",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "format",
+          "env": "BROKER_SCHEMA_REGISTRY_FORMAT",
+          "type": "leyyo.broker.schema.SchemaFormat | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "compatibility",
+          "env": "BROKER_SCHEMA_REGISTRY_COMPATIBILITY",
+          "type": "leyyo.broker.schema.SchemaCompatibility | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "maxSchemas",
+          "env": "BROKER_SCHEMA_REGISTRY_MAX_SCHEMAS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "url",
           "env": "BROKER_SCHEMA_REGISTRY_URL",
           "type": "leyyo.core.PlainText | undefined",
@@ -8098,48 +8577,6 @@
           "isSecret": false
         },
         {
-          "name": "shouldRegister",
-          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_REGISTER",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "shouldValidate",
-          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_VALIDATE",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "shouldValidateOutgoing",
-          "env": "BROKER_SCHEMA_REGISTRY_SHOULD_VALIDATE_OUTGOING",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "isRequired",
-          "env": "BROKER_SCHEMA_REGISTRY_IS_REQUIRED",
-          "type": "boolean | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "compatibility",
-          "env": "BROKER_SCHEMA_REGISTRY_COMPATIBILITY",
-          "type": "leyyo.broker.schema.SchemaCompatibility | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
-          "name": "maxSchemas",
-          "env": "BROKER_SCHEMA_REGISTRY_MAX_SCHEMAS",
-          "type": "leyyo.core.Integer | undefined",
-          "isOptional": true,
-          "isSecret": false
-        },
-        {
           "name": "insecure.reason",
           "env": "BROKER_SCHEMA_REGISTRY_INSECURE_REASON",
           "type": "leyyo.core.PlainText | undefined",
@@ -8149,6 +8586,43 @@
         {
           "name": "insecure",
           "env": "BROKER_SCHEMA_REGISTRY_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "GlueSchemaRegistryConfig",
+      "fqn": "leyyo.broker.schema.GlueSchemaRegistryConfig",
+      "package": "@leyyo/broker-schema-registry",
+      "isNamed": true,
+      "prefix": "BROKER_GLUE_SCHEMA_REGISTRY",
+      "fields": [
+        {
+          "name": "registry",
+          "env": "BROKER_GLUE_SCHEMA_REGISTRY_REGISTRY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "endpoint",
+          "env": "BROKER_GLUE_SCHEMA_REGISTRY_ENDPOINT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "timeoutMs",
+          "env": "BROKER_GLUE_SCHEMA_REGISTRY_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "BROKER_GLUE_SCHEMA_REGISTRY_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -19453,6 +19927,13 @@
           "isSecret": false
         },
         {
+          "name": "partnerAttributionId",
+          "env": "PAYMENT_PAYPAL_PARTNER_ATTRIBUTION_ID",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "baseUrl",
           "env": "PAYMENT_PAYPAL_BASE_URL",
           "type": "leyyo.core.PlainText | undefined",
@@ -28466,6 +28947,13 @@
           "isSecret": false
         },
         {
+          "name": "secondLibrary.reason",
+          "env": "SQL_SQLITE_SECOND_LIBRARY_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "streamIdleTimeoutMs",
           "env": "SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer",
@@ -28478,6 +28966,13 @@
           "env": "SQL_SQLITE_EAGER",
           "type": "boolean | undefined",
           "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "secondLibrary",
+          "env": "SQL_SQLITE_SECOND_LIBRARY",
+          "type": "SqlSqliteSecondLibraryConfig",
+          "isOptional": false,
           "isSecret": false
         }
       ]
@@ -30077,6 +30572,13 @@
           "isSecret": false
         },
         {
+          "name": "secondLibrary.reason",
+          "env": "VECTOR_SQLITE_SECOND_LIBRARY_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
           "name": "streamIdleTimeoutMs",
           "env": "VECTOR_SQLITE_STREAM_IDLE_TIMEOUT_MS",
           "type": "leyyo.core.Integer",
@@ -31494,6 +31996,107 @@
       ]
     },
     {
+      "name": "BillingEventKind",
+      "fqn": "leyyo.billing.BillingEventKind",
+      "package": "@leyyo/billing",
+      "values": [
+        "created",
+        "changed",
+        "trial-ending",
+        "payment-failed",
+        "invoice-paid",
+        "canceled"
+      ]
+    },
+    {
+      "name": "BillingFeature",
+      "fqn": "leyyo.billing.BillingFeature",
+      "package": "@leyyo/billing",
+      "values": [
+        "subscribe",
+        "checkout",
+        "get",
+        "list",
+        "change",
+        "cancel",
+        "resume",
+        "pause",
+        "invoices",
+        "portal",
+        "record-usage",
+        "verify",
+        "cancel-at-period-end",
+        "pause-now",
+        "pause-at-period-end",
+        "price-ids",
+        "inline-plans",
+        "several-items",
+        "quantities",
+        "metered-prices",
+        "trial",
+        "coupon",
+        "proration"
+      ]
+    },
+    {
+      "name": "BillingIntervalUnit",
+      "fqn": "leyyo.billing.BillingIntervalUnit",
+      "package": "@leyyo/billing",
+      "values": [
+        "day",
+        "week",
+        "month",
+        "year"
+      ]
+    },
+    {
+      "name": "BillingInvoiceStatus",
+      "fqn": "leyyo.billing.BillingInvoiceStatus",
+      "package": "@leyyo/billing",
+      "values": [
+        "draft",
+        "open",
+        "paid",
+        "failed",
+        "void",
+        "uncollectible"
+      ]
+    },
+    {
+      "name": "BillingMoment",
+      "fqn": "leyyo.billing.BillingMoment",
+      "package": "@leyyo/billing",
+      "values": [
+        "now",
+        "period-end"
+      ]
+    },
+    {
+      "name": "BillingProration",
+      "fqn": "leyyo.billing.BillingProration",
+      "package": "@leyyo/billing",
+      "values": [
+        "now",
+        "next-invoice",
+        "none"
+      ]
+    },
+    {
+      "name": "BillingStatus",
+      "fqn": "leyyo.billing.BillingStatus",
+      "package": "@leyyo/billing",
+      "values": [
+        "incomplete",
+        "trialing",
+        "active",
+        "past-due",
+        "unpaid",
+        "paused",
+        "canceled",
+        "ended"
+      ]
+    },
+    {
       "name": "BrokerConnectionScope",
       "fqn": "leyyo.broker.BrokerConnectionScope",
       "package": "@leyyo/broker",
@@ -31554,6 +32157,16 @@
       ]
     },
     {
+      "name": "SchemaBuildMode",
+      "fqn": "leyyo.broker.schema.SchemaBuildMode",
+      "package": "@leyyo/broker-schema-registry",
+      "values": [
+        "schemas",
+        "check",
+        "register"
+      ]
+    },
+    {
       "name": "SchemaCompatibility",
       "fqn": "leyyo.broker.schema.SchemaCompatibility",
       "package": "@leyyo/broker-schema-registry",
@@ -31565,6 +32178,16 @@
         "full",
         "full-transitive",
         "none"
+      ]
+    },
+    {
+      "name": "SchemaFormat",
+      "fqn": "leyyo.broker.schema.SchemaFormat",
+      "package": "@leyyo/broker-schema-registry",
+      "values": [
+        "json",
+        "avro",
+        "protobuf"
       ]
     },
     {
@@ -33092,7 +33715,10 @@
         "get-dispute",
         "answer-dispute",
         "saved-customers",
-        "saved-methods"
+        "saved-methods",
+        "splits",
+        "release-split",
+        "hold-split"
       ]
     },
     {
@@ -34179,6 +34805,54 @@
   ],
   "drivers": [
     {
+      "name": "BillingMemory",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "area": "billing",
+      "direction": "outbound",
+      "doc": "A billing connection that keeps its subscriptions in memory, for the tests of code that bills: no provider, no network.",
+      "parent": "BillingBase<Map<string, BillingMemoryRecord>>",
+      "file": "src/testing/memory.ts",
+      "source": "workspaces/billing/src/testing/memory.ts",
+      "line": 81
+    },
+    {
+      "name": "BillingMollie",
+      "package": "@leyyo/billing-mollie",
+      "repo": "payment-mono",
+      "area": "billing",
+      "direction": "outbound",
+      "doc": "Mollie subscriptions over its API v2 through `HttpClient` of `@leyyo/http`, without the SDK: JSON bodies, the API key as a bearer token.",
+      "parent": "@leyyo/billing/BillingBase<HttpClient, BillingMollieOptions>",
+      "file": "src/mollie.ts",
+      "source": "workspaces/billing-mollie/src/mollie.ts",
+      "line": 147
+    },
+    {
+      "name": "BillingPaddle",
+      "package": "@leyyo/billing-paddle",
+      "repo": "payment-mono",
+      "area": "billing",
+      "direction": "outbound",
+      "doc": "Paddle Billing (a merchant of record) over its API through `HttpClient` of `@leyyo/http`, without the SDK: JSON bodies, the API key as a bearer token.",
+      "parent": "@leyyo/billing/BillingBase<HttpClient, BillingPaddleOptions>",
+      "file": "src/paddle.ts",
+      "source": "workspaces/billing-paddle/src/paddle.ts",
+      "line": 208
+    },
+    {
+      "name": "BillingStripe",
+      "package": "@leyyo/billing-stripe",
+      "repo": "payment-mono",
+      "area": "billing",
+      "direction": "outbound",
+      "doc": "Stripe Billing over its API v1 through `HttpClient` of `@leyyo/http`, without the SDK: a form body, the secret key as a bearer token, `Idempotency-Key` on the calls that carry a key and a pinned `Stripe-Version`.",
+      "parent": "@leyyo/billing/BillingBase<HttpClient, BillingStripeOptions>",
+      "file": "src/stripe.ts",
+      "source": "workspaces/billing-stripe/src/stripe.ts",
+      "line": 218
+    },
+    {
       "name": "BrokerMemory",
       "package": "@leyyo/broker",
       "repo": "broker-mono",
@@ -34212,7 +34886,7 @@
       "parent": "@leyyo/broker/BrokerBase<AzureServiceBusClient, BrokerAzureOptions, BrokerAzureConf>",
       "file": "src/azure.ts",
       "source": "workspaces/azure/src/azure.ts",
-      "line": 118
+      "line": 119
     },
     {
       "name": "BrokerGcp",
@@ -34224,7 +34898,7 @@
       "parent": "@leyyo/broker/BrokerBase<GooglePubSubClient, BrokerGcpOptions>",
       "file": "src/gcp.ts",
       "source": "workspaces/gcp/src/gcp.ts",
-      "line": 88
+      "line": 89
     },
     {
       "name": "BrokerKafka",
@@ -34236,7 +34910,7 @@
       "parent": "@leyyo/broker/BrokerBase<KafkaClient, BrokerKafkaOptions>",
       "file": "src/kafka.ts",
       "source": "workspaces/kafka/src/kafka.ts",
-      "line": 126
+      "line": 127
     },
     {
       "name": "BrokerNats",
@@ -34248,7 +34922,7 @@
       "parent": "@leyyo/broker/BrokerBase<NatsClient, BrokerNatsOptions>",
       "file": "src/nats.ts",
       "source": "workspaces/nats/src/nats.ts",
-      "line": 145
+      "line": 146
     },
     {
       "name": "BrokerRabbitmq",
@@ -34260,7 +34934,7 @@
       "parent": "@leyyo/broker/BrokerBase<RabbitMqClient, BrokerRabbitmqOptions>",
       "file": "src/rabbitmq.ts",
       "source": "workspaces/rabbitmq/src/rabbitmq.ts",
-      "line": 94
+      "line": 95
     },
     {
       "name": "BucketMemory",
@@ -35364,7 +36038,7 @@
       "parent": "PaymentBase<Map<string, PaymentMemoryRecord>>",
       "file": "src/testing/memory.ts",
       "source": "workspaces/base/src/testing/memory.ts",
-      "line": 73
+      "line": 81
     },
     {
       "name": "PaymentAdyen",
@@ -35376,7 +36050,7 @@
       "parent": "@leyyo/payment/PaymentBase<HttpClient, PaymentAdyenOptions>",
       "file": "src/adyen.ts",
       "source": "workspaces/adyen/src/adyen.ts",
-      "line": 204
+      "line": 208
     },
     {
       "name": "PaymentAmazonpay",
@@ -35424,7 +36098,7 @@
       "parent": "@leyyo/payment/PaymentBase<PaymentCraftgateNative, PaymentCraftgateOptions>",
       "file": "src/craftgate.ts",
       "source": "workspaces/craftgate/src/craftgate.ts",
-      "line": 162
+      "line": 185
     },
     {
       "name": "PaymentIyzico",
@@ -35436,7 +36110,7 @@
       "parent": "@leyyo/payment/PaymentBase<PaymentIyzicoNative, PaymentIyzicoOptions>",
       "file": "src/iyzico.ts",
       "source": "workspaces/iyzico/src/iyzico.ts",
-      "line": 136
+      "line": 145
     },
     {
       "name": "PaymentMercadopago",
@@ -35472,7 +36146,7 @@
       "parent": "@leyyo/payment/PaymentBase<HttpClient, PaymentPaddleOptions>",
       "file": "src/paddle.ts",
       "source": "workspaces/paddle/src/paddle.ts",
-      "line": 160
+      "line": 155
     },
     {
       "name": "PayoutMemory",
@@ -35517,7 +36191,7 @@
       "parent": "@leyyo/payment/PaymentBase<HttpClient, PaymentPaypalOptions>",
       "file": "src/paypal.ts",
       "source": "workspaces/paypal/src/paypal.ts",
-      "line": 322
+      "line": 328
     },
     {
       "name": "PaymentPaytr",
@@ -35565,7 +36239,7 @@
       "parent": "@leyyo/payment/PaymentBase<HttpClient, PaymentStripeOptions>",
       "file": "src/stripe.ts",
       "source": "workspaces/stripe/src/stripe.ts",
-      "line": 250
+      "line": 248
     },
     {
       "name": "PaymentWechatpay",
@@ -36616,7 +37290,7 @@
       "parent": "@leyyo/sql/SqlBase<DatabaseSync, SqlSqliteOptions>",
       "file": "src/sqlite.ts",
       "source": "workspaces/sqlite/src/sqlite.ts",
-      "line": 90
+      "line": 93
     },
     {
       "name": "TimeseriesMemory",
@@ -36942,6 +37616,406 @@
       "prefix": "ANALYTICS"
     },
     {
+      "fqn": "leyyo.billing.BillingAuthenticationError",
+      "kind": "error",
+      "name": "BillingAuthenticationError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-authentication.error.ts",
+      "line": 9,
+      "parent": "@leyyo/core/BaseError",
+      "message": "Billing connection {{connection}} was refused its credentials ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingConfig",
+      "kind": "config",
+      "name": "BillingConfig",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/config/billing.config.ts",
+      "line": 11,
+      "prefix": "BILLING"
+    },
+    {
+      "fqn": "leyyo.billing.BillingConflictError",
+      "kind": "error",
+      "name": "BillingConflictError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-conflict.error.ts",
+      "line": 8,
+      "status": 409,
+      "isInherited": true,
+      "parent": "leyyo.core.ConflictError",
+      "message": "Billing connection {{connection}} met a conflicting request ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingDeclinedError",
+      "kind": "error",
+      "name": "BillingDeclinedError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-declined.error.ts",
+      "line": 9,
+      "status": 402,
+      "isInherited": true,
+      "parent": "leyyo.core.PaymentRequiredError",
+      "message": "A payment of {{connection}} was declined ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingEventKind",
+      "kind": "literal",
+      "name": "BillingEventKind",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/literals.ts",
+      "line": 12,
+      "values": [
+        "created",
+        "changed",
+        "trial-ending",
+        "payment-failed",
+        "invoice-paid",
+        "canceled"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingFeature",
+      "kind": "literal",
+      "name": "BillingFeature",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/literals.ts",
+      "line": 13,
+      "values": [
+        "subscribe",
+        "checkout",
+        "get",
+        "list",
+        "change",
+        "cancel",
+        "resume",
+        "pause",
+        "invoices",
+        "portal",
+        "record-usage",
+        "verify",
+        "cancel-at-period-end",
+        "pause-now",
+        "pause-at-period-end",
+        "price-ids",
+        "inline-plans",
+        "several-items",
+        "quantities",
+        "metered-prices",
+        "trial",
+        "coupon",
+        "proration"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingIntervalUnit",
+      "kind": "literal",
+      "name": "BillingIntervalUnit",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/literals.ts",
+      "line": 14,
+      "values": [
+        "day",
+        "week",
+        "month",
+        "year"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingInvalidError",
+      "kind": "error",
+      "name": "BillingInvalidError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-invalid.error.ts",
+      "line": 11,
+      "status": 400,
+      "isInherited": true,
+      "parent": "leyyo.core.BadRequestError",
+      "message": "Billing request for {{connection}} is invalid ({{field}})",
+      "params": [
+        "connection",
+        "field"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingInvoiceStatus",
+      "kind": "literal",
+      "name": "BillingInvoiceStatus",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/literals.ts",
+      "line": 15,
+      "values": [
+        "draft",
+        "open",
+        "paid",
+        "failed",
+        "void",
+        "uncollectible"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingMoment",
+      "kind": "literal",
+      "name": "BillingMoment",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/literals.ts",
+      "line": 16,
+      "values": [
+        "now",
+        "period-end"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingNotFoundError",
+      "kind": "error",
+      "name": "BillingNotFoundError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-not-found.error.ts",
+      "line": 8,
+      "status": 404,
+      "isInherited": true,
+      "parent": "leyyo.core.NotFoundError",
+      "message": "Billing connection {{connection}} has no such record ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingOutcomeUnknownError",
+      "kind": "error",
+      "name": "BillingOutcomeUnknownError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-outcome-unknown.error.ts",
+      "line": 13,
+      "status": 502,
+      "isInherited": true,
+      "parent": "leyyo.core.BadGatewayError",
+      "message": "The outcome of {{op}} on billing connection {{connection}} is not known",
+      "params": [
+        "op",
+        "connection"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingProration",
+      "kind": "literal",
+      "name": "BillingProration",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/literals.ts",
+      "line": 17,
+      "values": [
+        "now",
+        "next-invoice",
+        "none"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingProviderError",
+      "kind": "error",
+      "name": "BillingProviderError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-provider.error.ts",
+      "line": 8,
+      "status": 502,
+      "isInherited": true,
+      "parent": "leyyo.core.BadGatewayError",
+      "message": "Billing connection {{connection}} failed ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingQuotaError",
+      "kind": "error",
+      "name": "BillingQuotaError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-quota.error.ts",
+      "line": 8,
+      "status": 429,
+      "isInherited": true,
+      "parent": "leyyo.core.TooManyRequestsError",
+      "message": "Billing connection {{connection}} reached a limit of the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingRejectedError",
+      "kind": "error",
+      "name": "BillingRejectedError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-rejected.error.ts",
+      "line": 9,
+      "status": 422,
+      "isInherited": true,
+      "parent": "leyyo.core.UnprocessableContentError",
+      "message": "Billing connection {{connection}} was refused the request by the provider ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingSignatureError",
+      "kind": "error",
+      "name": "BillingSignatureError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-signature.error.ts",
+      "line": 9,
+      "status": 401,
+      "isInherited": true,
+      "parent": "leyyo.core.UnauthorizedError",
+      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingStatus",
+      "kind": "literal",
+      "name": "BillingStatus",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/literals.ts",
+      "line": 18,
+      "values": [
+        "incomplete",
+        "trialing",
+        "active",
+        "past-due",
+        "unpaid",
+        "paused",
+        "canceled",
+        "ended"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingTimeoutError",
+      "kind": "error",
+      "name": "BillingTimeoutError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-timeout.error.ts",
+      "line": 9,
+      "status": 504,
+      "isInherited": true,
+      "parent": "leyyo.core.GatewayTimeoutError",
+      "message": "Billing connection {{connection}} did not answer in time ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingUnavailableError",
+      "kind": "error",
+      "name": "BillingUnavailableError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-unavailable.error.ts",
+      "line": 8,
+      "status": 503,
+      "isInherited": true,
+      "parent": "leyyo.core.ServiceUnavailableError",
+      "message": "Billing connection {{connection}} is unavailable ({{op}})",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.BillingUnsupportedError",
+      "kind": "error",
+      "name": "BillingUnsupportedError",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/billing-unsupported.error.ts",
+      "line": 10,
+      "status": 501,
+      "isInherited": true,
+      "parent": "leyyo.core.NotImplementedError",
+      "message": "Billing connection {{connection}} cannot do {{op}}",
+      "params": [
+        "connection",
+        "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.InjectBilling",
+      "kind": "decorator",
+      "name": "InjectBilling",
+      "package": "@leyyo/billing",
+      "repo": "payment-mono",
+      "source": "workspaces/billing/src/inject.ts",
+      "line": 12,
+      "targets": [
+        "accessor"
+      ]
+    },
+    {
+      "fqn": "leyyo.billing.mollie.BillingMollieConfig",
+      "kind": "config",
+      "name": "BillingMollieConfig",
+      "package": "@leyyo/billing-mollie",
+      "repo": "payment-mono",
+      "source": "workspaces/billing-mollie/src/config/mollie.config.ts",
+      "line": 24,
+      "prefix": "BILLING_MOLLIE"
+    },
+    {
+      "fqn": "leyyo.billing.paddle.BillingPaddleConfig",
+      "kind": "config",
+      "name": "BillingPaddleConfig",
+      "package": "@leyyo/billing-paddle",
+      "repo": "payment-mono",
+      "source": "workspaces/billing-paddle/src/config/paddle.config.ts",
+      "line": 34,
+      "prefix": "BILLING_PADDLE"
+    },
+    {
+      "fqn": "leyyo.billing.stripe.BillingStripeConfig",
+      "kind": "config",
+      "name": "BillingStripeConfig",
+      "package": "@leyyo/billing-stripe",
+      "repo": "payment-mono",
+      "source": "workspaces/billing-stripe/src/config/stripe.config.ts",
+      "line": 33,
+      "prefix": "BILLING_STRIPE"
+    },
+    {
       "fqn": "leyyo.broker.aws.BrokerAwsConfig",
       "kind": "config",
       "name": "BrokerAwsConfig",
@@ -37136,6 +38210,23 @@
       "params": [
         "connection",
         "op"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.BrokerValueBinaryError",
+      "kind": "error",
+      "name": "BrokerValueBinaryError",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/errors/broker-value-binary.error.ts",
+      "line": 9,
+      "status": 422,
+      "isInherited": true,
+      "parent": "leyyo.core.UnprocessableContentError",
+      "message": "A message of {{topic}} on broker {{connection}} has a binary value nothing reads",
+      "params": [
+        "topic",
+        "connection"
       ]
     },
     {
@@ -37445,6 +38536,41 @@
       ]
     },
     {
+      "fqn": "leyyo.broker.schema.BrokerSchemaPayloadUnfitError",
+      "kind": "error",
+      "name": "BrokerSchemaPayloadUnfitError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-payload-unfit.error.ts",
+      "line": 10,
+      "status": 422,
+      "isInherited": true,
+      "parent": "leyyo.core.UnprocessableContentError",
+      "message": "The payload of {{topic}} does not fit its schema at {{path}}: {{reason}}",
+      "params": [
+        "topic",
+        "path",
+        "reason"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.BrokerSchemaPayloadUnreadableError",
+      "kind": "error",
+      "name": "BrokerSchemaPayloadUnreadableError",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/errors/broker-schema-payload-unreadable.error.ts",
+      "line": 9,
+      "status": 422,
+      "isInherited": true,
+      "parent": "leyyo.core.UnprocessableContentError",
+      "message": "The payload of a message of {{topic}} cannot be read with the schema {{schemaId}}",
+      "params": [
+        "topic",
+        "schemaId"
+      ]
+    },
+    {
       "fqn": "leyyo.broker.schema.BrokerSchemaRegistryAuthenticationError",
       "kind": "error",
       "name": "BrokerSchemaRegistryAuthenticationError",
@@ -37466,7 +38592,8 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/config/broker-schema-registry.config.ts",
-      "line": 89,
+      "line": 51,
+      "parent": "SchemaRegistryCheckConfig",
       "prefix": "BROKER_SCHEMA_REGISTRY"
     },
     {
@@ -37493,11 +38620,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-type-unsupported.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The schema {{schemaId}} of {{topic}} is {{schemaType}}, not a JSON Schema",
+      "message": "The schema {{schemaId}} of {{topic}} ({{schemaType}}) cannot be used for its payload",
       "params": [
         "schemaId",
         "topic",
@@ -37522,13 +38649,38 @@
       ]
     },
     {
+      "fqn": "leyyo.broker.schema.GlueSchemaRegistryConfig",
+      "kind": "config",
+      "name": "GlueSchemaRegistryConfig",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/glue/glue-schema-registry.config.ts",
+      "line": 45,
+      "parent": "awsCredentials.fieldsOf(SchemaRegistryCheckConfig)",
+      "prefix": "BROKER_GLUE_SCHEMA_REGISTRY"
+    },
+    {
+      "fqn": "leyyo.broker.schema.SchemaBuildMode",
+      "kind": "literal",
+      "name": "SchemaBuildMode",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/literals.ts",
+      "line": 10,
+      "values": [
+        "schemas",
+        "check",
+        "register"
+      ]
+    },
+    {
       "fqn": "leyyo.broker.schema.SchemaCompatibility",
       "kind": "literal",
       "name": "SchemaCompatibility",
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/literals.ts",
-      "line": 6,
+      "line": 8,
       "values": [
         "backward",
         "backward-transitive",
@@ -37537,6 +38689,20 @@
         "full",
         "full-transitive",
         "none"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.schema.SchemaFormat",
+      "kind": "literal",
+      "name": "SchemaFormat",
+      "package": "@leyyo/broker-schema-registry",
+      "repo": "broker-mono",
+      "source": "workspaces/schema-registry/src/literals.ts",
+      "line": 9,
+      "values": [
+        "json",
+        "avro",
+        "protobuf"
       ]
     },
     {
@@ -40309,7 +41475,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/errors/error-def.ts",
-      "line": 65,
+      "line": 66,
       "targets": [
         "class"
       ]
@@ -44332,7 +45498,7 @@
       "package": "@leyyo/file-chunked",
       "repo": "file-mono",
       "source": "workspaces/chunked/src/chunked-upload.ts",
-      "line": 156,
+      "line": 158,
       "contexts": [
         "http"
       ]
@@ -44581,7 +45747,7 @@
       "package": "@leyyo/file-direct",
       "repo": "file-mono",
       "source": "workspaces/direct/src/direct-upload.ts",
-      "line": 218,
+      "line": 247,
       "contexts": [
         "http"
       ]
@@ -50306,6 +51472,18 @@
       "prefix": "PAYMENT_CRAFTGATE"
     },
     {
+      "fqn": "leyyo.payment.http.BillingWebhook",
+      "kind": "interceptor",
+      "name": "BillingWebhook",
+      "package": "@leyyo/payment-http",
+      "repo": "payment-mono",
+      "source": "workspaces/http/src/billing/billing-webhook.ts",
+      "line": 15,
+      "contexts": [
+        "http"
+      ]
+    },
+    {
       "fqn": "leyyo.payment.http.PaymentWebhook",
       "kind": "interceptor",
       "name": "PaymentWebhook",
@@ -50536,7 +51714,10 @@
         "get-dispute",
         "answer-dispute",
         "saved-customers",
-        "saved-methods"
+        "saved-methods",
+        "splits",
+        "release-split",
+        "hold-split"
       ]
     },
     {
@@ -50751,7 +51932,7 @@
       "package": "@leyyo/payment-paypal",
       "repo": "payment-mono",
       "source": "workspaces/paypal/src/config/paypal.config.ts",
-      "line": 38,
+      "line": 43,
       "prefix": "PAYMENT_PAYPAL"
     },
     {
@@ -57401,8 +58582,25 @@
       "package": "@leyyo/sql-sqlite",
       "repo": "sql-mono",
       "source": "workspaces/sqlite/src/config/sqlite.config.ts",
-      "line": 27,
+      "line": 48,
       "prefix": "SQL_SQLITE"
+    },
+    {
+      "fqn": "leyyo.sql.sqlite.SqlSqliteSecondLibraryConfig",
+      "kind": "dto",
+      "name": "SqlSqliteSecondLibraryConfig",
+      "package": "@leyyo/sql-sqlite",
+      "repo": "sql-mono",
+      "source": "workspaces/sqlite/src/config/sqlite.config.ts",
+      "line": 33,
+      "fields": [
+        {
+          "name": "reason",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        }
+      ]
     },
     {
       "fqn": "leyyo.sql.SqlPoolConfig",

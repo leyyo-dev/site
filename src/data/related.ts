@@ -51,6 +51,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/mail-classes/': 'Mail classes',
   '/sms/': 'SMS',
   '/payments/': 'Payments',
+  '/billing/': 'Billing',
   '/cloud/': 'Cloud credentials',
   '/test-kit/': 'Testing',
   '/test-containers/': 'Test containers',

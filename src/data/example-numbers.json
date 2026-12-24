@@ -68,6 +68,13 @@
         "asserts-own-errors": { "n": 5 }
       }
     },
+    "billing": {
+      "next": 3,
+      "examples": {
+        "billing-checkout": { "n": 1 },
+        "billing-notification": { "n": 2 }
+      }
+    },
     "brokers": {
       "next": 27,
       "examples": {

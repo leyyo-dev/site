@@ -18,7 +18,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 691
+      "line": 733
     },
     {
       "name": "addressOf",
@@ -28,7 +28,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 691
+      "line": 733
     },
     {
       "name": "afterOf",
@@ -389,6 +389,16 @@
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
       "line": 1018
+    },
+    {
+      "name": "connectionOf",
+      "call": "sqliteFiles.connectionOf",
+      "package": "@leyyo/sql-sqlite",
+      "repo": "sql-mono",
+      "signature": "(name: string, options: SqlSqliteOptions) => SqliteFileHolder",
+      "doc": "The holder of a connection of `SqlSqlite`, from its name and options.",
+      "file": "workspaces/sqlite/src/sqlite-files.ts",
+      "line": 42
     },
     {
       "name": "containerOf",
@@ -759,6 +769,16 @@
       "doc": "The stability the package should get, when it is known from its role.",
       "file": "workspaces/base/src/local/stability.ts",
       "line": 73
+    },
+    {
+      "name": "exponentOf",
+      "call": "stripeWire.exponentOf",
+      "package": "@leyyo/payment-stripe",
+      "repo": "payment-mono",
+      "signature": "(currency: string) => number | undefined",
+      "doc": "The digits Stripe takes for a currency where it differs from ISO 4217.",
+      "file": "workspaces/stripe/src/wire.ts",
+      "line": 26
     },
     {
       "name": "extensionOf",
@@ -1145,10 +1165,10 @@
       "call": "SchemaRegistryCheck#idOf",
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
-      "signature": "(topic: string, dataVersion?: number) => number | undefined",
+      "signature": "(topic: string, dataVersion?: number) => SchemaId | undefined",
       "doc": "The id of the schema of an event, once registered or looked up.",
       "file": "workspaces/schema-registry/src/schema-registry-check.ts",
-      "line": 121
+      "line": 155
     },
     {
       "name": "idOf",
@@ -1668,7 +1688,7 @@
       "signature": "(model: string, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/prisma/src/prisma.ts",
-      "line": 713
+      "line": 744
     },
     {
       "name": "lookupsOf",
@@ -1678,7 +1698,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of a model, in their order.",
       "file": "workspaces/sequelize/src/sequelize.ts",
-      "line": 754
+      "line": 797
     },
     {
       "name": "lookupsOf",
@@ -1688,7 +1708,7 @@
       "signature": "(cls: AnyClass, ids: readonly string[]) => Promise<DisplayLookup[]>",
       "doc": "The lookups of the ids of an entity, in their order.",
       "file": "workspaces/typeorm/src/typeorm.ts",
-      "line": 773
+      "line": 820
     },
     {
       "name": "mapErrorOf",
@@ -1718,7 +1738,7 @@
       "signature": "(topic: string, own?: Pick<BrokerNatsOptions, \"streamMaxAgeMs\" | \"dlqMaxAgeMs\">) => number",
       "doc": "How long the stream of a topic keeps a message, in milliseconds.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 495
+      "line": 499
     },
     {
       "name": "md5Of",
@@ -1749,6 +1769,26 @@
       "doc": "The methods with a route for `path`, in the order they were added.",
       "file": "workspaces/base/src/server/router.ts",
       "line": 317
+    },
+    {
+      "name": "moneyOf",
+      "call": "paddleWire.moneyOf",
+      "package": "@leyyo/payment-paddle",
+      "repo": "payment-mono",
+      "signature": "(value: unknown, currency: unknown) => PaymentAmount | undefined",
+      "doc": "An amount of Paddle (a string of the lowest denomination).",
+      "file": "workspaces/paddle/src/wire.ts",
+      "line": 14
+    },
+    {
+      "name": "moneyOf",
+      "call": "stripeWire.moneyOf",
+      "package": "@leyyo/payment-stripe",
+      "repo": "payment-mono",
+      "signature": "(value: unknown, currency: unknown) => PaymentAmount | undefined",
+      "doc": "An amount of Stripe in ISO 4217 minor units.",
+      "file": "workspaces/stripe/src/wire.ts",
+      "line": 30
     },
     {
       "name": "mssqlOf",
@@ -1942,6 +1982,16 @@
     },
     {
       "name": "of",
+      "call": "readmeLists.of",
+      "package": "@leyyo/build",
+      "repo": "cli-mono",
+      "signature": "(dir: string, isInit?: boolean) => ReadmeListsResult",
+      "doc": "The block of the package in `dir` compared with what it should be.",
+      "file": "workspaces/build/src/readme-lists.ts",
+      "line": 62
+    },
+    {
+      "name": "of",
       "call": "answerCodecs.of",
       "package": "@leyyo/caller",
       "repo": "caller-mono",
@@ -1969,6 +2019,16 @@
       "doc": "The start order from `calls` (a service and the services it calls, which must be ready before it).",
       "file": "workspaces/base/src/local/service-order.ts",
       "line": 23
+    },
+    {
+      "name": "of",
+      "call": "configSections.of",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(dir: string, manifest: Manifest) => readonly ConfigSection[]",
+      "doc": "The sections of the package in `dir`, whose manifest is `manifest`, in its order.",
+      "file": "workspaces/manifest/src/config-sections.ts",
+      "line": 53
     },
     {
       "name": "of",
@@ -2048,7 +2108,7 @@
       "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
       "doc": "Creates an error of this class holding `items`.",
       "file": "workspaces/core/src/errors/multiple.error.ts",
-      "line": 23
+      "line": 22
     },
     {
       "name": "of",
@@ -2088,7 +2148,7 @@
       "signature": "(raw: unknown) => InputWrite | undefined",
       "doc": "The mark of `raw`, when it has one.",
       "file": "workspaces/core/src/pipeline/input.ts",
-      "line": 447
+      "line": 455
     },
     {
       "name": "of",
@@ -2128,7 +2188,7 @@
       "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
       "doc": "Creates an error of this class holding `items`.",
       "file": "workspaces/core/src/errors/multiple.error.ts",
-      "line": 23
+      "line": 22
     },
     {
       "name": "of",
@@ -2178,7 +2238,7 @@
       "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
       "doc": "Creates an error of this class holding `items`.",
       "file": "workspaces/core/src/errors/multiple.error.ts",
-      "line": 23
+      "line": 22
     },
     {
       "name": "of",
@@ -2208,7 +2268,7 @@
       "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
       "doc": "Creates an error of this class holding `items`.",
       "file": "workspaces/core/src/errors/multiple.error.ts",
-      "line": 23
+      "line": 22
     },
     {
       "name": "of",
@@ -2228,7 +2288,7 @@
       "signature": "<T extends MultipleError>(this: ErrorClass<T>, items: readonly unknown[], messageOrParams?: string | ErrorParams, params?: ErrorParams) => T",
       "doc": "Creates an error of this class holding `items`.",
       "file": "workspaces/core/src/errors/multiple.error.ts",
-      "line": 23
+      "line": 22
     },
     {
       "name": "of",
@@ -3606,7 +3666,7 @@
       "signature": "(topic: string) => string",
       "doc": "The stream of a topic.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 185
+      "line": 186
     },
     {
       "name": "stringOf",
@@ -3636,7 +3696,7 @@
       "signature": "(topic: string, dataVersion?: number) => string",
       "doc": "The subject of an event.",
       "file": "workspaces/schema-registry/src/schema-registry-check.ts",
-      "line": 123
+      "line": 157
     },
     {
       "name": "subscriptionOf",
@@ -3646,7 +3706,7 @@
       "signature": "(group: string) => string",
       "doc": "The subscription of a group.",
       "file": "workspaces/azure/src/azure.ts",
-      "line": 229
+      "line": 230
     },
     {
       "name": "subscriptionOf",
@@ -3656,7 +3716,7 @@
       "signature": "(group: string, topic: string) => string",
       "doc": "The subscription of a group on a topic.",
       "file": "workspaces/gcp/src/gcp.ts",
-      "line": 168
+      "line": 169
     },
     {
       "name": "subsOf",

@@ -29,11 +29,17 @@
       "updated": "2026-12-23",
       "at": 1797987588
     },
+    "/billing/": {
+      "title": "Billing",
+      "published": "2026-12-24",
+      "updated": "2026-12-24",
+      "at": 1798107602
+    },
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798089320
+      "at": 1798107602
     },
     "/bucket/": {
       "title": "Object storage",
@@ -50,8 +56,8 @@
     "/cache/": {
       "title": "Caches",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1797996120
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/call-context/": {
       "title": "Call context",
@@ -74,8 +80,8 @@
     "/chunked-uploads/": {
       "title": "Chunked uploads",
       "published": "2026-11-27",
-      "updated": "2026-12-23",
-      "at": 1798015971
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/class-rules/": {
       "title": "Class rules and presets",
@@ -117,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798093140
+      "at": 1798107602
     },
     "/config/": {
       "title": "Config",
@@ -153,7 +159,7 @@
       "title": "How data sources work",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798089320
+      "at": 1798107602
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -207,7 +213,7 @@
       "title": "Document stores",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798093140
+      "at": 1798107602
     },
     "/driver-catalog/": {
       "title": "Driver catalog",
@@ -243,7 +249,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798089320
+      "at": 1798107602
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -278,8 +284,8 @@
     "/file-downloads/": {
       "title": "File downloads",
       "published": "2026-11-27",
-      "updated": "2026-11-27",
-      "at": 1795737273
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/flow-engine/": {
       "title": "Flow engine",
@@ -302,8 +308,8 @@
     "/getting-started/": {
       "title": "Getting started",
       "published": "2026-11-22",
-      "updated": "2026-12-10",
-      "at": 1796864938
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/glossary/": {
       "title": "Glossary",
@@ -477,7 +483,7 @@
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-config/": {
       "title": "Measured: Config",
@@ -489,13 +495,13 @@
       "title": "Measured: A unique conflict",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -543,7 +549,7 @@
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -555,13 +561,13 @@
       "title": "Measured: The IDE experience",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
@@ -585,25 +591,25 @@
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -615,7 +621,7 @@
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -645,7 +651,7 @@
       "title": "Measured: CRUD bases",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
@@ -681,7 +687,7 @@
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
@@ -717,7 +723,7 @@
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798099403
+      "at": 1798099498
     },
     "/measured-upload/": {
       "title": "Measured: A file upload",
@@ -765,13 +771,13 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-24",
-      "at": 1798093140
+      "at": 1798107602
     },
     "/orm/": {
       "title": "ORM adapters",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798093140
+      "at": 1798107602
     },
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
@@ -795,19 +801,19 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-24",
-      "at": 1798093140
+      "at": 1798107602
     },
     "/packages/": {
       "title": "Packages",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/payments/": {
       "title": "Payments",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1797996120
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/personal-data/": {
       "title": "Personal data",
@@ -867,7 +873,7 @@
       "title": "Records",
       "published": "2026-12-07",
       "updated": "2026-12-24",
-      "at": 1798089320
+      "at": 1798107602
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
@@ -932,8 +938,8 @@
     "/setup-reasons/": {
       "title": "Setups with a reason",
       "published": "2026-12-23",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/sms/": {
       "title": "SMS",
@@ -945,7 +951,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-24",
-      "at": 1798093140
+      "at": 1798107602
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -962,8 +968,8 @@
     "/stereotype-catalog/": {
       "title": "Stereotype catalog",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-24",
+      "at": 1798107602
     },
     "/stereotypes/": {
       "title": "Stereotypes and FQNs",

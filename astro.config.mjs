@@ -255,6 +255,7 @@ export default defineConfig({
             { label: 'Mail classes', link: '/mail-classes/' },
             { label: 'SMS', link: '/sms/' },
             { label: 'Payments', link: '/payments/' },
+            { label: 'Billing', link: '/billing/' },
             { label: 'LLMs', link: '/llm/' },
             { label: 'Cloud credentials', link: '/cloud/' },
             { label: 'Templates', link: '/templates/' },

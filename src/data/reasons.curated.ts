@@ -90,7 +90,7 @@ out('development', await startOf('development', {}, () => {
     level: 'scale',
     label: 'The three families',
     summary:
-      'Checks of one kind are named and worded alike in every package, so one search finds them all. A memory store: the error key ends in `memory-refused`, the variable in `_MEMORY_REASON`, the warning of a stated reason in `memory.exception`. A connection without TLS: the variable ends in `_INSECURE_REASON`. A transport trusted without a check: `TRANSPORT_TRUSTED_REASON`; a blank `insecure.reason` on a trusted host of the core transport takes it. A new check of a kind that exists follows its siblings.',
+      'Checks of one kind are named and worded alike in every package, so one search finds them all. A memory store: the error key ends in `memory-refused`, the variable in `_MEMORY_REASON`, the warning of a stated reason in `memory.exception`. A connection without TLS: the variable ends in `_INSECURE_REASON`; the drivers that open a Redis connection of their own (the Redis drivers of pubsub, search, timeseries and vector, and the BullMQ driver of the queues) take it too, falling back to the cache connection’s (`PUBSUB_REDIS_INSECURE_REASON`, else `CACHE_REDIS_INSECURE_REASON`; for BullMQ `QUEUE_BULLMQ_INSECURE_REASON`, else `CACHE_IOREDIS_INSECURE_REASON`). A transport trusted without a check: `TRANSPORT_TRUSTED_REASON`; a blank `insecure.reason` on a trusted host of the core transport takes it. A new check of a kind that exists follows its siblings.',
     examples: [],
     nest: 'No counterpart.',
   },

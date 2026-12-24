@@ -189,6 +189,18 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     </a>{' '}
     tells it, or you, what applies to a route, a class or a field of the built application.
   </p>
+  <p>
+    For Claude Code there is a plugin in the CLI’s repository:
+    <code>claude plugin marketplace add leyyo-dev/cli-mono</code>, then
+    <code>claude plugin install leyyo@leyyo --scope project</code>. It starts
+    <code>leyyo mcp</code> of the project’s own <code>@leyyo/cli-runner</code> (the docs of the
+    installed versions, what the project defines, <code>leyyo doctor</code>, <code>explain</code>
+    and the generators) and adds two skills: how to write Leyyo code, and converting a NestJS
+    project with <code>leyyo convert nest</code>. It downloads nothing, and in a project without
+    <code>@leyyo/cli-runner</code> the server does not start and says what to install. An agent that
+    speaks MCP needs no plugin: it starts the same server with
+    <code>npx --no-install leyyo mcp</code> in the project.
+  </p>
 
   <h2 id="next">Next</h2>
   <p>

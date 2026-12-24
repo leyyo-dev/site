@@ -551,6 +551,22 @@
   ],
   "@leyyo/entity": [
     {
+      "target": "Azure Cosmos DB emulator (mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview)",
+      "kind": "emulator",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 235,
+      "repo": "entity-mono"
+    },
+    {
+      "target": "Couchbase Server 8.0.3 (couchbase/server:8.0.3)",
+      "kind": "container",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 235,
+      "repo": "entity-mono"
+    },
+    {
       "target": "DynamoDB Local (amazon/dynamodb-local:latest)",
       "kind": "emulator",
       "date": "2026-12-24",
@@ -583,11 +599,27 @@
       "repo": "entity-mono"
     },
     {
+      "target": "Oracle Database 23ai Free (gvenzl/oracle-free:23-slim)",
+      "kind": "container",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 238,
+      "repo": "entity-mono"
+    },
+    {
       "target": "PostgreSQL 16 (postgres:16-alpine)",
       "kind": "container",
       "date": "2026-12-24",
       "result": "pass",
       "tests": 237,
+      "repo": "entity-mono"
+    },
+    {
+      "target": "SQL Server 2025 (mcr.microsoft.com/mssql/server:2025-latest)",
+      "kind": "container",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 238,
       "repo": "entity-mono"
     },
     {
@@ -603,9 +635,9 @@
     {
       "target": "ClickHouse 25.8 (clickhouse/clickhouse-server:25.8)",
       "kind": "container",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "result": "pass",
-      "tests": 35,
+      "tests": 41,
       "repo": "entity-mono"
     }
   ],

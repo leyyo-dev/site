@@ -1,0 +1,46 @@
+---
+/**
+ * The billing page (`/billing/`): subscriptions through `@leyyo/billing` and its three drivers. The
+ * examples are in `src/data/billing.curated.ts`; their outputs are in
+ * `src/data/billing.generated.json`, written by `npm run examples:generate billing` by running them.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import ExampleSection from '../components/ExampleSection.astro';
+import { lineTool } from '../data/versions';
+import generated from '../data/billing.generated.json';
+import { BILLING_SECTIONS } from '../data/billing.curated';
+
+const line = lineTool.current;
+const outputs = generated.outputs as Record<string, readonly { label: string; code: string }[]>;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Billing',
+    description: `How a ${line.label} service sells subscriptions through one contract and three providers (Stripe Billing, Paddle Billing, Mollie): checkout, changes, pauses and cancels, one status and one kind of event over all providers, billing once, and errors by what they mean, with the output of running each example.`,
+  }}
+  headings={BILLING_SECTIONS.map((s) => ({ depth: 2, slug: s.id, text: s.label }))}
+>
+  <p>
+    A rental shop pays for Velo’s software by the month: it subscribes on the provider’s page, the
+    provider renews it and tells the application by webhooks, and the shop’s access follows the
+    subscription. leyyo keeps none of it; the provider owns the state. Each example runs as it is
+    shown, against the published packages, with a memory connection of
+    <code>@leyyo/billing/testing</code> standing in for the provider.
+  </p>
+
+  {BILLING_SECTIONS.map((s) => (
+    <ExampleSection section={s} outputs={outputs} page="billing" natural />
+  ))}
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

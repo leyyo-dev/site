@@ -1,0 +1,20 @@
+{
+  "outputs": {
+    "billing-checkout": [
+      {
+        "label": "checkout",
+        "code": "{\n  \"id\": \"memory-checkout-1\",\n  \"url\": \"https://billing.example/checkout/memory-checkout-1\"\n}"
+      },
+      {
+        "label": "subscription",
+        "code": "{\n  \"status\": \"trialing\",\n  \"reference\": \"shop-17\",\n  \"items\": [\n    {\n      \"priceId\": \"price_pro_seat\",\n      \"quantity\": 3\n    }\n  ]\n}"
+      }
+    ],
+    "billing-notification": [
+      {
+        "label": "event",
+        "code": "{\n  \"kind\": \"payment-failed\",\n  \"status\": \"past-due\",\n  \"reference\": \"shop-17\",\n  \"hasAccess\": false\n}"
+      }
+    ]
+  }
+}
