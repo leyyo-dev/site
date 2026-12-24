@@ -118,7 +118,7 @@ out('locked', locked);`,
     level: 'build',
     label: 'Errors in the language of the call',
     summary:
-      'Importing `@leyyo/common-i18n` makes it the source of error texts of `@leyyo/core`: an error is written with the text of its class, in the language of the call (`callLanguage`, set from `Accept-Language` by the caller packages and carried to the services it calls). The class is the key and the params fill the text; without a text in that language the message of `@ErrorDef` is used, so an answer is never empty. The same error answers in Turkish to one caller and in English to another.',
+      'Importing `@leyyo/common-i18n` makes it the source of error texts of `@leyyo/core`: an error is written with the text of its class, in the language of the call (`callLanguage`, set from `Accept-Language` by the caller packages and carried to the services it calls). The class is the key and the params fill the text; without a text in that language the message of `@ErrorDef` is used, so an answer is never empty. The same error answers in Turkish to one caller and in English to another. An error told in another language than the call’s is warned about once per text and language (`@leyyo/common-i18n` 2.0.60): when another language of the chain has its text, or when a file has it but no language of the chain does. An error whose text is in no file stays quiet, since the message of its class is its text.',
     examples: [
       {
         id: 'texts-errors',

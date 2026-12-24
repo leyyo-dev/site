@@ -15,11 +15,11 @@
       },
       {
         "label": "refused.status",
-        "code": "400"
+        "code": "422"
       },
       {
-        "label": "params",
-        "code": "{\n  \"field\": \"where.0.name\",\n  \"value\": \"frameNo\"\n}"
+        "label": "message",
+        "code": "\"Expected one of model, hourlyEur at $.where[0].name (field of the list)\""
       }
     ],
     "http-api-versions": [

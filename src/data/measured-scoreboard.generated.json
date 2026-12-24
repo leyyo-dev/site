@@ -4168,9 +4168,9 @@
       "criterion": "the outbox table before the server listens",
       "leyyoRow": "-",
       "nestRow": "-",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "first sign-up can answer 500 (17 of 48 starts) vs table exists",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "the table exists before the server listens vs table exists",
       "tests": "-"
     },
     {

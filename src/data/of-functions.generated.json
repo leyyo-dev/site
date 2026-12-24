@@ -18,7 +18,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 740
+      "line": 779
     },
     {
       "name": "addressOf",
@@ -28,7 +28,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 740
+      "line": 779
     },
     {
       "name": "afterOf",
@@ -408,7 +408,7 @@
       "signature": "(instance: object) => Container",
       "doc": "The container that created the instance.",
       "file": "workspaces/core/src/di/container.ts",
-      "line": 1449
+      "line": 1469
     },
     {
       "name": "contentOf",
@@ -1958,7 +1958,7 @@
       "signature": "(kind: BucketErrorClass, message: string, cause: unknown) => BucketReportedError",
       "doc": "A reported failure of `kind`, caused by `cause` (an error of the library or a lower layer).",
       "file": "workspaces/base/src/bucket-reported.error.ts",
-      "line": 53
+      "line": 55
     },
     {
       "name": "of",
@@ -2058,7 +2058,7 @@
       "signature": "(record: T) => unknown",
       "doc": "Reads the field's value from a record, for filtering and sorting it.",
       "file": "workspaces/http/src/list-filter.ts",
-      "line": 78
+      "line": 85
     },
     {
       "name": "of",

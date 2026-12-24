@@ -126,14 +126,14 @@
     "branches": 74.7
   },
   "@leyyo/broker": {
-    "version": "2.0.99",
+    "version": "2.0.101",
     "lines": 92.7,
     "statements": 92.8,
     "functions": 91.2,
     "branches": 85.9
   },
   "@leyyo/broker-aws": {
-    "version": "2.0.50",
+    "version": "2.0.52",
     "lines": 91.9,
     "statements": 92.3,
     "functions": 92.3,
@@ -182,7 +182,7 @@
     "branches": 92
   },
   "@leyyo/broker-schema-registry": {
-    "version": "0.1.8",
+    "version": "0.1.10",
     "lines": 92.1,
     "statements": 92.5,
     "functions": 96,
@@ -651,7 +651,7 @@
     "branches": 80.9
   },
   "@leyyo/core": {
-    "version": "2.0.282",
+    "version": "2.0.283",
     "lines": 93.4,
     "statements": 93.5,
     "functions": 94.6,
@@ -966,7 +966,7 @@
     "branches": 100
   },
   "@leyyo/entity": {
-    "version": "2.0.142",
+    "version": "2.0.144",
     "lines": 94.2,
     "statements": 94.3,
     "functions": 95.8,
@@ -2513,11 +2513,11 @@
     "branches": 92.1
   },
   "@leyyo/server": {
-    "version": "2.0.147",
-    "lines": 93.6,
-    "statements": 93.2,
-    "functions": 91.6,
-    "branches": 86.3
+    "version": "2.0.149",
+    "lines": 93.7,
+    "statements": 93.4,
+    "functions": 91.7,
+    "branches": 86.6
   },
   "@leyyo/server-aws": {
     "version": "2.0.37",
@@ -2584,9 +2584,9 @@
   },
   "@leyyo/server-koa": {
     "version": "0.1.4",
-    "lines": 98,
-    "statements": 98,
-    "functions": 94.1,
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
     "branches": 75
   },
   "@leyyo/server-link-document": {
@@ -2604,7 +2604,7 @@
     "branches": 82.4
   },
   "@leyyo/server-node": {
-    "version": "2.0.42",
+    "version": "2.0.43",
     "lines": 91.2,
     "statements": 91.4,
     "functions": 92.3,
@@ -2618,11 +2618,11 @@
     "branches": 84.1
   },
   "@leyyo/server-testing": {
-    "version": "2.0.29",
+    "version": "2.0.30",
     "lines": 98.3,
     "statements": 98.2,
-    "functions": 92.7,
-    "branches": 86.2
+    "functions": 92.6,
+    "branches": 86.3
   },
   "@leyyo/sms": {
     "version": "0.1.38",
@@ -3024,7 +3024,7 @@
     "branches": 74
   },
   "@leyyo/sql-sqlite": {
-    "version": "2.0.35",
+    "version": "2.0.36",
     "lines": 96.5,
     "statements": 96.8,
     "functions": 100,

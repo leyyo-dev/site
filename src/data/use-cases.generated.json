@@ -3297,7 +3297,7 @@
                   "name": "a driver without multipart uploads says so and the base refuses every call",
                   "package": "@leyyo/bucket",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 593
+                  "line": 637
                 },
                 {
                   "id": "bucket-t303",
@@ -9140,7 +9140,7 @@
                   "name": "a format type gives its format and its canonical pipe, its validator alone the format (site validators)",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 858
+                  "line": 869
                 }
               ]
             },
@@ -9690,14 +9690,14 @@
                   "name": "a 5xx hides the error but keeps the time and the services",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 548
+                  "line": 606
                 },
                 {
                   "id": "common-t518",
                   "name": "a shown 5xx answers as it is; its subclasses too, unless they hide it again",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 564
+                  "line": 622
                 },
                 {
                   "id": "common-t705",
@@ -9805,7 +9805,7 @@
                   "name": "an error passed on as it is adds this service; one thrown as another starts again",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 474
+                  "line": 532
                 },
                 {
                   "id": "http-t137",
@@ -9840,7 +9840,7 @@
                   "name": "ERRORS_SERVICES_MAX keeps the last services, 0 leaves the list out",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 520
+                  "line": 578
                 }
               ]
             },
@@ -9861,7 +9861,7 @@
                   "name": "a peer never picks the status, the group or the code of a known class",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/error-def.test.ts",
-                  "line": 629
+                  "line": 687
                 }
               ]
             }
@@ -11588,35 +11588,35 @@
                   "name": "a lazy connection joins the pass, also when the config was loaded before the start",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 284
+                  "line": 309
                 },
                 {
                   "id": "common-t1499",
                   "name": "a start failing on config is logged and ends the process with code 1 when nothing catches it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 333
+                  "line": 358
                 },
                 {
                   "id": "common-t1501",
                   "name": "a start failing on config writes its line in text under LOG_FORMAT=text, and under IS_LOCAL",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 359
+                  "line": 384
                 },
                 {
                   "id": "common-t1502",
                   "name": "a start failing on config writes its line in JSON under LOG_FORMAT=json",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 394
+                  "line": 419
                 },
                 {
                   "id": "common-t1536",
                   "name": "a config failing inside a hook of a task names its keys in the text line, under the wrapping error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/start-config.test.ts",
-                  "line": 414
+                  "line": 439
                 }
               ]
             }
@@ -11898,14 +11898,14 @@
                   "name": "an optional one is logged down once, tried again in the background and logged back",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 141
+                  "line": 142
                 },
                 {
                   "id": "common-t367",
                   "name": "operations report: an unavailable error marks it down once, a success up",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 170
+                  "line": 171
                 },
                 {
                   "id": "common-t782",
@@ -11954,14 +11954,14 @@
                   "name": "a required one down never fails fast and is not tried in the background",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 188
+                  "line": 189
                 },
                 {
                   "id": "common-t371",
                   "name": "a probe that times out is logged; no other try runs while it is out, its late success brings it up",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 231
+                  "line": 232
                 },
                 {
                   "id": "common-t1300",
@@ -11982,7 +11982,7 @@
                   "name": "a developer error of an optional connection stops the start",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 214
+                  "line": 215
                 },
                 {
                   "id": "common-t784",
@@ -12020,14 +12020,14 @@
                   "name": "start opens only an eager or inbound connection, or one with an inbound user",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 535
+                  "line": 548
                 },
                 {
                   "id": "common-t1482",
                   "name": "the first uses share one open, a later use opens nothing, a failed required open is tried again",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 563
+                  "line": 576
                 }
               ]
             },
@@ -12041,7 +12041,7 @@
                   "name": "readiness counts an idle optional connection healthy without asking its server",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 760
+                  "line": 773
                 }
               ]
             },
@@ -12055,7 +12055,7 @@
                   "name": "an inbound user of an outbound connection is a developer error; an optional first use that fails marks it down",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/connections.test.ts",
-                  "line": 812
+                  "line": 825
                 }
               ]
             }
@@ -12577,7 +12577,7 @@
                   "name": "a list answers with items and pagination, without paging headers",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 371
+                  "line": 382
                 }
               ]
             },
@@ -12602,7 +12602,7 @@
               "tests": [
                 {
                   "id": "common-t1173",
-                  "name": "a field, an operator, values or a direction the list does not take is a 400",
+                  "name": "a field, an operator, values or a direction the list does not take is a 422 of the input",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/list-filter.test.ts",
                   "line": 54
@@ -12671,7 +12671,7 @@
                   "name": "the versions of one method and path are one operation, a media type per version",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 660
+                  "line": 671
                 }
               ]
             },
@@ -12737,35 +12737,35 @@
                   "name": "finds a text by root and key in a language, then in its base language",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 81
+                  "line": 84
                 },
                 {
                   "id": "common-t1183",
                   "name": "fills params and takes the language of the call",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 109
+                  "line": 112
                 },
                 {
                   "id": "common-t1184",
                   "name": "the application, a text server and OTA win in that order",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 122
+                  "line": 125
                 },
                 {
                   "id": "common-t1186",
                   "name": "a changed file is read again while watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 142
+                  "line": 145
                 },
                 {
                   "id": "common-t1191",
                   "name": "a source that tells of a change is loaded again; reset stops watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 240
+                  "line": 270
                 },
                 {
                   "id": "common-t1079",
@@ -12786,14 +12786,14 @@
                   "name": "a variation is its own key and never falls back to the plain text",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 101
+                  "line": 104
                 },
                 {
                   "id": "common-t1192",
                   "name": "a chain set at startup decides where a text is looked for",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 269
+                  "line": 299
                 }
               ]
             },
@@ -12807,14 +12807,14 @@
                   "name": "a file that is not roots of texts is a developer error",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 135
+                  "line": 138
                 },
                 {
                   "id": "common-t1187",
                   "name": "a broken file stops the start, not the first lookup",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 156
+                  "line": 159
                 }
               ]
             }
@@ -12859,7 +12859,7 @@
                   "name": "the class is the key; the text is picked in the language of the call (site card error-language)",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 174
+                  "line": 177
                 },
                 {
                   "id": "server-t172",
@@ -15661,7 +15661,7 @@
                   "name": "an input typed by an interface of types.json has its body, parameters and 422",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 929
+                  "line": 940
                 }
               ]
             }
@@ -15751,14 +15751,14 @@
                   "name": "the document loads every lazy controller first and describes it, once",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1361
+                  "line": 1372
                 },
                 {
                   "id": "doc-t145",
                   "name": "a lazy controller that fails to load is left out and logged; the document answers and is built again on the next request",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1374
+                  "line": 1385
                 },
                 {
                   "id": "server-t415",
@@ -15789,7 +15789,7 @@
                   "name": "a handler or controller of core`s @Deprecated is a deprecated operation; with days every answer describes Deprecation, Sunset and Link",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1417
+                  "line": 1428
                 }
               ]
             },
@@ -15803,7 +15803,7 @@
                   "name": "a handler or controller of core`s @Deprecated is a deprecated operation; with days every answer describes Deprecation, Sunset and Link",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1417
+                  "line": 1428
                 }
               ]
             },
@@ -15817,7 +15817,7 @@
                   "name": "a merged versioned operation shows the deprecation of its deprecated version only",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1503
+                  "line": 1514
                 }
               ]
             }
@@ -15910,7 +15910,7 @@
                   "name": "a merged versioned operation shows the deprecation of its deprecated version only",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1503
+                  "line": 1514
                 }
               ]
             }
@@ -16029,7 +16029,7 @@
                   "name": "a 503 thrown by the work of a transaction comes out as it is and never marks the store down",
                   "package": "@leyyo/document",
                   "file": "workspaces/base/test/errors.test.ts",
-                  "line": 64
+                  "line": 77
                 },
                 {
                   "id": "document-t201",
@@ -16391,7 +16391,7 @@
                   "name": "the static configure and named start the chain",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 145
+                  "line": 181
                 },
                 {
                   "id": "email-t83",
@@ -16447,7 +16447,7 @@
                   "name": "native before connect is a developer error; send fails as unavailable",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 123
+                  "line": 159
                 }
               ]
             }
@@ -16610,7 +16610,7 @@
                   "name": "statuses and socket codes come out as the classes, the original as the cause",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 32
+                  "line": 33
                 },
                 {
                   "id": "email-t180",
@@ -16659,7 +16659,7 @@
                   "name": "an error of the platform comes out as it is",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 58
+                  "line": 59
                 },
                 {
                   "id": "email-t161",
@@ -16836,14 +16836,14 @@
                   "name": "a send that outlasts callTimeoutMs fails with EmailTimeoutError and its signal aborts",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 82
+                  "line": 118
                 },
                 {
                   "id": "email-t78",
                   "name": "the default limit is a minute; 0 turns it off",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 95
+                  "line": 131
                 },
                 {
                   "id": "email-t200",
@@ -16864,7 +16864,7 @@
                   "name": "a send within the limit leaves its signal alone",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 111
+                  "line": 147
                 },
                 {
                   "id": "email-t29",
@@ -23295,14 +23295,14 @@
                   "name": "mounts the resolvers of the application at /graphql before the server starts",
                   "package": "@leyyo/graphql-http",
                   "file": "workspaces/http/test/graphql-http.test.ts",
-                  "line": 263
+                  "line": 297
                 },
                 {
                   "id": "graphql-t225",
                   "name": "a resolver defined in the process but not in the application is not served",
                   "package": "@leyyo/graphql-http",
                   "file": "workspaces/http/test/graphql-http.test.ts",
-                  "line": 289
+                  "line": 323
                 }
               ]
             },
@@ -29354,7 +29354,7 @@
                   "name": "a wrong name, native before open, ping and close",
                   "package": "@leyyo/payment",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 232
+                  "line": 235
                 }
               ]
             },
@@ -29528,7 +29528,7 @@
                   "name": "items are kept with their totals; a JPY amount has no decimals",
                   "package": "@leyyo/payment",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 62
+                  "line": 65
                 }
               ]
             },
@@ -29577,7 +29577,7 @@
                   "name": "invalid requests never reach the driver",
                   "package": "@leyyo/payment",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 83
+                  "line": 86
                 },
                 {
                   "id": "payment-t163",
@@ -29615,7 +29615,7 @@
                   "name": "the driver gets the request checked, with decimals, a key and one item",
                   "package": "@leyyo/payment",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 41
+                  "line": 44
                 },
                 {
                   "id": "payment-t244",
@@ -29650,7 +29650,7 @@
                   "name": "a call past callTimeoutMs fails as a timeout and aborts the signal",
                   "package": "@leyyo/payment",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 223
+                  "line": 226
                 },
                 {
                   "id": "payment-t111",
@@ -29946,7 +29946,7 @@
                   "name": "what the driver lacks is unsupported; a manual capture without capture is invalid",
                   "package": "@leyyo/payment",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 122
+                  "line": 125
                 }
               ]
             }
@@ -30815,7 +30815,7 @@
                   "name": "getDispute reads the dispute and maps every status",
                   "package": "@leyyo/payment-stripe",
                   "file": "workspaces/stripe/test/stripe.test.ts",
-                  "line": 421
+                  "line": 419
                 }
               ]
             }
@@ -30860,7 +30860,7 @@
                   "name": "disputes, customers and saved methods are refused by a driver without them; their changes have an unknown outcome",
                   "package": "@leyyo/payment",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 134
+                  "line": 137
                 },
                 {
                   "id": "payment-t389",
@@ -33346,14 +33346,14 @@
                   "name": "a pg-boss that cannot start closes the database it opened; a shared one stays open",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 267
+                  "line": 271
                 },
                 {
                   "id": "queue-t166",
                   "name": "a send to a queue deleted after it was created creates it again and is sent once more",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 294
+                  "line": 298
                 },
                 {
                   "id": "queue-t138",
@@ -33614,7 +33614,7 @@
                 },
                 {
                   "id": "queue-t163",
-                  "name": "a running job expires a minute after its timeout and its grace",
+                  "name": "a running job expires a minute after its timeout and its grace, and beats every 30 seconds unless 0 turns it off",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
                   "line": 195
@@ -33624,7 +33624,7 @@
                   "name": "a timed-out job that still runs stays active with its slot, and is failed only when it ended",
                   "package": "@leyyo/queue-pgboss",
                   "file": "workspaces/pgboss/test/setup.test.ts",
-                  "line": 211
+                  "line": 215
                 }
               ]
             },
@@ -36255,7 +36255,7 @@
                   "name": "an attached connection with the same parameters is shared, also one that names the process scope; another one is not",
                   "package": "@leyyo/search",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 727
+                  "line": 767
                 }
               ]
             }
@@ -37455,7 +37455,7 @@
                   "name": "close given less time than drainTimeoutMs (a drain hook's limit) cuts the running requests within that time",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 3071
+                  "line": 3120
                 }
               ]
             }
@@ -39406,7 +39406,7 @@
                   "name": "the static configure and named start the chain",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 148
+                  "line": 211
                 },
                 {
                   "id": "sms-t96",
@@ -39462,7 +39462,7 @@
                   "name": "native before connect is a developer error; send fails as unavailable",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 126
+                  "line": 189
                 }
               ]
             }
@@ -39573,7 +39573,7 @@
                   "name": "a refused number is a result; another error stops the send; all refused throws",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 157
+                  "line": 220
                 },
                 {
                   "id": "sms-t234",
@@ -40074,14 +40074,14 @@
                   "name": "a send that outlasts callTimeoutMs fails with SmsTimeoutError and its signal aborts",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 83
+                  "line": 146
                 },
                 {
                   "id": "sms-t90",
                   "name": "the default limit is a minute; 0 turns it off",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 96
+                  "line": 159
                 }
               ]
             },
@@ -40095,7 +40095,7 @@
                   "name": "a send within the limit leaves its signal alone",
                   "package": "@leyyo/sms",
                   "file": "workspaces/base/test/base.test.ts",
-                  "line": 112
+                  "line": 175
                 },
                 {
                   "id": "sms-t72",
@@ -41288,14 +41288,14 @@
                   "name": "activeNative gives the client of the open transaction, of its savepoints too, and nothing outside it",
                   "package": "@leyyo/sql",
                   "file": "workspaces/base/test/database.test.ts",
-                  "line": 480
+                  "line": 524
                 },
                 {
                   "id": "sql-t420",
                   "name": "activeNative of a driver whose transactions hold no client is a developer error, never the pool",
                   "package": "@leyyo/sql",
                   "file": "workspaces/base/test/database.test.ts",
-                  "line": 518
+                  "line": 562
                 },
                 {
                   "id": "sql-t421",

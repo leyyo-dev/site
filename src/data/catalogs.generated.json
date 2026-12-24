@@ -241,7 +241,7 @@
       "parent": "leyyo.core.PaymentRequiredError",
       "status": 402,
       "isInherited": true,
-      "message": "A payment of {{connection}} was declined ({{op}})",
+      "message": "Billing connection {{connection}} had a payment declined ({{op}})",
       "params": [
         "connection",
         "op"
@@ -254,7 +254,7 @@
       "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "Billing request for {{connection}} is invalid ({{field}})",
+      "message": "Billing connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -332,7 +332,7 @@
       "parent": "leyyo.core.UnauthorizedError",
       "status": 401,
       "isInherited": true,
-      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "message": "Billing connection {{connection}} could not verify the notification ({{op}})",
       "params": [
         "connection",
         "op"
@@ -395,7 +395,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "A message of {{topic}} on broker {{connection}} has an invalid data-version",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker has an invalid data-version",
       "params": [
         "topic",
         "connection"
@@ -408,7 +408,7 @@
       "parent": "leyyo.core.LoopDetectedError",
       "status": 508,
       "isInherited": true,
-      "message": "A message of {{topic}} on broker {{connection}} came {{deliveries}} times without being handled",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker came {{deliveries}} times without being handled",
       "params": [
         "topic",
         "connection",
@@ -448,7 +448,7 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "The replay of {{topic}} on broker {{connection}} has ended; the dead letter stays",
+      "message": "The replay of the {{topic}} topic on the {{connection}} broker has ended; the dead letter stays",
       "params": [
         "topic",
         "connection"
@@ -487,7 +487,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "A message of {{topic}} on broker {{connection}} has a binary value nothing reads",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker has a binary value nothing reads",
       "params": [
         "topic",
         "connection"
@@ -500,7 +500,7 @@
       "parent": "leyyo.core.BadGatewayError",
       "status": 502,
       "isInherited": true,
-      "message": "The answer on hook channel {{channel}} is not a hook reply",
+      "message": "The answer on the {{channel}} hook channel is not a hook reply",
       "params": [
         "channel"
       ]
@@ -512,7 +512,7 @@
       "parent": "leyyo.core.GatewayTimeoutError",
       "status": 504,
       "isInherited": true,
-      "message": "No answer on hook channel {{channel}} within {{timeoutMs}} ms",
+      "message": "No answer on the {{channel}} hook channel within {{timeoutMs}} ms",
       "params": [
         "channel",
         "timeoutMs"
@@ -525,7 +525,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "A message of group {{group}} is not an SNS envelope ({{reason}})",
+      "message": "A message of the {{group}} group is not an SNS envelope ({{reason}})",
       "params": [
         "group",
         "reason"
@@ -538,7 +538,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The schema {{schemaId}} of a message of {{topic}} on broker {{connection}} does not belong to the subject {{subject}}",
+      "message": "The schema {{schemaId}} of a message of the {{topic}} topic on the {{connection}} broker does not belong to the {{subject}} subject",
       "params": [
         "schemaId",
         "topic",
@@ -553,7 +553,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "A message of {{topic}} on broker {{connection}} has no valid Schema-Id",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker has no valid Schema-Id",
       "params": [
         "topic",
         "connection"
@@ -566,7 +566,7 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "The schema of {{topic}} is not compatible with the schemas of the subject {{subject}}",
+      "message": "The schema of the {{topic}} topic is not compatible with the schemas of the {{subject}} subject",
       "params": [
         "topic",
         "subject"
@@ -579,7 +579,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The payload of {{topic}} does not fit its schema at {{path}}: {{reason}}",
+      "message": "The payload of the {{topic}} topic does not fit its schema at {{path}}: {{reason}}",
       "params": [
         "topic",
         "path",
@@ -593,7 +593,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The payload of a message of {{topic}} cannot be read with the schema {{schemaId}}",
+      "message": "The payload of a message of the {{topic}} topic cannot be read with the schema {{schemaId}}",
       "params": [
         "topic",
         "schemaId"
@@ -604,7 +604,7 @@
       "fqn": "leyyo.broker.schema.BrokerSchemaRegistryAuthenticationError",
       "package": "@leyyo/broker-schema-registry",
       "parent": "@leyyo/core/BaseError",
-      "message": "The schema registry of broker {{connection}} refused the credentials or a grant ({{op}})",
+      "message": "The schema registry of the {{connection}} broker refused the credentials or a grant ({{op}})",
       "params": [
         "connection",
         "op"
@@ -617,7 +617,7 @@
       "parent": "leyyo.core.ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "The schema registry of broker {{connection}} is unavailable ({{op}})",
+      "message": "The schema registry of the {{connection}} broker is unavailable ({{op}})",
       "params": [
         "connection",
         "op"
@@ -630,11 +630,11 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The schema {{schemaId}} of {{topic}} ({{schemaType}}) cannot be used for its payload",
+      "message": "The schema {{schemaId}} ({{schemaType}}) of the {{topic}} topic cannot be used for its payload",
       "params": [
         "schemaId",
-        "topic",
-        "schemaType"
+        "schemaType",
+        "topic"
       ]
     },
     {
@@ -644,7 +644,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The schema registry of broker {{connection}} does not know the schema of {{topic}}",
+      "message": "The schema registry of the {{connection}} broker does not know the schema of the {{topic}} topic",
       "params": [
         "connection",
         "topic"
@@ -1874,10 +1874,10 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Document {{key}} in {{collection}} changed since it was read",
+      "message": "The {{collection}} document {{key}} changed since it was read",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -1900,10 +1900,10 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Document {{key}} already exists in {{collection}}",
+      "message": "The {{collection}} document {{key}} already exists",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -1913,10 +1913,10 @@
       "parent": "leyyo.core.NotFoundError",
       "status": 404,
       "isInherited": true,
-      "message": "Document {{key}} does not exist in {{collection}}",
+      "message": "The {{collection}} document {{key}} does not exist",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -1926,10 +1926,10 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Document {{key}} in {{collection}} is not a counter",
+      "message": "The {{collection}} document {{key}} is not a counter",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -2015,7 +2015,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The query reads more than {{limit}} documents of {{collection}} ({{op}})",
+      "message": "The query reads more than {{limit}} {{collection}} documents ({{op}})",
       "params": [
         "limit",
         "collection",
@@ -2077,7 +2077,7 @@
       "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "E-mail message for {{connection}} is invalid ({{field}})",
+      "message": "E-mail connection {{connection}} was given an invalid message ({{field}})",
       "params": [
         "connection",
         "field"
@@ -4021,7 +4021,7 @@
       "fqn": "leyyo.migrate.MigrateLeaseLostError",
       "package": "@leyyo/migrate",
       "parent": "@leyyo/core/BaseError",
-      "message": "The lease of the migrations of {{connection}} was lost",
+      "message": "The lease of the {{connection}} migrations was lost",
       "params": [
         "connection"
       ]
@@ -4031,7 +4031,7 @@
       "fqn": "leyyo.migrate.MigrateLockTimeoutError",
       "package": "@leyyo/migrate",
       "parent": "@leyyo/core/BaseError",
-      "message": "The migrations of {{connection}} were locked by another process for longer than {{waitMs}} ms",
+      "message": "The {{connection}} migrations were locked by another process for longer than {{waitMs}} ms",
       "params": [
         "connection",
         "waitMs"
@@ -4055,11 +4055,11 @@
       "parent": "leyyo.core.ContentTooLargeError",
       "status": 413,
       "isInherited": true,
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
+      "message": "MQTT {{connection}} refused a message of {{bytes}} bytes: the limit is {{limitBytes}} bytes",
       "params": [
+        "connection",
         "bytes",
-        "limitBytes",
-        "connection"
+        "limitBytes"
       ]
     },
     {
@@ -4094,7 +4094,7 @@
       "parent": "leyyo.core.ForbiddenError",
       "status": 403,
       "isInherited": true,
-      "message": "MQTT {{connection}} refused the subscription to {{filter}}",
+      "message": "MQTT {{connection}} refused the subscription to the {{filter}} topic filter",
       "params": [
         "connection",
         "filter"
@@ -4184,7 +4184,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "Payment of {{connection}} is in {{paymentCurrency}}, not in {{currency}} ({{op}})",
+      "message": "Payment connection {{connection}} has the payment in {{paymentCurrency}}, not in {{currency}} ({{op}})",
       "params": [
         "connection",
         "paymentCurrency",
@@ -4199,7 +4199,7 @@
       "parent": "leyyo.core.PaymentRequiredError",
       "status": 402,
       "isInherited": true,
-      "message": "Payment of {{connection}} was declined ({{op}})",
+      "message": "Payment connection {{connection}} had the payment declined ({{op}})",
       "params": [
         "connection",
         "op"
@@ -4212,7 +4212,7 @@
       "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "Payment request for {{connection}} is invalid ({{field}})",
+      "message": "Payment connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -4290,7 +4290,7 @@
       "parent": "leyyo.core.UnauthorizedError",
       "status": 401,
       "isInherited": true,
-      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "message": "Payment connection {{connection}} could not verify the notification ({{op}})",
       "params": [
         "connection",
         "op"
@@ -4366,7 +4366,7 @@
       "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "Payout request for {{connection}} is invalid ({{field}})",
+      "message": "Payout connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -4444,7 +4444,7 @@
       "parent": "leyyo.core.UnauthorizedError",
       "status": 401,
       "isInherited": true,
-      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "message": "Payout connection {{connection}} could not verify the notification ({{op}})",
       "params": [
         "connection",
         "op"
@@ -4572,11 +4572,11 @@
       "parent": "leyyo.core.ContentTooLargeError",
       "status": 413,
       "isInherited": true,
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
+      "message": "Pub/sub {{connection}} refused a message of {{bytes}} bytes: the limit is {{limitBytes}} bytes",
       "params": [
+        "connection",
         "bytes",
-        "limitBytes",
-        "connection"
+        "limitBytes"
       ]
     },
     {
@@ -4647,7 +4647,7 @@
       "parent": "leyyo.core.GoneError",
       "status": 410,
       "isInherited": true,
-      "message": "A job of queue {{name}} is past its deadline ({{deadline}})",
+      "message": "A job of the {{name}} queue is past its deadline ({{deadline}})",
       "params": [
         "name",
         "deadline"
@@ -4660,7 +4660,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "A job of queue {{name}} cannot be read ({{reason}})",
+      "message": "A job of the {{name}} queue cannot be read ({{reason}})",
       "params": [
         "name",
         "reason"
@@ -4735,7 +4735,7 @@
       "parent": "leyyo.core.ServiceUnavailableError",
       "status": 503,
       "isInherited": true,
-      "message": "The worker of queue {{name}} on connection {{connection}} stopped",
+      "message": "The worker of the {{name}} queue on the {{connection}} connection stopped",
       "params": [
         "name",
         "connection"
@@ -4748,10 +4748,10 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Record {{key}} in {{collection}} is not at the revision the write was based on",
+      "message": "The {{collection}} record {{key}} is not at the revision the write was based on",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -4773,10 +4773,10 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Record {{key}} in {{collection}} changed since it was read",
+      "message": "The {{collection}} record {{key}} changed since it was read",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -4786,10 +4786,10 @@
       "parent": "leyyo.core.ConflictError",
       "status": 409,
       "isInherited": true,
-      "message": "Record {{key}} already exists in {{collection}}",
+      "message": "The {{collection}} record {{key}} already exists",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -4810,10 +4810,10 @@
       "parent": "leyyo.core.NotFoundError",
       "status": 404,
       "isInherited": true,
-      "message": "Record {{key}} does not exist in {{collection}}",
+      "message": "The {{collection}} record {{key}} does not exist",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -4911,7 +4911,7 @@
       "parent": "leyyo.core.ContentTooLargeError",
       "status": 413,
       "isInherited": true,
-      "message": "The content is too large for scanner {{connection}} ({{op}})",
+      "message": "The content is too large for the {{connection}} scanner ({{op}})",
       "params": [
         "connection",
         "op"
@@ -5155,7 +5155,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "The search on {{index}} is invalid: {{reason}}",
+      "message": "The {{index}} search is invalid: {{reason}}",
       "params": [
         "index",
         "reason"
@@ -5733,7 +5733,7 @@
       "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "SMS message for {{connection}} is invalid ({{field}})",
+      "message": "SMS connection {{connection}} was given an invalid message ({{field}})",
       "params": [
         "connection",
         "field"
@@ -5798,7 +5798,7 @@
       "parent": "leyyo.core.UnauthorizedError",
       "status": 401,
       "isInherited": true,
-      "message": "Delivery report for {{connection}} could not be verified ({{reason}})",
+      "message": "SMS connection {{connection}} could not verify a delivery report ({{reason}})",
       "params": [
         "connection",
         "reason"
@@ -5837,7 +5837,7 @@
       "parent": "leyyo.core.UnprocessableContentError",
       "status": 422,
       "isInherited": true,
-      "message": "A scheduled SMS on connection {{connection}} may have gone; it is not sent again",
+      "message": "A scheduled SMS may have gone on SMS connection {{connection}}; it is not sent again",
       "params": [
         "connection"
       ]
@@ -5860,7 +5860,7 @@
       "parent": "leyyo.core.BadRequestError",
       "status": 400,
       "isInherited": true,
-      "message": "Verification request for {{connection}} is invalid ({{field}})",
+      "message": "Verification connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -12146,6 +12146,14 @@
           "env": "CONNECTIONS_START_TRIES",
           "type": "leyyo.core.Integer",
           "initial": "DEFAULT_START_TRIES",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "startMaxWaitMs",
+          "env": "CONNECTIONS_START_MAX_WAIT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "DEFAULT_START_MAX_WAIT_MS",
           "isOptional": false,
           "isSecret": false
         }
@@ -36339,7 +36347,7 @@
       "parent": "@leyyo/queue/QueueBase<PgBoss, QueuePgbossOptions, QueuePgbossConf>",
       "file": "src/pgboss.ts",
       "source": "workspaces/pgboss/src/pgboss.ts",
-      "line": 312
+      "line": 315
     },
     {
       "name": "QueueQstash",
@@ -37614,7 +37622,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Billing connection {{connection}} was refused its credentials ({{op}})",
       "params": [
@@ -37639,7 +37647,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-conflict.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -37656,11 +37664,11 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-declined.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 402,
       "isInherited": true,
       "parent": "leyyo.core.PaymentRequiredError",
-      "message": "A payment of {{connection}} was declined ({{op}})",
+      "message": "Billing connection {{connection}} had a payment declined ({{op}})",
       "params": [
         "connection",
         "op"
@@ -37739,11 +37747,11 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-invalid.error.ts",
-      "line": 11,
+      "line": 12,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
-      "message": "Billing request for {{connection}} is invalid ({{field}})",
+      "message": "Billing connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -37786,7 +37794,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-not-found.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
@@ -37803,7 +37811,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-outcome-unknown.error.ts",
-      "line": 13,
+      "line": 14,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -37834,7 +37842,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-provider.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -37851,7 +37859,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-quota.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -37868,7 +37876,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-rejected.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -37885,11 +37893,11 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-signature.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 401,
       "isInherited": true,
       "parent": "leyyo.core.UnauthorizedError",
-      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "message": "Billing connection {{connection}} could not verify the notification ({{op}})",
       "params": [
         "connection",
         "op"
@@ -37921,7 +37929,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-timeout.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -37938,7 +37946,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -37955,7 +37963,7 @@
       "package": "@leyyo/billing",
       "repo": "payment-mono",
       "source": "workspaces/billing/src/billing-unsupported.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 501,
       "isInherited": true,
       "parent": "leyyo.core.NotImplementedError",
@@ -38025,11 +38033,11 @@
       "package": "@leyyo/broker-aws",
       "repo": "broker-mono",
       "source": "workspaces/aws/src/errors/broker-envelope-invalid.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "A message of group {{group}} is not an SNS envelope ({{reason}})",
+      "message": "A message of the {{group}} group is not an SNS envelope ({{reason}})",
       "params": [
         "group",
         "reason"
@@ -38053,7 +38061,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Broker {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -38091,11 +38099,11 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-data-version-invalid.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "A message of {{topic}} on broker {{connection}} has an invalid data-version",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker has an invalid data-version",
       "params": [
         "topic",
         "connection"
@@ -38108,11 +38116,11 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-delivery-limit.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 508,
       "isInherited": true,
       "parent": "leyyo.core.LoopDetectedError",
-      "message": "A message of {{topic}} on broker {{connection}} came {{deliveries}} times without being handled",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker came {{deliveries}} times without being handled",
       "params": [
         "topic",
         "connection",
@@ -38126,7 +38134,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-message-too-large.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 413,
       "isInherited": true,
       "parent": "leyyo.core.ContentTooLargeError",
@@ -38143,7 +38151,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -38160,11 +38168,11 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-replay-ended.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "The replay of {{topic}} on broker {{connection}} has ended; the dead letter stays",
+      "message": "The replay of the {{topic}} topic on the {{connection}} broker has ended; the dead letter stays",
       "params": [
         "topic",
         "connection"
@@ -38177,7 +38185,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -38194,7 +38202,7 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -38211,11 +38219,11 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/broker-value-binary.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "A message of {{topic}} on broker {{connection}} has a binary value nothing reads",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker has a binary value nothing reads",
       "params": [
         "topic",
         "connection"
@@ -38297,11 +38305,11 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/hook-reply-invalid.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
-      "message": "The answer on hook channel {{channel}} is not a hook reply",
+      "message": "The answer on the {{channel}} hook channel is not a hook reply",
       "params": [
         "channel"
       ]
@@ -38313,11 +38321,11 @@
       "package": "@leyyo/broker",
       "repo": "broker-mono",
       "source": "workspaces/base/src/errors/hook-request-timeout.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
-      "message": "No answer on hook channel {{channel}} within {{timeoutMs}} ms",
+      "message": "No answer on the {{channel}} hook channel within {{timeoutMs}} ms",
       "params": [
         "channel",
         "timeoutMs"
@@ -38481,11 +38489,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-foreign.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The schema {{schemaId}} of a message of {{topic}} on broker {{connection}} does not belong to the subject {{subject}}",
+      "message": "The schema {{schemaId}} of a message of the {{topic}} topic on the {{connection}} broker does not belong to the {{subject}} subject",
       "params": [
         "schemaId",
         "topic",
@@ -38500,11 +38508,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-id-invalid.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "A message of {{topic}} on broker {{connection}} has no valid Schema-Id",
+      "message": "A message of the {{topic}} topic on the {{connection}} broker has no valid Schema-Id",
       "params": [
         "topic",
         "connection"
@@ -38517,11 +38525,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-incompatible.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "The schema of {{topic}} is not compatible with the schemas of the subject {{subject}}",
+      "message": "The schema of the {{topic}} topic is not compatible with the schemas of the {{subject}} subject",
       "params": [
         "topic",
         "subject"
@@ -38534,11 +38542,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-payload-unfit.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The payload of {{topic}} does not fit its schema at {{path}}: {{reason}}",
+      "message": "The payload of the {{topic}} topic does not fit its schema at {{path}}: {{reason}}",
       "params": [
         "topic",
         "path",
@@ -38552,11 +38560,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-payload-unreadable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The payload of a message of {{topic}} cannot be read with the schema {{schemaId}}",
+      "message": "The payload of a message of the {{topic}} topic cannot be read with the schema {{schemaId}}",
       "params": [
         "topic",
         "schemaId"
@@ -38569,9 +38577,9 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-registry-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
-      "message": "The schema registry of broker {{connection}} refused the credentials or a grant ({{op}})",
+      "message": "The schema registry of the {{connection}} broker refused the credentials or a grant ({{op}})",
       "params": [
         "connection",
         "op"
@@ -38595,11 +38603,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-registry-unavailable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
-      "message": "The schema registry of broker {{connection}} is unavailable ({{op}})",
+      "message": "The schema registry of the {{connection}} broker is unavailable ({{op}})",
       "params": [
         "connection",
         "op"
@@ -38612,15 +38620,15 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-type-unsupported.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The schema {{schemaId}} of {{topic}} ({{schemaType}}) cannot be used for its payload",
+      "message": "The schema {{schemaId}} ({{schemaType}}) of the {{topic}} topic cannot be used for its payload",
       "params": [
         "schemaId",
-        "topic",
-        "schemaType"
+        "schemaType",
+        "topic"
       ]
     },
     {
@@ -38630,11 +38638,11 @@
       "package": "@leyyo/broker-schema-registry",
       "repo": "broker-mono",
       "source": "workspaces/schema-registry/src/errors/broker-schema-unknown.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The schema registry of broker {{connection}} does not know the schema of {{topic}}",
+      "message": "The schema registry of the {{connection}} broker does not know the schema of the {{topic}} topic",
       "params": [
         "connection",
         "topic"
@@ -38737,7 +38745,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Bucket {{connection}} refused the credentials or a right ({{op}})",
       "params": [
@@ -38762,7 +38770,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-conflict.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -38792,7 +38800,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-input.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
@@ -38810,7 +38818,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-not-found.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Bucket {{connection}} does not exist in the storage ({{op}})",
       "params": [
@@ -38825,7 +38833,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-object-not-found.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
@@ -38842,7 +38850,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-object-too-large.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 413,
       "isInherited": true,
       "parent": "leyyo.core.ContentTooLargeError",
@@ -38860,7 +38868,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-quota.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -38877,7 +38885,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-range.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 416,
       "isInherited": true,
       "parent": "leyyo.core.RangeNotSatisfiableError",
@@ -38894,7 +38902,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-reported.error.ts",
-      "line": 38,
+      "line": 39,
       "constructors": [
         "kind: BucketErrorClass, message?: string, params?: ErrorParams"
       ],
@@ -38911,7 +38919,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-storage.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Bucket {{connection}} failed ({{op}})",
       "params": [
@@ -38926,7 +38934,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-timeout.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -38943,7 +38951,7 @@
       "package": "@leyyo/bucket",
       "repo": "bucket-mono",
       "source": "workspaces/base/src/bucket-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -39260,7 +39268,7 @@
       "package": "@leyyo/cache",
       "repo": "cache-mono",
       "source": "workspaces/base/src/errors/cache-conflict.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -39290,7 +39298,7 @@
       "package": "@leyyo/cache",
       "repo": "cache-mono",
       "source": "workspaces/base/src/errors/cache-quota.error.ts",
-      "line": 11,
+      "line": 12,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -39307,7 +39315,7 @@
       "package": "@leyyo/cache",
       "repo": "cache-mono",
       "source": "workspaces/base/src/errors/cache-server.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Cache {{connection}} refused the command ({{op}})",
       "params": [
@@ -39322,7 +39330,7 @@
       "package": "@leyyo/cache",
       "repo": "cache-mono",
       "source": "workspaces/base/src/errors/cache-timeout.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -39354,7 +39362,7 @@
       "package": "@leyyo/cache",
       "repo": "cache-mono",
       "source": "workspaces/base/src/errors/cache-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -40523,7 +40531,7 @@
       "package": "@leyyo/columnar",
       "repo": "columnar-mono",
       "source": "workspaces/base/src/errors/columnar-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Columnar database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
@@ -40548,7 +40556,7 @@
       "package": "@leyyo/columnar",
       "repo": "columnar-mono",
       "source": "workspaces/base/src/errors/columnar-conflict.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -40578,7 +40586,7 @@
       "package": "@leyyo/columnar",
       "repo": "columnar-mono",
       "source": "workspaces/base/src/errors/columnar-database.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Columnar database {{connection}} failed ({{op}})",
       "params": [
@@ -40593,7 +40601,7 @@
       "package": "@leyyo/columnar",
       "repo": "columnar-mono",
       "source": "workspaces/base/src/errors/columnar-query.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Columnar database {{connection}} could not run the statement ({{op}})",
       "params": [
@@ -40608,7 +40616,7 @@
       "package": "@leyyo/columnar",
       "repo": "columnar-mono",
       "source": "workspaces/base/src/errors/columnar-quota.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -40625,7 +40633,7 @@
       "package": "@leyyo/columnar",
       "repo": "columnar-mono",
       "source": "workspaces/base/src/errors/columnar-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -40642,7 +40650,7 @@
       "package": "@leyyo/columnar",
       "repo": "columnar-mono",
       "source": "workspaces/base/src/errors/columnar-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -41318,7 +41326,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/config/connections.config.ts",
-      "line": 14,
+      "line": 20,
       "prefix": "CONNECTIONS"
     },
     {
@@ -41467,7 +41475,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/errors/error-def.ts",
-      "line": 71,
+      "line": 78,
       "targets": [
         "class"
       ]
@@ -43742,7 +43750,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Document store {{connection}} refused the credentials ({{op}})",
       "params": [
@@ -43757,14 +43765,14 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-changed.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "Document {{key}} in {{collection}} changed since it was read",
+      "message": "The {{collection}} document {{key}} changed since it was read",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -43784,7 +43792,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-conflict.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -43814,14 +43822,14 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-exists.error.ts",
-      "line": 10,
+      "line": 12,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "Document {{key}} already exists in {{collection}}",
+      "message": "The {{collection}} document {{key}} already exists",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -43831,14 +43839,14 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-missing.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
-      "message": "Document {{key}} does not exist in {{collection}}",
+      "message": "The {{collection}} document {{key}} does not exist",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -43848,14 +43856,14 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-not-counter.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "Document {{key}} in {{collection}} is not a counter",
+      "message": "The {{collection}} document {{key}} is not a counter",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -43908,7 +43916,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-pattern-length.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -43925,7 +43933,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-quota.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -43942,7 +43950,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-regex-invalid.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -43958,7 +43966,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-regex-limit.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -43975,7 +43983,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-regex-refused.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -43991,7 +43999,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-regex-unsafe.error.ts",
-      "line": 11,
+      "line": 12,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -44008,11 +44016,11 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-scan-limit.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The query reads more than {{limit}} documents of {{collection}} ({{op}})",
+      "message": "The query reads more than {{limit}} {{collection}} documents ({{op}})",
       "params": [
         "limit",
         "collection",
@@ -44026,7 +44034,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-store.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Document store {{connection}} failed ({{op}})",
       "params": [
@@ -44041,7 +44049,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -44058,7 +44066,7 @@
       "package": "@leyyo/document",
       "repo": "document-mono",
       "source": "workspaces/base/src/errors/document-unavailable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -44179,7 +44187,7 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "E-mail connection {{connection}} was refused its credentials or its sender ({{op}})",
       "params": [
@@ -44217,11 +44225,11 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-invalid.error.ts",
-      "line": 11,
+      "line": 12,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
-      "message": "E-mail message for {{connection}} is invalid ({{field}})",
+      "message": "E-mail connection {{connection}} was given an invalid message ({{field}})",
       "params": [
         "connection",
         "field"
@@ -44234,7 +44242,7 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-provider.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -44251,7 +44259,7 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-quota.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -44268,7 +44276,7 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-rejected.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -44285,7 +44293,7 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -44302,7 +44310,7 @@
       "package": "@leyyo/email",
       "repo": "email-mono",
       "source": "workspaces/base/src/email-unavailable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -47089,7 +47097,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Graph database {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -47104,7 +47112,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-conflict.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -47121,7 +47129,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-constraint.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -47138,7 +47146,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-database.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Graph database {{connection}} failed ({{op}})",
       "params": [
@@ -47176,7 +47184,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-query.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Graph database {{connection}} could not run the query ({{op}})",
       "params": [
@@ -47191,7 +47199,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-quota.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -47208,7 +47216,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -47225,7 +47233,7 @@
       "package": "@leyyo/graphdb",
       "repo": "graphdb-mono",
       "source": "workspaces/base/src/graph-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -48436,7 +48444,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 6,
+      "line": 13,
       "fields": [
         {
           "name": "name",
@@ -48465,7 +48473,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 31,
+      "line": 38,
       "fields": [
         {
           "name": "or",
@@ -48482,7 +48490,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 40,
+      "line": 47,
       "fields": [
         {
           "name": "name",
@@ -48505,7 +48513,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 55,
+      "line": 62,
       "parent": "PageQuery",
       "fields": [
         {
@@ -48745,7 +48753,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list.ts",
-      "line": 146,
+      "line": 154,
       "fields": [
         {
           "name": "limit",
@@ -49739,7 +49747,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Legacy system {{connection}} refused the credentials or the rights ({{op}})",
       "params": [
@@ -49764,7 +49772,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-conflict.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -49796,7 +49804,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-not-found.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
@@ -49813,7 +49821,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -49830,7 +49838,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-request.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
@@ -49847,7 +49855,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-system.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Legacy system {{connection}} failed ({{op}})",
       "params": [
@@ -49862,7 +49870,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -49879,7 +49887,7 @@
       "package": "@leyyo/legacy",
       "repo": "legacy-mono",
       "source": "workspaces/base/src/legacy-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -50552,9 +50560,9 @@
       "package": "@leyyo/migrate",
       "repo": "migrate-mono",
       "source": "workspaces/base/src/errors/migrate-lease-lost.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
-      "message": "The lease of the migrations of {{connection}} was lost",
+      "message": "The lease of the {{connection}} migrations was lost",
       "params": [
         "connection"
       ]
@@ -50566,9 +50574,9 @@
       "package": "@leyyo/migrate",
       "repo": "migrate-mono",
       "source": "workspaces/base/src/errors/migrate-lock-timeout.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
-      "message": "The migrations of {{connection}} were locked by another process for longer than {{waitMs}} ms",
+      "message": "The {{connection}} migrations were locked by another process for longer than {{waitMs}} ms",
       "params": [
         "connection",
         "waitMs"
@@ -50629,7 +50637,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/errors/mqtt-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "MQTT {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -50729,15 +50737,15 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/errors/mqtt-message-too-large.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 413,
       "isInherited": true,
       "parent": "leyyo.core.ContentTooLargeError",
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
+      "message": "MQTT {{connection}} refused a message of {{bytes}} bytes: the limit is {{limitBytes}} bytes",
       "params": [
+        "connection",
         "bytes",
-        "limitBytes",
-        "connection"
+        "limitBytes"
       ]
     },
     {
@@ -50759,7 +50767,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/errors/mqtt-publish-refused.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 403,
       "isInherited": true,
       "parent": "leyyo.core.ForbiddenError",
@@ -50775,7 +50783,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/errors/mqtt-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -50804,11 +50812,11 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/errors/mqtt-subscription-refused.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 403,
       "isInherited": true,
       "parent": "leyyo.core.ForbiddenError",
-      "message": "MQTT {{connection}} refused the subscription to {{filter}}",
+      "message": "MQTT {{connection}} refused the subscription to the {{filter}} topic filter",
       "params": [
         "connection",
         "filter"
@@ -50821,7 +50829,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/errors/mqtt-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -50838,7 +50846,7 @@
       "package": "@leyyo/mqtt",
       "repo": "mqtt-mono",
       "source": "workspaces/base/src/errors/mqtt-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -50905,7 +50913,7 @@
       "package": "@leyyo/newsql",
       "repo": "newsql-mono",
       "source": "workspaces/base/src/errors/newsql-quota.error.ts",
-      "line": 12,
+      "line": 14,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.sql.SqlQuotaError",
@@ -51570,7 +51578,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Payment connection {{connection}} was refused its credentials ({{op}})",
       "params": [
@@ -51608,7 +51616,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-conflict.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -51638,11 +51646,11 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-currency-mismatch.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "Payment of {{connection}} is in {{paymentCurrency}}, not in {{currency}} ({{op}})",
+      "message": "Payment connection {{connection}} has the payment in {{paymentCurrency}}, not in {{currency}} ({{op}})",
       "params": [
         "connection",
         "paymentCurrency",
@@ -51657,11 +51665,11 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-declined.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 402,
       "isInherited": true,
       "parent": "leyyo.core.PaymentRequiredError",
-      "message": "Payment of {{connection}} was declined ({{op}})",
+      "message": "Payment connection {{connection}} had the payment declined ({{op}})",
       "params": [
         "connection",
         "op"
@@ -51730,11 +51738,11 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-invalid.error.ts",
-      "line": 12,
+      "line": 13,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
-      "message": "Payment request for {{connection}} is invalid ({{field}})",
+      "message": "Payment connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -51747,7 +51755,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-not-found.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
@@ -51764,7 +51772,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-outcome-unknown.error.ts",
-      "line": 14,
+      "line": 15,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -51781,7 +51789,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-provider.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -51798,7 +51806,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -51830,7 +51838,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-rejected.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -51847,11 +51855,11 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-signature.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 401,
       "isInherited": true,
       "parent": "leyyo.core.UnauthorizedError",
-      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "message": "Payment connection {{connection}} could not verify the notification ({{op}})",
       "params": [
         "connection",
         "op"
@@ -51884,7 +51892,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-timeout.error.ts",
-      "line": 11,
+      "line": 12,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -51901,7 +51909,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -51918,7 +51926,7 @@
       "package": "@leyyo/payment",
       "repo": "payment-mono",
       "source": "workspaces/base/src/payment-unsupported.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 501,
       "isInherited": true,
       "parent": "leyyo.core.NotImplementedError",
@@ -52007,7 +52015,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Payout connection {{connection}} was refused its credentials ({{op}})",
       "params": [
@@ -52032,7 +52040,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-conflict.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -52049,11 +52057,11 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-invalid.error.ts",
-      "line": 11,
+      "line": 12,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
-      "message": "Payout request for {{connection}} is invalid ({{field}})",
+      "message": "Payout connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -52066,7 +52074,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-not-found.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
@@ -52083,7 +52091,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-outcome-unknown.error.ts",
-      "line": 13,
+      "line": 14,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -52100,7 +52108,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-provider.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -52117,7 +52125,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -52150,7 +52158,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-rejected.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -52167,11 +52175,11 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-signature.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 401,
       "isInherited": true,
       "parent": "leyyo.core.UnauthorizedError",
-      "message": "Notification for {{connection}} could not be verified ({{op}})",
+      "message": "Payout connection {{connection}} could not verify the notification ({{op}})",
       "params": [
         "connection",
         "op"
@@ -52200,7 +52208,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-timeout.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -52217,7 +52225,7 @@
       "package": "@leyyo/payment-payout",
       "repo": "payment-mono",
       "source": "workspaces/payout/src/payout-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -52569,7 +52577,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/errors/pubsub-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Pub/sub {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -52607,15 +52615,15 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/errors/pubsub-message-too-large.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 413,
       "isInherited": true,
       "parent": "leyyo.core.ContentTooLargeError",
-      "message": "A message of {{bytes}} bytes is over the limit of {{limitBytes}} bytes of {{connection}}",
+      "message": "Pub/sub {{connection}} refused a message of {{bytes}} bytes: the limit is {{limitBytes}} bytes",
       "params": [
+        "connection",
         "bytes",
-        "limitBytes",
-        "connection"
+        "limitBytes"
       ]
     },
     {
@@ -52625,7 +52633,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/errors/pubsub-quota.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -52642,7 +52650,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/errors/pubsub-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -52659,7 +52667,7 @@
       "package": "@leyyo/pubsub",
       "repo": "pubsub-mono",
       "source": "workspaces/base/src/errors/pubsub-unavailable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -52801,7 +52809,7 @@
       "package": "@leyyo/queue-pgboss",
       "repo": "queue-mono",
       "source": "workspaces/pgboss/src/config/pgboss.config.ts",
-      "line": 48,
+      "line": 49,
       "parent": "leyyo.sql.postgres.SqlPostgresConfig",
       "prefix": "QUEUE_PGBOSS"
     },
@@ -52822,7 +52830,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Queue connection {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -52837,7 +52845,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-batch.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Queue connection {{connection}} failed some jobs of a batch ({{op}})",
       "params": [
@@ -52875,11 +52883,11 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-job-expired.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 410,
       "isInherited": true,
       "parent": "leyyo.core.GoneError",
-      "message": "A job of queue {{name}} is past its deadline ({{deadline}})",
+      "message": "A job of the {{name}} queue is past its deadline ({{deadline}})",
       "params": [
         "name",
         "deadline"
@@ -52892,11 +52900,11 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-job-invalid.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "A job of queue {{name}} cannot be read ({{reason}})",
+      "message": "A job of the {{name}} queue cannot be read ({{reason}})",
       "params": [
         "name",
         "reason"
@@ -52909,7 +52917,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-job-rejected.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
@@ -52926,7 +52934,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -52943,7 +52951,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -52960,7 +52968,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-try-failed.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "{{reason}}",
       "params": [
@@ -52974,7 +52982,7 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -52991,11 +52999,11 @@
       "package": "@leyyo/queue",
       "repo": "queue-mono",
       "source": "workspaces/base/src/errors/queue-worker-stopped.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
-      "message": "The worker of queue {{name}} on connection {{connection}} stopped",
+      "message": "The worker of the {{name}} queue on the {{connection}} connection stopped",
       "params": [
         "name",
         "connection"
@@ -53035,14 +53043,14 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/errors/record-conflict.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "Record {{key}} in {{collection}} is not at the revision the write was based on",
+      "message": "The {{collection}} record {{key}} is not at the revision the write was based on",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -53075,7 +53083,7 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/store/errors/store-aborted.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -53105,14 +53113,14 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/store/errors/store-changed.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "Record {{key}} in {{collection}} changed since it was read",
+      "message": "The {{collection}} record {{key}} changed since it was read",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -53122,14 +53130,14 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/store/errors/store-exists.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
-      "message": "Record {{key}} already exists in {{collection}}",
+      "message": "The {{collection}} record {{key}} already exists",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -53139,7 +53147,7 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/store/errors/store-failed.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Record store {{connection}} failed ({{op}})",
       "params": [
@@ -53154,14 +53162,14 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/store/errors/store-missing.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
-      "message": "Record {{key}} does not exist in {{collection}}",
+      "message": "The {{collection}} record {{key}} does not exist",
       "params": [
-        "key",
-        "collection"
+        "collection",
+        "key"
       ]
     },
     {
@@ -53171,7 +53179,7 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/store/errors/store-regex-limit.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -53188,7 +53196,7 @@
       "package": "@leyyo/record",
       "repo": "record-mono",
       "source": "workspaces/base/src/store/errors/store-unavailable.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -55587,7 +55595,7 @@
       "package": "@leyyo/scanner",
       "repo": "scanner-mono",
       "source": "workspaces/base/src/scanner-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -55604,7 +55612,7 @@
       "package": "@leyyo/scanner",
       "repo": "scanner-mono",
       "source": "workspaces/base/src/scanner-system.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "Scanner {{connection}} failed ({{op}})",
       "params": [
@@ -55619,7 +55627,7 @@
       "package": "@leyyo/scanner",
       "repo": "scanner-mono",
       "source": "workspaces/base/src/scanner-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -55636,7 +55644,7 @@
       "package": "@leyyo/scanner",
       "repo": "scanner-mono",
       "source": "workspaces/base/src/scanner-unavailable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -55653,11 +55661,11 @@
       "package": "@leyyo/scanner",
       "repo": "scanner-mono",
       "source": "workspaces/base/src/scan-too-large.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 413,
       "isInherited": true,
       "parent": "leyyo.core.ContentTooLargeError",
-      "message": "The content is too large for scanner {{connection}} ({{op}})",
+      "message": "The content is too large for the {{connection}} scanner ({{op}})",
       "params": [
         "connection",
         "op"
@@ -56453,7 +56461,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Search engine {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -56504,7 +56512,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-engine.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Search engine {{connection}} failed ({{op}})",
       "params": [
@@ -56583,7 +56591,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-pattern-length.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -56600,7 +56608,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-query.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Search engine {{connection}} could not run the call ({{op}})",
       "params": [
@@ -56615,7 +56623,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-quota.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -56632,7 +56640,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-regex-refused.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -56648,11 +56656,11 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-request.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "The search on {{index}} is invalid: {{reason}}",
+      "message": "The {{index}} search is invalid: {{reason}}",
       "params": [
         "index",
         "reason"
@@ -56665,7 +56673,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -56682,7 +56690,7 @@
       "package": "@leyyo/search",
       "repo": "search-mono",
       "source": "workspaces/base/src/search-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -57750,7 +57758,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-authentication.error.ts",
-      "line": 9,
+      "line": 10,
       "parent": "@leyyo/core/BaseError",
       "message": "SMS connection {{connection}} was refused its credentials or its sender ({{op}})",
       "params": [
@@ -57821,11 +57829,11 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-invalid.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
-      "message": "SMS message for {{connection}} is invalid ({{field}})",
+      "message": "SMS connection {{connection}} was given an invalid message ({{field}})",
       "params": [
         "connection",
         "field"
@@ -57838,7 +57846,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-invalid-number.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -57855,7 +57863,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-provider.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -57872,7 +57880,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-quota.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -57889,7 +57897,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-rejected.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -57906,11 +57914,11 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-report-signature.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 401,
       "isInherited": true,
       "parent": "leyyo.core.UnauthorizedError",
-      "message": "Delivery report for {{connection}} could not be verified ({{reason}})",
+      "message": "SMS connection {{connection}} could not verify a delivery report ({{reason}})",
       "params": [
         "connection",
         "reason"
@@ -57979,7 +57987,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -58006,7 +58014,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/sms-unavailable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -58023,11 +58031,11 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/delayed/sms-uncertain-send.error.ts",
-      "line": 12,
+      "line": 13,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
-      "message": "A scheduled SMS on connection {{connection}} may have gone; it is not sent again",
+      "message": "A scheduled SMS may have gone on SMS connection {{connection}}; it is not sent again",
       "params": [
         "connection"
       ]
@@ -58039,7 +58047,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Verification connection {{connection}} was refused its credentials or its service ({{op}})",
       "params": [
@@ -58078,11 +58086,11 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-invalid.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 400,
       "isInherited": true,
       "parent": "leyyo.core.BadRequestError",
-      "message": "Verification request for {{connection}} is invalid ({{field}})",
+      "message": "Verification connection {{connection}} was given an invalid request ({{field}})",
       "params": [
         "connection",
         "field"
@@ -58095,7 +58103,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-not-found.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 404,
       "isInherited": true,
       "parent": "leyyo.core.NotFoundError",
@@ -58112,7 +58120,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-provider.error.ts",
-      "line": 7,
+      "line": 8,
       "status": 502,
       "isInherited": true,
       "parent": "leyyo.core.BadGatewayError",
@@ -58129,7 +58137,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-quota.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -58146,7 +58154,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-rejected.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -58178,7 +58186,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-timeout.error.ts",
-      "line": 7,
+      "line": 8,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -58195,7 +58203,7 @@
       "package": "@leyyo/sms",
       "repo": "sms-mono",
       "source": "workspaces/base/src/verify/sms-verify-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -58466,7 +58474,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "SQL database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
@@ -58504,7 +58512,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-database.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "SQL database {{connection}} failed ({{op}})",
       "params": [
@@ -58519,7 +58527,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-deadlock.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -58536,7 +58544,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-duplicate.error.ts",
-      "line": 11,
+      "line": 13,
       "status": 409,
       "isInherited": true,
       "parent": "leyyo.core.ConflictError",
@@ -58553,7 +58561,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-integrity.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 422,
       "isInherited": true,
       "parent": "leyyo.core.UnprocessableContentError",
@@ -58666,7 +58674,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-query.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "SQL database {{connection}} could not run the statement ({{op}})",
       "params": [
@@ -58681,7 +58689,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-quota.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -58698,7 +58706,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-raised.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "SQL database {{connection}} raised an error ({{op}})",
       "params": [
@@ -58713,7 +58721,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-timeout.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -58730,7 +58738,7 @@
       "package": "@leyyo/sql",
       "repo": "sql-mono",
       "source": "workspaces/base/src/errors/sql-unavailable.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -58961,7 +58969,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/timeseries-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Time series database {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -58999,7 +59007,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/timeseries-database.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Time series database {{connection}} failed ({{op}})",
       "params": [
@@ -59014,7 +59022,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/timeseries-query.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Time series database {{connection}} refused the query or the points ({{op}})",
       "params": [
@@ -59029,7 +59037,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/timeseries-quota.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -59046,7 +59054,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/timeseries-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -59063,7 +59071,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/timeseries-too-many-rows.error.ts",
-      "line": 11,
+      "line": 12,
       "parent": "TimeseriesQueryError",
       "message": "Time series database {{connection}} gave more than {{maxRows}} rows ({{op}})",
       "params": [
@@ -59079,7 +59087,7 @@
       "package": "@leyyo/timeseries",
       "repo": "timeseries-mono",
       "source": "workspaces/base/src/timeseries-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -59404,7 +59412,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/vector-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Vector store {{connection}} refused the credentials or a grant ({{op}})",
       "params": [
@@ -59442,7 +59450,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/vector-database.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Vector store {{connection}} failed ({{op}})",
       "params": [
@@ -59504,7 +59512,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/vector-query.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Vector store {{connection}} could not run the call ({{op}})",
       "params": [
@@ -59519,7 +59527,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/vector-quota.error.ts",
-      "line": 5,
+      "line": 6,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -59536,7 +59544,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/vector-timeout.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -59553,7 +59561,7 @@
       "package": "@leyyo/vector",
       "repo": "vector-mono",
       "source": "workspaces/base/src/vector-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
@@ -60493,7 +60501,7 @@
       "package": "@leyyo/widecolumn",
       "repo": "widecolumn-mono",
       "source": "workspaces/base/src/errors/widecolumn-authentication.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Wide-column database {{connection}} refused the credentials or a right ({{op}})",
       "params": [
@@ -60531,7 +60539,7 @@
       "package": "@leyyo/widecolumn",
       "repo": "widecolumn-mono",
       "source": "workspaces/base/src/errors/widecolumn-database.error.ts",
-      "line": 5,
+      "line": 6,
       "parent": "@leyyo/core/BaseError",
       "message": "Wide-column database {{connection}} failed ({{op}})",
       "params": [
@@ -60546,7 +60554,7 @@
       "package": "@leyyo/widecolumn",
       "repo": "widecolumn-mono",
       "source": "workspaces/base/src/errors/widecolumn-query.error.ts",
-      "line": 8,
+      "line": 9,
       "parent": "@leyyo/core/BaseError",
       "message": "Wide-column database {{connection}} could not run the operation ({{op}})",
       "params": [
@@ -60561,7 +60569,7 @@
       "package": "@leyyo/widecolumn",
       "repo": "widecolumn-mono",
       "source": "workspaces/base/src/errors/widecolumn-quota.error.ts",
-      "line": 10,
+      "line": 11,
       "status": 429,
       "isInherited": true,
       "parent": "leyyo.core.TooManyRequestsError",
@@ -60578,7 +60586,7 @@
       "package": "@leyyo/widecolumn",
       "repo": "widecolumn-mono",
       "source": "workspaces/base/src/errors/widecolumn-timeout.error.ts",
-      "line": 9,
+      "line": 10,
       "status": 504,
       "isInherited": true,
       "parent": "leyyo.core.GatewayTimeoutError",
@@ -60595,7 +60603,7 @@
       "package": "@leyyo/widecolumn",
       "repo": "widecolumn-mono",
       "source": "workspaces/base/src/errors/widecolumn-unavailable.error.ts",
-      "line": 8,
+      "line": 9,
       "status": 503,
       "isInherited": true,
       "parent": "leyyo.core.ServiceUnavailableError",
