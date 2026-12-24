@@ -79,9 +79,17 @@
     {
       "target": "Apicurio Registry 3.4.1, Confluent Schema Registry API /apis/ccompat/v7 (apicurio/apicurio-registry:3.4)",
       "kind": "container",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "result": "pass",
-      "tests": 2,
+      "tests": 6,
+      "repo": "broker-mono"
+    },
+    {
+      "target": "Confluent Schema Registry 8.4.1, HTTP Basic (confluentinc/cp-schema-registry:8.4.1)",
+      "kind": "container",
+      "date": "2026-12-24",
+      "result": "pass",
+      "tests": 7,
       "repo": "broker-mono"
     }
   ],
