@@ -52,8 +52,7 @@ const byName = (a, b) => a.package.localeCompare(b.package) || a.name.localeComp
 /**
  * A manifest reference (cli-manifest 2.0.107): `Name` (same package), `ns.Name` (an FQN) or
  * `@package/Name` (another package, a subpath kept), or `file#Name` (cli-manifest 2.0.110: a name
- * two classes of the package share); type arguments may follow. Older manifests
- * carry the bare name. The object's name is what follows the last `#`, `.` or `/`, before a `<`.
+ * two classes of the package share); type arguments may follow. The object's name is what follows the last `#`, `.` or `/`, before a `<`.
  */
 function refName(ref) {
   const bare = (ref ?? '').replace(/<[\s\S]*$/, '').trim();
@@ -68,7 +67,7 @@ function refPackage(ref) {
   return parts.slice(0, 2).join('/');
 }
 
-/** The error a reference points to: by FQN, by its package, then same package, core, any. */
+/** The error a reference points to: by FQN, by the package it names, else in the same package. */
 function findParent(ref, pkg, errors) {
   const bare = (ref ?? '').replace(/<[\s\S]*$/, '').trim();
   const name = refName(ref);
@@ -76,9 +75,7 @@ function findParent(ref, pkg, errors) {
   return (
     errors.find((e) => e.entry.fqn !== undefined && e.entry.fqn === bare) ??
     (from === undefined ? undefined : errors.find((e) => e.entry.name === name && e.pkg === from)) ??
-    errors.find((e) => e.entry.name === name && e.pkg === pkg) ??
-    errors.find((e) => e.entry.name === name && e.pkg === '@leyyo/core') ??
-    errors.find((e) => e.entry.name === name)
+    errors.find((e) => e.entry.name === name && e.pkg === pkg)
   );
 }
 

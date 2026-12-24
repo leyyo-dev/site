@@ -261,9 +261,7 @@ class ReferenceToolImpl implements ReferenceTool {
     return (
       this.objects.find((o) => o.fqn === bare && o.kind === object.kind) ??
       this.objects.find((o) => same(o) && o.package === from) ??
-      this.objects.find((o) => same(o) && o.package === object.package) ??
-      this.objects.find((o) => same(o) && o.package === '@leyyo/core') ??
-      this.objects.find(same)
+      this.objects.find((o) => same(o) && o.package === object.package)
     )?.fqn;
   }
 
