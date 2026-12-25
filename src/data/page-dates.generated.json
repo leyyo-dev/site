@@ -591,7 +591,7 @@
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798228163
+      "at": 1798228265
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
@@ -686,8 +686,8 @@
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798228414
     },
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
@@ -716,8 +716,8 @@
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796327521
+      "updated": "2026-12-25",
+      "at": 1798228414
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",

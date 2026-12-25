@@ -3337,9 +3337,9 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-json",
       "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "both levels vs none",
-      "tests": "nvl-t493"
+      "margin": "slight",
+      "figure": "all, at both levels vs the primitive ones when kept as own fields; an object dropped",
+      "tests": "nvl-t493, nvl-t1130"
     },
     {
       "id": "trace-email",
