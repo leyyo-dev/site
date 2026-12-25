@@ -1242,11 +1242,11 @@
       "page": "/measured-types/",
       "criterion": "check, cut and schema of a field",
       "leyyoRow": "-",
-      "nestRow": "nest",
-      "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "one declaration vs limits written twice",
-      "tests": "nvl-t192"
+      "nestRow": "nest-zod",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "one declaration vs one zod schema",
+      "tests": "nvl-t192, nvl-t1124, nvl-t1127"
     },
     {
       "id": "types-interface-dto",
@@ -1268,11 +1268,11 @@
       "page": "/measured-types/",
       "criterion": "the interface itself as the rule of the body",
       "leyyoRow": "leyyo",
-      "nestRow": "nest-class",
-      "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "7 lines, no decorator, a generated file vs a class of 19 lines and 16 decorators",
-      "tests": "nvl-t202"
+      "nestRow": "nest-zod",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "the interface, rule derived, a generated file vs a zod schema, type derived",
+      "tests": "nvl-t202, nvl-t1124"
     },
     {
       "id": "types-typia-items",
@@ -1338,6 +1338,32 @@
       "margin": "large",
       "figure": "builds and runs vs exit 1 at the start, `no transform has been configured`",
       "tests": "nvl-t196"
+    },
+    {
+      "id": "types-zod-listing",
+      "topic": "types",
+      "title": "Generics and interfaces as DTOs",
+      "page": "/measured-types/",
+      "criterion": "the listing: trim, `isAdmin`, five bad values, the cut, the document",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-zod",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "422 with five problems vs 400 with five messages, the rest alike",
+      "tests": "nvl-t1124, nvl-t1125, nvl-t1127"
+    },
+    {
+      "id": "types-zod-null",
+      "topic": "types",
+      "title": "Generics and interfaces as DTOs",
+      "page": "/measured-types/",
+      "criterion": "`null` for an optional boolean",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-zod",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "read as left out vs 400",
+      "tests": "nvl-t201, nvl-t1126"
     },
     {
       "id": "secrets-value-in-text",

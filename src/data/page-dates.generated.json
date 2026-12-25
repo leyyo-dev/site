@@ -477,7 +477,7 @@
       "title": "Measured: API documents",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
@@ -513,7 +513,7 @@
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -525,7 +525,7 @@
       "title": "Measured: The database down",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -543,7 +543,7 @@
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -561,7 +561,7 @@
       "title": "Measured: The IDE experience",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
@@ -579,7 +579,7 @@
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -591,13 +591,13 @@
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
@@ -627,31 +627,31 @@
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-roles/": {
       "title": "Measured: Roles and the current user",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
@@ -669,7 +669,7 @@
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
@@ -722,8 +722,8 @@
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798227629
     },
     "/measured-upload/": {
       "title": "Measured: A file upload",
@@ -735,7 +735,7 @@
       "title": "Measured against NestJS",
       "published": "2026-11-26",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",
@@ -843,7 +843,7 @@
       "title": "Advantages and disadvantages",
       "published": "2026-11-27",
       "updated": "2026-12-25",
-      "at": 1798226994
+      "at": 1798227115
     },
     "/providers/": {
       "title": "Providers and connections",
