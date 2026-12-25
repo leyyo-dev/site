@@ -513,7 +513,7 @@
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798227115
+      "at": 1798229180
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -555,7 +555,7 @@
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
       "updated": "2026-12-25",
-      "at": 1798228749
+      "at": 1798228838
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",

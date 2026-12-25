@@ -2126,11 +2126,11 @@
       "page": "/measured-crud/",
       "criterion": "an unchanged client after a contract change",
       "leyyoRow": "-",
-      "nestRow": "-",
-      "ahead": "leyyo",
-      "margin": "clear",
-      "figure": "compile error at each use vs compiles",
-      "tests": "nvl-t353, nvl-t357"
+      "nestRow": "nest-shared-dtos",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "compile error at each use vs the same, with the DTOs shared as a library",
+      "tests": "nvl-t353, nvl-t357, nvl-t1132"
     },
     {
       "id": "crud-stored-vs-answer",
