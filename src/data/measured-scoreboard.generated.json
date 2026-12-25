@@ -8228,6 +8228,19 @@
       "margin": "clear",
       "figure": "0.38 vs 0.67 s; 0.64 vs 1.11 s",
       "tests": "-"
+    },
+    {
+      "id": "options-two-feature-modules",
+      "topic": "options",
+      "title": "Module options",
+      "page": null,
+      "criterion": "a configured package used by two feature modules, as documented (A19)",
+      "leyyoRow": "-",
+      "nestRow": "nest-core-module",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "one price list, one connection vs the same",
+      "tests": "nvl-t1128"
     }
   ]
 }
