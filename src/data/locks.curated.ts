@@ -64,7 +64,7 @@ await app.stop(); // hide
 ${LOGS}`,
       },
     ],
-    nest: 'No lock: Redlock or `SELECT ... FOR UPDATE` by hand, or a hand-written lease per job, each with its own clock rule.',
+    nest: '`@nestjs/locks` (1.0): leased locks with fencing tokens and loss signals over a pluggable store, and `@OnOneInstance()` for a scheduled job; before it, Redlock or `SELECT ... FOR UPDATE` by hand, or a hand-written lease per job.',
   },
   {
     id: 'acquire',
@@ -105,7 +105,7 @@ await app.stop(); // hide
 ${LOGS}`,
       },
     ],
-    nest: 'No lock: a `SELECT ... FOR UPDATE` inside a transaction, which holds a connection while the desk works, or a Redlock call.',
+    nest: 'A leased lock of `@nestjs/locks`; without it, a `SELECT ... FOR UPDATE` inside a transaction, which holds a connection while the desk works, or a Redlock call.',
   },
   {
     id: 'long-work',
@@ -151,7 +151,7 @@ await app.stop(); // hide
 ${LOGS}`,
       },
     ],
-    nest: 'A renewal timer written by hand around Redlock’s `extend`, and nothing that tells the work it lost the lock.',
+    nest: '`@nestjs/locks` signals a lost lock; around Redlock, a renewal timer written by hand on its `extend`, and nothing that tells the work it lost the lock.',
   },
   {
     id: 'fence',
@@ -206,7 +206,7 @@ await app.stop(); // hide
 ${LOGS}`,
       },
     ],
-    nest: 'Redlock gives no fence token: a holder that paused past its lease still writes after the next holder started.',
+    nest: '`@nestjs/locks` gives a fencing token; Redlock gives none: a holder that paused past its lease still writes after the next holder started.',
   },
   {
     id: 'clocks',
@@ -291,7 +291,7 @@ LockRecords.create().configure({ store: 'main' }).attach();
 LockCache.create().configure({ cache: 'main' }).attach();`,
       },
     ],
-    nest: 'Redlock on Redis, or a table and its statements written by hand per service.',
+    nest: 'The pluggable store of `@nestjs/locks`; else Redlock on Redis, or a table and its statements written by hand per service.',
   },
   {
     id: 'dead-holder',

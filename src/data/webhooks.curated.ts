@@ -128,7 +128,7 @@ WebhookRecords.create().configure({ store: 'main' }).attach(); // endpoints, mes
           'At the ready stage `WebhookHost` makes the schema where the environment says so, opens the store, checks the HTTP client provider and starts the sender: `started { store: "records:main", isTimed: true }`.',
       },
     ],
-    nest: 'Nothing built in: a service writes its own table of subscriptions, a BullMQ job per call with `attempts` and `backoff`, `HttpService` of `@nestjs/axios` to send, an HMAC by hand, and no guard against internal addresses; or it pays a hosted service such as Svix.',
+    nest: 'The official `@nestjs/webhooks` (1.0): sent from its outbox in the transaction of the change, fanned out to the subscribed endpoints, signed the Standard Webhooks way, retried with backoff and logged, with SSRF protection, stores for PostgreSQL and MySQL. Without it, a service writes its own table of subscriptions, a BullMQ job per call with `attempts` and `backoff`, `HttpService` of `@nestjs/axios` to send, an HMAC by hand, and no guard against internal addresses; or it pays a hosted service such as Svix.',
   },
   {
     id: 'endpoints',
@@ -537,7 +537,7 @@ try {
 }`,
       },
     ],
-    nest: 'Nothing: `HttpService` calls any host; a service writes its own DNS check, which a rebinding DNS answers differently at connect time.',
+    nest: '`@nestjs/webhooks` has SSRF protection (not measured here); `HttpService` alone calls any host; a service writes its own DNS check, which a rebinding DNS answers differently at connect time.',
   },
   {
     id: 'settings',
@@ -701,7 +701,7 @@ await toWebhooks.handle('velo.billing.invoice-paid', { invoiceId: id, org: 'org-
 ${STOP}`,
       },
     ],
-    nest: 'A transactional outbox written per project, or `@nestjs/cqrs` events published after the commit, which a crash loses.',
+    nest: 'The official `@nestjs/webhooks` dispatches in the transaction of the change, on `@nestjs/outbox`; without them, an outbox written per project, or `@nestjs/cqrs` events published after the commit, which a crash loses.',
   },
   {
     id: 'observing',

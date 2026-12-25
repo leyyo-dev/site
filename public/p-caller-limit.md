@@ -226,5 +226,5 @@ interface RateLimitRedis {
   readonly client: unknown;
   readonly library?: RateLimitRedisLibrary;
 }
-const RateLimit: ((options?: RateLimitOptions) => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").Midd…
+const RateLimit: ((options?: RateLimitOptions) => (value: unknown, context: ClassDecoratorContext<abstract new (...args: any) => any> | import("@leyyo/core").R…
 ```

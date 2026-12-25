@@ -96,7 +96,7 @@ out('forged', forged);
 await app.stop(); // hide`,
       },
     ],
-    nest: 'A guard of your own over the raw body (`rawBody: true` of `NestFactory.create`, `req.rawBody`), one per provider, often after the body was already parsed and validated.',
+    nest: 'The official `@nestjs/webhooks` (1.0) verifies an incoming webhook on the raw body (Standard Webhooks, Stripe, GitHub) and drops a repeat; without it, a guard of your own over the raw body (`rawBody: true` of `NestFactory.create`), one per provider.',
   },
   {
     id: 'secrets',
@@ -278,7 +278,7 @@ out('await firstTry', await firstTry);
 await app.stop(); // hide`,
       },
     ],
-    nest: 'A table of seen ids written by hand in every receiver, often filled before the handler ran, so a failed message is never tried again.',
+    nest: '`@nestjs/webhooks` deduplicates incoming webhooks; without it, a table of seen ids written by hand in every receiver, often filled before the handler ran, so a failed message is never tried again.',
   },
   {
     id: 'stores',

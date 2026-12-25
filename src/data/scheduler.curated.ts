@@ -324,7 +324,7 @@ out('leyyo_scheduler_runs', rows
 await scheduler.drain(); // hide`,
       },
     ],
-    nest: '`@nestjs/schedule` runs every `@Cron` on every pod; one run per time needs a lock of your own (a Redis lock with a TTL, a library such as a distributed lock), and the history is a table you write.',
+    nest: '`@nestjs/schedule` runs every `@Cron` on every pod; one run per time is `@OnOneInstance()` of the official `@nestjs/locks` (1.0), a lock and no record of the runs, so the history is a table you write.',
   },
   {
     id: 'records',

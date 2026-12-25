@@ -122,8 +122,8 @@
     "/common-mistakes/": {
       "title": "Common mistakes",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798124599
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/config/": {
       "title": "Config",
@@ -416,8 +416,8 @@
     "/literals/": {
       "title": "Literals",
       "published": "2026-11-22",
-      "updated": "2026-11-24",
-      "at": 1795552754
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/llm/": {
       "title": "LLMs",
@@ -440,8 +440,8 @@
     "/locks/": {
       "title": "Distributed locks",
       "published": "2026-12-02",
-      "updated": "2026-12-07",
-      "at": 1796641805
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/log-manager/": {
       "title": "Log manager",
@@ -513,7 +513,7 @@
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798229180
+      "at": 1798229265
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -548,8 +548,8 @@
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -770,8 +770,8 @@
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798124599
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -782,14 +782,14 @@
     "/outbox-sagas/": {
       "title": "Outbox and sagas",
       "published": "2026-11-22",
-      "updated": "2026-12-17",
-      "at": 1797455706
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/outbox/": {
       "title": "Outbox",
       "published": "2026-12-07",
-      "updated": "2026-12-23",
-      "at": 1798057899
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/overrider/": {
       "title": "Overrider",
@@ -800,8 +800,8 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-24",
-      "at": 1798125917
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/packages/": {
       "title": "Packages",
@@ -884,14 +884,14 @@
     "/remote-client/": {
       "title": "Remote client",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1798000373
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/resilience/": {
       "title": "Retries and circuit breakers",
       "published": "2026-11-25",
-      "updated": "2026-11-25",
-      "at": 1795564768
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/scanners/": {
       "title": "Virus scanners",
@@ -908,8 +908,8 @@
     "/scheduler/": {
       "title": "Scheduled jobs",
       "published": "2026-11-25",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/search/": {
       "title": "Search engines",
@@ -1136,8 +1136,8 @@
     "/webhook-receivers/": {
       "title": "Receiving webhooks",
       "published": "2026-11-26",
-      "updated": "2026-12-24",
-      "at": 1798089320
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/webhook-routes/": {
       "title": "Webhook routes",
@@ -1148,8 +1148,8 @@
     "/webhook-signatures/": {
       "title": "Webhook signatures",
       "published": "2026-11-26",
-      "updated": "2026-11-26",
-      "at": 1795702847
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/webhook-stores/": {
       "title": "Webhook stores",
@@ -1160,8 +1160,8 @@
     "/webhooks/": {
       "title": "Sending webhooks",
       "published": "2026-11-26",
-      "updated": "2026-12-07",
-      "at": 1796626299
+      "updated": "2026-12-25",
+      "at": 1798229689
     },
     "/websocket/": {
       "title": "WebSocket",

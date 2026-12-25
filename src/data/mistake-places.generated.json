@@ -509,12 +509,12 @@
           "http-d256"
         ],
         "retry": [
-          "http-d242",
-          "http-d258"
+          "http-d242"
         ],
         "contract": [
           "http-d245",
-          "http-d253"
+          "http-d253",
+          "http-d258"
         ],
         "tokens": [
           "http-d248",

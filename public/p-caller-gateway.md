@@ -203,5 +203,5 @@ interface StructuredFieldFormat extends CallerGatewayFormat {
   parse(value: string): Partial<Record<keyof CallerGatewayFields, unknown>>;
   format(fields: Partial<CallerGatewayFields>): string;
 }
-const CallerFromGateway: (() => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").MiddlewareDef<undefine…
+const CallerFromGateway: (() => (value: unknown, context: ClassDecoratorContext<abstract new (...args: any) => any> | import("@leyyo/core").RestrictedClassCont…
 ```

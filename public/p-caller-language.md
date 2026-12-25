@@ -117,5 +117,5 @@ interface LanguageReader {
   resolve(header: string | undefined): string | undefined;
   timeZoneOf(value: string | undefined): string | undefined;
 }
-const CallerLanguage: (() => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").MiddlewareDef<undefined, …
+const CallerLanguage: (() => (value: unknown, context: ClassDecoratorContext<abstract new (...args: any) => any> | import("@leyyo/core").RestrictedClassContext…
 ```

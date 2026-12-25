@@ -54,7 +54,7 @@ const { headers } = signedRentalEnded('r-1001', 42);
 out('headers', headers);`,
       },
     ],
-    nest: 'No signing module: an HMAC of `node:crypto` over a format of your own, or the SDK of a webhook vendor (`svix`) in a provider of your own.',
+    nest: 'The official `@nestjs/webhooks` (1.0) signs the Standard Webhooks way and verifies Standard Webhooks, Stripe and GitHub signatures on the raw body; without it, an HMAC of `node:crypto` over a format of your own, or `svix`.',
   },
   {
     id: 'verify',

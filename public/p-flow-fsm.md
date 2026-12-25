@@ -124,7 +124,7 @@ that stays.
 class EventNotAllowedError extends ConflictError {}
 class TransitionNotAllowedError extends ConflictError {}
 class TransitionRefusedError extends ConflictError {}
-const IsState: import("@leyyo/core").RuleFactory<IsStateOptions>;
+const IsState: import("@leyyo/core").RuleFactory<IsStateOptions, "field">;
 const stateMachines: StateMachines;
 type DeepReadonly<T> = T extends (...args: never[]) => unknown ? T : T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]>; } : T;
 interface DueTimeout<S extends string> {

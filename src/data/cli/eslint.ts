@@ -73,6 +73,11 @@ export const COMMAND: CliCommand = {
           '`warn`, 10',
           'the endpoints of a controller, listener, worker, resolver, ... (a method with several routes is one)',
         ],
+        [
+          '`leyyo/value-form`',
+          '`warn`',
+          'the values of a literal (`// leyyo-define:literal`) and of an enum are kebab-case, or say why not: `// leyyo-define:value-form -- <reason>` above them, or a `@see` in their JSDoc for the form of a standard (`@see ISO 4217`); a list without the marker is left alone',
+        ],
         ['`max-params`', '`warn`, 4', 'of ESLint'],
         [
           '`max-lines-per-function`',

@@ -138,5 +138,5 @@ interface ClientHints {
   readonly platform?: string;
   readonly mobile?: string;
 }
-const CallerAgent: (() => import("@leyyo/core").UniversalDecorator) & import("@leyyo/core").DecoratorFactory<import("@leyyo/core").MiddlewareDef<undefined, "en…
+const CallerAgent: (() => (value: unknown, context: ClassDecoratorContext<abstract new (...args: any) => any> | import("@leyyo/core").RestrictedClassContext | …
 ```

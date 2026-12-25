@@ -114,7 +114,7 @@ interface Slug {
 }
 type SlugOptions = Options;
 const slug: Slug;
-const IsSlug: import("@leyyo/core").RuleFactory<undefined>;
+const IsSlug: import("@leyyo/core").RuleFactory<undefined, "field">;
 const ToSlug: import("@leyyo/core").PipeFactory<import("@sindresorhus/slugify").Options | undefined>;
 function slugify(string: string, options?: Options): string;
 function slugifyWithCounter(): CountableSlugify;

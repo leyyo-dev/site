@@ -69,7 +69,7 @@ try {
 }`,
       },
     ],
-    nest: 'No retry in the framework: rxjs `retry` / `retryWhen` in an interceptor, or p-retry or axios-retry around each call, each with its own options and its own idea of which errors retry.',
+    nest: 'The official `@nestjs/resilience` (1.0): `@Retry`, `@Timeout`, `@CircuitBreaker`, `@Bulkhead` and `@Fallback` on routes, resolvers and message handlers, and policy objects inside a service; before it, rxjs `retry` in an interceptor, or p-retry or axios-retry around each call.',
   },
   {
     id: 'retryable',
@@ -118,7 +118,7 @@ try {
 }`,
       },
     ],
-    nest: 'Interceptors wrap only route handlers, so a service method gets a wrapper written by hand in every caller, or a community decorator with its own options.',
+    nest: 'The decorators of `@nestjs/resilience` go on routes, resolvers and message handlers; a service method takes one of its policy objects, called in the method, where leyyo puts the decorator on the method itself.',
   },
   {
     id: 'circuit',
@@ -167,7 +167,7 @@ const price = await hourlyPrice('b-17');
 out('price', price);`,
       },
     ],
-    nest: 'No circuit breaker in the framework: opossum or cockatiel, wired by hand around each client.',
+    nest: '`@CircuitBreaker` of the official `@nestjs/resilience` (1.0); before it, opossum or cockatiel, wired by hand around each client.',
   },
   {
     id: 'delays',
@@ -429,7 +429,7 @@ try {
 }`,
       },
     ],
-    nest: 'A timeout operator of rxjs, a retry library and opossum stacked by hand; their order and which errors pass between them are written per client.',
+    nest: '`@nestjs/resilience` fixes the order as leyyo does, the retry outside the breaker; stacked by hand from rxjs, a retry library and opossum, the order and which errors pass between them are written per client.',
   },
   {
     id: 'errors',

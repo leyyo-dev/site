@@ -102,7 +102,7 @@ out('await outboxes.get().stats()', await outboxes.get().stats());
 await app.stop(); // hide`,
       },
     ],
-    nest: 'No outbox in the framework: a publish after `save()` is two writes, and teams add a table, a poller and its locking by hand or a library per ORM.',
+    nest: 'The official `@nestjs/outbox` (1.0): the message written in the transaction of the data, a relay with leases, retries and a dead-letter table, an inbox that drops redeliveries, stores for PostgreSQL and MySQL; without it, a publish after `save()` is two writes.',
   },
   {
     id: 'targets',
@@ -544,7 +544,7 @@ out('handled.size', handled.size);
 await app.stop(); // hide`,
       },
     ],
-    nest: 'The same duty for the consumer, with an id the team has to invent and carry itself.',
+    nest: 'The inbox of `@nestjs/outbox` drops a redelivered message; a consumer outside it has the same duty, with an id the team has to invent and carry itself.',
   },
   {
     id: 'schema',
