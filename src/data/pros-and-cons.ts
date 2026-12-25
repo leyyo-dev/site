@@ -209,7 +209,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'developer-errors',
         title: 'Developer errors that say where, why and the fix',
         text: 'A `DeveloperError` carries the line of the application’s code (`where`), the rule (`hint`) and the code to write (`fix`); 1,494 keys of developer errors and warnings each have a page of their own.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'its “can’t resolve dependencies” error names the class, the index and the module, with a hint; other mistakes are plain errors',
+        },
         href: '/developer-errors/#reading',
       },
       {
@@ -246,7 +249,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'standard-decorators',
         title: 'Standard decorators, no `reflect-metadata`',
         text: 'leyyo runs on TC39 decorators and `Symbol.metadata`; metadata does not depend on the emitted source, so it survives esbuild, SWC and minification.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'the SWC builder of the Nest CLI keeps the metadata (decoratorMetadata); reflect-metadata stays, and esbuild drops it',
+        },
         href: '/decorator-utilities/#a-definition',
       },
       {
@@ -267,14 +273,20 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'generic-dtos',
         title: 'Generic DTOs from end to end',
         text: '`Page<OrderDto>` is checked item by item in both directions, and cast, validation, `@Output`, OpenAPI and the remote client read the same type arguments.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/swagger ApiExtraModels and getSchemaPath written by hand; no check at run time',
+        },
         href: '/types/#generics',
       },
       {
         id: 'type-expressions',
         title: 'Type expressions at run time',
         text: 'A field takes a type written as TypeScript writes it, with utility types (`Partial`, `Pick`, `Omit`) and unions that pick their member by a field or a key, never by trying each one.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'PartialType, PickType, OmitType, IntersectionType of @nestjs/mapped-types; unions by the discriminator of class-transformer',
+        },
         href: '/types/#unions',
       },
       {
@@ -288,7 +300,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'input-limits',
         title: 'Limits on the size of an input',
         text: 'The items, keys and depth of an input are capped before anything else runs (10,000, 1,000 and 64 by default).',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'the body parser’s limit and the depth and array limit of qs; no cap on the items or the depth of a JSON body',
+        },
         href: '/dtos/#extra',
       },
       {
@@ -302,7 +317,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'rule-options',
         title: 'Pipe modes, scopes and options read while running',
         text: 'Pipes run in modes (before cast, before and after validation, the response, the log); `.items`, `.keys` and `.values` scope a rule, and `dynamic()` reads an option from config when the rule runs.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'pipes before the handler, ClassSerializerInterceptor after; no scope per item',
+        },
         href: '/business-rules/#dynamic',
       },
       {
@@ -329,14 +347,17 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'no-forward-ref',
         title: 'A cycle of two files is fixed with one call',
         text: 'Two services that need each other run with one `lazyRef(() => X)` in one file (+2 −2 lines) against `forwardRef()` and a wrapper type on both sides on NestJS ES modules (+12 −4). The single call fixes one import order; one on both sides holds after a move, as NestJS’s fix does. Measured on the circular dependencies page, with the rows where NestJS is ahead.',
-        nest: NONE,
+        nest: { kind: 'built-in', name: 'forwardRef() on both sides' },
         href: '/dependency-injection/#cycles',
       },
       {
         id: 'call-scope',
         title: 'The call scope does not spread',
         text: 'A singleton that reads a call-scoped accessor gets the current call’s instance each time, so the chain above it is not rebuilt per request as with `REQUEST` scope.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'the REQUEST scope, which rebuilds the chain, and durable providers; nestjs-cls in the community',
+        },
         href: '/call-context/#call-scope',
       },
       {
@@ -350,21 +371,24 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'async-factories',
         title: 'Async factories in parallel, cycles found first',
         text: 'Async factories resolve in parallel once their dependencies are ready, and a cycle between factories is found before any of them runs.',
-        nest: NONE,
+        nest: { kind: 'built-in', name: 'a cycle fails the start; factories resolve one by one' },
         href: '/dependency-injection/#keys',
       },
       {
         id: 'fork-overrider',
         title: '`fork`, overriders and units that load all or nothing',
         text: '`fork(Base, fqn)` makes a second instance with its own FQN, `@Overridable` and `@Overrider` replace a library class everywhere, and a lazy unit that fails drops its providers.',
-        nest: NONE,
+        nest: { kind: 'built-in', name: 'overrideProvider of @nestjs/testing, in tests only' },
         href: '/overrider/#fork',
       },
       {
         id: 'hook-order',
         title: 'Hooks in order, each with a time limit and a report',
         text: 'Hooks run in dependency order (reverse at the stop), each with its time limit, and a stuck hook is named in the report.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'lifecycle hooks in module order, with no time limit and no report',
+        },
         href: '/lifecycle/#order',
       },
       {
@@ -384,7 +408,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'one-pipeline',
         title: 'One pipeline on every transport',
         text: 'HTTP, WebSocket, gRPC, GraphQL, brokers, queues, pub/sub, MQTT, scheduled and delayed jobs run their handlers through the same pipeline, so one `@Authenticate` works on all of them.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'guards, pipes and interceptors on HTTP, WebSocket, microservices and GraphQL; not on scheduled jobs or queue processors',
+        },
         href: '/handlers/#the-transports',
       },
       {
@@ -445,7 +472,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'problem-details',
         title: 'RFC 9457, and 5xx details hidden',
         text: 'A ready filter answers `application/problem+json`, and a 5xx answer hides its details unless its class is marked shown.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'the default filter answers Internal server error for an unknown error; no problem+json',
+        },
         href: '/http-server/#error-answers',
       },
     ],
@@ -475,28 +505,37 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'http-client',
         title: 'One HTTP client over six libraries',
         text: 'One `HttpClient` over undici, fetch, axios, got, ky and superagent, with a time limit per try, jitter and `Retry-After`; the correlation id, the token and the baggage go along on their own to a service of the same system, and none of the context to a third party.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/axios, axios only; retries by rxjs or @nestjs/resilience',
+        },
         href: '/remote-client/#retry',
       },
       {
         id: 'same-routes',
         title: 'The same routes on every server provider',
         text: 'Routes, body limits and normalization are the same on node:http, Express, Fastify, AWS Lambda, Azure Functions and Google Cloud Run functions.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'the Express, Fastify and node:http adapters; functions as a documented recipe',
+        },
         href: '/http-server/#providers',
       },
       {
         id: 'server-timeouts',
         title: 'Slow clients timed out, and work aborted when the client goes',
         text: 'Request, header and keep-alive time limits are set on every provider, so a client that sends a byte now and then can not hold a connection, and a request whose client has gone is aborted.',
-        nest: NONE,
+        nest: { kind: 'built-in', name: 'Node’s own server limits on both adapters' },
         href: '/http-server/#bodies',
       },
       {
         id: 'streams',
         title: 'Streams with backpressure, `Server-Timing` and safe redirects',
         text: 'NDJSON and SSE answers wait for a slow reader, an event stream reconnects with `Last-Event-ID`, `Server-Timing` is one option, and `@Redirect` refuses an address that would lead to another site.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@Sse(); no Last-Event-ID and no back-pressure of the reader',
+        },
         href: '/http-server/#streams',
       },
       {
@@ -564,14 +603,20 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'handler-time',
         title: 'Time limits and abort for message handlers',
         text: 'A handler has a time limit and a grace, gets an `AbortSignal` that a stop, a pause or the shutdown aborts, and readers can be paused from the hub.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@Timeout() of @nestjs/resilience; no AbortSignal for the handler',
+        },
         href: '/brokers/#timeouts',
       },
       {
         id: 'one-api',
         title: 'One API per kind of messaging',
         text: 'Kafka, RabbitMQ, NATS, Pub/Sub, SNS with SQS and Service Bus share one broker API; BullMQ, pg-boss and SQS one queue API; pub/sub and MQTT have theirs, and each has a memory driver for tests.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/microservices (Kafka, RabbitMQ, NATS, Redis, MQTT, gRPC) and @nestjs/bullmq; no SNS/SQS, Service Bus or pg-boss',
+        },
         href: '/brokers/#drivers',
       },
       {
@@ -592,7 +637,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'cqrs',
         title: 'Commands that are checked, logged, counted and transactional',
         text: 'Every command is validated, logged, counted and can run in a transaction; a command without a handler fails the start, and commands can go over a queue or HTTP, with a reply queue.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/cqrs; a missing handler fails at execute, not at the start',
+        },
         href: '/cqrs/#start-checks',
       },
       {
@@ -622,14 +670,17 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'data-sources',
         title: 'Thirteen kinds of data store, one pattern',
         text: 'SQL, NewSQL, document, cache, bucket, graph, vector, search, wide column, columnar, time series, LLM and legacy systems share named connections, health, metrics, common errors, `native`, a memory driver and a shared suite.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'one official module per store: @nestjs/typeorm, @nestjs/mongoose, @nestjs/sequelize',
+        },
         href: '/data-sources/#the-areas',
       },
       {
         id: 'entities',
         title: 'Entities with what a service needs around a record',
         text: 'Isolation that fails closed, views, lookups and refs, trash, schema upgrades, an outbox, a search or ClickHouse replica, revision-guarded cache-aside, record rules as query conditions and standard HTTP and GraphQL endpoints.',
-        nest: NONE,
+        nest: { kind: 'built-in', name: 'the soft delete of TypeORM, @nestjs/outbox' },
         href: '/entity/#isolation',
       },
       {
@@ -649,7 +700,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'config',
         title: 'Config as DTOs, checked at once, changed while running',
         text: 'Config classes are checked with the `@Field` rules and report every problem at once, mark `@Secret` values, and take changes while running, checked first and rolled back when a listener fails.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'validate and validationSchema of @nestjs/config (Joi with abortEarly: false); no change while running',
+        },
         href: '/config/#changes',
       },
       {
@@ -670,7 +724,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'health',
         title: 'Probes, a ready report per connection, protected metrics',
         text: 'Probes come ready, `/infra/ready` reports each connection, `/metrics` is protected by a token, and logs and spans share the OpenTelemetry attribute names.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/terminus health checks; metrics from a community package',
+        },
         href: '/health-metrics-traces/#statuses',
       },
       {
@@ -685,7 +742,10 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         title:
           'A wrong key is found at the start (eager) or at the first send, never deep in a flow',
         text: 'Every e-mail, SMS and payment driver checks its config at the start and its credentials when it connects: a missing or malformed one, a payment key of the wrong kind, or a key an e-mail provider refuses (`EmailAuthenticationError`) fails the open. A connection opens on its first use, so the check meets the first send; with `eager: true` (or `EMAIL_EAGER`, `SMS_EAGER`, `PAYMENT_EAGER`) it opens at the start and a wrong key stops the start, before the first customer. The Turkish SMS operators report their balance in the health check.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: '@nestjs/mail checks its transport config; nothing for the others',
+        },
         href: '/email/#checks',
       },
     ],
@@ -698,14 +758,17 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
         id: 'test-kit',
         title: 'Handlers tested through the pipeline, without a port',
         text: 'An override is three lines; `app.call` runs a handler through the whole pipeline, `app.inject` sends to an in-memory server, `errorOf` revives the error, logs are captured, and every package registers its reset.',
-        nest: NONE,
+        nest: {
+          kind: 'built-in',
+          name: 'overrideProvider and overrideGuard of @nestjs/testing; Fastify’s inject',
+        },
         href: '/test-kit/#calls',
       },
       {
         id: 'cli',
         title: 'A CLI that writes running code and fixes what it finds',
         text: '`leyyo generate` writes code that runs, a remote client among it; `leyyo doctor --fix`, `leyyo openapi`, `leyyo convert nest` and the codemods of `leyyo update` come with it.',
-        nest: NONE,
+        nest: { kind: 'built-in', name: 'nest generate (schematics); no doctor and no codemods' },
         href: '/cli/#code',
       },
       {
