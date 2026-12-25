@@ -2468,7 +2468,7 @@
       "ahead": "leyyo",
       "margin": "large",
       "figure": "groups run vs `$or` documented, not parsed: 200, no customer, no error",
-      "tests": "nvl-t400, nvl-t1129"
+      "tests": "nvl-t400, nvl-t1129, nvl-t1134"
     },
     {
       "id": "list-filter-cap",
