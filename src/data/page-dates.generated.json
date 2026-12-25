@@ -476,8 +476,8 @@
     "/measured-api-docs/": {
       "title": "Measured: API documents",
       "published": "2026-12-03",
-      "updated": "2026-12-12",
-      "at": 1797074830
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
@@ -512,8 +512,8 @@
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -524,8 +524,8 @@
     "/measured-db-down/": {
       "title": "Measured: The database down",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -542,8 +542,8 @@
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
-      "updated": "2026-12-24",
-      "at": 1798118736
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -560,8 +560,8 @@
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
@@ -578,8 +578,8 @@
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
-      "updated": "2026-12-24",
-      "at": 1798089320
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -590,14 +590,14 @@
     "/measured-list/": {
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
@@ -626,32 +626,32 @@
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
-      "updated": "2026-12-12",
-      "at": 1797074830
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
-      "updated": "2026-12-12",
-      "at": 1797074830
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-roles/": {
       "title": "Measured: Roles and the current user",
       "published": "2026-12-03",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
@@ -668,8 +668,8 @@
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798118736
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
@@ -734,8 +734,8 @@
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",
       "published": "2026-11-26",
-      "updated": "2026-12-12",
-      "at": 1797064343
+      "updated": "2026-12-25",
+      "at": 1798226994
     },
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",
@@ -843,7 +843,7 @@
       "title": "Advantages and disadvantages",
       "published": "2026-11-27",
       "updated": "2026-12-25",
-      "at": 1798152420
+      "at": 1798226994
     },
     "/providers/": {
       "title": "Providers and connections",

@@ -753,10 +753,8 @@ export class NewsGateway {
   }
 }
 
-// ws-setup.service.ts: no auth within 1 s, and the socket is closed
-WsLibProvider.create()
-  .ws({ path: '/ws', isAuthRequired: true, authTimeoutMs: 1_000 })
-  .attach();`,
+// ws-setup.service.ts: auth is required by default; no auth within 1 s, and the socket is closed
+WsLibProvider.create().ws({ path: '/ws', authTimeoutMs: 1_000 }).attach();`,
           },
         ],
         exchanges: [
@@ -777,13 +775,13 @@ closed after 1 s: 1008 "authentication timeout"`,
           },
         ],
         reading:
-          'The guards of a gateway run for its messages, not for the connection (nestjs/nest#882, open since 2018). So the complaint holds for what a gateway sends, a broadcast, and not for what it answers: the guarded message was refused, though as "Internal server error", because the documentation’s HTTP guard throws an `HttpException` where a gateway expects a `WsException`. In leyyo a browser sends its token in the first message after the upgrade (a browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs); a server with `isAuthRequired` sends nothing to a socket before that, and closes it when `authTimeoutMs` runs out. A gateway that must refuse a client is not written with a guard, though: with `verifyClient` in its options, as the `ws` server documents it, NestJS answers the upgrade request with 401, so the socket never connects. That is earlier than leyyo, whose socket connects, receives nothing and is closed with 1008 after one second.',
+          'The guards of a gateway run for its messages, not for the connection (nestjs/nest#882, open since 2018). So the complaint holds for what a gateway sends, a broadcast, and not for what it answers: the guarded message was refused, though as "Internal server error", because the documentation’s HTTP guard throws an `HttpException` where a gateway expects a `WsException`. In leyyo a browser sends its token in the first message after the upgrade (a browser cannot set headers on a WebSocket, and a token in the URL ends up in access logs); a server with an `@OnAuthenticate` handler requires it by default (since `@leyyo/websocket` 2.0.57; before, a forgotten `isAuthRequired` served every message), sends nothing to a socket before that, and closes it when `authTimeoutMs` runs out (10 s by default). A gateway that must refuse a client is not written with a guard, though: with `verifyClient` in its options, as the `ws` server documents it, NestJS answers the upgrade request with 401, so the socket never connects. That is earlier than leyyo, whose socket connects, receives nothing and is closed with 1008 after one second.',
         versions: {
           nest: ['NestJS 12.6.3', '@nestjs/websockets 12.6.3', '@nestjs/platform-ws 12.6.3'],
           leyyo: [
-            '@leyyo/websocket 2.0.21',
-            '@leyyo/websocket-ws 2.0.13',
-            '@leyyo/security 2.0.19',
+            '@leyyo/websocket 2.0.58',
+            '@leyyo/websocket-ws 2.0.35',
+            '@leyyo/security 2.0.58',
           ],
         },
       },

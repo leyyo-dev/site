@@ -438,8 +438,8 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "nest",
-      "margin": "large",
-      "figure": "starts, 500 from the first request vs start fails",
+      "margin": "slight",
+      "figure": "start fails in production, 500 on a developer machine vs start fails",
       "tests": "nvl-t101"
     },
     {
@@ -593,9 +593,9 @@
       "criterion": "five mistakes at once: starts until it runs",
       "leyyoRow": "-",
       "nestRow": "-",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "4 vs 3",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "3 vs 3",
       "tests": "nvl-t123, nvl-t124"
     },
     {
@@ -840,9 +840,9 @@
       "criterion": "the `PATCH` in the API document",
       "leyyoRow": "-",
       "nestRow": "-",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "no `id`, no body vs `id` listed",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "`id` and the body vs `id` listed",
       "tests": "nvl-t134, nvl-t137"
     },
     {
@@ -1587,6 +1587,19 @@
       "tests": "nvl-t265, nvl-t272"
     },
     {
+      "id": "api-docs-body-ref",
+      "topic": "api-docs",
+      "title": "API documents: two classes of one name",
+      "page": "/measured-api-docs/",
+      "criterion": "the body of a route in the document",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "a `$ref` vs a `$ref`",
+      "tests": "nvl-t262, nvl-t269, nvl-t272"
+    },
+    {
       "id": "api-docs-fix-lines",
       "topic": "api-docs",
       "title": "API documents: two classes of one name",
@@ -1812,12 +1825,12 @@
       "topic": "rate-limit",
       "title": "Rate limit on four transports",
       "page": "/measured-rate-limit/",
-      "criterion": "headers on a refused GraphQL call",
+      "criterion": "headers on a GraphQL call",
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "no header vs `X-RateLimit-*` and `Retry-After`",
+      "figure": "`Retry-After` and `RateLimit` on the refused one only vs `X-RateLimit-*` on allowed answers too",
       "tests": "nvl-t323"
     },
     {
@@ -2322,9 +2335,9 @@
       "criterion": "the message of a refused field",
       "leyyoRow": "leyyo",
       "nestRow": "nest-hand-written",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "`Bad Request` with params vs names the allowed fields",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "names the allowed fields vs the same",
       "tests": "nvl-t388"
     },
     {
@@ -2332,13 +2345,26 @@
       "topic": "list",
       "title": "A list endpoint: paging, filters, sort",
       "page": "/measured-list/",
-      "criterion": "`limit`, `offset` and the filter in the document",
+      "criterion": "`limit` and `offset` in the document",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-hand-written",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "optional with defaults vs the same",
+      "tests": "nvl-t398, nvl-t399"
+    },
+    {
+      "id": "list-filter-document",
+      "topic": "list",
+      "title": "A list endpoint: paging, filters, sort",
+      "page": "/measured-list/",
+      "criterion": "the filter in the document",
       "leyyoRow": "leyyo",
       "nestRow": "nest-hand-written",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "required, any text, refused example vs optional with defaults, enums",
-      "tests": "nvl-t398, nvl-t399, nvl-t400"
+      "figure": "any text, refused example vs enums",
+      "tests": "nvl-t400"
     },
     {
       "id": "list-error-form",
@@ -2348,9 +2374,9 @@
       "criterion": "one error form",
       "leyyoRow": "leyyo",
       "nestRow": "nest-hand-written",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "422 and 400 vs always 400",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "always 422 vs always 400",
       "tests": "nvl-t391"
     },
     {
@@ -2417,6 +2443,19 @@
       "margin": "clear",
       "figure": "groups run and documented vs no OR, 400",
       "tests": "nvl-t400"
+    },
+    {
+      "id": "list-filter-cap",
+      "topic": "list",
+      "title": "A list endpoint: paging, filters, sort",
+      "page": "/measured-list/",
+      "criterion": "a cap on the size of a filter",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-hand-written",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "422 past 100 conditions, also in the document vs 1500 run, 413 at 20 000",
+      "tests": "nvl-t397, nvl-t400"
     },
     {
       "id": "roles-typo",
@@ -3597,8 +3636,8 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "ahead": "nest",
-      "margin": "large",
-      "figure": "`@Inject` only vs five of six",
+      "margin": "slight",
+      "figure": "five of seven vs five of six",
       "tests": "nvl-t539"
     },
     {
@@ -4041,7 +4080,7 @@
       "ahead": "equal",
       "margin": "-",
       "figure": "runs once vs runs once",
-      "tests": "nvl-t1076"
+      "tests": "nvl-t1118"
     },
     {
       "id": "webhook-replay-new-header",
@@ -4054,7 +4093,7 @@
       "ahead": "leyyo",
       "margin": "clear",
       "figure": "runs once vs runs twice on the default receiver; once with the id read from the signed body",
-      "tests": "nvl-t1076"
+      "tests": "nvl-t1118"
     },
     {
       "id": "webhook-memory-production",
@@ -4067,7 +4106,7 @@
       "ahead": "nest",
       "margin": "clear",
       "figure": "starts with a reason and a warning vs refuses the start",
-      "tests": "nvl-t1077"
+      "tests": "nvl-t1119"
     },
     {
       "id": "nightly-job-pod-dies",
@@ -4158,7 +4197,7 @@
       "ahead": "equal",
       "margin": "-",
       "figure": "1 report vs 1 report",
-      "tests": "nvl-t582, nvl-t1066"
+      "tests": "nvl-t582, nvl-t1113"
     },
     {
       "id": "nightly-job-takeover",
@@ -4171,7 +4210,7 @@
       "ahead": "leyyo",
       "margin": "clear",
       "figure": "`delivery: 'at-least-once'` vs lost, nothing logged, the next 20 to 30 s skipped too",
-      "tests": "nvl-t588, nvl-t1069, nvl-t1070"
+      "tests": "nvl-t588, nvl-t1114, nvl-t1115"
     },
     {
       "id": "nightly-job-lock-store",
@@ -4197,7 +4236,7 @@
       "ahead": "leyyo",
       "margin": "clear",
       "figure": "one option runs the latest vs skipped",
-      "tests": "nvl-t590, nvl-t1072"
+      "tests": "nvl-t590, nvl-t1116"
     },
     {
       "id": "nightly-job-overlap",
@@ -5080,7 +5119,7 @@
       "nestRow": "nest-typeorm",
       "ahead": "equal",
       "margin": "-",
-      "figure": "15.5 to 31 s vs 27 s",
+      "figure": "13.5 to 27 s vs 27 s",
       "tests": "nvl-t682, nvl-t690"
     },
     {
@@ -5170,8 +5209,8 @@
       "leyyoRow": "leyyo-eager",
       "nestRow": "nest-typeorm",
       "ahead": "nest",
-      "margin": "large",
-      "figure": "last wait 8 to 16 s vs every 3 s",
+      "margin": "slight",
+      "figure": "last wait at most 4 s vs every 3 s",
       "tests": "nvl-t690"
     },
     {
@@ -5182,10 +5221,10 @@
       "criterion": "settings of the wait",
       "leyyoRow": "leyyo-eager",
       "nestRow": "nest-typeorm",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "tries only vs delay and tries",
-      "tests": "nvl-t683"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "tries and the longest wait vs tries and the delay",
+      "tests": "nvl-t683, nvl-t690"
     },
     {
       "id": "db-down-going-away",
@@ -6410,6 +6449,19 @@
       "tests": "nvl-t865, nvl-t866"
     },
     {
+      "id": "first-minute-bundle-assets",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "what a bundle carries beside it",
+      "leyyoRow": "leyyo-lazy",
+      "nestRow": "nest",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "the file and `assets/` vs the file",
+      "tests": "nvl-t1112"
+    },
+    {
       "id": "first-minute-code",
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
@@ -6915,6 +6967,19 @@
       "margin": "-",
       "figure": "goes on vs goes on",
       "tests": "nvl-t983, nvl-t985"
+    },
+    {
+      "id": "large-upload-kill-mid-chunk",
+      "topic": "large-upload",
+      "title": "Large uploads",
+      "page": "/measured-large-upload/",
+      "criterion": "a process killed in the middle of a chunk",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-tus",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "goes on from its last part, 3.8 MiB sent again vs from the byte",
+      "tests": "nvl-t984, nvl-t986"
     },
     {
       "id": "large-upload-content",
