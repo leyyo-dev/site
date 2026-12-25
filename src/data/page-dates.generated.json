@@ -39,7 +39,7 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798230540
+      "at": 1798230623
     },
     "/bucket/": {
       "title": "Object storage",
@@ -566,14 +566,14 @@
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-25",
+      "at": 1798231435
     },
     "/measured-input/": {
       "title": "Measured: Hostile input",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-25",
+      "at": 1798231435
     },
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
@@ -861,7 +861,7 @@
       "title": "Job queues",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798230540
+      "at": 1798230623
     },
     "/reading-headers/": {
       "title": "Reading headers",

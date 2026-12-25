@@ -3953,6 +3953,32 @@
       "tests": "nvl-t575"
     },
     {
+      "id": "idempotency-two-pods",
+      "topic": "idempotency",
+      "title": "Idempotency: the same POST twice",
+      "page": "/measured-idempotency/",
+      "criterion": "two pods on one PostgreSQL store",
+      "leyyoRow": "leyyo-records",
+      "nestRow": "nest-own-store",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "replayed, one charge, kept over a restart vs the same",
+      "tests": "nvl-t1133"
+    },
+    {
+      "id": "idempotency-shared-store-code",
+      "topic": "idempotency",
+      "title": "Idempotency: the same POST twice",
+      "page": "/measured-idempotency/",
+      "criterion": "what a shared store takes",
+      "leyyoRow": "leyyo-records",
+      "nestRow": "nest-own-store",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "8 lines, 4 calls vs 114 lines, a 102-line store written and tested by the team",
+      "tests": "nvl-t1133"
+    },
+    {
       "id": "idempotency-twice",
       "topic": "idempotency",
       "title": "Idempotency: the same POST twice",
