@@ -22357,6 +22357,14 @@
           "isSecret": false
         },
         {
+          "name": "storeTimeoutMs",
+          "env": "SCHEDULER_STORE_TIMEOUT_MS",
+          "type": "leyyo.core.Integer",
+          "initial": "15_000",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
           "name": "maxRunsPerJob",
           "env": "SCHEDULER_MAX_RUNS_PER_JOB",
           "type": "leyyo.core.Integer",
@@ -48293,7 +48301,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 176,
+      "line": 166,
       "targets": [
         "method"
       ]
@@ -48305,7 +48313,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 245,
+      "line": 235,
       "targets": [
         "class"
       ]
@@ -48317,7 +48325,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 167,
+      "line": 157,
       "targets": [
         "method"
       ]
@@ -48329,7 +48337,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 289,
+      "line": 279,
       "targets": [
         "class"
       ]
@@ -48341,7 +48349,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 164,
+      "line": 154,
       "targets": [
         "method"
       ]
@@ -48353,7 +48361,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 116,
+      "line": 115,
       "targets": [
         "class"
       ]
@@ -48365,7 +48373,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 170,
+      "line": 160,
       "targets": [
         "method"
       ]
@@ -48377,7 +48385,7 @@
       "package": "@leyyo/graphql",
       "repo": "graphql-mono",
       "source": "workspaces/base/src/resolver.ts",
-      "line": 268,
+      "line": 258,
       "targets": [
         "class"
       ]
@@ -48731,7 +48739,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 150,
+      "line": 149,
       "targets": [
         "class"
       ]
@@ -48759,7 +48767,7 @@
       "package": "@leyyo/grpc",
       "repo": "grpc-mono",
       "source": "workspaces/base/src/server/server.ts",
-      "line": 186,
+      "line": 185,
       "targets": [
         "method"
       ]
@@ -57109,7 +57117,7 @@
       "package": "@leyyo/scheduler",
       "repo": "scheduler-mono",
       "source": "workspaces/base/src/job.ts",
-      "line": 224,
+      "line": 233,
       "targets": [
         "class"
       ]
@@ -61164,7 +61172,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 221,
+      "line": 220,
       "targets": [
         "method"
       ]
@@ -61176,7 +61184,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 217,
+      "line": 216,
       "targets": [
         "method"
       ]
@@ -61188,7 +61196,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 225,
+      "line": 224,
       "targets": [
         "method"
       ]
@@ -61200,7 +61208,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 196,
+      "line": 195,
       "targets": [
         "method"
       ]
@@ -61314,7 +61322,7 @@
       "package": "@leyyo/websocket",
       "repo": "websocket-mono",
       "source": "workspaces/base/src/ws/server.ts",
-      "line": 188,
+      "line": 187,
       "targets": [
         "class"
       ]

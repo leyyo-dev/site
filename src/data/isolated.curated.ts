@@ -457,6 +457,12 @@ export const ISOLATED_OPTIONS: readonly { option: string; fallback: string; mean
       'aborts the call: the worker’s `isolated.signal` aborts, then the worker is terminated after `abortGraceMs`',
   },
   {
+    option: '`stopSignal`',
+    fallback: 'none',
+    meaning:
+      'tells the worker that the caller stops: its `isolated.signal` aborts, but the call goes on to its answer; the queue, broker, Pub/Sub and MQTT workers of an `@Isolated()` handler pass their stop so, and its timeout still ends it',
+  },
+  {
     option: '`timeoutMs`',
     fallback: 'none',
     meaning: 'the time the call has, a deadline from now',

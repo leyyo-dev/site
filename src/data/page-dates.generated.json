@@ -38,8 +38,8 @@
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798109923
+      "updated": "2026-12-25",
+      "at": 1798230356
     },
     "/bucket/": {
       "title": "Object storage",
@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/config/": {
       "title": "Config",
@@ -326,8 +326,8 @@
     "/graphql/": {
       "title": "GraphQL",
       "published": "2026-11-25",
-      "updated": "2026-12-02",
-      "at": 1796222063
+      "updated": "2026-12-25",
+      "at": 1798230356
     },
     "/grpc/": {
       "title": "gRPC",
@@ -380,14 +380,14 @@
     "/iam/": {
       "title": "Security",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798124599
+      "updated": "2026-12-25",
+      "at": 1798230356
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
       "published": "2026-11-27",
-      "updated": "2026-12-02",
-      "at": 1796229744
+      "updated": "2026-12-25",
+      "at": 1798230356
     },
     "/lazy-loading/": {
       "title": "Lazy loading",
@@ -417,7 +417,7 @@
       "title": "Literals",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/llm/": {
       "title": "LLMs",
@@ -441,7 +441,7 @@
       "title": "Distributed locks",
       "published": "2026-12-02",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/log-manager/": {
       "title": "Log manager",
@@ -549,7 +549,7 @@
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -783,13 +783,13 @@
       "title": "Outbox and sagas",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/outbox/": {
       "title": "Outbox",
       "published": "2026-12-07",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/overrider/": {
       "title": "Overrider",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798230356
     },
     "/packages/": {
       "title": "Packages",
@@ -885,13 +885,13 @@
       "title": "Remote client",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/resilience/": {
       "title": "Retries and circuit breakers",
       "published": "2026-11-25",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/scanners/": {
       "title": "Virus scanners",
@@ -909,7 +909,7 @@
       "title": "Scheduled jobs",
       "published": "2026-11-25",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798230356
     },
     "/search/": {
       "title": "Search engines",
@@ -926,8 +926,8 @@
     "/serverless-functions/": {
       "title": "Serverless functions",
       "published": "2026-11-30",
-      "updated": "2026-12-10",
-      "at": 1796860894
+      "updated": "2026-12-25",
+      "at": 1798230356
     },
     "/settings/": {
       "title": "Settings",
@@ -1137,7 +1137,7 @@
       "title": "Receiving webhooks",
       "published": "2026-11-26",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/webhook-routes/": {
       "title": "Webhook routes",
@@ -1149,7 +1149,7 @@
       "title": "Webhook signatures",
       "published": "2026-11-26",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/webhook-stores/": {
       "title": "Webhook stores",
@@ -1161,7 +1161,7 @@
       "title": "Sending webhooks",
       "published": "2026-11-26",
       "updated": "2026-12-25",
-      "at": 1798229689
+      "at": 1798229817
     },
     "/websocket/": {
       "title": "WebSocket",
