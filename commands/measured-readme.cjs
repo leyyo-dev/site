@@ -257,6 +257,8 @@ const TOPIC_TITLES = {
   cycles: 'Circular dependencies',
   webhook: 'Webhooks',
   options: 'Module options',
+  duplicate: 'A second copy of the framework',
+  footprint: 'Footprint of a new application',
 };
 
 /** Topics whose page is not `/measured-<workspace>/`. */
