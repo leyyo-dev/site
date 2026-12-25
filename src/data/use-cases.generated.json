@@ -2662,21 +2662,21 @@
                   "name": "Basic credentials and a bearer token go in Authorization; a refused credential is BrokerSchemaRegistryAuthenticationError; no secret is in an error or a log line; a named HTTP client replaces the address",
                   "package": "@leyyo/broker-schema-registry",
                   "file": "workspaces/schema-registry/test/schema-registry.test.ts",
-                  "line": 538
+                  "line": 607
                 },
                 {
                   "id": "broker-t528",
                   "name": "the compatibility check before a deploy registers nothing; the task broker.schema-check prints one line per event and fails on an incompatible one; a service that only looks ids up ends its start on a missing schema until the pipeline registered it",
                   "package": "@leyyo/broker-schema-registry",
                   "file": "workspaces/schema-registry/test/schema-registry.test.ts",
-                  "line": 601
+                  "line": 670
                 },
                 {
                   "id": "broker-t529",
                   "name": "the setup reads BROKER_SCHEMA_REGISTRY_* through its config token; a setup is configured and attached once; a subject strategy of the service; every error and literal value has a text",
                   "package": "@leyyo/broker-schema-registry",
                   "file": "workspaces/schema-registry/test/schema-registry.test.ts",
-                  "line": 720
+                  "line": 789
                 },
                 {
                   "id": "broker-t530",
@@ -3821,21 +3821,21 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 303
+                  "line": 304
                 },
                 {
                   "id": "caller-t226",
                   "name": "CALLER_LIMIT_IPV6_PREFIX sets the prefix; 128 counts every address; a value out of range fails",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 318
+                  "line": 319
                 },
                 {
                   "id": "caller-t227",
                   "name": "IPv4 addresses, also IPv4-mapped ones, are counted whole; a zone is dropped",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 343
+                  "line": 344
                 },
                 {
                   "id": "caller-t228",
@@ -3870,7 +3870,7 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 303
+                  "line": 304
                 }
               ]
             },
@@ -3953,7 +3953,7 @@
                   "name": "a Redis that does not answer in redisTimeoutMs never holds the call; the instance counts it",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 173
+                  "line": 174
                 },
                 {
                   "id": "caller-t203",
@@ -4124,21 +4124,21 @@
                   "name": "every counted answer carries RateLimit-Policy and RateLimit in their structured form",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 406
+                  "line": 407
                 },
                 {
                   "id": "caller-t279",
                   "name": "a refused call has a=0 and a Retry-After no earlier than the end of the window",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 422
+                  "line": 423
                 },
                 {
                   "id": "caller-t280",
                   "name": "two limiters of one call list both policies; a route bucket and the caller stay hidden",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 450
+                  "line": 490
                 }
               ]
             }
@@ -23438,14 +23438,14 @@
                   "name": "mounts the resolvers of the application at /graphql before the server starts",
                   "package": "@leyyo/graphql-http",
                   "file": "workspaces/http/test/graphql-http.test.ts",
-                  "line": 302
+                  "line": 339
                 },
                 {
                   "id": "graphql-t225",
                   "name": "a resolver defined in the process but not in the application is not served",
                   "package": "@leyyo/graphql-http",
                   "file": "workspaces/http/test/graphql-http.test.ts",
-                  "line": 328
+                  "line": 365
                 }
               ]
             },

@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798236736
+      "at": 1798238531
     },
     "/config/": {
       "title": "Config",
@@ -495,7 +495,7 @@
       "title": "Measured: A unique conflict",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798236736
+      "at": 1798236828
     },
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
@@ -573,7 +573,7 @@
       "title": "Measured: Hostile input",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798236736
+      "at": 1798236828
     },
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
@@ -638,8 +638,8 @@
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798238531
     },
     "/measured-roles/": {
       "title": "Measured: Roles and the current user",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798236736
+      "at": 1798238531
     },
     "/packages/": {
       "title": "Packages",

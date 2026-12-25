@@ -2139,11 +2139,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "`Retry-After` and `RateLimit` on the refused one only vs `X-RateLimit-*` on allowed answers too",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "`RateLimit` and `RateLimit-Policy` on every answer, `Retry-After` on the refused one vs `X-RateLimit-*` on every answer, `Retry-After` on the refused one",
       "tests": "nvl-t323",
-      "tested": "2026-12-25, core 2.0.298"
+      "tested": "2026-12-26, core 2.0.298"
     },
     {
       "id": "rate-limit-http",
