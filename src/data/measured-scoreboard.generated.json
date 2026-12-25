@@ -2064,11 +2064,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-typeorm, nest-prisma",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "constraint, table, columns vs nothing",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "`{ op }` only vs nothing",
       "tests": "nvl-t302, nvl-t305, nvl-t307",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-26, core 2.0.298"
     },
     {
       "id": "conflict-handled",
@@ -2781,14 +2781,14 @@
       "title": "A list endpoint: paging, filters, sort",
       "page": "/measured-list/",
       "criterion": "where the filter runs",
-      "leyyoRow": "leyyo",
+      "leyyoRow": "leyyo-entity",
       "nestRow": "nest-paginate",
       "nestKind": "community",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "an array filter vs in the database, from one config",
-      "tests": "nvl-t388, nvl-t389",
-      "tested": "2026-12-03, core 2.0.160"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "in the database, from the entity's `@Filterable` and `@Sortable` vs in the database, from one config",
+      "tests": "nvl-t388, nvl-t389, nvl-t1134",
+      "tested": "2026-12-25, core 2.0.298"
     },
     {
       "id": "list-code",

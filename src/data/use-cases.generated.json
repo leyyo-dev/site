@@ -14066,7 +14066,7 @@
                   "name": "the host hangs runTick on scheduledRounds at bootstrap and takes it off at shutdown",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 558
+                  "line": 600
                 },
                 {
                   "id": "delayed-t75",
@@ -14094,14 +14094,14 @@
                   "name": "the takeover a beat starts is pending work until it ends",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 576
+                  "line": 618
                 },
                 {
                   "id": "scheduler-t275",
                   "name": "a heartbeat on its way to the store is pending work",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 606
+                  "line": 648
                 },
                 {
                   "id": "delayed-t77",
@@ -36060,7 +36060,7 @@
                   "name": "is claimed, then imported; a claim another pod won imports nothing",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 529
+                  "line": 571
                 },
                 {
                   "id": "scheduler-t250",
@@ -36251,7 +36251,7 @@
                   "name": "the host hangs runTick on scheduledRounds at bootstrap and takes it off at shutdown",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 558
+                  "line": 600
                 }
               ]
             },
@@ -36265,14 +36265,14 @@
                   "name": "the takeover a beat starts is pending work until it ends",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 576
+                  "line": 618
                 },
                 {
                   "id": "scheduler-t275",
                   "name": "a heartbeat on its way to the store is pending work",
                   "package": "@leyyo/scheduler",
                   "file": "workspaces/base/test/tick.test.ts",
-                  "line": 606
+                  "line": 648
                 }
               ]
             }

@@ -122,8 +122,8 @@
     "/common-mistakes/": {
       "title": "Common mistakes",
       "published": "2026-11-22",
-      "updated": "2026-12-25",
-      "at": 1798229817
+      "updated": "2026-12-26",
+      "at": 1798236736
     },
     "/config/": {
       "title": "Config",
@@ -494,8 +494,8 @@
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-26",
+      "at": 1798236736
     },
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
@@ -572,8 +572,8 @@
     "/measured-input/": {
       "title": "Measured: Hostile input",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798231520
+      "updated": "2026-12-26",
+      "at": 1798236736
     },
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
@@ -800,8 +800,8 @@
     "/package-status/": {
       "title": "Package status",
       "published": "2026-11-25",
-      "updated": "2026-12-25",
-      "at": 1798230471
+      "updated": "2026-12-26",
+      "at": 1798236736
     },
     "/packages/": {
       "title": "Packages",
