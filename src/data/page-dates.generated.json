@@ -39,7 +39,7 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798230356
+      "at": 1798230540
     },
     "/bucket/": {
       "title": "Object storage",
@@ -327,7 +327,7 @@
       "title": "GraphQL",
       "published": "2026-11-25",
       "updated": "2026-12-25",
-      "at": 1798230356
+      "at": 1798230471
     },
     "/grpc/": {
       "title": "gRPC",
@@ -381,13 +381,13 @@
       "title": "Security",
       "published": "2026-11-22",
       "updated": "2026-12-25",
-      "at": 1798230356
+      "at": 1798230471
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
       "published": "2026-11-27",
       "updated": "2026-12-25",
-      "at": 1798230356
+      "at": 1798230471
     },
     "/lazy-loading/": {
       "title": "Lazy loading",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-25",
-      "at": 1798230356
+      "at": 1798230471
     },
     "/packages/": {
       "title": "Packages",
@@ -860,8 +860,8 @@
     "/queues/": {
       "title": "Job queues",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798124599
+      "updated": "2026-12-25",
+      "at": 1798230540
     },
     "/reading-headers/": {
       "title": "Reading headers",
@@ -909,7 +909,7 @@
       "title": "Scheduled jobs",
       "published": "2026-11-25",
       "updated": "2026-12-25",
-      "at": 1798230356
+      "at": 1798230471
     },
     "/search/": {
       "title": "Search engines",
@@ -927,7 +927,7 @@
       "title": "Serverless functions",
       "published": "2026-11-30",
       "updated": "2026-12-25",
-      "at": 1798230356
+      "at": 1798230471
     },
     "/settings/": {
       "title": "Settings",
