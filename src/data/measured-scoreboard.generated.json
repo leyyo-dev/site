@@ -2432,19 +2432,6 @@
       "tests": "nvl-t401"
     },
     {
-      "id": "list-first-written",
-      "topic": "list",
-      "title": "A list endpoint: paging, filters, sort",
-      "page": "/measured-list/",
-      "criterion": "what a first version can leave out",
-      "leyyoRow": "leyyo",
-      "nestRow": "nest-first-written",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "range, field map, type check built in vs filter on `passwordHash` answers 200",
-      "tests": "nvl-t383, nvl-t389, nvl-t390, nvl-t391"
-    },
-    {
       "id": "list-silent-filter",
       "topic": "list",
       "title": "A list endpoint: paging, filters, sort",
@@ -2469,6 +2456,19 @@
       "margin": "clear",
       "figure": "groups run and documented vs no OR, 400",
       "tests": "nvl-t400"
+    },
+    {
+      "id": "list-or-paginate",
+      "topic": "list",
+      "title": "A list endpoint: paging, filters, sort",
+      "page": "/measured-list/",
+      "criterion": "conditions joined with OR, on the community package",
+      "leyyoRow": "leyyo",
+      "nestRow": "nest-paginate",
+      "ahead": "leyyo",
+      "margin": "large",
+      "figure": "groups run vs `$or` documented, not parsed: 200, no customer, no error",
+      "tests": "nvl-t400, nvl-t1129"
     },
     {
       "id": "list-filter-cap",
