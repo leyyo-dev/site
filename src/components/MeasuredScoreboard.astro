@@ -29,11 +29,13 @@ interface Row {
   readonly criterion: string;
   readonly leyyoRow: string;
   readonly nestRow: string;
+  readonly nestKind: 'documented' | 'community' | 'both';
   readonly ahead: string;
   /** How big the difference is: `-` when equal, else `slight`, `clear` or `large`. */
   readonly margin: string;
   readonly figure: string;
   readonly tests: string;
+  readonly tested: string;
 }
 
 const { topic } = Astro.props;
@@ -58,6 +60,11 @@ const weightOf = (r: Row): MeasuredWeight =>
 const MARGIN_ORDER: readonly string[] = ['large', 'clear', 'slight', '-'];
 const weights: readonly MeasuredWeight[] = [3, 2, 1];
 const AHEAD: Readonly<Record<string, string>> = { leyyo: 'Leyyo', nest: 'NestJS', equal: 'equal' };
+const KIND: Readonly<Record<string, string>> = {
+  documented: 'as documented',
+  community: 'a community package',
+  both: 'documented and community packages',
+};
 
 /** The rows of one side, with their margins, largest first: "3 (2 large, 1 clear)". */
 const countOf = (rows: readonly Row[], ahead: string): string => {
@@ -151,6 +158,9 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
                   {r.nestRow === '-' ? 'nest' : r.nestRow}
                 </span>
               )}
+              {r.nestKind !== 'documented' && (
+                <span class="ly-sb-rows">NestJS: {KIND[r.nestKind]}</span>
+              )}
             </td>
             <td>
               <span class={`ly-mv-verdict ly-mv-${r.ahead}`}>{AHEAD[r.ahead]}</span>
@@ -159,6 +169,7 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
             <td>
               {partsOf(r.figure).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
               <span class="ly-sb-tests">{r.tests}</span>
+              {r.tested !== '-' && <span class="ly-sb-tests">tested {r.tested}</span>}
             </td>
           </tr>
         ))}
@@ -174,7 +185,9 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
     for a behavior large when one side answers wrong, loses data or fails, clear when it needs more
     code or answers clearly worse, slight when only the form differs. The weight is this site’s
     reading of how much a topic matters (3: a risk in production, 2: the cost of running, 1: the
-    time of the developer): an opinion, not a measurement, so there is no total score.
+    time of the developer): an opinion, not a measurement, so there is no total score. A NestJS row
+    is the way its documentation writes it, its official packages included, unless it says community
+    (a community package) or both; tested is the day the figure was written and the Leyyo core then.
   </p>
 )}
 

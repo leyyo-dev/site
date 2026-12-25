@@ -212,10 +212,24 @@ function scoreboard() {
   if (start >= 0 && end > start) {
     const lines = ROOT.slice(start, end).split('\n').filter((l) => l.trim().startsWith('|'));
     const head = cells(lines[0] ?? '').map((c) => c.toLowerCase());
-    const want = ['id', 'topic', 'criterion', 'leyyo row', 'nestjs row', 'ahead', 'margin', 'figure', 'tests'];
+    const want = [
+      'id',
+      'topic',
+      'criterion',
+      'leyyo row',
+      'nestjs row',
+      'nestjs kind',
+      'ahead',
+      'margin',
+      'figure',
+      'tests',
+      'tested',
+    ];
     if (want.some((w, i) => head[i] !== w)) problems.push('scoreboard: the columns are not ' + want.join(', '));
     for (const line of lines.slice(2)) {
-      const [id, topic, criterion, leyyoRow, nestRow, ahead, margin, figure, tests] = cells(line);
+      const [id, topic, criterion, leyyoRow, nestRow, nestKind, ahead, margin, figure, tests, tested] = cells(line);
+      if (!['documented', 'community', 'both'].includes(nestKind))
+        problems.push(`scoreboard: ${id} has NestJS kind ${nestKind}`);
       if (!['leyyo', 'nest', 'equal'].includes(ahead)) problems.push(`scoreboard: ${id} has Ahead ${ahead}`);
       if (!['-', 'slight', 'clear', 'large'].includes(margin) || (ahead === 'equal') !== (margin === '-'))
         problems.push(`scoreboard: ${id} has Margin ${margin} with Ahead ${ahead}`);
@@ -224,7 +238,21 @@ function scoreboard() {
         ? `/measured-${topic}/`
         : (TOPIC_PAGES[topic] ?? null);
       const title = (TOPICS[topic] ?? TOPIC_TITLES[topic] ?? topic).replace(/\s*\(nvl-\d+\)$/, '');
-      rows.push({ id, topic, title, page, criterion, leyyoRow, nestRow, ahead, margin, figure, tests });
+      rows.push({
+        id,
+        topic,
+        title,
+        page,
+        criterion,
+        leyyoRow,
+        nestRow,
+        nestKind,
+        ahead,
+        margin,
+        figure,
+        tests,
+        tested,
+      });
     }
   }
   for (const p of problems) console.error(p);
