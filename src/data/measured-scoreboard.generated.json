@@ -7350,13 +7350,13 @@
       "topic": "hung-downstream",
       "title": "A downstream service that hangs",
       "page": "/measured-hung-downstream/",
-      "criterion": "a `POST` through a retry policy in a service",
-      "leyyoRow": "-",
+      "criterion": "a `POST` through a generic retry written by hand",
+      "leyyoRow": "leyyo-retry-tool",
       "nestRow": "nest-resilience",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "sent once vs sent three times",
-      "tests": "nvl-t906, nvl-t1091"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "sent three times vs sent three times",
+      "tests": "nvl-t1091, nvl-t1131"
     },
     {
       "id": "hung-downstream-breaker",

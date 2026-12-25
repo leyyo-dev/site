@@ -554,8 +554,8 @@
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-25",
+      "at": 1798228749
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -687,7 +687,7 @@
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798228414
+      "at": 1798228513
     },
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
@@ -717,7 +717,7 @@
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
       "updated": "2026-12-25",
-      "at": 1798228414
+      "at": 1798228513
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
