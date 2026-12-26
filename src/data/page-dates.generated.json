@@ -525,7 +525,7 @@
       "title": "Measured: The database down",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798303972
+      "at": 1798308290
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -621,7 +621,7 @@
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798305303
+      "at": 1798305376
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -674,8 +674,8 @@
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
       "published": "2026-12-07",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-26",
+      "at": 1798308290
     },
     "/measured-soak/": {
       "title": "Measured: A soak test: an hour of steady load",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798305303
+      "at": 1798308290
     },
     "/packages/": {
       "title": "Packages",

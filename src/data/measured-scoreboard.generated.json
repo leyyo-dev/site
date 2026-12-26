@@ -8649,11 +8649,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-fastify",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "by hand on `native` vs `connectionTimeout`",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "`socketTimeoutMs` of `.http(...)` vs `connectionTimeout`",
       "tests": "nvl-t922, nvl-t932",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "slow-client-catalog-loop",
