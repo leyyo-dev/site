@@ -5154,11 +5154,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "two `Message-ID`s, no text part vs one `Message-ID`, a text part",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "one `Message-ID`, a text part vs the same",
       "tests": "nvl-t603, nvl-t613",
-      "tested": "2026-12-11, core 2.0.194"
+      "tested": "2026-12-26, core 2.0.303"
     },
     {
       "id": "signup-email-lines",
@@ -5171,9 +5171,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "193 vs 215",
+      "figure": "192 vs 215",
       "tests": "-",
-      "tested": "2026-12-11, core 2.0.194"
+      "tested": "2026-12-26, core 2.0.303"
     },
     {
       "id": "signup-email-outbox-forgotten",

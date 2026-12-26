@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798276621
+      "at": 1798278550
     },
     "/config/": {
       "title": "Config",
@@ -249,7 +249,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798277183
+      "at": 1798277262
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -476,8 +476,8 @@
     "/measured-api-docs/": {
       "title": "Measured: API documents",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798278550
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
@@ -669,7 +669,7 @@
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798276621
+      "at": 1798278550
     },
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798276621
+      "at": 1798278550
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798276621
+      "at": 1798278550
     },
     "/packages/": {
       "title": "Packages",

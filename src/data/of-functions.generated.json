@@ -2498,7 +2498,7 @@
       "signature": "(type: TypeInput) => JsonSchema",
       "doc": "The schema of a type.",
       "file": "workspaces/base/src/schema.ts",
-      "line": 407
+      "line": 422
     },
     {
       "name": "of",
@@ -3598,7 +3598,7 @@
       "signature": "(type: TypeInput) => JsonSchema",
       "doc": "The JSON Schema of a type, with the definitions of the classes it uses.",
       "file": "workspaces/base/src/schema.ts",
-      "line": 972
+      "line": 987
     },
     {
       "name": "schemaOf",

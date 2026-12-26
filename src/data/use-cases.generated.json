@@ -16551,7 +16551,7 @@
                   "name": "each wrong part fails with EmailInvalidError naming it, and nothing is sent",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 183
+                  "line": 184
                 },
                 {
                   "id": "email-t95",
@@ -16586,14 +16586,14 @@
                   "name": "text content of an attachment becomes UTF-8 bytes; a recipient twice is one",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 113
+                  "line": 114
                 },
                 {
                   "id": "email-t101",
                   "name": "without a sender in the message or the connection the message is invalid",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 218
+                  "line": 219
                 },
                 {
                   "id": "email-t167",
@@ -16621,7 +16621,7 @@
                   "name": "a from of the options that is no mailbox stops the connect",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 228
+                  "line": 229
                 }
               ]
             }
@@ -16815,7 +16815,7 @@
                   "name": "a template message keeps its id and data, without a body; the subject is optional",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 132
+                  "line": 133
                 },
                 {
                   "id": "email-t183",
@@ -16892,7 +16892,7 @@
                   "name": "a template excludes a body; without one the subject is required",
                   "package": "@leyyo/email",
                   "file": "workspaces/base/test/wire.test.ts",
-                  "line": 234
+                  "line": 235
                 }
               ]
             }
