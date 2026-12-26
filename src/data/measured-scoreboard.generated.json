@@ -9009,11 +9009,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "with the first event or after 15 s vs at once",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "at once vs at once",
       "tests": "nvl-t939, nvl-t946",
-      "tested": "2026-12-11, core 2.0.184"
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "sse-reader-leaves",

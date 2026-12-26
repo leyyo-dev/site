@@ -483,7 +483,7 @@
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
       "updated": "2026-12-26",
-      "at": 1798284488
+      "at": 1798284570
     },
     "/measured-config/": {
       "title": "Measured: Config",
@@ -507,7 +507,7 @@
       "title": "Measured: API and client",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798284488
+      "at": 1798284570
     },
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
@@ -609,7 +609,7 @@
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798284488
+      "at": 1798284570
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -627,7 +627,7 @@
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798284488
+      "at": 1798284570
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
@@ -657,7 +657,7 @@
       "title": "Measured: The SDK of another service",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798284488
+      "at": 1798284570
     },
     "/measured-secrets/": {
       "title": "Measured: Personal data and secrets",
@@ -692,8 +692,8 @@
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
       "published": "2026-12-07",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-26",
+      "at": 1798285192
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
@@ -741,7 +741,7 @@
       "title": "Measured: Save to running: the watch loop",
       "published": "2026-12-07",
       "updated": "2026-12-26",
-      "at": 1798284488
+      "at": 1798284570
     },
     "/migrate/": {
       "title": "Migrations and seeds",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798284488
+      "at": 1798285192
     },
     "/packages/": {
       "title": "Packages",

@@ -37841,14 +37841,14 @@
                   "name": "close lets a request in flight on a keep-alive connection finish, then closes that connection at once instead of waiting drainTimeoutMs",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 3094
+                  "line": 3095
                 },
                 {
                   "id": "server-t373",
                   "name": "close given less time than drainTimeoutMs (a drain hook's limit) cuts the running requests within that time",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 3162
+                  "line": 3163
                 }
               ]
             }
@@ -39265,7 +39265,7 @@
                   "name": "the peer is the socket's address, whatever the client writes in X-Forwarded-For or Forwarded",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2486
+                  "line": 2487
                 },
                 {
                   "id": "server-t389",
@@ -39303,42 +39303,42 @@
                   "name": "streams the bytes of a download as they are read, with the handler's headers",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2152
+                  "line": 2153
                 },
                 {
                   "id": "server-t398",
                   "name": "a streamed download answers a range with 206 and Content-Range, from a Node.js Readable",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2164
+                  "line": 2165
                 },
                 {
                   "id": "server-t399",
                   "name": "a download answers 304 by its status and no body, 416 by a thrown error",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2176
+                  "line": 2177
                 },
                 {
                   "id": "server-t400",
                   "name": "a client that leaves a download stops its generator and aborts the call's signal",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2187
+                  "line": 2188
                 },
                 {
                   "id": "server-t401",
                   "name": "item streams stay as they were: an own NDJSON type, NDJSON by default, SSE on Accept",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2218
+                  "line": 2219
                 },
                 {
                   "id": "server-t402",
                   "name": "HEAD of a streamed download answers its headers and never reads its bytes",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2230
+                  "line": 2231
                 },
                 {
                   "id": "server-t403",
@@ -39678,35 +39678,35 @@
                   "name": "hands on the raw requests of a path prefix when it can, before any routing",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2310
+                  "line": 2311
                 },
                 {
                   "id": "server-t664",
                   "name": "a raw path takes its prefix from the routes, the longest prefix wins, and a disposer gives it back",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2362
+                  "line": 2363
                 },
                 {
                   "id": "server-t665",
                   "name": "a raw handler that throws or rejects fails that request with the error answer, never the process",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2394
+                  "line": 2395
                 },
                 {
                   "id": "server-t666",
                   "name": "a raw path that is not a prefix below the server, or is under /leyyo/, is refused on every server",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2420
+                  "line": 2421
                 },
                 {
                   "id": "server-t667",
                   "name": "a target the server refuses below a raw path is answered 400 by the server, not handed on",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2439
+                  "line": 2440
                 }
               ]
             }
