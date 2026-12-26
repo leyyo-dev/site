@@ -500,8 +500,8 @@
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798296823
+      "updated": "2026-12-27",
+      "at": 1798328709
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -519,7 +519,7 @@
       "title": "Measured: Circular dependencies",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798328372
+      "at": 1798328446
     },
     "/measured-db-down/": {
       "title": "Measured: The database down",
@@ -536,8 +536,8 @@
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798310522
+      "updated": "2026-12-27",
+      "at": 1798328709
     },
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
@@ -602,8 +602,8 @@
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798296823
+      "updated": "2026-12-27",
+      "at": 1798328709
     },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
@@ -663,7 +663,7 @@
       "title": "Measured: Personal data and secrets",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798328372
+      "at": 1798328446
     },
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
@@ -698,8 +698,8 @@
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798300570
+      "updated": "2026-12-27",
+      "at": 1798328709
     },
     "/measured-testing/": {
       "title": "Measured: Tests a team writes",
@@ -716,8 +716,8 @@
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798297549
+      "updated": "2026-12-27",
+      "at": 1798328709
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798328372
+      "at": 1798328446
     },
     "/packages/": {
       "title": "Packages",

@@ -193,9 +193,15 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
     for a behavior large when one side answers wrong, loses data or fails, clear when it needs more
     code or answers clearly worse, slight when only the form differs. The weight is this site’s
     reading of how much a topic matters (3: a risk in production, 2: the cost of running, 1: the
-    time of the developer): an opinion, not a measurement, so there is no total score. A NestJS row
-    is the way its documentation writes it, its official packages included, unless it says community
-    (a community package) or both; tested is the day the figure was written and the Leyyo core then.
+    time of the developer): an opinion, not a measurement, so there is no total score. A count of
+    lines is of code written by hand, without blank lines and comments: generated files are never
+    counted, on either side (what <code>leyyo gen</code> and <code>@leyyo/grpc</code> write, the SDK
+    of nestia, the client of Prisma). Three rows count what a generator writes on purpose and say
+    so: the first endpoint (what each scaffolder writes), the hand-written migration (the 8 lines of
+    its generated frame left out) and the CRUD endpoint (the NestJS side is the output of{' '}
+    <code>nest g resource</code>, filled in). A NestJS row is the way its documentation writes it,
+    its official packages included, unless it says community (a community package) or both; tested
+    is the day the figure was written and the Leyyo core then.
   </p>
 )}
 

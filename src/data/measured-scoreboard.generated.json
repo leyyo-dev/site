@@ -2366,9 +2366,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "198 vs 131; 232 vs 191 with document and client",
+      "figure": "198 vs 131 lines, of which up to 68 are the code `nest g resource` writes (filled in afterwards, so not separable); 232 vs 191 with document and client",
       "tests": "nvl-t347",
-      "tested": "2026-12-04, core 2.0.163"
+      "tested": "2026-12-27, core 2.0.317"
     },
     {
       "id": "crud-generator",
@@ -3836,9 +3836,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "198 vs 161",
+      "figure": "185 vs 161",
       "tests": "-",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-27, core 2.0.317"
     },
     {
       "id": "trace-request-identity",
@@ -4014,11 +4014,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "47 vs 45 lines",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "36 vs 45 lines, both what the scaffolder writes (`leyyo new`, `nest new`); 35 without the 1-line `leyyo.lazy.gen.ts`",
       "tests": "nvl-t505",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-27, core 2.0.317"
     },
     {
       "id": "first-endpoint-machine-time",
@@ -5935,10 +5935,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "leyyo",
-      "margin": "large",
-      "figure": "4 lines vs 15 lines",
+      "margin": "clear",
+      "figure": "4 lines vs 7, the statements written by hand; the 8 lines of the frame `migration:generate` writes are not counted",
       "tests": "nvl-t665, nvl-t666",
-      "tested": "2026-12-04, core 2.0.163"
+      "tested": "2026-12-27, core 2.0.317"
     },
     {
       "id": "db-down-readiness-defaults",
@@ -6416,9 +6416,9 @@
       "nestKind": "documented",
       "ahead": "equal",
       "margin": "-",
-      "figure": "544 vs 532",
+      "figure": "521 lines in 39 files vs 532 in 31, written by hand; 540 in 40 with the 19 lines `@leyyo/grpc` generates",
       "tests": "-",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-27, core 2.0.317"
     },
     {
       "id": "context-id-hops",
