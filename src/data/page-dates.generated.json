@@ -80,8 +80,8 @@
     "/chunked-uploads/": {
       "title": "Chunked uploads",
       "published": "2026-11-27",
-      "updated": "2026-12-24",
-      "at": 1798107791
+      "updated": "2026-12-26",
+      "at": 1798287415
     },
     "/class-rules/": {
       "title": "Class rules and presets",
@@ -578,8 +578,8 @@
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
       "published": "2026-12-07",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798287415
     },
     "/measured-lazy-loading/": {
       "title": "Measured: Lazy loading",
@@ -693,7 +693,7 @@
       "title": "Measured: Server-sent events with a slow reader",
       "published": "2026-12-07",
       "updated": "2026-12-26",
-      "at": 1798285192
+      "at": 1798285268
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798285192
+      "at": 1798287415
     },
     "/packages/": {
       "title": "Packages",

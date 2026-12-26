@@ -21030,14 +21030,14 @@
                   "name": "a full part never passes the store: only what is left under a part does; the object is the file",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 212
+                  "line": 216
                 },
                 {
                   "id": "file-t294",
                   "name": "chunks of %i MiB, which divide badly into parts, give the file",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 242
+                  "line": 246
                 }
               ]
             }
@@ -21061,63 +21061,63 @@
                   "name": "a call that dies after the part is in the bucket and before it is recorded counts none of it: the chunk sent again writes the part again",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 254
+                  "line": 258
                 },
                 {
                   "id": "file-t287",
                   "name": "a part the bucket refuses goes to the store with the rest of the chunk, which is accepted; the next chunk writes the part",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 274
+                  "line": 278
                 },
                 {
                   "id": "file-t288",
                   "name": "a client cut mid-chunk keeps every byte that arrived, the full parts in the bucket and the rest in the store",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 293
+                  "line": 297
                 },
                 {
                   "id": "file-t289",
                   "name": "a stale writer: the offset another pod moved is seen before the part is written, or by the store after it; the chunk is 409 and the winner stays",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 322
+                  "line": 326
                 },
                 {
                   "id": "file-t290",
                   "name": "a chunk sent again after its answer was lost is answered again, its parts not written twice",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 365
+                  "line": 369
                 },
                 {
                   "id": "file-t291",
                   "name": "an upload removed or swept while its part is being written is gone: the chunk is 404 and the multipart upload is given up after the part landed",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 390
+                  "line": 394
                 },
                 {
                   "id": "file-t292",
                   "name": "a part write that hangs is left at its stall and its bytes go to the store; the late write never lands over the part written after it",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 428
+                  "line": 432
                 },
                 {
                   "id": "file-t293",
                   "name": "a client slower than a part goes to a store that writes bytes as they arrive; a store that takes chunks whole lets the part gather",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 467
+                  "line": 471
                 },
                 {
                   "id": "file-t295",
                   "name": "the content is checked as before: HTML declared as PNG is refused at the end (422), its upload and object gone",
                   "package": "@leyyo/file-chunked-files",
                   "file": "workspaces/chunked-files/test/direct-parts.test.ts",
-                  "line": 454
+                  "line": 458
                 }
               ]
             }
