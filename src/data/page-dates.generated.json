@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798238622
+      "at": 1798270434
     },
     "/config/": {
       "title": "Config",
@@ -369,7 +369,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798244438
+      "at": 1798270048
     },
     "/hub/": {
       "title": "The hub",
@@ -590,8 +590,8 @@
     "/measured-list/": {
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798232332
+      "updated": "2026-12-26",
+      "at": 1798270434
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798238622
+      "at": 1798270434
     },
     "/packages/": {
       "title": "Packages",

@@ -3821,21 +3821,21 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 304
+                  "line": 332
                 },
                 {
                   "id": "caller-t226",
                   "name": "CALLER_LIMIT_IPV6_PREFIX sets the prefix; 128 counts every address; a value out of range fails",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 319
+                  "line": 347
                 },
                 {
                   "id": "caller-t227",
                   "name": "IPv4 addresses, also IPv4-mapped ones, are counted whole; a zone is dropped",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 344
+                  "line": 372
                 },
                 {
                   "id": "caller-t228",
@@ -3870,7 +3870,7 @@
                   "name": "a host rotating its addresses in one /64 is one caller; another /64 is apart",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 304
+                  "line": 332
                 }
               ]
             },
@@ -4124,21 +4124,21 @@
                   "name": "every counted answer carries RateLimit-Policy and RateLimit in their structured form",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 407
+                  "line": 435
                 },
                 {
                   "id": "caller-t279",
                   "name": "a refused call has a=0 and a Retry-After no earlier than the end of the window",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 423
+                  "line": 451
                 },
                 {
                   "id": "caller-t280",
                   "name": "two limiters of one call list both policies; a route bucket and the caller stay hidden",
                   "package": "@leyyo/caller-limit",
                   "file": "workspaces/limit/test/limit.test.ts",
-                  "line": 490
+                  "line": 518
                 }
               ]
             }
@@ -4783,14 +4783,14 @@
                   "name": "an application by default: a server on GET /hello, its test, the agent files and a locked namespace",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 388
+                  "line": 389
                 },
                 {
                   "id": "cli-t428",
                   "name": "a scope, a GitHub organization and a written FQN prefix",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 539
+                  "line": 556
                 },
                 {
                   "id": "cli-t508",
@@ -4904,7 +4904,7 @@
                   "name": "an application leaves its port to the server: no config class, nothing read by hand",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 527
+                  "line": 544
                 }
               ]
             }
@@ -4942,7 +4942,7 @@
                   "name": "an application by default: a server on GET /hello, its test, the agent files and a locked namespace",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 388
+                  "line": 389
                 }
               ]
             }
@@ -5046,7 +5046,7 @@
                   "name": "an application checks the files of leyyo gen in its commit hook and in npm run check; npm run fix writes them",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 478
+                  "line": 479
                 }
               ]
             }
@@ -10341,35 +10341,35 @@
                   "name": "runs hooks in dependency order at start and in reverse order at stop",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 101
+                  "line": 102
                 },
                 {
                   "id": "common-t808",
                   "name": "`after` overrides the dependency order within a stage",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 158
+                  "line": 159
                 },
                 {
                   "id": "common-t812",
                   "name": "drain hooks run in `draining`, shutdown hooks in `shutdown`",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 304
+                  "line": 305
                 },
                 {
                   "id": "common-t813",
                   "name": "a failing bootstrap hook ends in `failed` after shutting down what was created",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 326
+                  "line": 327
                 },
                 {
                   "id": "common-t815",
                   "name": "shutdown keeps going after a failed hook and reports it",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 366
+                  "line": 367
                 }
               ]
             },
@@ -10383,21 +10383,21 @@
                   "name": "LIFECYCLE_STOP_TIMEOUT_MS of the loaded config limits the stop, also a drain hook with a longer limit",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 550
+                  "line": 551
                 },
                 {
                   "id": "common-t826",
                   "name": "an extension whose bootstrap never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 664
+                  "line": 665
                 },
                 {
                   "id": "common-t827",
                   "name": "a deferred load that never settles fails the start in the time of a hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 679
+                  "line": 680
                 }
               ]
             },
@@ -10411,14 +10411,14 @@
                   "name": "one hung hook ends with its share; the hooks after it still run",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 753
+                  "line": 754
                 },
                 {
                   "id": "common-t1611",
                   "name": "the deadline of the caller bounds the stop, and a wrong one is refused",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 797
+                  "line": 798
                 }
               ]
             },
@@ -10432,14 +10432,14 @@
                   "name": "rejects a non-positive timeout and a static hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 620
+                  "line": 621
                 },
                 {
                   "id": "common-t825",
                   "name": "a hook time above the longest timer of Node is a developer error",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 641
+                  "line": 642
                 }
               ]
             }
@@ -10463,7 +10463,7 @@
                   "name": "verify hooks run after every ready hook and the loads they deferred, before running, in dependency order; a throw stops the start like a ready hook",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 910
+                  "line": 911
                 }
               ]
             }
@@ -14004,7 +14004,7 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 830
+                  "line": 831
                 }
               ]
             }
@@ -14059,7 +14059,7 @@
                   "name": "stop waits for the deferred work still pending before the shutdown hooks, at most a hook time, then logs what is pending in one line; nothing waits without pending work",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 830
+                  "line": 831
                 },
                 {
                   "id": "scheduler-t273",
@@ -14073,14 +14073,14 @@
                   "name": "the round leyyo.delayed of scheduledRounds ticks the untimed runner from the start until the drain",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 747
+                  "line": 777
                 },
                 {
                   "id": "delayed-t76",
                   "name": "the round of scheduledRounds runs nothing while the runner keeps its own timer",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 767
+                  "line": 797
                 },
                 {
                   "id": "webhook-t133",
@@ -14108,7 +14108,7 @@
                   "name": "a round of the timer is pending work of backgroundWork until it ends",
                   "package": "@leyyo/delayed",
                   "file": "workspaces/base/test/delayed-jobs.test.ts",
-                  "line": 780
+                  "line": 810
                 },
                 {
                   "id": "webhook-t134",
@@ -14645,14 +14645,14 @@
                   "name": "concurrent hooks next to each other run together; a plain hook, an injection and after keep them apart",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 1313
+                  "line": 1325
                 },
                 {
                   "id": "common-t1928",
                   "name": "a failed concurrent hook fails the start after its wave ended; a stop hook cannot be concurrent",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/lifecycle.test.ts",
-                  "line": 1393
+                  "line": 1405
                 }
               ]
             }
@@ -23915,7 +23915,7 @@
                   "name": "an external client revives nothing; a refusal of the remote is a 502 unless passed on",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 539
+                  "line": 557
                 },
                 {
                   "id": "grpc-t165",
@@ -23965,14 +23965,14 @@
                   "name": "an external client sends no context; the flags still override the audience",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 483
+                  "line": 501
                 },
                 {
                   "id": "grpc-t161",
                   "name": "the audience is internal for a code-first contract, external otherwise; an unknown one is refused",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 515
+                  "line": 533
                 },
                 {
                   "id": "grpc-t164",
@@ -23993,7 +23993,7 @@
                   "name": "a metadata value gRPC cannot carry is a bad request, nothing sent and the value never in the error",
                   "package": "@leyyo/grpc",
                   "file": "workspaces/base/test/client.test.ts",
-                  "line": 590
+                  "line": 608
                 },
                 {
                   "id": "grpc-t166",

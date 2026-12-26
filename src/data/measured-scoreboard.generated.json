@@ -2754,11 +2754,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-hand-written",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "any text, refused example vs enums",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "names, operators and directions as enums (`httpListFilter.requestOf`), its generated example refused (422) vs enums (`@ApiProperty({ enum })`), no example",
       "tests": "nvl-t400",
-      "tested": "2026-12-25, core 2.0.298"
+      "tested": "2026-12-26, core 2.0.298"
     },
     {
       "id": "list-error-form",
@@ -2801,9 +2801,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "4 files, 98 lines vs 15 files, 337 lines",
+      "figure": "4 files, 104 lines vs 15 files, 337 lines",
       "tests": "nvl-t401",
-      "tested": "2026-12-03, core 2.0.160"
+      "tested": "2026-12-26, core 2.0.298"
     },
     {
       "id": "list-silent-filter",
