@@ -477,7 +477,7 @@
       "title": "Measured: API documents",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798303897
+      "at": 1798303972
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
@@ -525,7 +525,7 @@
       "title": "Measured: The database down",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798303897
+      "at": 1798303972
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -609,7 +609,7 @@
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798284570
+      "at": 1798304167
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -632,8 +632,8 @@
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798232332
+      "updated": "2026-12-26",
+      "at": 1798304167
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
@@ -705,7 +705,7 @@
       "title": "Measured: Tests a team writes",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798303897
+      "at": 1798303972
     },
     "/measured-texts/": {
       "title": "Measured: Texts in the caller's language",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798303897
+      "at": 1798303972
     },
     "/packages/": {
       "title": "Packages",
@@ -843,7 +843,7 @@
       "title": "Advantages and disadvantages",
       "published": "2026-11-27",
       "updated": "2026-12-26",
-      "at": 1798232909
+      "at": 1798304167
     },
     "/providers/": {
       "title": "Providers and connections",
@@ -1034,8 +1034,8 @@
     "/trade-offs/": {
       "title": "Deliberate trade-offs",
       "published": "2026-11-27",
-      "updated": "2026-12-23",
-      "at": 1798044142
+      "updated": "2026-12-26",
+      "at": 1798304167
     },
     "/translations/": {
       "title": "The text client",

@@ -186,7 +186,7 @@ export const TRADE_OFF_GROUPS: readonly TradeOffGroup[] = [
         title: 'Repeating jobs live in the scheduler, not in the queue',
         nest: 'BullMQ’s repeatable jobs through `@nestjs/bullmq`, or `@nestjs/schedule` in each process.',
         leyyo: 'A queue runs jobs; the scheduler runs patterns.',
-        why: 'The scheduler gives one run per tick across all pods, a record of every run, a takeover when a pod dies, and pause and trigger from a central application.',
+        why: "The scheduler gives one run per tick across all pods, a record of every run, a takeover when a pod dies for a job that may run twice (`delivery: 'at-least-once'`; by default the run of a dead pod is closed as `abandoned` with a warning), and pause and trigger from a central application.",
         cost: 'Two packages where one queue feature would do for a small service.',
         instead: 'A scheduled job that adds work to the queue when it runs.',
         href: '/scheduler/#stores',

@@ -127,7 +127,7 @@ export const PROS_QUESTIONS: readonly ProsQuestion[] = [
   {
     question: 'Where are the repeatable jobs of the queue?',
     answer:
-      'A queue runs jobs; the scheduler runs patterns. The scheduler gives one run per tick across all pods, a record of every run, a takeover when a pod dies, and pause and trigger from a central application; a scheduled job that adds work to the queue does what a repeatable job does.',
+      "A queue runs jobs; the scheduler runs patterns. The scheduler gives one run per tick across all pods, a record of every run, a takeover when a pod dies for a job that may run twice (`delivery: 'at-least-once'`; by default the run of a dead pod is closed as `abandoned` with a warning), and pause and trigger from a central application; a scheduled job that adds work to the queue does what a repeatable job does.",
     tradeOff: 'repeating-jobs',
   },
   {
