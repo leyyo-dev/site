@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798311757
+      "at": 1798311835
     },
     "/config/": {
       "title": "Config",
@@ -596,8 +596,8 @@
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798312584
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
@@ -711,7 +711,7 @@
       "title": "Measured: Texts in the caller's language",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798311757
+      "at": 1798311835
     },
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798311757
+      "at": 1798311835
     },
     "/packages/": {
       "title": "Packages",
@@ -1023,7 +1023,7 @@
       "title": "Texts by FQN",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798311757
+      "at": 1798311835
     },
     "/timeseries/": {
       "title": "Time series databases",

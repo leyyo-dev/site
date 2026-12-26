@@ -1989,11 +1989,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-nestjs-i18n",
       "nestKind": "community",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "text server, client, webhook route, secret vs one option",
-      "tests": "nvl-t290, nvl-t294",
-      "tested": "2026-12-11, core 2.0.195"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "one line, `texts.watch()` vs one option",
+      "tests": "nvl-t294, nvl-t1141",
+      "tested": "2026-12-26, core 2.0.311"
     },
     {
       "id": "live-code",
@@ -2006,9 +2006,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "289 vs 182",
+      "figure": "20 files, 287 lines vs 17 files, 206 lines",
       "tests": "-",
-      "tested": "2026-12-11, core 2.0.195"
+      "tested": "2026-12-26, core 2.0.311"
     },
     {
       "id": "live-texts-placeholder",
