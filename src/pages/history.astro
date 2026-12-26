@@ -2,7 +2,7 @@
 /**
  * The record history page (`/history/`): a history consumer of your own. leyyo keeps no history
  * (the rule `prd.11`, 2026-12-23); `@leyyo/entity` writes the lifecycle events for a declared
- * reader, with the `@InHistory` values for one that keeps a history, and the consumer is the
+ * reader, with the values of its fields for one that keeps a history, and the consumer is the
  * product's. In four parts: what it is (the events and their data), getting started (what leyyo
  * gives, a listener with a table of its own), in production (at least once, a history that starts
  * late, protected values). The examples are in `src/data/history.curated.ts`; their outputs are in
@@ -23,17 +23,17 @@ const inline = (text: string) => partsOf(text);
 
 /** The lifecycle events of a record and the values they carry for a history. */
 const EVENTS = [
-  { value: 'record-created', values: 'the `@InHistory` fields written, `{ after }`' },
+  { value: 'record-created', values: 'the fields written, `{ after }`' },
   {
     value: 'record-updated',
     values:
-      'the `@InHistory` fields that changed, `{ before, after }`; `fields` names every changed stored field',
+      'the fields that changed, `{ before, after }`; `fields` names every changed stored field',
   },
   {
     value: 'record-trashed',
-    values: 'the `@InHistory` fields the record held, `{ before }`; `trashId`',
+    values: 'the fields the record held, `{ before }`; `trashId`',
   },
-  { value: 'record-removed', values: 'the `@InHistory` fields the record held, `{ before }`' },
+  { value: 'record-removed', values: 'the fields the record held, `{ before }`' },
 ];
 
 /** The fields of `EntityEventData` (`src/outbox.ts` of `@leyyo/entity`). */
@@ -56,7 +56,7 @@ const DATA = [
   { field: 'trashId', what: 'the id of the delete that marked the record, in `record-trashed`' },
   {
     field: 'values',
-    what: 'the `@InHistory` fields, `{ before?, after?, isProtected? }`, only for a reader declared with `hasValues: true`',
+    what: 'every declared field but the `@IgnoreHistory` ones, `{ before?, after?, isProtected? }`, only for a reader declared with `hasValues: true`',
   },
 ];
 ---
@@ -64,7 +64,7 @@ const DATA = [
 <StarlightPage
   frontmatter={{
     title: 'Record history',
-    description: `A history of records in ${line.label} is a consumer of your own: the entities write their lifecycle events for a reader you declare, with the values of the @InHistory fields for a history, personal values protected; leyyo keeps no history itself.`,
+    description: `A history of records in ${line.label} is a consumer of your own: the entities write their lifecycle events for a reader you declare, with the values of their fields for a history, personal values protected; leyyo keeps no history itself.`,
   }}
   headings={partHeadings(HISTORY_SECTIONS)}
 >
@@ -82,9 +82,9 @@ const DATA = [
       history, like a trash that keeps deleted records and restores them, belongs to the product.
       What <a href="/entity/">an entity</a> gives is its lifecycle events, written in the
       transaction of the write (<a href="/outbox-sagas/">Outbox and sagas</a>) only when a reader is
-      declared, and the values of the <code>@InHistory</code> fields in them for a reader that keeps
-      a history. The consumer that keeps them, where and for how long, is your own code; without a
-      reader nothing is written, copied or logged for a history.
+      declared, and the values of the fields in them (all but the <code>@IgnoreHistory</code> ones)
+      for a reader that keeps a history. The consumer that keeps them, where and for how long, is
+      your own code; without a reader nothing is written, copied or logged for a history.
     </p>
 
     <h3 id="the-events">The events</h3>

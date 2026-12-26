@@ -875,7 +875,7 @@
       }
     },
     "history": {
-      "next": 28,
+      "next": 29,
       "examples": {
         "history-record": { "n": 1, "gone": true },
         "history-paging": { "n": 2, "gone": true },
@@ -903,7 +903,8 @@
         "history-listener": { "n": 24 },
         "history-duplicate": { "n": 25 },
         "history-late": { "n": 26 },
-        "history-unprotected": { "n": 27 }
+        "history-unprotected": { "n": 27 },
+        "history-reads": { "n": 28 }
       }
     },
     "host-root": {

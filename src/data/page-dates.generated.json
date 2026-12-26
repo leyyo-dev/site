@@ -39,13 +39,13 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/bucket/": {
       "title": "Object storage",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/business-rules/": {
       "title": "Rules",
@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798274088
     },
     "/config/": {
       "title": "Config",
@@ -141,7 +141,7 @@
       "title": "Cookies, sessions and limits",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/cqrs/": {
       "title": "Commands and queries",
@@ -152,8 +152,8 @@
     "/data-protection/": {
       "title": "Data protection",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-26",
+      "at": 1798274088
     },
     "/data-sources/": {
       "title": "How data sources work",
@@ -171,7 +171,7 @@
       "title": "Delayed jobs",
       "published": "2026-11-26",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/dependency-injection/": {
       "title": "Dependency injection",
@@ -248,8 +248,8 @@
     "/entity/": {
       "title": "Entities",
       "published": "2026-11-25",
-      "updated": "2026-12-24",
-      "at": 1798109923
+      "updated": "2026-12-26",
+      "at": 1798274088
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -333,7 +333,7 @@
       "title": "gRPC",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/handlers/": {
       "title": "Handlers and middleware",
@@ -350,8 +350,8 @@
     "/history/": {
       "title": "Record history",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798044142
+      "updated": "2026-12-26",
+      "at": 1798274088
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -531,7 +531,7 @@
       "title": "Measured: Own decorators",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
@@ -549,7 +549,7 @@
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798274088
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798274088
     },
     "/packages/": {
       "title": "Packages",
@@ -872,8 +872,8 @@
     "/records/": {
       "title": "Records",
       "published": "2026-12-07",
-      "updated": "2026-12-24",
-      "at": 1798107791
+      "updated": "2026-12-26",
+      "at": 1798274088
     },
     "/refs-and-lookups/": {
       "title": "Refs and lookups",
@@ -957,7 +957,7 @@
       "title": "SQL",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -1167,13 +1167,13 @@
       "title": "Sending webhooks",
       "published": "2026-11-26",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/websocket/": {
       "title": "WebSocket",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798273652
+      "at": 1798273745
     },
     "/which-one/": {
       "title": "Which one to use",

@@ -17762,7 +17762,7 @@
                   "name": "record-trashed and record-removed carry what the record held: its fields as before, a protected one as a payload",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 308
+                  "line": 327
                 },
                 {
                   "id": "entity-t1053",
@@ -18217,7 +18217,7 @@
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 434
+                  "line": 474
                 }
               ]
             },
@@ -18763,21 +18763,21 @@
                   "name": "an insert writes record-created with who, when and the value of every field without @IgnoreHistory; a @Pii value goes protected",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 196
+                  "line": 215
                 },
                 {
                   "id": "entity-t171",
                   "name": "an update writes record-updated with the changed fields and the old and new values of those without @IgnoreHistory",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 261
+                  "line": 280
                 },
                 {
                   "id": "entity-t172",
                   "name": "trash and remove write their events as the caller",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 288
+                  "line": 307
                 },
                 {
                   "id": "entity-t1033",
@@ -18812,35 +18812,35 @@
                   "name": "a cascade and the trash purge write their events as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 337
+                  "line": 356
                 },
                 {
                   "id": "entity-t174",
                   "name": "setInternal and a ticket of another branch write theirs in their isolation",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 369
+                  "line": 388
                 },
                 {
                   "id": "entity-t175",
                   "name": "a worker job writes record-updated as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 379
+                  "line": 398
                 },
                 {
                   "id": "entity-t177",
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 434
+                  "line": 474
                 },
                 {
                   "id": "entity-t178",
                   "name": "an entity a leyyo package ships writes no lifecycle events: a broker refuses its topics",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 466
+                  "line": 506
                 }
               ]
             },
@@ -18854,7 +18854,7 @@
                   "name": "a @Pii field in a history without data protection is a developer error at the first use",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 415
+                  "line": 455
                 }
               ]
             }
@@ -19616,7 +19616,7 @@
                   "name": "a protected history value has purposes of its own, a chain: neither one dotted purpose nor a record payload opens it",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 230
+                  "line": 249
                 },
                 {
                   "id": "entity-t725",

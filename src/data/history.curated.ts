@@ -3,7 +3,7 @@
  * no store, no reader, no service and no UI of it (the rule `prd.11`, 2026-12-23: a feature whose
  * other side is a product outside leyyo belongs to the product). What `@leyyo/entity` gives is the
  * lifecycle events of the records, written only when a reader is declared, and the values of the
- * `@InHistory` fields in them for a reader that keeps a history (`hasValues: true`); the consumer
+ * fields in them (all but the `@IgnoreHistory` ones) for a reader that keeps a history (`hasValues: true`); the consumer
  * that keeps them is the product's. Sources: entity-mono `workspaces/base/README.md` ("Lifecycle
  * events", "Soft delete"), `docs/design.md` ("Lifecycle events, only for a reader"),
  * `src/outbox.ts` (`EntityEventData`, `HistoryValue`), `test/history.test.ts`; broker-mono
@@ -33,7 +33,7 @@ await MemoryRecordStore.create().attach().connect();
 entityContext.use({ client: () => 'velo-backoffice', user: () => 'defne-yildirim', language: () => 'en', isolation: { branch: () => 'kadikoy' } });
 // hide-end`;
 
-/** The bike of the fleet service: `status` is kept in a history, `batteryPct` is not. */
+/** The bike of the fleet service: `status` is kept in a history, `batteryPct` is kept out. */
 const BIKE = `const FQN = defineNamespace('velo.fleet');
 
 @Entity(FQN, { isolation: ['branch'] })
@@ -42,10 +42,10 @@ class Bike {
   id!: string;
 
   @Field('leyyo.core.PlainText')
-  @InHistory()
   status!: string;
 
   @Field('leyyo.core.Integer')
+  @IgnoreHistory() // a reading that changes all day
   batteryPct!: number;
 }
 
@@ -92,6 +92,7 @@ class BikeHistoryListener {
 const APP = `// hide-start
 const app = await testKit.app({
   classes: [BrokerHost, BikeHistoryListener],
+  config: { DEPLOY_ENV: 'development' },
   setup: () => {
     BrokerMemory.configure({}).attach();
   },
@@ -107,7 +108,7 @@ const deliver = async (): Promise<void> => {
 const LISTENER_IMPORTS = `import { defineNamespace, Field, Input, Output, type HandlerContext } from '@leyyo/core';
 import { BrokerHost, brokers, EVENT_MESSAGE, Listener, OnEvent } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing'; // hide
-import { entities, Entity, entityEventCheck, InHistory, Repo } from '@leyyo/entity';
+import { entities, Entity, entityEventCheck, IgnoreHistory, Repo } from '@leyyo/entity';
 import type { EntityEventData } from '@leyyo/entity';
 import { EntityOutbox } from '@leyyo/entity/outbox'; // hide
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
@@ -120,17 +121,17 @@ export const HISTORY_SECTIONS: readonly PiiSink[] = [
     principles: ['separation-of-concerns', 'single-source'],
     label: 'What leyyo gives a history',
     summary:
-      "leyyo keeps no history of records: no store, no reader, no service and no screen of it. A history, like a trash that keeps deleted records and brings them back, is a product of its own, and leyyo only tells it what happened. A repository of `@leyyo/entity` writes a lifecycle event into the outbox, in the transaction of the write, only when something reads it: `{entity}.record-created`, `.record-updated`, `.record-trashed` and `.record-removed` (`velo.fleet.bike.record-updated`). Without a reader a write is its record alone: nothing is written, copied or protected for a history, and nothing is logged about one.\n\n**Declaring a history.** A history is a reader that keeps the values: `entities.hook({ lifecycle: { hasValues: true } }, { models: [Bike] })`, where the application is set up (`events` names the events, all four when missing; `models` the entities, every entity when missing). For it, `record-created` and `record-updated` carry the values of the fields marked `@InHistory` (`values`: `{ status: { before: 'ready', after: 'rented' } }`, a create only `after`), and `record-trashed` and `record-removed` those the record held when it went, each as `before`, so a product that keeps deleted records has what was deleted. A field without `@InHistory` is named in `fields` of `record-updated` without its value. Without a reader that keeps a history no value is copied and the events carry none.\n\n**The data.** Every event is an `EntityEventData`: the record (`entity`, `id`, `revision`, `isolation`), when (`at`, ISO 8601), who (`by`, the `SysUser` of the call: `user`, `client`, `actor`, `kind`, `source`), whether the repository wrote it on its own (`isSystem`: the workers’ jobs, cascades, the trash purge), the changed stored fields of an update (`fields`), the trash id of a trash (`trashId`) and the values. There is no `record-recovered`: nothing in leyyo brings a trashed record back; a product that does restores it with an `insert`.",
+      "leyyo keeps no history of records: no store, no reader, no service and no screen of it. A history, like a trash that keeps deleted records and brings them back, is a product of its own, and leyyo only tells it what happened. A repository of `@leyyo/entity` writes a lifecycle event into the outbox, in the transaction of the write, only when something reads it: `{entity}.record-created`, `.record-updated`, `.record-trashed` and `.record-removed` (`velo.fleet.bike.record-updated`). Without a reader a write is its record alone: nothing is written, copied or protected for a history, and nothing is logged about one.\n\n**Declaring a history.** A history is a reader that keeps the values: `entities.hook({ lifecycle: { hasValues: true } }, { models: [Bike] })`, where the application is set up (`events` names the events, all four when missing; `models` the entities, every entity when missing). For it, `record-created` and `record-updated` carry the values of every declared field (`values`: `{ status: { before: 'ready', after: 'rented' } }`, a create only `after`), and `record-trashed` and `record-removed` those the record held when it went, each as `before`, so a product that keeps deleted records has what was deleted. `@IgnoreHistory()` keeps the values of a field out, a counter, a large text or an embedding: it is still named in `fields` of `record-updated` when it changed (since `@leyyo/entity` 2.0.153; before, a field went in only when marked `@InHistory`, which is gone). The id, the isolation, the dates and the users are not repeated, since they stand in the event; a stored field the class does not declare, and an internal one, is only named. A field added later is in the history from then on, so a large one needs its mark when it is written. Without a reader that keeps a history no value is copied and the events carry none.\n\n**The data.** Every event is an `EntityEventData`: the record (`entity`, `id`, `revision`, `isolation`), when (`at`, ISO 8601), who (`by`, the `SysUser` of the call: `user`, `client`, `actor`, `kind`, `source`), whether the repository wrote it on its own (`isSystem`: the workers’ jobs, cascades, the trash purge), the changed stored fields of an update (`fields`), the trash id of a trash (`trashId`) and the values. There is no `record-recovered`: nothing in leyyo brings a trashed record back; a product that does restores it with an `insert`.",
     examples: [
       {
         id: 'history-values',
         title: 'What a history hears when a bike is rented and trashed',
         intro:
-          'The back office wants an audit of the bikes: who changed the status, from what to what. The fleet service declares a history reader of `Bike`; from then on its writes leave events with the values of `status`, the one `@InHistory` field. Here a handler of the outbox prints them; hidden lines start the memory store, sign Defne in at the Kadıköy branch and drain the relay once.',
+          'The back office wants an audit of the bikes: who changed the status, from what to what. The fleet service declares a history reader of `Bike`; from then on its writes leave events with the values of `status`; `batteryPct`, a reading that changes all day, is `@IgnoreHistory`. Here a handler of the outbox prints them; hidden lines start the memory store, sign Defne in at the Kadıköy branch and drain the relay once.',
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
-import { entities, Entity, InHistory, Repo } from '@leyyo/entity';
+import { entities, Entity, IgnoreHistory, Repo } from '@leyyo/entity';
 import type { EntityEventData } from '@leyyo/entity';
 import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
@@ -197,7 +198,7 @@ entities.hook({ lifecycle: { events: ['record-created', 'record-updated'], hasVa
 const bikes = new BikeRepo();
 const bike = await bikes.insert({ status: 'ready', batteryPct: 100 });
 await bikes.update(bike.id, { status: 'rented', batteryPct: 64 });
-await bikes.update(bike.id, { batteryPct: 51 }); // no @InHistory field changed
+await bikes.update(bike.id, { batteryPct: 51 }); // only @IgnoreHistory changed: named, no values
 await deliver(); // hide
 
 out('rows', [...bikeHistory.values()].map((row) => ({ event: row.event, revision: row.revision, by: row.by.user, values: row.values })));
@@ -270,7 +271,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, Field } from '@leyyo/core';
-import { entities, Entity, InHistory, Repo } from '@leyyo/entity';
+import { entities, Entity, IgnoreHistory, Repo } from '@leyyo/entity';
 import type { EntityEventData } from '@leyyo/entity';
 import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
@@ -312,7 +313,7 @@ await drainOutbox(outbox); // hide`,
     principles: ['privacy-by-design', 'fail-fast'],
     label: 'Personal and encrypted values',
     summary:
-      "A field that is `@InHistory` and `@Pii` (of `@leyyo/core`) or `@Encrypted` leaves the service of the record only protected: its value goes into the event as a payload of `@leyyo/protect`, marked `isProtected: true`, so a copy of the consumer’s table leaks no personal data. The payload is protected with a chain of purposes: `entity`, `history`, the entity’s FQN, the field, then one per isolation value in the order of the event (`branch=kadikoy`; `branch#sha256=<hex of the value>` when `branch=<value>` passes 256 characters). A consumer that holds the key ring of the writing service opens it with the same chain: `dataProtection.forPurpose('entity').forPurpose('history').forPurpose(fqn).forPurpose(field).forPurpose('branch=kadikoy')`; one without it keeps the payload as it came.\n\n**Without data protection.** With a reader that keeps a history and no data protection set up, such a field is the developer error `leyyo.entity.history-without-protection`, at the first use of the repository, or, for a reader declared later, at the first create, update or delete after it; the write is refused and the record stays, so a value never goes out in clear by mistake. Without such a reader it is no error, since no value is copied.",
+      "A field in the history that is `@Pii` or `@Secret` (both of `@leyyo/core`) or `@Encrypted`, or whose DTO has a `@Pii` or `@Secret` field at any depth, leaves the service of the record only protected: its value goes into the event as a payload of `@leyyo/protect`, marked `isProtected: true`, so a copy of the consumer’s table leaks no personal data. The payload is protected with a chain of purposes: `entity`, `history`, the entity’s FQN, the field, then one per isolation value in the order of the event (`branch=kadikoy`; `branch#sha256=<hex of the value>` when `branch=<value>` passes 256 characters). A consumer that holds the key ring of the writing service opens it with the same chain: `dataProtection.forPurpose('entity').forPurpose('history').forPurpose(fqn).forPurpose(field).forPurpose('branch=kadikoy')`; one without it keeps the payload as it came.\n\n**Without data protection.** With a reader that keeps a history and no data protection set up, such a field is the developer error `leyyo.entity.history-without-protection`, at the first use of the repository, or, for a reader declared later, at the first create, update or delete after it; the write is refused and the record stays, so a value never goes out in clear by mistake. Without such a reader it is no error, since no value is copied.",
     examples: [
       {
         id: 'history-protected',
@@ -324,7 +325,7 @@ await drainOutbox(outbox); // hide`,
         code: `import { randomBytes } from 'node:crypto'; // hide
 import { config, defineNamespace, Field, Pii } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing'; // hide
-import { entities, Entity, InHistory, Repo } from '@leyyo/entity';
+import { entities, Entity, Repo } from '@leyyo/entity';
 import type { EntityEventData } from '@leyyo/entity';
 import { EntityOutbox } from '@leyyo/entity/outbox';
 import { drainOutbox } from '@leyyo/entity/testing'; // hide
@@ -341,11 +342,9 @@ class Order {
 
   @Field('leyyo.core.Email')
   @Pii()
-  @InHistory()
   email!: string;
 
   @Field('leyyo.core.Integer')
-  @InHistory()
   total!: number;
 }
 
@@ -391,7 +390,7 @@ await drainOutbox(outbox); // hide`,
         kind: 'run',
         logs: false,
         code: `import { defineNamespace, DeveloperError, Field, Pii } from '@leyyo/core';
-import { entities, Entity, InHistory, Repo } from '@leyyo/entity';
+import { entities, Entity, Repo } from '@leyyo/entity';
 ${HARNESS}
 
 const FQN = defineNamespace('velo.workshop');
@@ -403,7 +402,6 @@ class Callback {
 
   @Field('leyyo.core.PlainText')
   @Pii()
-  @InHistory()
   phone!: string;
 }
 
@@ -424,5 +422,32 @@ try {
       },
     ],
     nest: 'The audit table copies the column as it is, personal data included, or the team leaves the column out of the audit.',
+  },
+  {
+    id: 'reads',
+    level: 'scale',
+    principles: ['privacy-by-design', 'separation-of-concerns'],
+    label: 'Who read which records',
+    summary:
+      'A history tells who changed a record; for health records, salaries or customers a product may also have to tell who looked at it. Since `@leyyo/entity` 2.0.154 a reader of reads is declared like a history, for the entities where it matters: `entities.hook({ reads: {} }, { models: [Patient, Salary] })`, or `entities.hook({ reads: { except: [Country] } })` for every entity but some. Off by default: without such a reader nothing is kept. The repositories then write who read which records to the outbox, and the product keeps them as it keeps a history, in a consumer of its own.\n\n**One event holds many reads** (`{entity}.records-read`, `EntityReadsData`): `{ kind, ids, by, at, address, permission, isolation, correlationId }`, where `kind` is `record` (by ids or a unique value), `list`, `report` (no record shown) or `raw`. `by.source` names the route (`GET /patients/:id`), `address` is what `entityContext.use({ address })` reads, and `permission` what `entityContext.use({ permission })` reads. What counts: `find`, `get`, `getMany`, `findBy`, `getBy`, `list`, `report`, `raw` and the same of `across()`. A list is one read with the ids it showed, never one per record; a record asked several times in one call is one read; one that was not found, or that the caller may not read, is none, and neither are `exists`, refs, lookups and the repository’s own reads. `await entities.withoutReads(() => ...)` leaves out a route or a job that shows the records to no one.\n\n**Never a value.** Of a filter only the names of its fields go, and whether there was a search text, since the email someone looked for is personal too. The ids, the user and the address are personal data all the same: the product says how long it keeps them.\n\n**A read never waits for its trace.** Reads are kept in the process and written together after a second (at once from 500 on), and when the application stops. A store that takes no write fails no read: they are tried again every 5 s, the newest 10,000 of an entity are kept, and lost ones are logged. A process that is killed loses the reads of its last second, so this is a record of use, not a gate. The outbox collection is made by the schema step once a reader is declared (`leyyo run entity.schema`).',
+    examples: [
+      {
+        id: 'history-reads',
+        title: 'Who looked at a patient’s record',
+        intro:
+          'The clinic must answer a patient who asks who opened their record. The service declares a reader of reads for `Patient` and says where a call came from; every read of a patient then leaves its trace in the outbox, without a value of the record.',
+        source: 'entity-mono workspaces/base/README.md, "Who read what" (entity-u1194)',
+        kind: 'code',
+        result:
+          "`GET /patients/p-7` leaves `clinic.records.patient.records-read` with `{ kind: 'record', ids: ['p-7'], by: { user: 'dr-aydin', source: 'GET /patients/:id' }, address: '10.0.4.17', … }`; a list of 20 patients is one read with 20 ids.",
+        code: `// clinic service, src/main.ts
+entities.hook({ reads: {} }, { models: [Patient] });
+entityContext.use({ address: () => caller.ip }); // where a read came from
+
+// a nightly export that shows the records to no one
+await entities.withoutReads(() => exportPatients());`,
+      },
+    ],
+    nest: 'An interceptor of your own that logs the ids of each answer, with the user and the route; a list, a filter and a failed read are told apart by hand.',
   },
 ];

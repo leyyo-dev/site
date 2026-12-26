@@ -5516,9 +5516,9 @@
       "nestKind": "both",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "`@InHistory` fields only vs the whole row",
+      "figure": "every field but an `@IgnoreHistory` one vs the whole row",
       "tests": "nvl-t645, nvl-t654",
-      "tested": "2026-12-03, core 2.0.163"
+      "tested": "2026-12-26, core 2.0.303"
     },
     {
       "id": "history-community-package",

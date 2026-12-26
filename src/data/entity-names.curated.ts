@@ -334,7 +334,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'EntityLifecycleNeed, LifecycleEvent',
-        what: 'what a reader of the lifecycle events declares with `entities.hook({ lifecycle }, { models? })`: `events` (the record events it takes, `LifecycleEvent`; all four when missing) and `hasValues` (it keeps a history, so the events carry the values of the `@InHistory` fields). A package of leyyo declares the same with `entities.$leyyo.needLifecycle(fqn, need)`, which returns what drops the need',
+        what: 'what a reader of the lifecycle events declares with `entities.hook({ lifecycle }, { models? })`: `events` (the record events it takes, `LifecycleEvent`; all four when missing) and `hasValues` (it keeps a history, so the events carry the values of every declared field but the `@IgnoreHistory` ones). A package of leyyo declares the same with `entities.$leyyo.needLifecycle(fqn, need)`, which returns what drops the need',
       },
       {
         name: 'SearchIndexHookOptions',
