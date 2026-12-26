@@ -129,7 +129,7 @@
       "title": "Config",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270994
+      "at": 1798296823
     },
     "/contact/": {
       "title": "Contact",
@@ -158,8 +158,8 @@
     "/data-sources/": {
       "title": "How data sources work",
       "published": "2026-11-25",
-      "updated": "2026-12-24",
-      "at": 1798118736
+      "updated": "2026-12-26",
+      "at": 1798296823
     },
     "/decorator-utilities/": {
       "title": "Decorator utilities",
@@ -309,7 +309,7 @@
       "title": "Getting started",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798291716
+      "at": 1798291809
     },
     "/glossary/": {
       "title": "Glossary",
@@ -471,7 +471,7 @@
       "title": "Measured: The client leaves mid-request",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798291716
+      "at": 1798291809
     },
     "/measured-api-docs/": {
       "title": "Measured: API documents",
@@ -488,8 +488,8 @@
     "/measured-config/": {
       "title": "Measured: Config",
       "published": "2026-12-03",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-26",
+      "at": 1798296823
     },
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
@@ -500,8 +500,8 @@
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-26",
+      "at": 1798296823
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -537,7 +537,7 @@
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798291716
+      "at": 1798291809
     },
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
@@ -602,8 +602,8 @@
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-26",
+      "at": 1798296823
     },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
@@ -614,8 +614,8 @@
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
       "published": "2026-12-03",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-26",
+      "at": 1798296823
     },
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
@@ -716,8 +716,8 @@
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798228513
+      "updated": "2026-12-26",
+      "at": 1798297469
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798288208
+      "at": 1798296823
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798291716
+      "at": 1798296823
     },
     "/packages/": {
       "title": "Packages",

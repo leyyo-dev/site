@@ -3759,11 +3759,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "`Service unavailable` vs the message",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "the message, with `isShown: true` vs the message",
       "tests": "nvl-t492",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "trace-500-body",
