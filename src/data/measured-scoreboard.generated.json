@@ -9674,6 +9674,36 @@
       "figure": "one price list, one connection vs the same",
       "tests": "nvl-t1128",
       "tested": "2026-12-25, core 2.0.298"
+    },
+    {
+      "id": "options-code-value",
+      "topic": "options",
+      "title": "Module options",
+      "page": null,
+      "criterion": "a function given to a package (a rounding)",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "11 lines in the package, 2 in the app (`container.provide` of a token) vs 15 and 1 (`forRoot`); both answer 134",
+      "tests": "nvl-t1142",
+      "tested": "2026-12-27, core 2.0.313"
+    },
+    {
+      "id": "options-code-value-missing",
+      "topic": "options",
+      "title": "Module options",
+      "page": null,
+      "criterion": "the function left out",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "start refused naming the token, the accessor and the `container.provide(...)` line vs start refused naming `CONFIGURABLE_MODULE_OPTIONS[<random id>]`",
+      "tests": "nvl-t1143",
+      "tested": "2026-12-27, core 2.0.313"
     }
   ]
 }

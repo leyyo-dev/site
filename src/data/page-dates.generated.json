@@ -122,8 +122,8 @@
     "/common-mistakes/": {
       "title": "Common mistakes",
       "published": "2026-11-22",
-      "updated": "2026-12-26",
-      "at": 1798314432
+      "updated": "2026-12-27",
+      "at": 1798323289
     },
     "/config/": {
       "title": "Config",
@@ -176,8 +176,8 @@
     "/dependency-injection/": {
       "title": "Dependency injection",
       "published": "2026-11-22",
-      "updated": "2026-12-04",
-      "at": 1796344377
+      "updated": "2026-12-27",
+      "at": 1798323289
     },
     "/deprecating-an-api/": {
       "title": "Deprecating an API",
@@ -237,7 +237,7 @@
       "title": "Editor support",
       "published": "2026-11-22",
       "updated": "2026-12-27",
-      "at": 1798321984
+      "at": 1798322062
     },
     "/email/": {
       "title": "E-mail",
@@ -561,7 +561,7 @@
       "title": "Measured: The IDE experience",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798321984
+      "at": 1798322062
     },
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798321984
+      "at": 1798322062
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798321984
+      "at": 1798323289
     },
     "/packages/": {
       "title": "Packages",

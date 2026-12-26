@@ -5410,21 +5410,21 @@
                   "name": "an explicit @Field wins over the TypeScript type; a callback or a platform global is no data (cli-421)",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 2148
+                  "line": 2187
                 },
                 {
                   "id": "cli-t531",
                   "name": "an interface or alias of one name in two files is refused, not merged; one file merges its declarations",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 2194
+                  "line": 2233
                 },
                 {
                   "id": "cli-t532",
                   "name": "an @Infer class under the FQN of a shape or of another class is refused, not merged",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 2233
+                  "line": 2272
                 }
               ]
             }
@@ -5448,14 +5448,14 @@
                   "name": "an inline object type is a record under the FQN of its path",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 2038
+                  "line": 2077
                 },
                 {
                   "id": "cli-t544",
                   "name": "the object types of a union are named by the value that tells them apart",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 2093
+                  "line": 2132
                 }
               ]
             }
@@ -5479,7 +5479,7 @@
                   "name": "a type of a library without leyyo records is written into the record that uses it, with a note",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/gen.test.ts",
-                  "line": 1913
+                  "line": 1952
                 }
               ]
             }
@@ -8596,28 +8596,28 @@
                   "name": "cast fixes the classic Boolean(\"false\") mistake",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 153
+                  "line": 166
                 },
                 {
                   "id": "common-t1106",
                   "name": "maps and records convert keys and values",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 252
+                  "line": 265
                 },
                 {
                   "id": "common-t1112",
                   "name": "Map<Language, Record<string, number>> as in the roadmap",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 326
+                  "line": 339
                 },
                 {
                   "id": "common-t1115",
                   "name": "collects every wrong field with its path",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 413
+                  "line": 426
                 }
               ]
             },
@@ -8631,14 +8631,14 @@
                   "name": "never guesses",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 121
+                  "line": 134
                 },
                 {
                   "id": "common-t1099",
                   "name": "numbers accept only plain decimal notation",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 172
+                  "line": 185
                 }
               ]
             },
@@ -8742,14 +8742,14 @@
                   "name": "enums accept values, keys and alternatives, case-insensitive",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 300
+                  "line": 313
                 },
                 {
                   "id": "common-t1111",
                   "name": "literal lists and literal types",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 314
+                  "line": 327
                 },
                 {
                   "id": "common-t1077",
@@ -8784,7 +8784,7 @@
                   "name": "a value of no literal or enum value names the allowed ones, ten at most",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 505
+                  "line": 518
                 }
               ]
             },
@@ -8798,7 +8798,7 @@
                   "name": "custom types need an FQN and unique names",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 363
+                  "line": 376
                 }
               ]
             }
@@ -9429,14 +9429,14 @@
                   "name": "the depth limit stops deep values: an object or array past it, not a leaf",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 458
+                  "line": 471
                 },
                 {
                   "id": "common-t1123",
                   "name": "a __proto__ key stays a field of a cast Record",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/types.test.ts",
-                  "line": 549
+                  "line": 562
                 },
                 {
                   "id": "common-t888",
