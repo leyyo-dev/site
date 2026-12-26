@@ -710,14 +710,14 @@
     "/measured-texts/": {
       "title": "Measured: Texts in the caller's language",
       "published": "2026-12-03",
-      "updated": "2026-12-04",
-      "at": 1796334700
+      "updated": "2026-12-26",
+      "at": 1798298167
     },
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798297469
+      "at": 1798297549
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798296823
+      "at": 1798298167
     },
     "/orm/": {
       "title": "ORM adapters",

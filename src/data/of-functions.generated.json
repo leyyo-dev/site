@@ -408,7 +408,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1107
+      "line": 1114
     },
     {
       "name": "conflictsOf",
@@ -418,7 +418,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1107
+      "line": 1114
     },
     {
       "name": "connectionOf",
@@ -508,7 +508,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1437
+      "line": 1444
     },
     {
       "name": "decoratorsOf",
@@ -518,7 +518,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1437
+      "line": 1444
     },
     {
       "name": "defaultSourceOf",

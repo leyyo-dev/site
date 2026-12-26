@@ -3145,10 +3145,10 @@
       "nestRow": "nest-i18n, nest-nestjs-i18n",
       "nestKind": "both",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "no text, `Content-Language: de` vs English",
+      "margin": "slight",
+      "figure": "English, with a warning and `Content-Language: de` vs English",
       "tests": "nvl-t436, nvl-t437, nvl-t836",
-      "tested": "2026-12-04, core 2.0.162"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "texts-plural",
