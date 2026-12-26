@@ -4842,14 +4842,14 @@
                   "name": "an application by default: a server on GET /hello, its test, the agent files and a locked namespace",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 389
+                  "line": 416
                 },
                 {
                   "id": "cli-t428",
                   "name": "a scope, a GitHub organization and a written FQN prefix",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 556
+                  "line": 582
                 },
                 {
                   "id": "cli-t508",
@@ -4887,28 +4887,28 @@
                   "name": "an unknown template, or one with --mono, fails before anything is written; the flag reaches newProject",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 205
+                  "line": 204
                 },
                 {
                   "id": "cli-t827",
                   "name": "crud: installed, built and checked, the server adds a note to SQLite and lists it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 455
+                  "line": 454
                 },
                 {
                   "id": "cli-t828",
                   "name": "scheduler: installed, built and checked, the server runs the report on a request",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 473
+                  "line": 472
                 },
                 {
                   "id": "cli-t829",
                   "name": "serverless: installed, built and checked, the built handler answers an event of API Gateway",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 690
+                  "line": 689
                 }
               ]
             }
@@ -4939,7 +4939,7 @@
                   "name": "events: installed, built and checked, an order placed over HTTP reaches the listener through NATS; without a server the start names the container",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 713
+                  "line": 712
                 }
               ]
             }
@@ -4963,7 +4963,7 @@
                   "name": "an application leaves its port to the server: no config class, nothing read by hand",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 544
+                  "line": 570
                 }
               ]
             }
@@ -5001,7 +5001,7 @@
                   "name": "an application by default: a server on GET /hello, its test, the agent files and a locked namespace",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 389
+                  "line": 416
                 }
               ]
             }
@@ -5105,7 +5105,7 @@
                   "name": "an application checks the files of leyyo gen in its commit hook and in npm run check; npm run fix writes them",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 479
+                  "line": 505
                 }
               ]
             }
@@ -6443,7 +6443,7 @@
                   "name": "a command of leyyo g command and two classes of one @Lazy unit: generated, checked, built and run (cli-862)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 777
+                  "line": 776
                 }
               ]
             }
@@ -6516,7 +6516,7 @@
                   "name": "a command of leyyo g command and two classes of one @Lazy unit: generated, checked, built and run (cli-862)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 777
+                  "line": 776
                 }
               ]
             }
@@ -6609,21 +6609,21 @@
                   "name": "every preset of the catalog: the import before the setup, the dependency and the README note, with and without a template",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 225
+                  "line": 224
                 },
                 {
                   "id": "cli-t886",
                   "name": "an unknown platform is refused with those of the catalog, and so is one with --mono or with a template that starts no server; the flag reaches newProject",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 289
+                  "line": 288
                 },
                 {
                   "id": "cli-t887",
                   "name": "--platform fly: installed, built and checked; on the platform the start warns of a missing preset only without the import (server-34)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 482
+                  "line": 481
                 },
                 {
                   "id": "cli-t888",
@@ -6787,7 +6787,7 @@
                   "name": "leyyo dev of a monorepo: two generated applications run together by their real dev scripts, the caller reaches the other at the address it was given, the lines carry the service names and a stop ends both (docker faked: neither needs a server)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 554
+                  "line": 553
                 },
                 {
                   "id": "cli-t907",

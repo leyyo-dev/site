@@ -79,10 +79,10 @@ export const GUIDE_EXAMPLES: readonly CliExample[] = [
   },
   {
     id: 'gs-install',
-    title: 'Install',
+    title: 'What was installed',
     intro: '',
     cwd: 'my-api',
-    commands: ['npm install --no-audit --no-fund --loglevel=error && npm ls --depth=0'],
+    commands: ['npm ls --depth=0'],
   },
   {
     id: 'gs-test',

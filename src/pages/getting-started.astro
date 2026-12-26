@@ -27,11 +27,11 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   frontmatter={{
     title: 'Getting started',
     description:
-      'A running Leyyo service in a few minutes: create it, install, test, run, and add a route whose input is checked from its TypeScript type.',
+      'A running Leyyo service in a few minutes: create it (it installs itself), test, run, and add a route whose input is checked from its TypeScript type.',
   }}
   headings={[
     { depth: 2, slug: 'create', text: 'Create the application' },
-    { depth: 2, slug: 'install', text: 'Install and test' },
+    { depth: 2, slug: 'install', text: 'Installed, then tested' },
     { depth: 2, slug: 'run', text: 'Run it' },
     { depth: 2, slug: 'route', text: 'Add a route with an input' },
     { depth: 2, slug: 'agents', text: 'With a coding agent' },
@@ -50,7 +50,8 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   <h2 id="create">Create the application</h2>
   <p>
     <code>npm create @leyyo</code> writes one application into a new folder: a server, one route and
-    its test. Nothing is installed yet, so you decide when the registry is asked.
+    its test, runs <code>git init</code> and installs the packages, as <code>nest new</code> does (
+    <code>--no-install</code> leaves the install to you).
   </p>
   <Code code={shell('npm create @leyyo@latest my-api', run('gs-create', 0))} lang="bash" />
   <p>
@@ -95,8 +96,9 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     title="src/hello.controller.ts"
   />
 
-  <h2 id="install">Install and test</h2>
-  <Code code={shell('npm install && npm ls --depth=0', run('gs-install'))} lang="bash" />
+  <h2 id="install">Installed, then tested</h2>
+  <p>The packages the command installed:</p>
+  <Code code={shell('npm ls --depth=0', run('gs-install'))} lang="bash" />
   <p>
     The test calls the controller through the whole pipeline of the application (the checks, the
     security, the output) without starting a server:

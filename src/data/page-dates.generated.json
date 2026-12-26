@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798289673
+      "at": 1798289753
     },
     "/config/": {
       "title": "Config",
@@ -308,8 +308,8 @@
     "/getting-started/": {
       "title": "Getting started",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798107791
+      "updated": "2026-12-26",
+      "at": 1798291716
     },
     "/glossary/": {
       "title": "Glossary",
@@ -369,7 +369,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798289673
+      "at": 1798289753
     },
     "/hub/": {
       "title": "The hub",
@@ -470,8 +470,8 @@
     "/measured-abort/": {
       "title": "Measured: The client leaves mid-request",
       "published": "2026-12-03",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-26",
+      "at": 1798291716
     },
     "/measured-api-docs/": {
       "title": "Measured: API documents",
@@ -536,8 +536,8 @@
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
-      "updated": "2026-12-16",
-      "at": 1797437250
+      "updated": "2026-12-26",
+      "at": 1798291716
     },
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
@@ -729,7 +729,7 @@
       "title": "Measured: A file upload",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798289673
+      "at": 1798289753
     },
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798289673
+      "at": 1798291716
     },
     "/packages/": {
       "title": "Packages",

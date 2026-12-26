@@ -3939,11 +3939,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "`npm install` a step of its own vs `nest new` installs",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "`npm create @leyyo` installs vs `nest new` installs",
       "tests": "nvl-t503, nvl-t504",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "first-endpoint-registration",
