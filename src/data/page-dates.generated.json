@@ -39,13 +39,13 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270994
+      "at": 1798273652
     },
     "/bucket/": {
       "title": "Object storage",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798089320
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/business-rules/": {
       "title": "Rules",
@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270530
+      "at": 1798273652
     },
     "/config/": {
       "title": "Config",
@@ -140,8 +140,8 @@
     "/cookies-sessions-limits/": {
       "title": "Cookies, sessions and limits",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798124599
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/cqrs/": {
       "title": "Commands and queries",
@@ -170,8 +170,8 @@
     "/delayed-jobs/": {
       "title": "Delayed jobs",
       "published": "2026-11-26",
-      "updated": "2026-12-07",
-      "at": 1796641805
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/dependency-injection/": {
       "title": "Dependency injection",
@@ -332,8 +332,8 @@
     "/grpc/": {
       "title": "gRPC",
       "published": "2026-11-25",
-      "updated": "2026-11-28",
-      "at": 1795886265
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/handlers/": {
       "title": "Handlers and middleware",
@@ -374,8 +374,8 @@
     "/hub/": {
       "title": "The hub",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798111711
+      "updated": "2026-12-26",
+      "at": 1798272643
     },
     "/iam/": {
       "title": "Security",
@@ -530,8 +530,8 @@
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
       "published": "2026-12-03",
-      "updated": "2026-12-12",
-      "at": 1797074830
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
@@ -548,8 +548,8 @@
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798229817
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -573,7 +573,7 @@
       "title": "Measured: Hostile input",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798236828
+      "at": 1798272643
     },
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
@@ -626,8 +626,8 @@
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798272643
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
@@ -735,7 +735,7 @@
       "title": "Measured against NestJS",
       "published": "2026-11-26",
       "updated": "2026-12-26",
-      "at": 1798271625
+      "at": 1798271722
     },
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798271537
+      "at": 1798273652
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798270530
+      "at": 1798273652
     },
     "/packages/": {
       "title": "Packages",
@@ -956,8 +956,8 @@
     "/sql/": {
       "title": "SQL",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798107791
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/standards/": {
       "title": "Standards the code follows",
@@ -1041,7 +1041,7 @@
       "title": "The text client",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798271537
+      "at": 1798272643
     },
     "/tutorial-entities/": {
       "title": "Tutorial: bikes as entities",
@@ -1166,14 +1166,14 @@
     "/webhooks/": {
       "title": "Sending webhooks",
       "published": "2026-11-26",
-      "updated": "2026-12-25",
-      "at": 1798229817
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/websocket/": {
       "title": "WebSocket",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1798057719
+      "updated": "2026-12-26",
+      "at": 1798273652
     },
     "/which-one/": {
       "title": "Which one to use",

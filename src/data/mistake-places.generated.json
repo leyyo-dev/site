@@ -363,6 +363,9 @@
         ],
         "relations": [
           "entity-d527"
+        ],
+        "trash": [
+          "entity-d1195"
         ]
       },
       "rest": []
@@ -873,6 +876,7 @@
     "entity-d529": "A ClickHouse replica for reports and BI (2026-11-13)",
     "entity-d532": "Lifecycle events for a reader the application attaches (2026-11-18, changed 2026-12-23)",
     "entity-d1119": "A subscriber that follows one location (2026-12-24)",
+    "entity-d1195": "Who looked at this record (`entities.hook({ reads })`, 2026-12-26)",
     "file-d47": "Large uploads that survive a cut (2026-11-26)",
     "file-d74": "A file a record keeps, in a file service of the company's own (2026-11-27)",
     "file-d116": "A file download that resumes, caches and never lies about its type (2026-11-27)",

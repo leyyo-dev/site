@@ -337,7 +337,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'Writes that never replace an object',
     summary:
-      '`canOverwrite: false` makes `put` and `copy` refuse a key that exists, with `BucketConflictError` (409): two pods that write the same invoice number never overwrite each other’s file. A check with `exists` first would not do it: both pods would see nothing there, and both would write. Where the storage keeps a condition on a write (AWS S3, MinIO, SeaweedFS, R2, GCS, Azure, the file system) it is one atomic request; elsewhere the driver checks first. A stream body cannot carry the condition through a multipart upload, so it is refused with a developer error (`leyyo.bucket.stream-create-only`).',
+      '`canOverwrite: false` makes `put` and `copy` refuse a key that exists, with `BucketConflictError` (409): two pods that write the same invoice number never overwrite each other’s file. On Azure a create-only `put` whose answer was lost on the network is sent again by the SDK and meets its own blob: a random token of the call in the blob’s metadata (`_leyyo_write`) tells it apart, so the put succeeds and only another writer’s blob is a conflict (`@leyyo/bucket-azure` 2.0.35). A check with `exists` first would not do it: both pods would see nothing there, and both would write. Where the storage keeps a condition on a write (AWS S3, MinIO, SeaweedFS, R2, GCS, Azure, the file system) it is one atomic request; elsewhere the driver checks first. A stream body cannot carry the condition through a multipart upload, so it is refused with a developer error (`leyyo.bucket.stream-create-only`).',
     examples: [
       {
         id: 'bucket-create-only',

@@ -1194,11 +1194,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "method named without its class vs method and class named",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "method and class named vs method and class named (a class with no class decorator: method alone vs both)",
       "tests": "nvl-t172, nvl-t173, nvl-t175, nvl-t176",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.303"
     },
     {
       "id": "decorators-alias-argument",
@@ -1301,9 +1301,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "import error vs never, the upper one wins",
+      "figure": "start error vs never, the upper one wins",
       "tests": "nvl-t175, nvl-t176",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.303"
     },
     {
       "id": "decorators-alias-narrowed",

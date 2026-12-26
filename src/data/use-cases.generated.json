@@ -3770,7 +3770,7 @@
                   "name": "a rolling session ends maxLifetimeMs after its creation however often it is used",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 801
+                  "line": 806
                 }
               ]
             }
@@ -3842,21 +3842,21 @@
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 832
+                  "line": 837
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 858
+                  "line": 863
                 },
                 {
                   "id": "caller-t230",
                   "name": "@CallerSessionId and @CallerSession read the store once per call",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 914
+                  "line": 919
                 }
               ]
             },
@@ -3884,14 +3884,14 @@
                   "name": "only the id of a stored session that has not ended goes into caller.sessionId",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 832
+                  "line": 837
                 },
                 {
                   "id": "caller-t229",
                   "name": "random session ids get no counters of their own: by session falls back to the IP",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 858
+                  "line": 863
                 }
               ]
             }
@@ -3946,7 +3946,7 @@
                   "name": "a sweep the store never answers is given up after sweepTimeoutMs; the next one runs",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 721
+                  "line": 723
                 },
                 {
                   "id": "caller-t202",
@@ -3960,7 +3960,7 @@
                   "name": "a store that fails to save after the handler is logged; the call keeps its answer",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 780
+                  "line": 784
                 }
               ]
             }
@@ -4371,6 +4371,65 @@
                   "package": "@leyyo/caller-geo",
                   "file": "workspaces/geo/test/texts.test.ts",
                   "line": 119
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "caller-u490",
+          "slug": "caller-u490",
+          "title": "Logging a person out everywhere (`userSignOut`, 2026-12-26)",
+          "isPlanned": false,
+          "line": 709,
+          "body": "**Situation.** A phone is stolen, a password was changed or someone left the company: every session\nof the person must end now, on every device, and a page that is open must stop getting live data.\n\n**In NestJS.** express-session finds a session by its id only; a team keeps its own index of\nsessions per user, deletes them in a loop and disconnects the sockets of each gateway through the\nadapter of its WebSocket library.\n\n**What Leyyo offers.**\n\n```ts\nawait userSignOut.everywhere(user.id); // { sessions: 3, 'websocket-connections': 1 }\n```\n\n**What it brings.**\n\n- One call for the sessions of every store and the WebSocket connections of every pod; the packages\n  register themselves.\n- The sessions go first, so a client that connects again at once is refused.\n- A call that runs meanwhile never writes its session back.\n- A part that fails never hides: the others still end, and the call fails so it is tried again.",
+          "labels": [
+            {
+              "id": "caller-u490",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "caller-t484",
+                  "name": "destroyOf ends every session of a user and no other; none of them comes back",
+                  "package": "@leyyo/caller-testing",
+                  "file": "workspaces/testing/src/suite/session-suite.ts",
+                  "line": 111
+                },
+                {
+                  "id": "caller-t485",
+                  "name": "every session of the user ends with one call; those of others and a new sign-in stay",
+                  "package": "@leyyo/caller-session",
+                  "file": "workspaces/session/test/session.test.ts",
+                  "line": 967
+                },
+                {
+                  "id": "caller-t486",
+                  "name": "a session takes its user from caller.userId, also a stored one that had none, and its end does not move",
+                  "package": "@leyyo/caller-session",
+                  "file": "workspaces/session/test/session.test.ts",
+                  "line": 981
+                },
+                {
+                  "id": "caller-t487",
+                  "name": "a call that runs while its user is signed out never brings the session back; signing in again after it keeps the device",
+                  "package": "@leyyo/caller-session",
+                  "file": "workspaces/session/test/session.test.ts",
+                  "line": 999
+                },
+                {
+                  "id": "caller-t488",
+                  "name": "a new id never takes the user of the session before along",
+                  "package": "@leyyo/caller-session",
+                  "file": "workspaces/session/test/session.test.ts",
+                  "line": 1013
+                },
+                {
+                  "id": "caller-t489",
+                  "name": "runs every handler, connections last, answers the counts and reports the ones that failed",
+                  "package": "@leyyo/caller",
+                  "file": "workspaces/base/test/user-sign-out.test.ts",
+                  "line": 8
                 }
               ]
             }
@@ -13277,28 +13336,28 @@
                   "name": "a call of a method or getter, an instance made by the container, an error of the class and a field an input carries are warned about once each, naming the replacement; deprecations lists them by FQN",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/deprecated.test.ts",
-                  "line": 72
+                  "line": 73
                 },
                 {
                   "id": "common-t1547",
                   "name": "refuses a version that is not major.minor[.patch], a removal not after the deprecation, an empty use and a private member",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/deprecated.test.ts",
-                  "line": 205
+                  "line": 209
                 },
                 {
                   "id": "common-t1551",
                   "name": "the days deprecatedAt and sunset are kept for of and list and become the Deprecation, Sunset and Link headers of a route; without days no header goes",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/deprecated.test.ts",
-                  "line": 256
+                  "line": 260
                 },
                 {
                   "id": "common-t1552",
                   "name": "refuses a day that is not YYYY-MM-DD or not on the calendar, and a sunset not after deprecatedAt",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/deprecated.test.ts",
-                  "line": 341
+                  "line": 345
                 }
               ]
             }
@@ -14136,7 +14195,7 @@
                   "name": "a running sweep is deferred work of backgroundWork, so the stop waits for it",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 754
+                  "line": 757
                 },
                 {
                   "id": "file-t133",
@@ -14842,14 +14901,14 @@
                   "name": "sessions.signIn gives the brought session a new id and marks it signed in; the old id is gone",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 523
+                  "line": 525
                 },
                 {
                   "id": "caller-t394",
                   "name": "a user signed in on the brought anonymous session without a new id is a developer warning",
                   "package": "@leyyo/caller-session",
                   "file": "workspaces/session/test/session.test.ts",
-                  "line": 554
+                  "line": 556
                 }
               ]
             }
@@ -17677,7 +17736,7 @@
           "title": "Soft delete with a short purge; the trash is the product's (2026-11-01, changed 2026-12-23)",
           "isPlanned": false,
           "line": 335,
-          "body": "**Situation.** A delete must take a record out of every read at once, free its unique values and\nclear its caches, and the marked records must go away by themselves. Some products also want an\n\"undo delete\" or a trash screen; most do not, and those that do want it their own way (who may\nrestore, for how long, with which approvals).\n\n**In NestJS.** TypeORM's `@DeleteDateColumn` with `softRemove` and `restore`, Prisma extensions,\nor a Mongoose plugin. They mark records with a date; unique indexes, caches and what removes old\nrows for good are left to the team.\n\n**What Leyyo offers.** `repo.trash(id)` marks the record deleted (`_trashId`, the id of that\ndelete, shared by its cascaded owners) and returns the id. `repo.purgeTrash()` removes the marked\nrecords from their store after a short wait, `TrashSettings.retentionMs` (5 minutes, or\n`trashRetentionMs` of the entity), in rounds of `TrashSettings.intervalMs` (a minute) of\n`EntityWorker` or `EntityTrash`. Keeping deleted records, listing them and restoring them is not\nin the entity layer (until 2026-12-23 `recover`, `listTrash` and their routes were): a product\nthat wants it reads `record-trashed` and `record-removed`, which carry the `@InHistory` values of\nthe record for a reader that declared `hasValues`, keeps them where it likes and restores a\nrecord by writing it again.\n\n```ts\nconst trashId = await orders.trash(orderId); // the order and its lines (onDelete: 'cascade')\n// a product that keeps what was deleted:\nentities.hook({ lifecycle: { events: ['record-trashed', 'record-removed'], hasValues: true } });\n```\n\n**What it brings.**\n\n- Every read excludes marked records natively (`_trashId` missing), next to the isolation.\n- Trashing clears the cache keys, links and unique keys; a marked record never blocks a new one.\n- The store holds deleted data for minutes, not for a month, and no application pays for a trash\n  it does not have: no trash record per delete, no trash collection, no trash routes.\n- A purge that comes before the worker handled the delete breaks nothing: the owners are still\n  marked or cascaded, then removed.\n\n**Why it is shaped this way.** The rule that a system with another side outside leyyo belongs to\nthe product: marking and purging are the store's upkeep, a trash is a feature with its own rules.\nThe wait is a setting, so a product may still let the marked records sit in the store.",
+          "body": "**Situation.** A delete must take a record out of every read at once, free its unique values and\nclear its caches, and the marked records must go away by themselves. Some products also want an\n\"undo delete\" or a trash screen; most do not, and those that do want it their own way (who may\nrestore, for how long, with which approvals).\n\n**In NestJS.** TypeORM's `@DeleteDateColumn` with `softRemove` and `restore`, Prisma extensions,\nor a Mongoose plugin. They mark records with a date; unique indexes, caches and what removes old\nrows for good are left to the team.\n\n**What Leyyo offers.** `repo.trash(id)` marks the record deleted (`_trashId`, the id of that\ndelete, shared by its cascaded owners) and returns the id. `repo.purgeTrash()` removes the marked\nrecords from their store after a short wait, `TrashSettings.retentionMs` (5 minutes, or\n`trashRetentionMs` of the entity), in rounds of `TrashSettings.intervalMs` (a minute) of\n`EntityWorker` or `EntityTrash`. Keeping deleted records, listing them and restoring them is not\nin the entity layer (until 2026-12-23 `recover`, `listTrash` and their routes were): a product\nthat wants it reads `record-trashed` and `record-removed`, which carry the values of\nthe record for a reader that declared `hasValues`, keeps them where it likes and restores a\nrecord by writing it again.\n\n```ts\nconst trashId = await orders.trash(orderId); // the order and its lines (onDelete: 'cascade')\n// a product that keeps what was deleted:\nentities.hook({ lifecycle: { events: ['record-trashed', 'record-removed'], hasValues: true } });\n```\n\n**What it brings.**\n\n- Every read excludes marked records natively (`_trashId` missing), next to the isolation.\n- Trashing clears the cache keys, links and unique keys; a marked record never blocks a new one.\n- The store holds deleted data for minutes, not for a month, and no application pays for a trash\n  it does not have: no trash record per delete, no trash collection, no trash routes.\n- A purge that comes before the worker handled the delete breaks nothing: the owners are still\n  marked or cascaded, then removed.\n\n**Why it is shaped this way.** The rule that a system with another side outside leyyo belongs to\nthe product: marking and purging are the store's upkeep, a trash is a feature with its own rules.\nThe wait is a setting, so a product may still let the marked records sit in the store.",
           "labels": [
             {
               "id": "entity-u50",
@@ -17700,10 +17759,10 @@
                 },
                 {
                   "id": "entity-t1052",
-                  "name": "record-trashed and record-removed carry what the record held: the @InHistory fields as before, a protected one as a payload",
+                  "name": "record-trashed and record-removed carry what the record held: its fields as before, a protected one as a payload",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 311
+                  "line": 308
                 },
                 {
                   "id": "entity-t1053",
@@ -17731,7 +17790,7 @@
                   "name": "record-trashed and record-removed carry the values only for a reader that keeps a history; with another reader nothing is copied or protected",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/lifecycle-needs.test.ts",
-                  "line": 391
+                  "line": 387
                 },
                 {
                   "id": "entity-t1057",
@@ -18158,7 +18217,7 @@
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 437
+                  "line": 434
                 }
               ]
             },
@@ -18692,7 +18751,7 @@
           "title": "Lifecycle events for a reader the application attaches (2026-11-18, changed 2026-12-23)",
           "isPlanned": false,
           "line": 1128,
-          "body": "**Situation.** Auditors ask who changed the status of a repair ticket, when, and from what; a\nhistory consumer the application attaches is to keep it, and other services want to hear that a\nrecord was created or changed. Most applications have no such reader, and must not pay for one:\nno extra document per write, no transaction, no compare, no collection.\n\n**In NestJS.** Community audit packages for TypeORM and Mongoose, or a subscriber written by hand,\nwhich writes its rows outside the transaction of the change or in the same database as the\nrecords.\n\n**What Leyyo offers.** A write leaves a lifecycle event in the outbox, in the transaction of the\nwrite, when something reads it: `{entity}.record-created`, `.record-updated`, `.record-trashed`\nand `.record-removed`. leyyo's own readers are derived (a relation that marks\nor cascades, a feed, a stored rollup); any other is declared once, where the application is set\nup: `entities.hook({ lifecycle: { events, hasValues } }, { models })`. Without a reader a write is\nits record alone and the application has no outbox collection (the rule that a feature of an\noutside product is without effect until a hook is defined). Each event says which record and revision, when, who\n(`[client, user, actor]`) and whether the system wrote it (the workers' jobs, cascades, the trash\npurge). `record-updated` names the fields that changed; for a reader that keeps a history\n(`hasValues: true`) `record-created` and `record-updated` carry the values of the `@InHistory`\nfields, before and after, and `record-trashed` and `record-removed` those the record held; for any other reader no value is copied. A `@Pii` or `@Encrypted` value\ngoes as a payload of `@leyyo/protect` (the purposes `entity`, `history`, the FQN, the field and the isolation values, a chain),\nso only a service with the key ring reads it; with a history reader attached and no data\nprotection such a field is a developer error at the first use (without such a reader it is none).\nKeeping the history is not the entity layer's job: the reader does. A reader attached later gets\nthe events from then on; the writes made before left none.\n\n```ts\n// where the application is set up: the history consumer reads the tickets, with their values\nentities.hook({ lifecycle: { hasValues: true } }, { models: [RepairTicket] });\n\n@Entity('velo.workshop.RepairTicket', { isolation: ['branch'] })\nclass RepairTicket {\n  @Field('leyyo.core.PlainText')\n  @InHistory()\n  status!: string;\n  @Field('leyyo.core.PlainText | undefined')\n  @Pii()\n  @InHistory()\n  customerEmail?: string;\n}\n// tickets.update(id, { status: 'in-progress' }) leaves on velo.workshop.repair-ticket.record-updated:\n// { entity, id, revision: 2, isolation: { branch: 'velo-istanbul' }, at, by: ['velo-web', 'defne-yildirim'],\n//   isSystem: false, fields: ['status'], values: { status: { before: 'open', after: 'in-progress' } } }\n```\n\n**What it brings.**\n\n- No change without its event and no event without its change: one transaction.\n- Every write path, workers and cascades included, marked as system changes.\n- Personal values never leave the service in clear.\n- One outbox row per event something reads: the cost of a history is paid by the application\n  that keeps one, and only for the entities it names. On PostgreSQL a create without a reader is\n  1 statement instead of 4, an update 2 instead of 6 (measured 2026-12-23).\n- No reader, no trace: no outbox document, no transaction for it, no outbox collection.\n\nentity-t1036, entity-t1037, entity-t1038, entity-t1039, entity-t1040, entity-t1041, entity-t1042,\nentity-t1043, entity-t1044, entity-t1045, entity-t1046, entity-t1047, entity-t1048, entity-t1049,\nentity-t1050",
+          "body": "**Situation.** Auditors ask who changed the status of a repair ticket, when, and from what; a\nhistory consumer the application attaches is to keep it, and other services want to hear that a\nrecord was created or changed. Most applications have no such reader, and must not pay for one:\nno extra document per write, no transaction, no compare, no collection.\n\n**In NestJS.** Community audit packages for TypeORM and Mongoose, or a subscriber written by hand,\nwhich writes its rows outside the transaction of the change or in the same database as the\nrecords.\n\n**What Leyyo offers.** A write leaves a lifecycle event in the outbox, in the transaction of the\nwrite, when something reads it: `{entity}.record-created`, `.record-updated`, `.record-trashed`\nand `.record-removed`. leyyo's own readers are derived (a relation that marks\nor cascades, a feed, a stored rollup); any other is declared once, where the application is set\nup: `entities.hook({ lifecycle: { events, hasValues } }, { models })`. Without a reader a write is\nits record alone and the application has no outbox collection (the rule that a feature of an\noutside product is without effect until a hook is defined). Each event says which record and revision, when, who\n(`[client, user, actor]`) and whether the system wrote it (the workers' jobs, cascades, the trash\npurge). `record-updated` names the fields that changed; for a reader that keeps a history\n(`hasValues: true`) `record-created` and `record-updated` carry the values of its\nfields (all but those with `@IgnoreHistory`), before and after, and `record-trashed` and `record-removed` those the record held; for any other reader no value is copied. A `@Pii` or `@Encrypted` value\ngoes as a payload of `@leyyo/protect` (the purposes `entity`, `history`, the FQN, the field and the isolation values, a chain),\nso only a service with the key ring reads it; with a history reader attached and no data\nprotection such a field is a developer error at the first use (without such a reader it is none).\nKeeping the history is not the entity layer's job: the reader does. A reader attached later gets\nthe events from then on; the writes made before left none.\n\n```ts\n// where the application is set up: the history consumer reads the tickets, with their values\nentities.hook({ lifecycle: { hasValues: true } }, { models: [RepairTicket] });\n\n@Entity('velo.workshop.RepairTicket', { isolation: ['branch'] })\nclass RepairTicket {\n  @Field('leyyo.core.PlainText')\n  status!: string;\n  @Field('leyyo.core.PlainText | undefined')\n  @Pii()\n  customerEmail?: string;\n  @Field('leyyo.core.Integer')\n  @IgnoreHistory() // a counter no history needs\n  views!: number;\n}\n// tickets.update(id, { status: 'in-progress' }) leaves on velo.workshop.repair-ticket.record-updated:\n// { entity, id, revision: 2, isolation: { branch: 'velo-istanbul' }, at, by: ['velo-web', 'defne-yildirim'],\n//   isSystem: false, fields: ['status'], values: { status: { before: 'open', after: 'in-progress' } } }\n```\n\n**What it brings.**\n\n- No change without its event and no event without its change: one transaction.\n- Every write path, workers and cascades included, marked as system changes.\n- Personal values never leave the service in clear.\n- One outbox row per event something reads: the cost of a history is paid by the application\n  that keeps one, and only for the entities it names. On PostgreSQL a create without a reader is\n  1 statement instead of 4, an update 2 instead of 6 (measured 2026-12-23).\n- No reader, no trace: no outbox document, no transaction for it, no outbox collection.\n\nentity-t1036, entity-t1037, entity-t1038, entity-t1039, entity-t1040, entity-t1041, entity-t1042,\nentity-t1043, entity-t1044, entity-t1045, entity-t1046, entity-t1047, entity-t1048, entity-t1049,\nentity-t1050",
           "labels": [
             {
               "id": "entity-u73",
@@ -18701,45 +18760,45 @@
               "tests": [
                 {
                   "id": "entity-t170",
-                  "name": "an insert writes record-created with who, when and the @InHistory values; a @Pii value goes protected",
+                  "name": "an insert writes record-created with who, when and the value of every field without @IgnoreHistory; a @Pii value goes protected",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 202
+                  "line": 196
                 },
                 {
                   "id": "entity-t171",
-                  "name": "an update writes record-updated with the changed fields and the old and new values of the @InHistory ones",
+                  "name": "an update writes record-updated with the changed fields and the old and new values of those without @IgnoreHistory",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 265
+                  "line": 261
                 },
                 {
                   "id": "entity-t172",
                   "name": "trash and remove write their events as the caller",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 291
+                  "line": 288
                 },
                 {
                   "id": "entity-t1033",
                   "name": "leaves no outbox document; insert, update and setInternal open no transaction, a delete only its own",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/lifecycle-needs.test.ts",
-                  "line": 188
+                  "line": 184
                 },
                 {
                   "id": "entity-t1034",
                   "name": "a relation that cascades turns on the delete events of its target, and nothing else",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/lifecycle-needs.test.ts",
-                  "line": 239
+                  "line": 235
                 },
                 {
                   "id": "entity-t1035",
                   "name": "a stored rollup turns on every event of the entity it counts, with the owners to count again",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/lifecycle-needs.test.ts",
-                  "line": 259
+                  "line": 255
                 }
               ]
             },
@@ -18753,35 +18812,35 @@
                   "name": "a cascade and the trash purge write their events as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 340
+                  "line": 337
                 },
                 {
                   "id": "entity-t174",
                   "name": "setInternal and a ticket of another branch write theirs in their isolation",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 372
+                  "line": 369
                 },
                 {
                   "id": "entity-t175",
                   "name": "a worker job writes record-updated as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 382
+                  "line": 379
                 },
                 {
                   "id": "entity-t177",
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 437
+                  "line": 434
                 },
                 {
                   "id": "entity-t178",
                   "name": "an entity a leyyo package ships writes no lifecycle events: a broker refuses its topics",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 469
+                  "line": 466
                 }
               ]
             },
@@ -18792,10 +18851,10 @@
               "tests": [
                 {
                   "id": "entity-t176",
-                  "name": "an @InHistory @Pii field without data protection is a developer error at the first use",
+                  "name": "a @Pii field in a history without data protection is a developer error at the first use",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 418
+                  "line": 415
                 }
               ]
             }
@@ -18806,7 +18865,7 @@
           "slug": "entity-u74",
           "title": "Explicit reads across isolations: `repo.across()` (2026-11-18)",
           "isPlanned": true,
-          "line": 1194,
+          "line": 1195,
           "body": "**Situation.** The operations team of the rental fleet looks at the e-bikes of every branch, or\nof a few; a support tool reads a customer's rentals wherever they started. The isolation must not\nget a hole for it.\n\n**In NestJS.** Turning a global filter off (`filters: { tenant: false }` in MikroORM) where the code\nneeds it; nothing asks for a permission or logs it.\n\n**What Leyyo offers.** `repo.across(options?)` gives a read-only view over every isolation, or a\ngiven set (`{ isolations: [{ branch: 'velo-istanbul' }, { branch: 'velo-kobenhavn' }] }`): `find`,\n`get`, `getMany`, `exists`, `list` and `lookups`. Every call asks `permissionCheck` for\n`<entity FQN>:across` with no fallback (a service without a security hook refuses it,\n`AcrossDeniedError`) and is logged (`info`) with the caller and what it read. There are no writes.\n\n```ts\nconst fleet = rentals.across({\n  isolations: [{ branch: 'velo-istanbul' }, { branch: 'velo-kobenhavn' }],\n});\nconst low = await fleet.list({ where: [{ name: 'batteryPercent', op: 'lt', values: [20] }] });\n```\n\n**What it brings.**\n\n- Crossing the isolation is visible in the code, permission-checked and logged.\n- The query filter of the call (the record rules) still applies; only the isolation is crossed.",
           "labels": [{ "id": "entity-u74", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -18815,7 +18874,7 @@
           "slug": "entity-u587",
           "title": "A job writes a record of a tenant: `entityContext.runIn` (2026-11-26)",
           "isPlanned": false,
-          "line": 1223,
+          "line": 1224,
           "body": "**Situation.** A job closes the overdue rentals of each tenant at night, and a timeout of a state\nmachine moves a record of a tenant days after the call that set it; neither runs in a call that\nnames the tenant, so the isolation readers find nothing and every write fails closed.\n\n**What Leyyo offers.** `entityContext.runIn({ tenant }, work)`: inside `work` the repositories read,\nwrite and key records in the given isolation, through every await; outside it nothing changes.\n`readIn` and `stateIn` read in a given isolation; `runIn` covers the writes too.\n\n**What it brings.**\n\n- Jobs and event handlers write isolated records without a fake call context.\n- The isolation stays explicit at the place that knows it, and ends with the work.",
           "labels": [
             {
@@ -18839,7 +18898,7 @@
           "slug": "entity-u75",
           "title": "A trash component (2026-12-19, todo entity-24)",
           "isPlanned": false,
-          "line": 1240,
+          "line": 1241,
           "body": "**Situation.** A bike shop removes a few thousand records a day. Each leaves a tombstone in the\nsearch index, so a late document of the record does not bring it back; nothing ever deleted the\ntombstones, and after a year the tombstone index was larger than the index of the bikes. The trash\nitself was purged by the worker of the relations, so a service with no relations to follow had to\nrun a worker only for that.\n\n**In NestJS.** Soft delete is a column of the ORM (`@DeleteDateColumn`); what removes old rows for\ngood, and what cleans a search index after them, is a cron job each project writes.\n\n**What Leyyo offers.** `@leyyo/entity-trash`, a workspace of its own: `EntityTrash` is a loop the\nlifecycle starts (`entityLoops.add(new EntityTrash({ tombstones: [search] }))`). Every round it\nremoves the records marked deleted that waited their time (`repo.purgeTrash()` of every repository) and deletes\nthe tombstones older than `SearchTombstoneSettings.retentionDays` (7 days), of entities with and\nwithout a trash, through `purgeTombstones` of the hook of `searchIndexHook`.\n\n**What it brings.**\n\n- The tombstone index stays as large as a week of removals, not as the life of the service.\n- A tombstone lives by its own age: long enough for an event delivered again, whatever the\n  wait of the purge is.\n- The trash has a loop of its own; a worker is for the relations.\n- `trash.tick(deadline)` does the same at a platform cron, without timers.",
           "labels": [
             {
@@ -18891,7 +18950,7 @@
           "slug": "entity-u986",
           "title": "Two pods never write one record to search at the same moment (2026-12-19, todo entity-24)",
           "isPlanned": false,
-          "line": 1267,
+          "line": 1268,
           "body": "**Situation.** Two pods feed the search index. One reads the stored document of a bike for\nrevision 7 and is paused; the other writes revision 8; the first wakes up and writes revision 7\nover it. The bike is found under its old name until its next change.\n\n**In NestJS.** The search write is the application's code; ordering it across pods needs a lock or\nthe versioning of one engine, written per project.\n\n**What Leyyo offers.** `searchIndexHook(engine, { writeTurn: searchWriteTurn() })`, with\n`searchWriteTurn` of `@leyyo/entity-trash/lock`: the read of the stored revision and the write of\na record run under a lock of `@leyyo/lock` per record, on any lock store and any of the search\nengines. A write that cannot get its turn in time fails, and its event is tried again.\n\n**What it brings.**\n\n- The same on every search engine: no engine needs conditional writes.\n- Opt-in: a service with one feeder pays nothing.\n- The base package knows a function, not the lock package.",
           "labels": [
             {
@@ -18929,7 +18988,7 @@
           "slug": "entity-u607",
           "title": "A stored record with its system fields typed: `Stored<T>` (2026-11-26)",
           "isPlanned": false,
-          "line": 1289,
+          "line": 1290,
           "body": "**Situation.** The repository writes `createdAt`, `createdBy`, `updatedAt`, `updatedBy` and\n`_revision` on every record, but an entity class declares only its own fields, so\n`(await bikes.get(id))._revision` was `unknown` and a class had to write\n`declare readonly _revision: number` to send the revision back with an edit.\n\n**What Leyyo offers.** `Stored<T>` of `@leyyo/entity-types`, `T` with its system fields typed as\nstored (`StoredFields`). The reads and writes of a repository (`find`, `get`, `getMany`, `findBy`,\n`getBy`, `list`, `listInternal`, `insert`, `update`, `replace`, `upsert`, `setInternal`, `readIn`\nand the reads of `across()`) give it (`StoredRecord`). It is additive: a `Stored<Bike>` is still a\n`Bike`, so code that takes a `Bike` compiles as before; a repository without a class (`Repo`,\ndocuments of any shape) gives the system fields as optional, so casts written before\n(`doc as { id: string }`) compile too.\n\n**Why.** The repository knows these fields are there; the type should say so, instead of every\nentity class repeating it.",
           "labels": [
             {
@@ -18953,7 +19012,7 @@
           "slug": "entity-u618",
           "title": "Field errors of the before hooks in one 422 (2026-11-27)",
           "isPlanned": false,
-          "line": 1309,
+          "line": 1310,
           "body": "**Situation.** An order takes a coupon code, and only the coupon service knows whether the code\nis valid; a basket checks the stock of each line. The input pipeline checks types and rules that\nneed nothing but the value; a check that needs a fetch runs in `beforeInsert` / `beforeUpdate`,\nand there it could only throw one error: not on a field path (`$.couponCode`) and not together\nwith the write's other field errors, so a form learned of them one round trip at a time.\n\n**What Leyyo offers.** The hooks get a collector: `issues.add('$.couponCode', new\nInvalidCouponError({ code }))`. The repository throws every error as one `ValidationError` (422),\ntogether with the errors of the input pipeline, before the store is touched; the body is the one\nof the input pipeline's 422 (one item per error, its `path` in its params). One error class per\nkind, with the field in its params. A field the pipeline refused is left out of the record the\nhook sees (`issues.has('$.qty')` tells it), so the hook never reads a value of a wrong type. A\nhook may still throw to refuse the whole write. It lives in the base repository, so it works on\nevery store, and the shared store suite checks it on each one.\n\n**What it brings.**\n\n- A form gets every wrong field of a write at once, the fetched checks among them.\n- The hook stays the one place of a write's checks, whoever calls the repository (a route, a\n  job, an event handler).\n\n**NestJS.** Such checks live in the service by hand and throw one exception; class-validator's\nasync constraints run per value and need a container for their dependencies (`useContainer`, the\nlong-standing nest#528), and their errors are not joined with a check written in the service.",
           "labels": [
             {
@@ -19005,7 +19064,7 @@
           "slug": "entity-u619",
           "title": "Time-ordered ids: UUID version 7 (2026-11-27)",
           "isPlanned": false,
-          "line": 1338,
+          "line": 1339,
           "body": "**Situation.** Random ids (UUID version 4) land anywhere in a B-tree index, so every insert\nsplits pages of a clustered primary key (MySQL InnoDB above all) and the records keep no order of\ncreation.\n\n**What Leyyo offers.** `ids: 'uuid'`, the default, makes a UUID version 7 (RFC 9562, the `v7` of\n`@leyyo/util-uuid`): it starts with the time, so new ids go into the index in order and sort\nroughly by creation. Records made before keep their version 4 ids; both are UUIDs of the same\nform, so reads, lookups, relations and the code check take either.",
           "labels": [
             {
@@ -19029,7 +19088,7 @@
           "slug": "entity-u641",
           "title": "A missing repository fails the start, not the first call (2026-11-27)",
           "isPlanned": false,
-          "line": 1351,
+          "line": 1352,
           "body": "**Situation.** Velo's catalog service serves `/bikes` and embeds brands. The file of `BrandRepo`\nis never imported (a refactor moved it), so no repository of `Brand` is ever made. The service\nstarts and reports ready; the first write of a bike with a brand fails with a 500 in production.\nThe same happens to every route of `/bikes` when the file of `BikeRepo` is the one left out.\n\n**In NestJS.** A provider that is not in a module fails the start with an injection error, but a\nrepository found at runtime (by entity name, through a registry or `getRepository`) fails only on\nthe call that asks for it.\n\n**What Leyyo offers.** Two checks in verify hooks (`@OnVerify` of `@leyyo/core`), which run after\nevery `@OnReady` hook and the loads those defer, before the application reports `running`; a\nremote or a repository that the application registers in its own `@OnReady` hook counts, whatever\nthe order of the hooks. `EntityControllerHost` of `@leyyo/entity-http` checks that the entity of every\n`EntityController` has its repository (`leyyo.entity.no-repository`); `EntitySourceHost` of\n`@leyyo/entity` checks that every relation target of a repository has a repository or a remote\n(`leyyo.entity.no-lookup-source`). Both join the application when the package is imported; the\nerror's fix names the module to import.\n\n```ts\n// src/main.ts\nimport './catalog/brand.repo'; // without it the start fails with leyyo.entity.no-lookup-source\n```\n\n**What it brings.**\n\n- A missing repository shows on the developer's machine and in the deploy's start, never on a\n  user's first call.\n- The error names the entity, the field and the target, and says how to fix it.\n- A check never runs before the registrations it checks: a ready hook listed after it cannot make\n  it fail.",
           "labels": [
             {
@@ -19074,7 +19133,7 @@
           "slug": "entity-u649",
           "title": "The outbox relay and the trash purge on a platform cron (2026-11-28)",
           "isPlanned": false,
-          "line": 1386,
+          "line": 1387,
           "body": "**Situation.** A service runs on an edge runtime (Cloudflare Workers) or as a Kubernetes CronJob:\nnothing runs between two calls, so the relay's loop and the trash purge never come round,\nand the outbox fills while the trash is never emptied.\n\n**In NestJS.** `@nestjs/schedule` runs `@Cron` and `@Interval` methods on timers of a long-lived\nprocess; on a cron platform the application writes its own entry point that calls each job by\nhand, with no deadline and no shared order.\n\n**What Leyyo offers.** `EntityLoopHost` adds the round `leyyo.entity.loops` to `scheduledRounds`\nof `@leyyo/core`; the platform's handler calls `scheduledRounds.run({ at, cron, deadline,\nwaitUntil })`, and every loop added with `entityLoops.add` is ticked once (`tick` is required on\nan `EntityLoop`): `relay.tick(deadline)` drains the outbox batch by batch, `worker.tick(deadline)`\npurges the trash at most once per `TrashSettings.intervalMs`. Under `isolateBackgroundWorkHost`\nthe ticks are the only way the loops run: a started loop runs no round of its own there. The\none-time job of `new EntityWorker({ encryptsStored: true })` runs at the ticks there too, within\nthe deadline, each tick going on after the last record the one before handled.\n\n```ts\nconst worker = new EntityWorker();\nentityLoops.add(worker);\nEntityOutbox.create()\n  .configure({ handlers: [worker] })\n  .attach(); // without a broker\n// in the Workers `scheduled` handler\nawait scheduledRounds.run({ at: new Date(controller.scheduledTime), cron: controller.cron });\n```\n\n**What it brings.**\n\n- One setup for a long-lived pod and a cron platform: a started loop does nothing at a tick, so\n  the same code runs both ways without doing the work twice.\n- No work starts after the deadline of the invocation; what is left goes at the next tick.\n- A failed tick is logged and the other loops still run; the purge keeps its interval even when\n  the cron ticks every minute.",
           "labels": [
             {
@@ -19105,7 +19164,7 @@
           "slug": "entity-u650",
           "title": "A client per request is never kept by a record store (2026-11-28)",
           "isPlanned": false,
-          "line": 1425,
+          "line": 1426,
           "body": "**Situation.** A SQL database or a document store runs with a client per request\n(`connectionScope: 'request'`), because the runtime forbids reusing a socket across requests. An\nentity adapter that keeps the driver's client beyond a request (a statement, a transaction's\nconnection) would use the socket of a finished request and fail at random.\n\n**In NestJS.** TypeORM and Mongoose keep one pool for the process; a client per request is wired\nby hand, and nothing tells a repository that the client it holds belongs to a request.\n\n**What Leyyo offers.** `store.connectionScope` tells the scope of the store's connection, and an\nadapter lists the scopes it runs on (`connectionScopes`, `process` only today). A connection\nwhose scope its adapter does not run stops the start with `leyyo.record.store.unsupported-scope`,\nwhich names the store, the adapter, the scope and the scopes it runs on.\n\n**What it brings.**\n\n- The mismatch shows at the start, before the connection is opened, never as a broken socket on\n  a user's call.\n- An adapter made for a client per request says so in one getter; the others stay safe without a\n  change.",
           "labels": [
             {
@@ -19129,7 +19188,7 @@
           "slug": "entity-u667",
           "title": "The kind of a relation, written out and never stored (2026-12-02)",
           "isPlanned": false,
-          "line": 1449,
+          "line": 1450,
           "body": "**Situation.** Velo's sales service draws its model for a review: an order has a company, a\ncompany profile belongs to exactly one company, an order has tags. The reviewer asks which side is\n\"many\", and where a company's orders are; the answer is only in the developers' heads, and a\n`kind: 'one-to-one'` option written next to the relation would one day disagree with the `@Unique`\nthat really makes it one.\n\n**In NestJS.** TypeORM asks for the kind as the decorator itself (`@ManyToOne`, `@OneToOne`,\n`@OneToMany`, `@ManyToMany`), and the uniqueness of a one-to-one is a separate `@JoinColumn` and\nindex that may not match it; Mongoose has no kind at all, only `ref`.\n\n**What Leyyo offers.** The kind follows from what is stored: `@Relation(() => Company)` is\n`many-to-one`, with `@Unique()` `one-to-one`, with `isMany: true` `many-to-many`. The side that\nis not stored is named with `@Inverse(() => Order, 'company') orders` on `Company`, read as\n`one-to-many`. The kind is in the definition (`relation.kind`), the graph's edges, the models\nannounced to the entity hooks and the JSON Schema of the field\n(`x-leyyo.relation: { target, kind, role }`), so OpenAPI shows it with no extra work. An inverse\nthat names a field that is no relation back to its entity stops the start\n(`leyyo.entity.invalid-inverse`).\n\n**What it brings.**\n\n- One source for the kind: the option that makes a relation unique is the one that makes it\n  one-to-one.\n- Documents, diagrams and generated clients see both sides of a relation, the stored and the\n  inverse one, without a join table or a second copy of the ref.\n- A typo in an inverse shows at the start, not as an empty list in a diagram.",
           "labels": [
             {
@@ -19181,7 +19240,7 @@
           "slug": "entity-u668",
           "title": "A parent owns its children: `role: 'parent'` (2026-12-02)",
           "isPlanned": false,
-          "line": 1480,
+          "line": 1481,
           "body": "**Situation.** An order line belongs to its order: when the order goes to the trash its lines go\nwith it, and a line follows its order's ref. A line's tag is only an association. Both are\n`@Relation`s, and the developer spelled `onDelete: 'cascade', mode: 'current'` on every line-like\nrelation, while a reader of the model could not tell ownership from a peer that happens to\ncascade. A folder tree had the same problem with its `parent`.\n\n**In NestJS.** TypeORM's `onDelete: 'CASCADE'` and `cascade: true` are database and save options;\nnothing says which side owns the other, and a tree needs `@Tree` with its own tables or columns.\n\n**What Leyyo offers.** `@Relation(() => Order, { role: 'parent' })`, seen from the child, `peer` by\ndefault. A parent defaults `onDelete` to `cascade` and `mode` to `current`; the options given win\n(`{ role: 'parent', onDelete: 'keep' }` keeps a line whose order is gone). A parent is single. A\nparent relation to the same entity is a tree, with `@Inverse(() => Folder, 'parent') children`\nfor the other side. The role is in the definition, the graph, the announced models and the JSON\nSchema next to the kind.\n\n**What it brings.**\n\n- Ownership is said once, by name; the delete and follow behaviour come with it.\n- Documents and diagrams draw a part of a whole apart from an association.\n- A tree is a plain relation: trashing a node trashes its subtree, with no tree\n  tables.",
           "labels": [
             {
@@ -19226,7 +19285,7 @@
           "slug": "entity-u952",
           "title": "Quantities in every unit of their kind (2026-12-18, todo entity-654)",
           "isPlanned": false,
-          "line": 1507,
+          "line": 1508,
           "body": "**Situation.** A shop sells parcels weighed in kilograms and in pounds, fabric by the metre and by\nthe yard. A list sorted by weight, a filter \"under 5 kg\" or a report of the total weight needs one\nunit, but every record keeps the unit it was entered in.\n\n**In NestJS.** Nothing built in: a service converts by hand before it writes (often into a second\ncolumn), or every query converts with a `CASE` per unit; libraries such as `convert-units` only\nconvert values.\n\n**What Leyyo offers.** `@Units('weight')` on a field of the entity: clients write\n`{ unit: { id: 'lb' }, quantity: 1 }`, the repository stores the quantity in every unit of the\nkind (`values`), at fixed factors, on every write of the field. The kinds `weight`, `length`,\n`volume` and `area` and their units are literals of `@leyyo/entity-types`, shared with front ends;\n`unitTable` converts at the same factors.\n\n**What it brings.**\n\n- Lists, filters and reports use one unit (`weight.values.kg`) whatever unit a record was entered in.\n- The unit the user entered stays as entered, with its quantity.\n- A wrong unit is `InvalidUnitError` (422), never a silent conversion.",
           "labels": [
             {
@@ -19271,7 +19330,7 @@
           "slug": "entity-u953",
           "title": "Entities on SQLite, with no server (2026-12-18, todo entity-551)",
           "isPlanned": false,
-          "line": 1531,
+          "line": 1532,
           "body": "**Situation.** A tutorial, a tool or a small service of one process wants entities (refs, trash,\nhistory, unique keys) but no database server: no container to start, no password to set. The\nrentals tutorial of the site used plain `@leyyo/sql-sqlite` with migrations for lack of a store.\n\n**In NestJS.** TypeORM or Prisma on SQLite, with an entity class per table and migrations for its\ncolumns; the repository logic (soft delete, revisions, outbox) is the application's own.\n\n**What Leyyo offers.** `@leyyo/record-sqlite` (leyyo/record-mono): the record store on SQLite over\n`@leyyo/sql-sqlite`, the built-in `node:sqlite`, so nothing native to install.\n`SqlSqlite.create('main').configure({ file: './data/app.db' }).attach()` and\n`SqliteRecordStore.create().attach()` are the whole setup; a test takes `':memory:'`. A collection\nis a table `(key, value JSON text, cas)`; conditions, orders and groups run in SQLite's JSON\nfunctions; unique keys are expression indexes; a transaction holds the one connection, so the\nrepository's write, its unique keys, trash and outbox event go in together.\n\n**What it brings.**\n\n- The same entities and repositories as on PostgreSQL, so an application moves to a server store by\n  changing two lines of setup.\n- Tests of the repositories without a container: the shared record suites and the repository tests\n  of `@leyyo/entity` pass on a database in memory.\n- Its limits are stated, not hidden: one process writes at a time (a transaction holds the\n  database), claims take the CAS loop, and a list index makes nothing.",
           "labels": [
             {
@@ -19330,7 +19389,7 @@
           "slug": "entity-u960",
           "title": "An encrypted value that cannot be moved to another record (2026-12-18, todo protect-5)",
           "isPlanned": false,
-          "line": 1559,
+          "line": 1560,
           "body": "**Situation.** A clinic keeps the IBAN of each patient encrypted. Someone with write access to the\ndatabase (a support tool, a leaked replica credential) copies the payload of a rich patient's IBAN\ninto their own record of the same clinic, so refunds go to that account; the payload is genuine,\nso it decrypts.\n\n**In NestJS.** Column encryption (TypeORM transformers, Prisma middleware) encrypts the value\nalone; nothing ties it to its row, so a copied cipher text decrypts anywhere the key is.\n\n**What Leyyo offers.** The payload of an `@Encrypted` field is bound to its record: the record id\nis the last purpose of its chain, after the entity, the field and the isolation values, so a copy\nin another record fails with `ProtectedPayloadInvalidError`. Records written before are read as\nthey are; their next write, or one run of `encryptStored` after the deploy, binds them.\n\n**What it brings.**\n\n- A payload is good for one field of one record of one tenant, and nowhere else.\n- The migration is the job the application already runs for encrypted fields, in place, under\n  the CAS of each record, without hooks and without moving `updatedAt`.",
           "labels": [
             {
@@ -19375,7 +19434,7 @@
           "slug": "entity-u961",
           "title": "Finding a record by a value that is stored encrypted (2026-12-18, todo protect-45)",
           "isPlanned": false,
-          "line": 1582,
+          "line": 1583,
           "body": "**Situation.** A CRM keeps a customer's e-mail address encrypted, but the support desk types an\naddress to find the customer, and an import looks up the existing customer by it.\n\n**In NestJS.** Either the address is kept in clear next to the cipher text, or the application\nadds a hash column by hand, often an unkeyed SHA-256 that anyone with the table reverses by\nhashing the addresses they know, and keeps it in step with the key rotation itself.\n\n**What Leyyo offers.** `@Encrypted({ isSearchable: true })`: every write keeps a blind index of\nthe value (an HMAC under a key of the same ring, narrowed by the entity, the field and the\ntenant), and a list filter `eq`, `in`, `not-eq` or `not-in` of the field is turned into a filter\nof the index under every key not revoked, so a record indexed before a rotation is still found.\n`encryptStored` adds the index to records written before the field became searchable.\n\n**What it brings.**\n\n- Exact search on a value the store never holds in clear; a stolen table alone gives no address\n  back, since an index cannot be tried without the data key.\n- The same keys, rotation and revocation as the payload; no second secret to keep.\n- Its limits are stated: equal values show as equal, other operators and sorting are refused,\n  and the application stores one spelling of a value.",
           "labels": [
             {
@@ -19413,7 +19472,7 @@
           "slug": "entity-u967",
           "title": "Telling a customer that the order shipped, on the channels they chose (2026-12-18, todo entity-23)",
           "isPlanned": false,
-          "line": 1607,
+          "line": 1608,
           "body": "**Situation.** When an order ships, its customer gets a notice in the app's inbox and, if they\nturned it on, a mail; the shop's staff get a mail. The notice must go when the order really\nshipped (not for a write that rolled back) and must not be lost when the mail server is down.\n\n**In NestJS.** No notification system: an event emitter or a queue job is fired after the save,\noutside its transaction, so a crash in between loses it, and each channel and the user's choice\nof channels are written by hand.\n\n**What Leyyo offers.** A class per notification (`EntityNotification`, as Laravel's) with its\nchannels and its content per channel; `ctx.notify(recipients, notification)` from a record hook\nwrites one delivery per recipient and chosen channel into the outbox, in the write's transaction\nfrom a `before*` hook. `notifier` hands each delivery to its channel at least once, each with an\nid to send it once; `InboxNotificationChannel` keeps an inbox in the record store with paging,\nunread counts and read marks, and mail, SMS or websocket packages add their channels.\n\n**What it brings.**\n\n- A notice goes only for a committed write, and survives a crash or a channel that is down.\n- One channel that fails holds back only its own deliveries.\n- The recipient chooses the channels; the notification decides what each one shows.",
           "labels": [
             {
@@ -19458,7 +19517,7 @@
           "slug": "entity-u969",
           "title": "A search server that ignores the hidden fields of a caller (2026-12-18, todo entity-731)",
           "isPlanned": false,
-          "line": 1632,
+          "line": 1633,
           "body": "**Situation.** HR staff may not see the salary band of an employee, but they search the employee\nlist by text. The search is answered by a server of another team, which may not know of the hidden\nfields: if it searched the band too, the records it returned for \"platinum\" would tell the band.\n\n**In NestJS.** Field rules and the search engine are separate; nothing makes sure the search kept\nout what the caller may not see.\n\n**What Leyyo offers.** The repository hands the search the hidden paths and takes its ids only\nwhen the answer says it kept the search outside them (`isNarrowed: true`, which the built-in\n`searchIndexHook` sets); otherwise the search is refused as a search the caller may not make, and\na developer warning names the entity.\n\n**What it brings.**\n\n- A search answerer that is not up to date fails closed, never shows a hidden value.\n- Works through a transport, since the promise travels in the answer.\n- Records indexed before the security package was installed have no texts by field, so such a\n  caller does not find them: the first such search of the entity logs one warning that names\n  `repo.reindex()`, once per entity (decided by the user, 2026-12-23).",
           "labels": [
             {
@@ -19496,7 +19555,7 @@
           "slug": "entity-u983",
           "title": "A search of several words by a caller with hidden fields (2026-12-19, todo entity-731)",
           "isPlanned": false,
-          "line": 1656,
+          "line": 1657,
           "body": "**Situation.** HR staff may not see the notes of an employee. They search \"ela gold\": Ela's name\nis in one field, her band `gold` in another, both fields they see. The search found nothing: for\nsuch a caller the texts are kept field by field, so the hidden ones can be left out, and no single\nfield held both words. A caller who sees every field found her.\n\n**In NestJS.** The search engine and the field rules do not know each other; a search that honours\nhidden fields is written by hand.\n\n**What Leyyo offers.** `searchIndexHook` searches such a text word by word: the records of the\nrarest word, kept while every other word stands in a field of theirs the caller sees. \"ela gold\"\nfinds Ela; \"ela falcon\", where `falcon` stands only in her hidden note, finds nothing.\n\n**What it brings.**\n\n- A caller with hidden fields searches like everybody else, on the fields left to them.\n- A hidden field still never answers: a word found only there does not count.\n- It needs nothing of the engine, so it is the same on every one of them.",
           "labels": [
             {
@@ -19520,7 +19579,7 @@
           "slug": "entity-u984",
           "title": "The central application knows which entity lives where (2026-12-19, todo entity-962)",
           "isPlanned": false,
-          "line": 1678,
+          "line": 1679,
           "body": "**Situation.** A central application names the entities its consumers follow (a history\nconsumer the application attaches, for one). It had no list to name them from: a service\ndeclared its views, not its entities.\n\n**What Leyyo offers.** At start every service sends `entity.declared` with `entities`, the FQNs of\nits repositories, next to its views. The central application makes its list of followed\nentities of it, and tells its consumers when a service comes with a new one.\n\n**What it brings.**\n\n- A new entity is known to the central application without a deploy of its consumers or a change\n  of their settings.\n- One declaration for every central product that needs to know the entities of a service.",
           "labels": [
             {
@@ -19544,7 +19603,7 @@
           "slug": "entity-u985",
           "title": "A history value cannot be read as a record value (2026-12-19)",
           "isPlanned": false,
-          "line": 1696,
+          "line": 1697,
           "body": "**Situation.** The email of a customer goes into the history protected. Were its purpose one\ndotted text, `entity.history.<FQN>.email`, the record payload of an entity named `history.<FQN>`\nwould share it; someone who may write the store could move a payload from one to the other and\nhave it opened there.\n\n**What Leyyo offers.** A history value is protected with a chain of purposes of its own: `entity`,\n`history`, the FQN, the field, then the isolation values. `@leyyo/protect` keeps the parts of a\nchain apart, so no FQN with dots makes the purposes of another kind of payload. A history\nconsumer the application attaches opens the values with the same chain, and a record is read with its\nchain only: a payload of one dotted purpose opens nowhere.\n\n**What it brings.**\n\n- A value written today shares its purposes with no other kind of payload.\n- One rule for every reader: the chain, nothing else (entity-t725).",
           "labels": [
             {
@@ -19557,7 +19616,7 @@
                   "name": "a protected history value has purposes of its own, a chain: neither one dotted purpose nor a record payload opens it",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 234
+                  "line": 230
                 },
                 {
                   "id": "entity-t725",
@@ -19575,7 +19634,7 @@
           "slug": "entity-u1004",
           "title": "Two writes that must happen together (2026-12-23, todo entity-778)",
           "isPlanned": false,
-          "line": 1716,
+          "line": 1717,
           "body": "**Situation.** Velo swaps the prices of two bikes: the first update goes through, the second\nnames a bike that is not there. The first price stays changed, and the history keeps an entry of\na swap that never happened as a whole.\n\n**In NestJS.** `dataSource.transaction(async (manager) => ...)` of TypeORM rolls both back; an\naudit package that writes on a connection of its own still keeps an entry of the first.\n\n**What Leyyo offers.** `repositories.transaction` over one record store: every write a repository\nof the store makes inside the work commits with the others or not at all, with its unique keys\nand its outbox events.\n\n```ts\nawait repositories.transaction(async (tx) => {\n  const bikes = tx.of(Bike);\n  await bikes.update(first, { price: secondPrice });\n  await bikes.update(second, { price: firstPrice });\n});\n```\n\n**What it brings.**\n\n- After a failed second write the first does not stay, and neither does its lifecycle event (when\n  something reads it), so a history consumer has no entry of it (entity-t990).\n- Events, `after*` hooks and the caches learn the writes only once they are committed\n  (entity-t989, entity-t991, entity-t999).\n- A record written in the work is read there as written: an order and its lines go in together\n  (entity-t992).\n- A write of another store, or a store without transactions, is a clear developer error, never\n  a transaction in name only (entity-t995, entity-t996).\n\n**Why it is shaped this way.** Every write was a store transaction already, with its events in\nthe outbox of the same store; joining them into one needs no second mechanism and keeps \"the\nevent leaves only if the record stayed\" for several records too. The stores have no two-phase\ncommit, so one transaction is one store.\n\nentity-t995, entity-t996, entity-t997, entity-t998, entity-t999",
           "labels": [
             {
@@ -19588,42 +19647,42 @@
                   "name": "the writes of several records commit together, each with its events; the work returns its value",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 153
+                  "line": 150
                 },
                 {
                   "id": "entity-t990",
                   "name": "after a failed second write the first does not stay, nor its event (its history entry), nor its unique key",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 170
+                  "line": 167
                 },
                 {
                   "id": "entity-t991",
                   "name": "the after hooks run once the transaction committed, in the order of the writes, and never after a rollback",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 189
+                  "line": 186
                 },
                 {
                   "id": "entity-t992",
                   "name": "a record written in the transaction is read by its id as written there: a second write of it and a relation to it work",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 207
+                  "line": 204
                 },
                 {
                   "id": "entity-t993",
                   "name": "a write the store refused ends the transaction though the work catches it; one refused before it wrote does not",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 222
+                  "line": 219
                 },
                 {
                   "id": "entity-t994",
                   "name": "a unique value taken inside the transaction is the conflict of its field and rolls everything back",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 244
+                  "line": 241
                 }
               ]
             }
@@ -19634,7 +19693,7 @@
           "slug": "entity-u1005",
           "title": "A discount on every bike of a category (2026-12-23, todo entity-778)",
           "isPlanned": false,
-          "line": 1756,
+          "line": 1757,
           "body": "**Situation.** Velo gives ten percent on every city bike. The service lists the bikes and calls\n`update` in a loop it wrote itself: paging, the records that change while it runs, and stopping\nat shutdown are its own business.\n\n**In NestJS.** `repository.update({ category: 'city' }, { discount: 10 })` of TypeORM is one\nstatement: fast, but no subscriber sees the rows, so no audit entry and no event per record.\n\n**What Leyyo offers.** `repo.updateMany(filter, patch)`: a bulk job that changes every record a\nlist filter matches, each with a full `update` of its own.\n\n```ts\nconst count = await bikes.updateMany(\n  { where: [{ name: 'category', op: 'eq', values: ['city'] }] },\n  { discount: 10 },\n);\n```\n\n**What it brings.**\n\n- One `record-updated` per record, so the history, the search and the caches follow every bike\n  (entity-t1000).\n- The rules of a write hold for each record: field rules, hooks, unique values.\n- A filter is required, so no call changes every record by accident (entity-t1001).\n- Inside `repositories.transaction` it is all or none; on its own what was written before an\n  error stays (entity-t1002, entity-t1003).",
           "labels": [
             {
@@ -19647,28 +19706,28 @@
                   "name": "changes every record the filter matches, each with an event and a revision of its own; the others stay",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 347
+                  "line": 344
                 },
                 {
                   "id": "entity-t1001",
                   "name": "a filter without a search text and conditions is refused; a filter is checked like the filter of a list",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 367
+                  "line": 364
                 },
                 {
                   "id": "entity-t1002",
                   "name": "a failure ends the job and what was written stays; inside a transaction all the updates roll back with it",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 376
+                  "line": 373
                 },
                 {
                   "id": "entity-t1003",
                   "name": "inside a transaction every update commits with the other writes, one event per record",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/transaction.test.ts",
-                  "line": 397
+                  "line": 394
                 }
               ]
             }
@@ -19679,7 +19738,7 @@
           "slug": "entity-u1117",
           "title": "A subscriber that follows one location (2026-12-24)",
           "isPlanned": false,
-          "line": 1786,
+          "line": 1787,
           "body": "**Situation.** Every Velo branch runs a screen of the bikes that stand there. It subscribes to the\nbikes' events and wants only its own: those that arrive, change status, or leave.\n\n**In NestJS.** A TypeORM subscriber sees `databaseEntity` and `entity` inside the process; what goes\nto the broker is written by hand per event. Too little, and every consumer calls back for the\nrecord, which may have changed again; the whole record, and private fields leave with it.\n\n**What Leyyo offers.** `@InEvent()` on the few fields others decide by.\n\n```ts\n@Entity('velo.catalog.Bike', { mode: 'current' })\nclass Bike {\n  @Field('leyyo.core.PlainText')\n  @InEvent()\n  status!: string;\n  @Field('object')\n  @Relation(() => Branch)\n  @InEvent()\n  location!: { id: string };\n  @Field('leyyo.core.PlainText | undefined')\n  note?: string;\n}\n// bikes.update(id, { location: { id: 'velo-izmir' } }) leaves on velo.catalog.bike.record-updated:\n// { ..., fields: ['location'],\n//   current: { status: 'free', location: { id: 'velo-izmir' } }, previous: { location: { id: 'velo-istanbul' } } }\n```\n\n**What it brings.**\n\n- The values come in every event, also unchanged, so a subscriber decides without a call back\n  (entity-t1112).\n- The old value comes too when it changed: the screen of Istanbul hears the bike leave\n  (entity-t1113).\n- No event for the mark alone: without a reader a write is its record (entity-t1114).\n- A `@Pii`, `@Secret` or `@Encrypted` field is refused, so no private value leaves by a mark\n  (entity-t1115).\n- The marked fields stand in the manifest and the announced model: a removed one is seen as the\n  breaking change it is (entity-t1116).",
           "labels": [
             {
@@ -19755,11 +19814,84 @@
           ]
         },
         {
+          "id": "entity-u1194",
+          "slug": "entity-u1194",
+          "title": "Who looked at this record (`entities.hook({ reads })`, 2026-12-26)",
+          "isPlanned": false,
+          "line": 1834,
+          "body": "**Situation.** A clinic must show who opened a patient's file, from where and when. The writes are\nin the history; the reads leave no trace.\n\n**In NestJS.** An interceptor per route logs the URL. It does not see which records a list showed,\nand a read by another route or a job is missed.\n\n**What Leyyo offers.** `entities.hook({ reads: {} }, { models: [Patient] })`: every read through the\nrepository is kept, with the ids shown, the user, the address and the route.\n\n**What it brings.**\n\n- Off until someone reads it, and per entity: nothing is written for the rest (entity-t1189).\n- Lists name the records they showed, never the value that was looked for (entity-t1190).\n- A page that reads one record five times is one read (entity-t1191).\n- No read waits for its trace or fails with it (entity-t1192, entity-t1193).",
+          "labels": [
+            {
+              "id": "entity-u1194",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "entity-t1189",
+                  "name": "without a reader no read is kept; one declared for an entity keeps only its own",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/reads.test.ts",
+                  "line": 78
+                },
+                {
+                  "id": "entity-t1190",
+                  "name": "a list is one read with the ids it showed and the names of its filters, never a value",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/reads.test.ts",
+                  "line": 106
+                },
+                {
+                  "id": "entity-t1191",
+                  "name": "a record asked again in one call is one read; a missing one, a check of existence and what runs in withoutReads are none",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/reads.test.ts",
+                  "line": 116
+                },
+                {
+                  "id": "entity-t1192",
+                  "name": "a read never waits for its trace: reads are written together a second later",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/reads.test.ts",
+                  "line": 132
+                },
+                {
+                  "id": "entity-t1193",
+                  "name": "a store that takes no write fails no read, and the reads are written once it does",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/reads.test.ts",
+                  "line": 147
+                }
+              ]
+            },
+            {
+              "id": "entity-d1195",
+              "kind": "mistake",
+              "text": null,
+              "tests": [
+                {
+                  "id": "entity-t1189",
+                  "name": "without a reader no read is kept; one declared for an entity keeps only its own",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/reads.test.ts",
+                  "line": 78
+                },
+                {
+                  "id": "entity-t1190",
+                  "name": "a list is one read with the ids it showed and the names of its filters, never a value",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/reads.test.ts",
+                  "line": 106
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "entity-u76",
           "slug": "entity-u76",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 1833,
+          "line": 1856,
           "body": "- Named connections opened and closed by the lifecycle, with typed lazy injection: what\n  `TypeOrmModule` and `@InjectDataSource` give for the ORMs Nest wraps.\n- `native` access to the underlying driver, as a raw connection in Nest.\n- Index and DDL management for relational databases: the ORMs' migrations remain the stronger\n  tool there; Leyyo's entity layer keeps JSON documents and does not replace them.",
           "labels": [{ "id": "entity-u76", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -41633,7 +41765,7 @@
                   "name": "a taken key names its table and the columns of the detail, never the values; declared fields win",
                   "package": "@leyyo/sql-postgres",
                   "file": "workspaces/postgres/test/postgres.test.ts",
-                  "line": 127
+                  "line": 135
                 },
                 {
                   "id": "sql-t285",
@@ -43965,11 +44097,56 @@
           ]
         },
         {
+          "id": "websocket-u271",
+          "slug": "websocket-u271",
+          "title": "Closing the live pages of a person who was signed out (2026-12-26)",
+          "isPlanned": false,
+          "line": 774,
+          "body": "**Situation.** A user is signed out everywhere, but a page that is open keeps its WebSocket and goes\non getting live data until the browser is closed.\n\n**In NestJS.** The team joins each socket to a room of its user and calls\n`server.in(room).disconnectSockets()`; a socket that joined no room stays open, and on `ws` there\nare no rooms.\n\n**What Leyyo offers.** `userSignOut.everywhere(userId)` closes them on every pod; the server knows\nthe user of each connection from `caller.userId`.\n\n**What it brings.**\n\n- Nothing to join or to remember in a handler.\n- A connection that was opening at that moment is closed too.\n- When the other pods cannot be reached, the call says so instead of looking done.",
+          "labels": [
+            {
+              "id": "websocket-u271",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "websocket-t267",
+                  "name": "a sign-out everywhere closes every connection of the user and no other",
+                  "package": "@leyyo/websocket",
+                  "file": "workspaces/base/test/disconnect-user.test.ts",
+                  "line": 116
+                },
+                {
+                  "id": "websocket-t268",
+                  "name": "a connection that verified its user a moment before the sign-out is closed as it opens",
+                  "package": "@leyyo/websocket",
+                  "file": "workspaces/base/test/disconnect-user.test.ts",
+                  "line": 134
+                },
+                {
+                  "id": "websocket-t269",
+                  "name": "through the relay every pod closes its own; the message never reaches a browser, one of another shape is dropped",
+                  "package": "@leyyo/websocket",
+                  "file": "workspaces/base/test/disconnect-user.test.ts",
+                  "line": 150
+                },
+                {
+                  "id": "websocket-t270",
+                  "name": "with a relay that has not started, this pod closes its own and the call fails",
+                  "package": "@leyyo/websocket",
+                  "file": "workspaces/base/test/disconnect-user.test.ts",
+                  "line": 164
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "websocket-u29",
           "slug": "websocket-u29",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 774,
+          "line": 794,
           "body": "Some features work about as well in Nest, natively or with a well-known package, and need no story\nof their own:\n\n- Gateways on ws and on Socket.IO on the HTTP port, with per-message pipes, validation and guards.\n- Rooms on Socket.IO, and Socket.IO across pods with `@socket.io/redis-adapter`.\n- `@OnConnect` and `@OnDisconnect` and Nest's `handleConnection` and `handleDisconnect`.\n- Heartbeats and the payload size limit, as options of the libraries.",
           "labels": [{ "id": "websocket-u29", "kind": "use-case", "text": null, "tests": [] }]
         }

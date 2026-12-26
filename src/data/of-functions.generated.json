@@ -408,7 +408,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1102
+      "line": 1107
     },
     {
       "name": "conflictsOf",
@@ -418,7 +418,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1102
+      "line": 1107
     },
     {
       "name": "connectionOf",
@@ -508,7 +508,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1428
+      "line": 1437
     },
     {
       "name": "decoratorsOf",
@@ -518,7 +518,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1428
+      "line": 1437
     },
     {
       "name": "defaultSourceOf",
@@ -549,6 +549,36 @@
       "doc": "The classes whose records may be below a record of `cls` at some level.",
       "file": "workspaces/security/src/record-tree.ts",
       "line": 13
+    },
+    {
+      "name": "destroyOf",
+      "call": "MemorySessionStore#destroyOf",
+      "package": "@leyyo/caller-session",
+      "repo": "caller-mono",
+      "signature": "(userId: string) => Promise<number>",
+      "doc": "Forgets every session of the user (`SessionRecord.userId`).",
+      "file": "workspaces/session/src/store.ts",
+      "line": 59
+    },
+    {
+      "name": "destroyOf",
+      "call": "sessions.destroyOf",
+      "package": "@leyyo/caller-session",
+      "repo": "caller-mono",
+      "signature": "(userId: string) => Promise<number>",
+      "doc": "Ends every session of a user in every attached store.",
+      "file": "workspaces/session/src/sessions.ts",
+      "line": 326
+    },
+    {
+      "name": "destroyOf",
+      "call": "SessionStore#destroyOf",
+      "package": "@leyyo/caller-session",
+      "repo": "caller-mono",
+      "signature": "(userId: string) => Promise<number>",
+      "doc": "Forgets every session of the user (`SessionRecord.userId`).",
+      "file": "workspaces/session/src/store.ts",
+      "line": 59
     },
     {
       "name": "devComposeOf",
@@ -678,7 +708,7 @@
       "signature": "(owner: AnyClass, metadata: DecoratorMetadataObject) => AnyClass | undefined",
       "doc": "The entity a field of `owner` belongs to.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 290
+      "line": 289
     },
     {
       "name": "entriesOf",
@@ -808,7 +838,7 @@
       "signature": "(topic: string) => EntityEvent | undefined",
       "doc": "The event of a topic made by `eventTopic`, read from its last segment.",
       "file": "workspaces/base/src/entity-names.ts",
-      "line": 149
+      "line": 157
     },
     {
       "name": "eventsOf",
@@ -1418,7 +1448,7 @@
       "signature": "(id: string) => string",
       "doc": "The key of a session's record.",
       "file": "workspaces/session-records/src/records-session-store.ts",
-      "line": 75
+      "line": 77
     },
     {
       "name": "keyOf",
@@ -1828,7 +1858,7 @@
       "signature": "(topic: string, own?: Pick<BrokerNatsOptions, \"streamMaxAgeMs\" | \"dlqMaxAgeMs\">) => number",
       "doc": "How long the stream of a topic keeps a message, in milliseconds.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 532
+      "line": 535
     },
     {
       "name": "md5Of",
@@ -2108,7 +2138,7 @@
       "signature": "(ctx: HandlerContext) => Session",
       "doc": "The session of the call of `ctx`.",
       "file": "workspaces/session/src/sessions.ts",
-      "line": 280
+      "line": 310
     },
     {
       "name": "of",
@@ -2498,7 +2528,7 @@
       "signature": "(cls: AnyClass) => EntityDefinition",
       "doc": "The definition of an entity class.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 305
+      "line": 304
     },
     {
       "name": "of",
@@ -3656,7 +3686,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1538
+      "line": 1670
     },
     {
       "name": "shapeClassOf",
@@ -3826,7 +3856,7 @@
       "signature": "(topic: string) => string",
       "doc": "The stream of a topic.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 188
+      "line": 190
     },
     {
       "name": "stringOf",
@@ -4226,7 +4256,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4422
+      "line": 4563
     },
     {
       "name": "viewOf",

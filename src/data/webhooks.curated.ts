@@ -400,7 +400,7 @@ ${STOP}`,
     principles: ['single-source'],
     label: 'Replay and the lists',
     summary:
-      "`webhooks.replay(messageId, { endpointId })` sends a kept message again, with its `webhook-id`, so a receiver that kept it sees a repeat: to every endpoint of its owner that takes its type and is not disabled, or to one endpoint, which must be the message owner's. It makes new deliveries, due now, and answers their ids; the old ones stay as they were (a dead delivery is never brought back). An unknown message, or an endpoint of another owner, is `WebhookRecordNotFoundError` (404, `entity: 'message'` or `'endpoint'`). `webhooks.listDeliveries(filter, { limit, offset })` lists by `DeliveryFilter` (`owner`, `endpointId`, `messageId`, `status`; each given must match), the latest first, as a `DeliveryList` (`{ items, pagination }`; `limit` 1 to 100, 20 by default, corrected). A delivery (`WebhookDelivery`) has `status` (`DeliveryStatus`: `pending`, `failed`, `succeeded`, `dead`), `attempt`, `nextAt`, `lastStatus`, `lastError` and `doneAt`. `webhooks.findDelivery(id)` gives one. `webhooks.listAttempts(deliveryId)` gives its tries still kept, by their number (`WebhookAttempt`: `attempt`, `at`, `durationMs`, `status`, `error`, `responseHead`, the first 1 KiB of the answer); the sender removes attempts older than `attemptTtlMs` (7 days) every 10 minutes.",
+      "Messages and deliveries are removed `messageTtlMs` (30 days, since `@leyyo/webhook` 0.1.21) after a delivery succeeded or died; a message goes once none of its deliveries is left, and a delivery that still waits is never removed, however old. A removed message cannot be replayed, and a `key` it was emitted with sends again, so raise the setting when a key must hold longer. `webhooks.replay(messageId, { endpointId })` sends a kept message again, with its `webhook-id`, so a receiver that kept it sees a repeat: to every endpoint of its owner that takes its type and is not disabled, or to one endpoint, which must be the message owner's. It makes new deliveries, due now, and answers their ids; the old ones stay as they were (a dead delivery is never brought back). An unknown message, or an endpoint of another owner, is `WebhookRecordNotFoundError` (404, `entity: 'message'` or `'endpoint'`). `webhooks.listDeliveries(filter, { limit, offset })` lists by `DeliveryFilter` (`owner`, `endpointId`, `messageId`, `status`; each given must match), the latest first, as a `DeliveryList` (`{ items, pagination }`; `limit` 1 to 100, 20 by default, corrected). A delivery (`WebhookDelivery`) has `status` (`DeliveryStatus`: `pending`, `failed`, `succeeded`, `dead`), `attempt`, `nextAt`, `lastStatus`, `lastError` and `doneAt`. `webhooks.findDelivery(id)` gives one. `webhooks.listAttempts(deliveryId)` gives its tries still kept, by their number (`WebhookAttempt`: `attempt`, `at`, `durationMs`, `status`, `error`, `responseHead`, the first 1 KiB of the answer); the sender removes attempts older than `attemptTtlMs` (7 days) every 10 minutes.",
     examples: [
       {
         id: 'webhooks-replay',
@@ -940,6 +940,11 @@ export const WEBHOOK_SETTINGS_ROWS: readonly { name: string; value: string; does
     does: 'failing without a success before the endpoint is disabled (5 days)',
   },
   { name: 'attemptTtlMs', value: '604800000', does: 'how long attempts are kept (7 days)' },
+  {
+    name: 'messageTtlMs',
+    value: '2592000000',
+    does: 'how long a message is kept once its deliveries are done (30 days)',
+  },
   { name: 'maxBodyBytes', value: '262144', does: 'the largest body (256 KiB)' },
   {
     name: 'rotationMs',
