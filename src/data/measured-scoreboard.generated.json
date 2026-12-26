@@ -6865,10 +6865,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "none below 1000 parts vs `limits.files`, `limits.fields`",
+      "margin": "slight",
+      "figure": "413 for a second file as it comes, undeclared text fields dropped vs `limits.files`, `limits.fields` (400)",
       "tests": "nvl-t808, nvl-t818",
-      "tested": "2026-12-11, core 2.0.196"
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "upload-temp-file",

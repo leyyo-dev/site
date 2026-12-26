@@ -8864,7 +8864,7 @@
                   "name": "a route without @Input / @Output takes its types from the recorded signature, read at the first access",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 675
+                  "line": 719
                 }
               ]
             },
@@ -12420,7 +12420,7 @@
                   "name": "an @HttpApi class is a contract",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 499
+                  "line": 543
                 },
                 {
                   "id": "http-t173",
@@ -12514,14 +12514,14 @@
                   "name": "declared, a path parameter, else the query for GET and DELETE and the body otherwise",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 389
+                  "line": 433
                 },
                 {
                   "id": "common-t1159",
                   "name": "a cookie field keeps its name as given, the field name by default",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 459
+                  "line": 503
                 },
                 {
                   "id": "http-t169",
@@ -12563,7 +12563,7 @@
                   "name": "a File is an HttpFile; the type masks its content",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 439
+                  "line": 483
                 },
                 {
                   "id": "server-t220",
@@ -12584,14 +12584,14 @@
                   "name": "a @Path field the path lacks is a developer error",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 413
+                  "line": 457
                 },
                 {
                   "id": "common-t1160",
                   "name": "a bad cookie name and a second source are developer errors",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 473
+                  "line": 517
                 },
                 {
                   "id": "http-t174",
@@ -12629,7 +12629,7 @@
                   "name": "limit and offset are corrected into range, never refused",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 444
+                  "line": 488
                 },
                 {
                   "id": "common-t1172",
@@ -12671,7 +12671,7 @@
                   "name": "limit and offset beyond their bounds are corrected, not refused by Integer",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 449
+                  "line": 493
                 }
               ]
             },
@@ -12709,21 +12709,21 @@
                   "name": "a route is version 1 without @Version; one method and path may have several",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 535
+                  "line": 579
                 },
                 {
                   "id": "common-t1164",
                   "name": "Accept: no version means 1; the best q the route has wins; q=0 refuses",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 568
+                  "line": 612
                 },
                 {
                   "id": "common-t1165",
                   "name": "Content-Type: the body version wins; 415 when the route lacks it, 406 when Accept refuses it",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 601
+                  "line": 645
                 },
                 {
                   "id": "server-t208",
@@ -12765,14 +12765,14 @@
                   "name": "a media type names versions from 2; version 1 is never written",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 616
+                  "line": 660
                 },
                 {
                   "id": "common-t1168",
                   "name": "q=0 of another media type refuses no version",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 635
+                  "line": 679
                 },
                 {
                   "id": "http-t194",
@@ -37809,14 +37809,14 @@
                   "name": "a JSON body that is not an object fails a DTO route with one 422 at $",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1700
+                  "line": 1714
                 },
                 {
                   "id": "server-t368",
                   "name": "no body or an empty one is an empty object to a DTO route whose fields are all optional",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1727
+                  "line": 1741
                 }
               ]
             }
@@ -37841,14 +37841,14 @@
                   "name": "close lets a request in flight on a keep-alive connection finish, then closes that connection at once instead of waiting drainTimeoutMs",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 3095
+                  "line": 3126
                 },
                 {
                   "id": "server-t373",
                   "name": "close given less time than drainTimeoutMs (a drain hook's limit) cuts the running requests within that time",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 3163
+                  "line": 3194
                 }
               ]
             }
@@ -38036,7 +38036,7 @@
                   "name": "an error filter that changes the status changes the status of the body too",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1684
+                  "line": 1698
                 }
               ]
             }
@@ -38744,21 +38744,21 @@
                   "name": "uploads kept in temp files: mode 0600 and a random name in the folder, the same HttpFile shape, removed when the call ends",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1764
+                  "line": 1778
                 },
                 {
                   "id": "server-t380",
                   "name": "moveTo keeps a temp file after the call, by a rename",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1778
+                  "line": 1792
                 },
                 {
                   "id": "server-t381",
                   "name": "a spill threshold keeps a small file in memory and puts a larger one in a temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1809
+                  "line": 1823
                 },
                 {
                   "id": "server-t383",
@@ -38779,7 +38779,7 @@
                   "name": "a form refused past uploadLimitBytes leaves no temp file",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1823
+                  "line": 1853
                 },
                 {
                   "id": "server-t384",
@@ -39265,7 +39265,7 @@
                   "name": "the peer is the socket's address, whatever the client writes in X-Forwarded-For or Forwarded",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2487
+                  "line": 2517
                 },
                 {
                   "id": "server-t389",
@@ -39303,42 +39303,42 @@
                   "name": "streams the bytes of a download as they are read, with the handler's headers",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2153
+                  "line": 2183
                 },
                 {
                   "id": "server-t398",
                   "name": "a streamed download answers a range with 206 and Content-Range, from a Node.js Readable",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2165
+                  "line": 2195
                 },
                 {
                   "id": "server-t399",
                   "name": "a download answers 304 by its status and no body, 416 by a thrown error",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2177
+                  "line": 2207
                 },
                 {
                   "id": "server-t400",
                   "name": "a client that leaves a download stops its generator and aborts the call's signal",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2188
+                  "line": 2218
                 },
                 {
                   "id": "server-t401",
                   "name": "item streams stay as they were: an own NDJSON type, NDJSON by default, SSE on Accept",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2219
+                  "line": 2249
                 },
                 {
                   "id": "server-t402",
                   "name": "HEAD of a streamed download answers its headers and never reads its bytes",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2231
+                  "line": 2261
                 },
                 {
                   "id": "server-t403",
@@ -39376,14 +39376,14 @@
                   "name": "answers a 404 in a call of its own: the correlation id in the header and the body",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1915
+                  "line": 1945
                 },
                 {
                   "id": "server-t407",
                   "name": "replaces a malformed or too long correlation id on a 404, as on a route",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1974
+                  "line": 2004
                 },
                 {
                   "id": "server-t408",
@@ -39633,14 +39633,14 @@
                   "name": "a pattern picks its values and leaves the rest to the next route; a wildcard takes the rest of the path, decoded",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1364
+                  "line": 1378
                 },
                 {
                   "id": "server-t655",
                   "name": "HEAD and a method without a route answer as on any other path",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 1372
+                  "line": 1386
                 },
                 {
                   "id": "server-t656",
@@ -39678,35 +39678,35 @@
                   "name": "hands on the raw requests of a path prefix when it can, before any routing",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2311
+                  "line": 2341
                 },
                 {
                   "id": "server-t664",
                   "name": "a raw path takes its prefix from the routes, the longest prefix wins, and a disposer gives it back",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2363
+                  "line": 2393
                 },
                 {
                   "id": "server-t665",
                   "name": "a raw handler that throws or rejects fails that request with the error answer, never the process",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2395
+                  "line": 2425
                 },
                 {
                   "id": "server-t666",
                   "name": "a raw path that is not a prefix below the server, or is under /leyyo/, is refused on every server",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2421
+                  "line": 2451
                 },
                 {
                   "id": "server-t667",
                   "name": "a target the server refuses below a raw path is answered 400 by the server, not handed on",
                   "package": "@leyyo/server-testing",
                   "file": "workspaces/testing/src/server-suite.ts",
-                  "line": 2440
+                  "line": 2470
                 }
               ]
             }
