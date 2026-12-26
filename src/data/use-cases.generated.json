@@ -8175,7 +8175,7 @@
                   "name": "a new conflict is checked at once on the classes known so far, assigned ones too",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/setup.test.ts",
-                  "line": 135
+                  "line": 136
                 }
               ]
             },
@@ -8224,14 +8224,14 @@
                   "name": "two conflicting decorators cannot share a member, also on a plain class; on different members they can",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/setup.test.ts",
-                  "line": 63
+                  "line": 64
                 },
                 {
                   "id": "common-t1021",
                   "name": "setup errors are developer errors until running, late setup errors after",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/setup.test.ts",
-                  "line": 174
+                  "line": 175
                 }
               ]
             }
@@ -8805,7 +8805,7 @@
                   "name": "a route without @Input / @Output takes its types from the recorded signature, read at the first access",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 671
+                  "line": 675
                 }
               ]
             },
@@ -12354,14 +12354,14 @@
                   "name": "routes carry the base path, method, parameters, status, errors and types",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 177
+                  "line": 178
                 },
                 {
                   "id": "common-t1161",
                   "name": "an @HttpApi class is a contract",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 495
+                  "line": 499
                 },
                 {
                   "id": "http-t173",
@@ -12455,14 +12455,14 @@
                   "name": "declared, a path parameter, else the query for GET and DELETE and the body otherwise",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 386
+                  "line": 389
                 },
                 {
                   "id": "common-t1159",
                   "name": "a cookie field keeps its name as given, the field name by default",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 456
+                  "line": 459
                 },
                 {
                   "id": "http-t169",
@@ -12504,14 +12504,14 @@
                   "name": "a File is an HttpFile; the type masks its content",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 436
+                  "line": 439
                 },
                 {
                   "id": "server-t220",
                   "name": "fields count: within bodyLimitBytes, with the files within uploadLimitBytes, 1000 parts",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2516
+                  "line": 2570
                 }
               ]
             },
@@ -12525,14 +12525,14 @@
                   "name": "a @Path field the path lacks is a developer error",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 410
+                  "line": 413
                 },
                 {
                   "id": "common-t1160",
                   "name": "a bad cookie name and a second source are developer errors",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 470
+                  "line": 473
                 },
                 {
                   "id": "http-t174",
@@ -12563,14 +12563,14 @@
                   "name": "a list sends only the paging it is given; an unpaged list sends an empty pagination",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 234
+                  "line": 237
                 },
                 {
                   "id": "common-t1157",
                   "name": "limit and offset are corrected into range, never refused",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 441
+                  "line": 444
                 },
                 {
                   "id": "common-t1172",
@@ -12612,7 +12612,7 @@
                   "name": "limit and offset beyond their bounds are corrected, not refused by Integer",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 446
+                  "line": 449
                 }
               ]
             },
@@ -12650,35 +12650,35 @@
                   "name": "a route is version 1 without @Version; one method and path may have several",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 531
+                  "line": 535
                 },
                 {
                   "id": "common-t1164",
                   "name": "Accept: no version means 1; the best q the route has wins; q=0 refuses",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 564
+                  "line": 568
                 },
                 {
                   "id": "common-t1165",
                   "name": "Content-Type: the body version wins; 415 when the route lacks it, 406 when Accept refuses it",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 597
+                  "line": 601
                 },
                 {
                   "id": "server-t208",
                   "name": "one path in two versions: no version is 1, Accept picks 2; the answer names 2 only",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2098
+                  "line": 2152
                 },
                 {
                   "id": "server-t209",
                   "name": "an unknown version is 406 for Accept and 415 for Content-Type, answered as errors",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2121
+                  "line": 2175
                 },
                 {
                   "id": "http-t193",
@@ -12706,14 +12706,14 @@
                   "name": "a media type names versions from 2; version 1 is never written",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 612
+                  "line": 616
                 },
                 {
                   "id": "common-t1168",
                   "name": "q=0 of another media type refuses no version",
                   "package": "@leyyo/common-http",
                   "file": "workspaces/http/test/contract.test.ts",
-                  "line": 631
+                  "line": 635
                 },
                 {
                   "id": "http-t194",
@@ -12734,7 +12734,7 @@
                   "name": "a stream names its version; two routes of one version are a duplicate, the second closed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2162
+                  "line": 2216
                 }
               ]
             }
@@ -14087,7 +14087,7 @@
                   "name": "the round leyyo.webhook of scheduledRounds sends for the untimed sender from the start until the drain",
                   "package": "@leyyo/webhook",
                   "file": "workspaces/base/test/webhooks.test.ts",
-                  "line": 897
+                  "line": 910
                 },
                 {
                   "id": "scheduler-t274",
@@ -14115,7 +14115,7 @@
                   "name": "a round of the timer is pending work of backgroundWork until it ends",
                   "package": "@leyyo/webhook",
                   "file": "workspaces/base/test/webhooks.test.ts",
-                  "line": 917
+                  "line": 930
                 },
                 {
                   "id": "flow-t223",
@@ -14309,7 +14309,7 @@
                   "name": "inserts rows and tells how many",
                   "package": "@leyyo/sql-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 110
+                  "line": 116
                 },
                 {
                   "id": "cli-t433",
@@ -29023,7 +29023,7 @@
                   "name": "a taken unique value names its table and fields, never the value; declared fields win",
                   "package": "@leyyo/sql-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 144
+                  "line": 180
                 }
               ]
             }
@@ -29047,7 +29047,7 @@
                   "name": "activeNative gives the client the open transaction holds; its statements commit and roll back with it",
                   "package": "@leyyo/sql-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 279
+                  "line": 315
                 },
                 {
                   "id": "newsql-t143",
@@ -37287,7 +37287,7 @@
                   "name": "on a platform without streams an endless event stream is stopped after requestTimeoutMs (504)",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1972
+                  "line": 2026
                 }
               ]
             },
@@ -37301,7 +37301,7 @@
                   "name": "a function platform warns of an event stream route at mount",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2032
+                  "line": 2086
                 },
                 {
                   "id": "server-t248",
@@ -37426,21 +37426,21 @@
                   "name": "an upgrade under /leyyo/ is refused before anything else",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1382
+                  "line": 1436
                 },
                 {
                   "id": "server-t224",
                   "name": "refuses empty, dot and backslash segments, also percent-encoded; the query is free",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2768
+                  "line": 2822
                 },
                 {
                   "id": "server-t225",
                   "name": "a function platform refuses such a path before its routes",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2833
+                  "line": 2887
                 }
               ]
             },
@@ -37496,14 +37496,14 @@
                   "name": "an added route under /leyyo/ (below the context path) is refused",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1340
+                  "line": 1394
                 },
                 {
                   "id": "server-t190",
                   "name": "a route handed to the provider directly is checked too; a Leyyo owner may",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1365
+                  "line": 1419
                 }
               ]
             }
@@ -37534,21 +37534,21 @@
                   "name": "fields count: within bodyLimitBytes, with the files within uploadLimitBytes, 1000 parts",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2516
+                  "line": 2570
                 },
                 {
                   "id": "server-t221",
                   "name": "stops reading an endless form once the limit is passed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2557
+                  "line": 2611
                 },
                 {
                   "id": "server-t227",
                   "name": "MultipartForm counts fields and files against their limits",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2924
+                  "line": 2978
                 },
                 {
                   "id": "server-t80",
@@ -37569,21 +37569,21 @@
                   "name": "a source that fails mid-upload (a client gone) rejects the read",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2618
+                  "line": 2672
                 },
                 {
                   "id": "server-t223",
                   "name": "a form that ends inside a file, without its closing boundary, rejects the read",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2630
+                  "line": 2684
                 },
                 {
                   "id": "server-t226",
                   "name": "a field named after a member of Object.prototype stays an own field",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2848
+                  "line": 2902
                 }
               ]
             },
@@ -37660,21 +37660,21 @@
                   "name": "a target gone before the first chunk stops the stream and closes its chunks",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2975
+                  "line": 3029
                 },
                 {
                   "id": "server-t233",
                   "name": "the time a stream waits for its own items never counts; a target that takes nothing is cut once",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 3153
+                  "line": 3207
                 },
                 {
                   "id": "server-t334",
                   "name": "a client that goes away stops a stream waiting for its next item at once",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 3001
+                  "line": 3055
                 }
               ]
             },
@@ -37688,21 +37688,21 @@
                   "name": "60 seconds by default; the setup sets it, 0 turns it off, an invalid value is a developer error",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 3136
+                  "line": 3190
                 },
                 {
                   "id": "server-t234",
                   "name": "SERVER_STREAM_WRITE_STALL_MS sets it; the setup wins; an invalid value fails the load",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 3205
+                  "line": 3259
                 },
                 {
                   "id": "server-t235",
                   "name": "a stop that throws at a stall is logged; the stream is cut all the same",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 3539
+                  "line": 3593
                 }
               ]
             },
@@ -37716,7 +37716,7 @@
                   "name": "an event stream route that does not return an async iterable is a developer error",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1966
+                  "line": 2020
                 }
               ]
             }
@@ -37848,28 +37848,28 @@
                   "name": "@Download with a fixed name sends the text as a file, the name encoded",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1482
+                  "line": 1536
                 },
                 {
                   "id": "server-t195",
                   "name": "the name and the bytes can come from the result of the method",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1492
+                  "line": 1546
                 },
                 {
                   "id": "server-t211",
                   "name": "@Redirect answers 302 after GET and 303 after POST, with Location and no body",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2277
+                  "line": 2331
                 },
                 {
                   "id": "server-t212",
                   "name": "an address from the result; undefined answers as usual; status and httpRedirect.to",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2288
+                  "line": 2342
                 }
               ]
             },
@@ -37883,7 +37883,7 @@
                   "name": "httpDownload.attach names the file inside the handler; bytes default to octet-stream",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1499
+                  "line": 1553
                 }
               ]
             },
@@ -37897,14 +37897,14 @@
                   "name": "another site needs isExternal; a protocol-relative address never goes",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2304
+                  "line": 2358
                 },
                 {
                   "id": "server-t214",
                   "name": "an address with a control character or whitespace never goes",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2320
+                  "line": 2374
                 }
               ]
             }
@@ -37928,21 +37928,21 @@
                   "name": "the application's file wins over a package's; another folder; below the context path",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2372
+                  "line": 2426
                 },
                 {
                   "id": "server-t218",
                   "name": "a file and its range are read as they are written, never whole into memory",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2445
+                  "line": 2499
                 },
                 {
                   "id": "server-t219",
                   "name": "a small file is hashed once for concurrent requests; a large one is tagged by size and time",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2468
+                  "line": 2522
                 }
               ]
             },
@@ -37956,7 +37956,7 @@
                   "name": "a route of a controller wins over a file of the same path",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2436
+                  "line": 2490
                 }
               ]
             },
@@ -37970,7 +37970,7 @@
                   "name": "a wrong path or folder, an overlap and a path under /leyyo/ are developer errors",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2390
+                  "line": 2444
                 }
               ]
             }
@@ -39133,14 +39133,14 @@
                   "name": "a web ReadableStream and text chunks are answered as bytes, read to their end",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1553
+                  "line": 1607
                 },
                 {
                   "id": "server-t404",
                   "name": "an item that is neither bytes nor text fails a streamed download",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1565
+                  "line": 1619
                 }
               ]
             }
@@ -39320,35 +39320,35 @@
                   "name": "query: nested turns brackets and dots into objects and lists",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1417
+                  "line": 1471
                 },
                 {
                   "id": "server-t197",
                   "name": "compression picks the first offered encoding the client accepts",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1598
+                  "line": 1652
                 },
                 {
                   "id": "server-t198",
                   "name": "etag answers 304 to If-None-Match with the same tag",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1619
+                  "line": 1673
                 },
                 {
                   "id": "server-t199",
                   "name": "serverTiming writes the time of the call",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1633
+                  "line": 1687
                 },
                 {
                   "id": "server-t208",
                   "name": "one path in two versions: no version is 1, Accept picks 2; the answer names 2 only",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2098
+                  "line": 2152
                 }
               ]
             },
@@ -39362,21 +39362,21 @@
                   "name": "a prototype key of the query is never set",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1427
+                  "line": 1481
                 },
                 {
                   "id": "server-t201",
                   "name": "compression runs off the event loop",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 1664
+                  "line": 1718
                 },
                 {
                   "id": "server-t209",
                   "name": "an unknown version is 406 for Accept and 415 for Content-Type, answered as errors",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2121
+                  "line": 2175
                 }
               ]
             },
@@ -39397,7 +39397,7 @@
                   "name": "a stream names its version; two routes of one version are a duplicate, the second closed",
                   "package": "@leyyo/server",
                   "file": "workspaces/base/test/http.test.ts",
-                  "line": 2162
+                  "line": 2216
                 }
               ]
             }
@@ -41483,7 +41483,7 @@
                   "name": "activeNative gives the client the open transaction holds; its statements commit and roll back with it",
                   "package": "@leyyo/sql-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 279
+                  "line": 315
                 }
               ]
             }
@@ -41626,35 +41626,35 @@
                   "name": "a taken unique value names its table and fields, never the value; declared fields win",
                   "package": "@leyyo/sql-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 144
+                  "line": 180
                 },
                 {
                   "id": "sql-t284",
                   "name": "a taken key names its table and the columns of the detail, never the values; declared fields win",
                   "package": "@leyyo/sql-postgres",
                   "file": "workspaces/postgres/test/postgres.test.ts",
-                  "line": 119
+                  "line": 127
                 },
                 {
                   "id": "sql-t285",
                   "name": "a taken key names its table; the fields come from the declared uniques",
                   "package": "@leyyo/sql-mysql",
                   "file": "workspaces/mysql/test/mysql.test.ts",
-                  "line": 147
+                  "line": 155
                 },
                 {
                   "id": "sql-t286",
                   "name": "a taken key names its table without the schema; the fields come from the declared uniques",
                   "package": "@leyyo/sql-mssql",
                   "file": "workspaces/mssql/test/mssql.test.ts",
-                  "line": 131
+                  "line": 140
                 },
                 {
                   "id": "sql-t287",
                   "name": "a taken key names the table and the columns Oracle 23ai tells, in the case the code writes them; declared fields win",
                   "package": "@leyyo/sql-oracle",
                   "file": "workspaces/oracle/test/oracle.test.ts",
-                  "line": 271
+                  "line": 279
                 },
                 {
                   "id": "sql-t288",
@@ -42007,7 +42007,7 @@
           "title": "More engines: Handlebars and Liquid (2026-12-18)",
           "isPlanned": false,
           "line": 192,
-          "body": "**Situation.** A team moving from NestJS has `hbs` templates; another has templates edited by\nmarketing, who must not run code through them.\n\n**In NestJS.** Every Express view engine works, each with its own helpers, its own escaping and\nits own way to find partials; a template a user edits runs with whatever the engine allows.\n\n**What Leyyo offers.** `@leyyo/template-handlebars` (`.hbs`, the templates of NestJS as they are)\nand `@leyyo/template-liquid` (`.liquid`) are providers of the template area next to Mustache: the\nsame layers of the assets, the same partial names (never `..`), the same HTML escaping (the same\ntext on every engine), the same helpers in each one's syntax (`{{date at}}`, `{{ at | date }}`)\nand the same errors. Neither reads the machinery of objects; Handlebars loses `{{log}}`, Liquid\nreads own properties only. Nunjucks came later, with a lookup of its own (below). No Pug (decided by proposal, 2026-12-23): its templates run any JavaScript, the reason EJS and Eta were refused.\n\n**What it brings.**\n\n- A move from NestJS keeps its `hbs` templates.\n- The same helpers, sources and limits whatever the engine.",
+          "body": "**Situation.** A team moving from NestJS has `hbs` templates; another has templates edited by\nmarketing, who must not run code through them.\n\n**In NestJS.** Every Express view engine works, each with its own helpers, its own escaping and\nits own way to find partials; a template a user edits runs with whatever the engine allows.\n\n**What Leyyo offers.** `@leyyo/template-handlebars` (`.hbs`, the templates of NestJS as they are)\nand `@leyyo/template-liquid` (`.liquid`) are providers of the template area next to Mustache: the\nsame layers of the assets, the same partial names (never `..`), the same HTML escaping (the same\ntext on every engine), the same helpers in each one's syntax (`{{date at}}`, `{{ at | date }}`)\nand the same errors. Neither reads the machinery of objects; Handlebars loses `{{log}}`, Liquid\nreads own properties only. Nunjucks came later, with a lookup of its own (below). No Pug (decided by proposal, 2026-12-23): its templates run any JavaScript, the reason EJS and Eta were refused.\n\n**What it brings.**\n\n- A move from NestJS keeps its `hbs` templates.\n- The same helpers, sources and limits whatever the engine.\n- A Liquid template a person wrote never holds the pod: a render has a limit of time, memory and\n  length (2026-12-26), and one past it fails with `TemplateLimitError`.",
           "labels": [
             {
               "id": "template-u10",
@@ -42083,6 +42083,20 @@
                   "package": "@leyyo/template-liquid",
                   "file": "workspaces/liquid/test/liquid.test.ts",
                   "line": 132
+                },
+                {
+                  "id": "template-t120",
+                  "name": "a render over its time or memory fails with TemplateLimitError, and the engine renders the next one",
+                  "package": "@leyyo/template-liquid",
+                  "file": "workspaces/liquid/test/liquid.test.ts",
+                  "line": 154
+                },
+                {
+                  "id": "template-t121",
+                  "name": "a template and a partial over the source length are refused before they are parsed; a limit is a whole number from 1",
+                  "package": "@leyyo/template-liquid",
+                  "file": "workspaces/liquid/test/liquid.test.ts",
+                  "line": 189
                 }
               ]
             }
@@ -42093,7 +42107,7 @@
           "slug": "template-u115",
           "title": "Jinja templates with layouts: Nunjucks (2026-12-23)",
           "isPlanned": false,
-          "line": 214,
+          "line": 216,
           "body": "**Situation.** A team has Jinja templates from a Python service, or wants what Mustache and\nHandlebars lack: a page that extends a layout and fills its blocks, and macros for the repeated\nparts of a form. Nunjucks does that, but it has no sandbox: a template reaches the constructor of\nany value and, through it, runs code.\n\n**In NestJS.** Nunjucks is set up as an Express view engine with a loader of the file system; a\ntemplate reads whatever the engine lets it, relative paths included, and the team registers its\nown filters for texts, dates and money.\n\n**What Leyyo offers.** `@leyyo/template-nunjucks` (`.njk`) is a provider of the template area like\nthe others: the same layers, names, escaping, helpers (as filters) and errors. Layouts, includes\nand imports are read through the area only, a computed name checked like a written one. Every\ntemplate, a layout or an include too, renders with a lookup of the engine: own properties of the\ndata only, never `constructor`, `prototype` or a name that starts with `__`, and a filter or a test\nby its own name only.\n\n```jinja\n{% extends 'layouts/page' %}\n{% block body %}<p>{{ order.total | money(order.currency) }}</p>{% endblock %}\n```\n\n**What it brings.**\n\n- Layouts, blocks and macros, with the helpers and the limits of every engine of the area.\n- `{{ order.constructor.constructor('return process')() }}` fails the render instead of running.\n- A syntax error names the template, the included one when the mistake is there, and its line.\n\n**Why it is shaped this way.** The lookup is a guard around an engine that was not built for it,\nand a template can still loop without a limit, so the package says who it is for: the templates of\ndevelopers and of people the team trusts. Templates of users and tenants stay with Liquid. A\nmissing include fails the render also with `ignore missing`: a page with a part silently left out\nis worse than an error.",
           "labels": [
             {
@@ -42180,7 +42194,7 @@
           "slug": "template-u11",
           "title": "Editor support for templates (planned, template [2])",
           "isPlanned": true,
-          "line": 251,
+          "line": 253,
           "body": "**Situation.** A developer types `render('order-detial')` or `{{order.amout}}` and finds out at\nruntime.\n\n**In NestJS.** Editors know nothing of the link between a `render` call, its view file and its\ndata.\n\n**What Leyyo plans.** Through the editor settings of leyyo/cli-mono: template names completed in\n`render('…')` from the templates folder, a jump to the `.mustache` file, a warning for a missing\none; `{{field}}` checked against the template's `TemplateDataMap` entry and the helpers against\n`templateHelpers.names`; the same check as `leyyo template check` for the terminal and CI. Not\navailable yet.\n\n**What it will bring.**\n\n- Template mistakes found in the editor and in CI, not by a customer.",
           "labels": [{ "id": "template-u11", "kind": "use-case", "text": null, "tests": [] }]
         }

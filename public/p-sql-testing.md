@@ -86,6 +86,7 @@ interface SqlSuiteDialect {
 }
 interface SqlSuiteTarget {
   readonly attach: (name: string, uniques?: SqlUniques) => SqlBase;
+  readonly attachPool?: (name: string, poolMax: number) => SqlBase;
   readonly dialect: SqlSuiteDialect;
   readonly insertNative?: (native: unknown, table: string, id: number, name: string) => Promise<unknown>;
 }

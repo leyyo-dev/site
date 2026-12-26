@@ -669,11 +669,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "1 vs 3",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "5 vs 3",
       "tests": "nvl-t123, nvl-t124",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.302"
     },
     {
       "id": "mistakes-five-starts",
@@ -684,11 +684,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "3 vs 3",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "2 vs 3",
       "tests": "nvl-t123, nvl-t124",
-      "tested": "2026-12-25, core 2.0.298"
+      "tested": "2026-12-26, core 2.0.302"
     },
     {
       "id": "input-naive-handler",

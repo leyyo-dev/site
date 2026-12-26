@@ -27,17 +27,21 @@ import MEASURED from '../data/measured-mistakes.generated.json';
   <ul>
     <li>
       <strong>Leyyo shows what NestJS never does</strong> in four of the ten: two sources on one
-      input (the import stops), a route declared twice (a warning at the start, the second closed),
-      a second copy of the framework (the import stops; NestJS answers 500 for the plugin’s 404) and
-      a field in the answer that its type does not declare (dropped with a warning; NestJS sends
-      it).
+      input (the start stops and names the class and the field, <code>velo.shop.NewReview.id</code>,
+      since <code>@leyyo/core</code> 2.0.302), a route declared twice (a warning at the start, the
+      second closed), a second copy of the framework (the import stops; NestJS answers 500 for the
+      plugin’s 404) and a field in the answer that its type does not declare (dropped with a
+      warning; NestJS sends it).
     </li>
     <li>
-      <strong>NestJS is ahead</strong> in three places: <code>@Get</code> on a class does not
-      compile, with the file and the line (Leyyo stops at the import); the log of a circular answer
-      names the circle and its path (Leyyo under <code>@Output</code> reports a type mismatch 21
-      levels deep); and with five mistakes at once NestJS runs after 3 starts against Leyyo’s 4, its
-      first start reporting 3 of them against 1. NestJS never reports the fifth.
+      <strong>NestJS is ahead</strong> in two places: <code>@Get</code> on a class does not compile,
+      with the file and the line (Leyyo stops at the import); the log of a circular answer names the
+      circle and its path (Leyyo under <code>@Output</code> reports a type mismatch 21 levels deep).
+    </li>
+    <li>
+      <strong>Five mistakes at once</strong>: since <code>@leyyo/core</code> 2.0.302 Leyyo reports
+      all five in its first start, in one error, and runs at the second; NestJS reports 3 in its
+      first, runs at the third and never reports the fifth.
     </li>
     <li>
       <strong>Equal</strong>: a provider nobody registered, the environment keys (only Leyyo adds a
