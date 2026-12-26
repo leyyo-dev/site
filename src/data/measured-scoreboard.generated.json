@@ -579,11 +579,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "stops at import, line of the source vs TS1238 at compile with file and line",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "TS1238 at compile with file and line, run anyway the import error names the fix vs TS1238 at compile with file and line",
       "tests": "nvl-t107",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.313"
     },
     {
       "id": "mistakes-undecorated-field",
@@ -4254,11 +4254,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
+      "ahead": "leyyo",
       "margin": "slight",
-      "figure": "five of seven vs five of six",
+      "figure": "seven of seven vs five of six",
       "tests": "nvl-t539",
-      "tested": "2026-12-25, core 2.0.298"
+      "tested": "2026-12-27, core 2.0.313"
     },
     {
       "id": "ide-token-mismatch",
