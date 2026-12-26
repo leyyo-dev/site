@@ -535,7 +535,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'EntityResolverOptions',
-        what: 'the names of an entity’s fields: the entity’s own, in camelCase, and its plural',
+        what: "the names of an entity’s fields (the entity’s own, in camelCase, and its plural) and `records`, the relations that get a record field (`brandRecord`, the whole view of the brand): none by default since `@leyyo/entity-graphql` 2.0.50, the names of the relation fields (`['brand']`), or `true` for every one. A record field reads the target with the caller’s query filter, but not with the guards of the target’s own resolver, so name only relations whose target every caller of this resolver may read",
       },
       {
         name: 'IdsInput, RevisionInput, LookupSearchInput',
