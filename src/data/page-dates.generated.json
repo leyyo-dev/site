@@ -110,8 +110,8 @@
     "/cold-start/": {
       "title": "Cold start",
       "published": "2026-12-02",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-27",
+      "at": 1798327867
     },
     "/columnar/": {
       "title": "Columnar databases",
@@ -296,8 +296,8 @@
     "/footprint/": {
       "title": "Install footprint",
       "published": "2026-11-28",
-      "updated": "2026-12-02",
-      "at": 1796237475
+      "updated": "2026-12-27",
+      "at": 1798327867
     },
     "/from-nestjs/": {
       "title": "Coming from NestJS",
@@ -477,7 +477,7 @@
       "title": "Measured: API documents",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798327170
+      "at": 1798327247
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
@@ -518,8 +518,8 @@
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-27",
+      "at": 1798328372
     },
     "/measured-db-down/": {
       "title": "Measured: The database down",
@@ -627,7 +627,7 @@
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798319343
+      "at": 1798327867
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
@@ -662,8 +662,8 @@
     "/measured-secrets/": {
       "title": "Measured: Personal data and secrets",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798310522
+      "updated": "2026-12-27",
+      "at": 1798328372
     },
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798327170
+      "at": 1798327247
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798327170
+      "at": 1798328372
     },
     "/packages/": {
       "title": "Packages",

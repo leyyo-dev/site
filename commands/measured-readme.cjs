@@ -64,6 +64,7 @@ const TOPICS = {
   'sse': 'Server-sent events with a slow reader (nvl-65)',
   soak: 'A soak test: an hour of steady load',
   'build-cost': 'The cost of building',
+  cycles: 'Circular dependencies',
 };
 const isCheck = process.argv.includes('--check');
 
@@ -282,7 +283,6 @@ const TOPIC_TITLES = {
   lazy: 'Lazy loading',
   'lazy-curve': 'Where lazy loading pays',
   'cold-start': 'Cold start at 50 and at 200 routes',
-  cycles: 'Circular dependencies',
   webhook: 'Webhooks',
   options: 'Module options',
   duplicate: 'A second copy of the framework',
