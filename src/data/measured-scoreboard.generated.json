@@ -4135,10 +4135,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "3 of 5 vs all 5",
+      "margin": "slight",
+      "figure": "all 4 uses with `@leyyo/cli-ts`, 3 without vs all 5",
       "tests": "nvl-t527",
-      "tested": "2026-12-03, core 2.0.160"
+      "tested": "2026-12-27, core 2.0.313"
     },
     {
       "id": "ide-rename-method",
@@ -4180,10 +4180,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "large",
-      "figure": "3 places, start refused vs 5 places, answers as before",
+      "margin": "clear",
+      "figure": "4 places, answers as before with `@leyyo/cli-ts`; 3 places, start refused without vs 5 places, answers as before",
       "tests": "nvl-t531",
-      "tested": "2026-12-03, core 2.0.160"
+      "tested": "2026-12-27, core 2.0.313"
     },
     {
       "id": "ide-rename-path-param",

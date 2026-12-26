@@ -708,7 +708,7 @@
       "signature": "(owner: AnyClass, metadata: DecoratorMetadataObject) => AnyClass | undefined",
       "doc": "The entity a field of `owner` belongs to.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 291
+      "line": 292
     },
     {
       "name": "entriesOf",
@@ -2538,7 +2538,7 @@
       "signature": "(cls: AnyClass) => EntityDefinition",
       "doc": "The definition of an entity class.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 306
+      "line": 307
     },
     {
       "name": "of",
@@ -3068,7 +3068,7 @@
       "signature": "(typescript: TypeScript, info: PluginInfo, options?: PluginOptions) => ts.LanguageService",
       "doc": "The language service of `info` with the Leyyo features on top.",
       "file": "workspaces/ts/src/plugin.ts",
-      "line": 57
+      "line": 58
     },
     {
       "name": "policyOf",
@@ -3946,7 +3946,7 @@
       "signature": "(cls: AnyClass) => readonly string[]",
       "doc": "The system fields `@Entity` declared on `cls`, for the input DTOs made from an entity class, which leave them out (the repository writes them).",
       "file": "workspaces/base/src/decorators.ts",
-      "line": 486
+      "line": 488
     },
     {
       "name": "tagOf",

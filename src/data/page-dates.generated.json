@@ -165,7 +165,7 @@
       "title": "Decorator utilities",
       "published": "2026-11-22",
       "updated": "2026-12-27",
-      "at": 1798319269
+      "at": 1798319343
     },
     "/delayed-jobs/": {
       "title": "Delayed jobs",
@@ -236,8 +236,8 @@
     "/editor/": {
       "title": "Editor support",
       "published": "2026-11-22",
-      "updated": "2026-12-26",
-      "at": 1798316496
+      "updated": "2026-12-27",
+      "at": 1798321984
     },
     "/email/": {
       "title": "E-mail",
@@ -561,7 +561,7 @@
       "title": "Measured: The IDE experience",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798319269
+      "at": 1798321984
     },
     "/measured-idempotency/": {
       "title": "Measured: Idempotency",
@@ -627,7 +627,7 @@
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798319269
+      "at": 1798319343
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
@@ -770,8 +770,8 @@
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798316496
+      "updated": "2026-12-27",
+      "at": 1798321984
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798319269
+      "at": 1798321984
     },
     "/packages/": {
       "title": "Packages",
