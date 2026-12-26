@@ -477,7 +477,7 @@
       "title": "Measured: API documents",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798278640
+      "at": 1798303897
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
@@ -507,7 +507,7 @@
       "title": "Measured: API and client",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798300497
+      "at": 1798300570
     },
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
@@ -524,8 +524,8 @@
     "/measured-db-down/": {
       "title": "Measured: The database down",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798303897
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -651,7 +651,7 @@
       "title": "Measured: CRUD bases",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798300497
+      "at": 1798300570
     },
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
@@ -663,7 +663,7 @@
       "title": "Measured: Personal data and secrets",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798300497
+      "at": 1798300570
     },
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
@@ -699,13 +699,13 @@
       "title": "Measured: Multi-tenancy",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798300497
+      "at": 1798300570
     },
     "/measured-testing/": {
       "title": "Measured: Tests a team writes",
       "published": "2026-12-03",
-      "updated": "2026-12-06",
-      "at": 1796508257
+      "updated": "2026-12-26",
+      "at": 1798303897
     },
     "/measured-texts/": {
       "title": "Measured: Texts in the caller's language",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798299863
+      "at": 1798303897
     },
     "/packages/": {
       "title": "Packages",

@@ -3534,11 +3534,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "8 lines vs 3 lines",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "1 line (`jwtTesting.token({ roles })`) vs 3 lines",
       "tests": "nvl-t470",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "testing-role-without-token",
@@ -3549,11 +3549,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "no documented way vs `overrideGuard`",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "a stand-in `TestSecurityProvider` (`isStandIn: true`) vs `overrideGuard`",
       "tests": "nvl-t473",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "testing-runner-config",
@@ -3564,11 +3564,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "25 lines vs 7 lines",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "2 lines (`leyyoVitest.config()`) vs 7 lines and two SWC packages",
       "tests": "nvl-t462",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "testing-renamed-method",
@@ -3584,6 +3584,21 @@
       "figure": "TS2339, two tests fail vs the same",
       "tests": "nvl-t465, nvl-t466",
       "tested": "2026-12-25, core 2.0.298"
+    },
+    {
+      "id": "testing-unmocked-dependency",
+      "topic": "testing",
+      "title": "Testing: the unit test and the e2e test a team writes",
+      "page": "/measured-testing/",
+      "criterion": "a dependency the test does not mock",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "the real class runs unless `strict: true` vs fails before a test, names the class",
+      "tests": "nvl-t464, nvl-t467",
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "testing-e2e-validation",
