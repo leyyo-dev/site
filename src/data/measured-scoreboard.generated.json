@@ -5004,11 +5004,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "mails the keys, a warning vs the default language",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "the default language, a warning per text vs the default language, no line",
       "tests": "nvl-t605, nvl-t606",
-      "tested": "2026-12-11, core 2.0.194"
+      "tested": "2026-12-26, core 2.0.303"
     },
     {
       "id": "signup-email-missing-translation-log",

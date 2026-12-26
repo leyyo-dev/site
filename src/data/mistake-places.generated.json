@@ -356,7 +356,8 @@
           "entity-d523",
           "entity-d529",
           "entity-d532",
-          "entity-d1119"
+          "entity-d1119",
+          "entity-d1204"
         ],
         "define": [
           "entity-d525"
@@ -877,6 +878,7 @@
     "entity-d532": "Lifecycle events for a reader the application attaches (2026-11-18, changed 2026-12-23)",
     "entity-d1119": "A subscriber that follows one location (2026-12-24)",
     "entity-d1195": "Who looked at this record (`entities.hook({ reads })`, 2026-12-26)",
+    "entity-d1204": "A secret in a history (2026-12-26)",
     "file-d47": "Large uploads that survive a cut (2026-11-26)",
     "file-d74": "A file a record keeps, in a file service of the company's own (2026-11-27)",
     "file-d116": "A file download that resumes, caches and never lies about its type (2026-11-27)",

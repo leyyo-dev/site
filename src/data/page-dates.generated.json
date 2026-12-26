@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798274240
+      "at": 1798276454
     },
     "/config/": {
       "title": "Config",
@@ -153,7 +153,7 @@
       "title": "Data protection",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798275538
+      "at": 1798275671
     },
     "/data-sources/": {
       "title": "How data sources work",
@@ -249,7 +249,7 @@
       "title": "Entities",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798275538
+      "at": 1798276454
     },
     "/environment-keys/": {
       "title": "Environment keys",
@@ -351,7 +351,7 @@
       "title": "Record history",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798275538
+      "at": 1798275671
     },
     "/host-root-files/": {
       "title": "Host-root files",
@@ -668,8 +668,8 @@
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798276454
     },
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798275538
+      "at": 1798276454
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798274240
+      "at": 1798276454
     },
     "/packages/": {
       "title": "Packages",
@@ -1058,8 +1058,8 @@
     "/tutorial-from-nestjs/": {
       "title": "Tutorial: from NestJS",
       "published": "2026-12-02",
-      "updated": "2026-12-02",
-      "at": 1796228505
+      "updated": "2026-12-26",
+      "at": 1798276454
     },
     "/tutorial-live/": {
       "title": "Tutorial: a live screen",

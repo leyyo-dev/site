@@ -2022,6 +2022,38 @@ out('indexes', folders?.indexes);`,
     nest: 'A raw query beside the repository that skips its own tenant and ownership checks, written per table; nothing logs that it ran.',
   },
   {
+    id: 'parts',
+    level: 'extend',
+    principles: ['solid-o', 'separation-of-concerns'],
+    label: 'Typed fields another package adds: `@EntityPart`',
+    summary:
+      'A package adds typed fields to an entity it does not own with `@EntityPart` (since `@leyyo/entity` 2.0.156): a class with field decorators, put under a path of the entity, while the entity’s code does not change. The entity may declare the property’s type (`extensions?: Extensions`), without decorators.\n\n**Names.** A field is named by its path everywhere: `extensions.doorEng.widthCm` in a filter, a sort, `fields`, a report, an index and an error. `from` and `with` name fields of the part, and the `compute` of `@Derived` gets the part, not the record.\n\n**Decorators.** `@Relation`, `@Enum`, `@PlainId`, `@Filterable`, `@Sortable`, `@Immutable`, `@Unique` and `@Derived` work as on the entity, and every decorated field has its `@Field`. Another decorator of an entity’s fields (`@Encrypted`, `@IgnoreHistory`, `@MaskHistory`, `@KeepHistory`, `@FileRelation`, `@Rollup`, ...) fails, as do `inRef`, `isCode` and a parent relation: they are never without effect.\n\n**Writes.** A part may be missing, and its required fields count only in a record that has it. On the way to the parts every key is written on its own: `update` and `replace` leave the parts and keys they do not name, and `null` removes one. The value of a part itself is replaced whole; `merge` changes single fields of it. An immutable field refuses to be left out of a part that is written again. Other keys on the way (`extensions.version`) are kept as they are, without a check.\n\n**Order.** The module of the part is imported before anything reads the entity: its `EntityApi`, its controllers and resolvers, a DTO mapped from it. A part that comes later is the developer error `leyyo.entity.late-part`, never left out in silence, so the entity class lives in a module of its own, apart from its `EntityApi`.\n\n**Indexes, events and history.** Each filterable or sortable field of a part has its index like the entity’s own; a store has a limit (64 in MongoDB and MySQL), and `entitySchema.plan()` lists them all. Events and the history know the top-level field: `record-updated` says `extensions`, and a history carries its whole value, without the `@Secret` fields of the parts and protected as one payload when a part has a `@Pii` field. A key on the way that no loaded part declares has no marks, so its value goes in clear.',
+    examples: [
+      {
+        id: 'entity-part',
+        title: 'The door engineering of a part, from a package of its own',
+        intro:
+          'The catalog owns `Part`; the door team ships a package that adds the width and the fire rating of a door to it, filterable, without a change to the catalog.',
+        source: 'entity-mono workspaces/base/README.md, "Parts of other packages"',
+        kind: 'code',
+        result:
+          'A list filters by `extensions.doorEng.widthCm`, a part without `doorEng` has no required field of it, and `record-updated` names `extensions` when the width changes.',
+        code: `// door package, src/door-eng.part.ts
+@EntityPart(FQN, { of: Part, at: 'extensions.doorEng' })
+export class DoorEng {
+  @Field('leyyo.core.Integer')
+  @Filterable()
+  widthCm!: number;
+
+  @Field('object | undefined')
+  @Relation(() => FireRating)
+  rating?: Ref<FireRating>;
+}`,
+      },
+    ],
+    nest: 'A JSON column of the entity whose shape another module checks by hand; its fields are not filtered, indexed or named in errors by their path.',
+  },
+  {
     id: 'actions',
     level: 'scale',
     label: '`_actions`: what a caller may do with each record',

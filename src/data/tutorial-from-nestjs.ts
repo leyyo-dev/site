@@ -4,7 +4,7 @@
  * folder of its own (`nest-shop`), not in the rental project: a small NestJS service (a module, a
  * controller with `@Get(':id')` and `@Post`, a class-validator DTO, a service with constructor
  * injection, a `NotFoundException`, a `ConfigService` read, an API key guard registered as
- * `APP_GUARD` with a `@Public()` decorator) is built and called with curl; `leyyo convert nest
+ * `APP_GUARD` with a `@Public()` decorator, which moves onto the route that writes) is built and called with curl; `leyyo convert nest
  * --dry-run` prints the report, `leyyo convert nest` rewrites it with the toolchain of
  * `leyyo new`; the packages are added; the open items are resolved by hand; the
  * converted service answers the same calls; `leyyo doctor` and `npm run check` pass at the end.
@@ -262,7 +262,7 @@ bootstrap();
 // ---------------------------------------------------------------------------------------------
 // The open items, resolved by hand.
 
-/** The guard as a check of Leyyo: app-wide, dropped by `@Public()`, the key from the config. */
+/** The guard as a check of Leyyo, put on the routes that need the key, the key from the config. */
 const LEYYO_GUARD = `import {
   CALL_REQUEST,
   config,
@@ -273,11 +273,12 @@ const LEYYO_GUARD = `import {
 import { ShopConfig } from './config/shop.config.ts';
 import { FQN } from './namespace.ts';
 
-/** Every route needs the shop's key in Api-Key (or X-Api-Key), unless it is @Public(). */
+/** A route marked @ApiKeyGuard() needs the shop's key in Api-Key (or X-Api-Key). */
 const apiKeyGuardDef = defineCheck({
   fqn: FQN.of('ApiKeyGuard'),
   contexts: ['http'],
-  // \`security\`: @Public() drops it. \`secures-itself\`: it checks the caller without a security layer.
+  // \`security\`: security middleware. \`secures-itself\`: it checks the caller by itself, so its route
+  // needs no security layer; @Public() never drops such a check.
   tags: ['security', 'secures-itself'],
   failure: ForbiddenError,
   // X-Api-Key arrives as api-key: Leyyo reads the X- form of its own headers by the plain name.
@@ -294,11 +295,11 @@ import { FQN } from './namespace.ts';
 const publicDef = registry.define({
   fqn: FQN.of('Public'),
   targets: ['class', 'method'],
-  // \`opens-security\`: the routes it marks drop the middleware tagged \`security\`.
+  // \`opens-security\`: the routes it marks are open to everyone and ask for no caller.
   tags: ['opens-security'],
 });
 
-/** Marks a route that needs no API key. */
+/** Marks a route that is open to everyone. */
 export const Public = publicDef.factory(() => publicDef.decorate());
 `;
 
@@ -326,39 +327,32 @@ const SERVICE_EDIT = edit('src/products.service.ts', [
   ],
 ]);
 
-/** The guard for every route, as APP_GUARD did; the clients were told of the new error body. */
-const MAIN_EDIT = edit('src/main.ts', [
+/** The guard on the route that writes. */
+const CONTROLLER_EDIT = edit('src/products.controller.ts', [
   [
-    "^import \\{ lifecycle \\} from '@leyyo/core';$",
-    "import { lifecycle, pipeline, registry } from '@leyyo/core';",
+    "^import \\{ Public \\} from './public.decorator.ts';$",
+    "import { ApiKeyGuard } from './api-key.guard.ts';\nimport { Public } from './public.decorator.ts';",
   ],
-  [
-    "^import \\{ NodeHttpProvider \\} from '@leyyo/server-node';\\n",
-    "import { NodeHttpProvider } from '@leyyo/server-node';\nimport { ApiKeyGuard } from './api-key.guard.ts';\n\n// Every route needs the API key, unless it is @Public(): the APP_GUARD of NestJS.\npipeline.use(registry.get(ApiKeyGuard));\n",
-  ],
-  ['^// leyyo-convert#\\d+:contract error-body .*\\n', ''],
+  ['^  @Post\\(\\)$', '  @ApiKeyGuard()\n  @Post()'],
 ]);
+
+/** The note of the error body is done: the clients were told. */
+const MAIN_EDIT = edit('src/main.ts', [['^// leyyo-convert#\\d+:contract error-body .*\\n', '']]);
 
 /** Every environment sets SHOP_API_KEY: the item of the keys is done. */
 const ENV_EDIT = edit('.env', [['^# leyyo-convert#\\d+:config env-keys .*\\n', '']]);
 
 const PRODUCTS_TEST = `import { strict as assert } from 'node:assert';
 import { describe, test } from 'vitest';
-import { ForbiddenError, NotFoundError, pipeline, registry, ValidationError } from '@leyyo/core';
+import { ForbiddenError, NotFoundError, ValidationError } from '@leyyo/core';
 import { testKit } from '@leyyo/test';
 import { vitestKit } from '@leyyo/test/vitest';
-import { ApiKeyGuard } from '../src/api-key.guard.ts';
 import { ProductsController } from '../src/products.controller.ts';
 import '../src/products.service.ts';
 
 describe('products', () => {
-  // The application without a server, with a key of its own; the guard on every route, as main.ts.
-  const app = vitestKit.useTestApp({
-    config: { SHOP_API_KEY: 'a-test-key' },
-    setup: () => {
-      pipeline.use(registry.get(ApiKeyGuard));
-    },
-  });
+  // The application without a server, with a key of its own.
+  const app = vitestKit.useTestApp({ config: { SHOP_API_KEY: 'a-test-key' } });
   const withKey = { headers: { 'api-key': 'a-test-key' } };
   const lamp = { name: 'Trail lamp', priceCents: 2490 };
 
@@ -570,13 +564,14 @@ const STEPS: readonly Step[] = [
         write('src/public.decorator.ts', LEYYO_PUBLIC),
         write('src/config/shop.config.ts', LEYYO_CONFIG),
         SERVICE_EDIT,
+        CONTROLLER_EDIT,
         MAIN_EDIT,
         ENV_EDIT,
       ],
       files: [
         'src/api-key.guard.ts',
         'src/public.decorator.ts',
-        'src/main.ts',
+        'src/products.controller.ts',
         'src/config/shop.config.ts',
         '.env',
         'src/products.service.ts',

@@ -1738,7 +1738,7 @@
       "signature": "(input: IdsInput) => Promise<HttpList<DisplayLookup>>",
       "doc": "The display lookups of the given ids, in one call (`productLookupsOf(ids)`).",
       "file": "workspaces/graphql/src/entity-resolver.ts",
-      "line": 139
+      "line": 140
     },
     {
       "name": "lookupsOf",
@@ -3686,7 +3686,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1671
+      "line": 1672
     },
     {
       "name": "shapeClassOf",
@@ -4256,7 +4256,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4564
+      "line": 4565
     },
     {
       "name": "viewOf",

@@ -5960,7 +5960,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 814
+                  "line": 851
                 }
               ]
             },
@@ -5974,7 +5974,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 814
+                  "line": 851
                 }
               ]
             },
@@ -5988,7 +5988,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 814
+                  "line": 851
                 }
               ]
             }
@@ -12817,35 +12817,35 @@
                   "name": "finds a text by root and key in a language, then in its base language",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 84
+                  "line": 134
                 },
                 {
                   "id": "common-t1183",
                   "name": "fills params and takes the language of the call",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 112
+                  "line": 162
                 },
                 {
                   "id": "common-t1184",
                   "name": "the application, a text server and OTA win in that order",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 125
+                  "line": 175
                 },
                 {
                   "id": "common-t1186",
                   "name": "a changed file is read again while watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 145
+                  "line": 195
                 },
                 {
                   "id": "common-t1191",
                   "name": "a source that tells of a change is loaded again; reset stops watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 270
+                  "line": 320
                 },
                 {
                   "id": "common-t1079",
@@ -12866,14 +12866,14 @@
                   "name": "a variation is its own key and never falls back to the plain text",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 104
+                  "line": 154
                 },
                 {
                   "id": "common-t1192",
                   "name": "a chain set at startup decides where a text is looked for",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 299
+                  "line": 349
                 }
               ]
             },
@@ -12887,14 +12887,14 @@
                   "name": "a file that is not roots of texts is a developer error",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 138
+                  "line": 188
                 },
                 {
                   "id": "common-t1187",
                   "name": "a broken file stops the start, not the first lookup",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 159
+                  "line": 209
                 }
               ]
             }
@@ -12939,7 +12939,7 @@
                   "name": "the class is the key; the text is picked in the language of the call (site card error-language)",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 177
+                  "line": 227
                 },
                 {
                   "id": "server-t172",
@@ -14382,7 +14382,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 814
+                  "line": 851
                 }
               ]
             }
@@ -17762,7 +17762,7 @@
                   "name": "record-trashed and record-removed carry what the record held: its fields as before, a protected one as a payload",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 327
+                  "line": 353
                 },
                 {
                   "id": "entity-t1053",
@@ -18196,7 +18196,7 @@
                   "name": "a ref event reads its source from the store, never an older cached copy",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/worker.test.ts",
-                  "line": 629
+                  "line": 663
                 },
                 {
                   "id": "entity-t159",
@@ -18217,7 +18217,7 @@
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 474
+                  "line": 589
                 }
               ]
             },
@@ -18611,7 +18611,7 @@
           "title": "Lookups in GraphQL: one `Lookup` interface, a lookup type per entity (2026-11-19, todo [34])",
           "isPlanned": true,
           "line": 928,
-          "body": "**Situation.** A bike list in the web shop shows the brand and the model of every bike, and the\nbrand's name inside the model too. Over GraphQL the relation was `brand: JSON`: the front end got\nthe filled lookup but no type for it, so its codegen typed it `any`, and a combo of brands had no\nquery for the lookups of the ids it holds.\n\n**In NestJS.** `@nestjs/graphql` resolves `brand` with a `@ResolveField` and a DataLoader that each\nteam writes, and declares a `BrandSummary` object type by hand; a shared summary shape across\nentities is an interface each type has to repeat.\n\n**What Leyyo offers.** `EntityResolver(Bike)` types every relation as the lookup the views fill it\nwith: `brand: BrandLookup`, `model: BikeModelLookup` with its own `brand: BrandLookup`, a relation of\nmany `[BikeModelLookup!]`. Every lookup type implements `interface Lookup { id name }`, and the\nlookup type of an entity with a display key (a logo, a status color) also\n`interface DisplayLookup { id name icon color bgColor url }` (2026-11-30), so one front-end\ncomponent and one fragment render any of them. The lookup queries follow\nthe REST routes: `bikeLookups(query)`, `bikeLookupsOf(ids)` (at most 1000, in the order of the ids,\nrecords that are gone left out) and `bikeLookup(id)`.\n\n```graphql\nfragment short on Lookup {\n  id\n  name\n  ... on DisplayLookup {\n    icon\n    color\n  }\n}\n\n{\n  bikes(limit: 20) {\n    items {\n      frameNumber\n      brand {\n        ...short\n      }\n      model {\n        ...short\n        brand {\n          ...short\n        }\n      }\n    }\n  }\n}\n```\n\n**What it brings.**\n\n- No extra read: the lookups come from the views, one read per target entity for the whole page\n  through the lookup cache or the remote's `lookupsOf`, never one per bike (20 bikes of 3 brands: the\n  page, one read of the models, one `lookupsOf` call for the brands).\n- Codegen sees `BrandLookup`, `Lookup` and `DisplayLookup`; `brandRecord` still loads the full brand when a screen needs\n  it.\n- Refs stay inside the services: GraphQL shows only lookups.",
+          "body": "**Situation.** A bike list in the web shop shows the brand and the model of every bike, and the\nbrand's name inside the model too. Over GraphQL the relation was `brand: JSON`: the front end got\nthe filled lookup but no type for it, so its codegen typed it `any`, and a combo of brands had no\nquery for the lookups of the ids it holds.\n\n**In NestJS.** `@nestjs/graphql` resolves `brand` with a `@ResolveField` and a DataLoader that each\nteam writes, and declares a `BrandSummary` object type by hand; a shared summary shape across\nentities is an interface each type has to repeat.\n\n**What Leyyo offers.** `EntityResolver(Bike)` types every relation as the lookup the views fill it\nwith: `brand: BrandLookup`, `model: BikeModelLookup` with its own `brand: BrandLookup`, a relation of\nmany `[BikeModelLookup!]`. Every lookup type implements `interface Lookup { id name }`, and the\nlookup type of an entity with a display key (a logo, a status color) also\n`interface DisplayLookup { id name icon color bgColor url }` (2026-11-30), so one front-end\ncomponent and one fragment render any of them. The lookup queries follow\nthe REST routes: `bikeLookups(query)`, `bikeLookupsOf(ids)` (at most 1000, in the order of the ids,\nrecords that are gone left out) and `bikeLookup(id)`.\n\n```graphql\nfragment short on Lookup {\n  id\n  name\n  ... on DisplayLookup {\n    icon\n    color\n  }\n}\n\n{\n  bikes(limit: 20) {\n    items {\n      frameNumber\n      brand {\n        ...short\n      }\n      model {\n        ...short\n        brand {\n          ...short\n        }\n      }\n    }\n  }\n}\n```\n\n**What it brings.**\n\n- No extra read: the lookups come from the views, one read per target entity for the whole page\n  through the lookup cache or the remote's `lookupsOf`, never one per bike (20 bikes of 3 brands: the\n  page, one read of the models, one `lookupsOf` call for the brands).\n- Codegen sees `BrandLookup`, `Lookup` and `DisplayLookup`; `EntityResolver(Bike, { records: ['brand'] })`\n  adds `brandRecord`, which loads the full brand when a screen needs it.\n- Refs stay inside the services: GraphQL shows only lookups.",
           "labels": [{ "id": "entity-u67", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -18751,7 +18751,7 @@
           "title": "Lifecycle events for a reader the application attaches (2026-11-18, changed 2026-12-23)",
           "isPlanned": false,
           "line": 1128,
-          "body": "**Situation.** Auditors ask who changed the status of a repair ticket, when, and from what; a\nhistory consumer the application attaches is to keep it, and other services want to hear that a\nrecord was created or changed. Most applications have no such reader, and must not pay for one:\nno extra document per write, no transaction, no compare, no collection.\n\n**In NestJS.** Community audit packages for TypeORM and Mongoose, or a subscriber written by hand,\nwhich writes its rows outside the transaction of the change or in the same database as the\nrecords.\n\n**What Leyyo offers.** A write leaves a lifecycle event in the outbox, in the transaction of the\nwrite, when something reads it: `{entity}.record-created`, `.record-updated`, `.record-trashed`\nand `.record-removed`. leyyo's own readers are derived (a relation that marks\nor cascades, a feed, a stored rollup); any other is declared once, where the application is set\nup: `entities.hook({ lifecycle: { events, hasValues } }, { models })`. Without a reader a write is\nits record alone and the application has no outbox collection (the rule that a feature of an\noutside product is without effect until a hook is defined). Each event says which record and revision, when, who\n(`[client, user, actor]`) and whether the system wrote it (the workers' jobs, cascades, the trash\npurge). `record-updated` names the fields that changed; for a reader that keeps a history\n(`hasValues: true`) `record-created` and `record-updated` carry the values of its\nfields (all but those with `@IgnoreHistory`), before and after, and `record-trashed` and `record-removed` those the record held; for any other reader no value is copied. A `@Pii` or `@Encrypted` value\ngoes as a payload of `@leyyo/protect` (the purposes `entity`, `history`, the FQN, the field and the isolation values, a chain),\nso only a service with the key ring reads it; with a history reader attached and no data\nprotection such a field is a developer error at the first use (without such a reader it is none).\nKeeping the history is not the entity layer's job: the reader does. A reader attached later gets\nthe events from then on; the writes made before left none.\n\n```ts\n// where the application is set up: the history consumer reads the tickets, with their values\nentities.hook({ lifecycle: { hasValues: true } }, { models: [RepairTicket] });\n\n@Entity('velo.workshop.RepairTicket', { isolation: ['branch'] })\nclass RepairTicket {\n  @Field('leyyo.core.PlainText')\n  status!: string;\n  @Field('leyyo.core.PlainText | undefined')\n  @Pii()\n  customerEmail?: string;\n  @Field('leyyo.core.Integer')\n  @IgnoreHistory() // a counter no history needs\n  views!: number;\n}\n// tickets.update(id, { status: 'in-progress' }) leaves on velo.workshop.repair-ticket.record-updated:\n// { entity, id, revision: 2, isolation: { branch: 'velo-istanbul' }, at, by: ['velo-web', 'defne-yildirim'],\n//   isSystem: false, fields: ['status'], values: { status: { before: 'open', after: 'in-progress' } } }\n```\n\n**What it brings.**\n\n- No change without its event and no event without its change: one transaction.\n- Every write path, workers and cascades included, marked as system changes.\n- Personal values never leave the service in clear.\n- One outbox row per event something reads: the cost of a history is paid by the application\n  that keeps one, and only for the entities it names. On PostgreSQL a create without a reader is\n  1 statement instead of 4, an update 2 instead of 6 (measured 2026-12-23).\n- No reader, no trace: no outbox document, no transaction for it, no outbox collection.\n\nentity-t1036, entity-t1037, entity-t1038, entity-t1039, entity-t1040, entity-t1041, entity-t1042,\nentity-t1043, entity-t1044, entity-t1045, entity-t1046, entity-t1047, entity-t1048, entity-t1049,\nentity-t1050",
+          "body": "**Situation.** Auditors ask who changed the status of a repair ticket, when, and from what; a\nhistory consumer the application attaches is to keep it, and other services want to hear that a\nrecord was created or changed. Most applications have no such reader, and must not pay for one:\nno extra document per write, no transaction, no compare, no collection.\n\n**In NestJS.** Community audit packages for TypeORM and Mongoose, or a subscriber written by hand,\nwhich writes its rows outside the transaction of the change or in the same database as the\nrecords.\n\n**What Leyyo offers.** A write leaves a lifecycle event in the outbox, in the transaction of the\nwrite, when something reads it: `{entity}.record-created`, `.record-updated`, `.record-trashed`\nand `.record-removed`. leyyo's own readers are derived (a relation that marks\nor cascades, a feed, a stored rollup); any other is declared once, where the application is set\nup: `entities.hook({ lifecycle: { events, hasValues } }, { models })`. Without a reader a write is\nits record alone and the application has no outbox collection (the rule that a feature of an\noutside product is without effect until a hook is defined). Each event says which record and revision, when, who\n(`[client, user, actor]`) and whether the system wrote it (the workers' jobs, cascades, the trash\npurge). `record-updated` names the fields that changed; for a reader that keeps a history\n(`hasValues: true`) `record-created` and `record-updated` carry the values of its\nfields (all but those with `@IgnoreHistory` and the secrets, see \"A secret in a history\"), before and after, and `record-trashed` and `record-removed` those the record held; for any other reader no value is copied. A `@Pii` or `@Encrypted` value\ngoes as a payload of `@leyyo/protect` (the purposes `entity`, `history`, the FQN, the field and the isolation values, a chain),\nso only a service with the key ring reads it; with a history reader attached and no data\nprotection such a field is a developer error at the first use (without such a reader it is none).\nKeeping the history is not the entity layer's job: the reader does. A reader attached later gets\nthe events from then on; the writes made before left none.\n\n```ts\n// where the application is set up: the history consumer reads the tickets, with their values\nentities.hook({ lifecycle: { hasValues: true } }, { models: [RepairTicket] });\n\n@Entity('velo.workshop.RepairTicket', { isolation: ['branch'] })\nclass RepairTicket {\n  @Field('leyyo.core.PlainText')\n  status!: string;\n  @Field('leyyo.core.PlainText | undefined')\n  @Pii()\n  customerEmail?: string;\n  @Field('leyyo.core.Integer')\n  @IgnoreHistory() // a counter no history needs\n  views!: number;\n}\n// tickets.update(id, { status: 'in-progress' }) leaves on velo.workshop.repair-ticket.record-updated:\n// { entity, id, revision: 2, isolation: { branch: 'velo-istanbul' }, at, by: ['velo-web', 'defne-yildirim'],\n//   isSystem: false, fields: ['status'], values: { status: { before: 'open', after: 'in-progress' } } }\n```\n\n**What it brings.**\n\n- No change without its event and no event without its change: one transaction.\n- Every write path, workers and cascades included, marked as system changes.\n- Personal values never leave the service in clear.\n- One outbox row per event something reads: the cost of a history is paid by the application\n  that keeps one, and only for the entities it names. On PostgreSQL a create without a reader is\n  1 statement instead of 4, an update 2 instead of 6 (measured 2026-12-23).\n- No reader, no trace: no outbox document, no transaction for it, no outbox collection.\n\nentity-t1036, entity-t1037, entity-t1038, entity-t1039, entity-t1040, entity-t1041, entity-t1042,\nentity-t1043, entity-t1044, entity-t1045, entity-t1046, entity-t1047, entity-t1048, entity-t1049,\nentity-t1050",
           "labels": [
             {
               "id": "entity-u73",
@@ -18763,21 +18763,21 @@
                   "name": "an insert writes record-created with who, when and the value of every field without @IgnoreHistory; a @Pii value goes protected",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 215
+                  "line": 241
                 },
                 {
                   "id": "entity-t171",
                   "name": "an update writes record-updated with the changed fields and the old and new values of those without @IgnoreHistory",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 280
+                  "line": 306
                 },
                 {
                   "id": "entity-t172",
                   "name": "trash and remove write their events as the caller",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 307
+                  "line": 333
                 },
                 {
                   "id": "entity-t1033",
@@ -18812,35 +18812,35 @@
                   "name": "a cascade and the trash purge write their events as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 356
+                  "line": 382
                 },
                 {
                   "id": "entity-t174",
                   "name": "setInternal and a ticket of another branch write theirs in their isolation",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 388
+                  "line": 414
                 },
                 {
                   "id": "entity-t175",
                   "name": "a worker job writes record-updated as the system",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 398
+                  "line": 424
                 },
                 {
                   "id": "entity-t177",
                   "name": "the worker, the search feeder and the lookup listener skip it without a native error",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 474
+                  "line": 589
                 },
                 {
                   "id": "entity-t178",
                   "name": "an entity a leyyo package ships writes no lifecycle events: a broker refuses its topics",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 506
+                  "line": 621
                 }
               ]
             },
@@ -18854,7 +18854,7 @@
                   "name": "a @Pii field in a history without data protection is a developer error at the first use",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 455
+                  "line": 545
                 }
               ]
             }
@@ -19616,7 +19616,7 @@
                   "name": "a protected history value has purposes of its own, a chain: neither one dotted purpose nor a record payload opens it",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/history.test.ts",
-                  "line": 249
+                  "line": 275
                 },
                 {
                   "id": "entity-t725",
@@ -19887,11 +19887,91 @@
           ]
         },
         {
+          "id": "entity-u1203",
+          "slug": "entity-u1203",
+          "title": "A secret in a history (2026-12-26)",
+          "isPlanned": false,
+          "line": 1856,
+          "body": "**Situation.** A locker has a door code. The history of the lockers is kept for years and read by\nthe whole support team; the code must not lie there, yet a change of it must show.\n\n**In NestJS.** A TypeORM subscriber copies the entity into an audit table; every secret column has\nto be remembered in that code, and a new one is copied until somebody notices.\n\n**What Leyyo offers.** `@Secret()` is enough: the history says that `doorCode` changed, never its\nvalue. `@MaskHistory()` shows `***` instead, and `@KeepHistory({ reason: '...' })` keeps the value,\nprotected, for a reason the code must state.\n\n**What it brings.**\n\n- Safe without thinking of it: a new secret field never reaches the history (entity-t1169), nor\n  one inside a DTO (entity-t1199).\n- A restore can tell a mask from a value (entity-t1197).\n- A reviewer reads in the model which secrets are kept, and why (entity-t1198, entity-t1200).\n\nentity-t1202",
+          "labels": [
+            {
+              "id": "entity-u1203",
+              "kind": "use-case",
+              "text": null,
+              "tests": [
+                {
+                  "id": "entity-t1169",
+                  "name": "a DTO with a private field inside goes protected, never in clear; a @Secret value is not written, only that it changed",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history.test.ts",
+                  "line": 436
+                },
+                {
+                  "id": "entity-t1197",
+                  "name": "@MaskHistory writes the mask in place of the value, marked as one",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history.test.ts",
+                  "line": 461
+                },
+                {
+                  "id": "entity-t1198",
+                  "name": "@KeepHistory writes a secret protected; its reason is in the announced model, never in an event",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history.test.ts",
+                  "line": 472
+                },
+                {
+                  "id": "entity-t1199",
+                  "name": "a @Secret field inside a DTO is left out of its value, which says so",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history.test.ts",
+                  "line": 507
+                },
+                {
+                  "id": "entity-t1200",
+                  "name": "@KeepHistory needs a reason: the type asks for it, an empty one is refused",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history-marks.test.ts",
+                  "line": 8
+                },
+                {
+                  "id": "entity-t1201",
+                  "name": "two marks on one field, and @KeepHistory on a plain one, are developer errors",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history-marks.test.ts",
+                  "line": 17
+                }
+              ]
+            },
+            {
+              "id": "entity-d1204",
+              "kind": "mistake",
+              "text": null,
+              "tests": [
+                {
+                  "id": "entity-t1169",
+                  "name": "a DTO with a private field inside goes protected, never in clear; a @Secret value is not written, only that it changed",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history.test.ts",
+                  "line": 436
+                },
+                {
+                  "id": "entity-t1198",
+                  "name": "@KeepHistory writes a secret protected; its reason is in the announced model, never in an event",
+                  "package": "@leyyo/entity",
+                  "file": "workspaces/base/test/history.test.ts",
+                  "line": 472
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "entity-u76",
           "slug": "entity-u76",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 1856,
+          "line": 1880,
           "body": "- Named connections opened and closed by the lifecycle, with typed lazy injection: what\n  `TypeOrmModule` and `@InjectDataSource` give for the ORMs Nest wraps.\n- `native` access to the underlying driver, as a raw connection in Nest.\n- Index and DDL management for relational databases: the ORMs' migrations remain the stronger\n  tool there; Leyyo's entity layer keeps JSON documents and does not replace them.",
           "labels": [{ "id": "entity-u76", "kind": "use-case", "text": null, "tests": [] }]
         }

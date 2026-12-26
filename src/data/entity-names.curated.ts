@@ -337,6 +337,10 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
         what: 'what a reader of the lifecycle events declares with `entities.hook({ lifecycle }, { models? })`: `events` (the record events it takes, `LifecycleEvent`; all four when missing) and `hasValues` (it keeps a history, so the events carry the values of every declared field but the `@IgnoreHistory` and unmarked `@Secret` ones). A package of leyyo declares the same with `entities.$leyyo.needLifecycle(fqn, need)`, which returns what drops the need',
       },
       {
+        name: 'EntityPartOptions, EntityPartSpec, EntityParts',
+        what: 'the options of `@EntityPart` (`of`, the entity, and `at`, the path), and what the entity area keeps of the parts other packages added to an entity; since `@leyyo/entity` 2.0.156',
+      },
+      {
         name: 'KeepHistoryOptions, EntityFieldHistory',
         what: 'the options of `@KeepHistory({ reason })`, the reason required by the type, and what the announced model says of a field in the history (`EntityModelInfo.history`, `model.history` of the manifest: `mode` is `never`, `masked` or `kept`, with the `reason` of a kept one); since `@leyyo/entity` 2.0.155',
       },

@@ -519,7 +519,7 @@
       }
     },
     "entity": {
-      "next": 60,
+      "next": 61,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -579,7 +579,8 @@
         "entity-page-tokens": { "n": 56 },
         "entity-units": { "n": 57 },
         "entity-transactions": { "n": 58 },
-        "entity-update-many": { "n": 59 }
+        "entity-update-many": { "n": 59 },
+        "entity-part": { "n": 60 }
       }
     },
     "error-reports": {

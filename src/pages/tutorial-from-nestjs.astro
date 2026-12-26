@@ -44,7 +44,7 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
   frontmatter={{
     title: 'From NestJS',
     description:
-      'A small NestJS service moves to Leyyo step by step: the report of leyyo convert nest, the rewrite with its toolchain, the packages, the open items by hand (a global guard with @Public, a config key, a log line), the same calls answered before and after, and leyyo doctor and npm run check green.',
+      'A small NestJS service moves to Leyyo step by step: the report of leyyo convert nest, the rewrite with its toolchain, the packages, the open items by hand (a guard with @Public, a config key, a log line), the same calls answered before and after, and leyyo doctor and npm run check green.',
   }}
   headings={[
     { depth: 2, slug: 'start', text: 'Where we start' },
@@ -89,7 +89,7 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
     together; <code>ConfigModule</code> reads <code>.env</code>; the guard is registered as{' '}
     <code>APP_GUARD</code>, so every route needs the key unless it carries <code>@Public()</code>.
     That pattern is a good one: a route somebody adds next month is closed until someone opens it on
-    purpose. We will keep that property.
+    purpose. Leyyo has no exact counterpart of it, and we will see what takes its place.
   </p>
   <Code code={file('tn-nest', 'src/app.module.ts')} lang="ts" title="src/app.module.ts" />
   <Code
@@ -256,20 +256,13 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
 
   <h3 id="guard">The guard, its @Public and APP_GUARD</h3>
   <p>
-    The guard becomes a check, Leyyo's middleware that answers yes or no. Two tags carry the Nest
-    pattern over. <code>security</code> marks it as security middleware, and a decorator tagged{' '}
-    <code>opens-security</code> drops such middleware from the route it marks: that is our{' '}
-    <code>@Public()</code>, a few lines with <code>registry.define</code> and no metadata to read at
-    run time. <code>secures-itself</code> tells the core that this check guards the route by itself,
-    so it does not warn that the route has no security layer. The key comes from the config section,
-    not from a service.
+    The guard becomes a check, Leyyo's middleware that answers yes or no, and the check is a
+    decorator: <code>@ApiKeyGuard()</code> goes on the route that needs the key. Two tags tell the
+    core what it is. <code>security</code> marks it as security middleware;{' '}
+    <code>secures-itself</code> says that it checks the caller by itself, so its route needs no
+    security layer. The key comes from the config section, not from a service.
   </p>
   <Code code={file('tn-resolve', 'src/api-key.guard.ts')} lang="ts" title="src/api-key.guard.ts" />
-  <Code
-    code={file('tn-resolve', 'src/public.decorator.ts')}
-    lang="ts"
-    title="src/public.decorator.ts"
-  />
   <p>
     The check reads <code>api-key</code>: Leyyo accepts its own headers in their old <code>X-</code>{' '}
     form and reads them by the plain name, so the clients keep sending <code>X-Api-Key</code> (the
@@ -279,14 +272,34 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
     <code>@Public()</code> on its own.
   </p>
   <p>
-    <code>APP_GUARD</code> was NestJS's way to put a guard on every route, and the item's fix names
-    the Leyyo counterpart: <code>pipeline.use</code> in the entry point, once the guard is a check.
-    The converter writes that line itself when it converts the guard; here it is one line by hand,
-    and the module file goes (<code>rm src/app.module.ts</code>). The controller's{' '}
-    <code>@Public()</code> import already points at the new decorator. The service stays closed by
-    default, as it was.
+    <code>APP_GUARD</code> was NestJS's way to put a guard on every route and let{' '}
+    <code>@Public()</code> take it off one. That does not carry over to a check like this one:{' '}
+    <code>@Public()</code> says that a route needs no user, not that anyone may call it, so it never
+    drops a check tagged <code>secures-itself</code> (<code>@Signed</code> of a webhook stays on a
+    public route for the same reason). Put on every route with <code>pipeline.use</code>, the key
+    would close the reads too. So the check goes on the route that writes, and{' '}
+    <code>@Public()</code> marks the read as open to everyone: a few lines with{' '}
+    <code>registry.define</code>, tagged <code>opens-security</code>, and no metadata to read at run
+    time. The module file goes (<code>rm src/app.module.ts</code>).
   </p>
-  <Code code={file('tn-resolve', 'src/main.ts')} lang="ts" title="src/main.ts" />
+  <Code
+    code={file('tn-resolve', 'src/public.decorator.ts')}
+    lang="ts"
+    title="src/public.decorator.ts"
+  />
+  <Code
+    code={file('tn-resolve', 'src/products.controller.ts')}
+    lang="ts"
+    title="src/products.controller.ts"
+  />
+  <p>
+    What is left of closed by default: a route somebody adds next month without{' '}
+    <code>@ApiKeyGuard()</code> or <code>@Public()</code> makes the start warn{' '}
+    <code>leyyo.core.security.none</code> (a route a caller reaches with no security), so it is
+    seen, but it is not closed. A service with users puts a security layer in front instead (
+    <a href="/tutorial-security/">Tutorial: security</a>), and then every route asks for a caller
+    until <code>@Public()</code> opens it.
+  </p>
 
   <h3 id="config">The API key, required</h3>
   <p>
@@ -370,7 +383,7 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
   <p>
     The Nest service had no tests worth converting, so the move gets a small one. It starts the
     application without a server and calls the controller with headers, as the HTTP server would.{' '}
-    <code>main.ts</code> is not part of a test, so the test puts the guard on every route itself.
+    The guard sits on the route, so the test application has it as the server does.
   </p>
   <Code code={file('tn-green', 'test/products.test.ts')} lang="ts" title="test/products.test.ts" />
   <p>
@@ -415,9 +428,9 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
   <p>By hand, and each of these was a decision rather than a translation:</p>
   <ul>
     <li>
-      <strong>Deny by default.</strong> The guard on every route with an opt-out kept the Nest
-      service's best property; putting the check on single routes would have been shorter and weaker
-      (<a href="#guard">the guard</a>).
+      <strong>The guard on the route.</strong> A check that secures its route by itself is not taken
+      off by <code>@Public()</code>, so it goes on the routes that need it; a new route without it
+      is a warning at the start, not a closed route (<a href="#guard">the guard</a>).
     </li>
     <li>
       <strong>A required key.</strong> The converter kept the key optional, as it was; making it
@@ -429,11 +442,13 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
     </li>
   </ul>
   <p>
-    Where NestJS's way works well, the move does not make it worse: <code>APP_GUARD</code> with a
-    metadata decorator is a clean pattern, and class-validator's rules carried over unchanged. What
-    you give up and why is written down in <a href="/trade-offs/">Deliberate trade-offs</a>: no
-    NestJS code in the same project, no modules, no string tokens, ES modules only, a longer
-    toolchain. How the two compare on the same tasks, measured with both, is on{' '}
+    Where NestJS's way works well, the move mostly keeps it: class-validator's rules carried over
+    unchanged. One clean pattern does not carry over as it was: <code>APP_GUARD</code> with a{' '}
+    <code>@Public()</code> that takes a self-checking guard off a route; its Leyyo form is a
+    security layer, or the check on each route that needs it, as here. What you give up and why is
+    written down in <a href="/trade-offs/">Deliberate trade-offs</a>: no NestJS code in the same
+    project, no modules, no string tokens, ES modules only, a longer toolchain. How the two compare
+    on the same tasks, measured with both, is on{' '}
     <a href="/measured-vs-nestjs/">Measured against NestJS</a>. And for the concepts one by one, the
     Nest way next to the Leyyo way, <a href="/from-nestjs/">Coming from NestJS</a> is the page to
     keep open while you move the next service.
