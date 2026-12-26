@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-27",
-      "at": 1798323289
+      "at": 1798323385
     },
     "/config/": {
       "title": "Config",
@@ -165,7 +165,7 @@
       "title": "Decorator utilities",
       "published": "2026-11-22",
       "updated": "2026-12-27",
-      "at": 1798319343
+      "at": 1798325424
     },
     "/delayed-jobs/": {
       "title": "Delayed jobs",
@@ -177,7 +177,7 @@
       "title": "Dependency injection",
       "published": "2026-11-22",
       "updated": "2026-12-27",
-      "at": 1798323289
+      "at": 1798323385
     },
     "/deprecating-an-api/": {
       "title": "Deprecating an API",
@@ -530,8 +530,8 @@
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798273745
+      "updated": "2026-12-27",
+      "at": 1798325424
     },
     "/measured-first-endpoint/": {
       "title": "Measured: Zero to the first endpoint",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798322062
+      "at": 1798325424
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798323289
+      "at": 1798325424
     },
     "/packages/": {
       "title": "Packages",

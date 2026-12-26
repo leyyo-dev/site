@@ -4816,7 +4816,7 @@
           "title": "`leyyo new` and `npm create leyyo` (2026-11-06, `create-leyyo` 2026-11-14, an application by default 2026-11-22)",
           "isPlanned": false,
           "line": 149,
-          "body": "**Situation.** A developer trying Leyyo wants a running service in a minute, as `nest new` gives\none; a platform or library author wants a new library monorepo with the same root as all the\nothers: workspaces, TypeScript, ESLint, Prettier, Vitest, the hook, `.nvmrc`, the banner, the\nscripts the doctor expects.\n\n**In NestJS.** `nest new` creates a working application, and does it well. It does not create a\nlibrary monorepo set up like the team's other repositories.\n\n**What Leyyo offers.** `leyyo new my-api` creates one application: `src/main.ts` starts it,\n`src/app-setup.service.ts` attaches the node server on bootstrap on port 3000 (`PrjConfig`),\n`src/hello.controller.ts` answers `GET /hello`, a test calls it through the whole pipeline without a\nserver, and `npm run dev`, `npm test` and `npm start` run it. Leyyo's own concepts stay out of\nsight: no guard written by hand, no scope or GitHub organization unless given, the namespace derived\nfrom the package name and locked in package.json, and `leyyo gen` run by `dev`, `build` and `test`,\nso a handler is typed before the server sees it. `AGENTS.md` (with `CLAUDE.md` and `.cursor/rules`\npointing to it) tells a coding agent that this is not NestJS. `leyyo new my-platform --mono` creates\n`<name>-mono` with its base workspace from the templates of the CLI, runs `git init` with the hooks\nfolder set and writes the banners.\nWithout installing the CLI: `npm create @leyyo <name>` or `npm create leyyo <name>`; both depend on\na current `@leyyo/cli`, so npm never runs a new project through an old CLI of its cache.\n\n```bash\nnpm create leyyo my-api\ncd my-api && npm install && npm run dev\n```\n\n**What it brings.**\n\n- The first minute ends with an answer on `GET /hello`, not with a list of setup steps.\n- The first commit already checks the generated files (`leyyo gen --check` in the commit hook and\n  in `npm run check`).\n- A new monorepo passes `leyyo doctor` on the first day.\n- The templates follow the root files of the leyyo monorepos, so a change there is a change of\n  the templates, not of forty repositories by hand.\n\n**What Leyyo plans.** A class marked `@Lazy()` already gets its unit from `leyyo.lazy.gen.ts`,\nwritten by `leyyo gen`, and classes that name one unit (`@Lazy({ unit: 'RentalsUnit' })`) share a\ngenerated `defineUnit` (cli-u859); an `events` template (an outbox and a broker) waits for a decision on the broker\nit runs on without a server.",
+          "body": "**Situation.** A developer trying Leyyo wants a running service in a minute, as `nest new` gives\none; a platform or library author wants a new library monorepo with the same root as all the\nothers: workspaces, TypeScript, ESLint, Prettier, Vitest, the hook, `.nvmrc`, the banner, the\nscripts the doctor expects.\n\n**In NestJS.** `nest new` creates a working application, and does it well. It does not create a\nlibrary monorepo set up like the team's other repositories.\n\n**What Leyyo offers.** `leyyo new my-api` creates one application: `src/main.ts` starts it,\n`src/leyyo/attach.ts` adds the node server (port 8040, `SERVER_PORT` or `PORT`),\n`src/hello.controller.ts` answers `GET /hello`, a test calls it through the whole pipeline without a\nserver, and `npm run dev`, `npm test` and `npm start` run it. Leyyo's own concepts stay out of\nsight: no guard written by hand, no scope or GitHub organization unless given, the namespace derived\nfrom the package name and locked in package.json, and `leyyo gen` run by `dev`, `build` and `test`,\nso a handler is typed before the server sees it. `AGENTS.md` (with `CLAUDE.md` and `.cursor/rules`\npointing to it) tells a coding agent that this is not NestJS. `leyyo new my-platform --mono` creates\n`<name>-mono` with its base workspace from the templates of the CLI, runs `git init` with the hooks\nfolder set and writes the banners.\nWithout installing the CLI: `npm create @leyyo <name>` or `npm create leyyo <name>`; both depend on\na current `@leyyo/cli`, so npm never runs a new project through an old CLI of its cache.\n\n```bash\nnpm create leyyo my-api\ncd my-api && npm install && npm run dev\n```\n\n**What it brings.**\n\n- The first minute ends with an answer on `GET /hello`, not with a list of setup steps.\n- The first commit already checks the generated files (`leyyo gen --check` in the commit hook and\n  in `npm run check`).\n- A new monorepo passes `leyyo doctor` on the first day.\n- The templates follow the root files of the leyyo monorepos, so a change there is a change of\n  the templates, not of forty repositories by hand.\n\n**What Leyyo plans.** A class marked `@Lazy()` already gets its unit from `src/leyyo/gen/lazy.ts`,\nwritten by `leyyo gen`, and classes that name one unit (`@Lazy({ unit: 'RentalsUnit' })`) share a\ngenerated `defineUnit` (cli-u859); an `events` template (an outbox and a broker) waits for a decision on the broker\nit runs on without a server.",
           "labels": [
             {
               "id": "cli-u59",
@@ -4849,7 +4849,7 @@
                   "name": "a scope, a GitHub organization and a written FQN prefix",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 582
+                  "line": 583
                 },
                 {
                   "id": "cli-t508",
@@ -4880,35 +4880,35 @@
                   "name": "each template writes its use case over the application, with its packages and nothing left unfilled",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 114
+                  "line": 120
                 },
                 {
                   "id": "cli-t826",
                   "name": "an unknown template, or one with --mono, fails before anything is written; the flag reaches newProject",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 204
+                  "line": 219
                 },
                 {
                   "id": "cli-t827",
                   "name": "crud: installed, built and checked, the server adds a note to SQLite and lists it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 454
+                  "line": 531
                 },
                 {
                   "id": "cli-t828",
                   "name": "scheduler: installed, built and checked, the server runs the report on a request",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 472
+                  "line": 549
                 },
                 {
                   "id": "cli-t829",
                   "name": "serverless: installed, built and checked, the built handler answers an event of API Gateway",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 689
+                  "line": 766
                 }
               ]
             }
@@ -4932,14 +4932,14 @@
                   "name": "events: a real broker in main, the memory broker only in the tests, and the container named where the start can fail (cli-420)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 171
+                  "line": 182
                 },
                 {
                   "id": "cli-t871",
                   "name": "events: installed, built and checked, an order placed over HTTP reaches the listener through NATS; without a server the start names the container",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 712
+                  "line": 789
                 }
               ]
             }
@@ -4951,7 +4951,7 @@
           "title": "A new application leaves its port to the server",
           "isPlanned": false,
           "line": 278,
-          "body": "**Situation.** A service is started with `PORT=abc`, or a port out of range. The value reaches the\nserver only when it listens, and the start fails late with a socket error that names no setting.\n\n**In NestJS.** The generated `main.ts` passes `process.env.PORT ?? 3000` to `app.listen` by hand;\n`ConfigModule` checks a value only when the team writes a schema for it. A value out of range fails\nonly when the server listens (`ERR_SOCKET_BAD_PORT`), and Node.js takes a value that is not a number\nas the path of a pipe.\n\n**What Leyyo offers.** `leyyo new` (and `npm create leyyo`) writes no config class for the port and\nno code that reads it: `src/app-setup.service.ts` only attaches the HTTP server\n(`NodeHttpProvider.create().attach()`). The server reads the port itself through `ServerConfig` of\n`@leyyo/server`: `SERVER_PORT`, else `PORT` (the key Kubernetes, Cloud Run and most platforms set),\nchecked by `@Port()` (1 to 65535) when the config loads at the start, so `PORT=abc` or\n`SERVER_PORT=70000` fails there with `ConfigLoadError`, its item naming the key. No generated file\nreads `process.env`; `AGENTS.md` tells a coding agent to read every other setting through a\n`@Config` class.\n\n**What it brings.**\n\n- A wrong port fails at the start, naming the key, not later as a socket error.\n- A new service has no port code to keep: the platforms' `PORT` works as it is.",
+          "body": "**Situation.** A service is started with `PORT=abc`, or a port out of range. The value reaches the\nserver only when it listens, and the start fails late with a socket error that names no setting.\n\n**In NestJS.** The generated `main.ts` passes `process.env.PORT ?? 3000` to `app.listen` by hand;\n`ConfigModule` checks a value only when the team writes a schema for it. A value out of range fails\nonly when the server listens (`ERR_SOCKET_BAD_PORT`), and Node.js takes a value that is not a number\nas the path of a pipe.\n\n**What Leyyo offers.** `leyyo new` (and `npm create leyyo`) writes no config class for the port and\nno code that reads it: `src/leyyo/attach.ts` only adds the HTTP server\n(`this.add(NodeHttpProvider.create())`). The server reads the port itself through `ServerConfig` of\n`@leyyo/server`: `SERVER_PORT`, else `PORT` (the key Kubernetes, Cloud Run and most platforms set),\nchecked by `@Port()` (1 to 65535) when the config loads at the start, so `PORT=abc` or\n`SERVER_PORT=70000` fails there with `ConfigLoadError`, its item naming the key. No generated file\nreads `process.env`; `AGENTS.md` tells a coding agent to read every other setting through a\n`@Config` class.\n\n**What it brings.**\n\n- A wrong port fails at the start, naming the key, not later as a socket error.\n- A new service has no port code to keep: the platforms' `PORT` works as it is.",
           "labels": [
             {
               "id": "cli-u512",
@@ -4963,7 +4963,7 @@
                   "name": "an application leaves its port to the server: no config class, nothing read by hand",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 570
+                  "line": 571
                 }
               ]
             }
@@ -5013,7 +5013,7 @@
           "title": "Lazy classes recorded from their source",
           "isPlanned": false,
           "line": 320,
-          "body": "**Situation.** A nightly job, a listener of a rare topic and a reports controller are marked to\nload on first use. Their area must know at start what to time, what to subscribe to and which\nroutes to mount, without importing their files, and\nthe declaration should stay on the class, where the team reads it.\n\n**In NestJS.** Decorators are read from loaded classes only; no tool reads a `@Cron` or a message\npattern from the source ahead of time, and a controller cannot be lazy at all (`LazyModuleLoader`\nregisters no controllers).\n\n**What Leyyo offers.** `leyyo gen` reads every class marked `@Lazy()` with ts-morph and writes\n`src/leyyo.lazy.gen.ts`: per class its FQN, its area, the literal options of `@Scheduler` or of\n`@Listener` with the arguments of each `@OnEvent`, its own and those of the classes of the package\nit extends (and the same for workers, subscribers and MQTT subscribers), the\nroutes of a `@Controller` with those of the contract it extends (method, path, version, event\nstream, upload storage), a hash of that declaration and a literal `import()` of its file. `main.ts` of `leyyo new` imports the module first, and `vitest.config.ts`\nsets `LEYYO_LAZY=off` so tests load the classes before the start. `dev`, `build` and `test` run\n`leyyo gen`; `leyyo gen --check` fails while the module is out of date. What cannot be read without\nrunning the class (a constant, an imported policy, a class without an FQN or not exported, a\nlistener without an `@OnEvent` method, a lazy class whose base class is in another package, a\ncontroller that has no route) is reported with its file and line, never guessed. A route of a lazy controller that\nanother controller of the package serves already is reported too, since the server, which mounts\nthe lazy one from its record after the eager ones, would leave it out.\n\n**What it brings.**\n\n- A lazy class needs no hand-written unit and no `lazy(...)` call; its declaration stays on it.\n- A listener that inherits its handlers from a base class of the package is recorded as the core\n  reads the loaded class: an override with the decorator replaces the base's handler, one without\n  it keeps it, so the record is never reported stale for an inherited handler.\n- Editing a method body never makes the module stale; a new option or topic does, and the check\n  catches it before the commit.\n- A new application is ready for lazy classes from its first commit.\n\ncli-t558",
+          "body": "**Situation.** A nightly job, a listener of a rare topic and a reports controller are marked to\nload on first use. Their area must know at start what to time, what to subscribe to and which\nroutes to mount, without importing their files, and\nthe declaration should stay on the class, where the team reads it.\n\n**In NestJS.** Decorators are read from loaded classes only; no tool reads a `@Cron` or a message\npattern from the source ahead of time, and a controller cannot be lazy at all (`LazyModuleLoader`\nregisters no controllers).\n\n**What Leyyo offers.** `leyyo gen` reads every class marked `@Lazy()` with ts-morph and writes\n`src/leyyo/gen/lazy.ts`: per class its FQN, its area, the literal options of `@Scheduler` or of\n`@Listener` with the arguments of each `@OnEvent`, its own and those of the classes of the package\nit extends (and the same for workers, subscribers and MQTT subscribers), the\nroutes of a `@Controller` with those of the contract it extends (method, path, version, event\nstream, upload storage), a hash of that declaration and a literal `import()` of its file. `main.ts` of `leyyo new` imports the module first, and `vitest.config.ts`\nsets `LEYYO_LAZY=off` so tests load the classes before the start. `dev`, `build` and `test` run\n`leyyo gen`; `leyyo gen --check` fails while the module is out of date. What cannot be read without\nrunning the class (a constant, an imported policy, a class without an FQN or not exported, a\nlistener without an `@OnEvent` method, a lazy class whose base class is in another package, a\ncontroller that has no route) is reported with its file and line, never guessed. A route of a lazy controller that\nanother controller of the package serves already is reported too, since the server, which mounts\nthe lazy one from its record after the eager ones, would leave it out.\n\n**What it brings.**\n\n- A lazy class needs no hand-written unit and no `lazy(...)` call; its declaration stays on it.\n- A listener that inherits its handlers from a base class of the package is recorded as the core\n  reads the loaded class: an override with the decorator replaces the base's handler, one without\n  it keeps it, so the record is never reported stale for an inherited handler.\n- Editing a method body never makes the module stale; a new option or topic does, and the check\n  catches it before the commit.\n- A new application is ready for lazy classes from its first commit.\n\ncli-t558",
           "labels": [
             {
               "id": "cli-u521",
@@ -5025,56 +5025,56 @@
                   "name": "writes a record per lazy class with its literal options, its hash and the import of its file",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 41
+                  "line": 42
                 },
                 {
                   "id": "cli-t514",
                   "name": "a lazy class without an FQN, not exported, of no lazy area or with options that are not literal is a problem",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 90
+                  "line": 91
                 },
                 {
                   "id": "cli-t515",
                   "name": "a package without lazy classes keeps its module, empty; without one it gets none",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 131
+                  "line": 132
                 },
                 {
                   "id": "cli-t516",
                   "name": "the module of a new application is the one leyyo gen writes for it",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 151
+                  "line": 152
                 },
                 {
                   "id": "cli-t517",
                   "name": "records a lazy listener with the options of @Listener and the topics of its @OnEvent methods, sorted",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 177
+                  "line": 179
                 },
                 {
                   "id": "cli-t518",
                   "name": "a lazy listener with a topic or options that are not literal, or without an @OnEvent method, is a problem",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 262
+                  "line": 264
                 },
                 {
                   "id": "cli-t522",
                   "name": "records a lazy controller with the routes of its contract and its own, each with its version, event stream and upload storage",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 526
+                  "line": 528
                 },
                 {
                   "id": "cli-t523",
                   "name": "a lazy controller with a path that is not literal, a contract outside the package, no route or a route another controller serves is a problem",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 670
+                  "line": 672
                 }
               ]
             }
@@ -5086,7 +5086,7 @@
           "title": "A stale lazy module never reaches a commit or a deploy (2026-11-28)",
           "isPlanned": false,
           "line": 358,
-          "body": "**Situation.** A developer changes the pattern of a `@Lazy()` job or the topic of a lazy listener\nand commits without running `leyyo gen`. The committed `src/leyyo.lazy.gen.ts` still holds the old\ndeclaration, and the start times the job or subscribes the listener by it until the class loads\nand the core warns that the record is stale.\n\n**In NestJS.** There is no generated record of a declaration, so there is nothing to keep in step;\na team that generates code (a client, a schema) wires its own check into a hook or the CI.\n\n**What Leyyo offers.** An application of `leyyo new` checks the files of `leyyo gen` in three\nplaces: its commit hook (`.githooks/pre-commit`, `npx --no leyyo gen --check`, set up by `git init`\nand by the `prepare` script on `npm install`), its `npm run check`, which starts with\n`leyyo gen --check` and is the step a CI runs (so a stale module fails there instead of being\nwritten by `npm test`), and `leyyo doctor`, which reports a missing or out-of-date\n`src/leyyo.lazy.gen.ts` (also one edited by hand) as a warning under `leyyo.cli.gen`. `npm run fix`\nand `leyyo doctor --fix` write the module and `types.json` with one run of `leyyo gen`.\n\n**What it brings.**\n\n- A changed declaration cannot be committed or pass the CI with its old record.\n- One command repairs both generated files.",
+          "body": "**Situation.** A developer changes the pattern of a `@Lazy()` job or the topic of a lazy listener\nand commits without running `leyyo gen`. The committed `src/leyyo/gen/lazy.ts` still holds the old\ndeclaration, and the start times the job or subscribes the listener by it until the class loads\nand the core warns that the record is stale.\n\n**In NestJS.** There is no generated record of a declaration, so there is nothing to keep in step;\na team that generates code (a client, a schema) wires its own check into a hook or the CI.\n\n**What Leyyo offers.** An application of `leyyo new` checks the files of `leyyo gen` in three\nplaces: its commit hook (`.githooks/pre-commit`, `npx --no leyyo gen --check`, set up by `git init`\nand by the `prepare` script on `npm install`), its `npm run check`, which starts with\n`leyyo gen --check` and is the step a CI runs (so a stale module fails there instead of being\nwritten by `npm test`), and `leyyo doctor`, which reports a missing or out-of-date\n`src/leyyo/gen/lazy.ts` (also one edited by hand) as a warning under `leyyo.cli.gen`. `npm run fix`\nand `leyyo doctor --fix` write the module and `types.json` with one run of `leyyo gen`.\n\n**What it brings.**\n\n- A changed declaration cannot be committed or pass the CI with its old record.\n- One command repairs both generated files.",
           "labels": [
             {
               "id": "cli-u569",
@@ -5095,7 +5095,7 @@
               "tests": [
                 {
                   "id": "cli-t559",
-                  "name": "an application whose src/leyyo.lazy.gen.ts is out of date gets a warning; --fix writes it with types.json",
+                  "name": "an application whose src/leyyo/gen/lazy.ts is out of date gets a warning; --fix writes it with types.json",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
                   "line": 619
@@ -5105,7 +5105,7 @@
                   "name": "an application checks the files of leyyo gen in its commit hook and in npm run check; npm run fix writes them",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 505
+                  "line": 506
                 }
               ]
             }
@@ -5129,21 +5129,21 @@
                   "name": "writes beside the import of each file its URL, which resolves to the file of the class",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 764
+                  "line": 766
                 },
                 {
                   "id": "cli-t525",
                   "name": "marks the record of a class of @Isolated() isolated, and a change of the mark makes the module stale",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 782
+                  "line": 787
                 },
                 {
                   "id": "cli-t527",
                   "name": "@Isolated() on a job or a queue worker without @Lazy() is a problem; a lazy listener of @Isolated() is marked isolated (common-1682)",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 822
+                  "line": 827
                 }
               ]
             }
@@ -5960,7 +5960,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 851
+                  "line": 884
                 }
               ]
             },
@@ -5974,7 +5974,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 851
+                  "line": 884
                 }
               ]
             },
@@ -5988,7 +5988,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 851
+                  "line": 884
                 }
               ]
             }
@@ -6417,7 +6417,7 @@
           "title": "Lazy classes that load together share a generated unit (2026-12-23)",
           "isPlanned": false,
           "line": 1036,
-          "body": "**Situation.** A feature of an application is a handful of classes that are never used apart: a\nlistener, a scheduler and a controller of rentals. Each is `@Lazy()`, so each has a unit of its\nown; the first event loads one file, the first request the next, and a developer who wants them\nloaded together writes a `defineUnit` by hand and keeps its list of files current.\n\n**In NestJS.** A lazy module is loaded by hand (`LazyModuleLoader.load(() => import(...))`) from\nthe code that needs it; nothing groups classes from a decorator, and nothing checks the list.\n\n**What Leyyo offers.** `@Lazy({ unit: 'RentalsUnit' })` on each class. `leyyo gen` writes one\n`defineUnit` per unit name into `leyyo.lazy.gen.ts`, with the files of its classes as entries, and\neach record names its unit; the first use of one class loads all of them. A class without the\noption is as before.\n\n**What it brings.**\n\n- The list of a unit's files is never written by hand: adding the option to a class adds its\n  file, `leyyo gen --check` refuses a module that is out of date.\n- The unit is an export (`rentalsUnit`), so a warm-up can load it before the first use.\n\nEdge cases (cli-t848): an `@Isolated()` class cannot share a unit; a plain name needs the\npackage's namespace; an FQN taken by a hand-written entry, two units with the same last part and\nan export name taken twice are problems of `leyyo gen`.\n\nThe whole path is proven on an application of `leyyo new` installed from the registry (cli-t869):\nthe generated module compiles, passes the project's own `leyyo gen --check`, and the built server\nmounts the routes of two lazy controllers of one unit from their records and loads them on a call.",
+          "body": "**Situation.** A feature of an application is a handful of classes that are never used apart: a\nlistener, a scheduler and a controller of rentals. Each is `@Lazy()`, so each has a unit of its\nown; the first event loads one file, the first request the next, and a developer who wants them\nloaded together writes a `defineUnit` by hand and keeps its list of files current.\n\n**In NestJS.** A lazy module is loaded by hand (`LazyModuleLoader.load(() => import(...))`) from\nthe code that needs it; nothing groups classes from a decorator, and nothing checks the list.\n\n**What Leyyo offers.** `@Lazy({ unit: 'RentalsUnit' })` on each class. `leyyo gen` writes one\n`defineUnit` per unit name into `src/leyyo/gen/lazy.ts`, with the files of its classes as entries, and\neach record names its unit; the first use of one class loads all of them. A class without the\noption is as before.\n\n**What it brings.**\n\n- The list of a unit's files is never written by hand: adding the option to a class adds its\n  file, `leyyo gen --check` refuses a module that is out of date.\n- The unit is an export (`rentalsUnit`), so a warm-up can load it before the first use.\n\nEdge cases (cli-t848): an `@Isolated()` class cannot share a unit; a plain name needs the\npackage's namespace; an FQN taken by a hand-written entry, two units with the same last part and\nan export name taken twice are problems of `leyyo gen`.\n\nThe whole path is proven on an application of `leyyo new` installed from the registry (cli-t869):\nthe generated module compiles, passes the project's own `leyyo gen --check`, and the built server\nmounts the routes of two lazy controllers of one unit from their records and loads them on a call.",
           "labels": [
             {
               "id": "cli-u859",
@@ -6429,21 +6429,21 @@
                   "name": "writes one defineUnit per unit name with the files of its classes, before their records",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 1797
+                  "line": 1809
                 },
                 {
                   "id": "cli-t848",
                   "name": "a unit that is no literal name, of an isolated class, taken by a hand-written unit or named like an entry is a problem",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 1864
+                  "line": 1876
                 },
                 {
                   "id": "cli-t869",
                   "name": "a command of leyyo g command and two classes of one @Lazy unit: generated, checked, built and run (cli-862)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 776
+                  "line": 853
                 }
               ]
             }
@@ -6467,14 +6467,14 @@
                   "name": "command: the options DTO, the @Command class in src/commands, its export, test and note",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 1978
+                  "line": 2038
                 },
                 {
                   "id": "cli-t850",
                   "name": "command without --fields has no options DTO; the name drops a \"command\" suffix; a bad field is refused",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 2043
+                  "line": 2103
                 },
                 {
                   "id": "cli-t851",
@@ -6516,7 +6516,7 @@
                   "name": "a command of leyyo g command and two classes of one @Lazy unit: generated, checked, built and run (cli-862)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 776
+                  "line": 853
                 }
               ]
             }
@@ -6554,7 +6554,7 @@
                   "name": "the names of a transport are refused with their rule and their fix; a listener may read a .dlq (cli-10)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 1280
+                  "line": 1340
                 }
               ]
             }
@@ -6578,7 +6578,7 @@
                   "name": "a remote extends remoteContract.of(<Name>Api) and asks for the @leyyo/http that has it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 230
+                  "line": 249
                 },
                 {
                   "id": "cli-t881",
@@ -6609,21 +6609,21 @@
                   "name": "every preset of the catalog: the import before the setup, the dependency and the README note, with and without a template",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 224
+                  "line": 239
                 },
                 {
                   "id": "cli-t886",
                   "name": "an unknown platform is refused with those of the catalog, and so is one with --mono or with a template that starts no server; the flag reaches newProject",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 288
+                  "line": 303
                 },
                 {
                   "id": "cli-t887",
                   "name": "--platform fly: installed, built and checked; on the platform the start warns of a missing preset only without the import (server-34)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 481
+                  "line": 558
                 },
                 {
                   "id": "cli-t888",
@@ -6787,7 +6787,7 @@
                   "name": "leyyo dev of a monorepo: two generated applications run together by their real dev scripts, the caller reaches the other at the address it was given, the lines carry the service names and a stop ends both (docker faked: neither needs a server)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new-templates.test.ts",
-                  "line": 553
+                  "line": 630
                 },
                 {
                   "id": "cli-t907",
@@ -13561,7 +13561,7 @@
                   "name": "an area brings its completions, diagnostics and fixes; a failing one is logged",
                   "package": "@leyyo/cli-ts",
                   "file": "workspaces/ts/test/plugin.test.ts",
-                  "line": 364
+                  "line": 369
                 }
               ]
             },
@@ -14382,7 +14382,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 851
+                  "line": 884
                 }
               ]
             }
@@ -14635,7 +14635,7 @@
                   "name": "--public opens a generated controller with @Public(); without it a note says its routes are closed",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 492
+                  "line": 511
                 },
                 {
                   "id": "server-t261",
@@ -15011,14 +15011,14 @@
                   "name": "writes one defineUnit per unit name with the files of its classes, before their records",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 1797
+                  "line": 1809
                 },
                 {
                   "id": "cli-t848",
                   "name": "a unit that is no literal name, of an isolated class, taken by a hand-written unit or named like an entry is a problem",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/lazy.test.ts",
-                  "line": 1864
+                  "line": 1876
                 }
               ]
             }

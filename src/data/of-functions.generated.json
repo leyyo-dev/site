@@ -1008,7 +1008,7 @@
       "signature": "(dir: string) => string | undefined",
       "doc": "The file that defines the namespace of the package in `dir`, relative to it.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 26
+      "line": 28
     },
     {
       "name": "fileOf",
@@ -1028,7 +1028,7 @@
       "signature": "(dir: string) => readonly string[]",
       "doc": "Every `namespace.ts` below `src` of the package in `dir` that calls `defineNamespace`, relative to it and sorted.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 31
+      "line": 33
     },
     {
       "name": "filesOf",
@@ -1118,7 +1118,7 @@
       "signature": "(engine: () => FqnEngine | undefined) => EditorEntry",
       "doc": "The FQN features with the engine `engine` answers.",
       "file": "workspaces/ts/src/fqn-editor.ts",
-      "line": 345
+      "line": 389
     },
     {
       "name": "fqnOf",
@@ -1621,6 +1621,16 @@
       "line": 141
     },
     {
+      "name": "lazyOf",
+      "call": "LayoutPaths#lazyOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(entry: string) => string",
+      "doc": "The lazy module of one entry of several, by the name of the entry (`main`, `bin-sync`).",
+      "file": "workspaces/manifest/src/project-layout.ts",
+      "line": 21
+    },
+    {
       "name": "levelOf",
       "call": "logger.levelOf",
       "package": "@leyyo/core",
@@ -1698,7 +1708,7 @@
       "signature": "(dir: string) => NamespaceLock | undefined",
       "doc": "The lock kept in the package.json of `dir`, or `undefined` without one.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 33
+      "line": 35
     },
     {
       "name": "lockOf",
@@ -2188,7 +2198,17 @@
       "signature": "(dir: string) => NamespaceLock | undefined",
       "doc": "The namespace of the package in `dir`.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 19
+      "line": 21
+    },
+    {
+      "name": "of",
+      "call": "projectLayout.of",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => LayoutPaths",
+      "doc": "The paths `leyyo gen` writes in `dir`.",
+      "file": "workspaces/manifest/src/project-layout.ts",
+      "line": 37
     },
     {
       "name": "of",
