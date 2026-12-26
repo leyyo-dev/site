@@ -3174,11 +3174,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-i18n, nest-nestjs-i18n",
       "nestKind": "both",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "by the team vs built in",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "built in vs built in",
       "tests": "nvl-t434, nvl-t835",
-      "tested": "2026-12-04, core 2.0.162"
+      "tested": "2026-12-26, core 2.0.311"
     },
     {
       "id": "texts-code",
@@ -3191,9 +3191,9 @@
       "nestKind": "both",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "16 files, 220 lines vs 8 files, 145; 9 files, 161",
+      "figure": "16 files, 219 lines vs 8 files, 145; 9 files, 161",
       "tests": "-",
-      "tested": "2026-12-04, core 2.0.162"
+      "tested": "2026-12-26, core 2.0.311"
     },
     {
       "id": "texts-builtin-turkish",

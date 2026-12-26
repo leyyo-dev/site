@@ -12817,35 +12817,35 @@
                   "name": "finds a text by root and key in a language, then in its base language",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 155
+                  "line": 202
                 },
                 {
                   "id": "common-t1183",
                   "name": "fills params and takes the language of the call",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 183
+                  "line": 230
                 },
                 {
                   "id": "common-t1184",
                   "name": "the application, a text server and OTA win in that order",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 196
+                  "line": 243
                 },
                 {
                   "id": "common-t1186",
                   "name": "a changed file is read again while watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 216
+                  "line": 263
                 },
                 {
                   "id": "common-t1191",
                   "name": "a source that tells of a change is loaded again; reset stops watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 341
+                  "line": 388
                 },
                 {
                   "id": "common-t1079",
@@ -12866,14 +12866,14 @@
                   "name": "a variation is its own key and never falls back to the plain text",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 175
+                  "line": 222
                 },
                 {
                   "id": "common-t1192",
                   "name": "a chain set at startup decides where a text is looked for",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 370
+                  "line": 417
                 }
               ]
             },
@@ -12887,14 +12887,14 @@
                   "name": "a file that is not roots of texts is a developer error",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 209
+                  "line": 256
                 },
                 {
                   "id": "common-t1187",
                   "name": "a broken file stops the start, not the first lookup",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 230
+                  "line": 277
                 }
               ]
             }
@@ -12939,7 +12939,7 @@
                   "name": "the class is the key; the text is picked in the language of the call (site card error-language)",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 248
+                  "line": 295
                 },
                 {
                   "id": "server-t172",

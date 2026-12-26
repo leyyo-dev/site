@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798310522
+      "at": 1798311757
     },
     "/config/": {
       "title": "Config",
@@ -711,7 +711,7 @@
       "title": "Measured: Texts in the caller's language",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798311074
+      "at": 1798311757
     },
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798311074
+      "at": 1798311157
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798310522
+      "at": 1798311757
     },
     "/packages/": {
       "title": "Packages",
@@ -1023,7 +1023,7 @@
       "title": "Texts by FQN",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798311074
+      "at": 1798311757
     },
     "/timeseries/": {
       "title": "Time series databases",
