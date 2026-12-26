@@ -124,9 +124,9 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
   <p>
     A bike keeps the fields of its old row, with the rules of its old DTO, and gets two more: its
     brand, a relation, and whether it is in the workshop. <code>@Filterable</code> lets a list
-    filter on a field, and makes an index for it. <code>@InHistory</code> sends the value before and
-    after a write with the write's event (<a href="#events">below</a>). The bike's id stays given:
-    the rentals hold <code>b-17</code>, and the entity keeps it.
+    filter on a field, and makes an index for it. Every field's value before and after a write
+    travels with the write's event (<a href="#events">below</a>). The bike's id stays given: the
+    rentals hold <code>b-17</code>, and the entity keeps it.
   </p>
   <Code code={file('tb-store', 'src/bike.entity.ts')} lang="ts" title="src/bike.entity.ts" />
   <p>
@@ -352,8 +352,8 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
   <Code code={file('tb-events', 'src/main.ts')} lang="ts" title="src/main.ts" />
   <p>
     The event names the record and its revision, who wrote it and when, the fields that changed, and
-    the values of the <code>@InHistory</code> fields before and after, the last only for a reader
-    that asks for them. The listener declares itself with <code>entities.hook</code>: the
+    the values of the changed fields before and after, the last only for a reader that asks for
+    them. The listener declares itself with <code>entities.hook</code>: the
     <code>record-updated</code> of the bikes, with their values. It reads what it needs and lets the
     rest through as it came:
   </p>

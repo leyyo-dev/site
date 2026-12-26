@@ -242,7 +242,7 @@ export const brandRepo = new BrandRepo();
 `;
 
 const BIKE_ENTITY = `import { Field, Infer } from '@leyyo/core';
-import { Entity, Filterable, InHistory, InLookup, Relation } from '@leyyo/entity';
+import { Entity, Filterable, InLookup, Relation } from '@leyyo/entity';
 import type { PlainText } from '@leyyo/rule-types';
 import type { BikeKind } from './bike-kind.ts';
 import { Brand, type BrandRef } from './brand.entity.ts';
@@ -266,7 +266,6 @@ export class Bike {
   @Filterable()
   brand?: BrandRef;
   /** In the workshop: not rented. Its before and after travel with \`record-updated\`. */
-  @InHistory()
   isInRepair?: boolean;
 }
 `;
@@ -611,8 +610,8 @@ export interface FlagChange {
   after?: boolean;
 }
 
-/** The \`@InHistory\` fields of a bike that a write changed. */
-export interface BikeHistory {
+/** The fields of a bike that a write changed, as far as the rentals read them; the others are kept as they come. */
+export interface BikeHistory extends leyyo.AllowExtraProperties {
   isInRepair?: FlagChange;
 }
 
@@ -627,7 +626,7 @@ export interface BikeUpdated extends leyyo.AllowExtraProperties {
   revision: Integer;
   /** The stored fields the write changed. */
   fields?: PlainText[];
-  /** The \`@InHistory\` fields that changed, before and after. */
+  /** The fields that changed, before and after. */
   values?: BikeHistory;
 }
 `;
@@ -641,7 +640,7 @@ import type { BikeUpdated } from './bike-updated.dto.ts';
 import { FQN } from './namespace.ts';
 import { RentalService } from './rental.service.ts';
 
-// A write of a bike leaves record-updated, with its @InHistory values, because this reads it.
+// A write of a bike leaves record-updated, with the values that changed, because this reads it.
 entities.hook({ lifecycle: { events: ['record-updated'], hasValues: true } }, { models: [Bike] });
 
 /** Hears the writes of the bikes; reads in the group \`<service>.fleet-watch\`. */
