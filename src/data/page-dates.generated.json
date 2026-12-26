@@ -381,7 +381,7 @@
       "title": "Security",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798299769
+      "at": 1798299863
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -507,7 +507,7 @@
       "title": "Measured: API and client",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798284570
+      "at": 1798300497
     },
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
@@ -573,7 +573,7 @@
       "title": "Measured: Hostile input",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798299769
+      "at": 1798299863
     },
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
@@ -645,13 +645,13 @@
       "title": "Measured: Roles and the current user",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798299769
+      "at": 1798299863
     },
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798300497
     },
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
@@ -662,8 +662,8 @@
     "/measured-secrets/": {
       "title": "Measured: Personal data and secrets",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-26",
+      "at": 1798300497
     },
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
@@ -698,8 +698,8 @@
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
       "published": "2026-12-03",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-26",
+      "at": 1798300497
     },
     "/measured-testing/": {
       "title": "Measured: Tests a team writes",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798299769
+      "at": 1798299863
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798299769
+      "at": 1798299863
     },
     "/packages/": {
       "title": "Packages",

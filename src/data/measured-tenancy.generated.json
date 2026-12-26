@@ -40,6 +40,12 @@
     },
     {
       "depth": 2,
+      "slug": "left-as-it-is-on-purpose",
+      "title": "Left as it is, on purpose",
+      "text": "Decided 2026-12-26 (nvl-1024, by the session that works the nvl items):\n\n- **No compile-time check of the tenant.** MikroORM's types stop `{ tenant: string | undefined }`\n  because the hand-written row writes the condition at every query, so each one has to decide what\n  a missing tenant is. On Leyyo no query names the tenant: the isolation reads it once, from the\n  reader (`() => shopCtx.tenantId`), for every read, write and job, and an `undefined` is refused\n  there, 403 for a call and an error by name for a job (nvl-t258). There is no call site left for\n  tsc to check, and a reader typed `() => string` would only move the same decision into the\n  reader, where a job or a public route has no tenant to give."
+    },
+    {
+      "depth": 2,
       "slug": "findings-against-leyyo",
       "title": "Findings against Leyyo",
       "text": "- `@Cacheable` without `context` crosses tenants, 200, no log line (nvl-t249). The README of\n  `@leyyo/cache-aside` shows the safe form with `context: [tenant.tokens.id]`; no Leyyo package\n  exports a `tenant`, it is the application's own rule set (`defineAslRules`), which the example\n  does not say.\n- A forged `tenant` in an untyped body is replaced by the caller's without a log line and without\n  a refusal (nvl-t253): safe, but a client that sent the wrong shop is not told.\n- `repo.insert(input)` with a DTO instance does not compile (`TS2345: Argument of type\n'NewBikeDto' is not assignable to parameter of type 'Partial<Bike & EntityDocument>'. Index\nsignature for type 'string' is missing in type 'NewBikeDto'`), and `{ ...input }` fails the\n  repository's lint (`@typescript-eslint/no-misused-spread`); the handler names the three fields.\n- Seen while writing, not asserted: an insert without an `id` into a repository with\n  `ids: 'given'` answers 422 `leyyo.entity.UnknownFieldError`, `velo.shop.Bike has no fields id`,\n  which reads as if `id` were not allowed."

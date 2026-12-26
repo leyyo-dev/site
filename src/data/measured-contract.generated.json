@@ -58,6 +58,12 @@
     },
     {
       "depth": 2,
+      "slug": "left-as-it-is-on-purpose",
+      "title": "Left as it is, on purpose",
+      "text": "Decided 2026-12-26 (nvl-1020, by the session that works the nvl items):\n\n- **A plain object where a DTO class is named.** The DTO classes of a Leyyo contract are shapes:\n  the framework reads and checks the fields and never needs an instance, so its READMEs pass and\n  return object literals. `no-unsafe-class-instance-assignment` is only in `strictTypeChecked` of\n  typescript-eslint, which this repository uses; the `eslint.config.js` that `leyyo new` writes\n  uses `recommendedTypeChecked`, where the rule is off, so a new Leyyo application lints as the\n  READMEs write. A team on `strictTypeChecked` turns this one rule off for its controllers and\n  remotes with a reason, as the sample does; typing every DTO parameter with a mapped type of its\n  own instead would add a type to each call for no check at run time."
+    },
+    {
+      "depth": 2,
       "slug": "where-leyyo-is-weaker-than-expected",
       "title": "Where Leyyo is weaker than expected",
       "text": "- **Lint**, as above: the documented way to call a remote and to answer from a controller is an\n  error of `strictTypeChecked` of typescript-eslint 8.72.\n- **The renamed field** costs the caller of the desk a 502 with no detail outside `development`;\n  the reason is in the log, as a warning about `available` and a `Suppressed:` line in the stack\n  of the error (nvl-t153). In `development` the answer carries it as `chain` (nvl-t1135)."

@@ -954,11 +954,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "a count vs a line per route",
-      "tests": "nvl-t135",
-      "tested": "2026-12-04, core 2.0.165"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "a line per route in development, the count elsewhere (`leyyo list routes`) vs a line per route always",
+      "tests": "nvl-t135, nvl-t1138",
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "rules-partial-body",
@@ -1704,11 +1704,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-redact",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "the tax number clear vs masked",
-      "tests": "nvl-t1102",
-      "tested": "2026-12-25, core 2.0.298"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "masked once named: `LOG_PII_KEYS=taxNo` (1 name) vs `redact` (3 names)",
+      "tests": "nvl-t224, nvl-t1102",
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "secrets-error-chain-log",
