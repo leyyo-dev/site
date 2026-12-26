@@ -218,7 +218,7 @@
       "signature": "(packageName: string) => ReadonlySet<string>",
       "doc": "The chain of `packageName`.",
       "file": "workspaces/core/src/registry/package-guard.ts",
-      "line": 139
+      "line": 138
     },
     {
       "name": "chainOf",
@@ -228,7 +228,7 @@
       "signature": "(packageName: string) => ReadonlySet<string>",
       "doc": "The chain of `packageName`.",
       "file": "workspaces/core/src/registry/package-guard.ts",
-      "line": 139
+      "line": 138
     },
     {
       "name": "changesOf",
@@ -648,7 +648,7 @@
       "signature": "(packageName: string, moduleUrl?: string) => DeveloperError",
       "doc": "The error of a second copy of `packageName`, with the folders of both copies when they are known.",
       "file": "workspaces/core/src/registry/package-guard.ts",
-      "line": 90
+      "line": 92
     },
     {
       "name": "duplicateOf",
@@ -658,7 +658,7 @@
       "signature": "(packageName: string, moduleUrl?: string) => DeveloperError",
       "doc": "The error of a second copy of `packageName`, with the folders of both copies when they are known.",
       "file": "workspaces/core/src/registry/package-guard.ts",
-      "line": 90
+      "line": 92
     },
     {
       "name": "emptyNoteOf",
@@ -1628,7 +1628,7 @@
       "signature": "(entry: string) => string",
       "doc": "The lazy module of one entry of several, by the name of the entry (`main`, `bin-sync`).",
       "file": "workspaces/manifest/src/project-layout.ts",
-      "line": 21
+      "line": 23
     },
     {
       "name": "levelOf",
@@ -2208,7 +2208,7 @@
       "signature": "(dir: string) => LayoutPaths",
       "doc": "The paths `leyyo gen` writes in `dir`.",
       "file": "workspaces/manifest/src/project-layout.ts",
-      "line": 37
+      "line": 39
     },
     {
       "name": "of",
@@ -2978,7 +2978,7 @@
       "signature": "(file: string) => string | undefined",
       "doc": "The package a source file belongs to.",
       "file": "workspaces/core/src/registry/package-guard.ts",
-      "line": 119
+      "line": 118
     },
     {
       "name": "packageOf",
@@ -2988,7 +2988,7 @@
       "signature": "(file: string) => string | undefined",
       "doc": "The package a source file belongs to.",
       "file": "workspaces/core/src/registry/package-guard.ts",
-      "line": 119
+      "line": 118
     },
     {
       "name": "parentOf",

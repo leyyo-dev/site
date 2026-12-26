@@ -1869,11 +1869,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "when the document is first built vs the same",
-      "tests": "nvl-t265, nvl-t272",
-      "tested": "2026-12-12, core 2.0.216"
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "at `leyyo gen` (the first step of the build), each class with its file and line, and again when the document is first built vs when the document is first built, naming no file",
+      "tests": "nvl-t265, nvl-t272, nvl-t1144",
+      "tested": "2026-12-27, core 2.0.316"
     },
     {
       "id": "api-docs-body-ref",
