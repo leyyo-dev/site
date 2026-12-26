@@ -27050,7 +27050,7 @@
                   "name": "without SQL_MIGRATE_ON_START the host reads the history without the lock and warns of steps the code lacks",
                   "package": "@leyyo/sql-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 396
+                  "line": 433
                 },
                 {
                   "id": "sql-t415",
@@ -41636,7 +41636,7 @@
                   "name": "without SQL_MIGRATE_ON_START the host reads the history without the lock and warns of steps the code lacks",
                   "package": "@leyyo/sql-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 396
+                  "line": 433
                 },
                 {
                   "id": "sql-t415",
@@ -41991,7 +41991,7 @@
                   "name": "with SQL_MIGRATE_ON_START and SQL_SEED_ON_START a connection left for its first use opens at start when it has steps; one without stays idle",
                   "package": "@leyyo/sql-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 478
+                  "line": 515
                 },
                 {
                   "id": "sql-t312",
@@ -42092,7 +42092,7 @@
                   "name": "a connection attached after the migrate host ran gets its steps in the same start: in a bootstrap hook before the ready stage, in a ready hook at verify, migrations before seeds; a failing one stops the start",
                   "package": "@leyyo/sql-migrate",
                   "file": "workspaces/migrate/test/migrate.test.ts",
-                  "line": 547
+                  "line": 584
                 }
               ]
             }

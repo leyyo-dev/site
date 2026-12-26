@@ -5799,11 +5799,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "step, file, message vs the statement too",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "statement 2 of 2, line 3, the text with literals masked vs `query failed: ALTER TABLE ...`",
       "tests": "nvl-t669",
-      "tested": "2026-12-04, core 2.0.163"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "migration-half-failed",

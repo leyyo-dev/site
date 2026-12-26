@@ -609,7 +609,7 @@
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798304167
+      "at": 1798304240
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -620,8 +620,8 @@
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-26",
+      "at": 1798305303
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -633,7 +633,7 @@
       "title": "Measured: A nightly job across pods",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798304167
+      "at": 1798304240
     },
     "/measured-rate-limit/": {
       "title": "Measured: Rate limit",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798303972
+      "at": 1798305303
     },
     "/packages/": {
       "title": "Packages",
@@ -843,7 +843,7 @@
       "title": "Advantages and disadvantages",
       "published": "2026-11-27",
       "updated": "2026-12-26",
-      "at": 1798304167
+      "at": 1798304240
     },
     "/providers/": {
       "title": "Providers and connections",
@@ -1035,7 +1035,7 @@
       "title": "Deliberate trade-offs",
       "published": "2026-11-27",
       "updated": "2026-12-26",
-      "at": 1798304167
+      "at": 1798304240
     },
     "/translations/": {
       "title": "The text client",
