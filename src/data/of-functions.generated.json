@@ -1578,7 +1578,7 @@
       "signature": "(root: string, key: string, options?: Omit<TextOptions, \"params\">) => string | undefined",
       "doc": "The language of the fallback chain whose text `find` gives for `key` under `root` (`tr`, or `en` when only the default language has it).",
       "file": "workspaces/i18n/src/texts.ts",
-      "line": 81
+      "line": 84
     },
     {
       "name": "languageOf",

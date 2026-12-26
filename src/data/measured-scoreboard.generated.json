@@ -3159,11 +3159,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-i18n, nest-nestjs-i18n",
       "nestKind": "both",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "English, with a warning and `Content-Language: de` vs English",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "English vs English",
       "tests": "nvl-t436, nvl-t437, nvl-t836",
-      "tested": "2026-12-26, core 2.0.308"
+      "tested": "2026-12-26, core 2.0.311"
     },
     {
       "id": "texts-plural",
@@ -3221,9 +3221,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "silent vs a WARN line",
+      "figure": "a WARN line vs a WARN line from the default language; silent vs a WARN line for a key in no file",
       "tests": "nvl-t429, nvl-t430, nvl-t830, nvl-t831, nvl-t836",
-      "tested": "2026-12-04, core 2.0.162"
+      "tested": "2026-12-26, core 2.0.311"
     },
     {
       "id": "texts-typed-keys",

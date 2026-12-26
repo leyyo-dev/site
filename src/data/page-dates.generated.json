@@ -123,13 +123,13 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798289753
+      "at": 1798310522
     },
     "/config/": {
       "title": "Config",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798296823
+      "at": 1798310522
     },
     "/contact/": {
       "title": "Contact",
@@ -302,8 +302,8 @@
     "/from-nestjs/": {
       "title": "Coming from NestJS",
       "published": "2026-11-24",
-      "updated": "2026-12-03",
-      "at": 1796307765
+      "updated": "2026-12-26",
+      "at": 1798310522
     },
     "/getting-started/": {
       "title": "Getting started",
@@ -452,8 +452,8 @@
     "/logging/": {
       "title": "Logging",
       "published": "2026-11-22",
-      "updated": "2026-12-11",
-      "at": 1797000888
+      "updated": "2026-12-26",
+      "at": 1798310522
     },
     "/mail-classes/": {
       "title": "Mail classes",
@@ -489,7 +489,7 @@
       "title": "Measured: Config",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798296823
+      "at": 1798310522
     },
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
@@ -525,7 +525,7 @@
       "title": "Measured: The database down",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798308290
+      "at": 1798308369
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -537,7 +537,7 @@
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798291809
+      "at": 1798310522
     },
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
@@ -609,7 +609,7 @@
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798304240
+      "at": 1798310522
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -627,7 +627,7 @@
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798284570
+      "at": 1798310522
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
@@ -663,7 +663,7 @@
       "title": "Measured: Personal data and secrets",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798300570
+      "at": 1798310522
     },
     "/measured-signup-email/": {
       "title": "Measured: An e-mail after sign-up",
@@ -675,7 +675,7 @@
       "title": "Measured: A slow client",
       "published": "2026-12-07",
       "updated": "2026-12-26",
-      "at": 1798308290
+      "at": 1798308369
     },
     "/measured-soak/": {
       "title": "Measured: A soak test: an hour of steady load",
@@ -711,7 +711,7 @@
       "title": "Measured: Texts in the caller's language",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798298243
+      "at": 1798311074
     },
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798299863
+      "at": 1798311074
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798308290
+      "at": 1798310522
     },
     "/packages/": {
       "title": "Packages",
@@ -1022,8 +1022,8 @@
     "/texts/": {
       "title": "Texts by FQN",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798118736
+      "updated": "2026-12-26",
+      "at": 1798311074
     },
     "/timeseries/": {
       "title": "Time series databases",
