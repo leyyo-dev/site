@@ -1,6 +1,6 @@
 {
   "name": "@leyyo/site",
-  "version": "0.1.344",
+  "version": "0.1.345",
   "description": "The website of Leyyo: leyyo.dev, a static site built with Astro and Starlight",
   "private": true,
   "keywords": [

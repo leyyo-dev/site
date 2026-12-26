@@ -498,7 +498,7 @@
       "signature": "(cls: AnyClass) => ReadonlyMap<string, FieldSource>",
       "doc": "The sources the class's fields declare, by field.",
       "file": "workspaces/http/src/source.ts",
-      "line": 207
+      "line": 208
     },
     {
       "name": "decoratorsOf",
@@ -3746,7 +3746,7 @@
       "signature": "(route: HttpRoute, cls: AnyClass) => FieldSource[]",
       "doc": "The source of every field of a route's input, the same for the server (where it reads a field) and the client (where it writes it).",
       "file": "workspaces/http/src/source.ts",
-      "line": 248
+      "line": 249
     },
     {
       "name": "sqlClassesOf",

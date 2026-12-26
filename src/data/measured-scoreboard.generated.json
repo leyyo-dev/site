@@ -4479,11 +4479,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-idempotency",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "no option vs `storeIf`; second charge by default on both",
-      "tests": "nvl-t566",
-      "tested": "2026-12-04, core 2.0.167"
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "one option on both (`keepServerErrors` vs `storeIf`); a second charge by default on both",
+      "tests": "nvl-t566, nvl-t1136",
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "idempotency-user-scope",
