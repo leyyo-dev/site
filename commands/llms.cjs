@@ -71,6 +71,22 @@ function turndownOf() {
       return SEPARATED[key](content.trim());
     },
   });
+  // A table without a header row (a list of names and what they are) is kept as HTML by the GFM
+  // plugin, one line of several KB; it becomes a list, a row a line, its cells joined by a dash.
+  t.addRule('headless-table', {
+    // the parser of turndown answers `querySelector('th')` wrongly here, so the tags are counted
+    filter: (node) => node.nodeName === 'TABLE' && node.getElementsByTagName('th').length === 0,
+    replacement: (_content, node) => {
+      const rows = Array.from(node.getElementsByTagName('tr')).map((tr) =>
+        Array.from(tr.childNodes)
+          .filter((cell) => cell.nodeName === 'TD')
+          .map((cell) => t.turndown(cell.innerHTML).replace(/\s*\n+\s*/g, ' ').trim())
+          .filter((c) => c !== '')
+          .join(' — '),
+      );
+      return `\n\n${rows.filter((r) => r !== '').map((r) => `- ${r}`).join('\n')}\n\n`;
+    },
+  });
   // Links of the site point to the twins, so an agent stays in Markdown.
   t.addRule('site-links', {
     filter: (node) => node.nodeName === 'A' && (node.getAttribute('href') ?? '').startsWith('/'),
@@ -162,14 +178,126 @@ function packagesOf() {
     .filter((r) => r.packages.length > 0);
 }
 
+/**
+ * The stores in memory a first service and its tests start on (site-51: agents searched "memory
+ * store" through about 30 pages). The names and their pages are chosen here; the package is read
+ * from the examples (`src/data/*.curated.ts`), and a page is listed only when its twin shows the name.
+ */
+const MEMORY_STORES = [
+  ['MemoryRecordStore', 'records and entities', ['records', 'entity', 'tutorial-testing']],
+  ['DocumentMemory', 'documents', ['document']],
+  ['CacheMemory', 'a cache', ['cache', 'test-kit']],
+  ['SearchMemory', 'a search index', ['search']],
+  ['BucketMemory', 'files', ['bucket']],
+  ['BrokerMemory', 'a broker', ['brokers', 'tutorial-testing']],
+  ['QueueMemory', 'a job queue', ['queues', 'tutorial-testing']],
+  ['PubsubMemory', 'pub/sub', ['pubsub']],
+  ['MemoryHttpProvider', 'an HTTP server without a port', ['http-server', 'graphql']],
+  ['MemoryHttpClientProvider', 'HTTP calls out', ['webhooks']],
+];
+
+function memoryStoresOf() {
+  const dataDir = path.join(SITE, 'src', 'data');
+  const curated = fs
+    .readdirSync(dataDir)
+    .filter((f) => f.endsWith('.curated.ts'))
+    .map((f) => fs.readFileSync(path.join(dataDir, f), 'utf8'));
+  const lines = [];
+  for (const [name, what, pages] of MEMORY_STORES) {
+    const imp = new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '(@leyyo/[a-z0-9/-]+)'`);
+    const pkg = curated.map((text) => imp.exec(text)?.[1]).find((p) => p !== undefined);
+    const shown = pages.filter((page) => {
+      const file = path.join(DIST, `${page}.md`);
+      return fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes(name);
+    });
+    if (pkg === undefined || shown.length === 0) {
+      console.warn(`llms: ${name} has no package in the examples or no page that shows it`);
+      continue;
+    }
+    lines.push(`- ${what}: \`${name}\` of \`${pkg}\`, ${shown.map((page) => `${ORIGIN}/${page}.md`).join(', ')}`);
+  }
+  return lines;
+}
+
+/** Tools that fetch a page for a model cut it at about this many characters. */
+const PART_SIZE = 40000;
+
+/**
+ * The parts of a long twin (site-51): its body cut at its `##` headings, and a part still too long
+ * cut again at its `###` and `####` headings, so each part fits what a tool reads at once. A part is
+ * `/<name>.<n>.md`; the twin keeps the whole page and names its parts at the top.
+ */
+function partsOf(body) {
+  const cut = (text, level) => {
+    const mark = new RegExp(`^${'#'.repeat(level)} `, 'm');
+    const pieces = [];
+    let rest = text;
+    for (;;) {
+      const next = rest.slice(1).search(mark);
+      if (next === -1) break;
+      pieces.push(rest.slice(0, next + 1));
+      rest = rest.slice(next + 1);
+    }
+    pieces.push(rest);
+    // small neighbours go together, so a part is as long as it may be
+    const joined = [];
+    for (const piece of pieces) {
+      const last = joined.at(-1);
+      if (last !== undefined && last.length + piece.length <= PART_SIZE - 2000) joined[joined.length - 1] = last + piece;
+      else joined.push(piece);
+    }
+    return joined.flatMap((piece) =>
+      piece.length <= PART_SIZE - 2000 ? [piece] : level < 4 ? cut(piece, level + 1) : byLines(piece),
+    );
+  };
+  // A piece with no heading left to cut at (a long table, a long list) is cut between lines; a
+  // table cut so starts again with its header row, so each part reads on its own.
+  const byLines = (text) => {
+    const parts = [];
+    let current = '';
+    let header;
+    const lines = text.split('\n');
+    lines.forEach((line, i) => {
+      if (line.startsWith('|') && /^\|[\s:|-]+\|$/.test(lines[i + 1] ?? '')) header = `${line}\n${lines[i + 1]}\n`;
+      if (!line.startsWith('|')) header = undefined;
+      if (current.length + line.length + 1 > PART_SIZE - 2000 && current !== '') {
+        parts.push(current);
+        current = line.startsWith('|') && header !== undefined && !header.startsWith(line) ? header : '';
+      }
+      current += `${line}\n`;
+    });
+    if (current !== '') parts.push(current);
+    return parts;
+  };
+  return cut(body, 2).map((text) => text.trim()).filter((text) => text !== '');
+}
+
+/** The headings a part covers, for the list at the top of the twin. */
+const headingsOf = (part) =>
+  [...part.matchAll(/^#{2,3} (.+)$/gm)]
+    .map((m) => m[1].replace(/\\/g, '').replace(/\s+(learn|build|scale|extend)$/, '').trim())
+    .slice(0, 6);
+
 function main() {
   const turndown = turndownOf();
   const pages = pagesOf();
   const byHref = new Map();
   for (const page of pages) {
     const md = markdownOf(page, turndown);
-    const text = `# ${md.title}\n\n${md.description === '' ? '' : `> ${md.description}\n\n`}Page: ${ORIGIN}${page.href}\n\n${md.body}\n`;
-    fs.writeFileSync(path.join(DIST, `${page.name}.md`), text);
+    const head = `# ${md.title}\n\n${md.description === '' ? '' : `> ${md.description}\n\n`}Page: ${ORIGIN}${page.href}\n\n`;
+    const text = `${head}${md.body}\n`;
+    const parts = text.length > PART_SIZE ? partsOf(md.body) : [];
+    if (parts.length > 1) {
+      const list = parts.map((part, i) => `- [Part ${i + 1}](${ORIGIN}/${page.name}.${i + 1}.md): ${headingsOf(part).join('; ')}`);
+      const intro = `This page is long (${Math.round(text.length / 1000)} KB). It is also served in ${parts.length} parts of at most about ${PART_SIZE / 1000} KB, cut at its headings:\n\n${list.join('\n')}\n\n`;
+      fs.writeFileSync(path.join(DIST, `${page.name}.md`), `${head}${intro}${md.body}\n`);
+      parts.forEach((part, i) =>
+        fs.writeFileSync(
+          path.join(DIST, `${page.name}.${i + 1}.md`),
+          `# ${md.title}, part ${i + 1} of ${parts.length}\n\nThe whole page: ${ORIGIN}/${page.name}.md\n\n${part}\n`,
+        ),
+      );
+    } else fs.writeFileSync(path.join(DIST, `${page.name}.md`), text);
     byHref.set(page.href, { ...md, text, href: page.href });
   }
 
@@ -224,6 +352,9 @@ function main() {
     }
     if (lines.length > 0) pageIndex.push(`## ${section.label}`, '', ...lines, '');
   }
+  const stores = memoryStoresOf();
+  if (stores.length > 0)
+    pageIndex.push('## Stores in memory', '', 'For tests and a first run, nothing to install or start; the pages show them in use.', '', ...stores, '');
   // the use cases of a repository (/u-<repo>/) follow a form too; /use-cases/ lists them
   const others = rest.filter((p) => !p.href.startsWith('/u-'));
   if (others.length > 0) pageIndex.push('## Other pages', '', ...others.map((p) => lineOf(p.title, p)), '');

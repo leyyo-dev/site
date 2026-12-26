@@ -43,6 +43,11 @@ const FLOW = [
 
 /** The options of `.http(...)` of a provider on `node:http`. */
 const OPTIONS = [
+  {
+    option: 'port',
+    value:
+      'the port to listen on, over `SERVER_PORT` and `PORT`: `NodeHttpProvider.create().http({ port: config.port }).attach()` for a key of its own, as `CATALOG_PORT` of a config section',
+  },
   { option: 'contextPath', value: '`orders-api`: every route below `/orders-api`' },
   {
     option: 'cors',

@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798238531
+      "at": 1798238622
     },
     "/config/": {
       "title": "Config",
@@ -368,8 +368,8 @@
     "/http-server/": {
       "title": "HTTP server",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798124599
+      "updated": "2026-12-26",
+      "at": 1798244438
     },
     "/hub/": {
       "title": "The hub",
@@ -639,7 +639,7 @@
       "title": "Measured: Rate limit",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798238531
+      "at": 1798238622
     },
     "/measured-roles/": {
       "title": "Measured: Roles and the current user",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798238531
+      "at": 1798238622
     },
     "/packages/": {
       "title": "Packages",
