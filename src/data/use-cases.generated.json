@@ -9220,7 +9220,7 @@
                   "name": "a format type gives its format and its canonical pipe, its validator alone the format (site validators)",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 917
+                  "line": 961
                 }
               ]
             },
@@ -12657,7 +12657,7 @@
                   "name": "a list answers with items and pagination, without paging headers",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 383
+                  "line": 384
                 }
               ]
             },
@@ -12751,7 +12751,7 @@
                   "name": "the versions of one method and path are one operation, a media type per version",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 672
+                  "line": 716
                 }
               ]
             },
@@ -15741,7 +15741,7 @@
                   "name": "an input typed by an interface of types.json has its body, parameters and 422",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 988
+                  "line": 1032
                 }
               ]
             }
@@ -15831,14 +15831,14 @@
                   "name": "the document loads every lazy controller first and describes it, once",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1420
+                  "line": 1464
                 },
                 {
                   "id": "doc-t145",
                   "name": "a lazy controller that fails to load is left out and logged; the document answers and is built again on the next request",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1433
+                  "line": 1477
                 },
                 {
                   "id": "server-t415",
@@ -15869,7 +15869,7 @@
                   "name": "a handler or controller of core`s @Deprecated is a deprecated operation; with days every answer describes Deprecation, Sunset and Link",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1476
+                  "line": 1520
                 }
               ]
             },
@@ -15883,7 +15883,7 @@
                   "name": "a handler or controller of core`s @Deprecated is a deprecated operation; with days every answer describes Deprecation, Sunset and Link",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1476
+                  "line": 1520
                 }
               ]
             },
@@ -15897,7 +15897,7 @@
                   "name": "a merged versioned operation shows the deprecation of its deprecated version only",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1562
+                  "line": 1606
                 }
               ]
             }
@@ -15990,7 +15990,7 @@
                   "name": "a merged versioned operation shows the deprecation of its deprecated version only",
                   "package": "@leyyo/doc-openapi",
                   "file": "workspaces/openapi/test/openapi.test.ts",
-                  "line": 1562
+                  "line": 1606
                 }
               ]
             }

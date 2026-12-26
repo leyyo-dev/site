@@ -851,6 +851,16 @@
       "line": 56
     },
     {
+      "name": "exampleOf",
+      "call": "httpListFilter.exampleOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(request: unknown) => Readonly<Record<string, unknown>> | undefined",
+      "doc": "An example body of a request that `requestOf` made, one its route takes.",
+      "file": "workspaces/http/src/list-filter.ts",
+      "line": 249
+    },
+    {
       "name": "expectedOf",
       "call": "packageStability.expectedOf",
       "package": "@leyyo/cli",

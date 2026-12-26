@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798311835
+      "at": 1798314358
     },
     "/config/": {
       "title": "Config",
@@ -591,13 +591,13 @@
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798270530
+      "at": 1798314358
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798312584
+      "at": 1798312661
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798311157
+      "at": 1798314358
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798311835
+      "at": 1798314358
     },
     "/packages/": {
       "title": "Packages",

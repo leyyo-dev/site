@@ -2769,11 +2769,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest-hand-written",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "names, operators and directions as enums (`httpListFilter.requestOf`), its generated example refused (422) vs enums (`@ApiProperty({ enum })`), no example",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "names, operators and directions as enums (`httpListFilter.requestOf`), an example the route takes vs enums (`@ApiProperty({ enum })`), no example",
       "tests": "nvl-t400",
-      "tested": "2026-12-26, core 2.0.298"
+      "tested": "2026-12-26, core 2.0.311"
     },
     {
       "id": "list-error-form",
