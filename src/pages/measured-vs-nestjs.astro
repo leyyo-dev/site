@@ -29,7 +29,10 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
   }}
   headings={[
     ...(SCOREBOARD.rows.length > 0
-      ? [{ depth: 2, slug: 'scoreboard', text: 'The scoreboard' }]
+      ? [
+          { depth: 2, slug: 'scoreboard', text: 'The scoreboard' },
+          { depth: 3, slug: 'nestjs-ahead', text: 'Where NestJS is clearly ahead' },
+        ]
       : []),
     { depth: 2, slug: 'how', text: 'How it was measured' },
     { depth: 2, slug: 'results', text: 'The results at a glance' },
@@ -57,6 +60,14 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
         by one, the figure that decided each, and then the measurement in full.
       </p>
       <MeasuredScoreboard />
+      <h3 id="nestjs-ahead">Where NestJS is clearly ahead</h3>
+      <p>
+        Every criterion in which NestJS came out ahead by a large margin, heaviest first, with its
+        topic and the figure that decided it. The list is read from the scoreboard, so it changes
+        with every measurement: a row that Leyyo fixed after it was measured stays here until it is
+        measured again.
+      </p>
+      <MeasuredScoreboard nestAhead />
     </>
   )}
 

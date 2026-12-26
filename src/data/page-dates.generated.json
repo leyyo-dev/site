@@ -39,7 +39,7 @@
       "title": "Message brokers",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270897
+      "at": 1798270994
     },
     "/bucket/": {
       "title": "Object storage",
@@ -129,7 +129,7 @@
       "title": "Config",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270897
+      "at": 1798270994
     },
     "/contact/": {
       "title": "Contact",
@@ -369,7 +369,7 @@
       "title": "HTTP server",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270048
+      "at": 1798271537
     },
     "/hub/": {
       "title": "The hub",
@@ -441,7 +441,7 @@
       "title": "Distributed locks",
       "published": "2026-12-02",
       "updated": "2026-12-26",
-      "at": 1798270897
+      "at": 1798270994
     },
     "/log-manager/": {
       "title": "Log manager",
@@ -734,8 +734,8 @@
     "/measured-vs-nestjs/": {
       "title": "Measured against NestJS",
       "published": "2026-11-26",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798271625
     },
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798270897
+      "at": 1798271537
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -945,7 +945,7 @@
       "title": "Several services in one project",
       "published": "2026-12-26",
       "updated": "2026-12-26",
-      "at": 1798270897
+      "at": 1798270994
     },
     "/sms/": {
       "title": "SMS",
@@ -998,8 +998,8 @@
     "/templates/": {
       "title": "Templates",
       "published": "2026-11-25",
-      "updated": "2026-12-23",
-      "at": 1797996120
+      "updated": "2026-12-26",
+      "at": 1798271537
     },
     "/test-containers/": {
       "title": "Test containers",
@@ -1011,7 +1011,7 @@
       "title": "Testing",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270897
+      "at": 1798270994
     },
     "/text-tools/": {
       "title": "Text tools",
@@ -1040,8 +1040,8 @@
     "/translations/": {
       "title": "The text client",
       "published": "2026-11-25",
-      "updated": "2026-11-26",
-      "at": 1795702847
+      "updated": "2026-12-26",
+      "at": 1798271537
     },
     "/tutorial-entities/": {
       "title": "Tutorial: bikes as entities",

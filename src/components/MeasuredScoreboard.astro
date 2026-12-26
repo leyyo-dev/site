@@ -19,6 +19,8 @@ import {
 interface Props {
   /** The workspace of one topic; all topics when left out. */
   readonly topic?: string;
+  /** Every row NestJS is ahead in by a large margin, of all topics, each with its topic. */
+  readonly nestAhead?: boolean;
 }
 
 interface Row {
@@ -38,7 +40,8 @@ interface Row {
   readonly tested: string;
 }
 
-const { topic } = Astro.props;
+const { topic, nestAhead = false } = Astro.props;
+const isDetail = topic !== undefined || nestAhead;
 const all = SCOREBOARD.rows as readonly Row[];
 const topics = [...new Set(all.map((r) => r.topic))];
 const unweighted = topics.filter((t) => MEASURED_TOPIC_WEIGHTS[t] === undefined);
@@ -81,7 +84,7 @@ const countOf = (rows: readonly Row[], ahead: string): string => {
 };
 
 const rows = all
-  .filter((r) => r.topic === topic)
+  .filter((r) => (nestAhead ? r.ahead === 'nest' && r.margin === 'large' : r.topic === topic))
   .toSorted(
     (a, b) =>
       weightOf(b) - weightOf(a) || MARGIN_ORDER.indexOf(a.margin) - MARGIN_ORDER.indexOf(b.margin),
@@ -97,7 +100,7 @@ const lines = topics
 const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weightOf(r) === w);
 ---
 
-{topic === undefined && lines.length > 0 && (
+{!isDetail && lines.length > 0 && (
   <div class="ly-sb">
     <table>
       <thead>
@@ -133,7 +136,7 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
     </ul>
   </div>
 )}
-{topic !== undefined && rows.length > 0 && (
+{isDetail && rows.length > 0 && (
   <div class="ly-sb">
     <table>
       <thead>
@@ -151,6 +154,11 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
               {weightOf(r)}
             </td>
             <td>
+              {nestAhead && (
+                <span class="ly-sb-topic">
+                  {r.page === null ? r.title : <a href={r.page}>{r.title}</a>}
+                </span>
+              )}
               {partsOf(r.criterion).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
               {(r.leyyoRow !== '-' || r.nestRow !== '-') && (
                 <span class="ly-sb-rows">
@@ -177,7 +185,7 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
     </table>
   </div>
 )}
-{(topic === undefined ? lines.length > 0 : rows.length > 0) && (
+{(isDetail ? rows.length > 0 : lines.length > 0) && (
   <p class="ly-sb-note">
     Who is ahead, by how much and the figures are the measurements’ own. The margin: for a number
     the worse side against the better one (slight below 1.5×, clear to 3×, large from 3×), or the
@@ -197,6 +205,11 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
   }
   .ly-sb-weight {
     text-align: center;
+    font-weight: 600;
+  }
+  .ly-sb-topic {
+    display: block;
+    font-size: var(--sl-text-xs);
     font-weight: 600;
   }
   .ly-sb-rows,
