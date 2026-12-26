@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798278550
+      "at": 1798279760
     },
     "/config/": {
       "title": "Config",
@@ -477,7 +477,7 @@
       "title": "Measured: API documents",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798278550
+      "at": 1798278640
     },
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
@@ -512,8 +512,8 @@
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798229265
+      "updated": "2026-12-26",
+      "at": 1798279760
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -542,8 +542,8 @@
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798279760
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -554,8 +554,8 @@
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
-      "updated": "2026-12-25",
-      "at": 1798232332
+      "updated": "2026-12-26",
+      "at": 1798279760
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -669,7 +669,7 @@
       "title": "Measured: An e-mail after sign-up",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798278550
+      "at": 1798278640
     },
     "/measured-slow-client/": {
       "title": "Measured: A slow client",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798278550
+      "at": 1798278640
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798278550
+      "at": 1798279760
     },
     "/packages/": {
       "title": "Packages",

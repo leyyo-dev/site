@@ -2425,10 +2425,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "large",
-      "figure": "500, record stored, list fails vs value lost, goes on",
+      "margin": "clear",
+      "figure": "a `leyyo gen` warning, then 500, record stored, list fails vs value lost, goes on",
       "tests": "nvl-t351",
-      "tested": "2026-12-04, core 2.0.163"
+      "tested": "2026-12-26, core 2.0.303"
     },
     {
       "id": "crud-stale-client-availability",
@@ -7496,9 +7496,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "large",
-      "figure": "every area 500 vs works",
+      "figure": "every area 500, the error names `keepNames` vs works",
       "tests": "nvl-t865, nvl-t866",
-      "tested": "-"
+      "tested": "2026-12-26, core 2.0.304"
     },
     {
       "id": "first-minute-bundle-assets",
@@ -8366,9 +8366,9 @@
       "nestKind": "both",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "2093 bytes per call vs nothing",
+      "figure": "one `warn` line per call, no stack vs nothing",
       "tests": "nvl-t908, nvl-t918, nvl-t1092",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-26, core 2.0.304"
     },
     {
       "id": "hung-downstream-retry-after",
