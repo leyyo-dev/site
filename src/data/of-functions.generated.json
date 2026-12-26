@@ -268,7 +268,7 @@
       "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
       "doc": "The section class a reference names.",
       "file": "workspaces/core/src/config/engine.ts",
-      "line": 609
+      "line": 612
     },
     {
       "name": "classOf",
@@ -278,7 +278,7 @@
       "signature": "<T>(ref: ConfigRef<T>) => ConfigClass<T>",
       "doc": "The section class a reference names.",
       "file": "workspaces/core/src/config/engine.ts",
-      "line": 609
+      "line": 612
     },
     {
       "name": "classOf",

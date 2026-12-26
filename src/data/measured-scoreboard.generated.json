@@ -3310,10 +3310,10 @@
       "nestRow": "nest",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "left to a Node.js flag vs read by `ConfigModule`",
+      "margin": "slight",
+      "figure": "left to a Node.js flag, the start names it vs read by `ConfigModule`",
       "tests": "nvl-t453, nvl-t454",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "config-misspelled-read",
@@ -3448,7 +3448,7 @@
       "margin": "-",
       "figure": "exit 1, all three named vs the same",
       "tests": "nvl-t446",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.308"
     },
     {
       "id": "config-port-abc",

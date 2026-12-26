@@ -7,7 +7,7 @@
       },
       {
         "label": "keys",
-        "code": "[\n  \"SQL_SQLITE_FILE: filled\",\n  \"SQL_SQLITE_IS_READ_ONLY: default\",\n  \"SQL_SQLITE_ACQUIRE_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_EAGER: empty\"\n]"
+        "code": "[\n  \"SQL_SQLITE_FILE: filled\",\n  \"SQL_SQLITE_IS_READ_ONLY: default\",\n  \"SQL_SQLITE_ACQUIRE_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_BUSY_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_SECOND_LIBRARY_REASON: empty\",\n  \"SQL_SQLITE_STREAM_IDLE_TIMEOUT_MS: default\",\n  \"SQL_SQLITE_EAGER: empty\"\n]"
       }
     ],
     "data-sources-setup": [
@@ -33,7 +33,7 @@
       },
       {
         "label": "problems",
-        "code": "[\n  {\n    \"key\": \"SQL_SQLITE_FILE\",\n    \"problem\": \"Expected leyyo.core.PlainText at $.file, got undefined\",\n    \"section\": \"leyyo.sql.sqlite.SqlSqliteConfig\",\n    \"hint\": \"Config values are read as text (environment, files) and cast to the type of their field once, at start.\",\n    \"fix\": \"Set SQL_SQLITE_FILE to a value of leyyo.core.PlainText.\"\n  }\n]"
+        "code": "[\n  {\n    \"key\": \"SQL_SQLITE_FILE\",\n    \"problem\": \"required, not set (a value of leyyo.core.PlainText)\",\n    \"section\": \"leyyo.sql.sqlite.SqlSqliteConfig\",\n    \"hint\": \"Config values are read as text (environment, files) and cast to the type of their field once, at start.\",\n    \"fix\": \"Set SQL_SQLITE_FILE to a value of leyyo.core.PlainText.\"\n  }\n]"
       }
     ],
     "data-sources-memory": [
@@ -69,7 +69,7 @@
     "data-sources-built-on": [
       {
         "label": "given",
-        "code": "[\n  {\n    \"key\": \"VECTOR_SQLITE_FILE\",\n    \"alias\": \"SQL_SQLITE_FILE\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_TIMEOUT_MS\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_EAGER\"\n  }\n]"
+        "code": "[\n  {\n    \"key\": \"VECTOR_SQLITE_FILE\",\n    \"alias\": \"SQL_SQLITE_FILE\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_SECOND_LIBRARY_REASON\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_TIMEOUT_MS\",\n    \"source\": \"test\"\n  },\n  {\n    \"key\": \"VECTOR_SQLITE_EAGER\"\n  }\n]"
       },
       {
         "label": "isConnected",

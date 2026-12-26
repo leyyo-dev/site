@@ -65,7 +65,7 @@
     "config-secrets": [
       {
         "label": "error.items",
-        "code": "[\n  \"PAYMENTS_API_KEY: Expected leyyo.core.PlainText at $.apiKey, got undefined\"\n]"
+        "code": "[\n  \"PAYMENTS_API_KEY: required, not set (a value of leyyo.core.PlainText)\"\n]"
       }
     ],
     "config-secrets-loaded": [
