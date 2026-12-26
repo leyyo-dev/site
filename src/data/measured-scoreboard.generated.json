@@ -1060,10 +1060,10 @@
       "nestRow": "nestia",
       "nestKind": "community",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "502, field only in the log vs 500 that names the field",
+      "margin": "slight",
+      "figure": "502, the field named in development only vs 500 that names the field",
       "tests": "nvl-t153",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "contract-lint",
@@ -2545,10 +2545,10 @@
       "nestRow": "nestia",
       "nestKind": "community",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "502, field only in the log vs 500 that names the field",
-      "tests": "nvl-t376",
-      "tested": "2026-12-04, core 2.0.165"
+      "margin": "slight",
+      "figure": "502, the field named in development only vs 500 that names the field",
+      "tests": "nvl-t376, nvl-t1135",
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "sdk-error-class",
@@ -8215,10 +8215,10 @@
       "nestRow": "nest",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "served with no word vs `error TS2322`, last good app answers",
+      "margin": "slight",
+      "figure": "served, `type error, served as it is` with TS2322 vs `error TS2322`, last good app answers",
       "tests": "nvl-t893, nvl-t894",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-26, core 2.0.304"
     },
     {
       "id": "watch-loop-syntax-error",
@@ -8229,11 +8229,11 @@
       "leyyoRow": "-",
       "nestRow": "nest, nest-swc",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "nothing answers vs the app of before answers",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "the app of before answers, one line vs the same",
       "tests": "nvl-t898, nvl-t899",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-26, core 2.0.304"
     },
     {
       "id": "watch-loop-generated-file",
@@ -9354,11 +9354,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-tsc, nest-swc-type-check",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "build passes, stops at import vs build fails with file and line",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "build fails with file and line vs the same",
       "tests": "nvl-t978, nvl-t979",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "build-cost-misspelt-name",
@@ -9369,11 +9369,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-tsc, nest-swc-type-check",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "build passes, start fails, offers the name vs build fails, offers the name",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "build fails with file and line, offers the name vs the same",
       "tests": "nvl-t980",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "build-cost-misspelt-name-swc",
@@ -9385,10 +9385,10 @@
       "nestRow": "nest-swc",
       "nestKind": "documented",
       "ahead": "leyyo",
-      "margin": "slight",
-      "figure": "build passes, no start, offers the name vs build passes, no start",
+      "margin": "clear",
+      "figure": "build fails, offers the name vs build passes, start fails",
       "tests": "nvl-t980",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-26, core 2.0.305"
     },
     {
       "id": "build-cost-type-error",

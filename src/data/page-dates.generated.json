@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798279760
+      "at": 1798279848
     },
     "/config/": {
       "title": "Config",
@@ -482,8 +482,8 @@
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-26",
+      "at": 1798284488
     },
     "/measured-config/": {
       "title": "Measured: Config",
@@ -506,14 +506,14 @@
     "/measured-contract/": {
       "title": "Measured: API and client",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-26",
+      "at": 1798284488
     },
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798279760
+      "at": 1798279848
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -543,7 +543,7 @@
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
       "updated": "2026-12-26",
-      "at": 1798279760
+      "at": 1798279848
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -555,7 +555,7 @@
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
       "updated": "2026-12-26",
-      "at": 1798279760
+      "at": 1798279848
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -608,8 +608,8 @@
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
-      "updated": "2026-12-24",
-      "at": 1798099498
+      "updated": "2026-12-26",
+      "at": 1798284488
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -627,7 +627,7 @@
       "title": "Measured: Mistakes",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798272643
+      "at": 1798284488
     },
     "/measured-nightly-job/": {
       "title": "Measured: A nightly job across pods",
@@ -656,8 +656,8 @@
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
       "published": "2026-12-03",
-      "updated": "2026-12-03",
-      "at": 1796322422
+      "updated": "2026-12-26",
+      "at": 1798284488
     },
     "/measured-secrets/": {
       "title": "Measured: Personal data and secrets",
@@ -740,8 +740,8 @@
     "/measured-watch-loop/": {
       "title": "Measured: Save to running: the watch loop",
       "published": "2026-12-07",
-      "updated": "2026-12-10",
-      "at": 1796866198
+      "updated": "2026-12-26",
+      "at": 1798284488
     },
     "/migrate/": {
       "title": "Migrations and seeds",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798279760
+      "at": 1798284488
     },
     "/packages/": {
       "title": "Packages",

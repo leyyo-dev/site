@@ -5313,14 +5313,14 @@
                   "name": "a section names its FQN with a const of its file or of another file",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 527
+                  "line": 529
                 },
                 {
                   "id": "cli-t490",
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 568
+                  "line": 570
                 }
               ]
             },
@@ -5334,14 +5334,14 @@
                   "name": "every entry carries the first sentence of its JSDoc",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 595
+                  "line": 597
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 670
+                  "line": 672
                 }
               ]
             },
@@ -5355,14 +5355,14 @@
                   "name": "a name of another package, a let or a parameter leaves the FQN missing",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 568
+                  "line": 570
                 },
                 {
                   "id": "cli-t492",
                   "name": "an entry without a JSDoc has no doc; a Live plug never borrows one",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 670
+                  "line": 672
                 }
               ]
             }
@@ -5555,7 +5555,7 @@
                   "name": "a class gets the stereotype of a class decorator of the package, also written as def.decorate()",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 1002
+                  "line": 1004
                 }
               ]
             }
@@ -6109,7 +6109,7 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 698
+                  "line": 700
                 },
                 {
                   "id": "cli-t571",
@@ -6137,7 +6137,7 @@
                   "name": "the manifest records @Deprecated classes and members, deprecated literal values and config aliases, and lone JSDoc tags",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 698
+                  "line": 700
                 }
               ]
             },
@@ -6585,7 +6585,7 @@
                   "name": "a remote that extends remoteContract.of(<Api>) names its contract, as one that extends it",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 1054
+                  "line": 1056
                 }
               ]
             }
@@ -6717,7 +6717,7 @@
                   "name": "a remote whose baseUrl reads a config section names the section and the field; any other form names none",
                   "package": "@leyyo/cli-manifest",
                   "file": "workspaces/manifest/test/manifest.test.ts",
-                  "line": 1128
+                  "line": 1130
                 },
                 {
                   "id": "cli-t897",
