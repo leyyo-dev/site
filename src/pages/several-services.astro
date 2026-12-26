@@ -1,0 +1,58 @@
+---
+/**
+ * The several services in one project page: one package with an entry per service, the lazy
+ * module of each entry, one `dist/assets` for all of them and `packageAssets.useAppDir` when the
+ * assets live elsewhere. The sections are in `src/data/several-services.curated.ts`; its examples
+ * quote the files of such a project and are not run.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import SeeAlso from '../components/SeeAlso.astro';
+import PartedSections from '../components/PartedSections.astro';
+import { partHeadings } from '../components/parts';
+import { lineTool } from '../data/versions';
+import { SEVERAL_SERVICES_SECTIONS } from '../data/several-services.curated';
+
+const line = lineTool.current;
+const outputs: Readonly<Record<string, readonly { label: string; code: string }[]>> = {};
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Several services in one project',
+    description: `How one ${line.label} package holds several services: an entry per service, a lazy module per entry, one dist/assets for all, and the folder named only when the assets live elsewhere.`,
+  }}
+  headings={partHeadings(SEVERAL_SERVICES_SECTIONS)}
+>
+  <p>
+    Each example is a file of Velo, the bike rental app, split into a catalog service and an orders
+    service that live in one package. The files are quoted as they would be written; nothing on this
+    page is run.
+  </p>
+
+  <PartedSections
+    sections={SEVERAL_SERVICES_SECTIONS}
+    outputs={outputs}
+    page="several-services"
+    natural
+  >
+    <p>
+      One package may hold several services: the catalog of Velo and its orders, written by one
+      team, released together. Each service has an entry of its own, such as
+      <code>src/catalog/main.ts</code> and <code>src/orders/main.ts</code>, and runs as a process of
+      its own, such as <code>node dist/catalog/main.js</code>, with its own port and config. The
+      code, the type records (<code>types.json</code>) and the assets of the package are shared.
+      Nothing has to be declared for it: the entries are the files the package.json names, and each
+      finds the assets of the package on its own.
+    </p>
+  </PartedSections>
+
+  <p class="ly-note">NestJS is a project of its own authors; leyyo is not affiliated with it.</p>
+  <SeeAlso />
+</StarlightPage>
+
+<style>
+  .ly-note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

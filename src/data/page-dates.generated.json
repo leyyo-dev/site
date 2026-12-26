@@ -38,8 +38,8 @@
     "/brokers/": {
       "title": "Message brokers",
       "published": "2026-11-22",
-      "updated": "2026-12-25",
-      "at": 1798230623
+      "updated": "2026-12-26",
+      "at": 1798270897
     },
     "/bucket/": {
       "title": "Object storage",
@@ -123,13 +123,13 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-26",
-      "at": 1798270434
+      "at": 1798270530
     },
     "/config/": {
       "title": "Config",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798111711
+      "updated": "2026-12-26",
+      "at": 1798270897
     },
     "/contact/": {
       "title": "Contact",
@@ -440,8 +440,8 @@
     "/locks/": {
       "title": "Distributed locks",
       "published": "2026-12-02",
-      "updated": "2026-12-25",
-      "at": 1798229817
+      "updated": "2026-12-26",
+      "at": 1798270897
     },
     "/log-manager/": {
       "title": "Log manager",
@@ -591,7 +591,7 @@
       "title": "Measured: A list endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798270434
+      "at": 1798270530
     },
     "/measured-live/": {
       "title": "Measured: Changes while running",
@@ -770,8 +770,8 @@
     "/of-functions/": {
       "title": "The ...Of functions",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798229817
+      "updated": "2026-12-26",
+      "at": 1798270897
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798270434
+      "at": 1798270530
     },
     "/packages/": {
       "title": "Packages",
@@ -941,6 +941,12 @@
       "updated": "2026-12-24",
       "at": 1798107791
     },
+    "/several-services/": {
+      "title": "Several services in one project",
+      "published": "2026-12-26",
+      "updated": "2026-12-26",
+      "at": 1798270897
+    },
     "/sms/": {
       "title": "SMS",
       "published": "2026-11-22",
@@ -1004,8 +1010,8 @@
     "/test-kit/": {
       "title": "Testing",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798125917
+      "updated": "2026-12-26",
+      "at": 1798270897
     },
     "/text-tools/": {
       "title": "Text tools",

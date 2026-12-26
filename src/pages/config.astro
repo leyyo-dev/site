@@ -43,7 +43,7 @@ const DECORATORS = [
 const COMMON_NOTES: Readonly<Record<string, string>> = {
   NODE_ENV: 'what Node.js and libraries read',
   DEPLOY_ENV:
-    'where the service runs: `development`, `test`, `staging`, `production`; wins over `NODE_ENV`. Unset, the labels and the config file say `development`, but every decision (the security checks, the hub, the schema at start, the seeds) acts as in `production` (`deployment.environment`); a pod without it and `NODE_ENV` fails its start (`leyyo.core.environment.unset`)',
+    'where the service runs: `development`, `test`, `staging`, `production`; wins over `NODE_ENV`. Unset, the labels and the config file say `development`, but every decision acts as in `production` (`deployment.environment`), with one warning, `DEPLOY_ENV is not set`: a memory store of locks, jobs or caches is refused, routes without security stay closed, no schema is made at start, the hub and the seeds follow. A developer machine sets `DEPLOY_ENV=development`, for `npm start` too; a pod without it and `NODE_ENV` fails its start (`leyyo.core.environment.unset`)',
   REGION: 'the region of the deploy, on log lines',
   TZ: 'the time zone of the process; UTC',
   IS_LOCAL: 'a developer machine: `.TODO.md`, open metrics, text logs',

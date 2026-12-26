@@ -1138,7 +1138,7 @@
       "signature": "(cls: AnyClass) => GrpcApiSpec | undefined",
       "doc": "The contract of a class (its own `@GrpcApi` or the one it extends), when it has one.",
       "file": "workspaces/base/src/contract/grpc-api.ts",
-      "line": 146
+      "line": 164
     },
     {
       "name": "grpcTargetOf",
@@ -1238,7 +1238,7 @@
       "signature": "(topic: string, dataVersion?: number) => SchemaId | undefined",
       "doc": "The id of the schema of an event, once registered or looked up.",
       "file": "workspaces/schema-registry/src/schema-registry-check.ts",
-      "line": 158
+      "line": 161
     },
     {
       "name": "idOf",
@@ -2158,7 +2158,7 @@
       "signature": "(record: T) => unknown",
       "doc": "Reads the field's value from a record, for filtering and sorting it.",
       "file": "workspaces/http/src/list-filter.ts",
-      "line": 104
+      "line": 121
     },
     {
       "name": "of",
@@ -3248,7 +3248,7 @@
       "signature": "(_data: D) => readonly string[]",
       "doc": "The references of the records the job is tied to, kept with the job so the jobs of a removed record can be cancelled at once (`delayedJobs.cancelByRef`).",
       "file": "workspaces/base/src/job.ts",
-      "line": 135
+      "line": 138
     },
     {
       "name": "refsOf",
@@ -3359,6 +3359,16 @@
       "doc": "The keys of what services send up.",
       "file": "workspaces/core/src/hook/hub-signing.ts",
       "line": 143
+    },
+    {
+      "name": "requestOf",
+      "call": "httpListFilter.requestOf",
+      "package": "@leyyo/common-http",
+      "repo": "common-mono",
+      "signature": "(fqn: string, fields: HttpFilterTypes) => typeof HttpFilterRequest",
+      "doc": "The filter request of one list, for its route's `@Input`.",
+      "file": "workspaces/http/src/list-filter.ts",
+      "line": 240
     },
     {
       "name": "resetFileOf",
@@ -3498,7 +3508,7 @@
       "signature": "(cls: AnyClass) => readonly GrpcRpc[]",
       "doc": "The methods of a gRPC contract (or of a controller extending it), in written order.",
       "file": "workspaces/base/src/contract/grpc-api.ts",
-      "line": 161
+      "line": 179
     },
     {
       "name": "ruleOf",
@@ -3846,7 +3856,7 @@
       "signature": "(topic: string, dataVersion?: number) => string",
       "doc": "The subject of an event.",
       "file": "workspaces/schema-registry/src/schema-registry-check.ts",
-      "line": 160
+      "line": 163
     },
     {
       "name": "subscriptionOf",
@@ -4226,7 +4236,7 @@
       "signature": "(cls: AnyClass) => GrpcContractView",
       "doc": "The service of a contract at run time, with its numbers of `@GrpcApi`.",
       "file": "workspaces/base/src/contract/grpc-contract.ts",
-      "line": 74
+      "line": 75
     },
     {
       "name": "warningsOf",

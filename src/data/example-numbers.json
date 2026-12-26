@@ -1794,6 +1794,14 @@
         "settings-mistakes-default": { "n": 11 }
       }
     },
+    "several-services": {
+      "next": 4,
+      "examples": {
+        "several-services-entries": { "n": 1 },
+        "several-services-image": { "n": 2 },
+        "several-services-app-dir": { "n": 3 }
+      }
+    },
     "sms": {
       "next": 14,
       "examples": {

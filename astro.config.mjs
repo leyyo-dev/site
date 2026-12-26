@@ -193,6 +193,7 @@ export default defineConfig({
             { label: 'Scheduled entry point', link: '/scheduled-entry-point/' },
             { label: 'Providers and connections', link: '/providers/' },
             { label: 'Lazy loading', link: '/lazy-loading/' },
+            { label: 'Several services in one project', link: '/several-services/' },
             { label: 'Isolated workers', link: '/isolated-workers/' },
             { label: 'Overrider', link: '/overrider/' },
             { label: 'The hub', link: '/hub/' },
