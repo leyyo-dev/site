@@ -721,6 +721,21 @@
       "tested": "2026-12-04, core 2.0.167"
     },
     {
+      "id": "input-field-added-later-deny",
+      "topic": "input",
+      "title": "Hostile input",
+      "page": "/measured-input/",
+      "criterion": "a field added later, a step forgotten, the class denying fields without a rule",
+      "leyyoRow": "leyyo-field-deny",
+      "nestRow": "nest-casl",
+      "nestKind": "documented",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "403 for the customer on both; the admin is refused too vs sets it (`manage all`)",
+      "tests": "nvl-t1137, nvl-t215",
+      "tested": "2026-12-26, core 2.0.308"
+    },
+    {
       "id": "input-unchanged-protected-value",
       "topic": "input",
       "title": "Hostile input",

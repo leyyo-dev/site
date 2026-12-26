@@ -380,8 +380,8 @@
     "/iam/": {
       "title": "Security",
       "published": "2026-11-22",
-      "updated": "2026-12-25",
-      "at": 1798230471
+      "updated": "2026-12-26",
+      "at": 1798299769
     },
     "/isolated-workers/": {
       "title": "Isolated workers",
@@ -573,7 +573,7 @@
       "title": "Measured: Hostile input",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798272643
+      "at": 1798299769
     },
     "/measured-large-upload/": {
       "title": "Measured: Large uploads",
@@ -644,8 +644,8 @@
     "/measured-roles/": {
       "title": "Measured: Roles and the current user",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227115
+      "updated": "2026-12-26",
+      "at": 1798299769
     },
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
@@ -711,7 +711,7 @@
       "title": "Measured: Texts in the caller's language",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798298167
+      "at": 1798298243
     },
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-26",
-      "at": 1798298167
+      "at": 1798299769
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-26",
-      "at": 1798296823
+      "at": 1798299769
     },
     "/packages/": {
       "title": "Packages",

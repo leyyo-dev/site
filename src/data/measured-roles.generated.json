@@ -52,6 +52,12 @@
     },
     {
       "depth": 2,
+      "slug": "left-as-it-is-on-purpose",
+      "title": "Left as it is, on purpose",
+      "text": "Decided 2026-12-26 (nvl-1032, by the session that works the nvl items):\n\n- **A method cannot loosen the role of its class.** A role on the class and another on a method\n  are both asked (nvl-t412); NestJS's `getAllAndOverride` lets the method's replace the class's.\n  Adding only fails closed: a method written later under `@HasRole('admin')` keeps the admin rule\n  unless someone opens it on purpose with `@Public()` or moves it to a\n  class of its own. An override would let one decorator on a method quietly drop the class's rule,\n  which is the mistake the class-level rule is there to prevent.\n- **No warning about a job that cannot be registered**, because there is no such job: NestJS\n  warns that it drops the job that injects a request-scoped service (nvl-t416); a Leyyo job runs\n  with no user, as nestjs-cls's does. The warning makes up for a failure Leyyo does not have."
+    },
+    {
+      "depth": 2,
       "slug": "findings-against-leyyo",
       "title": "Findings against Leyyo",
       "text": "1. `@HasRole('admn')`: a role name nobody holds starts without a warning, and the route answers\n   every caller 403 with nothing logged (nvl-t411). The decorator takes any text, and the README of\n   `@leyyo/security` shows no typed form.\n2. Fixed since `@leyyo/server` 2.0.73: the 500 of a closed route (`leyyo.http.unsecured-route`)\n   and its log line carry a correlation id of the call (`\"kind\":\"http\"`), the one the request\n   sent in `Correlation-Id` when it sent one (nvl-t408). Up to 2.0.72 they carried the id of the\n   application's start, the same in every answer and log line.\n3. A route with no rule is answered `leyyo.core.InternalError`, 500, when closed (nvl-t408): the\n   caller cannot tell a closed route from a crash; the reason is only in the log.\n4. Vitest sets `NODE_ENV=test`, and Leyyo reads it as the environment: the per-controller\n   application that answered the unsecured route 500 when started by hand answered it 200 inside\n   the suite until `DEPLOY_ENV=production` was given (nvl-t408 states the environment on both\n   runs). A test suite therefore sees an unsecured route open that production closes.\n5. A 401 and a 403 leave no log line at any level seen in the output (nvl-t413), so a run of\n   refused calls is invisible without an access log; the same on NestJS."
