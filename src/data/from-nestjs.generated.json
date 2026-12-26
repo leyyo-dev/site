@@ -13,7 +13,7 @@
     "from-nestjs-validation": [
       {
         "label": "POST /rentals { bikeId: \"b-17\", hours: \"3\" }",
-        "code": "{\n  \"bikeId\": \"b-17\",\n  \"hours\": 3\n}"
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"CreateRental\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.hours, got string\",\n      \"params\": {\n        \"path\": \"$.hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798310300930,\n  \"correlation\": \"8f479bca-d75e-4a5a-a090-094f7482e28e\"\n}"
       },
       {
         "label": "POST /rentals { hours: 100 }",
@@ -67,7 +67,7 @@
       },
       {
         "label": "a deploy with RENTALS_MAX_HOURS=1000 and RENTALS_CURRENCY=USD",
-        "code": "{\n  \"error\": \"ConfigLoadError\",\n  \"problems\": [\n    \"RENTALS_CURRENCY: Expected 'EUR' | 'TRY' at $.currency, got string\",\n    \"RENTALS_MAX_HOURS: Must be at most 168\"\n  ]\n}"
+        "code": "{\n  \"error\": \"ConfigLoadError\",\n  \"problems\": [\n    \"RENTALS_CURRENCY: must be one of 'EUR' | 'TRY'\",\n    \"RENTALS_MAX_HOURS: Must be at most 168\"\n  ]\n}"
       }
     ],
     "from-nestjs-testing": [

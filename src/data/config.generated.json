@@ -33,7 +33,7 @@
     "config-mistakes": [
       {
         "label": "error.items",
-        "code": "[\n  \"RENTALS_CURRENCY: Expected 'EUR' | 'TRY' at $.currency, got string\",\n  \"RENTALS_MAX_HOURS: Must be at most 168\",\n  \"PRICING_VAT_RATE: Expected leyyo.core.Integer at $.vatRate, got string\"\n]"
+        "code": "[\n  \"RENTALS_CURRENCY: must be one of 'EUR' | 'TRY'\",\n  \"RENTALS_MAX_HOURS: Must be at most 168\",\n  \"PRICING_VAT_RATE: must be a value of leyyo.core.Integer\"\n]"
       },
       {
         "label": "maxHours",

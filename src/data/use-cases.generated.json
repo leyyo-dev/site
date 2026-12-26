@@ -12817,35 +12817,35 @@
                   "name": "finds a text by root and key in a language, then in its base language",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 134
+                  "line": 155
                 },
                 {
                   "id": "common-t1183",
                   "name": "fills params and takes the language of the call",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 162
+                  "line": 183
                 },
                 {
                   "id": "common-t1184",
                   "name": "the application, a text server and OTA win in that order",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 175
+                  "line": 196
                 },
                 {
                   "id": "common-t1186",
                   "name": "a changed file is read again while watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 195
+                  "line": 216
                 },
                 {
                   "id": "common-t1191",
                   "name": "a source that tells of a change is loaded again; reset stops watching",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 320
+                  "line": 341
                 },
                 {
                   "id": "common-t1079",
@@ -12866,14 +12866,14 @@
                   "name": "a variation is its own key and never falls back to the plain text",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 154
+                  "line": 175
                 },
                 {
                   "id": "common-t1192",
                   "name": "a chain set at startup decides where a text is looked for",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 349
+                  "line": 370
                 }
               ]
             },
@@ -12887,14 +12887,14 @@
                   "name": "a file that is not roots of texts is a developer error",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 188
+                  "line": 209
                 },
                 {
                   "id": "common-t1187",
                   "name": "a broken file stops the start, not the first lookup",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 209
+                  "line": 230
                 }
               ]
             }
@@ -12939,7 +12939,7 @@
                   "name": "the class is the key; the text is picked in the language of the call (site card error-language)",
                   "package": "@leyyo/common-i18n",
                   "file": "workspaces/i18n/test/texts.test.ts",
-                  "line": 227
+                  "line": 248
                 },
                 {
                   "id": "server-t172",
@@ -12974,14 +12974,14 @@
                   "name": "an Accept-Language value comes best first; *, q=0 and bad weights are left out",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/language.test.ts",
-                  "line": 218
+                  "line": 242
                 },
                 {
                   "id": "common-t806",
                   "name": "the default policy negotiates with them: Q in any case, a q above 1 refused",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/language.test.ts",
-                  "line": 230
+                  "line": 254
                 },
                 {
                   "id": "i18n-t94",
