@@ -501,7 +501,7 @@
       "title": "Measured: The context of a call across two services",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798328709
+      "at": 1798328784
     },
     "/measured-contract/": {
       "title": "Measured: API and client",
@@ -537,7 +537,7 @@
       "title": "Measured: Zero to the first endpoint",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798328709
+      "at": 1798328784
     },
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
@@ -603,7 +603,7 @@
       "title": "Measured: Log fields in Elasticsearch and Kibana",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798328709
+      "at": 1798328784
     },
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
@@ -620,8 +620,8 @@
     "/measured-migration/": {
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798305376
+      "updated": "2026-12-27",
+      "at": 1798329230
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -699,7 +699,7 @@
       "title": "Measured: Multi-tenancy",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798328709
+      "at": 1798328784
     },
     "/measured-testing/": {
       "title": "Measured: Tests a team writes",
@@ -717,7 +717,7 @@
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798328709
+      "at": 1798329230
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",

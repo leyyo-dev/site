@@ -5765,15 +5765,30 @@
       "topic": "migration",
       "title": "A migration after a schema change",
       "page": "/measured-migration/",
-      "criterion": "drift and pending checks",
+      "criterion": "a drift check",
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "no command vs `--check` and `migration:show`",
+      "figure": "no schema to compare, the steps are hand-written vs `migration:generate --check`",
       "tests": "nvl-t676",
-      "tested": "2026-12-04, core 2.0.163"
+      "tested": "2026-12-27, core 2.0.317"
+    },
+    {
+      "id": "migration-pending-list",
+      "topic": "migration",
+      "title": "A migration after a schema change",
+      "page": "/measured-migration/",
+      "criterion": "the pending steps listed",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "`leyyo migrate --dry-run` vs `migration:show`, both exit 0",
+      "tests": "nvl-t1145",
+      "tested": "2026-12-27, core 2.0.315"
     },
     {
       "id": "migration-revert",
