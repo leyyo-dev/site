@@ -211,7 +211,7 @@ export class BikeController extends BikeApi {
     level: 'scale',
     label: 'The features of the areas',
     summary:
-      'Each area brings its own: `@leyyo/entity` completes the fields of an entity where a query names them (`select`, `where` only with `@Filterable`, `orderBy` only with `@Sortable`, `findBy` only with `@Unique`) and warns of a name that is none, or of a validator that refuses every value of its field’s type; `@leyyo/common-i18n` completes text keys and warns of an error class with no English text, with the fix that writes it; `@leyyo/grpc` compares a contract with its `.proto` (methods, streams, messages, field types). They read the source and the files of the project, never run it.',
+      'Each area brings its own: `@leyyo/entity` completes the fields of an entity where a query names them (`select`, `where` only with `@Filterable`, `orderBy` only with `@Sortable`, `findBy` only with `@Unique`) and warns of a name that is none, or of a validator that refuses every value of its field’s type; `@leyyo/common-i18n` completes text keys and warns of an error class with no English text, with the fix that writes it; `@leyyo/grpc` compares a contract with its `.proto` (methods, streams, messages, field types); `@leyyo/server` marks a route whose `:param` no `@Path()` field reads as an error (`leyyo.http.path-param`, since 2.0.166), so a renamed field shows before the route answers 500; `@leyyo/core` warns of a class named in a decorator that only `import type` reaches (`leyyo.type.unloaded`, since 2.0.312), which the start would refuse. They read the source and the files of the project, never run it.',
     examples: [
       {
         id: 'editor-areas',

@@ -448,7 +448,7 @@
       "signature": "(literal: ts.StringLiteralLike, sourceFile: ts.SourceFile) => EditorSpan",
       "doc": "The span of the content of a string literal, without its quotes.",
       "file": "workspaces/core/src/editor/syntax.ts",
-      "line": 17
+      "line": 22
     },
     {
       "name": "coverOf",
@@ -1128,7 +1128,7 @@
       "signature": "(ts: TypeScript, node: ts.Node | undefined, prefix: string | undefined, className?: string) => string | undefined",
       "doc": "The FQN an expression gives, as `leyyo g` writes them.",
       "file": "workspaces/core/src/editor/syntax.ts",
-      "line": 30
+      "line": 35
     },
     {
       "name": "genericsOf",
@@ -1328,7 +1328,7 @@
       "signature": "(ts: TypeScript, sourceFile: ts.SourceFile) => ReadonlyMap<string, ImportedName>",
       "doc": "The named imports of a file by their local name, with the module and the exported name.",
       "file": "workspaces/core/src/editor/syntax.ts",
-      "line": 43
+      "line": 48
     },
     {
       "name": "indexPathsOf",
@@ -1888,7 +1888,7 @@
       "signature": "(ts: TypeScript, sourceFile: ts.SourceFile, node: ts.Node) => string",
       "doc": "The name of a class or a member of it, for messages.",
       "file": "workspaces/core/src/editor/syntax.ts",
-      "line": 48
+      "line": 53
     },
     {
       "name": "methodsOf",
@@ -3876,7 +3876,7 @@
       "signature": "(ts: TypeScript, node: ts.Node | undefined) => string | undefined",
       "doc": "The text of a string literal (or a template without expressions).",
       "file": "workspaces/core/src/editor/syntax.ts",
-      "line": 25
+      "line": 30
     },
     {
       "name": "stringOf",

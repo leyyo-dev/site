@@ -13526,14 +13526,14 @@
                   "name": "warns on the required keys set in no env file, at their fields",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 251
+                  "line": 320
                 },
                 {
                   "id": "common-t483",
                   "name": "the fix adds the key to .env.example",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 262
+                  "line": 331
                 },
                 {
                   "id": "common-t1175",
@@ -13575,14 +13575,14 @@
                   "name": "a package without env files is not checked",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 274
+                  "line": 343
                 },
                 {
                   "id": "common-t487",
                   "name": "loads nothing of the core: only node:, its own folder and the pure key-name",
                   "package": "@leyyo/core",
                   "file": "workspaces/core/test/editor.test.ts",
-                  "line": 326
+                  "line": 395
                 },
                 {
                   "id": "common-t1177",

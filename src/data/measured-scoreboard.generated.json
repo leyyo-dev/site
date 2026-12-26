@@ -4195,10 +4195,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "large",
-      "figure": "warning, route answers 500 vs nothing changes",
+      "margin": "clear",
+      "figure": "an error at the route with `@leyyo/cli-ts`, else a warning at the start and the route answers 500 vs nothing changes",
       "tests": "nvl-t533",
-      "tested": "2026-12-03, core 2.0.160"
+      "tested": "2026-12-26, core 2.0.312"
     },
     {
       "id": "ide-rename-token",
@@ -4225,10 +4225,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "not underlined, start refused vs TS1361",
+      "margin": "slight",
+      "figure": "a warning with `@leyyo/cli-ts`, the start refused vs TS1361",
       "tests": "nvl-t535",
-      "tested": "2026-12-03, core 2.0.160"
+      "tested": "2026-12-26, core 2.0.312"
     },
     {
       "id": "ide-tsserver-plugin",
