@@ -408,7 +408,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1072
+      "line": 1102
     },
     {
       "name": "conflictsOf",
@@ -418,7 +418,7 @@
       "signature": "(def: DecoratorRef | DecoratorFactory<unknown>) => readonly string[]",
       "doc": "FQNs of the decorators that conflict with the definition (or one it is an alias of).",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1072
+      "line": 1102
     },
     {
       "name": "connectionOf",
@@ -488,7 +488,7 @@
       "signature": "(connection: object) => Error | undefined",
       "doc": "The deadlock that ended the open transaction on `connection`, if one did.",
       "file": "workspaces/mysql/src/mysql.ts",
-      "line": 535
+      "line": 542
     },
     {
       "name": "declaredSourcesOf",
@@ -508,7 +508,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1373
+      "line": 1428
     },
     {
       "name": "decoratorsOf",
@@ -518,7 +518,7 @@
       "signature": "(cls: AnyClass, filter?: DecoratorFilter) => readonly DecoratorEntry[]",
       "doc": "Decorators effective on the class.",
       "file": "workspaces/core/src/registry/registry.ts",
-      "line": 1373
+      "line": 1428
     },
     {
       "name": "defaultSourceOf",
