@@ -56,7 +56,7 @@ const DATA = [
   { field: 'trashId', what: 'the id of the delete that marked the record, in `record-trashed`' },
   {
     field: 'values',
-    what: 'every declared field but the `@IgnoreHistory` ones, `{ before?, after?, isProtected? }`, only for a reader declared with `hasValues: true`',
+    what: 'every declared field but the `@IgnoreHistory` ones and the unmarked `@Secret` ones, `{ before?, after?, isProtected?, isMasked?, isPartial? }`, only for a reader declared with `hasValues: true`',
   },
 ];
 ---

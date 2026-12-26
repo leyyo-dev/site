@@ -708,7 +708,7 @@
       "signature": "(owner: AnyClass, metadata: DecoratorMetadataObject) => AnyClass | undefined",
       "doc": "The entity a field of `owner` belongs to.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 286
+      "line": 291
     },
     {
       "name": "entriesOf",
@@ -1578,7 +1578,7 @@
       "signature": "(root: string, key: string, options?: Omit<TextOptions, \"params\">) => string | undefined",
       "doc": "The language of the fallback chain whose text `find` gives for `key` under `root` (`tr`, or `en` when only the default language has it).",
       "file": "workspaces/i18n/src/texts.ts",
-      "line": 79
+      "line": 80
     },
     {
       "name": "languageOf",
@@ -2528,7 +2528,7 @@
       "signature": "(cls: AnyClass) => EntityDefinition",
       "doc": "The definition of an entity class.",
       "file": "workspaces/base/src/meta.ts",
-      "line": 301
+      "line": 306
     },
     {
       "name": "of",
@@ -3686,7 +3686,7 @@
       "signature": "(fields: string | undefined, use: \"list\" | \"one\") => readonly string[] | undefined",
       "doc": "The paths a caller's `fields` asks for (the leyyo rule `pag.2`), for `select` of `list` and `pick`.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 1670
+      "line": 1671
     },
     {
       "name": "shapeClassOf",
@@ -4256,7 +4256,7 @@
       "signature": "(doc: T) => Promise<EntityDocument>",
       "doc": "One view with its refs filled.",
       "file": "workspaces/base/src/repo.ts",
-      "line": 4563
+      "line": 4564
     },
     {
       "name": "viewOf",
