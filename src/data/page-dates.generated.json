@@ -621,7 +621,7 @@
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798329230
+      "at": 1798329777
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -717,7 +717,7 @@
       "title": "Measured: A 500 in production",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798329230
+      "at": 1798329303
     },
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798328446
+      "at": 1798329777
     },
     "/packages/": {
       "title": "Packages",

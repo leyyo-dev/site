@@ -5836,6 +5836,21 @@
       "tested": "2026-12-04, core 2.0.163"
     },
     {
+      "id": "migration-all-or-nothing",
+      "topic": "migration",
+      "title": "A migration after a schema change",
+      "page": "/measured-migration/",
+      "criterion": "two pending migrations, the second fails",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "the first kept vs both taken back by default, a setting for the other way on each (`SQL_MIGRATE_IS_ALL_OR_NOTHING`, `--transaction each`); Leyyo's all or nothing logs a `warn` line naming what it took back, TypeORM's output says the first \"has been executed successfully\"",
+      "tests": "nvl-t670, nvl-t1146",
+      "tested": "2026-12-27, core 2.0.315"
+    },
+    {
       "id": "migration-second-run",
       "topic": "migration",
       "title": "A migration after a schema change",
