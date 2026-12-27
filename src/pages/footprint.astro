@@ -64,15 +64,14 @@ const ROWS = [
     </table>
   </div>
   <p>
-    At runtime the two installs are equal in size, while Leyyo brings a third of the packages and of
-    the files. Its megabytes grew from 7.3 MB: the core is 7.0 MB, of which 3.2 MB are its source
-    maps (they carry the sources, so the <code>where</code> of an error is a line of the source) and
-    1.5 MB its declarations. The install with dev dependencies has fewer packages on Leyyo but 22 MB
-    more, so it is the larger one on the disk: its build (<code>@leyyo/build</code> and
-    <code>@leyyo/cli-runner</code> with the manifest reader) is its own share. The time to the first
-    answer is equal: the two ranges meet at 203 ms, so the lower median of Leyyo is no lead. The top
-    of its range is the first start of the run, before the operating system had the files in its
-    cache. Where that time goes is on <a href="/cold-start/">Cold start</a>.
+    At runtime Leyyo installs less, 8.9 MB against 11.3 MB, with a third of the packages and of the
+    files: the core 2.0.319 is 4.6 MB, of which 0.9 MB are its source maps (they carry the sources,
+    so the <code>where</code> of an error is a line of the source). The install with dev
+    dependencies has fewer packages on Leyyo but 22 MB more, so it is the larger one on the disk:
+    its build (<code>@leyyo/build</code> and <code>@leyyo/cli-runner</code> with the manifest
+    reader) is its own share. Leyyo answers first, 58 ms sooner at the median, and the ranges do not
+    overlap. The memory at the first answer is about the same, 105 MB against 109 MB, and it moves
+    from run to run. Where the time goes is on <a href="/cold-start/">Cold start</a>.
   </p>
 
   <h2 id="why">Why production installs so little</h2>
@@ -94,8 +93,8 @@ const ROWS = [
       <code>@nestjs/cli</code> 12.1.0, <code>@nestjs/core</code> 12.7.6).
     </li>
     <li>
-      The cold starts on {FOOTPRINT_MEASURED}, against the published packages of then (core 2.0.136,
-      NestJS 12.6.3); they are run again on a quiet machine.
+      The cold starts on {FOOTPRINT_MEASURED}, by the same suite, alone on a quiet machine (a load
+      under 2), against the published packages (core 2.0.319, NestJS 12.7.6).
     </li>
     <li>
       Each app installed with <code>npm ci</code> from its lock file, once with{' '}
@@ -107,10 +106,7 @@ const ROWS = [
       <code>npm start</code> starts it: the time from the start of the process to the first 200, the
       median and the range.
     </li>
-    <li>
-      Memory is not shown: the last run was on a busy machine, and it comes back after a run on a
-      quiet one.
-    </li>
+    <li>The memory is the RSS of each process at its first 200.</li>
   </ul>
 
   <h2 id="history">History</h2>
@@ -118,7 +114,12 @@ const ROWS = [
     <li>
       On 2026-11-30, with core 2.0.136, the runtime install of Leyyo was 29 packages and 7.3 MB (981
       files) against 99 packages and 11.1 MB on NestJS 12.6.3, and the install with dev dependencies
-      164.5 against 140.3 MB.
+      164.5 against 140.3 MB. Its first answer came after 148 ms (146–203) against 209 ms (203–214),
+      10 cold starts each on a machine that was not quiet.
+    </li>
+    <li>
+      On 2026-12-27, with core 2.0.317, the runtime install of Leyyo was 11.2 MB against 11.3 MB;
+      the core was 7.0 MB, 3.2 MB of it source maps (2.0.319: 4.6 MB, 0.9 MB of it source maps).
     </li>
     <li>
       On 2026-11-28, with core 2.0.131 and 5 cold starts each, the runtime install of Leyyo was 8.1

@@ -111,7 +111,7 @@
       "title": "Cold start",
       "published": "2026-12-02",
       "updated": "2026-12-27",
-      "at": 1798327867
+      "at": 1798379622
     },
     "/columnar/": {
       "title": "Columnar databases",
@@ -297,7 +297,7 @@
       "title": "Install footprint",
       "published": "2026-11-28",
       "updated": "2026-12-27",
-      "at": 1798327867
+      "at": 1798379622
     },
     "/from-nestjs/": {
       "title": "Coming from NestJS",

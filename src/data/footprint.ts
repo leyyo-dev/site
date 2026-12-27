@@ -1,9 +1,7 @@
 /**
  * The numbers of the page "Install footprint" (`/footprint/`), in one place so a new measure
- * changes only this file. The sizes come from the footprint suite of nest-vs-leyyo-mono (2026-12-27); the cold starts were measured against the published packages on 2026-11-30 (the site session,
- * after `@leyyo/core` began to ship as bundled ES modules): a measured sample, two equal apps, ten
- * cold starts each, alternating. Memory (RSS) is left out until it is measured again on a quiet
- * machine. `COLD_START` holds the numbers of the page "Cold start" (`/cold-start/`).
+ * changes only this file. The sizes come from the footprint suite of nest-vs-leyyo-mono (2026-12-27); the cold starts by the same suite, alone on a quiet machine (2026-12-27, core 2.0.319): two
+ * equal apps, twenty cold starts each, alternating. `COLD_START` holds the numbers of the page "Cold start" (`/cold-start/`).
  *
  * Plain TypeScript, so the build and the commands read it as it is.
  */
@@ -25,25 +23,25 @@ export const FOOTPRINT_SIZES_MEASURED = '2026-12-27';
 export const FOOTPRINT_SIZES_ON =
   '`@leyyo/create` 2.0.125 with `@leyyo/core` 2.0.317, and `@nestjs/cli` 12.1.0 with `@nestjs/core` 12.7.6';
 
-/** The day the cold starts were measured (core 2.0.136, NestJS 12.6.3); not run again since. */
-export const FOOTPRINT_MEASURED = '2026-11-30';
+/** The day the cold starts were measured (core 2.0.319, NestJS 12.7.6), alone on a quiet machine. */
+export const FOOTPRINT_MEASURED = '2026-12-27';
 
 /** How many cold starts each side ran. */
-export const FOOTPRINT_RUNS = 10;
+export const FOOTPRINT_RUNS = 20;
 
 /** Leyyo and NestJS, the same app on each. */
 export const FOOTPRINT_SIDES: readonly [FootprintSide, FootprintSide] = [
   {
     label: 'Leyyo, leyyo new',
-    runtime: '31 packages, 11.2 MB (1,235 files)',
+    runtime: '31 packages, 8.9 MB (1,235 files)',
     all: '262 packages, 169.7 MB',
-    first200: '148 ms (146–203)',
+    first200: '122 ms (121–126)',
   },
   {
     label: 'NestJS, nest new',
     runtime: '99 packages, 11.3 MB (4,396 files)',
     all: '351 packages, 147.4 MB',
-    first200: '209 ms (203–214)',
+    first200: '180 ms (176–184)',
   },
 ];
 

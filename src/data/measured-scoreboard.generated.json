@@ -9635,15 +9635,15 @@
       "topic": "footprint",
       "title": "Footprint of a new application",
       "page": null,
-      "criterion": "the first 200 of a new application (2026-11-30)",
+      "criterion": "the first 200 of a new application (2026-12-27)",
       "leyyoRow": "leyyo-new",
       "nestRow": "nest-new",
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "148 vs 209 ms (median of 10)",
+      "figure": "122 vs 180 ms (median of 20)",
       "tests": "-",
-      "tested": "2026-12-26, core 2.0.298"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "footprint-packages-prod",
@@ -9669,11 +9669,11 @@
       "leyyoRow": "leyyo-new",
       "nestRow": "nest-new",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "11.2 vs 11.3 MB",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "8.9 vs 11.3 MB",
       "tests": "-",
-      "tested": "2026-12-27, core 2.0.317"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "footprint-size-all",
@@ -9701,9 +9701,9 @@
       "nestKind": "documented",
       "ahead": "equal",
       "margin": "-",
-      "figure": "116 vs 118 MB, moves from run to run",
+      "figure": "105 vs 109 MB, moves from run to run",
       "tests": "-",
-      "tested": "2026-12-26, core 2.0.298"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "options-two-feature-modules",
