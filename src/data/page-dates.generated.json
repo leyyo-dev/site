@@ -494,8 +494,8 @@
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798236828
+      "updated": "2026-12-27",
+      "at": 1798365803
     },
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
@@ -507,7 +507,7 @@
       "title": "Measured: API and client",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798365489
+      "at": 1798365558
     },
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
@@ -524,8 +524,8 @@
     "/measured-db-down/": {
       "title": "Measured: The database down",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798308369
+      "updated": "2026-12-27",
+      "at": 1798365803
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -608,8 +608,8 @@
     "/measured-lost-update/": {
       "title": "Measured: A lost update",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798310522
+      "updated": "2026-12-27",
+      "at": 1798365803
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -656,8 +656,8 @@
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798284570
+      "updated": "2026-12-27",
+      "at": 1798365803
     },
     "/measured-secrets/": {
       "title": "Measured: Personal data and secrets",

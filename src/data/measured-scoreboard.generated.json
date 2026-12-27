@@ -2124,11 +2124,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-typeorm, nest-prisma",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "125 vs 106 and 99",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "112 vs 111 and 104 on the same work (112 vs 106 and 99 as written)",
       "tests": "-",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "conflict-no-code",
