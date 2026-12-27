@@ -7074,9 +7074,9 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "66 vs 38 ms",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "35 vs 38 ms, overlapping",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74",
       "tested": "2026-12-27, core 2.0.319"
     },
@@ -7091,9 +7091,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "129 vs 189 ms (areas, lazy); 364 vs 426 ms (areas, eager)",
+      "figure": "129 vs 189 ms (areas, lazy); 402 vs 433 ms (areas, eager, the warm-up included)",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74, nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-payouts-first-run",
@@ -7106,7 +7106,7 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "1.7 vs 0.0 ms",
+      "figure": "1.7 vs 0.0 ms; on purpose: a singleton is built at its first use, about 50 ms off every start",
       "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87",
       "tested": "2026-12-27, core 2.0.319"
     },
@@ -7136,7 +7136,7 @@
       "nestKind": "both",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "17.7 vs 12.9 ms (reminders); payouts and daily-report overlapping",
+      "figure": "17.7 vs 12.9 ms (reminders); payouts and daily-report overlapping; on purpose: a singleton is built at its first use",
       "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87",
       "tested": "2026-12-27, core 2.0.319"
     },
@@ -7211,7 +7211,7 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "422 vs 459 ms",
+      "figure": "438 vs 471 ms",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74",
       "tested": "2026-12-27, core 2.0.319"
     },
@@ -8441,9 +8441,24 @@
       "nestKind": "both",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "one `warn` line per call, no stack vs nothing",
+      "figure": "one line per call, 2,680 bytes, vs nothing",
       "tests": "nvl-t908, nvl-t918, nvl-t1092",
       "tested": "2026-12-26, core 2.0.304"
+    },
+    {
+      "id": "hung-downstream-timeout-log-bytes",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "the bytes of log a timed-out call writes",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "leyyo",
+      "margin": "large",
+      "figure": "1,010 vs 17,717 bytes per timed-out call",
+      "tests": "-",
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "hung-downstream-retry-after",
@@ -8516,9 +8531,39 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "234.2 vs 186.8 MiB at the highest",
+      "figure": "211.3 vs 180 MiB at the highest; 185.6 on `@leyyo/http-axios`",
       "tests": "-",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-27, core 2.0.319"
+    },
+    {
+      "id": "hung-downstream-memory-before",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "memory before the load",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "147.5 vs 127.2 MiB; 120.6 on `@leyyo/http-axios`",
+      "tests": "-",
+      "tested": "2026-12-27, core 2.0.319"
+    },
+    {
+      "id": "hung-downstream-memory-breaker",
+      "topic": "hung-downstream",
+      "title": "A downstream service that hangs",
+      "page": "/measured-hung-downstream/",
+      "criterion": "memory with a time limit, retries and a breaker",
+      "leyyoRow": "-",
+      "nestRow": "nest-opossum",
+      "nestKind": "community",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "174.5 vs 183.6 MiB at the highest",
+      "tests": "-",
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "hung-downstream-time-limit",

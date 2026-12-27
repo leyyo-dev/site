@@ -83,6 +83,16 @@ const countOf = (rows: readonly Row[], ahead: string): string => {
       : `${of.length} (${parts.join(', ')})`;
 };
 
+/** The margins of one side's rows, largest first, without the empty ones: [['large', 2], ...]. */
+const marginsOf = (rows: readonly Row[], ahead: string): readonly (readonly [string, number])[] =>
+  MARGIN_ORDER.filter((m) => m !== '-')
+    .map((m) => [m, rows.filter((r) => r.ahead === ahead && r.margin === m).length] as const)
+    .filter(([, n]) => n > 0);
+const SIDES: readonly string[] = ['leyyo', 'equal', 'nest'];
+/** The share of each side in the rows of a topic, in percent, for its bar. */
+const sharesOf = (rows: readonly Row[]): readonly (readonly [string, number])[] =>
+  SIDES.map((s) => [s, (100 * rows.filter((r) => r.ahead === s).length) / rows.length] as const);
+
 const rows = all
   .filter((r) => (nestAhead ? r.ahead === 'nest' && r.margin === 'large' : r.topic === topic))
   .toSorted(
@@ -116,12 +126,35 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
         {lines.map((l) => (
           <tr>
             <td class="ly-sb-weight" title={MEASURED_WEIGHT_SCALE[l.weight]}>
-              {l.weight}
+              <span class={`ly-sb-w ly-sb-w${l.weight}`}>{l.weight}</span>
             </td>
-            <td>{l.page === null ? l.rows[0]?.title : <a href={l.page}>{l.rows[0]?.title}</a>}</td>
-            <td>{countOf(l.rows, 'leyyo')}</td>
-            <td>{countOf(l.rows, 'nest')}</td>
-            <td>{countOf(l.rows, 'equal')}</td>
+            <td>
+              {l.page === null ? l.rows[0]?.title : <a href={l.page}>{l.rows[0]?.title}</a>}
+              <span
+                class="ly-sb-bar"
+                title={`Leyyo ahead in ${countOf(l.rows, 'leyyo')}, NestJS ahead in ${countOf(l.rows, 'nest')}, equal in ${countOf(l.rows, 'equal')}`}
+              >
+                {sharesOf(l.rows)
+                  .filter(([, p]) => p > 0)
+                  .map(([s, p]) => (
+                    <span class={`ly-sb-bar-${s}`} style={`width: ${p}%`} />
+                  ))}
+              </span>
+            </td>
+            {['leyyo', 'nest', 'equal'].map((s) => {
+              const n = l.rows.filter((r) => r.ahead === s).length;
+              return (
+                <td class="ly-sb-count">
+                  <span class={n === 0 ? 'ly-sb-n ly-sb-n-zero' : `ly-sb-n ly-sb-n-${s}`}>{n}</span>
+                  {s !== 'equal' &&
+                    marginsOf(l.rows, s).map(([m, k]) => (
+                      <span class={`ly-sb-m ly-sb-m-${m} ly-sb-side-${s}`}>
+                        {k} {m}
+                      </span>
+                    ))}
+                </td>
+              );
+            })}
           </tr>
         ))}
       </tbody>
@@ -149,9 +182,9 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr>
+          <tr class={`ly-sb-row-${r.ahead}`}>
             <td class="ly-sb-weight" title={MEASURED_WEIGHT_SCALE[weightOf(r)]}>
-              {weightOf(r)}
+              <span class={`ly-sb-w ly-sb-w${weightOf(r)}`}>{weightOf(r)}</span>
             </td>
             <td>
               {nestAhead && (
@@ -172,7 +205,9 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
             </td>
             <td>
               <span class={`ly-mv-verdict ly-mv-${r.ahead}`}>{AHEAD[r.ahead]}</span>
-              {r.margin !== '-' && <span class="ly-sb-margin">{r.margin}</span>}
+              {r.margin !== '-' && (
+                <span class={`ly-sb-m ly-sb-m-${r.margin} ly-sb-side-${r.ahead}`}>{r.margin}</span>
+              )}
             </td>
             <td>
               {partsOf(r.figure).map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}
@@ -209,6 +244,121 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
   .ly-sb table {
     width: 100%;
   }
+  /* The weight: a round badge, darker the heavier. */
+  .ly-sb-w {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    font-size: var(--sl-text-xs);
+  }
+  .ly-sb-w3 {
+    color: var(--sl-color-black);
+    background: var(--sl-color-accent);
+  }
+  .ly-sb-w2 {
+    color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+  }
+  .ly-sb-w1 {
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
+  }
+  /* The share of each side in a topic, as one bar under its name. */
+  .ly-sb-bar {
+    display: flex;
+    height: 0.4rem;
+    margin-top: 0.3rem;
+    max-width: 14rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--sl-color-gray-6);
+  }
+  .ly-sb-bar-leyyo {
+    background: var(--sl-color-green);
+  }
+  .ly-sb-bar-equal {
+    background: var(--sl-color-gray-4);
+  }
+  .ly-sb-bar-nest {
+    background: var(--sl-color-red);
+  }
+  /* A count: the number in the side's color, its margins as small pills beside it. */
+  .ly-sb-count {
+    white-space: nowrap;
+  }
+  .ly-sb-n {
+    display: inline-block;
+    min-width: 1.6rem;
+    font-weight: 700;
+  }
+  .ly-sb-n-leyyo {
+    color: var(--sl-color-green-high);
+  }
+  .ly-sb-n-nest {
+    color: var(--sl-color-red-high);
+  }
+  .ly-sb-n-equal {
+    color: var(--sl-color-gray-2);
+  }
+  .ly-sb-n-zero {
+    color: var(--sl-color-gray-4);
+    font-weight: 400;
+  }
+  /* A margin: stronger the larger, in the color of the side that is ahead. */
+  .ly-sb-m {
+    display: inline-block;
+    margin: 0.1rem 0.2rem 0 0;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: var(--sl-text-xs);
+    white-space: nowrap;
+  }
+  td > .ly-sb-m {
+    display: table;
+    margin-top: 0.25rem;
+  }
+  .ly-sb-count > .ly-sb-m {
+    display: inline-block;
+  }
+  .ly-sb-m-slight.ly-sb-side-leyyo {
+    color: var(--sl-color-green-high);
+    border-color: var(--sl-color-green-low);
+  }
+  .ly-sb-m-clear.ly-sb-side-leyyo {
+    color: var(--sl-color-green-high);
+    background: var(--sl-color-green-low);
+  }
+  .ly-sb-m-large.ly-sb-side-leyyo {
+    color: var(--sl-color-black);
+    background: var(--sl-color-green-high);
+    font-weight: 600;
+  }
+  .ly-sb-m-slight.ly-sb-side-nest {
+    color: var(--sl-color-red-high);
+    border-color: var(--sl-color-red-low);
+  }
+  .ly-sb-m-clear.ly-sb-side-nest {
+    color: var(--sl-color-red-high);
+    background: var(--sl-color-red-low);
+  }
+  .ly-sb-m-large.ly-sb-side-nest {
+    color: var(--sl-color-black);
+    background: var(--sl-color-red-high);
+    font-weight: 600;
+  }
+  /* A row of one criterion: a stripe of the side that is ahead. */
+  .ly-sb-row-leyyo > td:first-child {
+    box-shadow: inset 3px 0 var(--sl-color-green);
+  }
+  .ly-sb-row-nest > td:first-child {
+    box-shadow: inset 3px 0 var(--sl-color-red);
+  }
+  .ly-sb-row-equal > td:first-child {
+    box-shadow: inset 3px 0 var(--sl-color-gray-4);
+  }
   .ly-sb-weight {
     text-align: center;
     font-weight: 600;
@@ -219,8 +369,7 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
     font-weight: 600;
   }
   .ly-sb-rows,
-  .ly-sb-tests,
-  .ly-sb-margin {
+  .ly-sb-tests {
     display: block;
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);

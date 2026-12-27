@@ -422,6 +422,16 @@ await lifecycle.stop(); // hide`,
     nest: 'A module-level `let server` and `server ?? (await bootstrap())` in the handler, written by hand; on a platform that sends concurrent calls to one instance, two first calls each bootstrap unless the promise is cached instead. Modules load eagerly by default; `LazyModuleLoader` loads one on demand by hand, and not its controllers.',
   },
   {
+    id: 'first-minute',
+    level: 'scale',
+    principles: ['12f-9'],
+    label: 'The first minute on one vCPU, measured against NestJS',
+    summary:
+      'On a function platform the first minute is the one that counts: a fresh instance wakes for a request, and the next calls come while it is still warming. The same application (a `/ping` and three areas behind luxon, stripe and exceljs) was measured on both sides in a Linux container of one vCPU with 512 MB and with 1024 MB, the shape of a small function: 20 fresh processes per cell for the waking request (from the spawn to the first answer), then a request every 100 ms for a minute (nest-vs-leyyo-mono, `workspaces/first-minute`; 2026-12-24, `@leyyo/core` 2.0.277, NestJS 12.6.3 on Express, Node.js 24.22).\n\n**As plain `node dist`, lazy wins the waking request.** With `@Lazy()` controllers Leyyo answered first in 249 to 329 ms against 555 to 618 ms of `LazyModuleLoader` on `/ping` and the two lighter areas (512 MB), and in 625 against 910 ms on the exceljs area. Eager against eager it was 1.1 s against 1.4 s, about a fifth sooner. Over the minute the lazy rows keep the lead (the time spent answering at 60 s: 520 against 794 ms on a rerun with 2.0.279).\n\n**Bundled into one file, the two sides are equal.** One file of esbuild takes the module loading away from both: 381 to 413 ms against 407 to 451 ms eager, 261 to 320 ms against 261 to 307 ms lazy; on the rerun with 2.0.279 every time of the minute is equal too. A bundle is what keeps a cold start short on either framework.\n\n**Where NestJS is ahead.** Leyyo holds 3 % to 6 % more memory (RSS) at the end of the minute on every plain row (the rerun with 2.0.279: 137 MB against 133 MB eager), outside the JavaScript heap, which is the same (45.1 MB on both). Not measured: the platform\'s own init (an AWS Lambda init phase, a SnapStart snapshot), as there was no real function account; the container ran on a developer machine that was not idle, so read the ratios, not the milliseconds. Every table, both memory limits and the runs on other versions are on the topic page "The first minute of a serverless function".',
+    examples: [],
+    nest: 'The same measures, on NestJS 12.6.3 on Express: eager modules, and `LazyModuleLoader` for the areas.',
+  },
+  {
     id: 'limits',
     level: 'scale',
     principles: ['fail-fast'],
