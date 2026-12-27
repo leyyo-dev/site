@@ -11329,7 +11329,7 @@
           "name": "geo",
           "env": "CALLER_IP_GEO",
           "type": "boolean",
-          "initial": "true",
+          "initial": "false",
           "isOptional": false,
           "isSecret": false
         }
