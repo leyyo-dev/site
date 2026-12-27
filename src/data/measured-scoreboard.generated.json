@@ -7076,9 +7076,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "61 vs 38 ms",
+      "figure": "66 vs 38 ms",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-start",
@@ -7106,9 +7106,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "1.8 vs 0.0 ms",
+      "figure": "1.7 vs 0.0 ms",
       "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-daily-report-eager",
@@ -7119,11 +7119,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "4.5 vs 3.7 ms",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "4.0 vs 3.8 ms, overlapping",
       "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-first-runs-workers",
@@ -7136,9 +7136,9 @@
       "nestKind": "both",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "15.1 vs 12.3 ms; 26.5 vs 24.4 ms; 26.1 vs 24.5 ms",
+      "figure": "17.7 vs 12.9 ms (reminders); payouts and daily-report overlapping",
       "tests": "nvl-t81, nvl-t82, nvl-t83, nvl-t84, nvl-t85, nvl-t86, nvl-t87",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-first-reminders",
@@ -7164,11 +7164,11 @@
       "leyyoRow": "leyyo-units",
       "nestRow": "nest-lazy",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "166 vs 150 MB",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "164 vs 152 MB, overlapping",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-rss-week-workers",
@@ -7179,11 +7179,11 @@
       "leyyoRow": "leyyo-isolated",
       "nestRow": "nest-worker-threads, nest-piscina",
       "nestKind": "both",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "258 vs 240 and 242 MB",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "249 vs 241 and 227 MB, overlapping",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-rss-week-eager",
@@ -7196,9 +7196,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "214 vs 228 MB",
+      "figure": "213 vs 229 MB",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-start-and-calls-eager",
@@ -7211,9 +7211,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "425 vs 463 ms",
+      "figure": "422 vs 459 ms",
       "tests": "nvl-t69, nvl-t70, nvl-t71, nvl-t72, nvl-t73, nvl-t74",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "lazy-curve-twenty-first-calls-lazy",
