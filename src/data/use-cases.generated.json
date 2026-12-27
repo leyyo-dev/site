@@ -4755,42 +4755,42 @@
                   "name": "commits with a message, pushes, tests, builds and publishes what is missing",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 919
+                  "line": 922
                 },
                 {
                   "id": "cli-t229",
                   "name": "a build that does not load in Node.js stops the publish before anything goes out",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1187
+                  "line": 1190
                 },
                 {
                   "id": "cli-t931",
                   "name": "a root test:dist script runs after the build and the minify, before the first publish",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1264
+                  "line": 1267
                 },
                 {
                   "id": "cli-t932",
                   "name": "a project without a test:dist script, or with an empty one, publishes without running it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1290
+                  "line": 1293
                 },
                 {
                   "id": "cli-t933",
                   "name": "a failing test:dist stops the publish before anything is published, with the error of a failing npm test",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1304
+                  "line": 1307
                 },
                 {
                   "id": "cli-t934",
                   "name": "a dry run says it would run test:dist and does not run it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1343
+                  "line": 1346
                 }
               ]
             },
@@ -4804,7 +4804,7 @@
                   "name": "a linked worktree keeps the staged message in its own git folder",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1366
+                  "line": 1369
                 }
               ]
             }
@@ -6012,14 +6012,14 @@
                   "name": "a new section goes on top, the old ones and the text above stay as written",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1387
+                  "line": 1390
                 },
                 {
                   "id": "cli-t556",
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1458
+                  "line": 1461
                 }
               ]
             },
@@ -6033,7 +6033,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1458
+                  "line": 1461
                 }
               ]
             },
@@ -6047,7 +6047,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1458
+                  "line": 1461
                 }
               ]
             }
@@ -7073,7 +7073,7 @@
                   "name": "a package whose built manifest has no summary beside it, or a stale one, stops the publish; one that is not built is not judged",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1146
+                  "line": 1149
                 },
                 {
                   "id": "cli-t954",
@@ -7163,7 +7163,7 @@
                   "name": "minify keeps class and function names and writes a source map",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 883
+                  "line": 886
                 },
                 {
                   "id": "cli-t237",

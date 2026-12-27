@@ -7556,9 +7556,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "large",
-      "figure": "every area 500, the error names `keepNames` vs works",
+      "figure": "build refuses it, naming the classes and `keepNames` (`@leyyo/build` 2.0.76) vs works",
       "tests": "nvl-t865, nvl-t866",
-      "tested": "2026-12-26, core 2.0.304"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-bundle-assets",

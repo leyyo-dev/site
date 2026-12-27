@@ -542,8 +542,8 @@
     "/measured-first-minute/": {
       "title": "Measured: The first minute of a serverless function",
       "published": "2026-12-07",
-      "updated": "2026-12-26",
-      "at": 1798279848
+      "updated": "2026-12-27",
+      "at": 1798378492
     },
     "/measured-history/": {
       "title": "Measured: The history of a record",
@@ -771,7 +771,7 @@
       "title": "The ...Of functions",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798327247
+      "at": 1798378492
     },
     "/orm/": {
       "title": "ORM adapters",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798332223
+      "at": 1798378492
     },
     "/packages/": {
       "title": "Packages",

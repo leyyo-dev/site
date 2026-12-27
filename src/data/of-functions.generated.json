@@ -118,7 +118,7 @@
       "signature": "(pkg: PackageFile) => string",
       "doc": "The banner block of a package name (rule `ban`).",
       "file": "workspaces/base/src/local/files.ts",
-      "line": 83
+      "line": 86
     },
     {
       "name": "baseOf",
