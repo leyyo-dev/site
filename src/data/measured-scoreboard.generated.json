@@ -7599,11 +7599,11 @@
       "leyyoRow": "leyyo-lazy",
       "nestRow": "nest-lazy",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "NestJS medians 2 to 7 ms lower, overlapping",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "195 vs 186 ms (rentals)",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-p99",
@@ -7629,11 +7629,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "8.5 to 12.1 vs 1.6 to 3.0 ms (plain); 8.4 to 10.9 vs 1.9 to 3.0 ms (bundled)",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "2.77 vs 2.96 ms (p99 at 1 s, plain), overlapping",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-rss-eager-bundle",
@@ -7661,9 +7661,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "208 vs 195 MB",
+      "figure": "216 vs 196 MB",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-first-area-lazy-bundle",
@@ -7724,6 +7724,21 @@
       "figure": "351 to 361 vs 409 to 422 ms (eager)",
       "tests": "-",
       "tested": "2026-12-12, core 2.0.216"
+    },
+    {
+      "id": "first-minute-waking-plain-lazy",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "the waking request of the lazy rows as plain `node dist`",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "137 to 233 vs 191 to 279 ms (`@Lazy()`; 16 to 28 % sooner)",
+      "tests": "-",
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-answering-1s",
@@ -7824,11 +7839,11 @@
       "leyyoRow": "leyyo",
       "nestRow": "nest",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "4.5 to 17.1 vs 1.2 to 3.9 ms",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "4.00 vs 4.23 ms (p99 at 1 s, bundled, 512 MB), overlapping",
       "tests": "-",
-      "tested": "-"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-vcpu-bundling-lazy",
@@ -7886,9 +7901,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "163 to 243 ms lower (252 to 568 vs 435 to 781 ms)",
+      "figure": "207 to 431 vs 356 to 559 ms (`@Lazy()`, 512 MB; 23 to 46 % sooner)",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-first-requests",
@@ -8081,9 +8096,9 @@
       "nestKind": "documented",
       "ahead": "equal",
       "margin": "-",
-      "figure": "NestJS medians 3 to 56 ms lower, overlapping",
+      "figure": "252 vs 223 ms (rentals, 512 MB), overlapping",
       "tests": "-",
-      "tested": "-"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "first-minute-vcpu-answering-60s",
@@ -8441,7 +8456,7 @@
       "nestKind": "both",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "one line per call, 2,680 bytes, vs nothing",
+      "figure": "one `warn` line per call, no stack vs nothing",
       "tests": "nvl-t908, nvl-t918, nvl-t1092",
       "tested": "2026-12-26, core 2.0.304"
     },

@@ -128,7 +128,7 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
             <td class="ly-sb-weight" title={MEASURED_WEIGHT_SCALE[l.weight]}>
               <span class={`ly-sb-w ly-sb-w${l.weight}`}>{l.weight}</span>
             </td>
-            <td>
+            <td class="ly-sb-topic-cell">
               {l.page === null ? l.rows[0]?.title : <a href={l.page}>{l.rows[0]?.title}</a>}
               <span
                 class="ly-sb-bar"
@@ -286,7 +286,10 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
   }
   /* A count: the number in the side's color, its margins as small pills beside it. */
   .ly-sb-count {
-    white-space: nowrap;
+    min-width: 6rem;
+  }
+  .ly-sb-topic-cell {
+    min-width: 11rem;
   }
   .ly-sb-n {
     display: inline-block;
