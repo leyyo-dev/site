@@ -111,7 +111,7 @@
       "title": "Cold start",
       "published": "2026-12-02",
       "updated": "2026-12-27",
-      "at": 1798379622
+      "at": 1798379698
     },
     "/columnar/": {
       "title": "Columnar databases",
@@ -297,7 +297,7 @@
       "title": "Install footprint",
       "published": "2026-11-28",
       "updated": "2026-12-27",
-      "at": 1798379622
+      "at": 1798379698
     },
     "/from-nestjs/": {
       "title": "Coming from NestJS",
@@ -482,8 +482,8 @@
     "/measured-build-cost/": {
       "title": "Measured: The cost of building",
       "published": "2026-12-07",
-      "updated": "2026-12-26",
-      "at": 1798284570
+      "updated": "2026-12-27",
+      "at": 1798380854
     },
     "/measured-config/": {
       "title": "Measured: Config",
