@@ -3386,9 +3386,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "27 vs 15 and 18; 150 vs 93 to 142",
+      "figure": "24 vs 15 and 18; 147 vs 93 to 142",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "config-number",

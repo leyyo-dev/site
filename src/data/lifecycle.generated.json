@@ -67,7 +67,7 @@
     "lifecycle-shutdown": [
       {
         "label": "log (warn)",
-        "code": "{\n  \"message\": \"a drain takes longer than the force exit allows\",\n  \"owner\": \"velo.shop.ExportJob\",\n  \"fix\": \"Set INFRA_FORCE_EXIT_AFTER_MS=45000 and the Kubernetes terminationGracePeriodSeconds above 46, or shorten the drain of velo.shop.ExportJob.\"\n}"
+        "code": "{\n  \"message\": \"a drain takes longer than the shutdown allows\",\n  \"owner\": \"velo.shop.ExportJob\",\n  \"fix\": \"Set INFRA_FORCE_EXIT_AFTER_MS=45000, LIFECYCLE_STOP_TIMEOUT_MS=45000 and the Kubernetes terminationGracePeriodSeconds above 46, or shorten the drain of velo.shop.ExportJob.\"\n}"
       },
       {
         "label": "exitCode",

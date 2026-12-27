@@ -404,8 +404,8 @@
     "/lifecycle/": {
       "title": "Lifecycle and shutdown",
       "published": "2026-11-22",
-      "updated": "2026-12-24",
-      "at": 1798124599
+      "updated": "2026-12-27",
+      "at": 1798332151
     },
     "/literal-catalog/": {
       "title": "Literal catalog",
@@ -488,8 +488,8 @@
     "/measured-config/": {
       "title": "Measured: Config",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798310522
+      "updated": "2026-12-27",
+      "at": 1798332151
     },
     "/measured-conflict/": {
       "title": "Measured: A unique conflict",
@@ -723,7 +723,7 @@
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798331234
+      "at": 1798331307
     },
     "/measured-upload/": {
       "title": "Measured: A file upload",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798330656
+      "at": 1798332151
     },
     "/packages/": {
       "title": "Packages",
@@ -1101,7 +1101,7 @@
       "title": "Types",
       "published": "2026-11-22",
       "updated": "2026-12-27",
-      "at": 1798331234
+      "at": 1798331307
     },
     "/uploads/": {
       "title": "File uploads",
