@@ -7301,9 +7301,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "397 µs vs 212 µs and 243 µs (as built)",
+      "figure": "365 µs vs 200 and 243 µs (as built)",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-rss-200-express",
@@ -7314,11 +7314,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-express",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "slight",
-      "figure": "134 vs 123 MB",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "131 vs 124 MB, overlapping",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-heap-200-express",
@@ -7331,9 +7331,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "27.1 vs 26.5 MB; 29.5 vs 28.0 MB",
+      "figure": "29.1 vs 26.6 MB; 31.5 vs 28.2 MB",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-first-get",
@@ -7345,10 +7345,10 @@
       "nestRow": "nest-express, nest-fastify",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "19.0 to 19.3 vs 11.4 ms (Fastify) and 14.3 to 15.0 ms (Express)",
+      "margin": "slight",
+      "figure": "16.9 vs 15.2 and 11.7 ms",
       "tests": "-",
-      "tested": "2026-12-26, core 2.0.298"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-bundling-gain",
@@ -7359,11 +7359,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "28 to 53 ms vs 56 to 79 ms",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "30 and 56 ms vs 55 to 77 ms; bundled, 108 vs 141 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-dist-size",
@@ -7376,9 +7376,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "large",
-      "figure": "2.0 vs 0.5 MB",
+      "figure": "2.0 vs 0.5 MB; a deployment 10.8 vs 38.7 MB (the manifest, 0.57 MB, is for development)",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-start-200",
@@ -7389,11 +7389,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-express",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "153 vs 158 ms",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "137 vs 157 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-start-50-built",
@@ -7406,9 +7406,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "146 vs 198 and 230 ms",
+      "figure": "138 vs 196 and 227 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-start-200-built",
@@ -7421,9 +7421,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "206 vs 230 and 267 ms",
+      "figure": "193 vs 226 and 263 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-bundles-fastify",
@@ -7436,9 +7436,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "118 vs 142 and 166 ms",
+      "figure": "108 vs 141 and 164 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-first-post",
@@ -7451,9 +7451,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "1.6 to 1.8 vs 3.4 to 4.4 ms",
+      "figure": "1.9 to 2.1 vs 3.4 to 4.3 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-first-post-fastify",
@@ -7466,9 +7466,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "1.6 to 1.8 vs 2.3 to 2.4 ms",
+      "figure": "1.9 vs 2.4 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "cold-start-heap-after-start",
