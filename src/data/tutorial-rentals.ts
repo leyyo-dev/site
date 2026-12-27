@@ -90,7 +90,7 @@ export interface Rental extends NewRental {
 `;
 
 const BIKE_SERVICE_MEMORY = `import { Fqn, Injectable } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Bike } from './rentals.dto.ts';
 
 /** The bikes of the fleet, in memory for now. */
@@ -111,7 +111,7 @@ export class BikeService {
 `;
 
 const RENTAL_SERVICE_MEMORY = `import { Fqn, Injectable } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Rental } from './rentals.dto.ts';
 
 /** The rentals, in memory for now. */
@@ -137,7 +137,7 @@ import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Bike } from './rentals.dto.ts';
 
 /** The fleet: \`POST /bikes\`. */
@@ -161,7 +161,7 @@ import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalService } from './rental.service.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
 
@@ -190,16 +190,17 @@ export class RentalsController {
 const MAIN_1 = `// Starts the application: \`npm run dev\` while you work, \`npm start\` for the built one.
 import { lifecycle } from '@leyyo/core';
 import './literals.ts';
-import './app-setup.service.ts';
+import { attach } from './leyyo/attach.ts';
 import './hello.controller.ts';
 import './bikes.controller.ts';
 import './rentals.controller.ts';
 
+attach.apply();
 await lifecycle.start();
 `;
 
 const BIKE_TAKEN_ERROR = `import { ConflictError, ErrorDef } from '@leyyo/core';
-import { FQN } from '../namespace.ts';
+import { FQN } from '../leyyo/namespace.ts';
 
 /** A bike that is out on a rental already; params \`{ bikeId, rentalId }\`. */
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is out on rental {{rentalId}}' })
@@ -238,7 +239,7 @@ import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalService } from './rental.service.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
 
@@ -275,7 +276,7 @@ import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
 import { RentalsConfig } from './config/rentals.config.ts';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalService } from './rental.service.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
 
@@ -325,7 +326,7 @@ CREATE TABLE rentals (
 
 const BIKE_SERVICE_SQL = `import { Fqn, Injectable } from '@leyyo/core';
 import { InjectSql, type SqlBase } from '@leyyo/sql';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Bike } from './rentals.dto.ts';
 
 /** The bikes of the fleet, in the table \`bikes\`. */
@@ -363,7 +364,7 @@ export class BikeService {
 
 const RENTAL_SERVICE_SQL = `import { Fqn, Injectable } from '@leyyo/core';
 import { InjectSql, type SqlBase } from '@leyyo/sql';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Rental } from './rentals.dto.ts';
 
 const COLUMNS = 'id, bike_id AS bikeId, rider, hours, total_eur AS totalEur';
@@ -398,7 +399,7 @@ import { Get, HttpList, PageQuery, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Bike } from './rentals.dto.ts';
 
 /** The fleet: \`POST /bikes\`, \`GET /bikes?limit=&offset=\`. */
@@ -429,13 +430,14 @@ import { lifecycle } from '@leyyo/core';
 import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';
 import '@leyyo/sql-migrate';
 import './literals.ts';
-import './app-setup.service.ts';
+import { attach } from './leyyo/attach.ts';
 import './hello.controller.ts';
 import './bikes.controller.ts';
 import './rentals.controller.ts';
 
 SqlSqlite.create().configure(SQL_SQLITE_CONFIG).attach(); // SQL_SQLITE_FILE
 
+attach.apply();
 await lifecycle.start();
 `;
 
@@ -502,7 +504,7 @@ const RENTALS_API = `import { Fqn, NotFoundError } from '@leyyo/core';
 import { contract, Get, HttpApi, Post, Throws } from '@leyyo/common-http';
 import type { PlainText } from '@leyyo/rule-types';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
 
 /** A bike named in the path: \`GET /rentals/:bikeId\`. */
@@ -536,7 +538,7 @@ import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
 import { RentalsConfig } from './config/rentals.config.ts';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalService } from './rental.service.ts';
 import { RentalsApi, type BikeRef } from './rentals.api.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
@@ -651,8 +653,8 @@ const STEPS: readonly Step[] = [
       title: 'A namespace and a literal',
       intro: '',
       cwd: 'my-api',
-      prepare: [write('src/namespace.ts', NAMESPACE), write('.answer.cjs', ANSWER_PRINTER)],
-      files: ['src/namespace.ts', 'src/bike-kind.ts', 'src/literals.ts'],
+      prepare: [write('src/leyyo/namespace.ts', NAMESPACE), write('.answer.cjs', ANSWER_PRINTER)],
+      files: ['src/leyyo/namespace.ts', 'src/bike-kind.ts', 'src/literals.ts'],
     },
     calls: [plain('npx leyyo g literal BikeKind --values city,cargo,e-bike')],
   },

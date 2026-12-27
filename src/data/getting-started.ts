@@ -27,7 +27,7 @@ const GREETING_CONTROLLER = `import { Fqn } from '@leyyo/core';
 import { Get, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** What a caller sends to POST /greetings. */
 export interface GreetingRequest {
@@ -72,7 +72,7 @@ export const GUIDE_EXAMPLES: readonly CliExample[] = [
     ],
     files: [
       'my-api/src/main.ts',
-      'my-api/src/app-setup.service.ts',
+      'my-api/src/leyyo/attach.ts',
       'my-api/src/hello.controller.ts',
       'my-api/test/hello.test.ts',
     ],

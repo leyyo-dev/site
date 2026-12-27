@@ -50,7 +50,7 @@ export const COMMAND: CliCommand = {
         [
           '`leyyo/prefer-fqn-of`',
           '`warn`',
-          'an FQN of the package’s own prefix typed by hand where `FQN.of(...)` of `src/namespace.ts` fits (`@Fqn`, `@Config`, `@Entity`, `defineLiteral`, `token`, `fqn:` ...)',
+          'an FQN of the package’s own prefix typed by hand where `FQN.of(...)` of `src/leyyo/namespace.ts` fits (`@Fqn`, `@Config`, `@Entity`, `defineLiteral`, `token`, `fqn:` ...)',
         ],
         [
           '`leyyo/fqn-short-form`',
@@ -65,7 +65,7 @@ export const COMMAND: CliCommand = {
         [
           '`leyyo/namespace-private`',
           '`error`',
-          'no module exports `FQN` or `src/namespace.ts` to other packages; another package reads an FQN with `getFqn(cls)`; no fix',
+          'no module exports `FQN` or `src/leyyo/namespace.ts` to other packages; another package reads an FQN with `getFqn(cls)`; no fix',
         ],
         ['`leyyo/max-methods`', '`warn`, 10', 'the public methods of a service (`@Injectable`)'],
         [

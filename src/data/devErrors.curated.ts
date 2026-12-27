@@ -418,7 +418,7 @@ export const CORE_WARNINGS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.core.lazy.stale.record',
-    when: 'a lazy class loads and its declaration differs from its record in `src/leyyo.lazy.gen.ts`: `leyyo gen` was not run after it changed. The area keeps the recorded declaration until the next start',
+    when: 'a lazy class loads and its declaration differs from its record in `src/leyyo/gen/lazy.ts`: `leyyo gen` was not run after it changed. The area keeps the recorded declaration until the next start',
   },
   {
     key: 'leyyo.scheduler.isolated.stale.record',

@@ -4755,42 +4755,42 @@
                   "name": "commits with a message, pushes, tests, builds and publishes what is missing",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 910
+                  "line": 919
                 },
                 {
                   "id": "cli-t229",
                   "name": "a build that does not load in Node.js stops the publish before anything goes out",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1178
+                  "line": 1187
                 },
                 {
                   "id": "cli-t931",
                   "name": "a root test:dist script runs after the build and the minify, before the first publish",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1255
+                  "line": 1264
                 },
                 {
                   "id": "cli-t932",
                   "name": "a project without a test:dist script, or with an empty one, publishes without running it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1281
+                  "line": 1290
                 },
                 {
                   "id": "cli-t933",
                   "name": "a failing test:dist stops the publish before anything is published, with the error of a failing npm test",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1295
+                  "line": 1304
                 },
                 {
                   "id": "cli-t934",
                   "name": "a dry run says it would run test:dist and does not run it",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1334
+                  "line": 1343
                 }
               ]
             },
@@ -4804,7 +4804,7 @@
                   "name": "a linked worktree keeps the staged message in its own git folder",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1357
+                  "line": 1366
                 }
               ]
             }
@@ -6012,14 +6012,14 @@
                   "name": "a new section goes on top, the old ones and the text above stay as written",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1378
+                  "line": 1387
                 },
                 {
                   "id": "cli-t556",
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1449
+                  "line": 1458
                 }
               ]
             },
@@ -6033,7 +6033,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1449
+                  "line": 1458
                 }
               ]
             },
@@ -6047,7 +6047,7 @@
                   "name": "leyyo commit writes the changelog of every published package it raises",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1449
+                  "line": 1458
                 }
               ]
             }
@@ -6467,14 +6467,14 @@
                   "name": "command: the options DTO, the @Command class in src/commands, its export, test and note",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 2086
+                  "line": 2097
                 },
                 {
                   "id": "cli-t850",
                   "name": "command without --fields has no options DTO; the name drops a \"command\" suffix; a bad field is refused",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 2151
+                  "line": 2162
                 },
                 {
                   "id": "cli-t851",
@@ -6554,7 +6554,7 @@
                   "name": "the names of a transport are refused with their rule and their fix; a listener may read a .dlq (cli-10)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 1340
+                  "line": 1351
                 }
               ]
             }
@@ -7073,7 +7073,7 @@
                   "name": "a package whose built manifest has no summary beside it, or a stale one, stops the publish; one that is not built is not judged",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 1137
+                  "line": 1146
                 },
                 {
                   "id": "cli-t954",
@@ -7163,7 +7163,7 @@
                   "name": "minify keeps class and function names and writes a source map",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/local.test.ts",
-                  "line": 874
+                  "line": 883
                 },
                 {
                   "id": "cli-t237",
@@ -14635,7 +14635,7 @@
                   "name": "--public opens a generated controller with @Public(); without it a note says its routes are closed",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 511
+                  "line": 522
                 },
                 {
                   "id": "server-t261",
@@ -15156,6 +15156,24 @@
           "isPlanned": false,
           "line": 3329,
           "body": "**Situation.** An order service calls a stock service that hangs. The developer who reads the log\nneeds the address; the customer's browser must never learn the name of an internal host.\n\n**What Leyyo offers.** One template, `{{method}} {{url}} did not answer within {{timeoutMs}} ms`,\nwith the address under `$internal`. The log and the code that catches the error read `GET\nhttps://stock.internal/7 did not answer within 400 ms`; the answer says `GET did not answer within\n400 ms`, also when another error wrapped it (common-t2114) or when it came from another service\n(common-t2115).\n\n**Why this shape.** Two templates would drift apart, and a placeholder left in an answer tells the\ncaller that something was hidden. The rule was given with the task of the session.",
+          "labels": []
+        },
+        {
+          "id": null,
+          "slug": "the-names-of-a-filter-are-written-once-2026-12-27",
+          "title": "The names of a filter are written once (2026-12-27)",
+          "isPlanned": false,
+          "line": 3343,
+          "body": "**Situation.** A list of customers is filtered by `givenName`, `address.city` and `points`. The\ncontract, shared with the client, names these fields with their types so the API document lists\nthem as enums; the controller then gave the same names again, each with a reader, to the helper\nthat filters. A field added to one and not the other was refused or never filtered.\n\n**What Leyyo offers.** `httpListFilter.apply(records, input)` without fields reads the fields of\nthe request that `httpListFilter.requestOf` made, each from a record by its dotted name\n(common-t2285). Only the names the request lists are read, so a field the contract leaves out\nstays refused. A name that is not the path of its value still takes `fields`.\n\n**Why this shape.** The contract is the one place both sides read; a second list in the controller\nis the duplication NestJS has (constants and a service, nvl-t401), and the readers of the common\ncase are the paths themselves.",
+          "labels": []
+        },
+        {
+          "id": null,
+          "slug": "leyyo-gen-watch-parses-only-what-changed-2026-12-27",
+          "title": "`leyyo gen --watch` parses only what changed (2026-12-27)",
+          "isPlanned": false,
+          "line": 3359,
+          "body": "**Situation.** In the dev loop every save ran the generator from scratch: it parsed every source\nof the package again, 270 ms of a save on a project of interfaces, the largest part of what the\nLeyyo loop took more than NestJS's (nvl-1057).\n\n**What Leyyo offers.** The watch keeps its parsed files from one save to the next\n(`packageReading.lasting`): a file whose text changed is parsed again, a new one added, a removed\none dropped, and nothing else is kept between saves. A save takes the generator 61 ms there, with\nthe same output as a run from scratch (cli-t1078).\n\n**Why this shape.** The text on disk decides what is parsed again, so the files the generator\nwrites itself and changes the watcher does not report are read again too; a watcher event alone\ncould miss them.",
           "labels": []
         }
       ]

@@ -65,7 +65,7 @@ export class ReportsController {
 
 const LEYYO_MAIN = `import { lifecycle } from '@leyyo/core';
 import { NodeHttpProvider } from '@leyyo/server-node';
-import './leyyo.lazy.gen.ts';
+import './leyyo/gen/lazy.ts';
 import './ping.controller.ts';
 
 NodeHttpProvider.create()
@@ -375,7 +375,7 @@ async export(): Promise<void> {
       </strong>{' '}
       each controller is marked
       <code>@Lazy()</code>; <code>leyyo gen</code> writes its routes into
-      <code>src/leyyo.lazy.gen.ts</code>, the server mounts them from there and imports the
+      <code>src/leyyo/gen/lazy.ts</code>, the server mounts them from there and imports the
       controller’s file, with its service and package, on its first request.
     </li>
     <li>

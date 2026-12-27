@@ -66,25 +66,23 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
   />
   <p>
     The hello world is three files where it could be one. That is on purpose: the port is a checked
-    setting and the server is attached at a step of the start from the first day, so nothing has to
-    be taken apart when the service grows.
+    setting and what the application runs on has one place from the first day, so nothing has to be
+    taken apart when the service grows.
   </p>
   <p>
-    <code>src/main.ts</code> loads the classes of the application and starts it:
+    <code>src/main.ts</code> loads the classes of the application, applies what it runs on and
+    starts it:
   </p>
   <Code code={file('gs-create', 'src/main.ts')} lang="ts" title="src/main.ts" />
   <p>
-    <code>src/app-setup.service.ts</code> attaches the HTTP server once the config is loaded. The
-    server reads its port itself (<code>ServerConfig</code> of <code>@leyyo/server</code>):{' '}
+    <code>src/leyyo/attach.ts</code> says what the application runs on: here only the HTTP server. A
+    database or a broker is added there too, so the rest of the code never names one. The server
+    reads its port itself (<code>ServerConfig</code> of <code>@leyyo/server</code>):{' '}
     <code>SERVER_PORT</code>, else <code>PORT</code>, 8040 when neither is set. The value is checked
     when the config loads: one outside 1 to 65535 fails the start with <code>ConfigLoadError</code>,
     before anything listens.
   </p>
-  <Code
-    code={file('gs-create', 'src/app-setup.service.ts')}
-    lang="ts"
-    title="src/app-setup.service.ts"
-  />
+  <Code code={file('gs-create', 'src/leyyo/attach.ts')} lang="ts" title="src/leyyo/attach.ts" />
   <p>
     <code>src/hello.controller.ts</code> answers <code>GET /hello</code>. A controller is a class, a
     route a method; <code>@Public()</code> says the route is open to everyone, since every route
@@ -109,7 +107,7 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     <code>leyyo doctor</code> checks what a project needs and is easy to forget: the
     <code>.gitignore</code> (<code>node_modules/</code>, <code>dist/</code>, <code>.env</code>), the
     lock file, <code>.nvmrc</code>, and an up-to-date <code>types.json</code> and lazy module
-    <code>src/leyyo.lazy.gen.ts</code> (a stale one is a warning under <code>leyyo.cli.gen</code>);
+    <code>src/leyyo/gen/lazy.ts</code> (a stale one is a warning under <code>leyyo.cli.gen</code>);
     <code>--fix</code> mends what it can, both files with one run of <code>leyyo gen</code> (
     <a href="/cli-doctor/">leyyo doctor</a>):
   </p>

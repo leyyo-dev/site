@@ -88,6 +88,12 @@
     },
     {
       "depth": 2,
+      "slug": "left-as-it-is-on-purpose",
+      "title": "Left as it is, on purpose",
+      "text": "- **Every DTO names itself with `@Fqn`.** The name is what the wire, the API document and the\n  client know the class by, so a class that reaches the wire without one is a developer warning\n  (`leyyo.core.fqn.missing`). That is one line per DTO, most of the 3 lines per entity and of the\n  6 lines of the base (76 against 70 on the same work).\n- **The base declares the 404 of its routes** (`@Throws(NotFoundError)`, 3 lines): the contract\n  and the API document name it, where the mixin says nothing of it."
+    },
+    {
+      "depth": 2,
       "slug": "not-measured",
       "title": "Not measured",
       "text": "- `@nestjsx/crud` beyond what fails: output, 404, one different rule.\n- The community packages with a database (`crud-typeorm`); their query features.\n- `@Override()` of the community packages for a changed handler.\n- `@nestjs/swagger` with the CLI plugin of `nest build`, and with hand-written `@Api...`\n  decorators in the mixin.\n- The same on the Express and Fastify providers of Leyyo, and on NestJS's Fastify adapter.\n- `rulesOf`, `Preset` and a rule that holds fields of a DTO (a parametric DTO base).\n- The rule with its `PATCH` typed by a DTO class per entity instead of `Partial<New...> & Id`, now\n  that a DTO class carries only what was sent (nvl-t136); it would also put the fields of the\n  `PATCH` body into the API document (nvl-t137).\n- `leyyo gen` / `leyyo fill` on a rule's class, and the editor checks of `@leyyo/server` for a\n  controller whose base is a call (its README says such a base is not checked).\n- Timings of any kind."

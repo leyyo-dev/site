@@ -117,8 +117,8 @@ import './desk-screen.listener.ts';`;
     <code>literals.ts</code> so the names are there before <code>EntityResolver</code> builds the
     types. The endpoint comes with <code>GraphqlHttpHost</code> of <code>@leyyo/graphql-http</code>:
     when the application is ready it serves every resolver the application imported at{' '}
-    <code>/graphql</code>, on the HTTP server <code>AppSetup</code> attached. Importing the package
-    is all it takes, as for <code>@leyyo/sql-migrate</code>; then the resolvers:
+    <code>/graphql</code>, on the HTTP server that <code>src/leyyo/attach.ts</code> adds. Importing
+    the package is all it takes, as for <code>@leyyo/sql-migrate</code>; then the resolvers:
   </p>
   <Code code={MAIN_GRAPHQL} lang="ts" />
   <p>
@@ -224,13 +224,9 @@ import './desk-screen.listener.ts';`;
   />
   <p>
     The socket runs on the port of the HTTP server, through the upgrade, at <code>/ws</code>. It is
-    attached right after the server:
+    added in <code>src/leyyo/attach.ts</code>, right after the server:
   </p>
-  <Code
-    code={file('tl-socket', 'src/app-setup.service.ts')}
-    lang="ts"
-    title="src/app-setup.service.ts"
-  />
+  <Code code={file('tl-socket', 'src/leyyo/attach.ts')} lang="ts" title="src/leyyo/attach.ts" />
   <Code code={MAIN_SOCKET} lang="ts" />
   <p>The dev server restarts, and its log says the socket is there, with its one message type:</p>
   <Code code={shell('tl-socket')} lang="bash" />

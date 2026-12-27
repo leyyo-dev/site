@@ -31,7 +31,7 @@ export const DECORATOR_SECTIONS: readonly PiiSink[] = [
         code: `// src/audit/audited.ts
 import { defineNamespace, DeveloperError, registry } from '@leyyo/core';
 
-const FQN = defineNamespace('velo.shop'); // in a package: src/namespace.ts
+const FQN = defineNamespace('velo.shop'); // in a package: src/leyyo/namespace.ts
 
 const auditedDef = registry.define<{ retainDays: number } | undefined>({
   fqn: FQN.of('Audited'), // its name in the registry, the errors and the manifest

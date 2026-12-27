@@ -195,7 +195,7 @@ import { Entity, Enum, Filterable, InLookup } from '@leyyo/entity';
 import type { BaseRef } from '@leyyo/entity-types';
 import type { PlainText } from '@leyyo/rule-types';
 import { BrandCountryItems } from './brand-country.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** A brand of bikes: \`velo.rentals.Brand\`. */
 @Entity(FQN, { mode: 'current' })
@@ -246,7 +246,7 @@ import { Entity, Filterable, InLookup, Relation } from '@leyyo/entity';
 import type { PlainText } from '@leyyo/rule-types';
 import type { BikeKind } from './bike-kind.ts';
 import { Brand, type BrandRef } from './brand.entity.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** A bike of the fleet: \`velo.rentals.Bike\`. */
 @Entity(FQN, { mode: 'current' })
@@ -311,7 +311,7 @@ const main = (step: MainStep): string => {
     "import { SqlKeyStore } from './sql-key-store.ts';",
     "import { VeloSecurityProvider } from './velo-security.provider.ts';",
     "import './literals.ts';",
-    "import './app-setup.service.ts';",
+    "import { attach } from './leyyo/attach.ts';",
     "import './hello.controller.ts';",
     '// The repositories register themselves when their modules load.',
     "import './bike.repo.ts';",
@@ -356,6 +356,7 @@ const main = (step: MainStep): string => {
     '// The keys of data protection, wrapped by PROTECT_MASTER_KEYS, in the database of the service.',
     "dataProtection.attach('main', new SqlKeyStore());",
     '',
+    'attach.apply();',
     'await lifecycle.start();',
     '',
   ].join('\n');
@@ -432,7 +433,7 @@ const BIKE_API = `import { Fqn } from '@leyyo/core';
 import { HttpApi } from '@leyyo/common-http';
 import { EntityApi } from '@leyyo/entity-http';
 import { Bike } from './bike.entity.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** The standard routes of the bikes, for the server and its clients alike: \`/bikes\`. */
 @HttpApi('/bikes')
@@ -444,7 +445,7 @@ const BRAND_API = `import { Fqn } from '@leyyo/core';
 import { HttpApi } from '@leyyo/common-http';
 import { EntityApi } from '@leyyo/entity-http';
 import { Brand } from './brand.entity.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** The standard routes of the brands: \`/brands\`. */
 @HttpApi('/brands')
@@ -470,7 +471,7 @@ import { Authenticate, HasPermission, LoadPermissions, Public, Resource } from '
 import { Controller } from '@leyyo/server';
 import { ${name}Api } from './${resource}.api.ts';
 import { ${name} } from './${resource}.entity.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Serves \`${name}Api\` from its repository: the desk (\`${resource}:manage\`) writes, everyone reads. */
 @Controller()
@@ -637,7 +638,7 @@ import { entities } from '@leyyo/entity';
 import { Public } from '@leyyo/security';
 import { Bike } from './bike.entity.ts';
 import type { BikeUpdated } from './bike-updated.dto.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalService } from './rental.service.ts';
 
 // A write of a bike leaves record-updated, with the values that changed, because this reads it.

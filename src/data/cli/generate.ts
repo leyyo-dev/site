@@ -14,7 +14,7 @@ export const COMMAND: CliCommand = {
   ],
   details: [
     'The file goes into the package of the current folder; at a monorepo root `-w <workspace>` names one. The name may be written `bike-locked`, `BikeLocked` or `BikeLockedError`; the file is named by the rules (`src/errors/bike-locked.error.ts`, `src/rental.dto.ts`, `src/bike-kind.ts`). Besides the file it adds what goes with it: the export in `src/index.ts` (published components only, in the order of the paths), the English text in `src/assets/i18n/en.json` (the message of an error or a validator, one text per value of a literal; written only when the project depends on `@leyyo/common-i18n` or an `@leyyo/i18n*` package, or is a component, so an application without translations gets no language file), and a test in `test/`, which checks the class has its stereotype and FQN: its `describe` is titled without an id and each case `[<id>-t<n>] <name>`, the form the ESLint config of `leyyo new` asks for. `<id>` is the project of the repository’s test ids (the one its tests use, else the root package name without scope, `-mono` and dashes: `bikerental`); `<n>` is one above the highest `[<id>-tN]` of every `*.test.ts` of the repository, or comes from the org’s `docs/ids.json` when there is one (never on `--dry-run`).',
-    "It never overwrites: the files of a run are drafted first, and when one of them exists nothing is written at all. `--dry-run` lists the files without writing. What it writes is formatted with the project’s Prettier, and a package the new code imports but the workspace does not depend on is reported with its `npm i` line. FQNs come from `src/namespace.ts` (`FQN.of('X')`), so every kind but `fqn` needs it first.",
+    "It never overwrites: the files of a run are drafted first, and when one of them exists nothing is written at all. `--dry-run` lists the files without writing. What it writes is formatted with the project’s Prettier, and a package the new code imports but the workspace does not depend on is reported with its `npm i` line. FQNs come from `src/leyyo/namespace.ts` (`FQN.of('X')`), so every kind but `fqn` needs it first.",
     'The names of a transport are checked before a file is written, each by the rule of its transport and never by a driver: a broker topic, a channel and a queue are `<domain>.<name>` in kebab-case (a topic without a version but a last `v2`, `v3`, ..., never `leyyo.`), an MQTT topic `<domain>/<level>/...`, and the `purpose` of a listener and the `group` of an MQTT subscription one kebab-case name. `g producer Order --events orders.order-created.v1` is refused with its rule and the fix (the version goes into `dataVersion` on `orders.order-created`); the ESLint rule `leyyo/topic-name` and `leyyo doctor` give the same answer (cli 2.0.152).',
     'A remote (`g remote`, and the remote of `g resource`) is written as `export class OrderRemote extends remoteContract.of(OrderApi) {}` (cli 2.0.153): its calls take the inputs without their brands (`rider: Email` takes a plain string, the service checks it anyway), and the answers keep them. A package without `@leyyo/http` gets the note `npm i @leyyo/http@^2.0.66`, and one whose range accepts an older version a note to raise it. The generated body is empty; a route written again to decorate it (`@Timeout`) goes into a class between the two (`class OrderCalls extends OrderApi { ... }`, the remote `extends remoteContract.of(OrderCalls)`), since TypeScript refuses a method over a mapped member (TS2425). A remote written as `extends OrderApi` keeps working, with the brands asked for.',
     'Fields are written `name:type`, `name:type?` (optional) or `name:type=default`; the type is an `@Field` expression (`text`, `integer`, `number`, `boolean`, `T[]`, an FQN). `text` and `integer` are written as the formats `leyyo.core.PlainText` and `leyyo.core.Integer`.',
@@ -35,7 +35,7 @@ export const COMMAND: CliCommand = {
         'Each kind is a stereotype of the platform, so `leyyo list`, `leyyo doctor` and the editor know the file it writes.',
       head: ['Kind', 'Example', 'Writes'],
       rows: [
-        ['`fqn`', '`g fqn velo.rental`', '`src/namespace.ts` with the FQN prefix'],
+        ['`fqn`', '`g fqn velo.rental`', '`src/leyyo/namespace.ts` with the FQN prefix'],
         [
           '`error`',
           '`g error BikeLocked --parent conflict --params bikeId,lockedBy`',
@@ -200,14 +200,11 @@ export const COMMAND: CliCommand = {
   examples: [
     {
       id: 'cli-generate-literal',
-      title: 'The FQN prefix, then a literal',
+      title: 'A literal',
       intro:
-        'The literal gets its own file with the marker, its registration, a text per value and a test.',
+        'The literal gets its own file with the marker, its registration, a text per value and a test. Its FQN takes the prefix that `leyyo new` wrote in `src/leyyo/namespace.ts` of the base package.',
       prepare: ['rm -rf ../fleet-mono'],
-      commands: [
-        'leyyo g fqn velo.rental -w base',
-        'leyyo g literal BikeKind --values city,cargo,e-bike -w base',
-      ],
+      commands: ['leyyo g literal BikeKind --values city,cargo,e-bike -w base'],
       files: [
         'workspaces/base/src/bike-kind.ts',
         'workspaces/base/src/literals.ts',

@@ -27,7 +27,7 @@ export const TESTING_SECTIONS: readonly PiiSink[] = [
           'Before the rider app shows “rental not found”, the team wants a test that pins down what `/rentals/r-9` answers. The test starts the rentals service with a stand-in repository holding one rental, calls the endpoint through the whole pipeline, and checks the failure by its class, the way the rider app tells errors apart; then it sends the same request over the in-memory HTTP server.',
         kind: 'run',
         logs: false,
-        code: `// src/namespace.ts
+        code: `// src/leyyo/namespace.ts
 import { Config, config, defineNamespace, Field, Inject, Injectable, Input, NotFoundError, Output } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
@@ -199,7 +199,7 @@ out('table', table);`,
           'A rider in Izmir brought a bike back forty minutes late. The fee comes from settings and the tenant from the call context; the service logs every fee it charges, and the line once carried a card number. The test sets the settings and the tenant, then reads what the call left in the log.',
         kind: 'run',
         logs: false,
-        code: `// src/namespace.ts
+        code: `// src/leyyo/namespace.ts
 import { defineAslRules, defineNamespace, Field, Input, logger, Output, Settings, settings } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';

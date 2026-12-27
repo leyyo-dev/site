@@ -84,7 +84,7 @@ out('quote', quote);`,
         code: `// src/checkout/checkout.ts
 import { Container, defineNamespace, Inject, Injectable, token } from '@leyyo/core';
 
-const FQN = defineNamespace('velo.shop'); // in a package: src/namespace.ts
+const FQN = defineNamespace('velo.shop'); // in a package: src/leyyo/namespace.ts
 
 const TIME_ZONE = token<string>(FQN.of('TimeZone')); // a typed key with a name, not a string
 const OPENING = token<string>(FQN.of('Opening'));

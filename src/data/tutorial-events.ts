@@ -196,7 +196,7 @@ const MIGRATION_RECEIPTS = `CREATE TABLE receipts (
 
 const RECEIPT_SERVICE_1 = `import { Fqn, Injectable } from '@leyyo/core';
 import { InjectSql, type SqlBase } from '@leyyo/sql';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Receipt } from './receipts.dto.ts';
 
 const COLUMNS =
@@ -242,7 +242,7 @@ const RECEIPTS_CONTROLLER = `import { Fqn, Inject } from '@leyyo/core';
 import { Get, HttpList, PageQuery } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { ReceiptService } from './receipt.service.ts';
 import type { Receipt } from './receipts.dto.ts';
 
@@ -267,7 +267,7 @@ const RECEIPT_LISTENER_1 = `import { Fqn, Inject, Input, messaging, type Handler
 import { EVENT_MESSAGE, Listener, OnEvent } from '@leyyo/broker';
 import { Public } from '@leyyo/security';
 import type { BikeRented } from './bike-rented.dto.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { ReceiptService } from './receipt.service.ts';
 
 /** Writes the receipt of every rental; reads in the group \`<service>.receipts\`. */
@@ -301,7 +301,7 @@ import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
 import { RentalsConfig } from './config/rentals.config.ts';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalProducer } from './rental.producer.ts';
 import { RentalService } from './rental.service.ts';
 import { RentalsApi, type BikeRef } from './rentals.api.ts';
@@ -378,7 +378,7 @@ const main = (step: 'events' | 'job' | 'queue'): string => {
     "import { SQL_SQLITE_CONFIG, SqlSqlite } from '@leyyo/sql-sqlite';",
     "import '@leyyo/sql-migrate';",
     "import './literals.ts';",
-    "import './app-setup.service.ts';",
+    "import { attach } from './leyyo/attach.ts';",
     "import './hello.controller.ts';",
     "import './bikes.controller.ts';",
     "import './rentals.controller.ts';",
@@ -409,6 +409,7 @@ const main = (step: 'events' | 'job' | 'queue'): string => {
         ]
       : []),
     '',
+    'attach.apply();',
     'await lifecycle.start();',
     '',
   ].join('\n');
@@ -422,7 +423,7 @@ const ENV_QUEUE =
 const appendEnv = (lines: string): string => `cat >> .env <<'EOF'\n${lines}EOF`;
 
 const BILLING_SERVICE = `import { Fqn, Injectable, NotFoundError, ServiceUnavailableError } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * The billing addresses of the riders. Stands for Velo's billing service, which is slow to wake:
@@ -488,7 +489,7 @@ const receiptService = (
   withCheck: boolean,
 ): string => `import { Fqn, Injectable } from '@leyyo/core';
 import { InjectSql, type SqlBase } from '@leyyo/sql';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Receipt } from './receipts.dto.ts';
 
 const COLUMNS =
@@ -552,7 +553,7 @@ import { EVENT_MESSAGE, Listener, OnEvent } from '@leyyo/broker';
 import { Public } from '@leyyo/security';
 import type { BikeRented } from './bike-rented.dto.ts';
 import { BillingService } from './billing.service.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 ${withMail ? "import { ReceiptMailDispatcher } from './receipt-mail.dispatcher.ts';\n" : ''}import { ReceiptService } from './receipt.service.ts';
 
 /** Writes the receipt of every rental; reads in the group \`<service>.receipts\`. */
@@ -597,7 +598,7 @@ ${withMail ? '\n  @Inject(ReceiptMailDispatcher)\n  accessor mails!: ReceiptMail
 const RECEIPT_CHECK_SCHEDULER = `import { Fqn, Inject } from '@leyyo/core';
 import { BaseScheduler, Scheduler, type SchedulerContext } from '@leyyo/scheduler';
 import { Public } from '@leyyo/security';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { ReceiptService } from './receipt.service.ts';
 
 /** Every night at 2, Istanbul time: the rentals that have no receipt. */
@@ -621,7 +622,7 @@ export class ReceiptCheckScheduler extends BaseScheduler<{ rentals: number; miss
 `;
 
 const MAIL_SERVICE = `import { Fqn, InjectLogger, Injectable, ServiceUnavailableError, type Logger } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * Sends mails. Stands for Velo's mail server, which greylists, as many servers do: it refuses the
@@ -647,7 +648,7 @@ export class MailService {
 
 const RECEIPT_MAIL_DISPATCHER = `import { Fqn } from '@leyyo/core';
 import { Dispatcher, Enqueue, enqueued, type DispatchOptions } from '@leyyo/queue';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { ReceiptMail } from './receipts.dto.ts';
 
 /** Queues the mails of the receipts: \`mails.send-receipt\`. */
@@ -666,7 +667,7 @@ const RECEIPT_MAIL_WORKER = `import { Fqn, Inject, type HandlerContext } from '@
 import { OnJob, QUEUE_JOB, Worker } from '@leyyo/queue';
 import { Public } from '@leyyo/security';
 import { MailService } from './mail.service.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { ReceiptMail } from './receipts.dto.ts';
 
 /** Mails the receipts, two at a time per pod. */

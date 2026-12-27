@@ -208,7 +208,7 @@ import { Authenticate, HasPermission, LoadPermissions, Public, Resource } from '
 import { Bike } from './bike.entity.ts';
 // The lookup types of the enums are named after their lists: the names come first.
 import './literals.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * The bikes over GraphQL, with the rules of their routes: the desk (\`bike:manage\`) writes,
@@ -242,7 +242,7 @@ const RENTAL_RESOLVER = `import { Fqn, Inject } from '@leyyo/core';
 import { HttpList, type PageQuery } from '@leyyo/common-http';
 import { GraphqlQuery, GraphqlResolver } from '@leyyo/graphql';
 import { Authenticate, HasPermission, LoadPermissions, Resource } from '@leyyo/security';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalService } from './rental.service.ts';
 import type { Rental } from './rentals.dto.ts';
 
@@ -321,7 +321,7 @@ import { messageContract, OnMessage, WsApi } from '@leyyo/websocket';
 import type { WsContract, WsMessages } from '@leyyo/websocket-types';
 import type { BikeChanged, RentalStarted } from './desk-screen.dto.ts';
 import { DeskScreenTypeItems, type DeskScreenType } from './desk-screen-type.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** The socket of the desk's screen as its front end sees it: types only. */
 export type DeskScreenContract = WsContract<
@@ -353,7 +353,7 @@ const DESK_SCREEN_SOCKET = `import { Fqn, Inject, type HandlerContext } from '@l
 import { Authenticate, HasPermission, LoadPermissions, Resource } from '@leyyo/security';
 import { OnAuthenticate, WS_CONNECTION, WsController } from '@leyyo/websocket';
 import { DeskScreenApi } from './desk-screen.api.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalService } from './rental.service.ts';
 
 /** The room of the screens that watch the shop. */
@@ -389,7 +389,7 @@ import { wsServer } from '@leyyo/websocket';
 import type { BikeRented } from './bike-rented.dto.ts';
 import type { BikeUpdated } from './bike-updated.dto.ts';
 import { DESK_ROOM } from './desk-screen.socket.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * Pushes what happens in the shop to the desk's screens. A broadcast: every pod hears every event
@@ -418,25 +418,21 @@ export class DeskScreenListener {
 }
 `;
 
-const APP_SETUP_SOCKET = `import { Fqn, Injectable, OnBootstrap } from '@leyyo/core';
+const ATTACH_SOCKET = `import { BaseAttach } from '@leyyo/core';
 import { NodeHttpProvider } from '@leyyo/server-node';
 import { WsLibProvider } from '@leyyo/websocket-ws';
-import { FQN } from './namespace.ts';
 
-/**
- * Attaches the HTTP server once the config is loaded, on \`SERVER_PORT\` or \`PORT\` (\`ServerConfig\` of
- * \`@leyyo/server\`), 8040 by default.
- */
-@Injectable()
-@Fqn(FQN)
-export class AppSetup {
-  /** Attaches the HTTP server, and the sockets on its port. */
-  @OnBootstrap()
-  attach(): void {
-    NodeHttpProvider.create().attach();
-    WsLibProvider.create().ws({ path: '/ws' }).attach();
+/** What this application runs on: \`src/main.ts\` applies it before the start. */
+class Attach extends BaseAttach {
+  protected process(): void {
+    // The HTTP server, on \`SERVER_PORT\` or \`PORT\` (\`ServerConfig\`), 8040 by default.
+    this.add(NodeHttpProvider.create());
+    // The sockets, on the port of the HTTP server.
+    this.add(WsLibProvider.create().ws({ path: '/ws' }));
   }
 }
+
+export const attach = new Attach();
 `;
 
 const SCREEN_CLIENT = `// The desk's screen, cut down to its socket. The tests open it with \`openScreen\`; on a developer
@@ -678,7 +674,7 @@ const STEPS: readonly Step[] = [
         write('src/desk-screen.api.ts', DESK_SCREEN_API),
         write('src/desk-screen.socket.ts', DESK_SCREEN_SOCKET),
         write('src/desk-screen.listener.ts', DESK_SCREEN_LISTENER),
-        write('src/app-setup.service.ts', APP_SETUP_SOCKET),
+        write('src/leyyo/attach.ts', ATTACH_SOCKET),
         MAIN_SOCKET,
         write('test/screen.ts', SCREEN_CLIENT),
         RESET_SCREEN_GROUPS,
@@ -691,7 +687,7 @@ const STEPS: readonly Step[] = [
         'src/desk-screen.api.ts',
         'src/desk-screen.socket.ts',
         'src/desk-screen.listener.ts',
-        'src/app-setup.service.ts',
+        'src/leyyo/attach.ts',
         'test/screen.ts',
       ],
     },

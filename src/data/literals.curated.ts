@@ -25,7 +25,7 @@ export const LITERALS_SECTIONS: readonly PiiSink[] = [
         id: 'literals-define',
         title: 'Cargo and electric bikes join the fleet',
         intro:
-          'The fleet grew past city bikes, and the product owner wants riders to filter by kind. One command in the package of the fleet (its `src/namespace.ts` says `velo.shop`) writes the list, its type, its FQN, its English texts and a test.',
+          'The fleet grew past city bikes, and the product owner wants riders to filter by kind. One command in the package of the fleet (its `src/leyyo/namespace.ts` says `velo.shop`) writes the list, its type, its FQN, its English texts and a test.',
         kind: 'code',
         source: 'leyyo generate literal BikeKind --values city,cargo,electric',
         result:
@@ -40,7 +40,7 @@ export const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;
 
 // src/literals.ts
 import { defineLiteral } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { BikeKindItems } from './bike-kind.ts';
 
 defineLiteral(BikeKindItems, FQN.of('BikeKind'));

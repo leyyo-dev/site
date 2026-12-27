@@ -302,7 +302,7 @@ const main = (step: MainStep): string => {
     "import './literals.ts';",
     ...(at('settings') ? ["import './rental.settings.ts';"] : []),
     ...(at('config') ? ["import './config-report.task.ts';"] : []),
-    "import './app-setup.service.ts';",
+    "import { attach } from './leyyo/attach.ts';",
     "import './hello.controller.ts';",
     '// The repositories register themselves when their modules load.',
     "import './bike.repo.ts';",
@@ -350,6 +350,7 @@ const main = (step: MainStep): string => {
         ]
       : []),
     '',
+    'attach.apply();',
     'await lifecycle.start();',
     '',
   ].join('\n');
@@ -407,7 +408,7 @@ tasks.define({
 `;
 
 const RENTAL_SETTINGS = `import { Field, Settings, settings } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** How the rentals are tuned: \`velo.rentals.RentalSettings\`, the same in every environment. */
 @Settings(FQN)

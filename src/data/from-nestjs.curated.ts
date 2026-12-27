@@ -45,32 +45,31 @@ bootstrap();`,
         id: 'from-nestjs-bootstrap',
         title: 'Where `main.ts` and `AppModule` went',
         intro:
-          '`main.ts` was the first file the Velo team ported, and it got shorter: there is no `AppModule` to build. `main.ts` imports the controllers and starts the lifecycle, and the server is attached in a bootstrap hook. This is what `leyyo new` writes; a test starts the same classes without a server.',
+          '`main.ts` was the first file the Velo team ported, and it got shorter: there is no `AppModule` to build. `main.ts` imports the controllers, applies `src/leyyo/attach.ts`, the one place that says what the application runs on, and starts the lifecycle. This is what `leyyo new` writes; a test starts the same classes without a server.',
         kind: 'code',
         source: 'cli-mono/workspaces/base/src/assets/templates/app/src/main.ts.tpl',
         result:
           'The server reads its port itself (`ServerConfig` of `@leyyo/server`): `SERVER_PORT`, else `PORT` (8040), checked when the config loads, so a bad value fails the start with `ConfigLoadError`. The controllers imported here are its routes. No module lists them, and no shutdown hook needs turning on.',
         code: `// src/main.ts
 import { lifecycle } from '@leyyo/core';
-import './app-setup.service.ts';
+import { attach } from './leyyo/attach.ts';
 import './hello.controller.ts'; // an imported controller is a route; no module lists it
 
+attach.apply();
 await lifecycle.start(); // stops cleanly on SIGTERM, no enableShutdownHooks()
 
-// src/app-setup.service.ts
-import { Fqn, Injectable, OnBootstrap } from '@leyyo/core';
+// src/leyyo/attach.ts
+import { BaseAttach } from '@leyyo/core';
 import { NodeHttpProvider } from '@leyyo/server-node';
-import { FQN } from './namespace.ts';
 
-@Injectable()
-@Fqn(FQN)
-export class AppSetup {
-  @OnBootstrap()
-  attach(): void {
+class Attach extends BaseAttach {
+  protected process(): void {
     // the server reads SERVER_PORT, else PORT (8040), checked at the start
-    NodeHttpProvider.create().attach();
+    this.add(NodeHttpProvider.create());
   }
-}`,
+}
+
+export const attach = new Attach();`,
       },
     ],
     more: [

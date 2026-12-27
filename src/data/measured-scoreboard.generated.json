@@ -806,9 +806,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "large",
-      "figure": "422 after 67.5 ms, loop blocked vs 413 in 2.0 ms",
+      "figure": "422 in 5.1 ms vs 413 in 1.6 ms",
       "tests": "nvl-t221",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "input-survival",
@@ -881,9 +881,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "422 in 70.7 ms vs 201 in 4,298.5 ms",
+      "figure": "422 in 5.0 ms vs 201 in 3,995.8 ms",
       "tests": "nvl-t221",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "input-deep-nesting",
@@ -2816,9 +2816,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "large",
-      "figure": "4 files, 104 lines vs 15 files, 337 lines",
+      "figure": "4 files, 91 lines vs 15 files, 337 lines",
       "tests": "nvl-t401",
-      "tested": "2026-12-26, core 2.0.298"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "list-silent-filter",
@@ -2889,11 +2889,11 @@
       "leyyoRow": "-",
       "nestRow": "nest, nest-authorization",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "starts, 403 for everyone, no log vs compile error",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "compile error with SecurityNames (TS2345) vs compile error (TS2551); without names: starts, 403 for everyone",
       "tests": "nvl-t411, nvl-t1110",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "roles-plain-cases",
@@ -5094,11 +5094,11 @@
       "leyyoRow": "-",
       "nestRow": "-",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "large",
-      "figure": "needs `QUEUE_PGBOSS_HEARTBEAT_SECONDS`, else 15 min vs 30 s lease by default",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "another worker sends it after 30 s on the defaults vs the same",
       "tests": "nvl-t612",
-      "tested": "2026-12-11, core 2.0.194"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "signup-email-outbox-table-start",
@@ -7951,6 +7951,21 @@
       "tested": "-"
     },
     {
+      "id": "first-minute-bundle-banner-missing",
+      "topic": "first-minute",
+      "title": "The first minute of a serverless function",
+      "page": "/measured-first-minute/",
+      "criterion": "a bundle made without the `createRequire` banner",
+      "leyyoRow": "-",
+      "nestRow": "-",
+      "nestKind": "documented",
+      "ahead": "leyyo",
+      "margin": "clear",
+      "figure": "`leyyo-build assets` fails the build, naming the banner (`@leyyo/build` 2.0.75) vs stops at its start, naming a driver that is installed",
+      "tests": "nvl-t868",
+      "tested": "2026-12-27, core 2.0.319"
+    },
+    {
       "id": "first-minute-answering-times",
       "topic": "first-minute",
       "title": "The first minute of a serverless function",
@@ -8711,9 +8726,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "234 vs 169 and 140 ms",
+      "figure": "159 vs 149 and 136 ms",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "slow-client-small-request",
@@ -8859,11 +8874,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-fastify",
       "nestKind": "documented",
-      "ahead": "equal",
-      "margin": "-",
-      "figure": "differs between today's runs: 15.5 vs 19.2 MB at 12:15, 16.7 vs 13.5 MB at 17:01, 16.2 vs 11.9 MB at 17:58",
+      "ahead": "nest",
+      "margin": "slight",
+      "figure": "14.3 vs 12.8 MB in the run of 2026-12-27",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "slow-client-headers-rss-fastify",
@@ -9011,9 +9026,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "16.2 vs 12.7 MB",
+      "figure": "14.3 vs 13.1 MB",
       "tests": "-",
-      "tested": "2026-12-12, core 2.0.216"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "slow-client-unread-stream-rss",
@@ -9251,9 +9266,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "183 lines in 11 files vs 148 in 8",
+      "figure": "183 vs 148; 137 vs 131 on the same work",
       "tests": "-",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "soak-geo-data",
@@ -9506,7 +9521,7 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "174 lines an area, 7,198 kB vs 96 lines, 1,563 kB",
+      "figure": "174 lines an area, 7,198 kB vs 96 lines, 1,563 kB; 160 vs 96 lines on the same work",
       "tests": "nvl-t969, nvl-t971",
       "tested": "2026-12-12, core 2.0.216"
     },

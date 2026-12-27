@@ -517,7 +517,7 @@ import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { keyRing } from '@leyyo/protect'; // hide
 import { ProtectEntity } from '@leyyo/protect-entity';
 
-// src/namespace.ts
+// src/leyyo/namespace.ts
 const FQN = defineNamespace('velo.billing');
 
 // src/billing/customer.entity.ts

@@ -395,7 +395,7 @@ out('ids', ids);`,
     level: 'build',
     label: 'Two types per model: `BrandLookup` and `BrandRef`',
     summary:
-      "Every entity, literal and enum has two types named after it: `{Model}Lookup`, its short form for a combo or a menu, and `{Model}Ref`, the form other records store. They are aliases of the types of `@leyyo/entity-types`, which a front end imports too: `BaseLookup<I>` is `{ id, name }`, `DisplayLookup<I>` adds the optional `icon`, `color`, `bgColor` and `url`, and `BaseRef<I>` is `{ id }`. Nobody writes the aliases: `leyyo gen` writes them into `src/leyyo.models.gen.ts`, the third generated file next to `types.json` and `leyyo.lazy.gen.ts`, for a package that depends on `@leyyo/entity-types`. Which lookup an entity has is never declared, it follows from its sources: an entity is on `DisplayLookup` when a display key has one (an `@InLookup('icon')` field, or a function in `@Entity(fqn, { lookup: { color: ... } })`), else on `BaseLookup`; the id type is the type of its `id` field. A literal or an enum is on `BaseLookup` over its own type, on `DisplayLookup` when its definition gives `display` values (next section). A type of that name the package writes itself wins. An entity whose ref embeds other refs (`inRef`) gets no alias: its ref is an interface of its own, and `leyyo gen` warns until it exists. `leyyo gen --check` fails while the file is out of date, `--watch` writes it with the others, `leyyo doctor` reports a missing one, and a library exports the types from its index (`export type * from './leyyo.models.gen.ts';`). Never edit the file; commit it.",
+      "Every entity, literal and enum has two types named after it: `{Model}Lookup`, its short form for a combo or a menu, and `{Model}Ref`, the form other records store. They are aliases of the types of `@leyyo/entity-types`, which a front end imports too: `BaseLookup<I>` is `{ id, name }`, `DisplayLookup<I>` adds the optional `icon`, `color`, `bgColor` and `url`, and `BaseRef<I>` is `{ id }`. Nobody writes the aliases: `leyyo gen` writes them into `src/leyyo/gen/models.ts`, the third generated file next to `types.json` and `leyyo/gen/lazy.ts`, for a package that depends on `@leyyo/entity-types`. Which lookup an entity has is never declared, it follows from its sources: an entity is on `DisplayLookup` when a display key has one (an `@InLookup('icon')` field, or a function in `@Entity(fqn, { lookup: { color: ... } })`), else on `BaseLookup`; the id type is the type of its `id` field. A literal or an enum is on `BaseLookup` over its own type, on `DisplayLookup` when its definition gives `display` values (next section). A type of that name the package writes itself wins. An entity whose ref embeds other refs (`inRef`) gets no alias: its ref is an interface of its own, and `leyyo gen` warns until it exists. `leyyo gen --check` fails while the file is out of date, `--watch` writes it with the others, `leyyo doctor` reports a missing one, and a library exports the types from its index (`export type * from './leyyo/gen/models.ts';`). Never edit the file; commit it.",
     examples: [
       {
         id: 'refs-named-types',
@@ -405,7 +405,7 @@ out('ids', ids);`,
         kind: 'code',
         result:
           'The first file is written by `leyyo gen`; the other two are the refs the developer writes, because each embeds another.',
-        code: `// src/leyyo.models.gen.ts (written by leyyo gen; never edited, committed)
+        code: `// src/leyyo/gen/models.ts (written by leyyo gen; never edited, committed)
 import type { BaseLookup, BaseRef, DisplayLookup } from '@leyyo/entity-types';
 import type { BikeStatus } from './fleet/bike-status.ts';
 
@@ -418,7 +418,7 @@ export type CountryRef = BaseRef<string>;
 
 // src/catalog/brand-ref.ts (by hand: a brand's ref carries its country)
 import type { BaseRef } from '@leyyo/entity-types';
-import type { CountryRef } from '../leyyo.models.gen.ts';
+import type { CountryRef } from '../leyyo/gen/models.ts';
 
 export interface BrandRef extends BaseRef<string> {
   country: CountryRef;
@@ -532,7 +532,7 @@ export const ChannelItems: readonly [Channel, ...Channel[]] = ITEMS;
 // by hand: the service gives the values icons, which only its own source says
 export type ChannelLookup = DisplayLookup<Channel>;
 
-// shop-types/src/leyyo.models.gen.ts (written by leyyo gen)
+// shop-types/src/leyyo/gen/models.ts (written by leyyo gen)
 import type { BaseLookup, BaseRef } from '@leyyo/entity-types';
 import type { Channel } from './channel.ts';
 import type { Priority } from './priority.ts';
@@ -544,12 +544,12 @@ export type PriorityRef = BaseRef<Priority>;
 // shop-types/src/index.ts
 export { ChannelItems, type Channel, type ChannelLookup } from './channel.ts';
 export { Priority } from './priority.ts';
-export type * from './leyyo.models.gen.ts';
+export type * from './leyyo/gen/models.ts';
 
 // shop/src/channel.ts (the service: it registers the list, and writes no alias for it)
 import { defineLiteral } from '@leyyo/core';
 import { ChannelItems } from '@velo/shop-types';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 defineLiteral(ChannelItems, FQN.of('Channel'), {
   display: { web: { icon: 'globe' }, store: { icon: 'shop', color: '#1565c0' } },

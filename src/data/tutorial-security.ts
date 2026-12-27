@@ -187,7 +187,7 @@ const main = (step: 'jwt' | 'permissions' | 'protect'): string => {
     ...(isProtect ? ["import { SqlKeyStore } from './sql-key-store.ts';"] : []),
     ...(isOwn ? ["import { VeloSecurityProvider } from './velo-security.provider.ts';"] : []),
     "import './literals.ts';",
-    "import './app-setup.service.ts';",
+    "import { attach } from './leyyo/attach.ts';",
     "import './hello.controller.ts';",
     "import './bikes.controller.ts';",
     "import './rentals.controller.ts';",
@@ -218,6 +218,7 @@ const main = (step: 'jwt' | 'permissions' | 'protect'): string => {
         ]
       : []),
     '',
+    'attach.apply();',
     'await lifecycle.start();',
     '',
   ].join('\n');
@@ -227,7 +228,7 @@ const VELO_SECURITY_PROVIDER = `import { caller } from '@leyyo/caller';
 import { Fqn } from '@leyyo/core';
 import type { CallerGrants } from '@leyyo/security';
 import { JwtSecurityProvider, JwtSecuritySetup } from '@leyyo/security-jwt';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * What Velo's IAM grants each person, by the \`sub\` of their token. Stands for the IAM service:
@@ -259,7 +260,7 @@ import { Get, HttpList, PageQuery, Post } from '@leyyo/common-http';
 import { Authenticate, HasPermission, LoadPermissions, Public, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Bike } from './rentals.dto.ts';
 
 /** The fleet: \`POST /bikes\` for the desk, \`GET /bikes?limit=&offset=\` for everyone. */
@@ -293,7 +294,7 @@ const RECEIPTS_CONTROLLER = `import { Fqn, Inject } from '@leyyo/core';
 import { Get, HttpList, PageQuery } from '@leyyo/common-http';
 import { Authenticate, HasPermission, LoadPermissions, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { ReceiptService } from './receipt.service.ts';
 import type { Receipt } from './receipts.dto.ts';
 
@@ -364,7 +365,7 @@ import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
 import { RentalsConfig } from './config/rentals.config.ts';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { RentalProducer } from './rental.producer.ts';
 import { RentalService } from './rental.service.ts';
 import { RentalsApi, type BikeRef } from './rentals.api.ts';
@@ -498,7 +499,7 @@ const RENTALS_API = `import { Fqn, NotFoundError } from '@leyyo/core';
 import { contract, Get, HttpApi, HttpList, PageQuery, Post, Throws } from '@leyyo/common-http';
 import type { PlainText } from '@leyyo/rule-types';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { NewRental, Rental } from './rentals.dto.ts';
 
 /** A bike named in the path: \`GET /rentals/:bikeId\`. */
@@ -559,7 +560,7 @@ const RENTAL_LIST = (row: string, read: string): string => `
 
 const RENTAL_SERVICE_LIST = `import { Fqn, Injectable } from '@leyyo/core';
 import { InjectSql, type SqlBase } from '@leyyo/sql';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Rental } from './rentals.dto.ts';
 
 const COLUMNS = 'id, bike_id AS bikeId, rider, hours, total_eur AS totalEur';
@@ -592,7 +593,7 @@ ${RENTAL_LIST('Rental', 'page.rows')}}
 const RENTAL_SERVICE_PROTECT = `import { Fqn, Injectable } from '@leyyo/core';
 import { dataProtection } from '@leyyo/protect';
 import { InjectSql, type SqlBase } from '@leyyo/sql';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { Rental } from './rentals.dto.ts';
 
 const COLUMNS = 'id, bike_id AS bikeId, rider, hours, total_eur AS totalEur, phone';
@@ -650,7 +651,7 @@ import {
 } from '@leyyo/protect';
 import { sqls } from '@leyyo/sql';
 import { SqlMigrateHost } from '@leyyo/sql-migrate';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * The key ring of data protection in the table \`protection_keys\`: each key as JSON, wrapped by a

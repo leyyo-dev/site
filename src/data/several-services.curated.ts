@@ -20,7 +20,7 @@ export const SEVERAL_SERVICES_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'The entries and their lazy modules',
     summary:
-      'The entries are the files that `main`, `exports` (every condition but `types`) and `bin` of the package.json name, read as their sources: `./dist/catalog/main.js` is `src/catalog/main.ts`. With several entries `leyyo gen` writes one lazy module per entry, `src/leyyo.lazy.<entry>.gen.ts`, with the parts of a file below a folder joined by `-` (`src/leyyo.lazy.catalog-main.gen.ts`), and each entry imports its own: the server mounts every lazy controller of the modules an entry imports, so a module holds only what its entry runs. A package with one entry, or none, keeps the one `src/leyyo.lazy.gen.ts`.',
+      'The entries are the files that `main`, `exports` (every condition but `types`) and `bin` of the package.json name, read as their sources: `./dist/catalog/main.js` is `src/catalog/main.ts`. With several entries `leyyo gen` writes one lazy module per entry, `src/leyyo/gen/lazy.<entry>.ts`, with the parts of a file below a folder joined by `-` (`src/leyyo/gen/lazy.catalog-main.ts`), and each entry imports its own: the server mounts every lazy controller of the modules an entry imports, so a module holds only what its entry runs. A package with one entry, or none, keeps the one `src/leyyo/gen/lazy.ts`.',
     examples: [
       {
         id: 'several-services-entries',
@@ -30,7 +30,7 @@ export const SEVERAL_SERVICES_SECTIONS: readonly PiiSink[] = [
         source: RUNNER,
         kind: 'code',
         result:
-          '`leyyo gen` writes `src/leyyo.lazy.catalog-main.gen.ts` and `src/leyyo.lazy.orders-main.gen.ts`; each holds the lazy classes its entry reaches through its imports.',
+          '`leyyo gen` writes `src/leyyo/gen/lazy.catalog-main.ts` and `src/leyyo/gen/lazy.orders-main.ts`; each holds the lazy classes its entry reaches through its imports.',
         code: `// package.json (the part that names the entries)
 {
   "exports": {

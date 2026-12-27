@@ -100,6 +100,12 @@
     },
     {
       "depth": 2,
+      "slug": "left-as-it-is-on-purpose",
+      "title": "Left as it is, on purpose",
+      "text": "- **A renamed field is a 502 whose detail stays in the log outside `development`**, as in the\n  contract topic (decided by the user, after CWE-209); nestia's 500 names it to the caller.\n- **The 16 lines of interfaces next to the DTO classes** are for `no-unsafe-class-instance-assignment`\n  of `strictTypeChecked`, which this repository lints with; an application made by `leyyo new`\n  lints with `recommendedTypeChecked` and does not need them (see the contract topic)."
+    },
+    {
+      "depth": 2,
       "slug": "not-measured",
       "title": "Not measured",
       "text": "- A shared library whose client maps the `AxiosError` back to its exception classes, and one\n  that tells errors apart by a code in the body. Both are code the library's author writes per\n  error; `instanceof` would then hold in `orders` for the errors it maps.\n- `propagate: true` of nestia (failures as typed values by status), which types the body of a\n  known status for the caller; `nestia`'s own `distribute` for the SDK package (the SDK here is\n  packed by a script of this repository).\n- A correlation id and a forwarded language on NestJS (`nestjs-cls`, `nestjs-i18n`, an\n  interceptor of `HttpService`): no documented default exists to measure.\n- A Leyyo SDK that ships the `@Remote` class or a `@RemoteService` of `@leyyo/util-remote`, so\n  the caller writes less; the error texts shipped inside the package (`@leyyo/common-i18n`), so\n  `orders` could translate without asking `inventory`.\n- A moved route and a field made required: `workspaces/contract` has them.\n- A package from a registry: the three packages of a side are workspaces of one repository, and\n  a condition of `exports` stands for the installed version.\n- Retries and the circuit breaker of `@leyyo/http`, and what `orders` does while `inventory` is\n  slow under load.\n- \"What a change touches\" is read from the sources.\n- The `TS2322` of `timeoutMs` was seen with `tsc` while writing the topic, not by the suite."

@@ -116,9 +116,9 @@
       "package": "@leyyo/cli",
       "repo": "cli-mono",
       "signature": "(pkg: PackageFile) => string",
-      "doc": "The banner block of a package name (leyyo rule `ban`).",
+      "doc": "The banner block of a package name (rule `ban`).",
       "file": "workspaces/base/src/local/files.ts",
-      "line": 77
+      "line": 83
     },
     {
       "name": "baseOf",
@@ -858,7 +858,7 @@
       "signature": "(request: unknown) => Readonly<Record<string, unknown>> | undefined",
       "doc": "An example body of a request that `requestOf` made, one its route takes.",
       "file": "workspaces/http/src/list-filter.ts",
-      "line": 249
+      "line": 257
     },
     {
       "name": "expectedOf",
@@ -3428,7 +3428,7 @@
       "signature": "(fqn: string, fields: HttpFilterTypes) => typeof HttpFilterRequest",
       "doc": "The filter request of one list, for its route's `@Input`.",
       "file": "workspaces/http/src/list-filter.ts",
-      "line": 240
+      "line": 248
     },
     {
       "name": "resetFileOf",

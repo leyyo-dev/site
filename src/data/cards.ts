@@ -542,7 +542,7 @@ export const OrderStatusItems: readonly [OrderStatus, ...OrderStatus[]] = ITEMS;
 
 // literals.ts
 import { defineLiteral } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import { OrderStatusItems } from './order-status.ts';
 
 defineLiteral(OrderStatusItems, FQN.of('OrderStatus'));`,
@@ -553,7 +553,7 @@ defineLiteral(OrderStatusItems, FQN.of('OrderStatus'));`,
           code: `import { Infer } from '@leyyo/core';
 import { Entity, Filterable, Sortable } from '@leyyo/entity';
 import type { Integer } from '@leyyo/rule-types';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 import type { OrderStatus } from './order-status.ts';
 
 @Entity(FQN.of('Order'))

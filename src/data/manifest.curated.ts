@@ -32,11 +32,11 @@ import { dirname, join } from 'node:path';`;
 /** The sources of the rentals package the examples read. */
 const RENTALS = `const RENTALS = {
   'package.json': JSON.stringify({ name: '@velo/rentals', version: '1.4.0', type: 'module' }),
-  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
+  'src/leyyo/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
   'src/bike-kind.ts': "// leyyo-define:literal\\nconst ITEMS = ['city', 'cargo', 'e-bike'] as const;\\nexport type BikeKind = (typeof ITEMS)[number];\\nexport const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;\\n",
-  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
-  'src/errors/bike-locked.error.ts': "import { ConflictError, ErrorDef } from '@leyyo/core';\\nimport { FQN } from '../namespace.ts';\\n@ErrorDef(FQN, { message: 'Bike {{bikeId}} is locked' })\\nexport class BikeLockedError extends ConflictError {\\n  constructor(bikeId: string) {\\n    super({ bikeId });\\n  }\\n}\\n",
-  'src/rental.dto.ts': "import { Dto, Field, Fqn } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN)\\n@Dto()\\nexport class RentalDto {\\n  @Field('leyyo.core.PlainText') id!: string;\\n  @Field('velo.rentals.BikeKind') kind!: string;\\n  @Field('leyyo.core.Integer') minutes!: number;\\n}\\n",
+  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
+  'src/errors/bike-locked.error.ts': "import { ConflictError, ErrorDef } from '@leyyo/core';\\nimport { FQN } from '../leyyo/namespace.ts';\\n@ErrorDef(FQN, { message: 'Bike {{bikeId}} is locked' })\\nexport class BikeLockedError extends ConflictError {\\n  constructor(bikeId: string) {\\n    super({ bikeId });\\n  }\\n}\\n",
+  'src/rental.dto.ts': "import { Dto, Field, Fqn } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\n@Fqn(FQN)\\n@Dto()\\nexport class RentalDto {\\n  @Field('leyyo.core.PlainText') id!: string;\\n  @Field('velo.rentals.BikeKind') kind!: string;\\n  @Field('leyyo.core.Integer') minutes!: number;\\n}\\n",
 };`;
 
 /** The hidden lines that write the rentals package and name its folder `rentalsDir`. */
@@ -53,9 +53,9 @@ ${FS}
 ${PACKAGE}
 const paymentsDir = packageOf({
   'package.json': JSON.stringify({ name: '@velo/payments', version: '0.3.0', type: 'module' }),
-  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.payments');\\n",
-  'src/config/payments.config.ts': "import { Config, Field, Secret } from '@leyyo/core';\\nimport { FQN } from '../namespace.ts';\\n@Config(FQN, { prefix: 'PAYMENTS' })\\nexport class PaymentsConfig {\\n  @Field('leyyo.core.PlainText') url!: string;\\n  @Field('leyyo.core.Integer') timeoutMs: number = 3000;\\n  @Secret() @Field('leyyo.core.PlainText') apiKey!: string;\\n}\\n",
-  'src/payment.api.ts': "import { Field, Fqn, Input, Output } from '@leyyo/core';\\nimport { Get, HttpApi, Path, Post } from '@leyyo/common-http';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN) export class PaymentDto { @Field('leyyo.core.PlainText') id!: string; @Field('leyyo.core.Integer') cents!: number; }\\n@Fqn(FQN) export class PaymentIdDto { @Path() @Field('leyyo.core.PlainText') paymentId!: string; }\\n@Fqn(FQN) @HttpApi('/payments')\\nexport abstract class PaymentApi {\\n  @Get('/:paymentId') @Input(PaymentIdDto) @Output(PaymentDto) abstract one(input: PaymentIdDto): Promise<PaymentDto>;\\n  @Post() @Input(PaymentDto) @Output(PaymentDto) abstract create(input: PaymentDto): Promise<PaymentDto>;\\n}\\n",
+  'src/leyyo/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.payments');\\n",
+  'src/config/payments.config.ts': "import { Config, Field, Secret } from '@leyyo/core';\\nimport { FQN } from '../leyyo/namespace.ts';\\n@Config(FQN, { prefix: 'PAYMENTS' })\\nexport class PaymentsConfig {\\n  @Field('leyyo.core.PlainText') url!: string;\\n  @Field('leyyo.core.Integer') timeoutMs: number = 3000;\\n  @Secret() @Field('leyyo.core.PlainText') apiKey!: string;\\n}\\n",
+  'src/payment.api.ts': "import { Field, Fqn, Input, Output } from '@leyyo/core';\\nimport { Get, HttpApi, Path, Post } from '@leyyo/common-http';\\nimport { FQN } from './leyyo/namespace.ts';\\n@Fqn(FQN) export class PaymentDto { @Field('leyyo.core.PlainText') id!: string; @Field('leyyo.core.Integer') cents!: number; }\\n@Fqn(FQN) export class PaymentIdDto { @Path() @Field('leyyo.core.PlainText') paymentId!: string; }\\n@Fqn(FQN) @HttpApi('/payments')\\nexport abstract class PaymentApi {\\n  @Get('/:paymentId') @Input(PaymentIdDto) @Output(PaymentDto) abstract one(input: PaymentIdDto): Promise<PaymentDto>;\\n  @Post() @Input(PaymentDto) @Output(PaymentDto) abstract create(input: PaymentDto): Promise<PaymentDto>;\\n}\\n",
 });
 // hide-end`;
 
@@ -66,7 +66,7 @@ export const MANIFEST_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'What a package defines, read from its sources',
     summary:
-      "Every Leyyo package says what it defines in one file: its errors with their parents, messages and params, its literals and enums with their values, its DTOs and their fields, its config sections and their keys, its contracts and their routes, its controllers, listeners, workers, services, providers, decorators, validators and pipes, each with its FQN and the file and line it lives in. A provider comes with its area and, when its class or one it extends declares a `static direction`, its `direction`; a driver of a data source (a class with `create` and a `static direction`, its own or the one of the class it extends, also in an installed package) is an entry of the kind `driver`, without an FQN, with its `direction`: `inbound`, `outbound` or `mixed`, when it is written as that literal. `readManifest(dir)` of `@leyyo/cli-manifest` reads the sources of a package with the TypeScript compiler (ts-morph) and answers it, without running a line of them. The FQN comes from the namespace of `src/namespace.ts`, with the class name added (`@Fqn(FQN)`, `@ErrorDef(FQN, { ... })`, `@Config(FQN, ...)`, `@Settings(FQN)`) or another name (`FQN.of('X')`), or from a string; the older `@ErrorDef({ fqn, ... })` is read too; a literal’s values are followed into the file that lists them. An entity of `@leyyo/entity` comes with its model: its isolation, lookup fields, ref, enum fields, search paths and filterable and sortable fields, and its relations as the entity layer announces them, `{ field, target, isMany, kind, role }` (`target` a reference, below), the kind derived from the decorators by the same rules (never written), and `inverseOf` on an `@Inverse` side.",
+      "Every Leyyo package says what it defines in one file: its errors with their parents, messages and params, its literals and enums with their values, its DTOs and their fields, its config sections and their keys, its contracts and their routes, its controllers, listeners, workers, services, providers, decorators, validators and pipes, each with its FQN and the file and line it lives in. A provider comes with its area and, when its class or one it extends declares a `static direction`, its `direction`; a driver of a data source (a class with `create` and a `static direction`, its own or the one of the class it extends, also in an installed package) is an entry of the kind `driver`, without an FQN, with its `direction`: `inbound`, `outbound` or `mixed`, when it is written as that literal. `readManifest(dir)` of `@leyyo/cli-manifest` reads the sources of a package with the TypeScript compiler (ts-morph) and answers it, without running a line of them. The FQN comes from the namespace of `src/leyyo/namespace.ts`, with the class name added (`@Fqn(FQN)`, `@ErrorDef(FQN, { ... })`, `@Config(FQN, ...)`, `@Settings(FQN)`) or another name (`FQN.of('X')`), or from a string; the older `@ErrorDef({ fqn, ... })` is read too; a literal’s values are followed into the file that lists them. An entity of `@leyyo/entity` comes with its model: its isolation, lookup fields, ref, enum fields, search paths and filterable and sortable fields, and its relations as the entity layer announces them, `{ field, target, isMany, kind, role }` (`target` a reference, below), the kind derived from the decorators by the same rules (never written), and `inverseOf` on an `@Inverse` side.",
     examples: [
       {
         id: 'manifest-read',
@@ -258,9 +258,9 @@ ${RENTALS_DIR}
 // hide-start
 const fleet = readManifest(packageOf({
   'package.json': JSON.stringify({ name: '@velo/fleet', version: '2.0.0', type: 'module' }),
-  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
+  'src/leyyo/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
   'src/bike-kind.ts': "// leyyo-define:literal\\nconst ITEMS = ['city', 'mountain'] as const;\\nexport type BikeKind = (typeof ITEMS)[number];\\nexport const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;\\n",
-  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
+  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
 }));
 // hide-end
 
@@ -292,10 +292,10 @@ ${FS}
 ${PACKAGE}
 const bikeDir = packageOf({
   'package.json': JSON.stringify({ name: '@velo/rentals', version: '1.4.0', type: 'module' }),
-  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
+  'src/leyyo/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
   'src/bike-kind.ts': "// leyyo-define:literal\\nconst ITEMS = ['city', 'cargo'] as const;\\nexport type BikeKind = (typeof ITEMS)[number];\\nexport const BikeKindItems: readonly [BikeKind, ...BikeKind[]] = ITEMS;\\n",
-  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
-  'src/bike.dto.ts': "import { Dto, Field, Fqn } from '@leyyo/core';\\nimport type { BikeKind } from './bike-kind.ts';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN)\\n@Dto()\\nexport class BikeDto {\\n  @Field() id!: string;\\n  @Field() kind!: BikeKind;\\n  @Field() tags?: string[];\\n}\\n",
+  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\nimport { BikeKindItems } from './bike-kind.ts';\\ndefineLiteral(BikeKindItems, FQN.of('BikeKind'));\\n",
+  'src/bike.dto.ts': "import { Dto, Field, Fqn } from '@leyyo/core';\\nimport type { BikeKind } from './bike-kind.ts';\\nimport { FQN } from './leyyo/namespace.ts';\\n@Fqn(FQN)\\n@Dto()\\nexport class BikeDto {\\n  @Field() id!: string;\\n  @Field() kind!: BikeKind;\\n  @Field() tags?: string[];\\n}\\n",
 });
 // hide-end
 

@@ -359,7 +359,7 @@ export const LAZY_CODE: MeasuredTable = {
       'Leyyo, `@Lazy()` controllers',
       '5',
       '95',
-      '5: one `@Lazy()` per controller; `main.ts` imports `./leyyo.lazy.gen.ts` instead of the controllers',
+      '5: one `@Lazy()` per controller; `main.ts` imports `./leyyo/gen/lazy.ts` instead of the controllers',
     ],
     [
       'Leyyo, units (`lazyEntry`)',

@@ -241,8 +241,8 @@ const MAIN_FILES = swap('src/main.ts', [
     "import { brokerHookTransport, brokers } from '@leyyo/broker';\nimport { BUCKET_FS_CONFIG, BucketFs } from '@leyyo/bucket-fs';\n",
   ],
   [
-    "import './app-setup.service.ts';\n",
-    "import './app-setup.service.ts';\nimport { VeloFileHook } from './velo-file.hook.ts';\n",
+    "import { attach } from './leyyo/attach.ts';\n",
+    "import { attach } from './leyyo/attach.ts';\nimport { VeloFileHook } from './velo-file.hook.ts';\n",
   ],
   ["import './brand.repo.ts';\n", "import './brand.repo.ts';\nimport './damage-report.repo.ts';\n"],
   [
@@ -300,7 +300,7 @@ import type { DisplayLookup } from '@leyyo/entity-types';
 import type { FileLookup } from '@leyyo/file-types';
 import { MediaTypeIn } from '@leyyo/file-upload';
 import type { PlainText } from '@leyyo/rule-types';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** The photos a damage report takes, by the type the client sends and by what the bytes are. */
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -360,7 +360,7 @@ import { fileProber } from '@leyyo/file-probe';
 import { Authenticate, HasPermission, LoadPermissions, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { DamagePhotoContent, DamageReportForm } from './damage-report.dto.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** Damage reports: a rider who may rent (\`rental:create\`) reports a bike with a photo. */
 @Controller({ path: '/damage-reports' })
@@ -464,7 +464,7 @@ import type { BaseRef } from '@leyyo/entity-types';
 import type { FileRef } from '@leyyo/file-types';
 import type { PlainText } from '@leyyo/rule-types';
 import { Bike } from './bike.entity.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** What a rider reported of a bike: \`velo.rentals.DamageReport\`; \`createdBy\` says who. */
 @Entity(FQN, { mode: 'current' })
@@ -515,7 +515,7 @@ import {
 } from './damage-report.dto.ts';
 import type { DamageReport } from './damage-report.entity.ts';
 import { damageReportRepo } from './damage-report.repo.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * Damage reports: a rider who may rent (\`rental:create\`) reports a bike with a photo; the desk,
@@ -566,7 +566,7 @@ export class DamageReportController {
 `;
 
 const FILE_LINK_ERROR = `import { ErrorDef, ForbiddenError } from '@leyyo/core';
-import { FQN } from '../namespace.ts';
+import { FQN } from '../leyyo/namespace.ts';
 
 /** A link to a file whose signature is wrong, or whose time ran out. */
 @ErrorDef(FQN, { message: 'The link to the file is not valid, or it expired' })
@@ -582,7 +582,7 @@ import { Public } from '@leyyo/security';
 import { Controller, HTTP_REQUEST } from '@leyyo/server';
 import { FileLinkError } from './errors/file-link.error.ts';
 import type { FileKey, FileLink } from './files.dto.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /**
  * The links of the bucket \`files\`: \`/files/:id?method=get&expires=...&signature=...\`. The
@@ -636,7 +636,7 @@ import type { FileLookup } from '@leyyo/file-types';
 import { IsFileName, MediaTypeIn } from '@leyyo/file-upload';
 import { Authenticate, HasPermission, LoadPermissions, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** What the desk declares when a contract starts: checked before a byte is sent. */
 @Fqn(FQN)

@@ -171,7 +171,7 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
   <p>
     The controller is what most of the work looks like. The module is gone; the controller has an
     FQN, <code>@Fqn(FQN)</code> of the namespace the converter wrote in{' '}
-    <code>src/namespace.ts</code>, the constructor injection became an <code>@Inject</code>{' '}
+    <code>src/leyyo/namespace.ts</code>, the constructor injection became an <code>@Inject</code>{' '}
     accessor, and the parameters of <code>get</code> became one input DTO, since a Leyyo handler
     takes one input. <code>Product</code>, an interface used only as a type, is imported with{' '}
     <code>import type</code>: the project is ES modules now, where a plain import of it would stop

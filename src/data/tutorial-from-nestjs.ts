@@ -271,7 +271,7 @@ const LEYYO_GUARD = `import {
   type HandlerContext,
 } from '@leyyo/core';
 import { ShopConfig } from './config/shop.config.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** A route marked @ApiKeyGuard() needs the shop's key in Api-Key (or X-Api-Key). */
 const apiKeyGuardDef = defineCheck({
@@ -290,7 +290,7 @@ export const ApiKeyGuard = apiKeyGuardDef.factory(() => apiKeyGuardDef.decorate(
 `;
 
 const LEYYO_PUBLIC = `import { registry } from '@leyyo/core';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 const publicDef = registry.define({
   fqn: FQN.of('Public'),
@@ -304,7 +304,7 @@ export const Public = publicDef.factory(() => publicDef.decorate());
 `;
 
 const LEYYO_CONFIG = `import { Config, Field, Secret } from '@leyyo/core';
-import { FQN } from '../namespace.ts';
+import { FQN } from '../leyyo/namespace.ts';
 
 /** The keys of the shop (\`SHOP_*\`), checked when the config loads at the start. */
 @Config(FQN, { prefix: 'SHOP' })

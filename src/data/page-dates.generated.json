@@ -549,7 +549,7 @@
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798366958
+      "at": 1798367037
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -693,7 +693,7 @@
       "title": "Measured: Server-sent events with a slow reader",
       "published": "2026-12-07",
       "updated": "2026-12-27",
-      "at": 1798366958
+      "at": 1798367037
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",

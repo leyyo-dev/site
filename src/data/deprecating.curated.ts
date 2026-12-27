@@ -742,11 +742,11 @@ ${PACKAGE}
 // hide-start
 const rentalsDir = packageOf({
   'package.json': JSON.stringify({ name: '@velo/rentals', version: '2.4.0', type: 'module' }),
-  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
-  'src/rental.service.ts': "import { Deprecated, Fqn, Injectable } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN)\\n@Injectable()\\nexport class RentalService {\\n  /** @deprecated Since 2.4, removed in 3.0: use start. */\\n  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'RentalService.start' })\\n  create(): void {}\\n  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'RentalService.start', sunset: '2027-06-01' })\\n  update(): void {}\\n  /** @deprecated Ask support instead. */\\n  cancel(): void {}\\n  start(): void {}\\n}\\n",
+  'src/leyyo/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
+  'src/rental.service.ts': "import { Deprecated, Fqn, Injectable } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\n@Fqn(FQN)\\n@Injectable()\\nexport class RentalService {\\n  /** @deprecated Since 2.4, removed in 3.0: use start. */\\n  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'RentalService.start' })\\n  create(): void {}\\n  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'RentalService.start', sunset: '2027-06-01' })\\n  update(): void {}\\n  /** @deprecated Ask support instead. */\\n  cancel(): void {}\\n  start(): void {}\\n}\\n",
   'src/rental-hold.ts': "// leyyo-define:literal\\nconst ITEMS = ['active', 'on-hold', 'legacy-hold'] as const;\\nexport type RentalHold = (typeof ITEMS)[number];\\nexport const RentalHoldItems: readonly [RentalHold, ...RentalHold[]] = ITEMS;\\n",
-  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { RentalHoldItems } from './rental-hold.ts';\\ndefineLiteral(RentalHoldItems, FQN.of('RentalHold'), {\\n  deprecated: { 'legacy-hold': { since: '2.4', removeIn: '3.0', use: 'on-hold' } },\\n});\\n",
-  'src/config/mail.config.ts': "import { Alias, Config, Field } from '@leyyo/core';\\nimport { FQN } from '../namespace.ts';\\n@Config(FQN, { prefix: 'MAIL' })\\nexport class MailConfig {\\n  @Alias('MAIL_TIMEOUT', { deprecated: { since: '2.5', removeIn: '3.0' } })\\n  @Field('leyyo.core.Integer') timeoutMs = 1000;\\n}\\n",
+  'src/literals.ts': "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\nimport { RentalHoldItems } from './rental-hold.ts';\\ndefineLiteral(RentalHoldItems, FQN.of('RentalHold'), {\\n  deprecated: { 'legacy-hold': { since: '2.4', removeIn: '3.0', use: 'on-hold' } },\\n});\\n",
+  'src/config/mail.config.ts': "import { Alias, Config, Field } from '@leyyo/core';\\nimport { FQN } from '../leyyo/namespace.ts';\\n@Config(FQN, { prefix: 'MAIL' })\\nexport class MailConfig {\\n  @Alias('MAIL_TIMEOUT', { deprecated: { since: '2.5', removeIn: '3.0' } })\\n  @Field('leyyo.core.Integer') timeoutMs = 1000;\\n}\\n",
 });
 // hide-end
 
@@ -789,14 +789,14 @@ out('llms.md', llms.slice(llms.indexOf('## Deprecated')).split('\\n\\n## ')[0]?.
 import { runBuild } from '@leyyo/build';
 ${PACKAGE}
 // hide-start
-const SERVICE_24 = "import { Deprecated, Fqn, Injectable } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN)\\n@Injectable()\\nexport class RentalService {\\n  /** @deprecated Since 2.4, removed in 3.0: use start. */\\n  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'RentalService.start' })\\n  create(): void {}\\n  /** @deprecated Since 2.4, removed in 2.5. */\\n  @Deprecated({ since: '2.4', removeIn: '2.5' })\\n  update(): void {}\\n  start(): void {}\\n}\\n";
-const SERVICE_25 = "import { Fqn, Injectable } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\n@Fqn(FQN)\\n@Injectable()\\nexport class RentalService {\\n  start(): void {}\\n}\\n";
+const SERVICE_24 = "import { Deprecated, Fqn, Injectable } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\n@Fqn(FQN)\\n@Injectable()\\nexport class RentalService {\\n  /** @deprecated Since 2.4, removed in 3.0: use start. */\\n  @Deprecated({ since: '2.4', removeIn: '3.0', use: 'RentalService.start' })\\n  create(): void {}\\n  /** @deprecated Since 2.4, removed in 2.5. */\\n  @Deprecated({ since: '2.4', removeIn: '2.5' })\\n  update(): void {}\\n  start(): void {}\\n}\\n";
+const SERVICE_25 = "import { Fqn, Injectable } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\n@Fqn(FQN)\\n@Injectable()\\nexport class RentalService {\\n  start(): void {}\\n}\\n";
 const holdOf = (values: string[]): string => \`// leyyo-define:literal\\nconst ITEMS = \${JSON.stringify(values)} as const;\\nexport type RentalHold = (typeof ITEMS)[number];\\nexport const RentalHoldItems: readonly [RentalHold, ...RentalHold[]] = ITEMS;\\n\`;
-const LITERALS_24 = "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { RentalHoldItems } from './rental-hold.ts';\\ndefineLiteral(RentalHoldItems, FQN.of('RentalHold'), {\\n  deprecated: { 'legacy-hold': { since: '2.4', removeIn: '3.0', use: 'on-hold' } },\\n});\\n";
-const LITERALS_25 = "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './namespace.ts';\\nimport { RentalHoldItems } from './rental-hold.ts';\\ndefineLiteral(RentalHoldItems, FQN.of('RentalHold'));\\n";
+const LITERALS_24 = "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\nimport { RentalHoldItems } from './rental-hold.ts';\\ndefineLiteral(RentalHoldItems, FQN.of('RentalHold'), {\\n  deprecated: { 'legacy-hold': { since: '2.4', removeIn: '3.0', use: 'on-hold' } },\\n});\\n";
+const LITERALS_25 = "import { defineLiteral } from '@leyyo/core';\\nimport { FQN } from './leyyo/namespace.ts';\\nimport { RentalHoldItems } from './rental-hold.ts';\\ndefineLiteral(RentalHoldItems, FQN.of('RentalHold'));\\n";
 const rentalsDir = packageOf({
   'package.json': JSON.stringify({ name: '@velo/rentals', version: '2.4.0', type: 'module', files: ['dist/index.js'] }),
-  'src/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
+  'src/leyyo/namespace.ts': "import { defineNamespace } from '@leyyo/core';\\nexport const FQN = defineNamespace('velo.rentals');\\n",
   'src/rental.service.ts': SERVICE_24,
   'src/rental-hold.ts': holdOf(['active', 'on-hold', 'legacy-hold']),
   'src/literals.ts': LITERALS_24,

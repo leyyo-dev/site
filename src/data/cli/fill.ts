@@ -29,7 +29,7 @@ export const COMMAND: CliCommand = {
         `cat > workspaces/base/src/bike.dto.ts <<'TS'
 import { Dto, Field, Fqn } from '@leyyo/core';
 import type { BikeKind } from './bike-kind.ts';
-import { FQN } from './namespace.ts';
+import { FQN } from './leyyo/namespace.ts';
 
 /** A bike of the fleet. */
 @Fqn(FQN)

@@ -263,7 +263,7 @@ out('email', email);`,
         intro:
           'A rider types their email with `(at)`. The 422 answer names the field and the rule, never the value, so the wrong address does not come back in the body, nor in the log.',
         kind: 'run',
-        code: `// src/namespace.ts
+        code: `// src/leyyo/namespace.ts
 import { defineNamespace, Field, Fqn, Pii, ValidationError, parseInput } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
@@ -290,7 +290,7 @@ try {
         intro:
           'When Velo refuses a sign-up, the error carries the applicant, so the log line helps support, and a one-time token the retry code needs. The applicant is masked in the log line and in the answer the same way; `$sensitive` keeps the token for the code that catches the error, never for a log or an answer.',
         kind: 'run',
-        code: `// src/namespace.ts
+        code: `// src/leyyo/namespace.ts
 import { ConflictError, defineNamespace, ErrorDef, Field, Pii, logger, parseInput } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
@@ -408,7 +408,7 @@ out('apiKey', apiKey?.schema);`,
         code: `// src/auth/user.context.ts
 import { asl, defineAslRules, defineNamespace, logger } from '@leyyo/core';
 
-const FQN = defineNamespace('velo.shop'); // src/namespace.ts in the app
+const FQN = defineNamespace('velo.shop'); // src/leyyo/namespace.ts in the app
 
 const userCtx = defineAslRules<{ userId: string; tenant: string }>(FQN.of('UserCtx'), {
   userId: { type: 'leyyo.core.PlainText', pii: true },

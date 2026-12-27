@@ -35,7 +35,7 @@ export const ASL_SECTIONS: readonly AslSection[] = [
         code: `// src/shop/shop.context.ts
 import { asl, defineAslRules, defineNamespace } from '@leyyo/core';
 
-const FQN = defineNamespace('velo.shop'); // in a package: src/namespace.ts
+const FQN = defineNamespace('velo.shop'); // in a package: src/leyyo/namespace.ts
 
 const shop = defineAslRules<{ tenant: string; branch: number; locale: string }>(FQN.of('ShopContext'), {
   tenant: 'leyyo.core.PlainText',
