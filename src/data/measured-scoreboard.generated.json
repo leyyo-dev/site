@@ -1015,10 +1015,10 @@
       "nestRow": "nestia",
       "nestKind": "community",
       "ahead": "nest",
-      "margin": "slight",
-      "figure": "13 files, 147 lines vs 6 files, 105 lines",
+      "margin": "clear",
+      "figure": "147 vs 94 lines on the same work (105 as written, five states in `nestia.config.ts`)",
       "tests": "nvl-t147",
-      "tested": "2026-12-04, core 2.0.165"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "contract-stale-client-compile",

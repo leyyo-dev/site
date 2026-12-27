@@ -506,14 +506,14 @@
     "/measured-contract/": {
       "title": "Measured: API and client",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798300570
+      "updated": "2026-12-27",
+      "at": 1798365489
     },
     "/measured-crud/": {
       "title": "Measured: A CRUD endpoint and its changes",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798279848
+      "updated": "2026-12-27",
+      "at": 1798365367
     },
     "/measured-cycles/": {
       "title": "Measured: Circular dependencies",
@@ -555,7 +555,7 @@
       "title": "Measured: A downstream service that hangs",
       "published": "2026-12-07",
       "updated": "2026-12-27",
-      "at": 1798363962
+      "at": 1798364034
     },
     "/measured-ide/": {
       "title": "Measured: The IDE experience",
@@ -650,8 +650,8 @@
     "/measured-rules/": {
       "title": "Measured: CRUD bases",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798300570
+      "updated": "2026-12-27",
+      "at": 1798365367
     },
     "/measured-sdk/": {
       "title": "Measured: The SDK of another service",
@@ -675,7 +675,7 @@
       "title": "Measured: A slow client",
       "published": "2026-12-07",
       "updated": "2026-12-27",
-      "at": 1798363962
+      "at": 1798364034
     },
     "/measured-soak/": {
       "title": "Measured: A soak test: an hour of steady load",
@@ -686,8 +686,8 @@
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798228513
+      "updated": "2026-12-27",
+      "at": 1798365367
     },
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
@@ -711,7 +711,7 @@
       "title": "Measured: Texts in the caller's language",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798363962
+      "at": 1798364034
     },
     "/measured-trace/": {
       "title": "Measured: A 500 in production",
