@@ -2005,10 +2005,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "20 files, 287 lines vs 17 files, 206 lines",
+      "margin": "slight",
+      "figure": "287 vs 206 lines; 268 without the hub transport, which reaches every process",
       "tests": "-",
-      "tested": "2026-12-26, core 2.0.311"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "live-texts-placeholder",
@@ -3535,7 +3535,7 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "leyyo",
-      "margin": "slight",
+      "margin": "large",
       "figure": "1 line (`jwtTesting.token({ roles })`) vs 3 lines",
       "tests": "nvl-t470",
       "tested": "2026-12-26, core 2.0.308"
@@ -3565,7 +3565,7 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "leyyo",
-      "margin": "clear",
+      "margin": "large",
       "figure": "2 lines (`leyyoVitest.config()`) vs 7 lines and two SWC packages",
       "tests": "nvl-t462",
       "tested": "2026-12-26, core 2.0.308"
@@ -4181,7 +4181,7 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "4 places, answers as before with `@leyyo/cli-ts`; 3 places, start refused without vs 5 places, answers as before",
+      "figure": "without `@leyyo/cli-ts` the string keeps the old name and the start is refused (3 places renamed); 4 places with it vs 5 places, answers as before",
       "tests": "nvl-t531",
       "tested": "2026-12-27, core 2.0.313"
     },
@@ -4615,7 +4615,7 @@
       "nestRow": "nest-own-store",
       "nestKind": "documented",
       "ahead": "leyyo",
-      "margin": "clear",
+      "margin": "large",
       "figure": "8 lines, 4 calls vs 114 lines, a 102-line store written and tested by the team",
       "tests": "nvl-t1133",
       "tested": "2026-12-25, core 2.0.298"

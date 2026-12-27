@@ -70,6 +70,12 @@
     },
     {
       "depth": 2,
+      "slug": "left-as-it-is-on-purpose",
+      "title": "Left as it is, on purpose",
+      "text": "- **Forward only, no `down`.** `@leyyo/sql-migrate` follows Flyway's model, as its README says:\n  each step runs once and a mistake is fixed with a new step. A `down` does not bring back the\n  data of a dropped column either (nvl-t671: `color` comes back as `null`s), and the step that\n  fixes forward is the one the team reviews and runs in every environment.\n- **No generator and no drift check.** The steps are SQL against `@leyyo/sql`, which has no model\n  of the tables, so there is nothing to diff the database with; an ORM is another package. The\n  pending steps are listed by `leyyo migrate --dry-run`, as `migration:show` lists them\n  (nvl-t1145), and a generated TypeORM file has to be read and corrected anyway (nvl-t663,\n  nvl-t664)."
+    },
+    {
+      "depth": 2,
       "slug": "not-measured",
       "title": "Not measured",
       "text": "- Prisma Migrate, the community row: `prisma migrate diff` ended with `Error in Schema engine:`\n  and an empty message on this machine (the install scripts of `@prisma/engines` are not run in\n  this repository), so nothing of it is in the tables.\n- MySQL, SQL Server, Oracle and SQLite, where DDL and transactions behave differently on both\n  sides.\n- How long a waiting Leyyo pod waits for the lock (the README says the statement timeout, 5 min).\n- `--transaction each` and `none` of the TypeORM CLI, and TypeORM's `logging` turned on.\n- Seeds, and steps in code (`migrations.define`).\n- A migration that takes long while requests come in, and zero-downtime orders of release\n  (expand, migrate, contract)."
