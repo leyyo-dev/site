@@ -64,6 +64,12 @@
     },
     {
       "depth": 2,
+      "slug": "left-as-it-is-on-purpose",
+      "title": "Left as it is, on purpose",
+      "text": "- **The entry follows the change through the outbox.** The event of a change is written in the\n  transaction of the change, and the entry when the relay passes; a history store that is down or\n  slow never fails or slows the write; the event waits in the outbox until it is delivered (nvl-t655).\n- **An entry holds what changed, not the whole row.** Each entry names the changed fields with\n  their values before and after, so the state at a time is the entries laid over each other\n  (nvl-t654); a field marked `@IgnoreHistory` is named without its values (nvl-t645).\n- **No history store or reader in the framework.** `@leyyo/entity` hands the entries to the hooks;\n  the product that keeps a history attaches its store and its reader there, as it attaches a\n  trash."
+    },
+    {
+      "depth": 2,
       "slug": "not-measured",
       "title": "Not measured",
       "text": "- `@leyyo/history-service` itself: it needs a broker, and this batch runs on PostgreSQL alone.\n- The transactional outbox chapter of the NestJS documentation (the navigation lists one) as a way\n  to carry a history; the rows here are the columns, a subscriber and a package.\n- The text of the TypeORM chapter of docs.nestjs.com could not be read from this machine (the\n  page renders in the browser); that the documentation has no history feature rests on its\n  navigation, which was read, and on the installed packages.\n- A `@Pii` field in the history without a key ring configured.\n- The package's `timestamp` column has no time zone and read three hours off on this UTC+3\n  machine; seen, not asserted.\n- The relay after a crash between the write and the handler, and two relays at a time; the handler\n  drops a second copy by the key of its table, which no test forces.\n- Other packages (`typeorm-revisions`, `typeorm-history`, Prisma extensions): one package was the\n  task.\n- Timings: the machine was busy with other suites."

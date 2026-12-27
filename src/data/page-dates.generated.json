@@ -495,7 +495,7 @@
       "title": "Measured: A unique conflict",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798365803
+      "at": 1798365876
     },
     "/measured-context/": {
       "title": "Measured: The context of a call across two services",
@@ -525,7 +525,7 @@
       "title": "Measured: The database down",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798365803
+      "at": 1798365876
     },
     "/measured-decorators/": {
       "title": "Measured: Own decorators",
@@ -548,8 +548,8 @@
     "/measured-history/": {
       "title": "Measured: The history of a record",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798273745
+      "updated": "2026-12-27",
+      "at": 1798366958
     },
     "/measured-hung-downstream/": {
       "title": "Measured: A downstream service that hangs",
@@ -596,8 +596,8 @@
     "/measured-live/": {
       "title": "Measured: Changes while running",
       "published": "2026-12-03",
-      "updated": "2026-12-26",
-      "at": 1798312661
+      "updated": "2026-12-27",
+      "at": 1798366107
     },
     "/measured-logs/": {
       "title": "Measured: Log fields in Elasticsearch and Kibana",
@@ -609,7 +609,7 @@
       "title": "Measured: A lost update",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798365803
+      "at": 1798365876
     },
     "/measured-metrics/": {
       "title": "Measured: Prometheus metrics out of the box",
@@ -621,7 +621,7 @@
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798329853
+      "at": 1798366107
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -657,7 +657,7 @@
       "title": "Measured: The SDK of another service",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798365803
+      "at": 1798365876
     },
     "/measured-secrets/": {
       "title": "Measured: Personal data and secrets",
@@ -692,8 +692,8 @@
     "/measured-sse/": {
       "title": "Measured: Server-sent events with a slow reader",
       "published": "2026-12-07",
-      "updated": "2026-12-26",
-      "at": 1798285268
+      "updated": "2026-12-27",
+      "at": 1798366958
     },
     "/measured-tenancy/": {
       "title": "Measured: Multi-tenancy",
