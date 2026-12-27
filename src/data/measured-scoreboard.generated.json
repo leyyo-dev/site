@@ -5379,11 +5379,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-typeorm",
       "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "67 vs 25",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "31 vs 30 on the same work (54 vs 25 as written)",
       "tests": "nvl-t639",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "soft-delete-no-security-provider",
@@ -5409,11 +5409,11 @@
       "leyyoRow": "-",
       "nestRow": "nest-dataui-crud",
       "nestKind": "community",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "19 files, 194 lines vs 8 files, 81 lines, bikes only",
+      "ahead": "leyyo",
+      "margin": "slight",
+      "figure": "69 vs 86 lines for the bikes; the community row also restores and lists the deleted",
       "tests": "nvl-t622, nvl-t627, nvl-t628, nvl-t629, nvl-t632, nvl-t637, nvl-t639",
-      "tested": "2026-12-24, core 2.0.282"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "soft-delete-second-delete",
