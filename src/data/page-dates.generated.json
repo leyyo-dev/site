@@ -722,8 +722,8 @@
     "/measured-types/": {
       "title": "Measured: Generic and interface DTOs",
       "published": "2026-12-03",
-      "updated": "2026-12-25",
-      "at": 1798227722
+      "updated": "2026-12-27",
+      "at": 1798331234
     },
     "/measured-upload/": {
       "title": "Measured: A file upload",
@@ -1100,8 +1100,8 @@
     "/types/": {
       "title": "Types",
       "published": "2026-11-22",
-      "updated": "2026-12-03",
-      "at": 1796320044
+      "updated": "2026-12-27",
+      "at": 1798331234
     },
     "/uploads/": {
       "title": "File uploads",

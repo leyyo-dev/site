@@ -1421,9 +1421,9 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "one generic class vs a class per item type",
+      "figure": "none to write, the framework's `HttpList<T>` vs a class per item type",
       "tests": "nvl-t191, nvl-t193",
-      "tested": "2026-12-04, core 2.0.164"
+      "tested": "2026-12-27, core 2.0.315"
     },
     {
       "id": "types-answer-cut",

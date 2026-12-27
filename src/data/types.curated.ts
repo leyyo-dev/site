@@ -111,9 +111,9 @@ out('plan.openHours', plan.openHours);`,
     examples: [
       {
         id: 'types-generics',
-        title: 'One page DTO for every list of the app',
+        title: 'One generic DTO for the pages of another service',
         intro:
-          'Bikes, stations, rentals: every list of the app answers with a page, and there were five page classes that differed only in their items. One generic page serves them all, and the bike list binds it once, so a short model name fails at its place inside the page.',
+          'The app’s own list endpoints need no page class: they answer `HttpList<T>` of `@leyyo/common-http`. The fleet service of a partner answers its pages in a shape of its own, `items` and `total`, for bikes, stations and rentals alike, and the gateway had five classes that differed only in their items. One generic page reads them all, and the bike page binds it once, so a short model name fails at its place inside the page.',
         kind: 'run',
         logs: false,
         compiled: 'page',

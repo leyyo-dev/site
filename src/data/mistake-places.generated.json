@@ -155,12 +155,23 @@
       "sections": {
         "fqn-in-code": [
           "common-d1206"
-        ],
-        "fqn": [
-          "common-d1209"
         ]
       },
       "rest": []
+    },
+    "types": {
+      "sections": {
+        "generics": [
+          "common-d1209"
+        ],
+        "checks": [
+          "common-d1216"
+        ]
+      },
+      "rest": [
+        "common-d1218",
+        "common-d1220"
+      ]
     },
     "literals": {
       "sections": {
@@ -194,17 +205,6 @@
         ]
       },
       "rest": []
-    },
-    "types": {
-      "sections": {
-        "checks": [
-          "common-d1216"
-        ]
-      },
-      "rest": [
-        "common-d1218",
-        "common-d1220"
-      ]
     },
     "rules": {
       "sections": {
