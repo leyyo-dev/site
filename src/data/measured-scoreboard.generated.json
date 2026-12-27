@@ -9264,11 +9264,11 @@
       "leyyoRow": "leyyo-equipped",
       "nestRow": "nest-equipped",
       "nestKind": "both",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "about 104 MiB vs none",
+      "ahead": "equal",
+      "margin": "-",
+      "figure": "none by default since caller-ip 2.0.20 (about 104 MiB with `CALLER_IP_GEO=true`) vs none",
       "tests": "nvl-t963",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-27, core 2.0.315"
     },
     {
       "id": "soak-heap-growth",

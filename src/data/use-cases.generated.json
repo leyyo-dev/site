@@ -3590,7 +3590,7 @@
           "title": "Who is calling, read once, available everywhere",
           "isPlanned": true,
           "line": 8,
-          "body": "**Situation.** A service needs the caller's language, device, IP country and app version deep in\nits code: in a price rule, an audit record, a log line. Passing the request down, or reading\nheaders in services, ties business code to HTTP and breaks for GraphQL, WebSocket and gRPC.\n\n**In NestJS.** Each value is a custom param decorator (`@Ip()` exists natively, the rest is\n`@Headers()` or a hand-written decorator), read in the controller and passed down; request-scoped\nproviders or nestjs-cls give it to services at a cost.\n\n**What Leyyo offers.** Each middleware package writes its fields into `caller`, the context of\nthe running call; services read it anywhere below the handler.\n\n```ts\nimport { pipeline, registry } from '@leyyo/core';\nimport { caller } from '@leyyo/caller';\nimport { CallerAgent } from '@leyyo/caller-agent';\nimport { CallerIp } from '@leyyo/caller-ip';\n\npipeline.use(registry.get(CallerIp));\npipeline.use(registry.get(CallerAgent));\n\n// anywhere in the call\ncaller.country; // 'TR'\ncaller.deviceType; // 'mobile'\ncaller.ip; // personal data: masked in logs\n```\n\n**What it brings.**\n\n- Business code never reads a header and works the same on HTTP, GraphQL, WebSocket and gRPC\n  (`CALLER_CONTEXTS`).\n- Personal data (`ip`, `userId`, ...) is marked once and masked in every log.\n- The fields travel on to the services this call calls, in W3C `baggage`, when they trust it.\n- An own enricher is `defineCallerEnricher(fqn, (ctx) => ...)`; enrichers never end a call.",
+          "body": "**Situation.** A service needs the caller's language, device, IP country and app version deep in\nits code: in a price rule, an audit record, a log line. Passing the request down, or reading\nheaders in services, ties business code to HTTP and breaks for GraphQL, WebSocket and gRPC.\n\n**In NestJS.** Each value is a custom param decorator (`@Ip()` exists natively, the rest is\n`@Headers()` or a hand-written decorator), read in the controller and passed down; request-scoped\nproviders or nestjs-cls give it to services at a cost.\n\n**What Leyyo offers.** Each middleware package writes its fields into `caller`, the context of\nthe running call; services read it anywhere below the handler.\n\n```ts\nimport { pipeline, registry } from '@leyyo/core';\nimport { caller } from '@leyyo/caller';\nimport { CallerAgent } from '@leyyo/caller-agent';\nimport { CallerIp } from '@leyyo/caller-ip';\n\npipeline.use(registry.get(CallerIp));\npipeline.use(registry.get(CallerAgent));\n\n// anywhere in the call\ncaller.country; // 'TR' (with CALLER_IP_GEO=true)\ncaller.deviceType; // 'mobile'\ncaller.ip; // personal data: masked in logs\n```\n\n**What it brings.**\n\n- Business code never reads a header and works the same on HTTP, GraphQL, WebSocket and gRPC\n  (`CALLER_CONTEXTS`).\n- Personal data (`ip`, `userId`, ...) is marked once and masked in every log.\n- The fields travel on to the services this call calls, in W3C `baggage`, when they trust it.\n- An own enricher is `defineCallerEnricher(fqn, (ctx) => ...)`; enrichers never end a call.",
           "labels": [{ "id": "caller-u11", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -3625,14 +3625,14 @@
                   "name": "a client X-Forwarded-For from an untrusted peer never changes the address, its kind or its place",
                   "package": "@leyyo/caller-ip",
                   "file": "workspaces/ip/test/ip.test.ts",
-                  "line": 186
+                  "line": 203
                 },
                 {
                   "id": "caller-t222",
                   "name": "a trusted proxy chain gives the right-most untrusted hop, never a left one the client wrote",
                   "package": "@leyyo/caller-ip",
                   "file": "workspaces/ip/test/ip.test.ts",
-                  "line": 223
+                  "line": 240
                 }
               ]
             },
@@ -3646,21 +3646,21 @@
                   "name": "a client X-Forwarded-For from an untrusted peer never changes the address, its kind or its place",
                   "package": "@leyyo/caller-ip",
                   "file": "workspaces/ip/test/ip.test.ts",
-                  "line": 186
+                  "line": 203
                 },
                 {
                   "id": "caller-t220",
                   "name": "without a peer there is no address, even with an ip the framework reported",
                   "package": "@leyyo/caller-ip",
                   "file": "workspaces/ip/test/ip.test.ts",
-                  "line": 215
+                  "line": 232
                 },
                 {
                   "id": "caller-t222",
                   "name": "a trusted proxy chain gives the right-most untrusted hop, never a left one the client wrote",
                   "package": "@leyyo/caller-ip",
                   "file": "workspaces/ip/test/ip.test.ts",
-                  "line": 223
+                  "line": 240
                 }
               ]
             }
@@ -3672,7 +3672,7 @@
           "title": "Country, time zone and VPN flag of the address",
           "isPlanned": true,
           "line": 80,
-          "body": "**Situation.** A shop shows prices in the caller's currency, a fraud rule flags VPN traffic, an\ninternal route trusts the office's addresses.\n\n**In NestJS.** Nothing; a team calls geoip-lite in a middleware and keeps its own address lists.\n\n**What Leyyo offers.** `@leyyo/caller-ip` also writes `caller.country`, `caller.timeZone`,\n`caller.isKnownIp` (`CALLER_IP_KNOWN`) and `caller.isVpn` (`CALLER_IP_VPN`). The geo data (about\n100 MB) is loaded on the first lookup, and only when `CALLER_IP_GEO` is on.\n\n**What it brings.**\n\n- Country and time zone without a service call.\n- Office and VPN ranges are settings, not code.",
+          "body": "**Situation.** A shop shows prices in the caller's currency, a fraud rule flags VPN traffic, an\ninternal route trusts the office's addresses.\n\n**In NestJS.** Nothing; a team calls geoip-lite in a middleware and keeps its own address lists.\n\n**What Leyyo offers.** `@leyyo/caller-ip` also writes `caller.country`, `caller.timeZone`,\n`caller.isKnownIp` (`CALLER_IP_KNOWN`) and `caller.isVpn` (`CALLER_IP_VPN`). The country and the\ntime zone need `CALLER_IP_GEO=true` (off by default since `@leyyo/caller-ip` of 2026-12-27,\ncaller-t491): the geo data holds about 104 MiB of buffers from the first lookup on, which an\napplication that needs only the address (a rate limit by address, the log) should not pay. Without\nit `caller.country` and `caller.timeZone` stay unset, so a date formatted with\n`caller.timeZone ?? 'UTC'` is in UTC for a caller without a `Timezone` header, and a gateway with\n`CallerIp` passes neither on.\n\n**What it brings.**\n\n- Country and time zone without a service call.\n- Office and VPN ranges are settings, not code.",
           "labels": [{ "id": "caller-u13", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -3680,7 +3680,7 @@
           "slug": "caller-u14",
           "title": "Refusing outdated mobile apps (2026-11-13)",
           "isPlanned": true,
-          "line": 98,
+          "line": 103,
           "body": "**Situation.** Version 2.0 of the mobile app changed an API. Older apps must be told to update,\nwith the version they need, instead of failing in strange ways.\n\n**In NestJS.** Nothing; a team writes a guard that parses a custom header and compares versions.\n\n**What Leyyo offers.** `@leyyo/caller-app` reads `App: sales-mobile/2.4.1` into `caller`, and\n`@CallerAppCheck()` refuses an app below its minimum with `OutdatedAppError` (403) and the\n`App-Expected-Version` answer header, on every caller transport.\n\n```ts\nimport { CallerAppCheck } from '@leyyo/caller-app';\n\npipeline.use(registry.get(CallerAppCheck));\n// CALLER_APP_MINIMUM='sales-mobile=2.0.0', CALLER_APP_SHOULD_REFUSE=true\n```\n\n**What it brings.**\n\n- The app recognises the case by the error's name and reads the version from the header.\n- Off by default (`CALLER_APP_SHOULD_REFUSE=false`), so it can be turned on per environment.\n- Browsers and other services (no `App` header) pass.\n\n**Why it is shaped this way.** Not 426 Upgrade Required: RFC 9110 keeps it for a switch of\nprotocol, and a newer app is not one.",
           "labels": [{ "id": "caller-u14", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3689,7 +3689,7 @@
           "slug": "caller-u15",
           "title": "Where a call comes from, and refusing forbidden hosts (2026-11-13)",
           "isPlanned": true,
-          "line": 127,
+          "line": 132,
           "body": "**Situation.** A service wants to know whether a call comes from its own front end, a developer\nmachine or somewhere else, and to refuse writes from hosts that must not call it.\n\n**In NestJS.** CORS settings (native) decide what a browser may read; classifying the origin and\nrefusing a write server-side is a hand-written guard.\n\n**What Leyyo offers.** `@leyyo/caller-origin` writes `caller.originHost` and `caller.originKind`\n(`known`, `forbidden`, `dev`, `other`) from `Origin`, else `Referer`. `@CallerOriginCheck()`\nrefuses a forbidden host (`ForbiddenOriginError`, 403) and a write without any host\n(`MissingOriginError`, 403), since a browser always sends `Origin` with such a call.\n\n```ts\noriginClassifier.settings.configure({ known: ['*.leyyo.dev'], forbidden: ['evil.example'] });\npipeline.use(registry.get(CallerOriginCheck));\n```\n\n**What it brings.**\n\n- A page that hides its origin (a sandboxed frame, a `data:` page) cannot get past the check.\n- The check classifies the call itself, so a missing enricher can never make it pass silently.\n- Off by default, like the app check.",
           "labels": [{ "id": "caller-u15", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3698,7 +3698,7 @@
           "slug": "caller-u16",
           "title": "Headers in the query, but never the dangerous ones (2026-11-15)",
           "isPlanned": true,
-          "line": 153,
+          "line": 158,
           "body": "**Situation.** Some clients cannot send headers: a browser's WebSocket upgrade, a link. They put\n`?--accept-language=tr` in the URL. The same trick must never work for a credential or for the\nheaders that say where a call comes from.\n\n**In NestJS.** There is no such convention; each team decides per case, and tokens in query\nstrings (`?access_token=`) are common.\n\n**What Leyyo offers.** `callerHeaders.read(ctx, name)` reads a header or its query stand-in\n(`CALLER_QUERY_PREFIX`, `--` by default). A fixed list never comes from the query: `Origin`,\n`Referer`, `Forwarded`, `X-Forwarded-For`, `X-Real-Ip`, `Authorization`, `Proxy-Authorization`,\n`Cookie`.\n\n**What it brings.**\n\n- Clients without headers still send their language or app.\n- A link cannot pick its origin or address, and a token never lands in access logs, browser\n  history or `Referer`.\n\n**Why it is shaped this way.** The list has no setting: a switch would make the rule \"off by\ndefault\" instead of \"never\". A WebSocket client authenticates with its first message instead.",
           "labels": [{ "id": "caller-u16", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3707,7 +3707,7 @@
           "slug": "caller-u17",
           "title": "The caller fields from the gateway in one header (2026-11-15)",
           "isPlanned": true,
-          "line": 178,
+          "line": 183,
           "body": "**Situation.** Behind a gateway, every service parses the same `Accept-Language`, `User-Agent`,\nIP country and app header again. The gateway has already done it once.\n\n**In NestJS.** Nothing; each service parses the headers itself, or a team invents a header format\nthat drifts between the gateway and the services.\n\n**What Leyyo offers.** `@leyyo/caller-gateway`: the gateway writes the fields into one\n`Caller` header, an RFC 8941 dictionary, and the services read it with `@CallerFromGateway`. The\nsame package writes and reads, so the format cannot drift.\n\n```http\nCaller: language=tr, country=TR, time-zone=\"Europe/Istanbul\", is-vpn=?0, device-type=mobile\n```\n\n```ts\n// in the service behind the gateway\npipeline.use(registry.get(CallerFromGateway));\n// CALLER_GATEWAY_TRUSTED_PROXIES='10.0.12.0/24'\n\n// on a leyyo gateway, for every call it sends on\ncallerGateway.write(headers); // removes a Caller the client sent, writes its own\n```\n\n**What it brings.**\n\n- The header enrichers of the service do nothing while it is on, so the work is done once.\n- The header is believed only from `CALLER_GATEWAY_TRUSTED_PROXIES` (none by default); a client\n  that reaches a pod directly cannot write the fields.\n- Personal data and the token's fields (`ip`, `userId`, `sessionId`, ...) are never carried.\n- Another gateway's header and shape are settings (`CALLER_GATEWAY_HEADER`,\n  `callerGateway.useFormat`).\n\n**Why it is shaped this way.** The header has no signature because no security decision rests on\nit: refusals happen at the gateway, and the check packages keep reading their own headers.",
           "labels": [
             { "id": "caller-u17", "kind": "use-case", "text": null, "tests": [] },
@@ -3739,7 +3739,7 @@
           "slug": "caller-u18",
           "title": "The caller's language for the whole call",
           "isPlanned": true,
-          "line": 219,
+          "line": 224,
           "body": "**Situation.** Errors, texts and outgoing calls must use the caller's language, picked from\n`Accept-Language` among the languages the application speaks.\n\n**In NestJS.** nestjs-i18n has resolvers (header, query, cookie) and does this well within HTTP;\npassing the language to outgoing calls and to `Content-Language` is the team's code.\n\n**What Leyyo offers.** `@CallerLanguage` of `@leyyo/caller-language` negotiates the tag through\nthe language policy of `@leyyo/core` and sets the call's language (`callLanguage`).\n\n**What it brings.**\n\n- Error answers come in the caller's language, `Content-Language` carries it, and outgoing calls\n  pass it on.\n- Regions, scripts and custom locales (`pt-BR`, `en-x-foo-bar`) once `@leyyo/i18n-locale` is\n  attached, decided in one place.",
           "labels": [{ "id": "caller-u18", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3748,7 +3748,7 @@
           "slug": "caller-u19",
           "title": "Signed cookies with secure defaults",
           "isPlanned": true,
-          "line": 239,
+          "line": 244,
           "body": "**Situation.** Every cookie a service sets should be `Secure`, `HttpOnly` and `SameSite=Lax`\nunless it says otherwise, and signed cookies must survive a rotation of the secret.\n\n**In NestJS.** cookie-parser reads and verifies; every `res.cookie(...)` repeats its options.\n\n**What Leyyo offers.** `@leyyo/caller-cookie`: `@CallerCookie()` reads `plain` and `signed`\ncookies into `HTTP_COOKIES`; `cookieJar` sets cookies with the section's defaults, and\n`CALLER_COOKIE_SECRETS` lists secrets newest first, each one verifying.\n\n```ts\ncookieJar.set(ctx, 'theme', 'dark', { maxAge: 86_400 }); // Secure, HttpOnly, SameSite=Lax\ncookieJar.setSigned(ctx, 'session', sessionId);\n```\n\n**What it brings.**\n\n- A forgotten option cannot ship an insecure cookie; the defaults apply even with\n  `CALLER_COOKIE=off`.\n- Secrets rotate without logging everyone out.\n- A WebSocket message reads the cookies of its upgrade request.",
           "labels": [{ "id": "caller-u19", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3757,7 +3757,7 @@
           "slug": "caller-u20",
           "title": "Sessions kept in the database, safely (2026-11-14)",
           "isPlanned": false,
-          "line": 264,
+          "line": 269,
           "body": "**Situation.** Sessions must survive a restart and be shared by every pod. A logout running at the\nsame time as a slow request must not be undone when that request saves the session.\n\n**In NestJS.** express-session with a store package (connect-redis, connect-mongo), configured as\nExpress middleware; HTTP only. A store keeping sessions in Redis alone loses them on a restart.\n\n**What Leyyo offers.** `@leyyo/caller-session`, with the id in a signed cookie and the values in\nthe system records of a record store (`@leyyo/caller-session-records`, the table\n`leyyo_caller_sessions` on any database of the record stores; in memory for tests):\n\n```ts\npipeline.use(registry.get(CallerSession));\nSessionRecords.create().configure({ store: 'main' }).attach();\n\nconst session = sessions.of(ctx);\nsession.set('cart', items);\nsession.regenerate(); // a new id after a sign-in\nsession.destroy(); // sign-out\n```\n\n**What it brings.**\n\n- A loaded session is written back only while the store still has it, so a concurrent logout\n  wins.\n- Ended sessions are swept by the database's clock, the same moment on every pod; the memory store\n  is bounded and warns outside a local run.\n- A client that drops its cookie on every call never gets a session id counted for it: a new\n  session's id is the caller's only once something is written into it.\n- With `CALLER_COOKIE=off` sessions refuse every call, instead of trusting unsigned ids.\n- `caller.sessionId` follows `regenerate()` and `destroy()`; a token's session id wins.\n- A rolling session still ends `CALLER_SESSION_MAX_LIFETIME_MS` (seven days) after it was made,\n  however often it is used; `regenerate()` keeps its creation time. express-session has no\n  absolute lifetime: a team keeps a creation time in the session and checks it itself.",
           "labels": [
             {
@@ -3781,7 +3781,7 @@
           "slug": "caller-u21",
           "title": "CSRF tokens bound to the session (2026-11-13)",
           "isPlanned": true,
-          "line": 302,
+          "line": 307,
           "body": "**Situation.** Routes called by browsers with cookies need CSRF protection, also for plain HTML\nforms that cannot send a header, and a token planted from a sibling subdomain must not work.\n\n**In NestJS.** csrf-csrf (double submit, with session binding through a getter) is a good\ncommunity package; reading the token from a form field and giving it to a template is the team's\ncode.\n\n**What Leyyo offers.** `@CallerCsrf()` of `@leyyo/caller-csrf`: a double-submit token in a signed\n`__Host-csrf` cookie, sent back in the `Csrf-Token` header or the `_csrf` form field, and bound to\n`caller.sessionId` when the call has one. The page gets it from the context.\n\n```ts\n@Post('/orders')\n@CallerCsrf()\ncreate(input: NewOrderDto): Promise<OrderDto> { ... }\n```\n\n```html\n<input type=\"hidden\" name=\"_csrf\" value=\"{{#context}}leyyo.caller.Csrf.token{{/context}}\" />\n```\n\n**What it brings.**\n\n- A token of another session is refused; the `__Host-` cookie cannot be set from a subdomain.\n- Forms and scripts work the same way; the header wins when both are sent.\n- No package depends on the template engine: the token is a context field marked `render`.",
           "labels": [{ "id": "caller-u21", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3790,7 +3790,7 @@
           "slug": "caller-u22",
           "title": "Cookies and CSRF tokens on a key ring that rotates (2026-11-18)",
           "isPlanned": true,
-          "line": 333,
+          "line": 338,
           "body": "**Situation.** A session cookie signed with a secret is readable by the browser (and by whatever\nreads its storage), and the secret is one value that someone has to rotate by hand. A team wants\nthe cookie unreadable and its keys rotated on their own, without logging everyone out.\n\n**In NestJS.** cookie-parser signs with secrets; encryption means express-session's store or a\nhand-written cipher around `res.cookie`, and the key rotation is the team's own work. ASP.NET Core\ndoes it with its Data Protection API.\n\n**What Leyyo offers.** When `@leyyo/protect` is set up (an optional peer: imported by the\napplication, a key store, `PROTECT_MASTER_KEYS`), `cookieJar.setSigned` encrypts the value with\nthe key ring for the purpose `caller.cookie` and the cookie's name (`p:<payload>`), and the CSRF\ntoken is bound to its session through the purpose `caller.csrf`. Nothing else changes in the code.\n\n```ts\nimport { ProtectEntity } from '@leyyo/protect-entity';\n\nProtectEntity.create().configure({ store: 'main' }).attach();\ncookieJar.setSigned(ctx, 'sid', sessionId); // p:<AES-256-GCM payload>, unreadable in the browser\n```\n\n**What it brings.**\n\n- The browser sees no session id, user id or cart in a cookie, and a value cannot be moved from\n  one cookie to another.\n- Keys rotate every 90 days on their own; old cookies keep working until their key is revoked.\n- Moving from secrets to the key ring logs nobody out: `s:` cookies and HMAC-bound CSRF tokens of\n  `CALLER_COOKIE_SECRETS` are still read while the secrets stay set.\n- Without `@leyyo/protect` nothing is loaded and the secrets work as before.",
           "labels": [{ "id": "caller-u22", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3799,7 +3799,7 @@
           "slug": "caller-u23",
           "title": "Rate limits on every transport (2026-11-14)",
           "isPlanned": true,
-          "line": 366,
+          "line": 371,
           "body": "**Situation.** A login route allows five attempts a minute per IP; the whole API allows a hundred\ncalls a minute per user; GraphQL, WebSocket messages and gRPC calls must count too, and every pod\nmust count together.\n\n**In NestJS.** `@nestjs/throttler` is native, with named limits and a storage interface; Redis\nstorage is a community package. GraphQL and WebSocket need a guard that overrides\n`getRequestResponse`, gRPC has no ready support, and slowing down (rather than refusing) is\nexpress-slow-down, HTTP only.\n\n**What Leyyo offers.** `@RateLimit` of `@leyyo/caller-limit`, on `rate-limiter-flexible`: the\nsame check for HTTP, GraphQL, WebSocket messages and gRPC, counted by IP, user, client, session\nor a function of the call, in memory or in Redis.\n\n```ts\npipeline.use(registry.get(RateLimit)); // every call, CALLER_LIMIT_* settings, bucket 'app'\n\n@Post('/login')\n@RateLimit({ points: 5, windowMs: 60_000, by: 'ip', delayAfter: 3, delayMs: 200 })\nlogin(input: LoginDto): Promise<TokenDto> { ... }\n\nrateLimiter.useRedis({ client: redis }); // ioredis; isNodeRedis: true for node-redis\n```\n\n**What it brings.**\n\n- `RateLimit-Policy` and `RateLimit` headers (the IETF draft's structured form), 429 with\n  `Retry-After`; outside HTTP the error has `retryAfterSeconds`.\n- When Redis fails, the instance's own counters take over until it is back.\n- Callers that cannot be told apart follow `CALLER_LIMIT_ANONYMOUS` (`by-ip` by default), so one\n  client cannot use up the limit of every anonymous caller.\n- A wrong setting fails the config load, not a call.",
           "labels": [{ "id": "caller-u23", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3808,7 +3808,7 @@
           "slug": "caller-u231",
           "title": "Rate limits a client cannot multiply (2026-11-27)",
           "isPlanned": false,
-          "line": 402,
+          "line": 407,
           "body": "**Situation.** A login or OTP route allows five attempts a minute per caller. The attacker's\nhost has a routed IPv6 /64 (common at home and in clouds) and sends each attempt from a new\naddress of it, or sends a new random session cookie with each attempt to a route counted by\nsession.\n\n**In NestJS.** `@nestjs/throttler` keys on `req.ip` as it is, so every IPv6 address is a new\ntracker unless `getTracker` is overridden by hand; a session-keyed tracker takes the cookie as\nthe client sends it. express-rate-limit 8 masks IPv6 with `ipv6Subnet` (56 by default).\n\n**What Leyyo offers.** `@RateLimit` keys an IPv6 caller by its /64 (`CALLER_LIMIT_IPV6_PREFIX`),\nand `@CallerSessionId()` writes only the id of a session the store has, so a made-up id is counted\nby its IP.\n\n```ts\npipeline.use(registry.get(CallerIp));\npipeline.use(registry.get(CallerSessionId));\n\n@Post('/otp')\n@RateLimit({ points: 5, windowMs: 60_000, by: 'session' }) // unknown sessions: by their IP\nverify(input: OtpDto): Promise<void> { ... }\n```\n\n```dotenv\nCALLER_LIMIT_IPV6_PREFIX=56 # also group the subnets of a site\n```\n\n**What it brings.**\n\n- Rotating addresses inside one /64 stay one caller, and the counters grow per /64, not per\n  address.\n- IPv4 addresses and IPv6 addresses that carry one (mapped, translated, compatible) are counted whole.\n- Random or ended session ids get no counter; the call is counted by its IP.",
           "labels": [
             {
@@ -3902,7 +3902,7 @@
           "slug": "caller-u24",
           "title": "Renewing the CSRF token after a sign-in on its own (2026-11-24)",
           "isPlanned": false,
-          "line": 443,
+          "line": 448,
           "body": "**Situation.** A sign-in changes the session (a new id against session fixation), so the CSRF\ntoken the page holds, bound to no or the old session, no longer fits: the next call that changes\nsomething would be refused with 403. A sign-out leaves a token bound to a session that is gone.\n\n**In NestJS.** With csrf-csrf the sign-in handler generates a new token itself after\n`req.session.regenerate()`, overwriting the old one; a handler that forgets it ships a login that\nbreaks the next form.\n\n**What Leyyo offers.** `regenerate()` and `destroy()` of `@leyyo/caller-session` tell\n`sessionChanges` of `@leyyo/caller`, and `@leyyo/caller-csrf` renews its token for the new\nsession (unbound after `destroy()`), in its cookie and `csrfContext.token`.\n\n```ts\n@Post('/login')\n@CallerCsrf()\nasync login(input: LoginDto, ctx: HandlerContext): Promise<{ csrfToken: string }> {\n  await signIn(input, ctx); // sessions.of(ctx).regenerate(), ...\n  return { csrfToken: csrfGuard.token(ctx) }; // the token regenerate() renewed\n}\n```\n\n**What it brings.**\n\n- No sign-in or sign-out can forget the renewal; the two packages still do not import each other.\n- An explicit `csrfGuard.renew(ctx)` after it is harmless: the last token wins. It is still needed\n  when the session moves another way (the session of a token).\n- Without `CALLER_COOKIE_SECRETS` or `@leyyo/protect`, `regenerate()` fails at once with\n  `leyyo.caller.cookie.no-secret`, instead of a sign-in whose next call is refused.",
           "labels": [
             {
@@ -3933,7 +3933,7 @@
           "slug": "caller-u25",
           "title": "Time limits on session and limit stores (2026-11-24)",
           "isPlanned": false,
-          "line": 476,
+          "line": 481,
           "body": "**Situation.** A database or a Redis that hangs, rather than fails, must not take the service\nwith it: the session sweep must not stop for good, a call must not wait on a rate-limit counter,\nand a call whose work is done must not answer 5xx because its session could not be written.\n\n**In NestJS.** express-session saves the session before it ends the answer, so a store that\nhangs holds the answer and a store error reaches the error handler; time limits are the store\npackage's business. `@nestjs/throttler` with a Redis storage waits as long as the client does;\nthe insurance limiter of `rate-limiter-flexible` helps only when Redis fails, not when it hangs.\n\n**What Leyyo offers.** Time limits with defaults, and a save that never fails a finished call:\n\n| Key                               | Default | What                                                    |\n| --------------------------------- | ------- | ------------------------------------------------------- |\n| `CALLER_SESSION_SWEEP_TIMEOUT_MS` | `30000` | a sweep past it is given up; the next one runs          |\n| `CALLER_LIMIT_REDIS_TIMEOUT_MS`   | `1000`  | a counter past it is counted by the instance; `0`: none |\n\n**What it brings.**\n\n- A store that hangs once never stops the sweeps; the timeout is logged.\n- A Redis that hangs never holds the calls: the instance counts them, with a warning.\n- A session that cannot be saved after the handler is logged as an error; the call keeps its\n  answer.",
           "labels": [
             {
@@ -3971,7 +3971,7 @@
           "slug": "caller-u26",
           "title": "Sessions behind a cache (planned, todo [7])",
           "isPlanned": true,
-          "line": 503,
+          "line": 508,
           "body": "**What Leyyo plans.** The session store behind the platform's cache-aside layer with a negative\ncache, so a busy service reads its sessions from the cache and an unknown session id does not\nreach the database again and again.",
           "labels": [{ "id": "caller-u26", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3980,7 +3980,7 @@
           "slug": "caller-u27",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 511,
+          "line": 516,
           "body": "Reading the user agent (`ua-parser-js`, kept on the MIT 1.x line), the reference data of\ncountries, currencies and time zones (`@leyyo/caller-geo` wraps `i18n-iso-countries`,\n`currency-codes`, `country-to-currency` and `countries-and-timezones`, with `IsCountry`,\n`IsCurrency` and `IsTimeZone` validators): a Nest team uses the same libraries directly. Leyyo's\ngain there is the shared `caller` context and one copy of each library per process.",
           "labels": [{ "id": "caller-u27", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -3989,7 +3989,7 @@
           "slug": "caller-u275",
           "title": "A repeated request runs once (`Idempotency-Key`, 2026-12-02)",
           "isPlanned": false,
-          "line": 521,
+          "line": 526,
           "body": "**Situation.** A client posts a payment, the connection drops before the answer, and the client\nsends it again. Without a guard the order is placed twice; with a guard that only checks \"seen\nbefore\", the retry gets nothing useful back, and two pods that see the retry and the original at\nthe same moment both run it.\n\n**In NestJS.** Nothing built in: a hand-written interceptor around a Redis `SET NX`, or a\ncommunity package that keeps answers in a cache. Neither tells a retry with another body from a\nreal retry, holds a running request across pods with a lease, or keeps personal data out of the\nstored answer.\n\n**What Leyyo offers.** `@Idempotent()` of `@leyyo/caller-idempotency` on a route: the first call\nwith a key runs under a lease of `@leyyo/lock`, its answer (a success or a 4xx) is kept in a durable\nstore for 24 hours, and a repeat with the same body and route parameters gets it again with\n`Idempotent-Replayed: true`.\n\n```ts\nimport { idempotency, Idempotent } from '@leyyo/caller-idempotency';\n\nIdempotencyRecords.create().configure({ store: 'main' }).attach(); // a durable store; memory in tests\nLockRecords.create().configure({ store: 'main' }).attach();\n\n@Post('/payments')\n@Idempotent({ required: true })\npay(input: PaymentInput): Promise<PaymentDto> { ... }\n```\n\n**What it brings.**\n\n- A retry gets the first answer again, its status, `Location` and body, so the client can go on.\n- Another body with the same key is 422 `IdempotencyKeyReusedError`; a repeat while the first\n  still runs is 409 `IdempotencyKeyRunningError` with `Retry-After`, on every pod at once.\n- A pod that dies while it runs does not lock the key for a day: the key is taken over once its\n  lease ended.\n- A 5xx frees the key, so the client's retry runs again; a 4xx is kept, so a refused request stays\n  refused.\n- Keys are scoped by tenant, caller and route: two users who pick the same key never meet.\n- `@Pii` fields of the stored answer are encrypted with `@leyyo/protect`; the store never holds\n  them in clear, and the replay is whole.\n\n**Why it is shaped this way.** The lock and the record are two things: the lease says who runs now\n(and ends by itself when a pod dies), the record says what the answer was, written with a\nrevision check, so a late answer of a dead pod never overwrites the one that took over.",
           "labels": [
             {
@@ -4111,7 +4111,7 @@
           "slug": "caller-u292",
           "title": "A client sees its quota before it runs out (`RateLimit`, 2026-12-02)",
           "isPlanned": false,
-          "line": 572,
+          "line": 577,
           "body": "**Situation.** A client of a public API calls in bursts. It learns about the limit only from a\n429, so it backs off too late, or it guesses a pause. Libraries that read the headers expect the\nIETF names, not each server's own.\n\n**In NestJS.** `@nestjs/throttler` writes `X-RateLimit-Limit`, `X-RateLimit-Remaining` and\n`X-RateLimit-Reset`, the names of no standard; the draft's `RateLimit-Policy` and `RateLimit`\nare written by hand.\n\n**What Leyyo offers.** `@RateLimit` writes the headers of the IETF draft \"RateLimit header fields\nfor HTTP\" (draft-ietf-httpapi-ratelimit-headers-12) on every counted answer:\n`RateLimit-Policy: \"app\";q=100;w=60` and `RateLimit: \"app\";a=99;w=42`, with `Retry-After` on the\nrefused one.\n\n**What it brings.**\n\n- A client knows its quota and how long until the window ends on every answer, and slows down\n  before the 429.\n- A call counted by the app's limit and its route's lists both policies.\n- The headers name no class, method, IP or user: a route's own bucket is `route`, and there is no\n  partition key.\n\n**Why it is shaped this way.** The draft lets a server send the fields on every answer or only\nnear the limit (5.1). Every answer: two short headers cost nothing next to a call, and a client\nthat sees them only near the limit cannot tell \"far from it\" from \"no limit\".",
           "labels": [
             {
@@ -4149,7 +4149,7 @@
           "slug": "caller-u293",
           "title": "A cross-site request refused without a token (Fetch Metadata, 2026-12-02)",
           "isPlanned": false,
-          "line": 601,
+          "line": 606,
           "body": "**Situation.** A single-page app posts to its own API with a cookie session. The double-submit\ntoken works, but every call has to carry it, and a page that forgot it gets a 403 that looks like\nan attack.\n\n**In NestJS.** `csurf` is deprecated; the tokens are a community package (`csrf-csrf`), and Fetch\nMetadata is a hand-written middleware.\n\n**What Leyyo offers.** `@CallerCsrf()` reads the browser's `Sec-Fetch-Site` first: a call of the\npage's own origin passes without a token, a cross-site one that changes something is refused with\n`CrossSiteRequestError` (403), and the rest (a sibling subdomain, an old browser, another client)\nfalls back to the token.\n\n**What it brings.**\n\n- The classic CSRF, a form or a script on another site posting with the user's cookie, is refused\n  by a header no page can forge, also when a token leaked.\n- Same-origin calls need no token.\n- A partner origin can be let through to the token check (`CALLER_CSRF_CROSS_SITE_ORIGINS`).",
           "labels": [
             {
@@ -4194,7 +4194,7 @@
           "slug": "caller-u294",
           "title": "The real browser behind a reduced User-Agent (Client Hints, 2026-12-02)",
           "isPlanned": false,
-          "line": 624,
+          "line": 629,
           "body": "**Situation.** Chrome freezes its `User-Agent`: the minor version is `0.0.0`, Android devices are\nall `K`, and Edge, Opera and Brave look like Chrome. Statistics and support screens show the wrong\nbrowser and miss phones.\n\n**In NestJS.** Nothing built in; a UA parser in an interceptor, the hints read by hand.\n\n**What Leyyo offers.** `@CallerAgent()` reads `Sec-CH-UA`, `Sec-CH-UA-Platform` and\n`Sec-CH-UA-Mobile` next to `User-Agent`: the significant brand, the platform and the mobile flag\nwin over the reduced agent.\n\n**What it brings.**\n\n- `caller.browser` is `Edge` for Edge, `caller.os` the real platform, `caller.deviceType` `mobile`\n  for a phone behind `Android 10; K`.\n- No `Accept-CH`, so no high-entropy hints are asked for: no new fingerprinting surface.",
           "labels": [
             {
@@ -4232,7 +4232,7 @@
           "slug": "caller-u295",
           "title": "The caller's own time zone (`Timezone`, 2026-12-02)",
           "isPlanned": false,
-          "line": 644,
+          "line": 649,
           "body": "**Situation.** A report shows \"today\" or a reminder fires at 9:00 in the user's time. The zone of\nthe IP is a guess that is wrong behind a VPN, a mobile network or a travelling user; the app knows\nthe real one.\n\n**In NestJS.** Nothing built in; the app sends a custom header and every handler reads and checks\nit.\n\n**What Leyyo offers.** `@CallerLanguage()` reads a `Timezone` header with an IANA name into\n`caller.timeZone`, checked against the runtime's time zone data, and marks it\n`caller.isTimeZoneStated`; `@CallerIp()` never replaces it with the IP's guess.\n\n**What it brings.**\n\n- One place for the caller's zone, `caller.timeZone`, whichever middleware wrote it.\n- A value that is not a known zone (an offset, a typo, an injection attempt) is ignored, never\n  stored or passed on.",
           "labels": [
             {
@@ -4266,7 +4266,7 @@
                   "name": "the zone of the IP never replaces the one the caller stated in Timezone",
                   "package": "@leyyo/caller-ip",
                   "file": "workspaces/ip/test/ip.test.ts",
-                  "line": 406
+                  "line": 423
                 }
               ]
             }
@@ -4277,7 +4277,7 @@
           "slug": "caller-u426",
           "title": "The other currencies, units and zones of a value, filled on save (`wideFiller`, 2026-12-23)",
           "isPlanned": false,
-          "line": 665,
+          "line": 670,
           "body": "**Situation.** An order is entered as 1250.50 TRY, 3 km, due at 01:30 in Istanbul; the list shows\nit in USD and EUR, in miles, in New York time, and a report sums `values.USD`. A front end that\nsends those numbers itself can send any number.\n\n**In NestJS.** Nothing built in; each service multiplies by a rate with `Math.round(x * 100) / 100`\n(1.005 becomes 1.00) and formats zones with a date library of its choice.\n\n**What Leyyo offers.** `wideFiller.fillMoney`, `fillUnit` and `fillDate` of `@leyyo/caller-geo`\ntake the value as the client sent it, drop its `values`, and fill them again: the amount in the\n`selected` currencies at the rates the service gives, the units from its unit lookup, the moment in\nthe IANA zones.\n\n**What it brings.**\n\n- A client cannot set a derived value: whatever `values` it sent is never read.\n- Money is converted in exact decimals and rounded once, half away from zero, to the minor unit of\n  each currency (ISO 4217: `JPY` 0, `KWD` 3); no service repeats the float mistake.\n- The offset of a zone is the one it has at that moment, daylight saving time included, from the\n  engine's own time zone data.",
           "labels": [
             {
@@ -4336,7 +4336,7 @@
           "slug": "caller-u427",
           "title": "A wide value that cannot be filled is refused, by kind (`wideFiller`, 2026-12-23)",
           "isPlanned": false,
-          "line": 689,
+          "line": 694,
           "body": "**Situation.** A client sends `\"try\"` as the currency, `+03:00` as the time zone or 30 February as\nthe day; the rate service has no rate for a currency yet; a developer lists a unit in `selected`\nthat the lookup lacks.\n\n**In NestJS.** Each service decides; often a `NaN` or `Invalid Date` is stored.\n\n**What Leyyo offers.** One error class per kind: `InvalidWideValueError` (422) with the widget and\nthe part that is wrong, `WideRateMissingError` (503) with the two currencies, and a\n`DeveloperError` with a fix for a wrong `selected`, `precision` or unit factor.\n\n**What it brings.**\n\n- Nothing half-filled is stored: a value is filled whole or the save fails.\n- The user's mistake, the missing rate and the developer's mistake are told apart by class, and the\n  error never carries the entered value.",
           "labels": [
             {
@@ -4381,7 +4381,7 @@
           "slug": "caller-u490",
           "title": "Logging a person out everywhere (`userSignOut`, 2026-12-26)",
           "isPlanned": false,
-          "line": 709,
+          "line": 714,
           "body": "**Situation.** A phone is stolen, a password was changed or someone left the company: every session\nof the person must end now, on every device, and a page that is open must stop getting live data.\n\n**In NestJS.** express-session finds a session by its id only; a team keeps its own index of\nsessions per user, deletes them in a loop and disconnects the sockets of each gateway through the\nadapter of its WebSocket library.\n\n**What Leyyo offers.**\n\n```ts\nawait userSignOut.everywhere(user.id); // { sessions: 3, 'websocket-connections': 1 }\n```\n\n**What it brings.**\n\n- One call for the sessions of every store and the WebSocket connections of every pod; the packages\n  register themselves.\n- The sessions go first, so a client that connects again at once is refused.\n- A call that runs meanwhile never writes its session back.\n- A part that fails never hides: the others still end, and the call fails so it is tried again.",
           "labels": [
             {

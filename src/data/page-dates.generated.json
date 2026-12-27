@@ -26,8 +26,8 @@
     "/behind-a-gateway/": {
       "title": "Behind a gateway",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1797987588
+      "updated": "2026-12-27",
+      "at": 1798330581
     },
     "/billing/": {
       "title": "Billing",
@@ -123,7 +123,7 @@
       "title": "Common mistakes",
       "published": "2026-11-22",
       "updated": "2026-12-27",
-      "at": 1798323385
+      "at": 1798330581
     },
     "/config/": {
       "title": "Config",
@@ -621,7 +621,7 @@
       "title": "Measured: A migration after a schema change",
       "published": "2026-12-03",
       "updated": "2026-12-27",
-      "at": 1798329777
+      "at": 1798329853
     },
     "/measured-mistakes/": {
       "title": "Measured: Mistakes",
@@ -680,8 +680,8 @@
     "/measured-soak/": {
       "title": "Measured: A soak test: an hour of steady load",
       "published": "2026-12-12",
-      "updated": "2026-12-24",
-      "at": 1798089320
+      "updated": "2026-12-27",
+      "at": 1798330581
     },
     "/measured-soft-delete/": {
       "title": "Measured: Soft delete and restore",
@@ -801,7 +801,7 @@
       "title": "Package status",
       "published": "2026-11-25",
       "updated": "2026-12-27",
-      "at": 1798329777
+      "at": 1798330581
     },
     "/packages/": {
       "title": "Packages",
@@ -866,8 +866,8 @@
     "/reading-headers/": {
       "title": "Reading headers",
       "published": "2026-11-22",
-      "updated": "2026-12-23",
-      "at": 1797987588
+      "updated": "2026-12-27",
+      "at": 1798330581
     },
     "/records/": {
       "title": "Records",

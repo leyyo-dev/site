@@ -203,7 +203,8 @@ class RideController {
     return { rideId: 'r-1042', endedAt };
   }
 }
-${APP('RideController')}
+// .env: CALLER_IP_GEO=true (the zone of the address; off by default)
+${APP('RideController', '{ CALLER_IP_GEO: true }')}
 
 // The Velo app on her phone, through the roaming SIM's address
 const phone = await request('/rides/r-1042', { ip: '8.8.8.8', headers: { timezone: 'Europe/Berlin' } });
@@ -571,7 +572,7 @@ await app.stop(); // hide`,
     id: 'ip',
     label: '@CallerIp: the address behind the proxies you trust',
     summary:
-      "`@CallerIp` takes the client address from `X-Forwarded-For` (or `Forwarded`, RFC 7239) only when the connection comes from a proxy of `CALLER_IP_TRUSTED_PROXIES`; anyone else can write that header, so from anyone else the connection’s own address counts. It walks the header from the right and stops at the first hop that is not a trusted proxy, so `1.2.3.4, 8.8.8.8` through the load balancer is still `8.8.8.8`. Through it, `192.0.2.10` is a known address (`isKnownIp`) and `198.51.100.7` a VPN (`isVpn`); a documentation address such as `203.0.113.9` has no country. The address gives `caller.country` and `caller.timeZone` (never over a zone the caller stated in its `Timezone` header, see `@CallerLanguage` above; geoip-lite, about 100 MB, loaded on the first lookup), and `caller.isKnownIp` / `caller.isVpn` from `CALLER_IP_KNOWN` / `CALLER_IP_VPN`. The address is personal data: masked in logs, never propagated, never read from the query. A rate limit that counts by address (`@RateLimit({ by: 'ip' })`) takes this one: an IPv6 address by its first 64 bits, and one that carries an IPv4 address, mapped (`::ffff:192.0.2.1`), translated (`::ffff:0:192.0.2.1`) or compatible (`::192.0.2.1`), as that IPv4 address, so such callers never share one counter. `caller.ip` itself is that IPv4 address, in all three forms: the peer, every forwarded hop, the client header and the entries of the lists (`::10.0.0.0/104` is `10.0.0.0/8`) are read in one form, `ipAddress.normalize` of `@leyyo/caller`, so the address, the lists, the country and the limit never disagree about who called. `::` and `::1` stay as they are.",
+      "`@CallerIp` takes the client address from `X-Forwarded-For` (or `Forwarded`, RFC 7239) only when the connection comes from a proxy of `CALLER_IP_TRUSTED_PROXIES`; anyone else can write that header, so from anyone else the connection’s own address counts. It walks the header from the right and stops at the first hop that is not a trusted proxy, so `1.2.3.4, 8.8.8.8` through the load balancer is still `8.8.8.8`. Through it, `192.0.2.10` is a known address (`isKnownIp`) and `198.51.100.7` a VPN (`isVpn`); a documentation address such as `203.0.113.9` has no country. With `CALLER_IP_GEO=true` (off by default since caller-ip 2.0.20; the lookup holds about 104 MiB) the address gives `caller.country` and `caller.timeZone` (never over a zone the caller stated in its `Timezone` header, see `@CallerLanguage` above; geoip-lite, about 100 MB, loaded on the first lookup), and `caller.isKnownIp` / `caller.isVpn` from `CALLER_IP_KNOWN` / `CALLER_IP_VPN`. The address is personal data: masked in logs, never propagated, never read from the query. A rate limit that counts by address (`@RateLimit({ by: 'ip' })`) takes this one: an IPv6 address by its first 64 bits, and one that carries an IPv4 address, mapped (`::ffff:192.0.2.1`), translated (`::ffff:0:192.0.2.1`) or compatible (`::192.0.2.1`), as that IPv4 address, so such callers never share one counter. `caller.ip` itself is that IPv4 address, in all three forms: the peer, every forwarded hop, the client header and the entries of the lists (`::10.0.0.0/104` is `10.0.0.0/8`) are read in one form, `ipAddress.normalize` of `@leyyo/caller`, so the address, the lists, the country and the limit never disagree about who called. `::` and `::1` stay as they are.",
     examples: [
       {
         id: 'headers-ip',
@@ -619,8 +620,8 @@ class WhereController {
 }
 
 // .env: CALLER_IP_TRUSTED_PROXIES=10.0.0.0/8, CALLER_IP_KNOWN=192.0.2.0/24 (the office),
-//       CALLER_IP_VPN=198.51.100.0/24
-${APP('WhereController', "{ CALLER_IP_TRUSTED_PROXIES: '10.0.0.0/8', CALLER_IP_KNOWN: '192.0.2.0/24', CALLER_IP_VPN: '198.51.100.0/24' }")}
+//       CALLER_IP_VPN=198.51.100.0/24, CALLER_IP_GEO=true (the country and the zone; off by default)
+${APP('WhereController', "{ CALLER_IP_TRUSTED_PROXIES: '10.0.0.0/8', CALLER_IP_KNOWN: '192.0.2.0/24', CALLER_IP_VPN: '198.51.100.0/24', CALLER_IP_GEO: true }")}
 
 const viaLoadBalancer = await request('/where', { ip: '10.0.0.5', headers: { 'x-forwarded-for': '8.8.8.8' } });
 out('viaLoadBalancer.body', viaLoadBalancer.body);
@@ -1142,7 +1143,7 @@ class StockController {
 // .env: CALLER_GATEWAY_TRUSTED_PROXIES=10.0.12.0/24, CALLER_IP_TRUSTED_PROXIES="10.0.0.5; 10.0.12.0/24",
 //       CALLER_IP_VPN=198.51.100.0/24
 pipeline.use(registry.get(CallerFromGateway)).use(registry.get(CallerIp));
-${APP('StockController', "{ CALLER_GATEWAY_TRUSTED_PROXIES: '10.0.12.0/24', CALLER_IP_TRUSTED_PROXIES: '10.0.0.5; 10.0.12.0/24', CALLER_IP_VPN: '198.51.100.0/24', CALLER_IP_GEO: false }")}
+${APP('StockController', "{ CALLER_GATEWAY_TRUSTED_PROXIES: '10.0.12.0/24', CALLER_IP_TRUSTED_PROXIES: '10.0.0.5; 10.0.12.0/24', CALLER_IP_VPN: '198.51.100.0/24' }")}
 
 const headers = {
   caller: 'device-type=mobile, browser="Mobile Safari", is-vpn=?1',
