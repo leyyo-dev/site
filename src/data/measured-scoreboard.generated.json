@@ -8395,10 +8395,10 @@
       "nestRow": "-",
       "nestKind": "documented",
       "ahead": "nest",
-      "margin": "clear",
-      "figure": "199 in 13 files vs 126 in 9",
+      "margin": "slight",
+      "figure": "153 in 12 files vs 126 in 9",
       "tests": "-",
-      "tested": "2026-12-04, core 2.0.167"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "hung-downstream-code-official",
@@ -8411,9 +8411,9 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "slight",
-      "figure": "186 in 12 files vs 154 in 9",
+      "figure": "175 in 12 files vs 154 in 9",
       "tests": "-",
-      "tested": "2026-12-25, core 2.0.298"
+      "tested": "2026-12-27, core 2.0.319"
     },
     {
       "id": "hung-downstream-refused-log",
