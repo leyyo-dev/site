@@ -29,5 +29,5 @@ export const COMMAND: CliCommand = {
       commands: ['leyyo clean --dry-run', 'leyyo clean'],
     },
   ],
-  related: ['build', 'caches'],
+  related: ['build', 'cache'],
 };

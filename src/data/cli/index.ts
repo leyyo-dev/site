@@ -6,7 +6,7 @@
  * Plain TypeScript with type imports only, so Node.js reads it as it is (type stripping).
  */
 import type { CliCategory, CliCommand } from './types.ts';
-import { COMMAND as caches } from './caches.ts';
+import { COMMAND as cache } from './cache.ts';
 import { COMMAND as eslint } from './eslint.ts';
 import { COMMAND as dev } from './dev.ts';
 import { COMMAND as migrate } from './migrate.ts';
@@ -51,7 +51,7 @@ export const CLI_COMMANDS: readonly CliCommand[] = [
   all,
   allPublish,
   bump,
-  caches,
+  cache,
   codemod,
   commit,
   convert,

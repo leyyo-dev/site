@@ -113,7 +113,7 @@ function clean(text, work, maxLines) {
     .map((l) => l.replace(/^(added \d+ packages?|up to date) in [\d.]+m?s/, '$1').replace(/"durationMs":\d+(\.\d+)?/g, '"durationMs":…'))
     // How long a test took (Vitest's lines of a file and a test).
     .map((l) => l.replace(/^(\s*✓ .*?) \d+ms$/, '$1'))
-    // The caches of the machine (`leyyo caches`): their sizes and counts grow with every run.
+    // The caches of the machine (`leyyo cache`): their sizes and counts grow with every run.
     .map((l) => (/leyyo\.cli\.Cli  (compile cache|leyyo temp folders) /.test(l) ? l.replace(/(size|staleSize)="[^"]*"/g, '$1="…"').replace(/ (count|stale)=\d+/g, ' $1=…') : l))
     .map((l) => l.replace(/\s+$/, ''));
   while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();

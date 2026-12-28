@@ -6,11 +6,12 @@ export const COMMAND: CliCommand = {
   category: 'release',
   order: 132,
   summary:
-    'Registers what the built packages define (texts, config fields, secrets, enums, errors, schemas) with a server, once per release; or writes the text catalogs as files.',
+    'Registers what the built packages define (texts, config fields, secrets, enums, errors, schemas) with a server, once per release; or writes them into files.',
   usage: [
     'leyyo sync <kind>... [--dry-run | --check] [--url <server>] [-w <workspace>]',
     'leyyo sync --all [--dry-run | --check] [--url <server>]',
     'leyyo sync i18n --out <dir> [--languages en,tr]',
+    'leyyo sync <kind> --out <file>',
   ],
   details: [
     'A release defines things a server outside the service has to know: the texts a translator works on, the config fields an operator sets, the secrets a deployment must provide, and the enums, errors and schemas a portal or a client generator reads. `leyyo sync` tells that server, after the publish in the pipeline (`leyyo build`, `leyyo publish`, `leyyo sync --all`). Alone, `leyyo sync` lists the kinds.',
@@ -19,13 +20,14 @@ export const COMMAND: CliCommand = {
     'No secret leaves. A secret’s value or default is never sent. A config default that looks like a credential is not sent either; a warning names the field, which needs `@Secret()`.',
     '`--dry-run` shows the difference and `--check` fails on one; both only read. A line is `+` for what the server lacks, `~` for what is another there, `-` for what is no longer defined.',
     'The address comes from `--url`, else `LEYYO_SYNC_URL`, else `"leyyo": { "sync": "https://..." }` of the root package.json: `https`, or `http` to this machine only. The token comes from `LEYYO_SYNC_TOKEN` alone, never from a flag that would stay in the shell’s history, and is never printed. A server that does not know a kind answers 404: an error when the kind was named, a warning with `--all`.',
-    '`schemas` needs `@leyyo/doc` in the project (`leyyo add @leyyo/doc --dev`), whose `leyyo schemas` makes them from the built code: without it the kind is an error when it was named and a warning with `--all`. A class, a literal or an error without an FQN is not registered, since the server finds each by its FQN.',
-    '`leyyo sync i18n --out <dir> --languages en,tr` calls no server: it writes one file `{ version, name, type, data }` per catalog (`I18nCatalogFile` of `@leyyo/i18n`), with an empty text where none is known, for a translator to fill.',
+    'The kind `schema` comes with `@leyyo/doc` (`leyyo add @leyyo/doc --dev`), which makes the schemas from the built code: without it the kind is an error when it was named and a warning with `--all`. A class, a literal or an error without an FQN is not registered, since the server finds each by its FQN.',
+    "`leyyo sync i18n --out <dir> --languages en,tr` calls no server: it writes one file `{ version, name, type, data }` per catalog (`I18nCatalogFile` of `@leyyo/i18n`), with an empty text where none is known, for a translator to fill. `leyyo sync <kind> --out <file>` does the same for any other kind: the definitions as one JSON object by name, and no server is called (`leyyo sync schema --out schemas.json`: `{ kind: 'dto' | 'entity', schema }` by FQN). `--check` together with `--out` is refused.",
+    'The words are singular, like every word of the CLI: `enum`, `error`, `schema`. A kind may come with a package of the project; `leyyo sync --help` lists them with the package of each.',
   ],
   options: [
     {
       name: '<kind>...',
-      does: '`i18n`, `config`, `secret`, `enums`, `errors`, `schemas`; several at once',
+      does: '`i18n`, `config`, `secret`, `enum`, `error`, `schema`; several at once',
     },
     {
       name: '--all',
@@ -44,8 +46,8 @@ export const COMMAND: CliCommand = {
       does: 'the server; else `LEYYO_SYNC_URL`, else `leyyo.sync` of the root package.json',
     },
     {
-      name: '--out <dir>',
-      does: 'with `i18n`: writes the catalogs as files instead of calling a server',
+      name: '--out <dir | file>',
+      does: 'writes instead of calling a server: a folder of catalog files with `i18n`, one JSON file with any other kind',
     },
     {
       name: '--languages en,tr',
@@ -71,10 +73,10 @@ export const COMMAND: CliCommand = {
           'each config field: its section, environment keys, type, whether it is required, its default',
         ],
         ['`secret`', 'the same of each `@Secret()` field, without a default'],
-        ['`enums`', 'the exported literals and enums with their values'],
-        ['`errors`', 'the exported error classes: status, default message, params, base class'],
+        ['`enum`', 'the exported literals and enums with their values'],
+        ['`error`', 'the exported error classes: status, default message, params, base class'],
         [
-          '`schemas`',
+          '`schema`',
           'the exported DTOs and entities as JSON Schema 2020-12, with the fields of both sides (`readOnly`, `writeOnly`)',
         ],
       ],

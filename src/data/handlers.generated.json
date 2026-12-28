@@ -7,7 +7,7 @@
       },
       {
         "label": "booked.body",
-        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"NewRentalDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.hours, got string\",\n      \"params\": {\n        \"path\": \"$.hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798452039780,\n  \"correlation\": \"8cd5e367-144d-4750-aaec-f46175a25b38\"\n}"
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"NewRentalDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.hours, got string\",\n      \"params\": {\n        \"path\": \"$.hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798463198811,\n  \"correlation\": \"a97172f7-b798-4a9f-8729-110ef95d7caa\"\n}"
       },
       {
         "label": "wrong.status",

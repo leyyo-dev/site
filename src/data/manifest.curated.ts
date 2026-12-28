@@ -147,7 +147,7 @@ out('summary', summary);`,
     level: 'build',
     label: 'Who reads it',
     summary:
-      "One file, many readers, none of which runs the code. The CLI lists from it (`leyyo list errors`, `leyyo list routes`, `leyyo list config`: `listOf(word, manifests)` and `renderListing(listing, 'table' | 'json' | 'md')`), checks from it (`leyyo doctor`) and fills from it (`leyyo fill`). The packages that bring commands get it with their request (`leyyo openapi` of `@leyyo/doc-openapi`, `leyyo asyncapi`). The catalogs of this site (errors, config keys, literals, decorators of every package) are built from the published manifests. A running service reads its project group from it (`systemInfo.project`), since its image has no monorepo.",
+      "One file, many readers, none of which runs the code. The CLI lists from it (`leyyo list error`, `leyyo list route`, `leyyo list config`: `listOf(word, manifests)` and `renderListing(listing, 'table' | 'json' | 'md')`), checks from it (`leyyo doctor`) and fills from it (`leyyo fill`). The packages that bring commands get it with their request (`leyyo openapi` of `@leyyo/doc-openapi`, `leyyo asyncapi`). The catalogs of this site (errors, config keys, literals, decorators of every package) are built from the published manifests. A running service reads its project group from it (`systemInfo.project`), since its image has no monorepo.",
     examples: [
       {
         id: 'manifest-listing',
@@ -168,15 +168,15 @@ out('table', table.trimEnd().split('\\n'));`,
         id: 'manifest-listing-md',
         title: 'Paste the bike kinds into the partner docs',
         intro:
-          'The partner API docs list the bike kinds a partner may send, and they used to drift from the code. Now the docs pipeline runs `leyyo list literals --md` and pastes the Markdown in. The same listing from code:',
+          'The partner API docs list the bike kinds a partner may send, and they used to drift from the code. Now the docs pipeline runs `leyyo list literal --md` and pastes the Markdown in. The same listing from code:',
         kind: 'run',
         logs: false,
-        code: `// docs/tools/literals.ts: leyyo list literals --md
+        code: `// docs/tools/literals.ts: leyyo list literal --md
 import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
 ${RENTALS_DIR}
 
 const manifest = readManifest(rentalsDir);
-const markdown = renderListing(listOf('literals', [manifest])!, 'md');
+const markdown = renderListing(listOf('literal', [manifest])!, 'md');
 out('markdown', markdown.trimEnd().split('\\n'));`,
       },
     ],
@@ -193,15 +193,15 @@ out('markdown', markdown.trimEnd().split('\\n'));`,
         id: 'manifest-routes-config',
         title: 'Tell the gateway team the payment routes before the deploy',
         intro:
-          'The gateway team wanted the routes of the new payments service a week before it was deployed, to write their rules. `leyyo list routes` read them from the package. `paymentsDir` is the folder of `@velo/payments`: a contract `PaymentApi` on `/payments` (`GET /:paymentId`, `POST`) and a config section `PaymentsConfig` with the prefix `PAYMENTS` (`url`, `timeoutMs = 3000` and a secret `apiKey`), written by hidden lines.',
+          'The gateway team wanted the routes of the new payments service a week before it was deployed, to write their rules. `leyyo list route` read them from the package. `paymentsDir` is the folder of `@velo/payments`: a contract `PaymentApi` on `/payments` (`GET /:paymentId`, `POST`) and a config section `PaymentsConfig` with the prefix `PAYMENTS` (`url`, `timeoutMs = 3000` and a secret `apiKey`), written by hidden lines.',
         kind: 'run',
         logs: false,
-        code: `// the table of leyyo list routes
+        code: `// the table of leyyo list route
 import { listOf, readManifest, renderListing } from '@leyyo/cli-manifest';
 ${PAYMENTS_DIR}
 
 const manifest = readManifest(paymentsDir);
-const routes = renderListing(listOf('routes', [manifest])!, 'table');
+const routes = renderListing(listOf('route', [manifest])!, 'table');
 out('routes', routes.trimEnd().split('\\n'));`,
       },
       {

@@ -14011,7 +14011,7 @@
                   "name": "the files of a viewer are read through the asset source: a bundle on an edge runtime",
                   "package": "@leyyo/doc",
                   "file": "workspaces/base/test/doc.test.ts",
-                  "line": 1340
+                  "line": 1343
                 }
               ]
             }
@@ -15939,7 +15939,7 @@
                   "name": "deprecated literal and enum values are listed in x-leyyo.deprecatedValues and the description; samples never pick them",
                   "package": "@leyyo/doc",
                   "file": "workspaces/base/test/doc.test.ts",
-                  "line": 1421
+                  "line": 1424
                 }
               ]
             },
@@ -15953,7 +15953,7 @@
                   "name": "deprecated literal and enum values are listed in x-leyyo.deprecatedValues and the description; samples never pick them",
                   "package": "@leyyo/doc",
                   "file": "workspaces/base/test/doc.test.ts",
-                  "line": 1421
+                  "line": 1424
                 }
               ]
             }

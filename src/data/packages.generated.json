@@ -4722,6 +4722,18 @@
           ]
         },
         {
+          "name": "@leyyo/sms-1s2u",
+          "description": "The 1s2u driver of the Leyyo SMS senders: its bulk SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "1s2u",
+            "global",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-acs",
           "description": "The Azure Communication Services SMS driver of the Leyyo SMS senders: its SMS API over HttpClient of @leyyo/http, the access key's HMAC-SHA256 by @leyyo/http-signers or an Entra ID token",
           "type": "x-be-component",
@@ -4895,6 +4907,18 @@
           ]
         },
         {
+          "name": "@leyyo/sms-easysendsms",
+          "description": "The EasySendSMS driver of the Leyyo SMS senders: its v1 REST API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "easysendsms",
+            "global",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-esms",
           "description": "The eSMS driver of the Leyyo SMS senders: its customer care SMS API through HttpClient of @leyyo/http, without an SDK",
           "type": "x-be-component",
@@ -5004,6 +5028,19 @@
             "sms",
             "kavenegar",
             "iran",
+            "middle-east",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-kwtsms",
+          "description": "The kwtSMS driver of the Leyyo SMS senders: its JSON API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "kwtsms",
+            "kuwait",
             "middle-east",
             "http"
           ]
@@ -5147,6 +5184,58 @@
           ]
         },
         {
+          "name": "@leyyo/sms-primotexto",
+          "description": "The Primotexto driver of the Leyyo SMS senders: its v2 REST API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "primotexto",
+            "france",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-sendpk",
+          "description": "The SendPK driver of the Leyyo SMS senders: its HTTP API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "sendpk",
+            "pakistan",
+            "asia",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-sendpulse",
+          "description": "The SendPulse driver of the Leyyo SMS senders: its SMS REST API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "sendpulse",
+            "ukraine",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-sendsms",
+          "description": "The SendSMS.ro driver of the Leyyo SMS senders: the REST API of its sendSMS Hub through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "sendsms",
+            "romania",
+            "europe",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-seven",
           "description": "The seven.io (formerly Sms77) driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -5193,6 +5282,19 @@
             "sms",
             "smsapi",
             "poland",
+            "europe",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsc",
+          "description": "The SMSC driver of the Leyyo SMS senders: its HTTP API (smsc.ua) through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsc",
+            "ukraine",
             "europe",
             "http"
           ]

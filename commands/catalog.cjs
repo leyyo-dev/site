@@ -23,9 +23,17 @@ const dtoOf = (fqn) => `${fqn.split('.').pop()}Dto`;
 /** `@leyyo/x` → the folder of its workspace, for every built workspace under `~/projects/leyyo`. */
 function workspaces() {
   const map = new Map();
+  // LEYYO_SITE_REPOS="cli-mono=.refactor-wt/cli-mono": another checkout of a repository, when its
+  // folder under ~/projects/leyyo is on a branch that is not the published one. Read only.
+  const others = new Map(
+    (process.env['LEYYO_SITE_REPOS'] ?? '')
+      .split(',')
+      .filter((pair) => pair.includes('='))
+      .map((pair) => [pair.split('=')[0].trim(), path.resolve(LEYYO, pair.split('=')[1].trim())]),
+  );
   for (const repo of fs.readdirSync(LEYYO, { withFileTypes: true })) {
     if (!repo.isDirectory() || repo.name.startsWith('.') || repo.name === 'node_modules') continue;
-    const root = path.join(LEYYO, repo.name);
+    const root = others.get(repo.name) ?? path.join(LEYYO, repo.name);
     const dirs = [root];
     const ws = path.join(root, 'workspaces');
     if (fs.existsSync(ws)) dirs.push(...fs.readdirSync(ws).map((w) => path.join(ws, w)));

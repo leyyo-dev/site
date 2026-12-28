@@ -11,6 +11,7 @@ export const COMMAND: CliCommand = {
   details: [
     '`leyyo help` lists the commands in groups, each with one line. `leyyo <command> --help` (or `leyyo help <command>`) shows the usage, the flags and the details of one command, and `--json` gives either to a tool.',
     '`leyyo --version` prints the version of the installed CLI; `leyyo version` is another thing, the versions of the packages of the project. Six commands typed often have a short name, shown after the name: `g`, `x`, `e`, `v`, `b`, `d`; the others are typed in full.',
+    'The help is per project: it ends with what the packages of the project bring, each with its package (`From the packages of this project`), and `leyyo help sync schema` shows a kind a package brought (an example is on the page of what packages bring). Every word of a command is singular: `leyyo list error`, `leyyo sync schema`, `leyyo cache`.',
     'The output below is what the command prints, taken from the CLI itself with every release, never written by hand.',
   ],
   options: [
@@ -37,5 +38,5 @@ export const COMMAND: CliCommand = {
       commands: ['leyyo --version'],
     },
   ],
-  related: ['list', 'explain', 'doctor'],
+  related: ['package-commands', 'list', 'explain', 'doctor'],
 };
