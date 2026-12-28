@@ -570,7 +570,7 @@ const LITERALS_SWAP = swap('src/literals.ts', [
 
 /**
  * The old SQL service and controller of the bikes take the type of the entity until the routes
- * step removes them: `velo.rentals.Bike` names one type, and `leyyo gen` refuses two.
+ * step removes them: `velo.rentals.Bike` names one type, and `leyyo extract` refuses two.
  */
 const BIKE_IMPORTS_TO_ENTITY = ['src/bike.service.ts', 'src/bikes.controller.ts']
   .map((file) =>

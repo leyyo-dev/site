@@ -93,7 +93,7 @@
       },
       {
         "label": "skipped",
-        "code": "{\n  \"error\": \"ScannerSystemError\",\n  \"params\": {\n    \"connection\": \"guardduty\",\n    \"op\": \"event\",\n    \"reason\": \"UNSUPPORTED\",\n    \"detail\": \"PASSWORD_PROTECTED\"\n  }\n}"
+        "code": "{\n  \"error\": \"ScannerSystemError\",\n  \"params\": {\n    \"connection\": \"guardduty\",\n    \"driver\": \"aws\",\n    \"op\": \"event\",\n    \"reason\": \"UNSUPPORTED\",\n    \"detail\": \"PASSWORD_PROTECTED\"\n  }\n}"
       }
     ],
     "scanners-events-defender": [
@@ -113,7 +113,7 @@
       },
       {
         "label": "params",
-        "code": "{\n  \"connection\": \"uploads\",\n  \"op\": \"scan\",\n  \"$status\": 503\n}"
+        "code": "{\n  \"connection\": \"uploads\",\n  \"driver\": \"memory\",\n  \"op\": \"scan\",\n  \"$status\": 503\n}"
       }
     ],
     "scanners-operations": [

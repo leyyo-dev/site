@@ -3,7 +3,7 @@
     "dtos-basics": [
       {
         "label": "booked.body",
-        "code": "{\n  \"startsAt\": \"2026-11-21T10:00:00.000Z\",\n  \"lines\": [\n    {\n      \"bikeId\": \"b-17\",\n      \"hours\": 3\n    }\n  ],\n  \"currency\": \"EUR\"\n}"
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"RentalDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.lines[0].hours, got string\",\n      \"params\": {\n        \"path\": \"$.lines[0].hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798452045907,\n  \"correlation\": \"2742bc1e-6b53-47ae-8cb9-88bcc0381720\"\n}"
       },
       {
         "label": "refused.status",
@@ -11,7 +11,7 @@
       },
       {
         "label": "items",
-        "code": "[\n  \"$.startsAt: Expected date at $.startsAt, got string\",\n  \"$.lines[0].bikeId: Must be at least 2 characters\",\n  \"$.lines[0].hours: Must be at most 72\"\n]"
+        "code": "[\n  \"$.startsAt: Expected date at $.startsAt, got string\",\n  \"$.lines[0].hours: Expected leyyo.core.Integer at $.lines[0].hours, got string\",\n  \"$.lines[0].bikeId: Must be at least 2 characters\"\n]"
       }
     ],
     "dtos-basics-interface": [

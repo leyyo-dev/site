@@ -111,7 +111,7 @@
       },
       {
         "label": "second",
-        "code": "{\n  \"partNumber\": 2,\n  \"etag\": \"406e28ff325208fc83b4dca7e88bff06\",\n  \"sizeBytes\": 7\n}"
+        "code": "{\n  \"partNumber\": 2,\n  \"etag\": \"92eb9cd081f0ec170823692b9af05567\",\n  \"sizeBytes\": 7\n}"
       },
       {
         "label": "there before the completion",
@@ -151,7 +151,7 @@
       },
       {
         "label": "params",
-        "code": "{\n  \"bucket\": \"main\",\n  \"op\": \"get\",\n  \"key\": \"2026/r-9999.txt\",\n  \"$status\": 404\n}"
+        "code": "{\n  \"connection\": \"main\",\n  \"driver\": \"memory\",\n  \"op\": \"get\",\n  \"key\": \"2026/r-9999.txt\",\n  \"$status\": 404\n}"
       },
       {
         "label": "exists",

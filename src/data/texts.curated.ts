@@ -31,7 +31,7 @@ function packageWith(name: string, files: Record<string, unknown>): string {
   mkdirSync(join(dir, 'assets', 'i18n'), { recursive: true });
   for (const [language, roots] of Object.entries(files)) writeFileSync(join(dir, 'assets', 'i18n', \`\${language}.json\`), JSON.stringify(roots));
   packageGuard.register(name, pathToFileURL(join(dir, 'guard.js')).href); // src/guard.ts: packageGuard.register(name, import.meta.url)
-  texts.load();
+  i18n.load();
   return dir;
 }
 // hide-end`;
@@ -43,7 +43,7 @@ export const TEXTS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'The text files of a package',
     summary:
-      "No text a person reads is written in the code. Every package ships its texts in `src/assets/i18n/{language}.json` (the build copies them to `dist/assets/i18n`), one root per thing they belong to, named by its FQN: `velo.rentals.BikeKind` for the values of a literal, `velo.rentals.error` for the errors of the package. A package gives the URL of its guard file when it registers (`packageGuard.register(name, import.meta.url)`), so its folder is found wherever it is installed. `texts.find(root, key, { language })` of `@leyyo/common-i18n` reads one; a language falls back to its base language (`tr-TR` → `tr`) and nothing further, so a missing text is `undefined`, never a text of another language. A text that goes to a person (the subject of a mail, a label) is read with `texts.show(root, key)` instead: the text of the default language when the call's has none, and one warning per text and language (`a text is missing in the language of the call`), so nothing goes out untranslated without a line in the logs (since `@leyyo/common-i18n` 2.0.63). An application with text files of its own serves only their languages and the default one: a caller asking for another language (`Accept-Language: de-DE` with no `de.json`) gets the default language, its texts, its formats and its `Content-Language`, instead of English texts in German formats (since 2.0.64). A number in `params.count` picks the plural form: `left#one`, `left#few`, `left#many`, ... by `Intl.PluralRules` of the language, else `left#other`, else the key itself, so `texts.show('velo.shop.Stock', 'left', { params: { count: 5 } })` gives `5 bikes left` with no plural code in the application (since 2.0.65). Turkish needs only `#other`; Polish takes all four.",
+      "No text a person reads is written in the code. Every package ships its texts in `src/assets/i18n/{language}.json` (the build copies them to `dist/assets/i18n`), one root per thing they belong to, named by its FQN: `velo.rentals.BikeKind` for the values of a literal, `velo.rentals.error` for the errors of the package. A package gives the URL of its guard file when it registers (`packageGuard.register(name, import.meta.url)`), so its folder is found wherever it is installed. `i18n.find(root, key, { language })` of `@leyyo/common-i18n` reads one; a language falls back to its base language (`tr-TR` → `tr`) and nothing further, so a missing text is `undefined`, never a text of another language. A text that goes to a person (the subject of a mail, a label) is read with `i18n.show(root, key)` instead: the text of the default language when the call's has none, and one warning per text and language (`a text is missing in the language of the call`), so nothing goes out untranslated without a line in the logs (since `@leyyo/common-i18n` 2.0.63). An application with text files of its own serves only their languages and the default one: a caller asking for another language (`Accept-Language: de-DE` with no `de.json`) gets the default language, its texts, its formats and its `Content-Language`, instead of English texts in German formats (since 2.0.64). A number in `params.count` picks the plural form: `left#one`, `left#few`, `left#many`, ... by `Intl.PluralRules` of the language, else `left#other`, else the key itself, so `i18n.show('velo.shop.Stock', 'left', { params: { count: 5 } })` gives `5 bikes left` with no plural code in the application (since 2.0.65). Turkish needs only `#other`; Polish takes all four.",
     examples: [
       {
         id: 'texts-files',
@@ -53,7 +53,7 @@ export const TEXTS_SECTIONS: readonly PiiSink[] = [
         kind: 'run',
         logs: false,
         code: `${FS}
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 
 ${PACKAGE}
 
@@ -63,7 +63,7 @@ packageWith('@velo/rentals-texts', {
 });
 
 // src/bikes/bike-filter.ts: the label of each chip, in the language of the phone
-const label = (kind: string, language: string) => texts.find('velo.rentals.BikeKind', kind, { language });
+const label = (kind: string, language: string) => i18n.find('velo.rentals.BikeKind', kind, { language });
 
 out("label('cargo', 'tr-TR')", label('cargo', 'tr-TR')); // tr-TR falls back to tr
 out("label('e-bike', 'tr')", label('e-bike', 'tr')); // not translated yet
@@ -88,7 +88,7 @@ out("label('city', 'de')", label('city', 'de')); // no German file at all`,
         kind: 'run',
         logs: false,
         code: `${FS}
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 
 ${PACKAGE}
 
@@ -102,12 +102,12 @@ packageWith('@velo/fleet-texts', {
 
 // src/stations/station-screen.ts
 const en = { language: 'en' };
-const parked = { label: texts.find('velo.fleet.BikeState', 'parked', en), hint: texts.find('velo.fleet.BikeState', 'parked#hint', en) };
+const parked = { label: i18n.find('velo.fleet.BikeState', 'parked', en), hint: i18n.find('velo.fleet.BikeState', 'parked#hint', en) };
 out('parked', parked);
-out("texts.find('velo.fleet.BikeState', 'repair#hint', en)", texts.find('velo.fleet.BikeState', 'repair#hint', en)); // nobody wrote it yet
-out("texts.find('velo.fleet.Bike', 'meta.plural', en)", texts.find('velo.fleet.Bike', 'meta.plural', en)); // the page title
+out("i18n.find('velo.fleet.BikeState', 'repair#hint', en)", i18n.find('velo.fleet.BikeState', 'repair#hint', en)); // nobody wrote it yet
+out("i18n.find('velo.fleet.Bike', 'meta.plural', en)", i18n.find('velo.fleet.Bike', 'meta.plural', en)); // the page title
 
-const locked = texts.find('velo.fleet.error', 'BikeLockedError', { language: 'en', params: { bikeId: 'b-17', lockedBy: 'r-41' } });
+const locked = i18n.find('velo.fleet.error', 'BikeLockedError', { language: 'en', params: { bikeId: 'b-17', lockedBy: 'r-41' } });
 out('locked', locked);`,
       },
     ],
@@ -128,8 +128,8 @@ out('locked', locked);`,
         kind: 'run',
         logs: false,
         code: `${FS}
-import { callLanguage, ConflictError, defineNamespace, ErrorDef, errorTexts, runInScope } from '@leyyo/core';
-import { texts } from '@leyyo/common-i18n';
+import { callLanguage, ConflictError, defineNamespace, ErrorDef, errorI18n, runInScope } from '@leyyo/core';
+import { i18n } from '@leyyo/common-i18n';
 
 const FQN = defineNamespace('velo.locks');
 
@@ -143,11 +143,11 @@ class BikeHeldError extends ConflictError {}
 const error = new BikeHeldError({ bikeId: 'b-17' });
 await runInScope('test', async () => {
   callLanguage.set('tr-TR'); // done by the caller packages, from Accept-Language
-  out('errorTexts.localize(error)', errorTexts.localize(error)); // the Turkish rider
+  out('errorI18n.localize(error)', errorI18n.localize(error)); // the Turkish rider
 });
 await runInScope('test', async () => {
   callLanguage.set('en-GB');
-  out('errorTexts.localize(error)', errorTexts.localize(error)); // the tourist
+  out('errorI18n.localize(error)', errorI18n.localize(error)); // the tourist
 });`,
       },
     ],
@@ -159,7 +159,7 @@ await runInScope('test', async () => {
     level: 'scale',
     label: 'Layers: the application, a text server, a change while running',
     summary:
-      'Texts are read in layers, a later one winning: the packages in the order they registered, the application’s own `assets/i18n`, text servers (`texts.useRemote(source)`, `texts.loadRemote()`), and changes applied while running (`texts.ota.apply(language, entries, { actor })`). So an application words a platform text its own way without forking the package, a translator fixes a text on the server without a deploy, and an operator corrects a typo at once. `texts.watch()` reads the files again when one changes, as when Kubernetes updates a ConfigMap.',
+      'Texts are read in layers, a later one winning: the packages in the order they registered, the application’s own `assets/i18n`, text servers (`i18n.useRemote(source)`, `i18n.loadRemote()`), and changes applied while running (`texts.ota.apply(language, entries, { actor })`). So an application words a platform text its own way without forking the package, a translator fixes a text on the server without a deploy, and an operator corrects a typo at once. `i18n.watch()` reads the files again when one changes, as when Kubernetes updates a ConfigMap.',
     examples: [
       {
         id: 'texts-layers',
@@ -170,12 +170,12 @@ await runInScope('test', async () => {
         logs: false,
         code: `${FS}
 import { packageAssets } from '@leyyo/core';
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 
 ${PACKAGE}
 
 packageWith('@velo/stations-texts', { en: { 'velo.stations.State': { full: 'Full', closed: 'Closed', open: 'Open' } } });
-const stateText = (key: string) => texts.find('velo.stations.State', key, { language: 'en' });
+const stateText = (key: string) => i18n.find('velo.stations.State', key, { language: 'en' });
 out("stateText('full')", stateText('full')); // the package's own wording
 
 // hide-start
@@ -184,14 +184,14 @@ mkdirSync(join(app, 'i18n'));
 writeFileSync(join(app, 'i18n', 'en.json'), JSON.stringify({ 'velo.stations.State': { full: 'No free dock' } }));
 // hide-end
 packageAssets.useAppDir(app); // the application's dist/assets: its i18n/en.json words "full" its own way
-texts.load();
+i18n.load();
 out("stateText('full')", stateText('full'));
 
-texts.useRemote({ name: 'text-server', load: async () => ({ en: { 'velo.stations.State': { closed: 'Closed for the night' } } }) });
-await texts.loadRemote();
+i18n.useRemote({ name: 'text-server', load: async () => ({ en: { 'velo.stations.State': { closed: 'Closed for the night' } } }) });
+await i18n.loadRemote();
 out("stateText('closed')", stateText('closed')); // the translator's fix
 
-texts.ota.apply('en', { 'velo.stations.State': { open: 'Open, docks free' } }, { actor: 'ops' }); // launch day
+i18n.ota.apply('en', { 'velo.stations.State': { open: 'Open, docks free' } }, { actor: 'ops' }); // launch day
 out("stateText('open')", stateText('open'));
 out("stateText('full')", stateText('full')); // still the application's`,
       },
@@ -203,7 +203,7 @@ out("stateText('full')", stateText('full')); // still the application's`,
     level: 'scale',
     label: 'Every text of a root',
     summary:
-      '`texts.entries(root)` lists every text of a root in the language of the call: the labels of a literal’s values for a select box, the texts of an entity for a form. Each comes from the best language of the fallback chain, so with a chain that ends in the default language (`texts.useFallback`, which `@leyyo/i18n-locale` sets) a list stays complete while a translation is in progress; without one it holds only what is translated. `texts.languages` tells which languages have files. A text value is always a string: there are no plural texts in this phase, neither ICU MessageFormat nor an object of forms per plural category. A text that differs by a count is written as Mustache conditions over the count (`{{#isOne}}...{{/isOne}}`), with the count’s cases given by the caller.',
+      '`i18n.entries(root)` lists every text of a root in the language of the call: the labels of a literal’s values for a select box, the texts of an entity for a form. Each comes from the best language of the fallback chain, so with a chain that ends in the default language (`i18n.useFallback`, which `@leyyo/i18n-locale` sets) a list stays complete while a translation is in progress; without one it holds only what is translated. `texts.languages` tells which languages have files. A text value is always a string: there are no plural texts in this phase, neither ICU MessageFormat nor an object of forms per plural category. A text that differs by a count is written as Mustache conditions over the count (`{{#isOne}}...{{/isOne}}`), with the count’s cases given by the caller.',
     examples: [
       {
         id: 'texts-entries',
@@ -214,7 +214,7 @@ out("stateText('full')", stateText('full')); // still the application's`,
         logs: false,
         code: `${FS}
 import { callLanguage, runInScope } from '@leyyo/core';
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 
 ${PACKAGE}
 
@@ -222,14 +222,14 @@ packageWith('@velo/catalog-texts', {
   en: { 'velo.catalog.Frame': { small: 'Small', medium: 'Medium', large: 'Large' } },
   tr: { 'velo.catalog.Frame': { small: 'Küçük', medium: 'Orta' } },
 });
-out('texts.languages', texts.languages);
+out('i18n.languages', i18n.languages);
 await runInScope('test', async () => {
   callLanguage.set('tr'); // a Turkish rider
-  out("texts.entries('velo.catalog.Frame')", texts.entries('velo.catalog.Frame')); // no large frame to pick
+  out("i18n.entries('velo.catalog.Frame')", i18n.entries('velo.catalog.Frame')); // no large frame to pick
 
-  texts.useFallback((language) => [language, 'en']); // set once at the start, normally by @leyyo/i18n-locale
-  out("texts.entries('velo.catalog.Frame')", texts.entries('velo.catalog.Frame'));
-  texts.useFallback(undefined); // hide
+  i18n.useFallback((language) => [language, 'en']); // set once at the start, normally by @leyyo/i18n-locale
+  out("i18n.entries('velo.catalog.Frame')", i18n.entries('velo.catalog.Frame'));
+  i18n.useFallback(undefined); // hide
 });`,
       },
     ],
@@ -252,7 +252,7 @@ await runInScope('test', async () => {
         logs: false,
         code: `${FS}
 import { DeveloperError } from '@leyyo/core';
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 
 // hide-start
 const dir = mkdtempSync(join(tmpdir(), 'velo-'));
@@ -263,11 +263,11 @@ packageGuard.register('@velo/sizes-texts', pathToFileURL(join(dir, 'guard.js')).
 // hide-end
 // src/main.ts: part of what the start runs
 try { // hide
-texts.load(); // reads the files of every package; a broken one stops the start here
+i18n.load(); // reads the files of every package; a broken one stops the start here
 } catch (e) { out('the start stops with', \`\${(e as DeveloperError).name}: \${(e as DeveloperError).message.replace(dir, '<package>')}\`); } // hide
 // hide-start
 writeFileSync(file, JSON.stringify({ 'velo.sizes.Size': { small: 'Small', large: 'Large' } }));
-texts.load();
+i18n.load();
 // hide-end`,
       },
     ],
@@ -278,7 +278,7 @@ texts.load();
     level: 'extend',
     label: 'Regions, scripts and the fallback chain',
     summary:
-      'By default a language falls back to its base and stops. `texts.useFallback((language) => [...])` gives the languages to look in, best first; `@leyyo/i18n-locale` of leyyo/i18n-mono sets it for regions, scripts and custom locales (`pt-BR-x-legal` → `pt-BR` → `pt` → the default language), each a file of its own holding only what differs from its parent. A Brazilian legal wording overrides two texts and inherits the rest.',
+      'By default a language falls back to its base and stops. `i18n.useFallback((language) => [...])` gives the languages to look in, best first; `@leyyo/i18n-locale` of leyyo/i18n-mono sets it for regions, scripts and custom locales (`pt-BR-x-legal` → `pt-BR` → `pt` → the default language), each a file of its own holding only what differs from its parent. A Brazilian legal wording overrides two texts and inherits the rest.',
     examples: [
       {
         id: 'texts-fallback',
@@ -288,7 +288,7 @@ texts.load();
         kind: 'run',
         logs: false,
         code: `${FS}
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 
 ${PACKAGE}
 
@@ -300,13 +300,13 @@ packageWith('@velo/terms-texts', {
 });
 
 // src/terms/rental-terms.ts
-const termsIn = (language: string) => ['deposit', 'fee', 'damage'].map((key) => texts.find('velo.terms.Rental', key, { language }));
+const termsIn = (language: string) => ['deposit', 'fee', 'damage'].map((key) => i18n.find('velo.terms.Rental', key, { language }));
 out("termsIn('pt-BR-x-legal')", termsIn('pt-BR-x-legal')); // Depósito: pt-BR was skipped
 
 // at the start; @leyyo/i18n-locale sets such a chain for every locale
-texts.useFallback((language) => (language === 'pt-BR-x-legal' ? ['pt-BR-x-legal', 'pt-BR', 'pt', 'en'] : [language, 'en']));
+i18n.useFallback((language) => (language === 'pt-BR-x-legal' ? ['pt-BR-x-legal', 'pt-BR', 'pt', 'en'] : [language, 'en']));
 out("termsIn('pt-BR-x-legal')", termsIn('pt-BR-x-legal'));
-texts.useFallback(undefined); // hide`,
+i18n.useFallback(undefined); // hide`,
       },
     ],
     nest: '`nestjs-i18n` falls back to one configured language.',

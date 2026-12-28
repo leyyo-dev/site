@@ -147,7 +147,7 @@
     "remote-durations": [
       {
         "label": "kind",
-        "code": "\"warn\""
+        "code": "\"expected\""
       },
       {
         "label": "kindOfError",

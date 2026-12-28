@@ -10,7 +10,7 @@ export const COMMAND: CliCommand = {
     'leyyo-all [show]',
     'leyyo-all graph',
     'leyyo-all pull | install | check | lint | format | test | doctor',
-    'leyyo-all clear-dist | clear-nm',
+    'leyyo-all clean [--modules]',
   ],
   details: [
     'The projects are the folders under `folders` of `cluster.yaml` (those starting with a `prefixes` entry left out). `show` (the default) prints each one’s version, git state and staged message; `graph` what each uses, in publish order. The other commands run the same command in every project, one after the other, users after the projects they use: `pull` before a day’s work, `install` after a release, `check` before one.',

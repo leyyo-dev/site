@@ -572,7 +572,7 @@ import { OpenApiProvider } from '@leyyo/doc-openapi';
 
 const FQN = defineNamespace('velo.rentals');
 
-// Each message is the default text; errorTexts answers it in the caller's locale (see /error-classes/)
+// Each message is the default text; errorI18n answers it in the caller's locale (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bike}} is taken' })
 class BikeTakenError extends ConflictError {}
 @ErrorDef(FQN, { message: 'Rental {{rentalId}} is closed' })

@@ -3,11 +3,11 @@
     "handlers-route": [
       {
         "label": "booked.status",
-        "code": "201"
+        "code": "422"
       },
       {
         "label": "booked.body",
-        "code": "{\n  \"id\": \"r-1042\",\n  \"totalEur\": 27\n}"
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"NewRentalDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.hours, got string\",\n      \"params\": {\n        \"path\": \"$.hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798452039780,\n  \"correlation\": \"8cd5e367-144d-4750-aaec-f46175a25b38\"\n}"
       },
       {
         "label": "wrong.status",
@@ -69,7 +69,7 @@
       },
       {
         "label": "browser.body",
-        "code": "\"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\\n\""
+        "code": "\": open\\n\\ndata: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":\\\"Alsancak-3\\\"}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":\\\"Konak-1\\\"}\\n\\n\""
       }
     ],
     "handlers-transport": [

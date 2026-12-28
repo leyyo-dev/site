@@ -3,7 +3,7 @@
     "sessions-cookie": [
       {
         "label": "setCookie",
-        "code": "[\n  \"theme=dark; Max-Age=86400; Path=/; HttpOnly; Secure; SameSite=Lax\",\n  \"cart=s:b-17.ghy8IFmZRDscpHjOikW2Pr9OUnPdHUy43hMGYJf0kjc; Path=/; HttpOnly; Secure; SameSite=Lax\"\n]"
+        "code": "[\n  \"theme=dark; Max-Age=86400; Path=/; HttpOnly; Secure; SameSite=Lax\",\n  \"cart=s:b-17.Xmc2ekpc/AYU+UO1aQsk0d/7gGGCUtYJgJALcu4S7Vg; Path=/; HttpOnly; Secure; SameSite=Lax\"\n]"
       },
       {
         "label": "cart.body",

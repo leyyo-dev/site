@@ -519,6 +519,10 @@ async function runPage(id, isCheck, raw = {}) {
 }
 
 async function main(args) {
+  // The examples run as on a developer machine: without it an unset DEPLOY_ENV acts as production
+  // (common-2237), which asks for the records of a build and refuses memory drivers. An example
+  // about production sets the environment itself.
+  process.env['DEPLOY_ENV'] ??= 'development';
   const isCheck = args.includes('--check');
   const asked = args.filter((a) => !a.startsWith('--'));
   const unknown = asked.filter((a) => PAGES[a] === undefined);

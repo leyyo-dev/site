@@ -543,7 +543,7 @@ export const UPLOADS_MEMBERS: readonly { pkg: string; name: string; does: string
   {
     pkg: '@leyyo/file-upload',
     name: '@IsFileName({ maxLength? })',
-    does: 'a file name of 1 to `maxLength` code points (255, `FILE_NAME_MAX_LENGTH`), no `/`, `\\` or control character, never `.` or `..`; its JSON Schema uses `FILE_NAME_PATTERN`',
+    does: 'a file name of 1 to `maxLength` code points (255, `UPLOAD_NAME_MAX_LENGTH`), no `/`, `\\` or control character, never `.` or `..`; its JSON Schema uses `FILE_NAME_PATTERN`',
   },
   {
     pkg: '@leyyo/file-upload',

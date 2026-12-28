@@ -83,6 +83,80 @@
       }
     },
     {
+      "key": "leyyo.config.ChangeOutcome",
+      "package": "@leyyo/app-config",
+      "removedIn": "2.0.29",
+      "last": {
+        "fqn": "leyyo.config.ChangeOutcome",
+        "kind": "literal",
+        "name": "ChangeOutcome",
+        "package": "@leyyo/app-config",
+        "repo": "app-mono",
+        "source": "workspaces/config/src/literals.ts",
+        "line": 6,
+        "values": [
+          "applied",
+          "unchanged",
+          "refused",
+          "rolled-back"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.cqrs.Command",
+      "package": "@leyyo/cqrs",
+      "removedIn": "2.0.23",
+      "last": {
+        "fqn": "leyyo.cqrs.Command",
+        "kind": "decorator",
+        "name": "Command",
+        "package": "@leyyo/cqrs",
+        "repo": "cqrs-mono",
+        "source": "workspaces/base/src/command.ts",
+        "line": 117,
+        "targets": [
+          "class"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.cqrs.Query",
+      "package": "@leyyo/cqrs",
+      "removedIn": "2.0.23",
+      "movedTo": "leyyo.http.Query",
+      "last": {
+        "fqn": "leyyo.cqrs.Query",
+        "kind": "decorator",
+        "name": "Query",
+        "package": "@leyyo/cqrs",
+        "repo": "cqrs-mono",
+        "source": "workspaces/base/src/query.ts",
+        "line": 82,
+        "targets": [
+          "class"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.delayed.ChangeOutcome",
+      "package": "@leyyo/delayed",
+      "removedIn": "0.1.35",
+      "last": {
+        "fqn": "leyyo.delayed.ChangeOutcome",
+        "kind": "literal",
+        "name": "ChangeOutcome",
+        "package": "@leyyo/delayed",
+        "repo": "delayed-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 11,
+        "values": [
+          "done",
+          "running",
+          "missing"
+        ]
+      }
+    },
+    {
       "key": "leyyo.doc.Deprecated",
       "package": "@leyyo/doc",
       "removedIn": "2.0.51",
@@ -421,6 +495,27 @@
         "params": [
           "entity",
           "permission"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.flow.engine.RunCancelledError",
+      "package": "@leyyo/flow-engine",
+      "removedIn": "0.1.35",
+      "last": {
+        "fqn": "leyyo.flow.engine.RunCancelledError",
+        "kind": "error",
+        "name": "RunCancelledError",
+        "package": "@leyyo/flow-engine",
+        "repo": "flow-mono",
+        "source": "workspaces/engine/src/errors/run-cancelled.error.ts",
+        "line": 5,
+        "status": 409,
+        "isInherited": true,
+        "parent": "leyyo.core.ConflictError",
+        "message": "The run {{id}} was cancelled",
+        "params": [
+          "id"
         ]
       }
     },
@@ -778,6 +873,184 @@
       }
     },
     {
+      "key": "leyyo.http.Duration",
+      "package": "@leyyo/http",
+      "removedIn": "2.0.76",
+      "movedTo": "leyyo.core.Duration",
+      "last": {
+        "fqn": "leyyo.http.Duration",
+        "kind": "decorator",
+        "name": "Duration",
+        "package": "@leyyo/http",
+        "repo": "http-mono",
+        "source": "workspaces/base/src/remote.ts",
+        "line": 112,
+        "targets": [
+          "method"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.http.DurationKind",
+      "package": "@leyyo/http",
+      "removedIn": "2.0.76",
+      "last": {
+        "fqn": "leyyo.http.DurationKind",
+        "kind": "literal",
+        "name": "DurationKind",
+        "package": "@leyyo/http",
+        "repo": "http-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 10,
+        "values": [
+          "expected",
+          "warn",
+          "error"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.http.Timeout",
+      "package": "@leyyo/http",
+      "removedIn": "2.0.76",
+      "last": {
+        "fqn": "leyyo.http.Timeout",
+        "kind": "decorator",
+        "name": "Timeout",
+        "package": "@leyyo/http",
+        "repo": "http-mono",
+        "source": "workspaces/base/src/remote.ts",
+        "line": 100,
+        "targets": [
+          "method"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.i18n.InvalidTextError",
+      "package": "@leyyo/i18n",
+      "removedIn": "2.0.26",
+      "last": {
+        "fqn": "leyyo.i18n.InvalidTextError",
+        "kind": "error",
+        "name": "InvalidTextError",
+        "package": "@leyyo/i18n",
+        "repo": "i18n-mono",
+        "source": "workspaces/base/src/errors/invalid-text.error.ts",
+        "line": 9,
+        "status": 422,
+        "isInherited": true,
+        "parent": "leyyo.core.UnprocessableContentError",
+        "message": "The text {{kind}} {{name}} is not valid at {{path}}: {{reason}}",
+        "params": [
+          "kind",
+          "name",
+          "path",
+          "reason"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.i18n.TextCatalogType",
+      "package": "@leyyo/i18n",
+      "removedIn": "2.0.26",
+      "last": {
+        "fqn": "leyyo.i18n.TextCatalogType",
+        "kind": "literal",
+        "name": "TextCatalogType",
+        "package": "@leyyo/i18n",
+        "repo": "i18n-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 7,
+        "values": [
+          "enum",
+          "errors",
+          "entity",
+          "properties",
+          "actions",
+          "catalog"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.i18n.TextClientConfig",
+      "package": "@leyyo/i18n-client",
+      "removedIn": "2.0.28",
+      "last": {
+        "fqn": "leyyo.i18n.TextClientConfig",
+        "kind": "config",
+        "name": "TextClientConfig",
+        "package": "@leyyo/i18n-client",
+        "repo": "i18n-mono",
+        "source": "workspaces/client/src/config/text-client.config.ts",
+        "line": 11,
+        "prefix": "I18N_CLIENT"
+      }
+    },
+    {
+      "key": "leyyo.i18n.TextFileVersionError",
+      "package": "@leyyo/i18n",
+      "removedIn": "2.0.26",
+      "last": {
+        "fqn": "leyyo.i18n.TextFileVersionError",
+        "kind": "error",
+        "name": "TextFileVersionError",
+        "package": "@leyyo/i18n",
+        "repo": "i18n-mono",
+        "source": "workspaces/base/src/errors/text-file-version.error.ts",
+        "line": 8,
+        "status": 422,
+        "isInherited": true,
+        "parent": "leyyo.core.UnprocessableContentError",
+        "message": "The text file {{name}} has version {{version}}, not {{expected}}",
+        "params": [
+          "name",
+          "version",
+          "expected"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.i18n.TextNotFoundError",
+      "package": "@leyyo/i18n",
+      "removedIn": "2.0.26",
+      "last": {
+        "fqn": "leyyo.i18n.TextNotFoundError",
+        "kind": "error",
+        "name": "TextNotFoundError",
+        "package": "@leyyo/i18n",
+        "repo": "i18n-mono",
+        "source": "workspaces/base/src/errors/text-not-found.error.ts",
+        "line": 5,
+        "status": 404,
+        "isInherited": true,
+        "parent": "leyyo.core.NotFoundError",
+        "message": "The text {{kind}} {{name}} does not exist",
+        "params": [
+          "kind",
+          "name"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.i18n.TextSourceMode",
+      "package": "@leyyo/i18n",
+      "removedIn": "2.0.26",
+      "last": {
+        "fqn": "leyyo.i18n.TextSourceMode",
+        "kind": "literal",
+        "name": "TextSourceMode",
+        "package": "@leyyo/i18n",
+        "repo": "i18n-mono",
+        "source": "workspaces/base/src/literals.ts",
+        "line": 8,
+        "values": [
+          "server",
+          "app"
+        ]
+      }
+    },
+    {
       "key": "leyyo.orm.InPair",
       "package": "@leyyo/orm",
       "removedIn": "2.0.23",
@@ -809,6 +1082,57 @@
       }
     },
     {
+      "key": "leyyo.rule.IsCountry",
+      "package": "@leyyo/rule-format",
+      "removedIn": "2.0.24",
+      "movedTo": "leyyo.caller.IsCountry",
+      "last": {
+        "fqn": "leyyo.rule.IsCountry",
+        "kind": "validator",
+        "name": "IsCountry",
+        "package": "@leyyo/rule-format",
+        "repo": "rule-mono",
+        "source": "workspaces/format/src/code.ts",
+        "line": 32,
+        "message": "Must be a country code",
+        "params": []
+      }
+    },
+    {
+      "key": "leyyo.rule.IsCurrency",
+      "package": "@leyyo/rule-format",
+      "removedIn": "2.0.24",
+      "movedTo": "leyyo.caller.IsCurrency",
+      "last": {
+        "fqn": "leyyo.rule.IsCurrency",
+        "kind": "validator",
+        "name": "IsCurrency",
+        "package": "@leyyo/rule-format",
+        "repo": "rule-mono",
+        "source": "workspaces/format/src/code.ts",
+        "line": 60,
+        "message": "Must be a currency code",
+        "params": []
+      }
+    },
+    {
+      "key": "leyyo.rule.IsFileName",
+      "package": "@leyyo/rule-format",
+      "removedIn": "2.0.24",
+      "movedTo": "leyyo.file.upload.IsFileName",
+      "last": {
+        "fqn": "leyyo.rule.IsFileName",
+        "kind": "validator",
+        "name": "IsFileName",
+        "package": "@leyyo/rule-format",
+        "repo": "rule-mono",
+        "source": "workspaces/format/src/safety.ts",
+        "line": 148,
+        "message": "Must be a file name",
+        "params": []
+      }
+    },
+    {
       "key": "leyyo.rule.IsTckn",
       "package": "@leyyo/rule-validator",
       "removedIn": "2.0.29",
@@ -823,6 +1147,21 @@
         "line": 218,
         "message": "Must be a Turkish citizen number",
         "params": []
+      }
+    },
+    {
+      "key": "leyyo.rule.Unique",
+      "package": "@leyyo/rule-pipe",
+      "removedIn": "2.0.22",
+      "last": {
+        "fqn": "leyyo.rule.Unique",
+        "kind": "pipe",
+        "name": "Unique",
+        "package": "@leyyo/rule-pipe",
+        "repo": "rule-mono",
+        "source": "workspaces/pipe/src/list.ts",
+        "line": 50,
+        "mode": "beforeValidate"
       }
     },
     {
@@ -996,6 +1335,44 @@
           "saga",
           "timeoutMs"
         ]
+      }
+    },
+    {
+      "key": "leyyo.scheduler.RunCancelledError",
+      "package": "@leyyo/scheduler",
+      "removedIn": "2.0.80",
+      "last": {
+        "fqn": "leyyo.scheduler.RunCancelledError",
+        "kind": "error",
+        "name": "RunCancelledError",
+        "package": "@leyyo/scheduler",
+        "repo": "scheduler-mono",
+        "source": "workspaces/base/src/run-cancelled.error.ts",
+        "line": 5,
+        "parent": "@leyyo/core/BaseError",
+        "message": "Run {{runId}} of {{job}} was cancelled",
+        "params": [
+          "runId",
+          "job"
+        ]
+      }
+    },
+    {
+      "key": "leyyo.security.Contains",
+      "package": "@leyyo/security",
+      "removedIn": "2.0.64",
+      "last": {
+        "fqn": "leyyo.security.Contains",
+        "kind": "decorator",
+        "name": "Contains",
+        "package": "@leyyo/security",
+        "repo": "security-mono",
+        "source": "workspaces/base/src/record-markers.ts",
+        "line": 83,
+        "targets": [
+          "class"
+        ],
+        "repeat": "multiple"
       }
     },
     {

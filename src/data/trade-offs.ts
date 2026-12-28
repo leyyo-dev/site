@@ -68,7 +68,7 @@ export const TRADE_OFF_GROUPS: readonly TradeOffGroup[] = [
         title: 'Types at run time need a build step',
         nest: 'Types are known at run time only where decorators repeat them (`@ApiProperty({ type })`, `@Type(() => X)`); interfaces are invisible.',
         leyyo:
-          '`leyyo gen` records interfaces, type aliases, generics and handler signatures in `types.json`; `leyyo fill` writes the type of an empty `@Field()`. They run before dev, build and test.',
+          '`leyyo extract` records interfaces, type aliases, generics and handler signatures in `types.json`; `leyyo fill` writes the type of an empty `@Field()`. They run before dev, build and test.',
         why: 'TypeScript erases types. Recording them once is what lets an interface be a DTO, and generics reach the API documents without hand-written schemas; nothing depends on `emitDecoratorMetadata`, which esbuild and Vite do not emit.',
         cost: 'One more step in the toolchain, and its output to keep in step (`npm run check` fails when it is stale).',
         instead: 'Classes with `@Field(type)` need no generated record at all.',
@@ -224,7 +224,7 @@ export const TRADE_OFF_GROUPS: readonly TradeOffGroup[] = [
         id: 'toolchain',
         title: 'A longer toolchain',
         nest: '`tsc` or the Nest CLI.',
-        leyyo: '`leyyo gen` and `leyyo fill` before dev, build and test.',
+        leyyo: '`leyyo extract` and `leyyo fill` before dev, build and test.',
         why: 'See "Types at run time need a build step".',
         cost: 'One more step to wire into scripts and CI.',
         instead: '`leyyo new` sets the scripts up.',

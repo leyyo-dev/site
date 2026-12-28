@@ -57,7 +57,7 @@ TS`,
       cleanup: ['rm workspaces/base/src/bike.dto.ts'],
     },
   ],
-  related: ['gen', 'generate', 'doctor'],
+  related: ['extract', 'generate', 'doctor'],
   see: [{ href: '/dtos/', label: 'DTOs' }],
   nest: 'No counterpart: class-validator and Swagger read the types through `emitDecoratorMetadata`, or a CLI plugin rewrites the build.',
 };

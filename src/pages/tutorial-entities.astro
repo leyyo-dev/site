@@ -114,7 +114,7 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
     and <code>inRef</code> puts it into the brand's <em>ref</em>: whatever stores a brand stores its
     country's id with it. A ref that carries more than its own id has a type of its own, written
     under the class (<code>BrandRef</code>); for every other entity and literal{' '}
-    <code>leyyo gen</code>
+    <code>leyyo extract</code>
     writes the two types, <code>BikeLookup</code> and the like, into
     <code>src/leyyo/gen/models.ts</code> (
     <a href="/refs-and-lookups/#named-types">Refs and lookups</a>
@@ -131,7 +131,7 @@ EntityOutbox.create().configure({ broker: 'main' }).attach(); // the outbox, sen
   <Code code={file('tb-store', 'src/bike.entity.ts')} lang="ts" title="src/bike.entity.ts" />
   <p>
     The entity is <code>velo.rentals.Bike</code> now, and an FQN names one type:{' '}
-    <code>leyyo gen</code> refuses two of one name, so the <code>Bike</code> DTO leaves{' '}
+    <code>leyyo extract</code> refuses two of one name, so the <code>Bike</code> DTO leaves{' '}
     <code>src/rentals.dto.ts</code> in the same step, and the old SQL service and controller of the
     bikes take the entity's type (
     <code>

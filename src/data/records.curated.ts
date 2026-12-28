@@ -456,7 +456,7 @@ const dockAlerts = RecordCollection.define<DockAlert>({
   indexes: [{ name: 'dock', fields: ['dock', 'at'] }],
 });
 
-${appOf('MemoryRecordStore.create().strictSchema(true).attach()', "config: { DEPLOY_ENV: 'production' }, ")}
+${appOf('MemoryRecordStore.create().strictSchema(true).attach()', "config: { DEPLOY_ENV: 'production', DI_RECORDS_MISSING_REASON: 'an example without a build' }, ")}
 // at bootstrap in production, before the schema step ran
 try {
   await dockAlerts.start();
@@ -504,7 +504,7 @@ RecordCollection.define<DockAlert>({
   indexes: [{ name: 'dock', fields: ['dock', 'at'] }],
 });
 
-${appOf('MemoryRecordStore.create().attach()', "config: { DEPLOY_ENV: 'production' }, ")}
+${appOf('MemoryRecordStore.create().attach()', "config: { DEPLOY_ENV: 'production', DI_RECORDS_MISSING_REASON: 'an example without a build' }, ")}
 const step = schemaSteps.list().find((s) => s.name === 'records.rentals.main');
 out('plan', await step?.plan());
 await app.stop(); // hide`,

@@ -33,7 +33,7 @@ export interface PiiExample {
   /**
    * For `kind: 'run'`: the name of the file its declarations are in (`'rental'`), to show them as
    * they are at run time: the code above a line `// compiled-end` (all of it without one) as
-   * `rental.ts`, the JavaScript it compiles to as `rental.js`, and the records `leyyo gen` wrote
+   * `rental.ts`, the JavaScript it compiles to as `rental.js`, and the records `leyyo extract` wrote
    * for it, which the example reads while it runs (`commands/examples.cjs`).
    */
   readonly compiled?: string;

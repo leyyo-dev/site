@@ -45,5 +45,5 @@ export const COMMAND: CliCommand = {
       when: 'no package changed against HEAD and none was named',
     },
   ],
-  related: ['commit', 'reset', 'guard', 'version'],
+  related: ['commit', 'reset', 'version'],
 };

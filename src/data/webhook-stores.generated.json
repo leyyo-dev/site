@@ -33,7 +33,7 @@
     "webhook-stores-schema-step": [
       {
         "label": "plan",
-        "code": "[\n  \"collection leyyo_webhook_endpoints, index ix_leyyo_webhook_endpoints_owner (owner, createdAt, id)\",\n  \"collection leyyo_webhook_messages\",\n  \"collection leyyo_webhook_deliveries, index ix_leyyo_webhook_deliveries_owner (owner, createdAt, id), index ix_leyyo_webhook_deliveries_endpoint (endpointId, createdAt, id), index ix_leyyo_webhook_deliveries_message (messageId), index ix_leyyo_webhook_deliveries_status (status, createdAt, id), index ix_leyyo_webhook_deliveries_due (dueAt)\",\n  \"collection leyyo_webhook_attempts, index ix_leyyo_webhook_attempts_delivery (deliveryId, attempt), index ix_leyyo_webhook_attempts_at (atMs)\"\n]"
+        "code": "[\n  \"collection leyyo_webhook_endpoints, index ix_leyyo_webhook_endpoints_owner (owner, createdAt, id)\",\n  \"collection leyyo_webhook_messages, index ix_leyyo_webhook_messages_created (createdAt, id)\",\n  \"collection leyyo_webhook_deliveries, index ix_leyyo_webhook_deliveries_owner (owner, createdAt, id), index ix_leyyo_webhook_deliveries_endpoint (endpointId, createdAt, id), index ix_leyyo_webhook_deliveries_message (messageId), index ix_leyyo_webhook_deliveries_status (status, createdAt, id), index ix_leyyo_webhook_deliveries_done (doneMs), index ix_leyyo_webhook_deliveries_due (dueAt)\",\n  \"collection leyyo_webhook_attempts, index ix_leyyo_webhook_attempts_delivery (deliveryId, attempt), index ix_leyyo_webhook_attempts_at (atMs)\"\n]"
       }
     ],
     "webhook-stores-keyed": [

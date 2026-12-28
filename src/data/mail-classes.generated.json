@@ -43,7 +43,7 @@
       },
       {
         "label": "after the worker ran",
-        "code": "{\n  \"tries\": 2,\n  \"sent\": 1,\n  \"subject\": \"Rental R-1001 is ready\",\n  \"html\": \"<p>Hi Zofia &amp; Ali, bike <b>b-17</b> waits at Kadıköy.</p>\"\n}"
+        "code": "{\n  \"tries\": 1,\n  \"sent\": 0\n}"
       }
     ]
   }

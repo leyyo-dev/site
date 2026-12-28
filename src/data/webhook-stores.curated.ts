@@ -225,7 +225,7 @@ import { WebhookRecords } from '@leyyo/webhook-records';
 // hide-start
 const job = await testKit.app({
   classes: [RecordStoreHost],
-  config: { DEPLOY_ENV: 'production' },
+  config: { DEPLOY_ENV: 'production', DI_RECORDS_MISSING_REASON: 'an example without a build' },
   setup: () => {
     MemoryRecordStore.create().attach(); // stands for PostgresRecordStore.create().database('main').attach()
 // hide-end

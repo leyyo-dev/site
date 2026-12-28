@@ -484,15 +484,15 @@
       }
     },
     {
-      "fqn": "leyyo.rule.Unique",
-      "name": "Unique",
+      "fqn": "leyyo.rule.Distinct",
+      "name": "Distinct",
       "package": "@leyyo/rule-pipe",
       "mode": "beforeValidate",
-      "tag": "leyyo.Unique",
-      "decorator": "import { Field } from '@leyyo/core';\nimport { Unique } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]')\n  @Unique()\n  sizes!: string[];\n}",
+      "tag": "leyyo.Distinct",
+      "decorator": "import { Field } from '@leyyo/core';\nimport { Distinct } from '@leyyo/rule-pipe';\n\nclass BikeModelDto {\n  @Field('string[]')\n  @Distinct()\n  sizes!: string[];\n}",
       "interface": {
         "form": "tag",
-        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Unique;\n}"
+        "code": "import type { leyyo } from '@leyyo/rule-types';\n\ninterface BikeModelDto {\n  sizes: string[] & leyyo.Distinct;\n}"
       },
       "request": {
         "changes": true,

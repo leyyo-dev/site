@@ -405,7 +405,7 @@ export const CURATED_PIPES: readonly CuratedPipe[] = [
     nestNote: 'ParseArrayPipe works on a whole @Query or @Param, not on a DTO field',
   },
   {
-    fqn: 'leyyo.rule.Unique',
+    fqn: 'leyyo.rule.Distinct',
     family: 'collection',
     changes: 'The first of equal items kept (or of items with the same `by`).',
     example: {

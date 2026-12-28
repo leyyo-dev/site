@@ -228,7 +228,7 @@ export const OPERATIONS_TERMS: readonly GlossaryTerm[] = [
   },
   {
     term: 'CLI',
-    meaning: 'Command-line interface: `leyyo new`, `leyyo generate`, `leyyo gen`, `leyyo run`.',
+    meaning: 'Command-line interface: `leyyo new`, `leyyo generate`, `leyyo extract`, `leyyo run`.',
     href: '/cli/',
   },
   {

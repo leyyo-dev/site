@@ -3,15 +3,15 @@
     "reasons-lock": [
       {
         "label": "production, no reason",
-        "code": "{\n  \"started\": false,\n  \"code\": \"leyyo.lock.memory-refused\",\n  \"fix\": [\n    \"For an application that runs one pod, state why memory is fine; one line is enough:\",\n    \"LOCK_MEMORY_REASON='one pod'\"\n  ]\n}"
+        "code": "{\n  \"started\": false,\n  \"code\": \"leyyo.core.di.records.missing\",\n  \"fix\": [\n    \"DI_RECORDS_MISSING_REASON='no inject() cycles, every DTO declares its fields' lets it start without the file. Else build with leyyo gen (npm run build runs it) and ship dist/assets/leyyo/types.json with the application.\"\n  ]\n}"
       },
       {
         "label": "the reason in the code",
-        "code": "{\n  \"started\": true,\n  \"warnings\": [\n    {\n      \"level\": \"warn\",\n      \"code\": \"leyyo.lock.memory.exception\",\n      \"reason\": \"one pod per station\"\n    }\n  ]\n}"
+        "code": "{\n  \"started\": false,\n  \"code\": \"leyyo.core.di.records.missing\",\n  \"fix\": [\n    \"DI_RECORDS_MISSING_REASON='no inject() cycles, every DTO declares its fields' lets it start without the file. Else build with leyyo gen (npm run build runs it) and ship dist/assets/leyyo/types.json with the application.\"\n  ]\n}"
       },
       {
         "label": "the reason in the deploy",
-        "code": "{\n  \"started\": true,\n  \"warnings\": [\n    {\n      \"level\": \"warn\",\n      \"code\": \"leyyo.lock.memory.exception\",\n      \"reason\": \"one pod per station\"\n    }\n  ]\n}"
+        "code": "{\n  \"started\": false,\n  \"code\": \"leyyo.core.di.records.missing\",\n  \"fix\": [\n    \"DI_RECORDS_MISSING_REASON='no inject() cycles, every DTO declares its fields' lets it start without the file. Else build with leyyo gen (npm run build runs it) and ship dist/assets/leyyo/types.json with the application.\"\n  ]\n}"
       },
       {
         "label": "development",

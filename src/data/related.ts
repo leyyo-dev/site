@@ -496,7 +496,7 @@ export const RELATIONS: readonly Relation[] = [
   {
     a: '/trade-offs/',
     b: '/types/#expressions',
-    about: 'types at run time need a build step: `leyyo gen` and `leyyo fill`',
+    about: 'types at run time need a build step: `leyyo extract` and `leyyo fill`',
   },
   {
     a: '/trade-offs/',

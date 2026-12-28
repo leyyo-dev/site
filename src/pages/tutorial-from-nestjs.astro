@@ -228,8 +228,8 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
     <code>tsc</code>; Leyyo uses standard decorators, which Node does not run yet, so a Leyyo
     application has a small toolchain around them. The converter brought the one of{' '}
     <code>leyyo new</code>: <code>tsconfig.json</code> and <code>tsconfig.build.json</code>, the
-    scripts (<code>tsx</code> for <code>npm run dev</code>, <code>leyyo gen</code> for the types),
-    Vitest, ESLint, Prettier and <code>.nvmrc</code>; a Nest project's Jest, ts-node and{' '}
+    scripts (<code>tsx</code> for <code>npm run dev</code>, <code>leyyo extract</code> for the
+    types), Vitest, ESLint, Prettier and <code>.nvmrc</code>; a Nest project's Jest, ts-node and{' '}
     <code>nest</code> scripts would have gone too.
   </p>
   <Code code={file('tn-convert', 'package.json')} lang="json" title="package.json" />
@@ -340,7 +340,7 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
   <p>Then the doctor:</p>
   <Code code={shells('tn-resolve', [0, 1])} lang="bash" />
   <p>
-    Healthy. <code>types.json</code> is written by <code>leyyo gen</code>, which{' '}
+    Healthy. <code>types.json</code> is written by <code>leyyo extract</code>, which{' '}
     <code>npm run dev</code> runs first.
   </p>
 
@@ -388,8 +388,8 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
   <Code code={file('tn-green', 'test/products.test.ts')} lang="ts" title="test/products.test.ts" />
   <p>
     <code>npm run fix</code> formats what changed (the page keeps only the files it touched), then
-    the whole check: the types of <code>leyyo gen</code>, <code>tsc</code>, the lint, the format and
-    the tests.
+    the whole check: the types of <code>leyyo extract</code>, <code>tsc</code>, the lint, the format
+    and the tests.
   </p>
   <Code code={shell('tn-green', 0)} lang="bash" />
   <Code code={shell('tn-green', 1)} lang="bash" />

@@ -20,22 +20,20 @@ import { COMMAND as explain } from './explain.ts';
 import { COMMAND as editor } from './editor.ts';
 import { COMMAND as list } from './list.ts';
 import { COMMAND as packageCommands } from './package-commands.ts';
-import { COMMAND as texts } from './texts.ts';
-import { COMMAND as assets } from './assets.ts';
-import { COMMAND as banner } from './banner.ts';
 import { COMMAND as bump } from './bump.ts';
-import { COMMAND as cleanCheck } from './clean-check.ts';
-import { COMMAND as clearDist } from './clear-dist.ts';
 import { COMMAND as commit } from './commit.ts';
-import { COMMAND as guard } from './guard.ts';
-import { COMMAND as minify } from './minify.ts';
 import { COMMAND as publish } from './publish.ts';
 import { COMMAND as reset } from './reset.ts';
 import { COMMAND as add } from './add.ts';
 import { COMMAND as codemod } from './codemod.ts';
 import { COMMAND as convert } from './convert.ts';
 import { COMMAND as fill } from './fill.ts';
-import { COMMAND as gen } from './gen.ts';
+import { COMMAND as extract } from './extract.ts';
+import { COMMAND as build } from './build.ts';
+import { COMMAND as clean } from './clean.ts';
+import { COMMAND as sync } from './sync.ts';
+import { COMMAND as search } from './search.ts';
+import { COMMAND as mcp } from './mcp.ts';
 import { COMMAND as info } from './info.ts';
 import { COMMAND as leyyoBuild } from './leyyo-build.ts';
 import { COMMAND as proto } from './proto.ts';
@@ -51,12 +49,8 @@ export const CLI_COMMANDS: readonly CliCommand[] = [
   add,
   all,
   allPublish,
-  assets,
-  banner,
   bump,
   caches,
-  cleanCheck,
-  clearDist,
   codemod,
   commit,
   convert,
@@ -66,14 +60,17 @@ export const CLI_COMMANDS: readonly CliCommand[] = [
   eslint,
   explain,
   fill,
-  gen,
+  extract,
+  build,
+  clean,
+  sync,
+  search,
+  mcp,
   generate,
-  guard,
   info,
   leyyoBuild,
   list,
   migrate,
-  minify,
   newProject,
   packageCommands,
   proto,
@@ -84,7 +81,6 @@ export const CLI_COMMANDS: readonly CliCommand[] = [
   stage,
   start,
   status,
-  texts,
   update,
   version,
 ].sort((a, b) => a.title.localeCompare(b.title));

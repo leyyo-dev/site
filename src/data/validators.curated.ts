@@ -221,7 +221,7 @@ export const CURATED_VALIDATORS: readonly CuratedValidator[] = [
   {
     fqn: 'leyyo.rule.Contains',
     family: 'string',
-    checks: 'Contains `part`.',
+    checks: 'ContainsRecord `part`.',
     example: { dto: 'velo.people.Person', field: 'email', type: 'string', args: "'@'" },
     cv: '@Contains',
     zod: '.includes()',
@@ -1022,14 +1022,6 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     nestNote: 'none; a pattern of your own',
   },
   {
-    fqn: 'leyyo.rule.IsFileName',
-    family: 'format',
-    checks:
-      'One file name portable to Linux, macOS and Windows: at most 255 bytes, none of `/ \\ < > : " | ? *`, not `.` or `..`, not ending with a space or a dot, not a device name of Windows (`CON`, `nul.txt`, `COM1`). Its type is `FileName`.',
-    example: { dto: 'velo.files.Attachment', field: 'name', type: 'string' },
-    nestNote: 'none; a pattern of your own',
-  },
-  {
     fqn: 'leyyo.rule.IsPassword',
     family: 'format',
     checks:
@@ -1280,25 +1272,13 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     nestNote: 'none; @IsEAN does not take 12 digits',
   },
   {
-    fqn: 'leyyo.rule.IsCountry',
-    family: 'format',
-    checks: 'An assigned ISO 3166-1 code, alpha-2 or alpha-3 (`alpha`); lower case passes.',
-    example: {
-      dto: 'velo.purchasing.Supplier',
-      field: 'country',
-      type: 'string',
-      args: '{ alpha: 2 }',
-    },
-    cv: '@IsISO31661Alpha2 / @IsISO31661Alpha3',
-    note: 'Twin of IsCountry of @leyyo/caller-geo, which takes alpha-2 in upper case only. Take this one for a plain code field that needs alpha-3 or a looser case; it puts its pattern and samples into the schema.',
-  },
-  {
     fqn: 'leyyo.caller.IsCountry',
     family: 'format',
-    checks: 'An alpha-2 code in upper case that the geo data knows (`TR`).',
+    checks:
+      "An ISO 3166-1 code in upper case that the geo data knows: alpha-2 by default (`TR`), `{ code: 'alpha-3' }` for `TUR`, `{ code: 'numeric' }` for `792`, always a text of three digits.",
     example: { dto: 'velo.branches.City', field: 'country', type: 'string' },
     cv: '@IsISO31661Alpha2',
-    note: 'No format type and no tag. Twin of IsCountry of @leyyo/rule-format, which takes alpha-3 and lower case too. Checked against the data of geo, so a code that passes is always found there: take it when the code is looked up with geo or stored in one spelling.',
+    note: 'No format type and no tag. Checked against the data of geo, so a code that passes is always found there.',
   },
   {
     fqn: 'leyyo.rule.IsSubdivision',
@@ -1309,16 +1289,6 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     nestNote: 'none; a pattern of your own',
   },
   {
-    fqn: 'leyyo.rule.IsCurrency',
-    family: 'format',
-    checks: 'An ISO 4217 code in use (`TRY`); lower case passes.',
-    example: { dto: 'velo.branches.City', field: 'currency', type: 'string' },
-    cv: '@IsISO4217CurrencyCode',
-    zod: 'z.currencyCode()',
-    nestNote: "class-validator's @IsCurrency checks an amount, not a code",
-    note: 'Twin of IsCurrency of @leyyo/caller-geo, which takes upper case only.',
-  },
-  {
     fqn: 'leyyo.caller.IsCurrency',
     family: 'format',
     checks: 'An ISO 4217 code in upper case that the geo data knows.',
@@ -1326,7 +1296,7 @@ const repairMachine = stateMachines.define<'open' | 'in-progress' | 'done', obje
     cv: '@IsISO4217CurrencyCode',
     zod: 'z.currencyCode()',
     nestNote: "class-validator's @IsCurrency checks an amount, not a code",
-    note: 'No format type and no tag. Twin of IsCurrency of @leyyo/rule-format.',
+    note: "No format type and no tag. `{ code: 'numeric' }` takes the three digits instead (`949`).",
   },
   {
     fqn: 'leyyo.caller.IdempotencyKey',

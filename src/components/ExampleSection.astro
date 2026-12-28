@@ -5,7 +5,7 @@
  * at the end. An example of `kind: 'code'` quotes a package's code instead and shows the result
  * written next to it. An example with `compiled` gets its declarations under the card as they are
  * at run time: the TypeScript and the JavaScript it compiles to side by side, and the records
- * `leyyo gen` wrote for it (`commands/examples.cjs`).
+ * `leyyo extract` wrote for it (`commands/examples.cjs`).
  */
 import Kind from './Kind.astro';
 import { Code } from '@astrojs/starlight/components';
@@ -535,7 +535,8 @@ const shownOf = (
               <code>leyyo new</code> (standard decorators, ES2025). Types and interfaces leave no
               trace in JavaScript, and standard decorators stay plain calls with no
               <code>design:type</code> metadata, so a type the runtime needs is either spelled in a
-              decorator or kept by <code>leyyo gen</code> in <code>assets/leyyo/types.json</code>.
+              decorator or kept by <code>leyyo extract</code> in{' '}
+              <code>assets/leyyo/types.json</code>.
             </p>
             <div class="ly-xgrid">
               <div class="ly-xbox">
@@ -549,7 +550,7 @@ const shownOf = (
             </div>
             {compiledOf(e)?.types !== undefined && (
               <div class="ly-xbox ly-xtypes">
-                <p class="ly-xbox-title ly-xfile">assets/leyyo/types.json (leyyo gen)</p>
+                <p class="ly-xbox-title ly-xfile">assets/leyyo/types.json (leyyo extract)</p>
                 <Code code={compiledOf(e)?.types ?? ''} lang="json" />
               </div>
             )}

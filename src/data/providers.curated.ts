@@ -238,8 +238,11 @@ out('transportPolicy.exceptions()', transportPolicy.exceptions());`,
         logs: false,
         code: `// src/tariffs/tariff.client.ts
 import { DeveloperError } from '@leyyo/core';
+import { config } from '@leyyo/core'; // hide
 import { HttpClient } from '@leyyo/http';
 
+delete process.env['DEPLOY_ENV']; // hide
+await config.load({ sources: [] }); // hide
 try {
   new HttpClient({ baseUrl: 'http://tariffs.depot.velo.internal:8080', insecure: { reason: '' } });
 } catch (e) {

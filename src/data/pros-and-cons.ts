@@ -95,9 +95,9 @@ export const PROS_QUESTIONS: readonly ProsQuestion[] = [
     tradeOff: 'esm-node',
   },
   {
-    question: 'Why is there a build step, leyyo gen?',
+    question: 'Why is there a build step, leyyo extract?',
     answer:
-      'TypeScript erases types. `leyyo gen` records interfaces, type aliases, generics and handler signatures once, which is what lets an interface be a DTO and a generic reach the API documents without a hand-written schema. Classes with `@Field(type)` need no generated record at all.',
+      'TypeScript erases types. `leyyo extract` records interfaces, type aliases, generics and handler signatures once, which is what lets an interface be a DTO and a generic reach the API documents without a hand-written schema. Classes with `@Field(type)` need no generated record at all.',
     tradeOff: 'build-step',
   },
   {
@@ -265,7 +265,7 @@ export const PROS_GROUPS: readonly ProsGroup[] = [
       {
         id: 'interface-dtos',
         title: 'Interfaces and type aliases are DTOs',
-        text: '`interface A { email: Email }` is cast, validated and documented like a class with `@Field`s, from the record `leyyo gen` writes, and the value stays a plain object.',
+        text: '`interface A { email: Email }` is cast, validated and documented like a class with `@Field`s, from the record `leyyo extract` writes, and the value stays a plain object.',
         nest: { kind: 'community', name: 'typia (nestia)' },
         href: '/types/#expressions',
       },

@@ -1352,7 +1352,7 @@ export class ReportsController {
           {
             file: 'reports.controller.ts',
             lang: 'ts',
-            code: `// @Lazy(): leyyo gen records the routes; the file, its service and
+            code: `// @Lazy(): leyyo extract records the routes; the file, its service and
 // PDFKit are imported by the first request
 @Controller({ path: '/reports' })
 @Fqn(FQN)
@@ -1398,7 +1398,7 @@ LazyModuleLoader:
           },
         ],
         reading:
-          'Lazy against lazy, NestJS’s `LazyModuleLoader` keeps the five area packages out of the start just as leyyo’s `@Lazy()` does. On the quieter machine leyyo answers its first request sooner beyond the spread: 136 against 195 ms lazy (30%), 282 against 334 ms eager (16%; the two ranges miss each other by 1 ms), and so a process whose first request is a report (170 against 225 ms, 24%). In the first run, with other builds on the machine, the same starts were equal: a slow run on either side made the ranges overlap. The first report is equal in both runs, and its median is lower on NestJS (27.9 against 32.3 ms). RSS is equal too. leyyo is lower beyond the spread in modules at start (137 against 849, 84% fewer; eager 1,125 against 1,791, 37% fewer) and heap at start (15.8 against 18.6 MB, 15% less; eager 7% less). That gap is the framework under the areas, Express and its dependencies, not the lazy loading: the first report adds the same 53 modules and about 4 MB on both. The lazy part is one `@Lazy()` per controller on leyyo, against a module per area and a four-line load per handler on NestJS; in total lines leyyo is still longer (95 against 85 lazy, 90 against 60 eager), and it needs `leyyo gen` in its build. Bundled into one file with esbuild every timing is equal in both runs (186 against 200 ms eager, 159 against 166 ms lazy, at the median of the quiet run), so the lead at start does not carry over to a bundle, and leyyo needs `keepNames`. The plain leyyo rows of the quiet run loaded `@leyyo/core` 2.0.141, the first run and the bundles 2.0.140. Not measured: an idle machine, other bundlers and code splitting, serverless platforms, CommonJS, other machines, throughput.',
+          'Lazy against lazy, NestJS’s `LazyModuleLoader` keeps the five area packages out of the start just as leyyo’s `@Lazy()` does. On the quieter machine leyyo answers its first request sooner beyond the spread: 136 against 195 ms lazy (30%), 282 against 334 ms eager (16%; the two ranges miss each other by 1 ms), and so a process whose first request is a report (170 against 225 ms, 24%). In the first run, with other builds on the machine, the same starts were equal: a slow run on either side made the ranges overlap. The first report is equal in both runs, and its median is lower on NestJS (27.9 against 32.3 ms). RSS is equal too. leyyo is lower beyond the spread in modules at start (137 against 849, 84% fewer; eager 1,125 against 1,791, 37% fewer) and heap at start (15.8 against 18.6 MB, 15% less; eager 7% less). That gap is the framework under the areas, Express and its dependencies, not the lazy loading: the first report adds the same 53 modules and about 4 MB on both. The lazy part is one `@Lazy()` per controller on leyyo, against a module per area and a four-line load per handler on NestJS; in total lines leyyo is still longer (95 against 85 lazy, 90 against 60 eager), and it needs `leyyo extract` in its build. Bundled into one file with esbuild every timing is equal in both runs (186 against 200 ms eager, 159 against 166 ms lazy, at the median of the quiet run), so the lead at start does not carry over to a bundle, and leyyo needs `keepNames`. The plain leyyo rows of the quiet run loaded `@leyyo/core` 2.0.141, the first run and the bundles 2.0.140. Not measured: an idle machine, other bundlers and code splitting, serverless platforms, CommonJS, other machines, throughput.',
         versions: {
           nest: ['NestJS 12.6.3', '@nestjs/platform-express 12.6.3', 'Node.js 26.12.1'],
           leyyo: [
@@ -1433,7 +1433,7 @@ async export(): Promise<void> {
           {
             file: 'weekly-export.scheduler.ts',
             lang: 'ts',
-            code: `// @Lazy(): timed from the record leyyo gen wrote; the file, its
+            code: `// @Lazy(): timed from the record leyyo extract wrote; the file, its
 // service and ExcelJS are imported by the first run
 @Fqn(FQN)
 @Lazy()

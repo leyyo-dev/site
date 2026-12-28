@@ -17,7 +17,7 @@ export const ERRORS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'An error class of your own',
     summary:
-      "Every kind of error is a class of its own, told apart by its name, never by a code: it extends the class of its status (`ConflictError` is 409, `NotFoundError` 404, ...), and `@ErrorDef(FQN, { message })` gives it its FQN and its message, with `{{param}}` places filled from its params. Why a class and not a code? A class is what `catch` and `instanceof` already understand, it travels to the next service and comes back as the same class there, and its FQN is the key of its texts in every language; a code would be a second name to keep in step with the class. The same error of another entity is the same class with another param. The FQN comes first: the namespace of the package (`FQN` of `src/leyyo/namespace.ts`), to which the decorator adds the class name, or `FQN.of('OtherName')` for another name; it is never typed by hand. The FQN is the name the error has outside the process (in an answer, a log line, another service), where a bare class name could clash with another package’s. The older form with the FQN in the options, `@ErrorDef({ fqn, message })`, still works while the packages move; `leyyo/error-def-fqn` of `@leyyo/cli-eslint` rewrites it. The message given to `@ErrorDef` is the default text, in English. It can be translated: `errorTexts` of the core is the error text source of the process (`errorTexts.use(source)`: a `MapErrorTextSource`, or the texts of `@leyyo/common-i18n`, which takes that place as soon as it is imported and reads the files of the packages and the text server, where `velo.shop.BikeTakenError` is the text `BikeTakenError` under the root `velo.shop.error`), and `errorTexts.localize(error)` answers the message in the locale of the call (`callLanguage.locale`, set from `Accept-Language`), falling back to the error’s own message; the params fill the places in every language. An HTTP answer carries the name, the message, the params, the time, the correlation id and the services it passed through; the stack and the causes stay in the logs. The classes of the packages are listed in the error catalog.",
+      "Every kind of error is a class of its own, told apart by its name, never by a code: it extends the class of its status (`ConflictError` is 409, `NotFoundError` 404, ...), and `@ErrorDef(FQN, { message })` gives it its FQN and its message, with `{{param}}` places filled from its params. Why a class and not a code? A class is what `catch` and `instanceof` already understand, it travels to the next service and comes back as the same class there, and its FQN is the key of its texts in every language; a code would be a second name to keep in step with the class. The same error of another entity is the same class with another param. The FQN comes first: the namespace of the package (`FQN` of `src/leyyo/namespace.ts`), to which the decorator adds the class name, or `FQN.of('OtherName')` for another name; it is never typed by hand. The FQN is the name the error has outside the process (in an answer, a log line, another service), where a bare class name could clash with another package’s. The older form with the FQN in the options, `@ErrorDef({ fqn, message })`, still works while the packages move; `leyyo/error-def-fqn` of `@leyyo/cli-eslint` rewrites it. The message given to `@ErrorDef` is the default text, in English. It can be translated: `errorI18n` of the core is the error text source of the process (`errorI18n.use(source)`: an `ErrorI18nSource` of your own, or the texts of `@leyyo/common-i18n`, which takes that place as soon as it is imported and reads the files of the packages and the text server, where `velo.shop.BikeTakenError` is the text `BikeTakenError` under the root `velo.shop.error`), and `errorI18n.localize(error)` answers the message in the locale of the call (`callLanguage.locale`, set from `Accept-Language`), falling back to the error’s own message; the params fill the places in every language. An HTTP answer carries the name, the message, the params, the time, the correlation id and the services it passed through; the stack and the causes stay in the logs. The classes of the packages are listed in the error catalog.",
     examples: [
       {
         id: 'errors-define',
@@ -35,7 +35,7 @@ import { Public } from '@leyyo/security';
 
 const FQN = defineNamespace('velo.shop'); // in a package: src/leyyo/namespace.ts
 
-@ErrorDef(FQN, { message: 'Bike {{bikeId}} is rented until {{until}}' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Bike {{bikeId}} is rented until {{until}}' }) // the default text; each caller reads it in its own language (errorI18n)
 class BikeTakenError extends ConflictError {
   constructor(bikeId: string, until: string) {
     super({ bikeId, until });
@@ -71,7 +71,7 @@ await app.stop(); // hide`,
     level: 'scale',
     label: 'The text in the caller’s language',
     summary:
-      'The message of an error is its English text; the answer carries the text of the caller’s language when one is known, found by the error’s FQN (then its class name) and filled with its params. The texts come from a text source set once at startup (`errorTexts.use(source)`; `errorTexts` is the process’s `ErrorTexts`): files of the packages and the application, or the text server, which can replace them while the service runs. The language is the one `@CallerLanguage` read; without a text the English one is sent, and `Content-Language` says so. Where no answer is made (a mail, a push message, the report of a job), `localizeError(error, locale, source)` gives the same text: it looks for a template by the key of a developer error, then the validator of a rule violation (`Integer#at-least`, then `Integer`), then the FQN of the class, then its name, and falls back to the error’s own message; a source is any `ErrorTextSource` (one method, `text(key, locale)`), and `MapErrorTextSource` falls back from `tr-TR` to `tr`. `formatErrorText(template, params)` is the filling alone, which `@ErrorDef` messages use too: `{{name}}` takes the param, an array is joined with commas, an object is written as JSON (`{{slots}}` of `{ free: 2, total: 12 }` is `{"free":2,"total":12}`), and a place without a param stays as it is, so a missing param shows instead of an empty text.',
+      'The message of an error is its English text; the answer carries the text of the caller’s language when one is known, found by the error’s FQN (then its class name) and filled with its params. The texts come from a text source set once at startup (`errorI18n.use(source)`; `errorI18n` is the process’s `ErrorTexts`): files of the packages and the application, or the text server, which can replace them while the service runs. The language is the one `@CallerLanguage` read; without a text the English one is sent, and `Content-Language` says so. Where no answer is made (a mail, a push message, the report of a job), `localizeError(error, locale, source)` gives the same text: it looks for a template by the key of a developer error, then the validator of a rule violation (`Integer#at-least`, then `Integer`), then the FQN of the class, then its name, and falls back to the error’s own message; a source is any `ErrorI18nSource` (one method, `text(key, locale)`), and a fallback (`tr-TR` to `tr`) is the source’s own. `formatErrorText(template, params)` is the filling alone, which `@ErrorDef` messages use too: `{{name}}` takes the param, an array is joined with commas, an object is written as JSON (`{{slots}}` of `{ free: 2, total: 12 }` is `{"free":2,"total":12}`), and a place without a param stays as it is, so a missing param shows instead of an empty text.',
     examples: [
       {
         id: 'errors-texts',
@@ -81,7 +81,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/returns/dock-full.error.ts
-import { ConflictError, defineNamespace, ErrorDef, type ErrorResponse, errorTexts, MapErrorTextSource } from '@leyyo/core';
+import { ConflictError, defineNamespace, ErrorDef, type ErrorI18nSource, type ErrorResponse, errorI18n } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
@@ -94,7 +94,9 @@ const FQN = defineNamespace('velo.shop');
 class DockFullError extends ConflictError {}
 
 // src/main.ts: once at the start; with @leyyo/common-i18n the files of src/assets/i18n do this
-errorTexts.use(new MapErrorTextSource({ tr: { 'velo.shop.DockFullError': '{{dockId}} istasyonunda boş yer yok' } }));
+const turkish: Record<string, string> = { 'velo.shop.DockFullError': '{{dockId}} istasyonunda boş yer yok' };
+const source: ErrorI18nSource = { text: (key, locale) => (locale.startsWith('tr') ? turkish[key] : undefined) };
+errorI18n.use(source);
 
 // src/returns/returns.controller.ts
 @Controller({ path: '/returns' })
@@ -124,17 +126,19 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/returns/refused-return.mail.ts
-import { ConflictError, defineNamespace, ErrorDef, localizeError, MapErrorTextSource } from '@leyyo/core';
+import { ConflictError, defineNamespace, ErrorDef, type ErrorI18nSource, localizeError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
-@ErrorDef(FQN, { message: 'Return of {{bikes}} refused at {{dock}}' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Return of {{bikes}} refused at {{dock}}' }) // the default text; each caller reads it in its own language (errorI18n)
 class ReturnRefusedError extends ConflictError {}
 
-const texts = new MapErrorTextSource({
+const byLanguage: Record<string, Record<string, string>> = {
   tr: { 'velo.shop.ReturnRefusedError': '{{dock}} istasyonu {{bikes}} iadesini reddetti' },
   de: { ReturnRefusedError: 'Rückgabe von {{bikes}} an {{dock}} abgelehnt ({{reason}})' },
-});
+};
+// asked with the FQN of the class, then with its name; tr-TR falls back to tr here
+const texts: ErrorI18nSource = { text: (key, locale) => byLanguage[locale.slice(0, 2)]?.[key] };
 const error = new ReturnRefusedError({ bikes: ['b-17', 'b-18'], dock: 'Alsancak-3' }); // a list is joined with commas
 
 // the subject line of the mail, in the rider's language
@@ -250,7 +254,7 @@ import { ConflictError, defineNamespace, ErrorDef, errorServices, PaymentRequire
 
 const FQN = defineNamespace('velo.shop');
 
-@ErrorDef(FQN, { message: 'Seat {{seat}} of tour {{tourId}} is taken' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Seat {{seat}} of tour {{tourId}} is taken' }) // the default text; each caller reads it in its own language (errorI18n)
 class SeatTakenError extends ConflictError {}
 
 const fromTours = reviveError({
@@ -288,7 +292,7 @@ import { BaseError, ConflictError, defineNamespace, ErrorDef, MultipleError, Not
 
 const FQN = defineNamespace('velo.shop');
 
-@ErrorDef(FQN, { message: 'Frame {{frame}} is in use' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Frame {{frame}} is in use' }) // the default text; each caller reads it in its own language (errorI18n)
 class FrameTakenError extends ConflictError {}
 
 // collected while the rows were imported; the import went on after each
@@ -322,7 +326,7 @@ const FQN = defineNamespace('velo.shop');
 
 defineErrorGroup('billing'); // at the start, before any class names it
 
-@ErrorDef(FQN, { message: 'Invoice {{no}} is locked', group: 'billing' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Invoice {{no}} is locked', group: 'billing' }) // the default text; each caller reads it in its own language (errorI18n)
 class InvoiceLockedError extends ConflictError {}
 @ErrorDef(FQN, { message: 'Credit note {{no}} is locked' })
 class CreditNoteLockedError extends InvoiceLockedError {} // billing too, by inheritance
@@ -356,7 +360,7 @@ import { grpcStatus } from '@leyyo/grpc';
 
 const FQN = defineNamespace('velo.stations');
 
-@ErrorDef(FQN, { message: 'Slot {{slot}} of {{dock}} is taken' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Slot {{slot}} of {{dock}} is taken' }) // the default text; each caller reads it in its own language (errorI18n)
 class SlotTakenError extends ConflictError {}
 
 const error = new SlotTakenError({ dock: 'Konak-1', slot: 4 });
@@ -404,7 +408,7 @@ import { defineNamespace, ErrorDef, ServiceUnavailableError, toErrorResult } fro
 
 const FQN = defineNamespace('velo.payments');
 
-@ErrorDef(FQN, { message: 'The bank {{bank}} did not answer' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'The bank {{bank}} did not answer' }) // the default text; each caller reads it in its own language (errorI18n)
 class BankDownError extends ServiceUnavailableError {}
 @ErrorDef(FQN, { message: 'Payments are paused until {{until}}', isShown: true }) // meant for the rider
 class PaymentsPausedError extends ServiceUnavailableError {}
@@ -428,7 +432,7 @@ import { ConflictError, defineNamespace, ErrorDef, logger, toErrorResult } from 
 
 const FQN = defineNamespace('velo.accounts');
 
-@ErrorDef(FQN, { message: 'The address is taken' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'The address is taken' }) // the default text; each caller reads it in its own language (errorI18n)
 class EmailTakenError extends ConflictError {}
 
 logger.addPiiKeys(['licenseNo']); // src/main.ts, or LOG_PII_KEYS=licenseNo
@@ -460,7 +464,7 @@ import { ConflictError, defineNamespace, ERROR_LOGGED, ErrorDef, type ErrorLogge
 
 const FQN = defineNamespace('velo.rentals');
 
-@ErrorDef(FQN, { message: 'Rental {{rentalId}} is {{hours}} hours overdue' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Rental {{rentalId}} is {{hours}} hours overdue' }) // the default text; each caller reads it in its own language (errorI18n)
 class RentalOverdueError extends ConflictError {}
 
 const error = new RentalOverdueError({ rentalId: 'r-41', hours: 30 });
@@ -512,7 +516,7 @@ import { ConflictError, defineNamespace, ErrorDef, ServiceUnavailableError, setE
 
 const FQN = defineNamespace('velo.rentals');
 
-@ErrorDef(FQN, { message: 'Dock {{dock}} is full' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'Dock {{dock}} is full' }) // the default text; each caller reads it in its own language (errorI18n)
 class DockFullError extends ConflictError {}
 
 const counts: Record<string, number> = {};
@@ -580,7 +584,7 @@ import { defineNamespace, ErrorDef, networkErrors, ServiceUnavailableError } fro
 
 const FQN = defineNamespace('velo.fleet');
 
-@ErrorDef(FQN, { message: 'The fleet service of {{region}} did not answer' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'The fleet service of {{region}} did not answer' }) // the default text; each caller reads it in its own language (errorI18n)
 class FleetDownError extends ServiceUnavailableError {}
 
 // hide-start
@@ -613,7 +617,7 @@ import { createError, defineNamespace, ErrorDef, ServiceUnavailableError } from 
 
 const FQN = defineNamespace('velo.maps');
 
-@ErrorDef(FQN, { message: 'The map service of {{region}} did not answer' }) // the default text; each caller reads it in its own language (errorTexts)
+@ErrorDef(FQN, { message: 'The map service of {{region}} did not answer' }) // the default text; each caller reads it in its own language (errorI18n)
 class MapServiceDownError extends ServiceUnavailableError {
   constructor(region: string) {
     super({ region });

@@ -381,7 +381,7 @@ export const handler: Handler = async (event, context, callback) => {
     // controller taking `@Body() order: Order`, and @leyyo/doc-openapi from `EntityApi(Order)`.
     // schema.graphql: @nestjs/graphql 14.2.2 (GraphQLSchemaFactory) with a resolver of
     // `order(id)`, and @leyyo/entity-graphql's `EntityResolver(Order)`; leyyo's types.json was
-    // written by `leyyo gen` of @leyyo/cli-manifest.
+    // written by `leyyo extract` of @leyyo/cli-manifest.
     id: 'types-stay-types',
     title: 'Types stay types',
     situation:
@@ -1818,7 +1818,7 @@ INFRA_FORCE_EXIT_AFTER_MS=10000`,
     // NestJS side: the ValidationPipe of the documentation validates only a class; a parameter
     // typed with an interface has `Object` as its metatype at run time and goes through unchecked
     // (`toValidate` of the pipes chapter). leyyo side: dtos-basics-interface on /dtos/, run with
-    // @leyyo/core 2.0.105 and leyyo gen of @leyyo/cli-manifest 2.0.46.
+    // @leyyo/core 2.0.105 and leyyo extract of @leyyo/cli-manifest 2.0.46.
     id: 'interface-dtos',
     title: 'A DTO that is only an interface',
     situation:
@@ -1872,11 +1872,11 @@ export interface Booking {
 }
 
 @Post()
-book(booking: Booking) {} // leyyo gen records the type: "3" arrives as 3, 73 is a 422`,
+book(booking: Booking) {} // leyyo extract records the type: "3" arrives as 3, 73 is a 422`,
         },
       ],
       result:
-        'The interface is the DTO: leyyo gen keeps its types, and every transport checks and casts it.',
+        'The interface is the DTO: leyyo extract keeps its types, and every transport checks and casts it.',
     },
     more: { href: '/dtos/#basics', label: 'The same booking as an interface' },
   },
@@ -3284,7 +3284,7 @@ export class OrderController {
 }`,
         },
         {
-          file: 'assets/leyyo/types.json (leyyo gen)',
+          file: 'assets/leyyo/types.json (leyyo extract)',
           lang: 'json',
           code: `"handlers": {
   "velo.orders.OrderController.list": {

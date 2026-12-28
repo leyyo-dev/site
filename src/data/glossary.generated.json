@@ -156,9 +156,9 @@
       "nest": "schematic type of `nest generate`"
     },
     {
-      "id": "leyyo-gen-leyyo-fill",
-      "term": "`leyyo gen` / `leyyo fill`",
-      "meaning": "Build steps of cli-mono: `leyyo gen` writes `src/assets/leyyo/types.json` (a record per `@Infer` class, exported shapes and handler signatures); `leyyo fill` writes the type of an empty `@Field()` (and `@Input()`, `@Output()`, the params of a generic `@Dto()`) from the TypeScript type.",
+      "id": "leyyo-extract-leyyo-fill",
+      "term": "`leyyo extract` / `leyyo fill`",
+      "meaning": "Build steps of cli-mono: `leyyo extract` writes `src/assets/leyyo/types.json` (a record per `@Infer` class, exported shapes and handler signatures); `leyyo fill` writes the type of an empty `@Field()` (and `@Input()`, `@Output()`, the params of a generic `@Dto()`) from the TypeScript type.",
       "not": "`leyyo generate` (alias `g`): the scaffolding, 27 kinds.",
       "nest": "`emitDecoratorMetadata` and the Swagger CLI plugin."
     },
@@ -207,7 +207,7 @@
     {
       "id": "namespace",
       "term": "namespace",
-      "meaning": "An FQN without its last segment (`com.velo.sales` for `com.velo.sales.OrderLine`); namespaces nest and classify objects. A project defines its root once in `src/namespace.ts`: `export const FQN = defineNamespace('com.velo.sales')` (the file is named after what it defines, the namespace; the constant `FQN` after what it is used for, building FQNs) (a `Namespace`; `FQN.of('OrderLine')`, `FQN.sub('orders')`, `@Fqn(FQN)`).",
+      "meaning": "An FQN without its last segment (`com.velo.sales` for `com.velo.sales.OrderLine`); namespaces nest and classify objects. A project defines its root once in `src/leyyo/namespace.ts`: `export const FQN = defineNamespace('com.velo.sales')` (the file is named after what it defines, the namespace; the constant `FQN` after what it is used for, building FQNs) (a `Namespace`; `FQN.of('OrderLine')`, `FQN.sub('orders')`, `@Fqn(FQN)`).",
       "not": "TypeScript's `namespace` keyword; a Kubernetes namespace, always written \"k8s namespace\"",
       "nest": "none (Java package, C# namespace)"
     },
@@ -332,6 +332,7 @@
     "CropMin",
     "CropSize",
     "Default",
+    "Distinct",
     "Divide",
     "Email",
     "EndsWith",
@@ -357,10 +358,8 @@
     "IsCardNumber",
     "IsCase",
     "IsConsumerGroup",
-    "IsCountry",
     "IsCronExpression",
     "IsCuid2",
-    "IsCurrency",
     "IsDataUri",
     "IsDecimal",
     "IsDecimalNumber",
@@ -371,7 +370,6 @@
     "IsEmoji",
     "IsEmpty",
     "IsEven",
-    "IsFileName",
     "IsFolder",
     "IsFqdn",
     "IsFqn",
@@ -514,7 +512,6 @@
     "Trim",
     "Trunc",
     "Unescape",
-    "Unique",
     "Uppercase",
     "Url",
     "X"

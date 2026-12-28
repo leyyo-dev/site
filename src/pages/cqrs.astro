@@ -25,7 +25,7 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/cqrs',
-    what: '`@Command`, `@Query`, `CommandDto`, `QueryDto`, `@CommandHandler`, `@QueryHandler`, the buses `commands` and `queries`, the start checks, routes to transports, `cqrsLifecycle`',
+    what: '`@CqrsCommand`, `@CqrsQuery`, `CommandDto`, `QueryDto`, `@CqrsCommandHandler`, `@CqrsQueryHandler`, the buses `cqrsCommands` and `cqrsQueries`, the start checks, routes to transports, `cqrsLifecycle`',
     peers: '`@leyyo/core`',
   },
   {
@@ -103,17 +103,17 @@ if (errors.length === 0) throw new TypeError('cqrs errors: none in the catalog')
       Commands and queries keep writing and reading apart (CQRS, without event sourcing). A command
       is something to do: it may change state and returns at most one value. A query only reads and
       returns its answer. Each class is a DTO with its field rules and has exactly one handler, a
-      class the container creates like a service. <code>commands.send</code> and{' '}
-      <code>queries.ask</code> are the one call: they validate the message, run its handler (in a
-      transaction when the handler asks), write a log line, count the call and open a span, and the
-      same call reaches a handler in another service once the class is routed to a transport, over{' '}
-      <a href="/remote-client/">HTTP</a> or through a <a href="/queues/">job queue</a>. Mistakes in
-      the setup (a missing handler, two of them, a transaction nobody configured) fail the{' '}
-      <a href="/lifecycle/">start</a>, never the first call. There is no event bus here: a handler
-      publishes what happened through the outbox of an entity (
+      class the container creates like a service. <code>cqrsCommands.send</code> and{' '}
+      <code>cqrsQueries.ask</code> are the one call: they validate the message, run its handler (in
+      a transaction when the handler asks), write a log line, count the call and open a span, and
+      the same call reaches a handler in another service once the class is routed to a transport,
+      over <a href="/remote-client/">HTTP</a> or through a <a href="/queues/">job queue</a>.
+      Mistakes in the setup (a missing handler, two of them, a transaction nobody configured) fail
+      the <a href="/lifecycle/">start</a>, never the first call. There is no event bus here: a
+      handler publishes what happened through the outbox of an entity (
       <a href="/outbox-sagas/">Outbox and sagas</a>), a <a href="/brokers/">broker</a> producer or{' '}
       <a href="/local-events/">local events</a>; a saga sends one command per step with{' '}
-      <code>commands.send</code>.
+      <code>cqrsCommands.send</code>.
     </p>
 
     <h3 id="install">Install</h3>
@@ -200,7 +200,7 @@ npm install @leyyo/queue @leyyo/cqrs-queue                                   # t
         <code>R</code> of a class),
         <code>CommandHandlerOptions</code> (<code>transaction</code>), <code>CommandOptions</code>{' '}
         and
-        <code>CommandTransaction</code> of <code>commands.configure</code>,{' '}
+        <code>CommandTransaction</code> of <code>cqrsCommands.configure</code>,{' '}
         <code>CqrsTransport</code>,<code>CqrsCall</code>, <code>CqrsReceived</code> (
         <code>dataVersion</code>), <code>CqrsLifecycle</code>.
       </li>

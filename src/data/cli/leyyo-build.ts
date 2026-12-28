@@ -112,7 +112,7 @@ export const COMMAND: CliCommand = {
   errors: [
     { key: 'leyyo.core.namespace.changed', when: 'the derived namespace prefix left the lock' },
   ],
-  related: ['assets', 'publish', 'fill'],
+  related: ['build', 'publish', 'fill'],
   see: [
     { href: '/manifest/', label: 'The manifest of a package' },
     { href: '/edge-runtimes/', label: 'Edge runtimes' },

@@ -93,7 +93,7 @@ const MATCHING = [
       <code>en-x-velo-partner</code>), with texts per locale that hold only what differs from their
       language. It plugs in through the one seam of the core, the language policy (
       <code>languagePolicy.use</code>), and the one seam of the texts, the fallback chain (
-      <code>texts.useFallback</code>), so every transport, the error texts and the template helpers
+      <code>i18n.useFallback</code>), so every transport, the error texts and the template helpers
       take the locales without knowing the package (thin core, growing edges). Where the texts live
       and how they are found by FQN is on <a href="/texts/">Texts by FQN</a>; the texts that come
       from a text server, a separate service (leyyo has no text server of its own), are on{' '}
@@ -140,7 +140,7 @@ locales.attach(); // the language policy of the core and the fallback chain of t
       </table>
     </div>
     <p class="ly-small">
-      The languages of a text server (<code>textLanguages</code> of <code>@leyyo/i18n</code>:
+      The languages of a text server (<code>i18nLanguages</code> of <code>@leyyo/i18n</code>:
       editable, publishable, the default, aliases such as <code>az</code> → <code>tr</code>) stay on
       ISO 639-1; a text there holds locales as further keys of its languages (
       <code>&#123; "pt": "Código", "pt-BR": "Cód." &#125;</code>). See

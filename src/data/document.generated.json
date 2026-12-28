@@ -53,7 +53,7 @@
     "document-cas": [
       {
         "label": "ben",
-        "code": "\"Document b-17 in bikes changed since it was read\""
+        "code": "\"The bikes document b-17 changed since it was read\""
       },
       {
         "label": "bike.value",
@@ -97,7 +97,7 @@
     "document-errors": [
       {
         "label": "error.message",
-        "code": "\"Document b-17 already exists in bikes\""
+        "code": "\"The bikes document b-17 already exists\""
       },
       {
         "label": "error.params",
@@ -105,7 +105,7 @@
       },
       {
         "label": "missing",
-        "code": "\"Document b-99 does not exist in bikes\""
+        "code": "\"The bikes document b-99 does not exist\""
       }
     ],
     "document-indexes": [

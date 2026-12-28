@@ -27,7 +27,7 @@
     "search-user-request": [
       {
         "label": "422",
-        "code": "\"The search on bikes is invalid: ownerEmail is not a declared field\""
+        "code": "\"The bikes search is invalid: ownerEmail is not a declared field\""
       },
       {
         "label": "limit",

@@ -23,7 +23,7 @@ const PACKAGE = `function packageWith(name: string, files: Record<string, unknow
   mkdirSync(join(dir, 'assets', 'i18n'), { recursive: true });
   for (const [language, roots] of Object.entries(files)) writeFileSync(join(dir, 'assets', 'i18n', \`\${language}.json\`), JSON.stringify(roots));
   packageGuard.register(name, pathToFileURL(join(dir, 'guard.js')).href); // src/guard.ts: packageGuard.register(name, import.meta.url)
-  texts.load();
+  i18n.load();
   return dir;
 }`;
 
@@ -98,7 +98,7 @@ out('fromApp', locales.find('EN-VELO-PARTNER'));`,
     principles: ['inversion-of-control'],
     label: 'Attaching: every transport speaks the locales',
     summary:
-      '`locales.attach()`, once at startup after the registrations, puts two things in place. It makes the locales the language policy of leyyo/core (`languagePolicy.use`), the one contract every transport asks: the caller middleware (`@CallerLanguage()` of `@leyyo/caller-language`) negotiates `Accept-Language` with it and sets the call’s language with `callLanguage.set`, so HTTP, GraphQL, gRPC and WebSocket take the locales without knowing this package. And it gives `texts` of `@leyyo/common-i18n` the fallback chain of each locale (`texts.useFallback`). `locales.configure({ allowed })` lists the locales the service speaks; a caller gets the closest of them. A caller’s `pt-PT` gets `pt-BR`, and the partner app’s `en-Velo-Partner` gets `en-x-velo-partner`. When the caller asks for nothing the service speaks, the call sets no language (`callLanguage.given` is `undefined`): it runs in the default one and its success answer carries no `Content-Language`. Why one locale per call, set once by the caller middleware: the error texts, the texts, the templates and `Content-Language` all read the same `callLanguage.locale`, so one answer never mixes languages; and there is no second matcher, as every transport asks the same language policy.',
+      '`locales.attach()`, once at startup after the registrations, puts two things in place. It makes the locales the language policy of leyyo/core (`languagePolicy.use`), the one contract every transport asks: the caller middleware (`@CallerLanguage()` of `@leyyo/caller-language`) negotiates `Accept-Language` with it and sets the call’s language with `callLanguage.set`, so HTTP, GraphQL, gRPC and WebSocket take the locales without knowing this package. And it gives `texts` of `@leyyo/common-i18n` the fallback chain of each locale (`i18n.useFallback`). `locales.configure({ allowed })` lists the locales the service speaks; a caller gets the closest of them. A caller’s `pt-PT` gets `pt-BR`, and the partner app’s `en-Velo-Partner` gets `en-x-velo-partner`. When the caller asks for nothing the service speaks, the call sets no language (`callLanguage.given` is `undefined`): it runs in the default one and its success answer carries no `Content-Language`. Why one locale per call, set once by the caller middleware: the error texts, the texts, the templates and `Content-Language` all read the same `callLanguage.locale`, so one answer never mixes languages; and there is no second matcher, as every transport asks the same language policy.',
     examples: [
       {
         id: 'locales-attach',
@@ -229,7 +229,7 @@ out('de', locales.accept('de'));`,
     principles: ['dry'],
     label: 'Texts per locale and the fallback chain',
     summary:
-      'A locale’s texts are a layer over its language, never a copy of it: a file next to the language files, named after the canonical tag (`assets/i18n/pt-BR.json`, `assets/i18n/en-x-velo-partner.json`), holding only the texts that differ. `locales.chain(locale)` lists where a text of a locale is looked for, best first: the locale, its parent’s chain when it has a registered parent, else its shorter forms, then the default locale of the application (`callLanguage.defaultLocale`) with its own shorter forms: `zh-Hant-TW` → `zh-Hant` → `zh` → `en`. `attach()` checks every text file first: a name that is not the canonical tag of a known locale (`pt-br.json`, an unregistered custom tag) would never be found, so it fails with `leyyo.i18n.locale-file` and a fix that names the file. Texts that change after a deploy come from a text server, a separate service (leyyo has none of its own), as further keys of a text’s languages (`{ "pt": "Código", "pt-BR": "Cód." }`), and the text client keeps them as they come; the chain reads them the same way. The files themselves and `texts.find` are the business of the texts page (Texts by FQN).',
+      'A locale’s texts are a layer over its language, never a copy of it: a file next to the language files, named after the canonical tag (`assets/i18n/pt-BR.json`, `assets/i18n/en-x-velo-partner.json`), holding only the texts that differ. `locales.chain(locale)` lists where a text of a locale is looked for, best first: the locale, its parent’s chain when it has a registered parent, else its shorter forms, then the default locale of the application (`callLanguage.defaultLocale`) with its own shorter forms: `zh-Hant-TW` → `zh-Hant` → `zh` → `en`. `attach()` checks every text file first: a name that is not the canonical tag of a known locale (`pt-br.json`, an unregistered custom tag) would never be found, so it fails with `leyyo.i18n.locale-file` and a fix that names the file. Texts that change after a deploy come from a text server, a separate service (leyyo has none of its own), as further keys of a text’s languages (`{ "pt": "Código", "pt-BR": "Cód." }`), and the text client keeps them as they come; the chain reads them the same way. The files themselves and `i18n.find` are the business of the texts page (Texts by FQN).',
     examples: [
       {
         id: 'locales-chain',
@@ -240,7 +240,7 @@ out('de', locales.accept('de'));`,
         logs: false,
         code: `${FS}
 import { DeveloperError, callLanguage, packageGuard, runInScope } from '@leyyo/core';
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 import { locales } from '@leyyo/i18n-locale';
 
 // hide-start
@@ -262,7 +262,7 @@ try {
   out('fix', (e as DeveloperError).params['fix']);
 }
 renameSync(join(dir, 'assets', 'i18n', 'pt-br.json'), join(dir, 'assets', 'i18n', 'pt-BR.json')); // hide
-texts.load(); // hide
+i18n.load(); // hide
 locales.attach(); // after the rename
 
 out('chain', locales.chain('pt-BR-x-legal'));
@@ -271,9 +271,9 @@ out('chain', locales.chain('pt-BR-x-legal'));
 await runInScope('rental', async () => {
   callLanguage.set('pt-BR-x-legal'); // hide
   const terms = {
-    deposit: texts.find('velo.terms.Rental', 'deposit'),
-    fee: texts.find('velo.terms.Rental', 'fee'),
-    damage: texts.find('velo.terms.Rental', 'damage'),
+    deposit: i18n.find('velo.terms.Rental', 'deposit'),
+    fee: i18n.find('velo.terms.Rental', 'fee'),
+    damage: i18n.find('velo.terms.Rental', 'damage'),
   };
   out('terms', terms);
 });`,
@@ -316,7 +316,7 @@ out('partnerLegal', locales.chain('en-x-velo-partner-legal'));`,
     level: 'scale',
     label: 'The language of a call',
     summary:
-      'A call holds both: `callLanguage.set(tag)` of leyyo/core takes the tag the language policy accepts as the call’s locale and its language subtag as its language. Code that knows only languages keeps reading `callLanguage.value` (`zh`); texts (`texts.find`), error texts, the template helpers and `Content-Language` read `callLanguage.locale` (`zh-Hant-TW`), which is the language when no locale was set. Without this package the default policy takes ISO 639-1 languages only, so `pt-BR` becomes `pt` (its locale too). A call that set nothing reads the default language as both. With it a tag the policy does not accept (not allowed, malformed) fails `set` with `leyyo.core.language.invalid`; a middleware passes only what `negotiate` answered. `callLanguage.given` is the language the call set, `undefined` when it set none.',
+      'A call holds both: `callLanguage.set(tag)` of leyyo/core takes the tag the language policy accepts as the call’s locale and its language subtag as its language. Code that knows only languages keeps reading `callLanguage.value` (`zh`); texts (`i18n.find`), error texts, the template helpers and `Content-Language` read `callLanguage.locale` (`zh-Hant-TW`), which is the language when no locale was set. Without this package the default policy takes ISO 639-1 languages only, so `pt-BR` becomes `pt` (its locale too). A call that set nothing reads the default language as both. With it a tag the policy does not accept (not allowed, malformed) fails `set` with `leyyo.core.language.invalid`; a middleware passes only what `negotiate` answered. `callLanguage.given` is the language the call set, `undefined` when it set none.',
     examples: [
       {
         id: 'locales-call',
@@ -359,7 +359,7 @@ await runInScope('rental', async () => {
         code: `${FS}
 import { ConflictError, defineNamespace, ErrorDef, packageGuard } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { CallerLanguage } from '@leyyo/caller-language';
 import { Public } from '@leyyo/security';
@@ -372,7 +372,7 @@ const FQN = defineNamespace('velo.fleet');
 ${PACKAGE}
 // hide-end
 // src/fleet/bike-in-repair.error.ts
-// The message is the default (English) text; the tr file below translates it, errorTexts.localize
+// The message is the default (English) text; the tr file below translates it, errorI18n.localize
 // picks the caller's locale, and {{bikeId}} is filled in every language (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is in repair' })
 class BikeInRepairError extends ConflictError {}

@@ -47,7 +47,7 @@
     "sql-errors-fields": [
       {
         "label": "e.params",
-        "code": "{\n  \"database\": \"main\",\n  \"op\": \"execute\",\n  \"table\": \"riders\",\n  \"fields\": [\n    \"phone\"\n  ],\n  \"$status\": 409\n}"
+        "code": "{\n  \"connection\": \"main\",\n  \"driver\": \"sqlite\",\n  \"op\": \"execute\",\n  \"table\": \"riders\",\n  \"fields\": [\n    \"phone\"\n  ],\n  \"$status\": 409\n}"
       },
       {
         "label": "e.fields",

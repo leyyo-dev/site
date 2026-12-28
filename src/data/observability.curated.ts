@@ -208,7 +208,7 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 const app = await testKit.app({
   classes: [InfraController, InfraMetricsController, InfraHost, HttpServerHost],
-  config: { DEPLOY_ENV: 'production', INFRA_METRICS_TOKEN: 'scrape-secret-of-the-cluster' },
+  config: { DEPLOY_ENV: 'production', DI_RECORDS_MISSING_REASON: 'an example without a build', INFRA_METRICS_TOKEN: 'scrape-secret-of-the-cluster' },
 });
 // hide-end
 // a curious neighbour in the cluster
@@ -241,7 +241,7 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 const app = await testKit.app({
   classes: [InfraController, InfraHost, HttpServerHost],
-  config: { DEPLOY_ENV: 'production', POD_NAMESPACE: 'velo-rentals', NODE_NAME: 'node-eu-1' },
+  config: { DEPLOY_ENV: 'production', DI_RECORDS_MISSING_REASON: 'an example without a build', POD_NAMESPACE: 'velo-rentals', NODE_NAME: 'node-eu-1' },
 });
 // hide-end
 const info = (await app.inject({ method: 'GET', path: '/infra/info' })).body as Record<string, unknown>;

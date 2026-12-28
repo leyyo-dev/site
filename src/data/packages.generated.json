@@ -1141,7 +1141,7 @@
       "packages": [
         {
           "name": "@leyyo/cqrs",
-          "description": "Commands and queries of the Leyyo platform: @Command and @Query DTOs, one @CommandHandler or @QueryHandler each, commands.send and queries.ask with validation, a log line, metrics and a trace span, and routes to the transports that carry them to another service",
+          "description": "Commands and queries of the Leyyo platform: @CqrsCommand and @CqrsQuery DTOs, one @CqrsCommandHandler or @CqrsQueryHandler each, cqrsCommands.send and cqrsQueries.ask with validation, a log line, metrics and a trace span, and routes to the transports that carry them to another service",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
@@ -3794,7 +3794,8 @@
           "stability": "experimental",
           "tags": [
             "record",
-            "couchdb"
+            "couchdb",
+            "node-only"
           ]
         },
         {

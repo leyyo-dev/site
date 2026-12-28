@@ -28,6 +28,10 @@
     ],
     "carry-messages": [
       {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.DeveloperWarning\",\n  \"message\": \"developer warning\",\n  \"error\": {\n    \"name\": \"DeveloperWarning\",\n    \"code\": \"leyyo.broker.memory\",\n    \"address\": \"https://leyyo.dev/e-leyyo.broker.memory/\",\n    \"group\": \"developer\",\n    \"message\": \"The broker shop keeps its messages in memory\",\n    \"params\": {\n      \"connection\": \"shop\",\n      \"hint\": \"Its messages reach only the listeners of this process and are lost when it stops; outside development and test it needs a reason.\",\n      \"fix\": \"Attach the driver of your server, as it will run in production: BrokerKafka.create('shop').configure(BrokerKafkaConfig).attach() of @leyyo/broker-kafka.\"\n    }\n  }\n}"
+      },
+      {
         "label": "log line (info)",
         "code": "{\n  \"level\": \"info\",\n  \"message\": \"Bike returned, billing the ride\",\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"c-7f3a91\"\n  }\n}"
       }

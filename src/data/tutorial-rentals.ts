@@ -22,7 +22,7 @@ const START_DEV: readonly string[] = [
 ];
 
 /**
- * Stops the dev server and waits until port 8040 is free. `leyyo gen --watch --run` starts the
+ * Stops the dev server and waits until port 8040 is free. `leyyo extract --watch --run` starts the
  * server in a process group of its own and stops it when it is stopped itself; now and then the
  * server outlives it, so a server of this project that still listens on 8040 is stopped too.
  */
@@ -774,7 +774,7 @@ const STEPS: readonly Step[] = [
         'for i in $(seq 1 120); do grep -q "the command ended" dev.log && break; sleep 0.5; done',
         START_FAILED_PRINTER,
         // The log of the start: the line of the failed start with a field per line (see
-        // START_FAILED_PRINTER), between the lines of leyyo gen.
+        // START_FAILED_PRINTER), between the lines of leyyo extract.
         `{ grep "leyyo.cli.Gen" dev.log | head -1; node .start-failed.cjs < dev.log; grep "the command ended" dev.log; } > dev-failed.log`,
       ],
       files: ['dev-failed.log'],

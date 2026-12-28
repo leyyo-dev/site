@@ -110,7 +110,7 @@ out('what the provider gets', { to: memory.last!.to.map((a) => a.formatted), sub
     level: 'build',
     label: 'The subject in the reader’s language',
     summary:
-      'The subject is a text as it is, or a text key, `{ root, key, params }` (`MailSubject`), shown in the language of the call by `texts.show` of `@leyyo/common-i18n`, the same language the `t` helper of the templates follows. A text missing in that language shows the text of a fallback language, or its key, and is warned once, so a mail is never held back for a missing translation. A worker, which has no `Accept-Language`, sets the language of the reader first: `callLanguage.prefer(user.language)` of `@leyyo/core`, then renders.',
+      'The subject is a text as it is, or a text key, `{ root, key, params }` (`MailSubject`), shown in the language of the call by `i18n.show` of `@leyyo/common-i18n`, the same language the `t` helper of the templates follows. A text missing in that language shows the text of a fallback language, or its key, and is warned once, so a mail is never held back for a missing translation. A worker, which has no `Accept-Language`, sets the language of the reader first: `callLanguage.prefer(user.language)` of `@leyyo/core`, then renders.',
     examples: [
       {
         id: 'mail-classes-subject',
@@ -121,7 +121,7 @@ out('what the provider gets', { to: memory.last!.to.map((a) => a.formatted), sub
         logs: false,
         code: `${FS}
 import { asl, callLanguage, packageAssets } from '@leyyo/core'; // hide
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 import { Mail, mailer, type MailContent, type MailEnvelope } from '@leyyo/email-mail';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
@@ -133,7 +133,7 @@ assetsWith({ // the files of src/assets: the language files and the template
   'templates/emails/rental-ready.mustache': '<p>{{#t}}velo.mail:greeting{{/t}} {{name}}</p>',
 });
 const inCall = <T>(language: string, work: () => Promise<T>): Promise<T> => asl.run('http', () => { callLanguage.set(language); return work(); }); // hide
-texts.load(); // the language files of the app and its packages
+i18n.load(); // the language files of the app and its packages
 TemplateMustache.create().attach();
 
 // src/rentals/rental-ready.mail.ts

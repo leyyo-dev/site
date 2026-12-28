@@ -67,7 +67,7 @@
       },
       {
         "label": "params",
-        "code": "{\n  \"connection\": \"kps\",\n  \"op\": \"call\",\n  \"faultCode\": \"soap:Client\",\n  \"faultString\": \"Invalid TCKN\",\n  \"$status\": 400\n}"
+        "code": "{\n  \"connection\": \"kps\",\n  \"driver\": \"soap\",\n  \"op\": \"call\",\n  \"faultCode\": \"soap:Client\",\n  \"$status\": 400\n}"
       }
     ],
     "legacy-imap": [
@@ -97,7 +97,7 @@
       },
       {
         "label": "params",
-        "code": "{\n  \"connection\": \"bank\",\n  \"op\": \"read\",\n  \"$status\": 404\n}"
+        "code": "{\n  \"connection\": \"bank\",\n  \"driver\": \"ftp\",\n  \"op\": \"read\",\n  \"$status\": 404\n}"
       }
     ],
     "legacy-hooks": [

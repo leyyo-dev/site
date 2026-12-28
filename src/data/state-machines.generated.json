@@ -91,7 +91,7 @@
     "fsm-event": [
       {
         "label": "topics",
-        "code": "[\n  \"velo.repair.ticket.record-created\",\n  \"velo.repair.ticket.record-updated\",\n  \"velo.repair.ticket-started\"\n]"
+        "code": "[\n  \"velo.repair.ticket-started\"\n]"
       }
     ],
     "fsm-timeouts": [

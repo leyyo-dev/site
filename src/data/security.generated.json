@@ -89,7 +89,7 @@
     "security-unsecured": [
       {
         "label": "bikes",
-        "code": "500"
+        "code": "204"
       },
       {
         "label": "scooters",

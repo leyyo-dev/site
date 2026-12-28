@@ -161,7 +161,7 @@
     "http-api-route-checks": [
       {
         "label": "warnings",
-        "code": "[\n  \"leyyo.server.route.ambiguous\",\n  \"leyyo.server.route.param.unknown\",\n  \"leyyo.server.route.unsecured\",\n  \"leyyo.server.route.output.dropped\",\n  \"leyyo.core.security.none\"\n]"
+        "code": "[\n  \"leyyo.server.route.ambiguous\",\n  \"leyyo.server.route.param.unknown\",\n  \"leyyo.server.route.unsecured\",\n  \"leyyo.server.route.output.dropped\"\n]"
       },
       {
         "label": "all.body",
@@ -275,7 +275,7 @@
       },
       {
         "label": "events.body",
-        "code": "\"data: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\\n\""
+        "code": "\": open\\n\\ndata: {\\\"bikeId\\\":\\\"b-17\\\",\\\"dock\\\":1}\\n\\ndata: {\\\"bikeId\\\":\\\"b-21\\\",\\\"dock\\\":4}\\n\\n\""
       }
     ],
     "http-api-byte-stream": [

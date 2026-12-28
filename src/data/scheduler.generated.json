@@ -85,7 +85,7 @@
     "scheduler-misfire": [
       {
         "label": "runs",
-        "code": "[\n  {\n    \"trigger\": \"misfire\",\n    \"scheduledAt\": new Date(\"2026-11-24T03:00:00.000Z\"),\n    \"status\": \"success\",\n    \"result\": {\n      \"day\": \"2026-11-24\"\n    }\n  },\n  {\n    \"trigger\": \"schedule\",\n    \"scheduledAt\": new Date(\"2026-11-23T03:00:00.000Z\"),\n    \"status\": \"success\"\n  }\n]"
+        "code": "[\n  {\n    \"trigger\": \"misfire\",\n    \"scheduledAt\": new Date(\"2026-11-24T03:00:00.000Z\"),\n    \"status\": \"success\",\n    \"result\": {\n      \"day\": \"2026-11-24\"\n    }\n  }\n]"
       }
     ],
     "scheduler-remote": [

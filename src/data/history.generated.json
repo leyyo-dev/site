@@ -65,7 +65,7 @@
       },
       {
         "label": "params",
-        "code": "{\n  \"entity\": \"velo.workshop.Callback\",\n  \"fields\": [\n    \"phone\"\n  ],\n  \"hint\": \"The lifecycle events carry the values of every field without @IgnoreHistory; a @Pii, @Secret or @Encrypted value, also inside a DTO, goes out only as a payload of @leyyo/protect.\",\n  \"fix\": \"Install @leyyo/protect, import it and set its key store where the stores are set up: ProtectEntity.create().configure({ store: 'main' }).attach() of @leyyo/protect-entity (dataProtection.attachMemory() in a test), with PROTECT_MASTER_KEYS in the environment; or put @IgnoreHistory on these fields, so no history gets them.\",\n  \"$code\": \"leyyo.entity.history-without-protection\"\n}"
+        "code": "{\n  \"entity\": \"velo.workshop.Callback\",\n  \"fields\": [\n    \"phone\"\n  ],\n  \"hint\": \"The lifecycle events carry the values of every field without @IgnoreHistory; a @Pii or @Encrypted value, also inside a DTO, and a @Secret one with @KeepHistory go out only as a payload of @leyyo/protect.\",\n  \"fix\": \"Install @leyyo/protect, import it and set its key store where the stores are set up: ProtectEntity.create().configure({ store: 'main' }).attach() of @leyyo/protect-entity (dataProtection.attachMemory() in a test), with PROTECT_MASTER_KEYS in the environment; or put @IgnoreHistory or @MaskHistory on these fields, so no history gets their values.\",\n  \"$code\": \"leyyo.entity.history-without-protection\"\n}"
       }
     ]
   }

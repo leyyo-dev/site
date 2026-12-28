@@ -11,7 +11,7 @@
       },
       {
         "label": "doc.components.schemas",
-        "code": "[\n  \"velo.rentals.Rental\",\n  \"leyyo.http.Error\",\n  \"leyyo.core.ValidationError\"\n]"
+        "code": "[\n  \"velo.rentals.NewRental\",\n  \"velo.rentals.Rental\",\n  \"leyyo.http.Error\",\n  \"leyyo.core.ValidationError\"\n]"
       }
     ],
     "api-docs-asyncapi": [

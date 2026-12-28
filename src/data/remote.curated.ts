@@ -77,7 +77,7 @@ import { FakeHttpClientProvider } from '@leyyo/http/testing'; // hide
 
 const FQN = defineNamespace('velo.shop');
 
-// The message is the default (English) text; errorTexts translates it into the caller's
+// The message is the default (English) text; errorI18n translates it into the caller's
 // locale, the params filling {{bikeId}} in every language (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}

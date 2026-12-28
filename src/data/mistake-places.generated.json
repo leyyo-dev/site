@@ -643,8 +643,7 @@
         ],
         "errors": [
           "queue-d169",
-          "queue-d181",
-          "queue-d332"
+          "queue-d181"
         ],
         "push": [
           "queue-d170",
@@ -664,6 +663,9 @@
         ],
         "scheduling": [
           "queue-d217"
+        ],
+        "timeouts": [
+          "queue-d332"
         ],
         "connection-scope": [
           "queue-d250",

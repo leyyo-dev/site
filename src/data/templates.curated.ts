@@ -171,7 +171,7 @@ await pages.render('order-detail', { order }); // src/assets/templates/order-det
         logs: false,
         code: `${FS}
 import { asl, callLanguage, packageAssets } from '@leyyo/core'; // hide
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 import { templateHelpers } from '@leyyo/template';
 import { TemplateMustache } from '@leyyo/template-mustache';
 
@@ -190,7 +190,7 @@ assetsWith({ // the files of src/assets: the language files and the template
   ].join('\\n'),
 });
 const inCall = <T>(language: string, work: () => Promise<T>): Promise<T> => asl.run('http', () => { callLanguage.set(language); return work(); }); // hide
-texts.load(); // the language files of the app and its packages
+i18n.load(); // the language files of the app and its packages
 templateHelpers.setApp({ environment: 'staging' }); // what {{#app}}environment{{/app}} writes
 const engine = TemplateMustache.create().attach();
 

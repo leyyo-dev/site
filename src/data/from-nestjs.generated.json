@@ -13,7 +13,7 @@
     "from-nestjs-validation": [
       {
         "label": "POST /rentals { bikeId: \"b-17\", hours: \"3\" }",
-        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"CreateRental\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.hours, got string\",\n      \"params\": {\n        \"path\": \"$.hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798310300930,\n  \"correlation\": \"8f479bca-d75e-4a5a-a090-094f7482e28e\"\n}"
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"CreateRental\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.hours, got string\",\n      \"params\": {\n        \"path\": \"$.hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798451950199,\n  \"correlation\": \"595bf5dd-d00f-4b63-8f73-c3dfb70e2f39\"\n}"
       },
       {
         "label": "POST /rentals { hours: 100 }",

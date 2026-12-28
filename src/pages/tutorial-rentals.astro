@@ -89,8 +89,8 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
     The DTOs are plain interfaces, as the greeting was. Their rules are part of their types: the
     format types of <code>@leyyo/rule-types</code> (types only, no code at run time) say that an id
     is a text of 3 to 20 characters, a rider an e-mail address and the hours a whole number from 1
-    to 72. <code>leyyo gen</code> reads them into <code>types.json</code>, and the input of every
-    route is checked against them.
+    to 72. <code>leyyo extract</code> reads them into <code>types.json</code>, and the input of
+    every route is checked against them.
   </p>
   <Code code={install('tr-dtos')} lang="bash" />
   <Code code={file('tr-dtos', 'src/rentals.dto.ts')} lang="ts" title="src/rentals.dto.ts" />
@@ -240,8 +240,8 @@ const install = (id: string): string => `$ ${TUTORIAL_INSTALLS[id] ?? ''}`;
     The fleet gets a list route. <code>PageQuery</code> takes <code>limit</code> and
     <code>offset</code> from the query and corrects a value out of range instead of refusing it;
     <code>HttpList.of</code> answers <code>{'{ items, pagination }'}</code>. <code>PageQuery</code>
-    has an FQN in <code>@leyyo/common-http</code>, so <code>leyyo gen</code> records the input like
-    the types of the service; nothing more to write.
+    has an FQN in <code>@leyyo/common-http</code>, so <code>leyyo extract</code> records the input
+    like the types of the service; nothing more to write.
   </p>
   <Code
     code={file('tr-sqlite', 'src/bikes.controller.ts')}

@@ -218,7 +218,7 @@ export const PLATFORM_TERMS: readonly GlossaryTerm[] = [
   {
     term: 'type erasure',
     meaning:
-      'TypeScript types are gone at run time; a type the runtime needs is spelled in a decorator or kept by `leyyo gen`.',
+      'TypeScript types are gone at run time; a type the runtime needs is spelled in a decorator or kept by `leyyo extract`.',
     href: '/types/',
   },
   {
@@ -229,7 +229,7 @@ export const PLATFORM_TERMS: readonly GlossaryTerm[] = [
   {
     term: 'types.json',
     meaning:
-      'What `leyyo gen` writes: the shapes of interfaces and handler signatures, so interfaces are checked like classes.',
+      'What `leyyo extract` writes: the shapes of interfaces and handler signatures, so interfaces are checked like classes.',
     href: '/types/',
   },
   {
@@ -246,7 +246,7 @@ export const PLATFORM_TERMS: readonly GlossaryTerm[] = [
   },
   {
     term: 'interface DTO',
-    meaning: 'A DTO written as an interface, the rules in its types; `leyyo gen` records it.',
+    meaning: 'A DTO written as an interface, the rules in its types; `leyyo extract` records it.',
     href: '/dtos/#basics',
   },
   {

@@ -102,7 +102,7 @@ import './desk-screen.listener.ts';`;
     The rentals stay in SQL, so their resolver is written by hand, on the service the routes use. It
     is a root resolver (<code>@GraphqlResolver()</code> with no type) with one query, and only the
     desk may run it, as only the desk sees every rental over HTTP. Its argument and its result are
-    typed by the signature, as <code>leyyo gen</code> recorded it: <code>PageQuery</code> in,{' '}
+    typed by the signature, as <code>leyyo extract</code> recorded it: <code>PageQuery</code> in,{' '}
     <code>HttpList&lt;Rental&gt;</code> out.
   </p>
   <Code

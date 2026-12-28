@@ -63,7 +63,7 @@ class RentalDto {
   @Field('leyyo.core.Integer')
   totalEur!: number;
 }
-// The message is the default text; errorTexts of the core translates it (see /error-classes/)
+// The message is the default text; errorI18n of the core translates it (see /error-classes/)
 @ErrorDef(FQN, { message: 'Bike {{bikeId}} is taken' })
 class BikeTakenError extends ConflictError {}
 
@@ -254,9 +254,9 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// packages/rentals-types/src/report.api.ts
-import { BaseError, Field, Input, Output } from '@leyyo/core';
+import { BaseError, Field, Input, Output, Timeout } from '@leyyo/core';
 import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
-import { Remote, Timeout } from '@leyyo/http';
+import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide
 import { Public } from '@leyyo/security';

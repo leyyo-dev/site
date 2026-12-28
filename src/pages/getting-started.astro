@@ -108,7 +108,7 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     <code>.gitignore</code> (<code>node_modules/</code>, <code>dist/</code>, <code>.env</code>), the
     lock file, <code>.nvmrc</code>, and an up-to-date <code>types.json</code> and lazy module
     <code>src/leyyo/gen/lazy.ts</code> (a stale one is a warning under <code>leyyo.cli.gen</code>);
-    <code>--fix</code> mends what it can, both files with one run of <code>leyyo gen</code> (
+    <code>--fix</code> mends what it can, both files with one run of <code>leyyo extract</code> (
     <a href="/cli-doctor/">leyyo doctor</a>):
   </p>
   <Code code={shell('npx leyyo doctor', run('gs-doctor'))} lang="bash" />
@@ -140,12 +140,13 @@ const shell = (command: string, output: string): string => `$ ${command}\n${outp
     title="src/hello.controller.ts"
   />
   <p>
-    The interfaces are all it takes. They are exported, so <code>leyyo gen</code> names them from
-    the namespace of the application (<code>myapi.GreetingRequest</code>); <code>leyyo gen</code>,
-    which <code>npm run dev</code>,<code>npm test</code> and <code>npm run build</code> run for you,
-    records the types of every route in <code>src/assets/leyyo/types.json</code>, and the input is
-    checked against them before the method runs. There is no DTO class and no validation library to
-    set up, and the answer is cut to its type, so a field the type does not declare is never sent.
+    The interfaces are all it takes. They are exported, so <code>leyyo extract</code> names them
+    from the namespace of the application (<code>myapi.GreetingRequest</code>);{' '}
+    <code>leyyo extract</code>, which <code>npm run dev</code>,<code>npm test</code> and{' '}
+    <code>npm run build</code> run for you, records the types of every route in{' '}
+    <code>src/assets/leyyo/types.json</code>, and the input is checked against them before the
+    method runs. There is no DTO class and no validation library to set up, and the answer is cut to
+    its type, so a field the type does not declare is never sent.
   </p>
   <Code
     code={shell(

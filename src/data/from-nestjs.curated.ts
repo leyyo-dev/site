@@ -154,7 +154,7 @@ await app.stop();
     id: 'validation',
     label: 'Validation',
     summary:
-      "Nest validates with `class-validator` and `class-transformer` behind a `ValidationPipe` you register, and converts types in a second pass. In Leyyo the type, the conversion and the rules are one walk, always on: a field says its type (`@Field('leyyo.core.Integer')`) and its rules (`@Min`, `@Max`), and an input that does not fit is refused with every problem at its path, before the handler runs. With `leyyo gen` a plain exported interface is enough: its TypeScript types are recorded and checked the same way.",
+      "Nest validates with `class-validator` and `class-transformer` behind a `ValidationPipe` you register, and converts types in a second pass. In Leyyo the type, the conversion and the rules are one walk, always on: a field says its type (`@Field('leyyo.core.Integer')`) and its rules (`@Min`, `@Max`), and an input that does not fit is refused with every problem at its path, before the handler runs. With `leyyo extract` a plain exported interface is enough: its TypeScript types are recorded and checked the same way.",
     nestCode: `export class CreateRentalDto {
   @IsString()
   bikeId: string;
@@ -652,7 +652,7 @@ export const NEST_PITFALLS: readonly { readonly nest: string; readonly leyyo: st
   {
     nest: '`emitDecoratorMetadata` needs its own build setup under esbuild, SWC or tsx; without it a dependency is `undefined` at the first request.',
     leyyo:
-      'Standard TC39 decorators, no `reflect-metadata`: any TypeScript build runs it, and the types come from `leyyo gen`.',
+      'Standard TC39 decorators, no `reflect-metadata`: any TypeScript build runs it, and the types come from `leyyo extract`.',
   },
   {
     nest: '`forwardRef(() => X)` on both sides of a cycle; an ES module build needs a wrapper type on both sides too.',

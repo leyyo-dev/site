@@ -26,7 +26,7 @@ const START_DEV = startDev('/bikes');
 /**
  * Stops the dev server, waits until it ended (it drains: the listener commits and leaves its
  * group) and port 8040 is free; a server of this project that outlived
- * `leyyo gen --watch --run` is stopped too (as in the rental tutorial).
+ * `leyyo extract --watch --run` is stopped too (as in the rental tutorial).
  */
 const STOP_DEV = [
   'kill -- -$(cat dev.pid) 2>/dev/null',

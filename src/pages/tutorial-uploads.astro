@@ -272,7 +272,7 @@ const UPLOAD_VARIABLE = `UPLOAD=http://localhost:8040/contracts/…   # the Loca
     chunk came and the content passed its rules. The declared rules run at the start, before a byte
     is sent: a contract declared as anything but a PDF is refused there. A chunk is at most 512 KiB,
     below the server's body limit of 1 MiB; the start checks that. The method's return type is the
-    answer, the lookup of the saved contract, recorded by <code>leyyo gen</code> like any other
+    answer, the lookup of the saved contract, recorded by <code>leyyo extract</code> like any other
     method's, so it needs no <code>@Output</code>; only the last request's answer is checked against
     it, since every tus request before it answers with headers and no body.
   </p>

@@ -87,7 +87,7 @@
     "refs-writers": [
       {
         "label": "createdBy",
-        "code": "[\n  {\n    \"user\": {\n      \"id\": \"u-emma\",\n      \"name\": \"Emma Lind\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-deniz\",\n      \"name\": \"Deniz Kaya\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-left\",\n      \"name\": \"?u-left\"\n    }\n  }\n]"
+        "code": "[\n  {\n    \"user\": {\n      \"id\": \"u-left\",\n      \"name\": \"?u-left\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-emma\",\n      \"name\": \"Emma Lind\"\n    }\n  },\n  {\n    \"user\": {\n      \"id\": \"u-deniz\",\n      \"name\": \"Deniz Kaya\"\n    }\n  }\n]"
       }
     ]
   }

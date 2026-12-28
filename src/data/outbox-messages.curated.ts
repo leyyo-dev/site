@@ -295,7 +295,7 @@ import { testKit } from '@leyyo/test'; // hide
 // hide-start
 const startOf = async (setup: () => void) => {
   try {
-    const app = await testKit.app({ classes: [OutboxHost], config: { DEPLOY_ENV: 'production' }, setup });
+    const app = await testKit.app({ classes: [OutboxHost], config: { DEPLOY_ENV: 'production', DI_RECORDS_MISSING_REASON: 'an example without a build' }, setup });
     const warnings = app.logs.filter((line) => JSON.stringify(line).includes('leyyo.outbox.memory')).map((line) => { const e = line.error as { code?: string; message?: string; params?: { reason?: string } } | undefined; return { level: line.level, code: e?.code, message: e?.message, reason: e?.params?.reason }; });
     await app.stop();
     return { started: true, warnings };
@@ -313,7 +313,7 @@ out('with a reason', await startOf(() => {
 }));
 
 // nothing attached: the start passes, the first write is refused
-const app = await testKit.app({ classes: [OutboxHost], config: { DEPLOY_ENV: 'production' } }); // hide
+const app = await testKit.app({ classes: [OutboxHost], config: { DEPLOY_ENV: 'production', DI_RECORDS_MISSING_REASON: 'an example without a build' } }); // hide
 try {
   await outboxes.get().in().publish('rentals.rental-created', { id: 'r-1' });
 } catch (e) {

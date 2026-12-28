@@ -20,11 +20,11 @@
         "code": "{\n  \"label\": \"Parked\",\n  \"hint\": \"Locked at a station, free to rent\"\n}"
       },
       {
-        "label": "texts.find('velo.fleet.BikeState', 'repair#hint', en)",
+        "label": "i18n.find('velo.fleet.BikeState', 'repair#hint', en)",
         "code": "undefined"
       },
       {
-        "label": "texts.find('velo.fleet.Bike', 'meta.plural', en)",
+        "label": "i18n.find('velo.fleet.Bike', 'meta.plural', en)",
         "code": "\"Bikes\""
       },
       {
@@ -34,11 +34,11 @@
     ],
     "texts-errors": [
       {
-        "label": "errorTexts.localize(error)",
+        "label": "errorI18n.localize(error)",
         "code": "\"b-17 başka bir kiralamada\""
       },
       {
-        "label": "errorTexts.localize(error)",
+        "label": "errorI18n.localize(error)",
         "code": "\"Bike b-17 is in another rental\""
       }
     ],
@@ -66,15 +66,15 @@
     ],
     "texts-entries": [
       {
-        "label": "texts.languages",
+        "label": "i18n.languages",
         "code": "[\n  \"en\",\n  \"tr\"\n]"
       },
       {
-        "label": "texts.entries('velo.catalog.Frame')",
+        "label": "i18n.entries('velo.catalog.Frame')",
         "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\"\n}"
       },
       {
-        "label": "texts.entries('velo.catalog.Frame')",
+        "label": "i18n.entries('velo.catalog.Frame')",
         "code": "{\n  \"small\": \"Küçük\",\n  \"medium\": \"Orta\",\n  \"large\": \"Large\"\n}"
       }
     ],

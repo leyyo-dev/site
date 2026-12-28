@@ -63,7 +63,7 @@
     "providers-transport-reason": [
       {
         "label": "transportPolicy.exceptions()",
-        "code": "[\n  {\n    \"kind\": \"http\",\n    \"name\": \"main\",\n    \"address\": \"http://tariffs.depot.velo.internal:8080\",\n    \"tls\": \"none\",\n    \"hasCredentials\": false,\n    \"reason\": \"closed line to the depot; the server speaks no TLS\",\n    \"environment\": \"production\"\n  }\n]"
+        "code": "[\n  {\n    \"kind\": \"http\",\n    \"name\": \"main\",\n    \"address\": \"http://tariffs.depot.velo.internal:8080\",\n    \"tls\": \"none\",\n    \"hasCredentials\": false,\n    \"reason\": \"closed line to the depot; the server speaks no TLS\",\n    \"environment\": \"development\"\n  }\n]"
       }
     ],
     "providers-transport-no-reason": [

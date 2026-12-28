@@ -203,7 +203,7 @@ CronerProvider.create()
   <p>
     The producer stays as the generator wrote it. Its method only declares the topic and the data's
     type; <code>@Producer</code> replaces its body with the publish. An interface is gone at run
-    time, so <code>@Input</code> names it by its FQN, which <code>leyyo gen</code> records in{' '}
+    time, so <code>@Input</code> names it by its FQN, which <code>leyyo extract</code> records in{' '}
     <code>types.json</code> with its rules. The data is checked before anything is sent: an event
     that does not fit is refused with a <code>ValidationError</code> in the request that publishes
     it, and never reaches a listener (the tests below show it). The data version is 1; a breaking

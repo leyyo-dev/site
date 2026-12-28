@@ -1,7 +1,7 @@
 ---
 /**
  * The text client page (`/translations/`): leyyo/i18n-mono without the locales, in four parts:
- * what it is (the packages, the setup, the config keys, the members of `textClient` and `textHub`,
+ * what it is (the packages, the setup, the config keys, the members of `i18nClient` and `i18nHub`,
  * the errors), getting started (the produced texts, reading them, the texts of the server in
  * errors and labels), in production (the caches, variations, the languages of a server, source
  * modes, changes over a broker or a webhook, the HTTP channel) and extending (catalog files, the
@@ -34,32 +34,32 @@ const inline = (text: string) => partsOf(text);
 const PACKAGES = [
   {
     pkg: '@leyyo/i18n',
-    what: 'the produced texts and their checks (`textCheck`, `textResolver`, `textLanguages`, `textCatalogFiles`), the topics (`textTopics`), the contracts of a text server, the request headers of the channels (`textHttpAuth`)',
+    what: 'the produced texts and their checks (`i18nCheck`, `i18nResolver`, `i18nLanguages`, `i18nCatalogFiles`), the topics (`i18nTopics`), the contracts of a text server, the request headers of the channels (`i18nHttpAuth`)',
     side: 'both',
   },
   {
     pkg: '@leyyo/i18n-client',
-    what: '`textClient` (modes, cache-aside, changes applied, a source of `@leyyo/common-i18n`) and `textHub` (changes through the hub); no transport',
+    what: '`i18nClient` (modes, cache-aside, changes applied, a source of `@leyyo/common-i18n`) and `i18nHub` (changes through the hub); no transport',
     side: 'service',
   },
   {
     pkg: '@leyyo/i18n-http',
-    what: '`httpTextReader`, `httpTextSender` over an `HttpClient` of `@leyyo/http`',
+    what: '`httpI18nReader`, `httpI18nSender` over an `HttpClient` of `@leyyo/http`',
     side: 'service',
   },
   {
     pkg: '@leyyo/i18n-cache',
-    what: '`textCacheOf`: the shared cache over a cache of `@leyyo/cache`',
+    what: '`i18nCacheOf`: the shared cache over a cache of `@leyyo/cache`',
     side: 'service',
   },
   {
     pkg: '@leyyo/i18n-webhook',
-    what: '`textWebhookApi`, `TEXT_CHANGE_TYPES`; `/notifier`: `webhookTextNotifier` of a text server, on `@leyyo/webhook`',
+    what: '`i18nWebhookApi`, `I18N_CHANGE_TYPES`; `/notifier`: `webhookI18nNotifier` of a text server, on `@leyyo/webhook`',
     side: 'both',
   },
   {
     pkg: '@leyyo/i18n-broker',
-    what: '`brokerTextSender`; `/server`: `brokerTextNotifier`, `serveTextPuts` of a text server',
+    what: '`brokerI18nSender`; `/server`: `brokerI18nNotifier`, `serveI18nPuts` of a text server',
     side: 'both',
   },
 ];
@@ -67,71 +67,71 @@ const PACKAGES = [
 /** The routes of the contracts a text server serves, and the webhook of a service. */
 const ROUTES = [
   {
-    contract: 'TextReadApi',
-    route: 'GET /leyyo/i18n/texts/languages',
-    gives: '`TextLanguageMap`: `publishable`, `default`, `aliases`',
+    contract: 'I18nReadApi',
+    route: 'GET /leyyo/i18n/read/languages',
+    gives: '`I18nLanguageMap`: `publishable`, `default`, `aliases`',
   },
   {
-    contract: 'TextReadApi',
-    route: 'GET /leyyo/i18n/texts/bundles?names=…',
-    gives: 'the catalogs of the bundles, flattened: `Record<Catalog, TextDoc>` (`NamesQuery`)',
+    contract: 'I18nReadApi',
+    route: 'GET /leyyo/i18n/read/bundles?names=…',
+    gives: 'the catalogs of the bundles, flattened: `Record<Catalog, I18nDoc>` (`NamesQuery`)',
   },
   {
-    contract: 'TextReadApi',
-    route: 'GET /leyyo/i18n/texts/{language}/bundles?names=…',
-    gives: '`Record<Catalog, TextPlain>` (`LanguageNamesQuery`)',
+    contract: 'I18nReadApi',
+    route: 'GET /leyyo/i18n/read/{language}/bundles?names=…',
+    gives: '`Record<Catalog, I18nPlain>` (`LanguageNamesQuery`)',
   },
   {
-    contract: 'TextReadApi',
-    route: 'GET /leyyo/i18n/texts/catalogs?names=…',
-    gives: '`Record<Catalog, TextDoc>`',
+    contract: 'I18nReadApi',
+    route: 'GET /leyyo/i18n/read/catalogs?names=…',
+    gives: '`Record<Catalog, I18nDoc>`',
   },
   {
-    contract: 'TextReadApi',
-    route: 'GET /leyyo/i18n/texts/{language}/catalogs?names=…',
-    gives: '`Record<Catalog, TextPlain>`',
+    contract: 'I18nReadApi',
+    route: 'GET /leyyo/i18n/read/{language}/catalogs?names=…',
+    gives: '`Record<Catalog, I18nPlain>`',
   },
   {
-    contract: 'TextReadApi',
-    route: 'POST /leyyo/i18n/texts/resources/{entity}/pick',
-    gives: '`Record<Resource, TextDoc>`, body `keys` (`PickDocsInput`)',
+    contract: 'I18nReadApi',
+    route: 'POST /leyyo/i18n/read/resources/{entity}/pick',
+    gives: '`Record<Resource, I18nDoc>`, body `keys` (`PickDocsInput`)',
   },
   {
-    contract: 'TextReadApi',
-    route: 'POST /leyyo/i18n/texts/{language}/resources/{entity}/pick',
-    gives: '`Record<Resource, TextPlain>` (`PickTextsInput`)',
+    contract: 'I18nReadApi',
+    route: 'POST /leyyo/i18n/read/{language}/resources/{entity}/pick',
+    gives: '`Record<Resource, I18nPlain>` (`PickTextsInput`)',
   },
   {
-    contract: 'TextReadApi',
-    route: 'GET /leyyo/i18n/texts/resources/{entity}',
-    gives: 'a page of `TextResourceDoc` (`ResourceDocsQuery`: `limit`, `offset`)',
+    contract: 'I18nReadApi',
+    route: 'GET /leyyo/i18n/read/resources/{entity}',
+    gives: 'a page of `I18nResourceDoc` (`ResourceDocsQuery`: `limit`, `offset`)',
   },
   {
-    contract: 'TextReadApi',
-    route: 'GET /leyyo/i18n/texts/{language}/resources/{entity}',
-    gives: 'a page of `TextResourcePlain` (`ResourceTextsQuery`)',
+    contract: 'I18nReadApi',
+    route: 'GET /leyyo/i18n/read/{language}/resources/{entity}',
+    gives: 'a page of `I18nResourcePlain` (`ResourceTextsQuery`)',
   },
   {
-    contract: 'TextCatalogApi',
+    contract: 'I18nCatalogApi',
     route: 'GET, GET /:name, PUT /:name, DELETE /:name of /leyyo/i18n/catalogs',
     gives:
-      'a page of `TextCatalog`, one, written whole (`PutCatalogInput`: `type`, `values`, `by`), removed (`CatalogPath`)',
+      'a page of `I18nCatalog`, one, written whole (`PutCatalogInput`: `type`, `values`, `by`), removed (`CatalogPath`)',
   },
   {
-    contract: 'TextBundleApi',
+    contract: 'I18nBundleApi',
     route: 'the same of /leyyo/i18n/bundles',
-    gives: '`TextBundle`; `PutBundleInput` (`catalogs`, `by`), `BundlePath`',
+    gives: '`I18nBundle`; `PutBundleInput` (`catalogs`, `by`), `BundlePath`',
   },
   {
-    contract: 'TextResourceApi',
+    contract: 'I18nResourceApi',
     route: 'GET /:entity, GET, PUT, DELETE /:entity/:key of /leyyo/i18n/resources',
     gives:
-      '`TextResource`; `EntityResourcesQuery`, `PutResourceInput` (`values`, `by`), `ResourcePath`',
+      '`I18nResource`; `EntityResourcesQuery`, `PutResourceInput` (`values`, `by`), `ResourcePath`',
   },
   {
-    contract: 'TextChangeApi',
+    contract: 'I18nChangeApi',
     route: 'POST /leyyo/i18n/changes (a service)',
-    gives: '204; body `TextChangeNoticeInput` (`type`, `timestamp`, `data`), signed',
+    gives: '204; body `I18nChangeNoticeInput` (`type`, `timestamp`, `data`), signed',
   },
 ];
 
@@ -140,12 +140,12 @@ const TOPICS = [
   {
     topic: '{catalog}.i18n-catalog-changed',
     key: 'catalog name',
-    data: '`{ catalogs: Record<Catalog, TextDoc> }`, one catalog per message',
+    data: '`{ catalogs: Record<Catalog, I18nDoc> }`, one catalog per message',
   },
   {
     topic: '{entity}.i18n-resources-changed',
     key: 'entity',
-    data: '`{ entity, values: Record<Resource, TextDoc> }`, 100 at most',
+    data: '`{ entity, values: Record<Resource, I18nDoc> }`, 100 at most',
   },
   {
     topic: '{bundle}.i18n-bundle-changed',
@@ -155,7 +155,7 @@ const TOPICS = [
   {
     topic: 'leyyo.i18n.put-resource',
     key: 'entity',
-    data: 'a `TextResourcePut` a service sends (`app` mode)',
+    data: 'a `I18nResourcePut` a service sends (`app` mode)',
   },
 ];
 
@@ -170,7 +170,7 @@ const keys = catalogs.configs
     })),
   );
 if (keys.length === 0)
-  throw new TypeError('translations keys: TextClientConfig is not in the catalog');
+  throw new TypeError('translations keys: I18nClientConfig is not in the catalog');
 const errors = catalogs.errors.filter(
   (e) => e.package.startsWith('@leyyo/i18n') && e.package !== '@leyyo/i18n-locale',
 );
@@ -184,7 +184,7 @@ const errors = catalogs.errors.filter(
   headings={partHeadings(TRANSLATIONS_SECTIONS)}
 >
   <p>
-    The examples run in memory, each in a process of its own: <code>textReaderOf</code> of{' '}
+    The examples run in memory, each in a process of its own: <code>i18nReaderOf</code> of{' '}
     <code>@leyyo/i18n-client/testing</code> stands for the text server, <code>BrokerMemory</code> of{' '}
     <code>@leyyo/broker/testing</code> for a broker and the in-process server of{' '}
     <code>@leyyo/test</code> for HTTP. Those stand-ins are left out of the code shown. What needs a
@@ -250,23 +250,23 @@ npm install @leyyo/i18n-webhook @leyyo/webhook     # a text server that sends th
     <pre><code
       >{`import { brokerHubTopics } from '@leyyo/broker';
 import { hub } from '@leyyo/core';
-import { texts } from '@leyyo/common-i18n';
+import { i18n } from '@leyyo/common-i18n';
 import { HttpClient } from '@leyyo/http';
-import { textClient } from '@leyyo/i18n-client';
-import { textCacheOf } from '@leyyo/i18n-cache';
-import { httpTextReader } from '@leyyo/i18n-http';
+import { i18nClient } from '@leyyo/i18n-client';
+import { i18nCacheOf } from '@leyyo/i18n-cache';
+import { httpI18nReader } from '@leyyo/i18n-http';
 
 // main.ts
 new HttpClient({ name: 'texts', baseUrl: config.get(TextServerConfig).url, tokenProvider }).attach();
-textClient.configure({
+i18nClient.configure({
   mode: 'server',                        // or 'app': the service owns its resources and sends them
-  reader: httpTextReader('texts'),
-  cache: textCacheOf('main'),            // optional: shared by the pods
+  reader: httpI18nReader('texts'),
+  cache: i18nCacheOf('main'),            // optional: shared by the pods
   variations: () => ({ tenant: [tenantOfTheCall()] }), // optional: the application's dimensions
 });
 hub.useTopics(brokerHubTopics('main'));  // optional: changes heard by every pod
-texts.useRemote(textClient.source(['velo.rentals.web-ui'], { isLive: true }));
-await texts.loadRemote();`}</code
+i18n.useRemote(i18nClient.source(['velo.rentals.web-ui'], { isLive: true }));
+await i18n.loadRemote();`}</code
     ></pre>
 
     <h3 id="the-keys">The config keys</h3>
@@ -276,7 +276,7 @@ await texts.loadRemote();`}</code
           <tr>
             <th>Key</th>
             <th>Default</th>
-            <th>Field of TextClientConfig</th>
+            <th>Field of I18nClientConfig</th>
           </tr>
         </thead>
         <tbody>
@@ -295,9 +295,9 @@ await texts.loadRemote();`}</code
       </table>
     </div>
     <p class="ly-small">
-      <code>TextClientConfig</code> (<code>I18N_CLIENT_*</code>): a value that is not a whole number
+      <code>I18nClientConfig</code> (<code>I18N_CLIENT_*</code>): a value that is not a whole number
       of 1 or more fails the config load (<code>leyyo.i18n.client.invalid-config</code>); a value of{' '}
-      <code>textClient.configure</code> (<code>maxLocalEntries</code>) wins over it. Before the
+      <code>i18nClient.configure</code> (<code>maxLocalEntries</code>) wins over it. Before the
       config is loaded the defaults apply.
     </p>
 
@@ -308,7 +308,7 @@ await texts.loadRemote();`}</code
           {CLIENT_MEMBERS.map((m) => (
             <tr>
               <td>
-                <code>textClient.{m.member}</code>
+                <code>i18nClient.{m.member}</code>
               </td>
               <td>{inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
             </tr>
@@ -316,7 +316,7 @@ await texts.loadRemote();`}</code
           {HUB_MEMBERS.map((m) => (
             <tr>
               <td>
-                <code>textHub.{m.member}</code>
+                <code>i18nHub.{m.member}</code>
               </td>
               <td>{inline(m.what).map((x) => (x.isCode ? <code>{x.text}</code> : x.text))}</td>
             </tr>
@@ -325,34 +325,34 @@ await texts.loadRemote();`}</code
       </table>
     </div>
     <p class="ly-small">
-      The types of the client: <code>TextClient</code>, <code>TextClientOptions</code>,{' '}
-      <code>TextSourceOptions</code>, <code>TextHub</code>, <code>TextListening</code>,{' '}
+      The types of the client: <code>I18nClient</code>, <code>I18nClientOptions</code>,{' '}
+      <code>I18nSourceOptions</code>, <code>I18nHub</code>, <code>I18nListening</code>,{' '}
       <code>BundleListener</code>, <code>CatalogListener</code>, <code>ResourceListener</code>, and
-      the channels it takes: <code>TextReader</code> (with <code>TextQuery</code>, the variations of
-      a read as sorted query values), <code>TextSender</code>, <code>TextSharedCache</code>. Of the
-      channels: <code>TextHttpOptions</code> (<code>headers</code>) of <code>@leyyo/i18n-http</code>
-      ; <code>TextWebhookOptions</code> (<code>secrets</code>, <code>endpointId</code>,{' '}
-      <code>ids</code>, <code>onChange</code>), <code>TextChangeNotice</code> and, for a text
-      server, <code>WebhookTextOptions</code> of <code>webhookTextNotifier</code> (
+      the channels it takes: <code>I18nReader</code> (with <code>I18nQuery</code>, the variations of
+      a read as sorted query values), <code>I18nSender</code>, <code>I18nSharedCache</code>. Of the
+      channels: <code>I18nHttpOptions</code> (<code>headers</code>) of <code>@leyyo/i18n-http</code>
+      ; <code>I18nWebhookOptions</code> (<code>secrets</code>, <code>endpointId</code>,{' '}
+      <code>ids</code>, <code>onChange</code>), <code>I18nChangeNotice</code> and, for a text
+      server, <code>WebhookI18nOptions</code> of <code>webhookI18nNotifier</code> (
       <code>owner</code>, <code>endpointIds</code>, <code>catalogs</code>, <code>bundles</code>,{' '}
-      <code>entities</code>) of <code>@leyyo/i18n-webhook</code>; <code>TextForget</code> of{' '}
-      <code>textClient.forget</code>; <code>TextPutTarget</code> of <code>serveTextPuts</code>.
+      <code>entities</code>) of <code>@leyyo/i18n-webhook</code>; <code>I18nForget</code> of{' '}
+      <code>i18nClient.forget</code>; <code>I18nPutTarget</code> of <code>serveI18nPuts</code>.
     </p>
     <p class="ly-small">
-      The model of <code>@leyyo/i18n</code>: <code>TextCatalog</code>, <code>TextBundle</code>,{' '}
-      <code>TextResource</code>, <code>TextValue</code> (a text in its languages),{' '}
-      <code>TextDoc</code> (key → <code>TextValue</code>), <code>TextPlain</code> (key → text),{' '}
-      <code>TextResourceDoc</code>, <code>TextResourcePlain</code>, <code>TextVariations</code>; the
-      changes <code>TextCatalogsChange</code>, <code>TextResourcesChange</code>,{' '}
-      <code>TextBundleChange</code>, <code>TextResourcePut</code> and <code>TextNotifier</code>{' '}
+      The model of <code>@leyyo/i18n</code>: <code>I18nCatalog</code>, <code>I18nBundle</code>,{' '}
+      <code>I18nResource</code>, <code>I18nValue</code> (a text in its languages),{' '}
+      <code>I18nDoc</code> (key → <code>I18nValue</code>), <code>I18nPlain</code> (key → text),{' '}
+      <code>I18nResourceDoc</code>, <code>I18nResourcePlain</code>, <code>I18nVariations</code>; the
+      changes <code>I18nCatalogsChange</code>, <code>I18nResourcesChange</code>,{' '}
+      <code>I18nBundleChange</code>, <code>I18nResourcePut</code> and <code>I18nNotifier</code>{' '}
       (what a text server calls on a change: <code>catalogsChanged</code>,{' '}
       <code>resourcesChanged</code>, <code>bundleChanged</code>); the languages{' '}
-      <code>TextLanguages</code>, <code>TextLanguageMap</code>, <code>TextSubject</code>; the tools{' '}
-      <code>TextCheck</code>, <code>TextResolver</code>, <code>TextLanguagesTool</code>,{' '}
-      <code>TextCatalogFiles</code>, <code>TextCatalogFile</code>, <code>TextCatalogMerge</code>,{' '}
-      <code>TextTopics</code>, <code>TextHttpAuth</code>, <code>TextHttpHeaders</code>. The
-      literals: <code>TextCatalogType</code> (<code>TextCatalogTypeItems</code>) and{' '}
-      <code>TextSourceMode</code> (<code>TextSourceModeItems</code>: <code>server</code>,{' '}
+      <code>I18nLanguages</code>, <code>I18nLanguageMap</code>, <code>I18nSubject</code>; the tools{' '}
+      <code>I18nCheck</code>, <code>I18nResolver</code>, <code>I18nLanguagesTool</code>,{' '}
+      <code>I18nCatalogFiles</code>, <code>I18nCatalogFile</code>, <code>I18nCatalogMerge</code>,{' '}
+      <code>I18nTopics</code>, <code>I18nHttpAuth</code>, <code>I18nHttpHeaders</code>. The
+      literals: <code>I18nCatalogType</code> (<code>I18nCatalogTypeItems</code>) and{' '}
+      <code>I18nSourceMode</code> (<code>I18nSourceModeItems</code>: <code>server</code>,{' '}
       <code>app</code>). The last segments of the topics are <code>CATALOG_EVENT</code>,{' '}
       <code>RESOURCES_EVENT</code> and <code>BUNDLE_EVENT</code>.
     </p>
@@ -383,14 +383,14 @@ await texts.loadRemote();`}</code
       </table>
     </div>
     <p class="ly-small">
-      <code>InvalidTextError</code> names the <code>kind</code> (<code>catalog</code>,{' '}
+      <code>InvalidI18nError</code> names the <code>kind</code> (<code>catalog</code>,{' '}
       <code>bundle</code>, <code>resource</code>), the <code>path</code> and the <code>reason</code>
       ; <code>UnknownLanguageError</code> and <code>LanguageNotEditableError</code> are what a text
       server answers a write (<code>PUT</code> of a catalog or a resource) in a language that is not
-      a code of ISO 639-1 or that it does not take (<code>textLanguages.write</code>), and{' '}
-      <code>TextFileVersionError</code> a catalog file of another major or minor;{' '}
-      <code>TextNotFoundError</code> is what a text server answers for a catalog, bundle or resource
-      it does not have on the routes that keep them (a read of <code>TextReadApi</code> leaves a
+      a code of ISO 639-1 or that it does not take (<code>i18nLanguages.write</code>), and{' '}
+      <code>I18nFileVersionError</code> a catalog file of another major or minor;{' '}
+      <code>I18nNotFoundError</code> is what a text server answers for a catalog, bundle or resource
+      it does not have on the routes that keep them (a read of <code>I18nReadApi</code> leaves a
       missing name out instead). The channels add the errors of their transport:{' '}
       <code>HttpClientBodyError</code> (502) of <code>@leyyo/http</code> for an answer that is not
       texts, <code>BrokerUnavailableError</code> of <code>@leyyo/broker</code>, 401 of the webhook.

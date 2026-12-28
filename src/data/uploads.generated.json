@@ -7,7 +7,7 @@
       },
       {
         "label": "refused",
-        "code": "[\n  \"Must be a file name of 1 to 255 characters, without / or \\\\\",\n  \"Must not be of the media type image/svg+xml\",\n  \"Must be at most 10000000\"\n]"
+        "code": "[\n  \"Must be a file name of 1 to 255 characters, without / \\\\ < > : \\\" | ? * and not ending with a space or a dot\",\n  \"Must not be of the media type image/svg+xml\",\n  \"Must be at most 10000000\"\n]"
       }
     ],
     "uploads-probe": [

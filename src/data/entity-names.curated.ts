@@ -70,7 +70,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'Polymorphic, PolymorphicOptions',
-        what: "a relation to a record of any entity, stored as `{ entity, id }` (`RecordRef`), e.g. what a notification is about: `@Polymorphic()`. The record is in the owner’s isolation or global; going in it must exist, going out it gets the lookup of its record. It follows nothing (historical) and a deleted record leaves it as it is. `@Polymorphic({ role: 'parent' })` stores the parent’s URN (`velo:shop:Order:42`) in one text field instead, and its `onDelete` is `cascade` by default",
+        what: "a relation to a record of any entity, stored as `{ entity, id }` (`RecordClassRef`), e.g. what a notification is about: `@Polymorphic()`. The record is in the owner’s isolation or global; going in it must exist, going out it gets the lookup of its record. It follows nothing (historical) and a deleted record leaves it as it is. `@Polymorphic({ role: 'parent' })` stores the parent’s URN (`velo:shop:Order:42`) in one text field instead, and its `onDelete` is `cascade` by default",
       },
       {
         name: 'PlainId',
@@ -151,7 +151,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
         what: 'a relation, an inverse side, an enum, a derived or a file field, resolved: its targets and options as the repository uses them',
       },
       {
-        name: 'RefNode, RefShape',
+        name: 'RefFieldNode, RefShape',
         what: 'one field of a ref, a relation or an enum stored as `{ id }` (or `{ id }[]`) plus the nested fields of its shape; `RefShape` is those fields by name, and an empty shape is a basic ref',
       },
       {
@@ -378,7 +378,7 @@ export const ENTITY_NAMES: readonly EntityNameGroup[] = [
       },
       {
         name: 'ResourceTextChannel',
-        what: 'where the listener hears of resource changes; `textHub` of `@leyyo/i18n-client` fits as it is',
+        what: 'where the listener hears of resource changes; `i18nHub` of `@leyyo/i18n-client` fits as it is',
       },
       {
         name: 'TextSettings',

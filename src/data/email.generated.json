@@ -91,7 +91,7 @@
     "email-at-a-time-wrong": [
       {
         "label": "lastError",
-        "code": "{\n  \"name\": \"EmailInvalidError\",\n  \"message\": \"E-mail message for main is invalid (to)\"\n}"
+        "code": "{\n  \"name\": \"EmailInvalidError\",\n  \"message\": \"E-mail connection main was given an invalid message (to)\"\n}"
       }
     ]
   }

@@ -374,7 +374,7 @@ async export(): Promise<void> {
         Leyyo, <code>@Lazy()</code> controllers:
       </strong>{' '}
       each controller is marked
-      <code>@Lazy()</code>; <code>leyyo gen</code> writes its routes into
+      <code>@Lazy()</code>; <code>leyyo extract</code> writes its routes into
       <code>src/leyyo/gen/lazy.ts</code>, the server mounts them from there and imports the
       controller’s file, with its service and package, on its first request.
     </li>
@@ -826,7 +826,7 @@ async export(): Promise<void> {
   <p>
     Lines are counted without blank lines and comments: the five controllers and their units or
     modules. The entry files and NestJS’s application module are not counted, nor the file that
-    <code>leyyo gen</code> writes.
+    <code>leyyo extract</code> writes.
   </p>
   <MeasuredTable table={LAZY_CODE} wrap />
   <div class="ly-ml-grid">
@@ -862,8 +862,8 @@ async export(): Promise<void> {
       <code>@NoInput</code>, <code>@Output</code>) than a NestJS one.
     </li>
     <li>
-      <strong>Leyyo needs a build step for it</strong>: <code>leyyo gen</code> in the build, and its
-      generated file in the repository.
+      <strong>Leyyo needs a build step for it</strong>: <code>leyyo extract</code> in the build, and
+      its generated file in the repository.
     </li>
   </ul>
 

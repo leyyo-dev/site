@@ -35,7 +35,7 @@
         }
       ],
       "group": "messaging",
-      "sees": 4
+      "sees": 7
     },
     {
       "rule": "3GPP TS 23.040",
@@ -163,7 +163,7 @@
         }
       ],
       "group": "locale",
-      "sees": 11
+      "sees": 12
     },
     {
       "rule": "Crockford's Base32",
@@ -410,6 +410,18 @@
       "sees": 1
     },
     {
+      "rule": "GS1 General Specifications",
+      "description": "Section 7.9: the check digit of a GTIN (`Gtin`, `Ean13`, `Upc` formats, 8, 12, 13 or 14 digits).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 3
+    },
+    {
       "rule": "gRPC over HTTP/2",
       "description": "The gRPC server and client, their status codes and metadata; a `content-language` response header when the call set a language; failures carry `google.rpc.LocalizedMessage`. `grpc-timeout`'s millisecond precision is taken over by `Request-Timeout` of `callDeadline` (decimal seconds with up to three decimals).",
       "packages": [
@@ -487,7 +499,7 @@
         }
       ],
       "group": "http",
-      "sees": 4
+      "sees": 5
     },
     {
       "rule": "IANA Time Zone Database",
@@ -527,7 +539,7 @@
         }
       ],
       "group": "locale",
-      "sees": 14
+      "sees": 15
     },
     {
       "rule": "IEEE 754",
@@ -547,7 +559,7 @@
     },
     {
       "rule": "ISO 639-1",
-      "description": "The two-letter language codes texts and calls are kept in.",
+      "description": "The two-letter language codes texts and calls are kept in. The two-letter codes a `LanguageCode` format takes.",
       "packages": [
         {
           "name": "caller-language",
@@ -564,10 +576,26 @@
         {
           "name": "i18n-locale",
           "repo": "i18n-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
         }
       ],
       "group": "locale",
-      "sees": 10
+      "sees": 11
+    },
+    {
+      "rule": "ISO 2108",
+      "description": "The ISBN: 10 or 13 characters with their check digit (`Isbn` format).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
     },
     {
       "rule": "ISO 3166-1",
@@ -603,7 +631,19 @@
         }
       ],
       "group": "locale",
-      "sees": 11
+      "sees": 12
+    },
+    {
+      "rule": "ISO 3166-2",
+      "description": "Subdivision codes: an assigned country code, a dash and one to three characters (`Subdivision` format; the form, not the list).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "locale",
+      "sees": 1
     },
     {
       "rule": "ISO 3901",
@@ -667,7 +707,19 @@
         }
       ],
       "group": "locale",
-      "sees": 12
+      "sees": 15
+    },
+    {
+      "rule": "ISO 6166",
+      "description": "The ISIN: a country code, nine characters and a check digit (`Isin` format).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
     },
     {
       "rule": "ISO 8601",
@@ -767,7 +819,7 @@
         }
       ],
       "group": "locale",
-      "sees": 91
+      "sees": 83
     },
     {
       "rule": "ISO 9362",
@@ -796,6 +848,18 @@
       ],
       "group": "identifiers",
       "sees": 3
+    },
+    {
+      "rule": "ISO 17442",
+      "description": "The LEI: twenty characters whose last two are ISO 7064 check digits (`Lei` format).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
     },
     {
       "rule": "ITU-T E.164",
@@ -898,6 +962,10 @@
       "description": "The schemas of DTOs and rules in the API documents, LLM tool parameters and structured answers; the schemas of the leyyo files (texts, settings, `cluster.yaml`) for the editors.",
       "packages": [
         {
+          "name": "broker-schema-registry",
+          "repo": "broker-mono"
+        },
+        {
           "name": "cli",
           "repo": "cli-mono"
         },
@@ -964,6 +1032,18 @@
       ],
       "group": "api",
       "sees": 6
+    },
+    {
+      "rule": "MITRE CWE-209",
+      "description": "Generation of an error message containing sensitive information: a hidden 5xx answers `leyyo.core.InternalError` with no detail of its causes outside `development`, where the answer carries `chain`",
+      "packages": [
+        {
+          "name": "core",
+          "repo": "common-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
     },
     {
       "rule": "MQTT 3.1.1 / 5.0",
@@ -1175,7 +1255,7 @@
         }
       ],
       "group": "compliance",
-      "sees": 4
+      "sees": 7
     },
     {
       "rule": "PCRE",
@@ -1267,7 +1347,7 @@
         }
       ],
       "group": "api",
-      "sees": 5
+      "sees": 6
     },
     {
       "rule": "PSD2 SCA",
@@ -1283,14 +1363,34 @@
     },
     {
       "rule": "RFC 1123",
-      "description": "The form of a host name.",
+      "description": "The form of a host name. The host names a `Hostname` format takes (labels may start with a digit).",
       "packages": [
         {
           "name": "core",
           "repo": "common-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
         }
       ],
       "group": "identifiers",
+      "sees": 2
+    },
+    {
+      "rule": "RFC 1952",
+      "description": "The CRC-32 (8) of `zlib.crc32`: the digest of a chunk that tells the repeat of the last chunk apart (`ChunkDigest`, 2026-12-26).",
+      "packages": [
+        {
+          "name": "file-chunked",
+          "repo": "file-mono"
+        },
+        {
+          "name": "file-chunked-files",
+          "repo": "file-mono"
+        }
+      ],
+      "group": "crypto",
       "sees": 1
     },
     {
@@ -1300,6 +1400,18 @@
         {
           "name": "rule-format",
           "repo": "rule-mono"
+        }
+      ],
+      "group": "identifiers",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 2046",
+      "description": "A `multipart/alternative` (5.1.4) of a text and an HTML part: the text part `@leyyo/email` writes from an HTML body that came alone.",
+      "packages": [
+        {
+          "name": "email",
+          "repo": "email-mono"
         }
       ],
       "group": "identifiers",
@@ -1435,7 +1547,7 @@
         }
       ],
       "group": "security",
-      "sees": 13
+      "sees": 15
     },
     {
       "rule": "RFC 2397",
@@ -1475,6 +1587,18 @@
         }
       ],
       "group": "security",
+      "sees": 1
+    },
+    {
+      "rule": "RFC 3629",
+      "description": "UTF-8: the bytes a `Utf8` format takes are well formed, and a text holds no lone surrogate.",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "crypto",
       "sees": 1
     },
     {
@@ -1555,15 +1679,31 @@
     },
     {
       "rule": "RFC 4291",
-      "description": "IPv6 addressing: the text forms of an address (2.2) and its 64-bit interface id (2.5.1), so a rate limit counts an IPv6 caller by its /64 (`CALLER_LIMIT_IPV6_PREFIX`); IPv4-mapped addresses (2.5.5.2) are counted as their IPv4 address.",
+      "description": "IPv6 addressing: the text forms of an address (2.2) and its 64-bit interface id (2.5.1), so a rate limit counts an IPv6 caller by its /64 (`CALLER_LIMIT_IPV6_PREFIX`); IPv4-mapped addresses (2.5.5.2) are counted as their IPv4 address. The IPv6 text form of an `IpCidr` range.",
       "packages": [
         {
           "name": "caller-limit",
           "repo": "caller-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
         }
       ],
       "group": "security",
-      "sees": 5
+      "sees": 6
+    },
+    {
+      "rule": "RFC 4632",
+      "description": "CIDR notation: an address and a prefix length (`IpCidr` format, IPv4 and IPv6).",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "security",
+      "sees": 1
     },
     {
       "rule": "RFC 4511",
@@ -1603,7 +1743,7 @@
     },
     {
       "rule": "RFC 4648",
-      "description": "Base16, Base32 and Base64 encodings, with the URL-safe alphabet.",
+      "description": "Base16, Base32 and Base64 encodings, with the URL-safe alphabet. Section 5: the URL-safe alphabet of `Base64Url`.",
       "packages": [
         {
           "name": "protect",
@@ -1615,7 +1755,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 6
+      "sees": 7
     },
     {
       "rule": "RFC 5321",
@@ -1639,7 +1779,7 @@
     },
     {
       "rule": "RFC 5322",
-      "description": "Raw mail messages added to a mailbox; the address form (3.4.1) by which a log value or an error param is masked as an e-mail address.",
+      "description": "Raw mail messages added to a mailbox; the address form (3.4.1) by which a log value or an error param is masked as an e-mail address. The `Message-ID` (3.6.4) a message gives itself or by its `idempotencyKey`, its left part a dot-atom (3.2.3).",
       "packages": [
         {
           "name": "core",
@@ -1655,7 +1795,7 @@
         }
       ],
       "group": "messaging",
-      "sees": 6
+      "sees": 7
     },
     {
       "rule": "RFC 5530",
@@ -1703,7 +1843,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 2
+      "sees": 3
     },
     {
       "rule": "RFC 6177",
@@ -1943,7 +2083,7 @@
         }
       ],
       "group": "http",
-      "sees": 8
+      "sees": 10
     },
     {
       "rule": "RFC 7396",
@@ -1999,7 +2139,7 @@
     },
     {
       "rule": "RFC 7519",
-      "description": "JWTs: their claims (`exp`, `sub`, `scope`) as access tokens and for credential expiry.",
+      "description": "JWTs: their claims (`exp`, `sub`, `scope`) as access tokens and for credential expiry. The three Base64URL parts a `Jwt` format takes (the form only, never the signature).",
       "packages": [
         {
           "name": "security",
@@ -2012,10 +2152,14 @@
         {
           "name": "websocket",
           "repo": "websocket-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
         }
       ],
       "group": "security",
-      "sees": 3
+      "sees": 4
     },
     {
       "rule": "RFC 7523",
@@ -2111,7 +2255,7 @@
     },
     {
       "rule": "RFC 8259",
-      "description": "Bodies, NDJSON lines, event payloads and context values are JSON in UTF-8.",
+      "description": "Bodies, NDJSON lines, event payloads and context values are JSON in UTF-8. The texts a `JsonText` format takes.",
       "packages": [
         {
           "name": "common-http",
@@ -2128,10 +2272,14 @@
         {
           "name": "server",
           "repo": "server-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
         }
       ],
       "group": "http",
-      "sees": 2
+      "sees": 3
     },
     {
       "rule": "RFC 8410",
@@ -2179,7 +2327,7 @@
         }
       ],
       "group": "security",
-      "sees": 4
+      "sees": 6
     },
     {
       "rule": "RFC 8705",
@@ -2239,7 +2387,7 @@
     },
     {
       "rule": "RFC 9110",
-      "description": "HTTP semantics: header-name tokens, methods, status codes (one error class each), `If-None-Match` weak comparison; entity tags of a record's revision (8.8.3, strong `\"rev-<n>\"`), `If-Match` by strong comparison with 412 on a write (13.1.1) and `If-None-Match` with 304 on `GET /:id` (13.1.2); `Accept-Language` with its qvalues (12.5.4, 12.4.2), `Content-Language` (8.5) with `Vary` (12.5.5), written only when an answer carries localized texts; HEAD answered by the GET route (9.3.2), OPTIONS with `Allow` (9.3.7), 405 with `Allow` for a path of another method (15.5.6); `WWW-Authenticate` (11.6.1) on an error answer whose error asks for it (`errorHeaders`), with the challenges of the schemes a 401 of `@Authenticate` tried. `Via` (7.6.3): a server keeps the hops of a call (`viaHeader.fromInbound`), the HTTP client sends them on with the service as the last hop; an answer writes none.",
+      "description": "HTTP semantics: header-name tokens, methods, status codes (one error class each), `If-None-Match` weak comparison; entity tags of a record's revision (8.8.3, strong `\"rev-<n>\"`), `If-Match` by strong comparison with 412 on a write (13.1.1) and `If-None-Match` with 304 on `GET /:id` (13.1.2); `Accept-Language` with its qvalues (12.5.4, 12.4.2), `Content-Language` (8.5) with `Vary` (12.5.5), written only when an answer carries localized texts; HEAD answered by the GET route (9.3.2), OPTIONS with `Allow` (9.3.7), 405 with `Allow` for a path of another method (15.5.6); `WWW-Authenticate` (11.6.1) on an error answer whose error asks for it (`errorHeaders`), with the challenges of the schemes a 401 of `@Authenticate` tried. `Via` (7.6.3): a server keeps the hops of a call (`viaHeader.fromInbound`), the HTTP client sends them on with the service as the last hop; an answer writes none. Section 5.1: the token a `HttpHeaderName` format takes.",
       "packages": [
         {
           "name": "caller-gateway",
@@ -2284,10 +2432,14 @@
         {
           "name": "common-http",
           "repo": "common-mono"
+        },
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
         }
       ],
       "group": "http",
-      "sees": 51
+      "sees": 54
     },
     {
       "rule": "RFC 9325",
@@ -2515,7 +2667,7 @@
         }
       ],
       "group": "crypto",
-      "sees": 9
+      "sees": 11
     },
     {
       "rule": "Unicode TR35 (CLDR)",
@@ -2528,6 +2680,18 @@
       ],
       "group": "locale",
       "sees": 2
+    },
+    {
+      "rule": "Unicode UTS 51",
+      "description": "The emoji sequences an `Emoji` format takes.",
+      "packages": [
+        {
+          "name": "rule-format",
+          "repo": "rule-mono"
+        }
+      ],
+      "group": "crypto",
+      "sees": 0
     },
     {
       "rule": "W3C Baggage",

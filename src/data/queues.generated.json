@@ -7,13 +7,13 @@
       },
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-1001\",\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-1001\",\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-workers": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"month\": 11,\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"month\": 11,\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-workers-interface": [
@@ -23,21 +23,21 @@
       },
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"month\": 11,\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"month\": 11,\n    \"attempt\": 1\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-lazy-worker": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.queue.WorkerPool\",\n  \"message\": \"lazy worker loaded\",\n  \"fields\": {\n    \"worker\": \"velo.reports.ShopReportWorker\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.queue.WorkerPool\",\n  \"message\": \"lazy worker loaded\",\n  \"fields\": {\n    \"worker\": \"velo.reports.ShopReportWorker\"\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       },
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\"\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       },
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"besiktas\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"besiktas\"\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-push": [
@@ -73,13 +73,13 @@
     "queues-retries": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"to\": \"a***@example.com\",\n    \"attempt\": 3\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"to\": \"a***@example.com\",\n    \"attempt\": 3\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-timeouts": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"attempt\": 2\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.reports\",\n  \"message\": \"report built\",\n  \"fields\": {\n    \"shop\": \"kadikoy\",\n    \"attempt\": 2\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-lease": [
@@ -91,11 +91,11 @@
     "queues-checks": [
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-1\",\n    \"attachment\": \"none (an older job)\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-1\",\n    \"attachment\": \"none (an older job)\"\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       },
       {
         "label": "log line (info)",
-        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-2\",\n    \"attachment\": \"/receipts/r-2.pdf\"\n  },\n  \"context\": {\n    \"kind\": \"event\",\n    \"correlationId\": \"…\"\n  }\n}"
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"velo.mails\",\n  \"message\": \"receipt sent\",\n  \"fields\": {\n    \"rentalId\": \"r-2\",\n    \"attachment\": \"/receipts/r-2.pdf\"\n  },\n  \"context\": {\n    \"kind\": \"queue\",\n    \"correlationId\": \"…\"\n  }\n}"
       }
     ],
     "queues-errors": [
@@ -105,7 +105,7 @@
       },
       {
         "label": "log line (warn)",
-        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Connections\",\n  \"message\": \"connection down\",\n  \"fields\": {\n    \"area\": \"queue\",\n    \"connection\": \"main\",\n    \"required\": true\n  },\n  \"error\": {\n    \"name\": \"leyyo.queue.QueueUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"Queue connection main is unavailable (add)\",\n    \"params\": {\n      \"queue\": \"main\",\n      \"op\": \"add\"\n    }\n  }\n}"
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.core.Connections\",\n  \"message\": \"connection down\",\n  \"fields\": {\n    \"area\": \"queue\",\n    \"connection\": \"main\",\n    \"required\": true\n  },\n  \"error\": {\n    \"name\": \"leyyo.queue.QueueUnavailableError\",\n    \"group\": \"connection\",\n    \"message\": \"Queue connection main is unavailable (add)\",\n    \"params\": {\n      \"connection\": \"main\",\n      \"driver\": \"memory\",\n      \"op\": \"add\"\n    }\n  }\n}"
       },
       {
         "label": "log line (warn)",

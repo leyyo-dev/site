@@ -414,15 +414,15 @@ export const CORE_WARNINGS: readonly { key: string; when: string }[] = [
   },
   {
     key: 'leyyo.core.lazy.loaded.at.start',
-    when: 'a class marked `@Lazy()` is already loaded at start: it has no record (`leyyo gen` was not run, or it has no FQN), or another module imported its file; it then works as an eager class. With a record it warns only while `LEYYO_LAZY` is on',
+    when: 'a class marked `@Lazy()` is already loaded at start: it has no record (`leyyo extract` was not run, or it has no FQN), or another module imported its file; it then works as an eager class. With a record it warns only while `LEYYO_LAZY` is on',
   },
   {
     key: 'leyyo.core.lazy.stale.record',
-    when: 'a lazy class loads and its declaration differs from its record in `src/leyyo/gen/lazy.ts`: `leyyo gen` was not run after it changed. The area keeps the recorded declaration until the next start',
+    when: 'a lazy class loads and its declaration differs from its record in `src/leyyo/gen/lazy.ts`: `leyyo extract` was not run after it changed. The area keeps the recorded declaration until the next start',
   },
   {
     key: 'leyyo.scheduler.isolated.stale.record',
-    when: 'the worker of an isolated job (`@Lazy() @Isolated()`) finds that the class declares other `@Scheduler` options than its record: `leyyo gen` was not run after they changed. The run goes on, and the job keeps the recorded options until the next start (scheduler)',
+    when: 'the worker of an isolated job (`@Lazy() @Isolated()`) finds that the class declares other `@Scheduler` options than its record: `leyyo extract` was not run after they changed. The run goes on, and the job keeps the recorded options until the next start (scheduler)',
   },
   {
     key: 'leyyo.core.isolated.loaded.in.main',
