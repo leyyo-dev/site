@@ -1110,6 +1110,50 @@ export const SMS_DRIVERS: readonly { pkg: string; cls: string; config: string; s
       speaks:
         'SendHub REST API, +1 numbers only, through `HttpClient` of `@leyyo/http`, without an SDK',
     },
+    {
+      pkg: '@leyyo/sms-smspoh',
+      cls: 'SmsSmspoh',
+      config: 'SMS_SMSPOH_CONFIG',
+      speaks: 'SMSPoh REST API v3 (Myanmar), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsir',
+      cls: 'SmsSmsir',
+      config: 'SMS_SMSIR_CONFIG',
+      speaks: 'SMS.ir REST API v1 (Iran), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-asanak',
+      cls: 'SmsAsanak',
+      config: 'SMS_ASANAK_CONFIG',
+      speaks: 'Asanak web service v2 (Iran), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsgatewayhub',
+      cls: 'SmsSmsgatewayhub',
+      config: 'SMS_SMSGATEWAYHUB_CONFIG',
+      speaks:
+        'SMSGatewayHub SMS API (India), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-unisender',
+      cls: 'SmsUnisender',
+      config: 'SMS_UNISENDER_CONFIG',
+      speaks:
+        'Unisender HTTP API, the method `sendSms` (Russia and Belarus), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsmasivos',
+      cls: 'SmsSmsmasivos',
+      config: 'SMS_SMSMASIVOS_CONFIG',
+      speaks: 'SMS Masivos SMS API (Mexico), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-ebulksms',
+      cls: 'SmsEbulksms',
+      config: 'SMS_EBULKSMS_CONFIG',
+      speaks: 'EbulkSMS JSON API (Nigeria), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
   ];
 
 /** The types of the SMS area. */

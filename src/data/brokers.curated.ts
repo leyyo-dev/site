@@ -568,6 +568,59 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
     nest: 'A script that reads the dead-letter queue and publishes again, written for each broker.',
   },
   {
+    id: 'one-dead-letter',
+    level: 'scale',
+    label: 'One dead letter: list, replay, discard',
+    summary:
+      'One order failed among thousands, and only that one should run again after the fix. `broker.listDeadLetters(topic, { limit, cursor, group })` tells the id, the group, the error, the attempts, the `event-id` and the size of each letter, never its data, key or headers. `broker.replay(topic, { id, group })` moves one letter back, wherever it stands, and `broker.discardDeadLetter(topic, { id, group })` removes one for good; the others stay. As a task of the application: `leyyo run broker.replay orders.order-created --id <id> [--group <group>]`.\n\n**Which letter.** `id` is the letter’s own id or its `event-id`. An event that failed in several groups has a letter for each, so its `event-id` needs the `group` too (`BrokerDeadLetterAmbiguousError`, 409). An id nothing has is a `BrokerDeadLetterNotFoundError` (404), never the oldest letter instead.\n\n**Who runs it.** Only the group the letter failed in, also without the event ledger. It is sent before it is removed, so a failed send leaves it for another try. Two calls in one process send it once; two processes may both send it, and the ledger runs it once.\n\n**Broadcast groups.** A letter that failed under a broadcast group goes back to that one instance, so a replay by id is lost once the instance is gone; replay those letters together, without an id.\n\n**What the broker can do.** `broker.deadLetterSupport` tells it (`canList`, `canSelect`). NATS and the memory broker show and delete one message by its place, so all three calls work there. Kafka lists (`canList`), but refuses a replay by id and a discard, since nothing can be taken out of a log. RabbitMQ, SQS, Pub/Sub and Service Bus refuse all three: a look hides the message or counts as a delivery, and enough of them drop it. A refusal is `leyyo.broker.dead-letters-unsupported` and touches nothing; the replay of the whole topic above works on every broker.\n\n**Listing on Kafka.** (`@leyyo/broker-kafka` 2.0.57) A reader of its own reads the log and commits nothing; letters a replay moved are left out. It joins a temporary group, `<service>.dlq-replay.list-<id>`, deleted afterwards, so a page takes a few seconds, and with ACLs the service needs to read and delete groups of the prefix `<service>.dlq-replay`. The oldest letters come first within a page, not across the pages of several partitions.',
+    examples: [
+      {
+        id: 'brokers-one-dead-letter',
+        title: 'Three payments failed, one is fixed',
+        intro:
+          'The payments of three closed accounts wait in the dead letters. Support reopened one account and confirmed that another payment was a test. The first is replayed, the second discarded, and the third stays where it is.',
+        kind: 'run',
+        code: `import { logger } from '@leyyo/core';
+import { BrokerHost, brokers } from '@leyyo/broker';
+import { BrokerMemory } from '@leyyo/broker/testing'; // hide
+import { testKit } from '@leyyo/test'; // hide
+
+const app = await testKit.app({ classes: [BrokerHost], setup: () => { BrokerMemory.configure({ retries: 0 }).attach(); } }); // hide
+const log = logger.named('velo.ledger');
+const open = new Set<string>();
+
+// src/ledger/payment-events.ts
+await brokers.get().subscribe({
+  topics: 'payments.payment-captured',
+  purpose: 'ledger',
+  handler: async (payment) => {
+    if (!open.has(String(payment.key))) throw new Error('the account is closed');
+    log.info('payment booked', { paymentId: payment.key });
+  },
+});
+
+for (const id of ['p-1', 'p-2', 'p-3']) {
+  await brokers.get().publish('payments.payment-captured', { key: id, data: { eur: 14 }, headers: { 'event-id': \`captured-\${id}\` } });
+}
+await (brokers.get() as BrokerMemory).drain(); // hide
+
+const letters = await brokers.get().listDeadLetters('payments.payment-captured');
+out('letters', letters.items.map((l) => ({ eventId: l.eventId, attempts: l.attempts })));
+
+open.add('p-2'); // support reopened the account
+await brokers.get().replay('payments.payment-captured', { id: 'captured-p-2' });
+await brokers.get().discardDeadLetter('payments.payment-captured', { id: 'captured-p-3' }); // it was a test
+await (brokers.get() as BrokerMemory).drain(); // hide
+
+const left = await brokers.get().listDeadLetters('payments.payment-captured');
+out('left', left.items.map((l) => l.eventId));
+await app.stop(); // hide
+for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line (\${line.level})\`, { ...line, time: undefined }); // hide`,
+      },
+    ],
+    nest: 'Nothing for it; the console of the broker, where it has one.',
+  },
+  {
     id: 'timeouts',
     principles: ['timeouts'],
     level: 'scale',

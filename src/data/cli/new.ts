@@ -48,7 +48,10 @@ export const COMMAND: CliCommand = {
       does: 'the FQN prefix; derived from the scope and the name when left out',
     },
     { name: '--no-git', does: 'no `git init`' },
-    { name: '--no-banner', does: 'no ASCII banner in the READMEs' },
+    {
+      name: '--no-banner',
+      does: 'no ASCII banner in the READMEs; with it, the name of the package stands at the top of each README in the Colossal font (cli 2.0.197)',
+    },
   ],
   examples: [
     {

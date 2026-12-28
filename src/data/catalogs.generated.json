@@ -402,6 +402,35 @@
       ]
     },
     {
+      "name": "BrokerDeadLetterAmbiguousError",
+      "fqn": "leyyo.broker.BrokerDeadLetterAmbiguousError",
+      "package": "@leyyo/broker",
+      "parent": "leyyo.core.ConflictError",
+      "status": 409,
+      "isInherited": true,
+      "message": "The id {{id}} fits {{count}} dead letters of the {{topic}} topic on the {{connection}} broker; name the group or the id of the letter",
+      "params": [
+        "id",
+        "count",
+        "topic",
+        "connection"
+      ]
+    },
+    {
+      "name": "BrokerDeadLetterNotFoundError",
+      "fqn": "leyyo.broker.BrokerDeadLetterNotFoundError",
+      "package": "@leyyo/broker",
+      "parent": "leyyo.core.NotFoundError",
+      "status": 404,
+      "isInherited": true,
+      "message": "The {{topic}} topic on the {{connection}} broker has no dead letter {{id}}",
+      "params": [
+        "topic",
+        "connection",
+        "id"
+      ]
+    },
+    {
       "name": "BrokerDeliveryLimitError",
       "fqn": "leyyo.broker.BrokerDeliveryLimitError",
       "package": "@leyyo/broker",
@@ -24630,6 +24659,78 @@
       ]
     },
     {
+      "name": "SmsAsanakConfig",
+      "fqn": "leyyo.sms.asanak.SmsAsanakConfig",
+      "package": "@leyyo/sms-asanak",
+      "isNamed": true,
+      "prefix": "SMS_ASANAK",
+      "fields": [
+        {
+          "name": "username",
+          "env": "SMS_ASANAK_USERNAME",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "SMS_ASANAK_PASSWORD",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "shouldSendToBlacklist",
+          "env": "SMS_ASANAK_SHOULD_SEND_TO_BLACKLIST",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_ASANAK_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_ASANAK_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_ASANAK_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_ASANAK_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_ASANAK_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_ASANAK_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "SmsAspsmsConfig",
       "fqn": "leyyo.sms.aspsms.SmsAspsmsConfig",
       "package": "@leyyo/sms-aspsms",
@@ -25741,6 +25842,78 @@
         {
           "name": "insecure",
           "env": "SMS_EASYSENDSMS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsEbulksmsConfig",
+      "fqn": "leyyo.sms.ebulksms.SmsEbulksmsConfig",
+      "package": "@leyyo/sms-ebulksms",
+      "isNamed": true,
+      "prefix": "SMS_EBULKSMS",
+      "fields": [
+        {
+          "name": "username",
+          "env": "SMS_EBULKSMS_USERNAME",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "apiKey",
+          "env": "SMS_EBULKSMS_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "dndSender",
+          "env": "SMS_EBULKSMS_DND_SENDER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_EBULKSMS_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_EBULKSMS_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_EBULKSMS_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_EBULKSMS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_EBULKSMS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_EBULKSMS_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -28739,6 +28912,99 @@
       ]
     },
     {
+      "name": "SmsSmsgatewayhubConfig",
+      "fqn": "leyyo.sms.smsgatewayhub.SmsSmsgatewayhubConfig",
+      "package": "@leyyo/sms-smsgatewayhub",
+      "isNamed": true,
+      "prefix": "SMS_SMSGATEWAYHUB",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_SMSGATEWAYHUB_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "channel",
+          "env": "SMS_SMSGATEWAYHUB_CHANNEL",
+          "type": "'transactional' | 'promotional' | 'otp' | 'international' | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "entityId",
+          "env": "SMS_SMSGATEWAYHUB_ENTITY_ID",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "dltTemplateId",
+          "env": "SMS_SMSGATEWAYHUB_DLT_TEMPLATE_ID",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "route",
+          "env": "SMS_SMSGATEWAYHUB_ROUTE",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_SMSGATEWAYHUB_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_SMSGATEWAYHUB_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_SMSGATEWAYHUB_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_SMSGATEWAYHUB_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_SMSGATEWAYHUB_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_SMSGATEWAYHUB_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_SMSGATEWAYHUB_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "SmsSmsglobalConfig",
       "fqn": "leyyo.sms.smsglobal.SmsSmsglobalConfig",
       "package": "@leyyo/sms-smsglobal",
@@ -28811,6 +29077,143 @@
         {
           "name": "insecure",
           "env": "SMS_SMSGLOBAL_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsSmsirConfig",
+      "fqn": "leyyo.sms.smsir.SmsSmsirConfig",
+      "package": "@leyyo/sms-smsir",
+      "isNamed": true,
+      "prefix": "SMS_SMSIR",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_SMSIR_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "lineNumber",
+          "env": "SMS_SMSIR_LINE_NUMBER",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_SMSIR_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_SMSIR_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_SMSIR_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_SMSIR_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_SMSIR_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsSmsmasivosConfig",
+      "fqn": "leyyo.sms.smsmasivos.SmsSmsmasivosConfig",
+      "package": "@leyyo/sms-smsmasivos",
+      "isNamed": true,
+      "prefix": "SMS_SMSMASIVOS",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_SMSMASIVOS_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "sandbox",
+          "env": "SMS_SMSMASIVOS_SANDBOX",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "maxTextLength",
+          "env": "SMS_SMSMASIVOS_MAX_TEXT_LENGTH",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_SMSMASIVOS_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_SMSMASIVOS_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_SMSMASIVOS_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_SMSMASIVOS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_SMSMASIVOS_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_SMSMASIVOS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_SMSMASIVOS_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -28948,6 +29351,99 @@
         {
           "name": "insecure",
           "env": "SMS_SMSMISR_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsSmspohConfig",
+      "fqn": "leyyo.sms.smspoh.SmsSmspohConfig",
+      "package": "@leyyo/sms-smspoh",
+      "isNamed": true,
+      "prefix": "SMS_SMSPOH",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_SMSPOH_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "apiSecret",
+          "env": "SMS_SMSPOH_API_SECRET",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "encryptKey",
+          "env": "SMS_SMSPOH_ENCRYPT_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "isTest",
+          "env": "SMS_SMSPOH_IS_TEST",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callbackUrl",
+          "env": "SMS_SMSPOH_CALLBACK_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_SMSPOH_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_SMSPOH_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_SMSPOH_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_SMSPOH_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_SMSPOH_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_SMSPOH_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_SMSPOH_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -29831,6 +30327,64 @@
         {
           "name": "insecure",
           "env": "SMS_TYNTEC_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsUnisenderConfig",
+      "fqn": "leyyo.sms.unisender.SmsUnisenderConfig",
+      "package": "@leyyo/sms-unisender",
+      "isNamed": true,
+      "prefix": "SMS_UNISENDER",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_UNISENDER_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_UNISENDER_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_UNISENDER_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_UNISENDER_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_UNISENDER_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_UNISENDER_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_UNISENDER_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -37211,7 +37765,7 @@
       "parent": "BrokerBase<MemoryTopics, BrokerMemoryOptions, BrokerMemoryOptions>",
       "file": "src/testing/memory.ts",
       "source": "workspaces/base/src/testing/memory.ts",
-      "line": 45
+      "line": 46
     },
     {
       "name": "BrokerAws",
@@ -37259,7 +37813,7 @@
       "parent": "@leyyo/broker/BrokerBase<KafkaClient, BrokerKafkaOptions>",
       "file": "src/kafka.ts",
       "source": "workspaces/kafka/src/kafka.ts",
-      "line": 129
+      "line": 131
     },
     {
       "name": "BrokerNats",
@@ -37271,7 +37825,7 @@
       "parent": "@leyyo/broker/BrokerBase<NatsClient, BrokerNatsOptions>",
       "file": "src/nats.ts",
       "source": "workspaces/nats/src/nats.ts",
-      "line": 148
+      "line": 150
     },
     {
       "name": "BrokerRabbitmq",
@@ -39067,6 +39621,18 @@
       "line": 111
     },
     {
+      "name": "SmsAsanak",
+      "package": "@leyyo/sms-asanak",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "Asanak (Iran) over its web service v2 (`POST /webservice/v2rest/sendsms`), through `HttpClient` of `@leyyo/http`, without an SDK.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsAsanakOptions>",
+      "file": "src/asanak.ts",
+      "source": "workspaces/asanak/src/asanak.ts",
+      "line": 103
+    },
+    {
       "name": "SmsAspsms",
       "package": "@leyyo/sms-aspsms",
       "repo": "sms-mono",
@@ -39221,6 +39787,18 @@
       "file": "src/easysendsms.ts",
       "source": "workspaces/easysendsms/src/easysendsms.ts",
       "line": 91
+    },
+    {
+      "name": "SmsEbulksms",
+      "package": "@leyyo/sms-ebulksms",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "EbulkSMS (Nigeria) over its JSON API (`POST /sendsms.json`), through `HttpClient` of `@leyyo/http`, without an SDK.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsEbulksmsOptions>",
+      "file": "src/ebulksms.ts",
+      "source": "workspaces/ebulksms/src/ebulksms.ts",
+      "line": 85
     },
     {
       "name": "SmsEsms",
@@ -39653,6 +40231,18 @@
       "line": 119
     },
     {
+      "name": "SmsSmsgatewayhub",
+      "package": "@leyyo/sms-smsgatewayhub",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "SMSGatewayHub (India) over its SMS API (`POST /api/mt/SendSMS`), through `HttpClient` of `@leyyo/http`, without an SDK: one JSON request to at most 100 recipients, the API key of the account in the body.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsSmsgatewayhubOptions>",
+      "file": "src/smsgatewayhub.ts",
+      "source": "workspaces/smsgatewayhub/src/smsgatewayhub.ts",
+      "line": 66
+    },
+    {
       "name": "SmsSmsglobal",
       "package": "@leyyo/sms-smsglobal",
       "repo": "sms-mono",
@@ -39663,6 +40253,30 @@
       "file": "src/smsglobal.ts",
       "source": "workspaces/smsglobal/src/smsglobal.ts",
       "line": 113
+    },
+    {
+      "name": "SmsSmsir",
+      "package": "@leyyo/sms-smsir",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "SMS.ir (Iran) over its REST API v1 (`POST /send/bulk`), through `HttpClient` of `@leyyo/http`, without an SDK.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsSmsirOptions>",
+      "file": "src/smsir.ts",
+      "source": "workspaces/smsir/src/smsir.ts",
+      "line": 115
+    },
+    {
+      "name": "SmsSmsmasivos",
+      "package": "@leyyo/sms-smsmasivos",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "SMS Masivos (Mexico) over its HTTP API (`POST /sms/send`, JSON), through `HttpClient` of `@leyyo/http`, without an SDK, the API key in the header `apikey`.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsSmsmasivosOptions>",
+      "file": "src/smsmasivos.ts",
+      "source": "workspaces/smsmasivos/src/smsmasivos.ts",
+      "line": 132
     },
     {
       "name": "SmsSmsmessenger",
@@ -39687,6 +40301,18 @@
       "file": "src/smsmisr.ts",
       "source": "workspaces/smsmisr/src/smsmisr.ts",
       "line": 108
+    },
+    {
+      "name": "SmsSmspoh",
+      "package": "@leyyo/sms-smspoh",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "SMSPoh (Myanmar) over its REST API v3 (`POST /api/rest/send`), through `HttpClient` of `@leyyo/http`, without an SDK: the API key and the API secret as Basic.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsSmspohOptions>",
+      "file": "src/smspoh.ts",
+      "source": "workspaces/smspoh/src/smspoh.ts",
+      "line": 79
     },
     {
       "name": "SmsSmsru",
@@ -39818,6 +40444,18 @@
       "file": "src/tyntec.ts",
       "source": "workspaces/tyntec/src/tyntec.ts",
       "line": 82
+    },
+    {
+      "name": "SmsUnisender",
+      "package": "@leyyo/sms-unisender",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "Unisender (Russia, Belarus) over its HTTP API (`POST /en/api/sendSms`), through `HttpClient` of `@leyyo/http`, without an SDK: one form to at most 150 recipients, the API key of the account in the body.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsUnisenderOptions>",
+      "file": "src/unisender.ts",
+      "source": "workspaces/unisender/src/unisender.ts",
+      "line": 66
     },
     {
       "name": "SmsVerimor",
@@ -40765,6 +41403,43 @@
       "params": [
         "topic",
         "connection"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.BrokerDeadLetterAmbiguousError",
+      "kind": "error",
+      "name": "BrokerDeadLetterAmbiguousError",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/errors/broker-dead-letter-ambiguous.error.ts",
+      "line": 9,
+      "status": 409,
+      "isInherited": true,
+      "parent": "leyyo.core.ConflictError",
+      "message": "The id {{id}} fits {{count}} dead letters of the {{topic}} topic on the {{connection}} broker; name the group or the id of the letter",
+      "params": [
+        "id",
+        "count",
+        "topic",
+        "connection"
+      ]
+    },
+    {
+      "fqn": "leyyo.broker.BrokerDeadLetterNotFoundError",
+      "kind": "error",
+      "name": "BrokerDeadLetterNotFoundError",
+      "package": "@leyyo/broker",
+      "repo": "broker-mono",
+      "source": "workspaces/base/src/errors/broker-dead-letter-not-found.error.ts",
+      "line": 9,
+      "status": 404,
+      "isInherited": true,
+      "parent": "leyyo.core.NotFoundError",
+      "message": "The {{topic}} topic on the {{connection}} broker has no dead letter {{id}}",
+      "params": [
+        "topic",
+        "connection",
+        "id"
       ]
     },
     {
@@ -44233,7 +44908,7 @@
       "package": "@leyyo/core",
       "repo": "common-mono",
       "source": "workspaces/core/src/errors/error-def.ts",
-      "line": 78,
+      "line": 79,
       "targets": [
         "class"
       ]
@@ -51108,7 +51783,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 155,
+      "line": 156,
       "targets": [
         "field",
         "accessor"
@@ -51124,7 +51799,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 153,
+      "line": 154,
       "targets": [
         "class",
         "method"
@@ -51179,7 +51854,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 148,
+      "line": 149,
       "targets": [
         "field",
         "accessor"
@@ -51196,7 +51871,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 114,
+      "line": 115,
       "targets": [
         "method"
       ],
@@ -51237,7 +51912,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 270,
+      "line": 271,
       "targets": [
         "method"
       ]
@@ -51266,7 +51941,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 102,
+      "line": 103,
       "targets": [
         "method"
       ],
@@ -51289,7 +51964,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 117,
+      "line": 118,
       "targets": [
         "method"
       ],
@@ -51302,7 +51977,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 141,
+      "line": 142,
       "targets": [
         "field",
         "accessor"
@@ -51364,7 +52039,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 72,
+      "line": 73,
       "targets": [
         "class"
       ]
@@ -51560,7 +52235,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 33,
+      "line": 34,
       "fields": [
         {
           "name": "name",
@@ -51589,7 +52264,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 71,
+      "line": 72,
       "fields": [
         {
           "name": "or",
@@ -51606,7 +52281,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 81,
+      "line": 82,
       "fields": [
         {
           "name": "name",
@@ -51629,7 +52304,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list-filter.ts",
-      "line": 96,
+      "line": 97,
       "parent": "PageQuery",
       "fields": [
         {
@@ -51662,7 +52337,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list.ts",
-      "line": 64,
+      "line": 65,
       "fields": [
         {
           "name": "items",
@@ -51711,7 +52386,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list.ts",
-      "line": 26,
+      "line": 27,
       "fields": [
         {
           "name": "limit",
@@ -51856,7 +52531,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 120,
+      "line": 121,
       "targets": [
         "method"
       ],
@@ -51869,7 +52544,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/list.ts",
-      "line": 154,
+      "line": 155,
       "fields": [
         {
           "name": "limit",
@@ -51896,7 +52571,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 111,
+      "line": 112,
       "targets": [
         "method"
       ],
@@ -51909,7 +52584,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 127,
+      "line": 128,
       "targets": [
         "field",
         "accessor"
@@ -51929,7 +52604,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 105,
+      "line": 106,
       "targets": [
         "method"
       ],
@@ -51942,7 +52617,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 108,
+      "line": 109,
       "targets": [
         "method"
       ],
@@ -51955,7 +52630,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 134,
+      "line": 135,
       "targets": [
         "field",
         "accessor"
@@ -52041,7 +52716,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 361,
+      "line": 362,
       "targets": [
         "method"
       ]
@@ -52126,7 +52801,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 185,
+      "line": 186,
       "targets": [
         "method"
       ]
@@ -52202,7 +52877,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 409,
+      "line": 410,
       "targets": [
         "method"
       ],
@@ -52301,7 +52976,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/source.ts",
-      "line": 162,
+      "line": 163,
       "targets": [
         "field",
         "accessor"
@@ -52457,7 +53132,7 @@
       "package": "@leyyo/common-http",
       "repo": "common-mono",
       "source": "workspaces/http/src/route.ts",
-      "line": 210,
+      "line": 211,
       "targets": [
         "method"
       ]
@@ -60849,6 +61524,16 @@
       "prefix": "SMS_ALTIRIA"
     },
     {
+      "fqn": "leyyo.sms.asanak.SmsAsanakConfig",
+      "kind": "config",
+      "name": "SmsAsanakConfig",
+      "package": "@leyyo/sms-asanak",
+      "repo": "sms-mono",
+      "source": "workspaces/asanak/src/config/asanak.config.ts",
+      "line": 33,
+      "prefix": "SMS_ASANAK"
+    },
+    {
       "fqn": "leyyo.sms.aspsms.SmsAspsmsConfig",
       "kind": "config",
       "name": "SmsAspsmsConfig",
@@ -60978,6 +61663,16 @@
       "source": "workspaces/easysendsms/src/config/easysendsms.config.ts",
       "line": 31,
       "prefix": "SMS_EASYSENDSMS"
+    },
+    {
+      "fqn": "leyyo.sms.ebulksms.SmsEbulksmsConfig",
+      "kind": "config",
+      "name": "SmsEbulksmsConfig",
+      "package": "@leyyo/sms-ebulksms",
+      "repo": "sms-mono",
+      "source": "workspaces/ebulksms/src/config/ebulksms.config.ts",
+      "line": 33,
+      "prefix": "SMS_EBULKSMS"
     },
     {
       "fqn": "leyyo.sms.esms.SmsEsmsConfig",
@@ -61425,6 +62120,16 @@
       "prefix": "SMS_SMSFACTOR"
     },
     {
+      "fqn": "leyyo.sms.smsgatewayhub.SmsSmsgatewayhubConfig",
+      "kind": "config",
+      "name": "SmsSmsgatewayhubConfig",
+      "package": "@leyyo/sms-smsgatewayhub",
+      "repo": "sms-mono",
+      "source": "workspaces/smsgatewayhub/src/config/smsgatewayhub.config.ts",
+      "line": 49,
+      "prefix": "SMS_SMSGATEWAYHUB"
+    },
+    {
       "fqn": "leyyo.sms.smsglobal.SmsSmsglobalConfig",
       "kind": "config",
       "name": "SmsSmsglobalConfig",
@@ -61469,6 +62174,26 @@
       ]
     },
     {
+      "fqn": "leyyo.sms.smsir.SmsSmsirConfig",
+      "kind": "config",
+      "name": "SmsSmsirConfig",
+      "package": "@leyyo/sms-smsir",
+      "repo": "sms-mono",
+      "source": "workspaces/smsir/src/config/smsir.config.ts",
+      "line": 32,
+      "prefix": "SMS_SMSIR"
+    },
+    {
+      "fqn": "leyyo.sms.smsmasivos.SmsSmsmasivosConfig",
+      "kind": "config",
+      "name": "SmsSmsmasivosConfig",
+      "package": "@leyyo/sms-smsmasivos",
+      "repo": "sms-mono",
+      "source": "workspaces/smsmasivos/src/config/smsmasivos.config.ts",
+      "line": 41,
+      "prefix": "SMS_SMSMASIVOS"
+    },
+    {
       "fqn": "leyyo.sms.smsmessenger.SmsSmsmessengerConfig",
       "kind": "config",
       "name": "SmsSmsmessengerConfig",
@@ -61487,6 +62212,16 @@
       "source": "workspaces/smsmisr/src/config/smsmisr.config.ts",
       "line": 34,
       "prefix": "SMS_SMSMISR"
+    },
+    {
+      "fqn": "leyyo.sms.smspoh.SmsSmspohConfig",
+      "kind": "config",
+      "name": "SmsSmspohConfig",
+      "package": "@leyyo/sms-smspoh",
+      "repo": "sms-mono",
+      "source": "workspaces/smspoh/src/config/smspoh.config.ts",
+      "line": 47,
+      "prefix": "SMS_SMSPOH"
     },
     {
       "fqn": "leyyo.sms.SmsProviderError",
@@ -61934,6 +62669,16 @@
       "source": "workspaces/tyntec/src/config/tyntec.config.ts",
       "line": 36,
       "prefix": "SMS_TYNTEC"
+    },
+    {
+      "fqn": "leyyo.sms.unisender.SmsUnisenderConfig",
+      "kind": "config",
+      "name": "SmsUnisenderConfig",
+      "package": "@leyyo/sms-unisender",
+      "repo": "sms-mono",
+      "source": "workspaces/unisender/src/config/unisender.config.ts",
+      "line": 26,
+      "prefix": "SMS_UNISENDER"
     },
     {
       "fqn": "leyyo.sms.verimor.SmsVerimorConfig",

@@ -18,7 +18,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 779
+      "line": 784
     },
     {
       "name": "addressOf",
@@ -28,7 +28,7 @@
       "signature": "(key: string) => string | undefined",
       "doc": "The page of a developer error or warning key on the leyyo site.",
       "file": "workspaces/core/src/errors/base.error.ts",
-      "line": 779
+      "line": 784
     },
     {
       "name": "afterOf",
@@ -105,10 +105,10 @@
       "call": "bannerOf",
       "package": "@leyyo/cli",
       "repo": "cli-mono",
-      "signature": "(pkg: PackageFile) => string",
+      "signature": "(pkg: PackageJsonFile) => string",
       "doc": "The banner block of a package name (rule `ban`).",
       "file": "workspaces/base/src/local/files.ts",
-      "line": 86
+      "line": 74
     },
     {
       "name": "baseOf",
@@ -581,6 +581,16 @@
       "line": 20
     },
     {
+      "name": "dirsOf",
+      "call": "projectWorkspaces.dirsOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(root: string) => string[]",
+      "doc": "The folders of the packages of a project, absolute.",
+      "file": "workspaces/manifest/src/project-workspaces.ts",
+      "line": 22
+    },
+    {
       "name": "discriminatorOf",
       "call": "variants.discriminatorOf",
       "package": "@leyyo/core",
@@ -638,7 +648,7 @@
       "signature": "(word: string, listing: Listing, installed: ReadonlySet<string>) => string | undefined",
       "doc": "Why a listing is empty, for a note beside it.",
       "file": "workspaces/manifest/src/listing.ts",
-      "line": 90
+      "line": 106
     },
     {
       "name": "endOf",
@@ -668,7 +678,7 @@
       "signature": "(request: TemplateCliRequest, root: string, load?: TemplateCliLoader) => Promise<TemplateEngineClass>",
       "doc": "The engine class of the project for the request.",
       "file": "workspaces/base/src/template-cli.ts",
-      "line": 50
+      "line": 52
     },
     {
       "name": "entityOf",
@@ -818,7 +828,7 @@
       "signature": "(dir: string, folder: string, json: PackageJson) => Stability | undefined",
       "doc": "The stability the package should get, when it is known from its role.",
       "file": "workspaces/base/src/local/stability.ts",
-      "line": 73
+      "line": 71
     },
     {
       "name": "exponentOf",
@@ -958,7 +968,7 @@
       "signature": "(dir: string) => string | undefined",
       "doc": "The file that defines the namespace of the package in `dir`, relative to it.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 28
+      "line": 30
     },
     {
       "name": "fileOf",
@@ -978,7 +988,7 @@
       "signature": "(dir: string) => readonly string[]",
       "doc": "Every `namespace.ts` below `src` of the package in `dir` that calls `defineNamespace`, relative to it and sorted.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 33
+      "line": 35
     },
     {
       "name": "filesOf",
@@ -988,7 +998,7 @@
       "signature": "(classes: readonly AnyClass[], overlays?: Readonly<Record<string, UiOverlay>>) => ReadonlyMap<string, string>",
       "doc": "The files of the folder by name, their text.",
       "file": "workspaces/base/src/ui-files.ts",
-      "line": 42
+      "line": 39
     },
     {
       "name": "filterOf",
@@ -1028,7 +1038,17 @@
       "signature": "(root: string, out: string | undefined) => string",
       "doc": "The folder the descriptors go into, for the project at `root`.",
       "file": "workspaces/base/src/ui-files.ts",
-      "line": 37
+      "line": 34
+    },
+    {
+      "name": "foldersOf",
+      "call": "projectWorkspaces.foldersOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(root: string, declared?: unknown) => string[]",
+      "doc": "The folders of the workspaces, relative to `root` with `/`.",
+      "file": "workspaces/manifest/src/project-workspaces.ts",
+      "line": 20
     },
     {
       "name": "formatOf",
@@ -1058,7 +1078,7 @@
       "signature": "(dir: string) => LlmsForm",
       "doc": "Which form `llms.md` of the package in `dir` takes, from the type keyword of its package.json.",
       "file": "workspaces/build/src/llms.ts",
-      "line": 35
+      "line": 41
     },
     {
       "name": "fqnEditorOf",
@@ -1088,7 +1108,7 @@
       "signature": "(root: string) => string | undefined",
       "doc": "The git folder of `root` without running git.",
       "file": "workspaces/base/src/local/git.ts",
-      "line": 52
+      "line": 46
     },
     {
       "name": "graceOf",
@@ -1248,7 +1268,7 @@
       "signature": "(headers: HeaderBag) => TraceIds | undefined",
       "doc": "The ids of the trace context that incoming headers carry, as the tracer reads them (`CallTracer.idsOf`).",
       "file": "workspaces/core/src/asl/tracing.ts",
-      "line": 104
+      "line": 105
     },
     {
       "name": "idTypeOf",
@@ -1478,7 +1498,7 @@
       "signature": "(json: PackageJson) => Stability[]",
       "doc": "The stability keywords the package carries (none, one, or both by mistake).",
       "file": "workspaces/base/src/local/stability.ts",
-      "line": 63
+      "line": 61
     },
     {
       "name": "kindOf",
@@ -1578,7 +1598,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1103
+      "line": 1127
     },
     {
       "name": "levelOf",
@@ -1588,7 +1608,7 @@
       "signature": "(name: string) => LogLevel | undefined",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 51
+      "line": 53
     },
     {
       "name": "levelOf",
@@ -1598,7 +1618,7 @@
       "signature": "(name: string) => LogLevel",
       "doc": "The level of a logger name.",
       "file": "workspaces/core/src/log/logger.ts",
-      "line": 1103
+      "line": 1127
     },
     {
       "name": "lineOf",
@@ -1608,7 +1628,7 @@
       "signature": "(stability: Stability) => string",
       "doc": "The README line of a stability.",
       "file": "workspaces/base/src/local/stability.ts",
-      "line": 77
+      "line": 75
     },
     {
       "name": "linesOf",
@@ -1626,9 +1646,9 @@
       "package": "@leyyo/cli-manifest",
       "repo": "cli-mono",
       "signature": "(word: string, manifests: readonly Manifest[], options?: ListOptions) => Listing | undefined",
-      "doc": "The listing of `word` (`errors`, `config`, `routes`...",
+      "doc": "The listing of `word` (`error`, `config`, `route`...",
       "file": "workspaces/manifest/src/listing.ts",
-      "line": 508
+      "line": 573
     },
     {
       "name": "localeOf",
@@ -1648,7 +1668,7 @@
       "signature": "(dir: string) => NamespaceLock | undefined",
       "doc": "The lock kept in the package.json of `dir`, or `undefined` without one.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 35
+      "line": 37
     },
     {
       "name": "lockOf",
@@ -1818,7 +1838,7 @@
       "signature": "(topic: string, own?: Pick<BrokerNatsOptions, \"streamMaxAgeMs\" | \"dlqMaxAgeMs\">) => number",
       "doc": "How long the stream of a topic keeps a message, in milliseconds.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 535
+      "line": 626
     },
     {
       "name": "md5Of",
@@ -2068,7 +2088,7 @@
       "signature": "(dir: string, isInit?: boolean) => ReadmeListsResult",
       "doc": "The block of the package in `dir` compared with what it should be.",
       "file": "workspaces/build/src/readme-lists.ts",
-      "line": 62
+      "line": 63
     },
     {
       "name": "of",
@@ -2112,6 +2132,26 @@
     },
     {
       "name": "of",
+      "call": "errorStatus.of",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(entry: ManifestEntry, home: Manifest, others: readonly Manifest[]) => number | \"of-its-errors\" | undefined",
+      "doc": "The status of an error.",
+      "file": "workspaces/manifest/src/error-status.ts",
+      "line": 18
+    },
+    {
+      "name": "of",
+      "call": "i18nDefinitions.of",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(manifest: Manifest) => I18nDefinition[]",
+      "doc": "The catalogs of a manifest.",
+      "file": "workspaces/manifest/src/i18n-definitions.ts",
+      "line": 19
+    },
+    {
+      "name": "of",
       "call": "manifestSummaries.of",
       "package": "@leyyo/cli-manifest",
       "repo": "cli-mono",
@@ -2128,7 +2168,7 @@
       "signature": "(dir: string) => NamespaceLock | undefined",
       "doc": "The namespace of the package in `dir`.",
       "file": "workspaces/manifest/src/package-namespace.ts",
-      "line": 21
+      "line": 23
     },
     {
       "name": "of",
@@ -2136,7 +2176,7 @@
       "package": "@leyyo/cli-manifest",
       "repo": "cli-mono",
       "signature": "(dir: string) => LayoutPaths",
-      "doc": "The paths `leyyo gen` writes in `dir`.",
+      "doc": "The paths `leyyo extract` writes in `dir`.",
       "file": "workspaces/manifest/src/project-layout.ts",
       "line": 39
     },
@@ -2449,6 +2489,16 @@
       "doc": "The schema of a type.",
       "file": "workspaces/base/src/schema.ts",
       "line": 423
+    },
+    {
+      "name": "of",
+      "call": "schemaDocument.of",
+      "package": "@leyyo/doc",
+      "repo": "doc-mono",
+      "signature": "(request: CliRequest) => Promise<Readonly<Record<string, SchemaDefinition>>>",
+      "doc": "The definitions of the request's classes by FQN, in the order of the names.",
+      "file": "workspaces/base/src/schema-document.ts",
+      "line": 23
     },
     {
       "name": "of",
@@ -2838,7 +2888,7 @@
       "signature": "(dirs: readonly string[]) => Readonly<Record<string, UiOverlay>>",
       "doc": "The overlays of a designer in the packages at `dirs` (`src/assets/leyyo/ui-overlay/<fqn>.json`), by the FQN of their DTO.",
       "file": "workspaces/base/src/ui-files.ts",
-      "line": 52
+      "line": 49
     },
     {
       "name": "overridesOf",
@@ -3092,6 +3142,16 @@
     },
     {
       "name": "problemOf",
+      "call": "packageJson.problemOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(root: string, file: string) => BrokenPackageJson | undefined",
+      "doc": "What is wrong with the JSON of `file` below `root`.",
+      "file": "workspaces/manifest/src/package-json.ts",
+      "line": 55
+    },
+    {
+      "name": "problemOf",
       "call": "routePath.problemOf",
       "package": "@leyyo/common-http",
       "repo": "common-mono",
@@ -3128,7 +3188,7 @@
       "signature": "(pwd: string) => Project",
       "doc": "The project of a folder, or of the folder a path is in.",
       "file": "workspaces/base/src/cluster.ts",
-      "line": 121
+      "line": 122
     },
     {
       "name": "providerOf",
@@ -3198,7 +3258,7 @@
       "signature": "(dir: string) => string[]",
       "doc": "The stabilities the README lines of the package state, in their order.",
       "file": "workspaces/base/src/local/stability.ts",
-      "line": 75
+      "line": 73
     },
     {
       "name": "reasonOf",
@@ -3338,7 +3398,7 @@
       "signature": "(shell: Shell, root: string) => string | undefined",
       "doc": "The path of `RESET_FILE` in the git folder of `root`.",
       "file": "workspaces/base/src/local/git.ts",
-      "line": 71
+      "line": 65
     },
     {
       "name": "resolverOf",
@@ -3409,6 +3469,16 @@
       "doc": "`POST /rollups`.",
       "file": "workspaces/http/src/api.ts",
       "line": 563
+    },
+    {
+      "name": "rootOf",
+      "call": "projectWorkspaces.rootOf",
+      "package": "@leyyo/cli-manifest",
+      "repo": "cli-mono",
+      "signature": "(dir: string) => string | undefined",
+      "doc": "The nearest folder at or above `dir` whose package.json has workspaces.",
+      "file": "workspaces/manifest/src/project-workspaces.ts",
+      "line": 24
     },
     {
       "name": "rootOf",
@@ -3525,10 +3595,10 @@
       "call": "schemaOf",
       "package": "@leyyo/doc",
       "repo": "doc-mono",
-      "signature": "(type: TypeInput) => JsonSchema",
+      "signature": "(type: TypeInput, options?: Pick<SchemaBuilderOptions, \"direction\" | \"keepOtherSide\">) => JsonSchema",
       "doc": "The JSON Schema of a type, with the definitions of the classes it uses.",
       "file": "workspaces/base/src/schema.ts",
-      "line": 988
+      "line": 989
     },
     {
       "name": "schemaOf",
@@ -3696,7 +3766,7 @@
       "signature": "(root: string) => string | undefined",
       "doc": "The path of `STAGED_FILE` in the git folder of `root`.",
       "file": "workspaces/base/src/local/git.ts",
-      "line": 65
+      "line": 59
     },
     {
       "name": "startOf",
@@ -3776,7 +3846,7 @@
       "signature": "(topic: string) => string",
       "doc": "The stream of a topic.",
       "file": "workspaces/nats/src/nats.ts",
-      "line": 190
+      "line": 192
     },
     {
       "name": "stringOf",
@@ -4174,9 +4244,9 @@
       "package": "@leyyo/build",
       "repo": "cli-mono",
       "signature": "(dir: string) => readonly string[]",
-      "doc": "The warnings of `leyyo-build manifest` on `llms.md` of the package in `dir`, one line each (`package.json warning.",
+      "doc": "The warnings of `leyyo build` on `llms.md` of the package in `dir`, one line each (`package.json warning.",
       "file": "workspaces/build/src/llms.ts",
-      "line": 41
+      "line": 47
     },
     {
       "name": "warningsOf",
@@ -4186,7 +4256,7 @@
       "signature": "(removed: readonly RemovedLedgerRemoved[]) => readonly string[]",
       "doc": "One warning per object of `removed` that went before its `removeIn`.",
       "file": "workspaces/build/src/removed-ledger.ts",
-      "line": 63
+      "line": 64
     }
   ]
 }

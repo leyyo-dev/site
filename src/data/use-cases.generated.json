@@ -2262,14 +2262,14 @@
                   "name": "a message within its deadline runs with the time left, and the deadline of the publishing call is not sent",
                   "package": "@leyyo/broker-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 356
+                  "line": 465
                 },
                 {
                   "id": "broker-t475",
                   "name": "a message past its deadline is not run and not sent to the dead letters; the next one runs",
                   "package": "@leyyo/broker-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 390
+                  "line": 499
                 },
                 {
                   "id": "broker-t476",
@@ -2805,7 +2805,7 @@
                   "name": "a payload of bytes comes back byte for byte, from the dead letters too, where the driver carries bytes; any other driver refuses it by name and sends nothing",
                   "package": "@leyyo/broker-testing",
                   "file": "workspaces/testing/src/suite.ts",
-                  "line": 436
+                  "line": 545
                 },
                 {
                   "id": "broker-t573",

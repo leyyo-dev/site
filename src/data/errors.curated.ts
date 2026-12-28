@@ -94,8 +94,8 @@ const FQN = defineNamespace('velo.shop');
 class DockFullError extends ConflictError {}
 
 // src/main.ts: once at the start; with @leyyo/common-i18n the files of src/assets/i18n do this
-const turkish: Record<string, string> = { 'velo.shop.DockFullError': '{{dockId}} istasyonunda boş yer yok' };
-const source: ErrorI18nSource = { text: (key, locale) => (locale.startsWith('tr') ? turkish[key] : undefined) };
+const texts: Record<string, string> = { 'velo.shop.DockFullError': '{{dockId}} istasyonunda boş yer yok' };
+const source: ErrorI18nSource = { text: (key, locale) => (locale.startsWith('tr') ? texts[key] : undefined) };
 errorI18n.use(source);
 
 // src/returns/returns.controller.ts
@@ -496,6 +496,46 @@ await lifecycle.start();`,
       },
     ],
     nest: 'The default logger writes the stack of every exception it is given, as often as it is given; the shape depends on who logs.',
+  },
+  {
+    id: 'origin',
+    level: 'scale',
+    label: 'The call an error was created in',
+    summary:
+      'A log line reads the context of the moment it is written. An error that is kept and written later (a shared promise that several calls wait for, work after the answer, an error handed to another call) would then stand under the wrong call, or under none. So every Leyyo error keeps the ids of the call it was created in, and `errorOrigin.find(error)` of `@leyyo/core` (2.0.323) gives them: `kind`, `contextId`, `contextPath`, `correlationId`, `traceId`, `spanId`.\n\n**Only ids.** The tenant, the user and the other values of the call are found by its correlation id in the logs; the error never holds its request in memory. `correlationId` is missing while nothing has asked the call for one: an error never makes it.\n\n**What keeps it.** `X.from(error)` keeps the origin of the Leyyo error it wraps, and each item of a `MultipleError` keeps its own. It is `undefined` for an error created outside a call, one received from another service (a revived error) and one that is not a Leyyo error.\n\n**Where it shows.** In no answer, `toJSON` or spread. A log line writes it as `error.origin` (in the text form `created in: http #7 (<correlation id>)`) only when the line belongs to another flow, another correlation id, or to no call; a line of the same call would only repeat itself.\n\n**In reports and log schemas.** The same holds past the log line. A report of `@leyyo/error` made from another call than the error’s own, or outside any call, carries the correlation id, the trace, the span and the context kind of the error’s call, and its `attributes` (the route, the caller) are empty then, since they would describe the wrong call. The ECS schema of `@leyyo/log-ecs` writes `ctx.errorOrigin.kind`, `contextId`, `correlationId`, `traceId` and `spanId`, mapped as keywords in its index template; the OpenTelemetry schema of `@leyyo/log-otel` writes `leyyo.error.origin.kind`, `.context_id`, `.correlation_id` and `.trace_id`. All only when the line or the report belongs to another flow than the error.',
+    examples: [
+      {
+        id: 'errors-origin',
+        title: 'A failed price load, logged by the call that came second',
+        intro:
+          'Two requests asked for the same price table, and the second waited for the load the first had started. The load failed. The second request logged the error, and the on-call developer searched its correlation id and found no database call at all: the failure belonged to the first. Now the error still names its own call.',
+        kind: 'run',
+        code: `// src/prices/price.service.ts
+import { asl, errorOrigin, logger, ServiceUnavailableError } from '@leyyo/core';
+
+// the first request starts the load, which fails in its call
+const failed = asl.run('http', () => new ServiceUnavailableError('the price table could not be loaded'), {
+  correlationId: 'req-first',
+});
+
+// the second request waited for the same load and handles its error
+asl.run(
+  'http',
+  () => {
+    const origin = errorOrigin.find(failed);
+    out('origin?.kind', origin?.kind);
+    out('origin?.correlationId', origin?.correlationId);
+    out('asl.correlationId', asl.correlationId);
+    logger.named('velo.prices.Prices').error('the price table is missing', failed); // error.origin: another flow
+  },
+  { correlationId: 'req-second' },
+);
+
+// an error made outside a call has none
+out('outside', errorOrigin.find(new ServiceUnavailableError('at start')));`,
+      },
+    ],
+    nest: 'An exception carries no trace of its request: a filter or a logger reads the request of the moment it runs (a request-scoped provider, `nestjs-cls`), so an error handled in another request is logged under that one.',
   },
   {
     id: 'watching',

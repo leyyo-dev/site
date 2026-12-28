@@ -76,7 +76,7 @@
       }
     },
     "brokers": {
-      "next": 27,
+      "next": 28,
       "examples": {
         "brokers-connect": { "n": 1 },
         "brokers-listeners": { "n": 2 },
@@ -103,7 +103,8 @@
         "brokers-push": { "n": 23 },
         "brokers-connection-scope": { "n": 24 },
         "brokers-lazy-isolated": { "n": 25 },
-        "brokers-deadline": { "n": 26 }
+        "brokers-deadline": { "n": 26 },
+        "brokers-one-dead-letter": { "n": 27 }
       }
     },
     "bucket": {
@@ -598,7 +599,7 @@
       }
     },
     "errors": {
-      "next": 27,
+      "next": 28,
       "examples": {
         "errors-define": { "n": 1 },
         "errors-texts": { "n": 2 },
@@ -625,7 +626,8 @@
         "errors-classes-revivable": { "n": 23, "gone": true },
         "errors-inside": { "n": 24 },
         "errors-inside-again": { "n": 25, "gone": true },
-        "errors-inside-create": { "n": 26 }
+        "errors-inside-create": { "n": 26 },
+        "errors-origin": { "n": 27 }
       }
     },
     "file-downloads": {

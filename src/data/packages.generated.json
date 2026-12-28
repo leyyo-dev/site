@@ -4771,6 +4771,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-asanak",
+          "description": "The Asanak driver of the Leyyo SMS senders: its REST API v2 through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "asanak",
+            "iran",
+            "middle-east",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-aspsms",
           "description": "The ASPSMS driver of the Leyyo SMS senders: its JSON gateway through HttpClient of @leyyo/http, without an SDK",
           "type": "x-be-component",
@@ -4928,6 +4941,19 @@
             "sms",
             "easysendsms",
             "global",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-ebulksms",
+          "description": "The EbulkSMS driver of the Leyyo SMS senders: its JSON API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "ebulksms",
+            "nigeria",
+            "africa",
             "http"
           ]
         },
@@ -5378,6 +5404,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-smsgatewayhub",
+          "description": "The SMSGatewayHub driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsgatewayhub",
+            "india",
+            "asia",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-smsglobal",
           "description": "The SMSGlobal driver of the Leyyo SMS senders: its REST API (POST /v2/sms) through HttpClient of @leyyo/http",
           "type": "x-be-component",
@@ -5387,6 +5426,32 @@
             "smsglobal",
             "australia",
             "asia-pacific",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsir",
+          "description": "The SMS.ir driver of the Leyyo SMS senders: its REST API v1 through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsir",
+            "iran",
+            "middle-east",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsmasivos",
+          "description": "The SMS Masivos driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsmasivos",
+            "mexico",
+            "north-america",
             "http"
           ]
         },
@@ -5413,6 +5478,19 @@
             "smsmisr",
             "egypt",
             "middle-east",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smspoh",
+          "description": "The SMSPoh driver of the Leyyo SMS senders: its REST API v3 through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smspoh",
+            "myanmar",
+            "asia",
             "http"
           ]
         },
@@ -5548,6 +5626,19 @@
             "tyntec",
             "germany",
             "global",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-unisender",
+          "description": "The Unisender driver of the Leyyo SMS senders: its sendSms API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "unisender",
+            "russia",
+            "europe",
             "http"
           ]
         },
