@@ -4846,6 +4846,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-cheapglobalsms",
+          "description": "The CheapGlobalSMS driver of the Leyyo SMS senders: its v1 API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "cheapglobalsms",
+            "nigeria",
+            "global",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-clickatell",
           "description": "The Clickatell driver of the Leyyo SMS senders: its One API through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -5002,6 +5015,32 @@
             "sms",
             "verification",
             "infobip",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-isms",
+          "description": "The iSMS driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "isms",
+            "malaysia",
+            "asia",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-jusibe",
+          "description": "The Jusibe driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "jusibe",
+            "nigeria",
+            "africa",
             "http"
           ]
         },
@@ -5197,6 +5236,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-sendhub",
+          "description": "The SendHub driver of the Leyyo SMS senders: its v1 REST API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "sendhub",
+            "united-states",
+            "north-america",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-sendpk",
           "description": "The SendPK driver of the Leyyo SMS senders: its HTTP API through HttpClient of @leyyo/http, without an SDK",
           "type": "x-be-component",
@@ -5300,6 +5352,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-smseagle",
+          "description": "The SMSEagle driver of the Leyyo SMS senders: the REST API v2 of an SMSEagle device through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smseagle",
+            "gateway-device",
+            "europe",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-smsfactor",
           "description": "The SMSFactor driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http",
           "type": "x-be-component",
@@ -5322,6 +5387,32 @@
             "smsglobal",
             "australia",
             "asia-pacific",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsmessenger",
+          "description": "The SMSMessenger driver of the Leyyo SMS senders: its v1 REST API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsmessenger",
+            "south-africa",
+            "africa",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-smsmisr",
+          "description": "The SMS Misr driver of the Leyyo SMS senders: its v2 messages API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "smsmisr",
+            "egypt",
+            "middle-east",
             "http"
           ]
         },
