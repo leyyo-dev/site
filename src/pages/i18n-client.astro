@@ -1,6 +1,6 @@
 ---
 /**
- * The text client page (`/translations/`): leyyo/i18n-mono without the locales, in four parts:
+ * The i18n client page (`/i18n-client/`): leyyo/i18n-mono without the locales, in four parts:
  * what it is (the packages, the setup, the config keys, the members of `i18nClient` and `i18nHub`,
  * the errors), getting started (the produced texts, reading them, the texts of the server in
  * errors and labels), in production (the caches, variations, the languages of a server, source
@@ -178,7 +178,7 @@ const errors = catalogs.errors.filter(
 
 <StarlightPage
   frontmatter={{
-    title: 'The text client',
+    title: 'The i18n client',
     description: `Texts that change after a deploy in ${line.label}: catalogs, bundles and resources as a text server produced them, read through cache-aside with negative caching and a shared cache, variations per tenant or device, the languages of a server, source modes, changes over a broker or a webhook, the HTTP channel, catalog files and the contract a separate text server serves.`,
   }}
   headings={partHeadings(TRANSLATIONS_SECTIONS)}
@@ -195,14 +195,14 @@ const errors = catalogs.errors.filter(
   <PartedSections sections={TRANSLATIONS_SECTIONS} outputs={outputs} page="translations" natural>
     <p>
       The texts a package ships in its own <code>assets/i18n</code> are fixed at build time (
-      <a href="/texts/">Texts by FQN</a>). Some texts change after a deploy: a translator fixes a
-      wording, a new language goes live, a product gets its name in Turkish. Those come from a text
-      server. The text server is a separate service, not part of leyyo: leyyo/i18n-mono holds only
-      the contract it serves and the side of the services, which read its texts through cache-aside,
-      keep them current when it tells of a change and, when they own texts of their records, send
-      them to it. The client plugs into the texts of <code>@leyyo/common-i18n</code>, so error texts
-      and labels take the server’s words without any code of the service knowing where they come
-      from. Regions, scripts and custom locales are on
+      <a href="/i18n-by-fqn/">i18n by FQN</a>). Some texts change after a deploy: a translator fixes
+      a wording, a new language goes live, a product gets its name in Turkish. Those come from a
+      text server. The text server is a separate service, not part of leyyo: leyyo/i18n-mono holds
+      only the contract it serves and the side of the services, which read its texts through
+      cache-aside, keep them current when it tells of a change and, when they own texts of their
+      records, send them to it. The client plugs into the texts of <code>@leyyo/common-i18n</code>,
+      so error texts and labels take the server’s words without any code of the service knowing
+      where they come from. Regions, scripts and custom locales are on
       <a href="/locales/">Languages and locales</a>.
     </p>
 

@@ -134,7 +134,7 @@ PGDATABASE=orders`,
     level: 'scale',
     label: 'Types of the call context fields',
     summary:
-      'In a schema of `defineAslRules`, the core completes the type names: the built-in ones, those the package defines and those of its dependencies, read from their manifests. A type name nobody defines is a warning (`leyyo.ctx.type`) at once, instead of an error the first time the field is written while a call runs. The field names are left to TypeScript, which already checks them against the interface of the context.',
+      "In a schema of `defineAslRules`, the core completes the type names: the built-in ones, those the package defines and those of its dependencies, read from their manifests. A type name nobody defines is a warning (`leyyo.ctx.type`) at once, instead of an error the first time the field is written while a call runs. The field names are left to TypeScript, which already checks them against the interface of the context.\n\n**Types and decorators of the classes.** The same check reads the type of `@Field('…')`, `@Input('…')`, `@Output('…')` and `@InputFor(mediaType, '…')`: a type nobody defines is `leyyo.type.name`, which the type registry would refuse only when the class is first used. And a decorator imported from a package on a target its manifest does not name (`@Post()` on a field, `@Body()` on a class) is `leyyo.decorator.target`: the decorators of Leyyo are typed for every target, so TypeScript takes them, and the registry refuses them only when the class is defined. A relative import and a decorator without targets in its manifest are left alone.",
     examples: [
       {
         id: 'editor-context',

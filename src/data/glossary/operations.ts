@@ -187,7 +187,7 @@ export const OPERATIONS_TERMS: readonly GlossaryTerm[] = [
     term: 'i18n',
     meaning:
       'Internationalization: texts in the caller’s language, dates and numbers in its locale.',
-    href: '/texts/',
+    href: '/i18n-by-fqn/',
     aliases: ['internationalization'],
   },
   {
@@ -214,17 +214,17 @@ export const OPERATIONS_TERMS: readonly GlossaryTerm[] = [
   {
     term: 'fallback language',
     meaning: 'The language a text is taken from when it has none in the caller’s.',
-    href: '/texts/',
+    href: '/i18n-by-fqn/',
   },
   {
     term: 'text key',
     meaning: 'In leyyo, a text is found by the FQN of what it belongs to, not by a free key.',
-    href: '/texts/',
+    href: '/i18n-by-fqn/',
   },
   {
     term: 'pluralization',
     meaning: 'Choosing the form of a text by a count (one bike, 3 bikes).',
-    href: '/texts/',
+    href: '/i18n-by-fqn/',
   },
   {
     term: 'CLI',

@@ -189,9 +189,9 @@ export const GROUPS: readonly Group[] = [
     platform:
       'Texts keyed by FQN for the stereotypes that have them (an error, the values of a literal or an enum, the fields and actions of an entity), the language of the call, the editor that warns of a missing text, and the text server that changes them while running.',
     pages: [
-      { link: '/texts/', label: 'Texts by FQN' },
+      { link: '/i18n-by-fqn/', label: 'i18n by FQN' },
       { link: '/locales/', label: 'Languages and locales' },
-      { link: '/translations/', label: 'The text client' },
+      { link: '/i18n-client/', label: 'The i18n client' },
     ],
     planned: ['the text server'],
   },
@@ -305,7 +305,9 @@ export const MOVED: Readonly<Record<string, string>> = {
   '/events/outbox-sagas/': '/outbox-sagas/',
   '/events/pubsub/': '/pubsub/',
   '/events/queues/': '/queues/',
-  '/i18n/texts/': '/texts/',
+  '/i18n/texts/': '/i18n-by-fqn/',
+  '/texts/': '/i18n-by-fqn/',
+  '/translations/': '/i18n-client/',
   '/integrations/cloud/': '/cloud/',
   '/integrations/email/': '/email/',
   '/integrations/payments/': '/payments/',

@@ -1150,7 +1150,7 @@
                   "name": "refused credentials or grants fail the call with BrokerAuthenticationError; the connection stays up",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 295
+                  "line": 314
                 },
                 {
                   "id": "broker-t55",
@@ -1192,14 +1192,14 @@
                   "name": "the check lists the consumers with their lag; one whose loop ended makes it DOWN",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 354
+                  "line": 373
                 },
                 {
                   "id": "broker-t302",
                   "name": "the lag read at a check goes to broker_consumer_lag_messages by the group without its instance",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 451
+                  "line": 470
                 }
               ]
             }
@@ -1470,14 +1470,14 @@
                   "name": "an open past callTimeoutMs fails with BrokerTimeoutError; the open that ends later leaves the broker open",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 241
+                  "line": 260
                 },
                 {
                   "id": "broker-t139",
                   "name": "a close whose connection never closes ends within callTimeoutMs and says so once",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 312
+                  "line": 331
                 }
               ]
             },
@@ -1498,14 +1498,14 @@
                   "name": "callTimeoutMs 0 turns the limit off; a value out of its range is refused",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 274
+                  "line": 293
                 },
                 {
                   "id": "broker-t140",
                   "name": "the start of a consumer gets a signal that aborts when its call runs out of time",
                   "package": "@leyyo/broker",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 333
+                  "line": 352
                 },
                 {
                   "id": "broker-t60",
@@ -12187,7 +12187,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 200
+                  "line": 205
                 }
               ]
             },
@@ -33761,14 +33761,14 @@
                   "name": "a shared connection behind a proxy stops the start",
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/setup.test.ts",
-                  "line": 138
+                  "line": 153
                 },
                 {
                   "id": "queue-t140",
                   "name": "a queue name with braces is refused before anything is sent",
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/setup.test.ts",
-                  "line": 156
+                  "line": 171
                 },
                 {
                   "id": "queue-t33",
@@ -33806,7 +33806,7 @@
                   "name": "completed jobs are kept a day (at most 1000), failed ones 7 days (at most 10000)",
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/setup.test.ts",
-                  "line": 212
+                  "line": 227
                 },
                 {
                   "id": "queue-t186",
@@ -33962,14 +33962,14 @@
                   "name": "a job whose lock BullMQ could not renew has its handler stopped (fencing)",
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/setup.test.ts",
-                  "line": 252
+                  "line": 267
                 },
                 {
                   "id": "queue-t146",
                   "name": "a job whose lock BullMQ renews runs past several lock durations untouched",
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/setup.test.ts",
-                  "line": 348
+                  "line": 363
                 },
                 {
                   "id": "queue-t39",
@@ -34025,7 +34025,7 @@
                   "name": "lockDurationMs and maxStalledCount reach the worker; values out of range are refused",
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/setup.test.ts",
-                  "line": 175
+                  "line": 190
                 }
               ]
             }
@@ -34150,7 +34150,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 200
+                  "line": 205
                 },
                 {
                   "id": "queue-t67",
@@ -34237,7 +34237,7 @@
                   "name": "an optional connection that cannot open lets the start go on, fails fast, comes back and starts its workers",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 152
+                  "line": 157
                 }
               ]
             },
@@ -34251,7 +34251,7 @@
                   "name": "a refused grant or a timed-out call fails that call only; the connection stays up",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 239
+                  "line": 244
                 },
                 {
                   "id": "queue-t133",
@@ -34314,14 +34314,14 @@
                   "name": "the check lists the workers with the jobs waiting; one that ended makes it DOWN",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 464
+                  "line": 488
                 },
                 {
                   "id": "queue-t199",
                   "name": "the jobs waiting read at a check go to queue_jobs_waiting",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 535
+                  "line": 559
                 }
               ]
             }
@@ -34442,21 +34442,21 @@
                   "name": "an add past callTimeoutMs fails with QueueTimeoutError (504); the connection stays up",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 262
+                  "line": 267
                 },
                 {
                   "id": "queue-t81",
                   "name": "a ping past callTimeoutMs fails with QueueTimeoutError; an open past it leaves the connection open once it ends",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 306
+                  "line": 311
                 },
                 {
                   "id": "queue-t84",
                   "name": "a close whose connection never closes ends within callTimeoutMs and says so once",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 400
+                  "line": 424
                 }
               ]
             },
@@ -34470,7 +34470,7 @@
                   "name": "a worker that starts after its call timed out is stopped at once",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 289
+                  "line": 294
                 },
                 {
                   "id": "queue-t43",
@@ -34491,7 +34491,7 @@
                   "name": "callTimeoutMs 0 turns the limit off; callTimeoutMs and maxQueues out of their range are refused",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 363
+                  "line": 387
                 }
               ]
             }
@@ -34932,7 +34932,7 @@
                   "name": "a task run declares the dispatchers but starts no worker; the connection opens on its first add",
                   "package": "@leyyo/queue",
                   "file": "workspaces/base/test/health.test.ts",
-                  "line": 200
+                  "line": 205
                 },
                 {
                   "id": "queue-t228",
@@ -35300,7 +35300,7 @@
                   "name": "a queue name with braces is refused before anything is sent",
                   "package": "@leyyo/queue-bullmq",
                   "file": "workspaces/bullmq/test/setup.test.ts",
-                  "line": 156
+                  "line": 171
                 },
                 {
                   "id": "queue-t238",

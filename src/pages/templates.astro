@@ -54,11 +54,11 @@ if (escapes === undefined) throw new TypeError('templates: TemplateEscape is not
       <code>@leyyo/template</code> is the template area: a thin core with the engines as{' '}
       <a href="/providers/">providers</a>. Every engine finds its templates the same way, escapes
       HTML by default, and gives the same helpers in its own syntax: texts of the{' '}
-      <a href="/texts/">language files</a> in the caller’s language, dates, numbers and money in the
-      caller’s locale, values of the config, the <a href="/call-context/">call context</a> and the
-      application. A template reads only its data and these helpers, never globals of the engine or
-      of the process. The engines are Mustache (logic-less, the format of the texts themselves),
-      Handlebars, Liquid and Nunjucks.
+      <a href="/i18n-by-fqn/">language files</a> in the caller’s language, dates, numbers and money
+      in the caller’s locale, values of the config, the <a href="/call-context/">call context</a>{' '}
+      and the application. A template reads only its data and these helpers, never globals of the
+      engine or of the process. The engines are Mustache (logic-less, the format of the texts
+      themselves), Handlebars, Liquid and Nunjucks.
     </p>
 
     <h3 id="the-packages">The packages</h3>

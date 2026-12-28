@@ -579,6 +579,44 @@ await app.stop(); // hide`,
     nest: 'No verification abstraction: the provider’s SDK in a provider of your own, with the `try/catch` that tells a wrong code from an expired one from a provider that is down, and its own health indicator, metrics and timeout; a new provider changes every caller.',
   },
   {
+    id: 'notifications',
+    level: 'extend',
+    label: 'The SMS channel of entity notifications',
+    summary:
+      '`@leyyo/sms/notification` is the SMS channel of the notifications of `@leyyo/entity` (an optional peer, only its types): what a record hook sends with `ctx.notify(recipients, notification)` goes out as an SMS through the SMS connection of a name, whatever driver is attached to it. `notifier.use(new SmsNotificationChannel())` adds the channel `sms` on the connection `main`. The SMS goes to the recipient’s address of the channel (`addresses.sms`, E.164); without one the delivery fails with `leyyo.sms.notification.no-address`. Its content is what the notification renders for the channel: `{ text }` or `{ template: { id, data } }`, with an optional `from`; anything else is `leyyo.sms.notification.no-content`. So a notification says once who hears what, and each channel renders its own form of it.',
+    examples: [
+      {
+        id: 'sms-notification',
+        title: 'The bike is ready, in the inbox and by SMS',
+        intro:
+          'Customers kept missing the inbox note that their bike was ready. The same notification now also goes out as an SMS, with a text of its own, and the hook that sends it did not change.',
+        kind: 'code',
+        result: 'the inbox gets `{ bike: "B-7" }`, the phone gets “Your bike is ready.”',
+        code: `// src/main.ts
+import { notifier } from '@leyyo/entity';
+import { SmsNotificationChannel } from '@leyyo/sms/notification';
+
+notifier.use(new SmsNotificationChannel()); // the channel sms, through the connection main
+
+// src/rental/bike-ready.notification.ts
+class BikeReady extends EntityNotification {
+  readonly name = 'velo.rental.BikeReady';
+  override readonly channels = ['inbox', 'sms'];
+  override render(channel: string): NotificationContent {
+    return channel === 'sms' ? { text: 'Your bike is ready.' } : this.toData();
+  }
+  toData(): NotificationContent {
+    return { bike: 'B-7' };
+  }
+}
+
+// in a record hook
+await ctx.notify({ id: customer.id, addresses: { sms: '+12025550142' } }, new BikeReady());`,
+      },
+    ],
+    nest: 'Nothing built in: each feature calls the SMS SDK itself, next to its mail and its push code.',
+  },
+  {
     id: 'providers',
     principles: ['least-privilege'],
     level: 'extend',
@@ -748,6 +786,171 @@ export const SMS_DRIVERS: readonly { pkg: string; cls: string; config: string; s
       config: 'SMS_MOBILDEV_CONFIG',
       speaks:
         'Mobildev XML API, one number per call; sender character `.`; `encoding` (`SmsMobildevEncoding`) and the İYS recipient type (`SmsMobildevIysRecipientType`)',
+    },
+    {
+      pkg: '@leyyo/sms-bandwidth',
+      cls: 'SmsBandwidth',
+      config: 'SMS_BANDWIDTH_CONFIG',
+      speaks: 'Bandwidth Messaging API v2, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-bulksmsnigeria',
+      cls: 'SmsBulksmsnigeria',
+      config: 'SMS_BULKSMSNIGERIA_CONFIG',
+      speaks: 'BulkSMSNigeria REST API v2, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-cellsynt',
+      cls: 'SmsCellsynt',
+      config: 'SMS_CELLSYNT_CONFIG',
+      speaks:
+        'Cellsynt HTTP SMS gateway, the user name and password in the form body, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-clickatell',
+      cls: 'SmsClickatell',
+      config: 'SMS_CLICKATELL_CONFIG',
+      speaks: 'Clickatell One API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-cm',
+      cls: 'SmsCm',
+      config: 'SMS_CM_CONFIG',
+      speaks:
+        'CM.com Business Messaging API, the SMS channel only, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-dexatel',
+      cls: 'SmsDexatel',
+      config: 'SMS_DEXATEL_CONFIG',
+      speaks:
+        'Dexatel Messages API, the SMS channel only, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-esms',
+      cls: 'SmsEsms',
+      config: 'SMS_ESMS_CONFIG',
+      speaks:
+        'eSMS (Vietnam) customer care SMS API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-gatewayapi',
+      cls: 'SmsGatewayapi',
+      config: 'SMS_GATEWAYAPI_CONFIG',
+      speaks:
+        'GatewayAPI Mobile Messaging API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-kaleyra',
+      cls: 'SmsKaleyra',
+      config: 'SMS_KALEYRA_CONFIG',
+      speaks: 'Kaleyra.io SMS API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-messente',
+      cls: 'SmsMessente',
+      config: 'SMS_MESSENTE_CONFIG',
+      speaks:
+        'Messente Omnichannel API, the SMS channel only, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-mitto',
+      cls: 'SmsMitto',
+      config: 'SMS_MITTO_CONFIG',
+      speaks: 'Mitto SMS API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-mocean',
+      cls: 'SmsMocean',
+      config: 'SMS_MOCEAN_CONFIG',
+      speaks: 'MoceanSMS REST API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-msg91',
+      cls: 'SmsMsg91',
+      config: 'SMS_MSG91_CONFIG',
+      speaks: 'MSG91 Flow API (Send SMS), through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-octopush',
+      cls: 'SmsOctopush',
+      config: 'SMS_OCTOPUSH_CONFIG',
+      speaks: 'Octopush HTTP API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-ovh',
+      cls: 'SmsOvh',
+      config: 'SMS_OVH_CONFIG',
+      speaks:
+        'OVHcloud API, the SMS jobs of a service, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-seven',
+      cls: 'SmsSeven',
+      config: 'SMS_SEVEN_CONFIG',
+      speaks: 'seven.io REST API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-skebby',
+      cls: 'SmsSkebby',
+      config: 'SMS_SKEBBY_CONFIG',
+      speaks: 'Skebby REST API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsapi',
+      cls: 'SmsSmsapi',
+      config: 'SMS_SMSAPI_CONFIG',
+      speaks:
+        'SMSAPI HTTP API with an OAuth token, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsfactor',
+      cls: 'SmsSmsfactor',
+      config: 'SMS_SMSFACTOR_CONFIG',
+      speaks: 'SMSFactor SMS API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsglobal',
+      cls: 'SmsSmsglobal',
+      config: 'SMS_SMSGLOBAL_CONFIG',
+      speaks: 'SMSGlobal REST API v2, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsru',
+      cls: 'SmsSmsru',
+      config: 'SMS_SMSRU_CONFIG',
+      speaks:
+        'SMS.ru HTTP API, the `api_id` in the form body, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-smsto',
+      cls: 'SmsSmsto',
+      config: 'SMS_SMSTO_CONFIG',
+      speaks: 'SMS.to SMS API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-spirius',
+      cls: 'SmsSpirius',
+      config: 'SMS_SPIRIUS_CONFIG',
+      speaks: 'Spirius REST SMS API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-textmagic',
+      cls: 'SmsTextmagic',
+      config: 'SMS_TEXTMAGIC_CONFIG',
+      speaks: 'Textmagic REST API v2, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-tyntec',
+      cls: 'SmsTyntec',
+      config: 'SMS_TYNTEC_CONFIG',
+      speaks: 'tyntec SMS API, through `HttpClient` of `@leyyo/http`, without an SDK',
+    },
+    {
+      pkg: '@leyyo/sms-websms',
+      cls: 'SmsWebsms',
+      config: 'SMS_WEBSMS_CONFIG',
+      speaks: 'websms REST API, through `HttpClient` of `@leyyo/http`, without an SDK',
     },
   ];
 

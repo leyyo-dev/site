@@ -88,7 +88,7 @@ export const COMMAND: CliCommand = {
   related: ['build', 'publish', 'list'],
   see: [
     {
-      href: '/translations/',
+      href: '/i18n-client/',
       label: 'The text server and its client',
     },
   ],

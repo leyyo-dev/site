@@ -519,7 +519,7 @@
       }
     },
     "entity": {
-      "next": 61,
+      "next": 62,
       "examples": {
         "entity-define": { "n": 1 },
         "entity-relations": { "n": 2 },
@@ -580,7 +580,8 @@
         "entity-units": { "n": 57 },
         "entity-transactions": { "n": 58 },
         "entity-update-many": { "n": 59 },
-        "entity-part": { "n": 60 }
+        "entity-part": { "n": 60 },
+        "entity-trash-loop": { "n": 61 }
       }
     },
     "error-reports": {
@@ -1805,7 +1806,7 @@
       }
     },
     "sms": {
-      "next": 14,
+      "next": 15,
       "examples": {
         "sms-send": { "n": 1 },
         "sms-checks": { "n": 2 },
@@ -1819,7 +1820,8 @@
         "sms-reports": { "n": 10 },
         "sms-reports-secret": { "n": 11 },
         "sms-results-resend": { "n": 12 },
-        "sms-verify": { "n": 13 }
+        "sms-verify": { "n": 13 },
+        "sms-notification": { "n": 14 }
       }
     },
     "sql": {

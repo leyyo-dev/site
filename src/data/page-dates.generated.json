@@ -1019,8 +1019,8 @@
       "updated": "2026-11-25",
       "at": 1795564768
     },
-    "/texts/": {
-      "title": "Texts by FQN",
+    "/i18n-by-fqn/": {
+      "title": "i18n by FQN",
       "published": "2026-11-22",
       "updated": "2026-12-26",
       "at": 1798311835
@@ -1037,8 +1037,8 @@
       "updated": "2026-12-26",
       "at": 1798304240
     },
-    "/translations/": {
-      "title": "The text client",
+    "/i18n-client/": {
+      "title": "The i18n client",
       "published": "2026-11-25",
       "updated": "2026-12-26",
       "at": 1798272643

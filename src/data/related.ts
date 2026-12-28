@@ -46,7 +46,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/manifest/': 'The manifest of a package',
   '/standards/': 'Standards the code follows',
   '/api-docs/': 'OpenAPI and AsyncAPI documents',
-  '/texts/': 'Texts by FQN',
+  '/i18n-by-fqn/': 'i18n by FQN',
   '/email/': 'E-mail',
   '/mail-classes/': 'Mail classes',
   '/sms/': 'SMS',
@@ -137,7 +137,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/websocket/': 'WebSocket',
   '/cqrs/': 'Commands and queries',
   '/locales/': 'Languages and locales',
-  '/translations/': 'The text client',
+  '/i18n-client/': 'The i18n client',
   '/data-protection/': 'Data protection',
   '/history/': 'Record history',
 };
@@ -1531,7 +1531,7 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/templates/#engine',
-    b: '/texts/#files',
+    b: '/i18n-by-fqn/#files',
     about: "the texts a template shows, by FQN, in the caller's language",
   },
   {
@@ -2405,22 +2405,22 @@ export const RELATIONS: readonly Relation[] = [
     about: 'a developer error answers `leyyo.core.InternalError` too',
   },
   {
-    a: '/texts/#errors',
+    a: '/i18n-by-fqn/#errors',
     b: '/error-classes/#texts',
     about: 'the text of an error in the caller’s language',
   },
   {
-    a: '/texts/#stereotypes',
+    a: '/i18n-by-fqn/#stereotypes',
     b: '/literals/#texts',
     about: 'a text per value of a literal',
   },
   {
-    a: '/texts/#checks',
+    a: '/i18n-by-fqn/#checks',
     b: '/manifest/#checks',
     about: 'a missing text found from the manifest',
   },
   {
-    a: '/texts/#layers',
+    a: '/i18n-by-fqn/#layers',
     b: '/settings/#changes',
     about: 'changed while running, without a deploy',
   },
@@ -3430,12 +3430,12 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/locales/#chain',
-    b: '/texts/#fallback',
+    b: '/i18n-by-fqn/#fallback',
     about: 'the fallback chain locales.attach() sets',
   },
   {
     a: '/locales/#call',
-    b: '/texts/#errors',
+    b: '/i18n-by-fqn/#errors',
     about: 'texts and error texts read in the locale of the call',
   },
   {
@@ -3450,7 +3450,7 @@ export const RELATIONS: readonly Relation[] = [
   },
   {
     a: '/locales/#tags',
-    b: '/translations/#languages',
+    b: '/i18n-client/#languages',
     about: 'locales over the ISO 639-1 languages of a text server',
   },
   {
@@ -3459,52 +3459,52 @@ export const RELATIONS: readonly Relation[] = [
     about: 'testResets brings the locales back',
   },
   {
-    a: '/translations/#source',
-    b: '/texts/#layers',
+    a: '/i18n-client/#source',
+    b: '/i18n-by-fqn/#layers',
     about: 'the text server as a remote layer of texts',
   },
   {
-    a: '/translations/#model',
+    a: '/i18n-client/#model',
     b: '/error-classes/#texts',
     about: 'error texts from the text server',
   },
   {
-    a: '/translations/#cache',
+    a: '/i18n-client/#cache',
     b: '/cache/#aside',
     about: 'cache-aside with negative caching',
   },
   {
-    a: '/translations/#cache',
+    a: '/i18n-client/#cache',
     b: '/cache/#single-flight',
     about: 'one read per key at a time',
   },
   {
-    a: '/translations/#shared-cache',
+    a: '/i18n-client/#shared-cache',
     b: '/cache/#connect',
     about: 'the shared text cache over a cache connection',
   },
   {
-    a: '/translations/#broker',
+    a: '/i18n-client/#broker',
     b: '/hub/#transports',
     about: 'text changes heard by every pod through the hub',
   },
   {
-    a: '/translations/#http',
+    a: '/i18n-client/#http',
     b: '/remote-client/#client',
     about: 'the HttpClient the text reader runs on',
   },
   {
-    a: '/translations/#webhook',
+    a: '/i18n-client/#webhook',
     b: '/webhooks/#emit',
     about: 'text changes sent as messages of the webhook sender',
   },
   {
-    a: '/translations/#webhook',
+    a: '/i18n-client/#webhook',
     b: '/webhook-receivers/#verify',
     about: 'the text webhook checked by its signature before its body is read',
   },
   {
-    a: '/translations/#testing',
+    a: '/i18n-client/#testing',
     b: '/test-kit/#resets',
     about: 'testResets forgets the text client and the webhook',
   },

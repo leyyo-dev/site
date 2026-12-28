@@ -1,5 +1,5 @@
 /**
- * The texts page (`/texts/`), in four parts: the text files of a package, the stereotypes
+ * The i18n by FQN page (`/i18n-by-fqn/`), in four parts: the text files of a package, the stereotypes
  * that have texts, errors in the language of the call; the layers that override, the entries of a
  * root and the checks; the fallback chain and a text source of your own. The examples write the
  * text files of a small package into a temporary folder and read them with `@leyyo/common-i18n`,

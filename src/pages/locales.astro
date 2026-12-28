@@ -95,9 +95,9 @@ const MATCHING = [
       <code>languagePolicy.use</code>), and the one seam of the texts, the fallback chain (
       <code>i18n.useFallback</code>), so every transport, the error texts and the template helpers
       take the locales without knowing the package (thin core, growing edges). Where the texts live
-      and how they are found by FQN is on <a href="/texts/">Texts by FQN</a>; the texts that come
-      from a text server, a separate service (leyyo has no text server of its own), are on{' '}
-      <a href="/translations/">The text client</a>.
+      and how they are found by FQN is on <a href="/i18n-by-fqn/">i18n by FQN</a>; the texts that
+      come from a text server, a separate service (leyyo has no text server of its own), are on{' '}
+      <a href="/i18n-client/">The i18n client</a>.
     </p>
 
     <h3 id="install">Install</h3>
@@ -144,7 +144,7 @@ locales.attach(); // the language policy of the core and the fallback chain of t
       editable, publishable, the default, aliases such as <code>az</code> → <code>tr</code>) stay on
       ISO 639-1; a text there holds locales as further keys of its languages (
       <code>&#123; "pt": "Código", "pt-BR": "Cód." &#125;</code>). See
-      <a href="/translations/#languages">the languages of a text server</a>.
+      <a href="/i18n-client/#languages">the languages of a text server</a>.
     </p>
 
     <h3 id="the-members">The members of locales</h3>

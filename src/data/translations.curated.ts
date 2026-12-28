@@ -1,5 +1,5 @@
 /**
- * The text client page (`/translations/`): the texts a text server produces and the side of the
+ * The i18n client page (`/i18n-client/`): the texts a text server produces and the side of the
  * services, leyyo/i18n-mono without `@leyyo/i18n-locale` (that one is `/locales/`): the produced
  * texts of `@leyyo/i18n` (catalogs, bundles, resources, their checks, the languages of a server,
  * catalog files, the topics, the contract a text server serves), the client of a service
@@ -157,7 +157,7 @@ out('the reads that reached the server', reads); // hide`,
     principles: ['single-source'],
     label: 'The texts of the server in errors and labels',
     summary:
-      '`i18nClient.source(bundles, { isLive })` is a remote source of `@leyyo/common-i18n`: `i18n.useRemote(source)` and `i18n.loadRemote()` at start, and `errorI18n` and `i18n.find` see the texts of the server over the files of the packages (the layers of Texts by FQN). Each catalog becomes the root the leyyo text rule gives it: `velo.rentals#errors` the root `velo.rentals.error` (a text per error class, so errors answer in the server’s words), an entity’s `#meta`, `#properties` and `#actions` the entity’s root under `meta`, `property` and `actions`; an enum or a project’s own catalog keeps its name. A source is read without variations. A live source (`isLive: true`, off by default) listens to its bundles through `i18nHub` and loads the texts again when one of them changes, so a new error text shows without a restart.',
+      '`i18nClient.source(bundles, { isLive })` is a remote source of `@leyyo/common-i18n`: `i18n.useRemote(source)` and `i18n.loadRemote()` at start, and `errorI18n` and `i18n.find` see the texts of the server over the files of the packages (the layers of i18n by FQN). Each catalog becomes the root the leyyo text rule gives it: `velo.rentals#errors` the root `velo.rentals.error` (a text per error class, so errors answer in the server’s words), an entity’s `#meta`, `#properties` and `#actions` the entity’s root under `meta`, `property` and `actions`; an enum or a project’s own catalog keeps its name. A source is read without variations. A live source (`isLive: true`, off by default) listens to its bundles through `i18nHub` and loads the texts again when one of them changes, so a new error text shows without a restart.',
     examples: [
       {
         id: 'translations-source',
