@@ -242,7 +242,7 @@
           "title": "Log levels from the center, audited before applied (`hubAreas.logger`)",
           "isPlanned": true,
           "line": 588,
-          "body": "**Situation.** An incident in production needs `debug` on one logger of one service, now, and\nback to `info` later. A redeploy changes the pods and maybe the bug.\n\n**In NestJS.** The Nest logger has no runtime level per logger; with pino or winston a team writes\nan admin endpoint per service, and it changes only the pod that answered.\n\n**What Leyyo offers.** With `@leyyo/log-levels` installed, `hubAreas.logger(logLevels)` feeds the\nlevels the central application sets into the over-the-air layer, on every pod; a pod that starts\ntakes the levels that hold (`HUB_LOGGER_SHOULD_FETCH_ON_START`).\n\n```ts\nimport { hubAreas } from '@leyyo/app-hub';\nimport { logLevels } from '@leyyo/log-levels';\n\nlogLevels.install();\nhubAreas.logger(logLevels);\n```\n\n**What it brings.**\n\n- A level set from the center stays until the next command, also across restarts.\n- Every change is written before it applies, at `warn`, through `leyyo.audit.hub`, and no level\n  set over the air reaches the loggers under `leyyo.audit`: a `*: silent` cannot hide itself.\n- Off by default (`HUB_LOGGER_CAN_SET_LEVELS`); a deployment turns it on.",
+          "body": "**Situation.** An incident in production needs `debug` on one logger of one service, now, and\nback to `info` later. A redeploy changes the pods and maybe the bug.\n\n**In NestJS.** The Nest logger has no runtime level per logger; with pino or winston a team writes\nan admin endpoint per service, and it changes only the pod that answered.\n\n**What Leyyo offers.** With `@leyyo/log-levels` installed, `hubAreas.logger(logLevels)` feeds the\nlevels the central application sets into the over-the-air layer, on every pod; a pod that starts\ntakes the levels that hold (`HUB_LOGGER_SHOULD_FETCH_ON_START`).\n\n```ts\nimport { hubAreas } from '@leyyo/app-hub';\nimport { logLevels } from '@leyyo/log-levels';\n\nlogLevels.install();\nhubAreas.logger(logLevels);\n```\n\n**What it brings.**\n\n- A level set from the center stays until the next command, also across restarts. With an end\n  (`{ level, expiresAt }`) every pod ends it itself at the same moment, also while the center is away:\n  nobody has to remember to turn `debug` off.\n- Every change is written before it applies, at `warn`, through `leyyo.audit.hub`, and no level\n  set over the air reaches the loggers under `leyyo.audit`: a `*: silent` cannot hide itself.\n- Off by default (`HUB_LOGGER_CAN_SET_LEVELS`); a deployment turns it on.",
           "labels": [{ "id": "app-u31", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -250,7 +250,7 @@
           "slug": "app-u32",
           "title": "Watched errors, folded (`hubAreas.errors`, 2026-11-10)",
           "isPlanned": true,
-          "line": 617,
+          "line": 619,
           "body": "**Situation.** Product wants a message when `PaymentDeclinedError` happens in any service; ops\nwants a ticket when `company.invoice.*` errors appear. Writing it into each handler spreads the\nconcern everywhere, and during an outage it floods whatever receives it.\n\n**In NestJS.** An exception filter per application that forwards errors to Sentry or a webhook;\nwhich errors are forwarded is in code, and changing the list is a deploy.\n\n**What Leyyo offers.** The central application names the errors it wants to hear of\n(`errors.watch-changed`: `{ \"on\": [\"company.invoice.*\"], \"off\": [\"leyyo.*\"] }`); each watched error\ngoes up as `errors.raised` when it is created, once, in its public form (never its sensitive\nvalues).\n\n```ts\nhubAreas.errors();\n```\n\n**What it brings.**\n\n- The list changes at runtime, on every pod, without a deploy; while nothing is watched an error\n  costs one check.\n- A flood never floods the hub: the errors of one name are folded per `HUB_ERRORS_WINDOW_MS`\n  (10 s) into one message with `count` and `firstAt`, and a pod sends at most\n  `HUB_ERRORS_MAX_PER_SECOND` (20) messages a second.\n- An error created while one is being told is never watched, so a failing transport cannot feed\n  the watcher with itself.",
           "labels": [{ "id": "app-u32", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -259,7 +259,7 @@
           "slug": "app-u33",
           "title": "Hub areas: opt-in, signed, audited (2026-11-15)",
           "isPlanned": true,
-          "line": 647,
+          "line": 649,
           "body": "**Situation.** Anyone who can publish to the broker could send `logger.levels-changed` with\n`{\"levels\":{\"*\":\"silent\"}}` and silence every service, or change config values. A remote control\nchannel is an attack surface.\n\n**In NestJS.** There is no remote control channel, so there is nothing to protect; but the admin\nendpoints a team writes for the same purpose rarely get signatures, replay protection or an audit\nline.\n\n**What Leyyo offers.** The areas that change what a service does are off by default\n(`HUB_LOGGER_CAN_SET_LEVELS`, `HUB_ERRORS_CAN_WATCH`, `HUB_CONFIG_CAN_CHANGE`); registering one in\ncode only makes it possible, the deployment turns it on. Every downstream message is checked with\n`HUB_SIGNING_KEY` (HMAC-SHA256, a 5 minute window, replays refused, a previous key for rotation)\nbefore an area sees it; each area may have its own key (`HUB_CONFIG_SIGNING_KEY`, ...). What the\nareas send up is signed with `HUB_REPORT_KEY`.\n\n**What it brings.**\n\n- A config server that holds only the config key cannot silence the logs.\n- Every change is audited before it applies; the config line names sections and keys, never\n  values.\n- A version applied already is refused, beyond the signature's window.\n\n**Why it is shaped this way.** The signature check lives in the hub of `@leyyo/core` (section 6.12\nof `docs/hooks.md` in leyyo/common-mono); until the core with it is published, this repository runs\non the published core, where the opt-in and the audit lines work but the signature is not checked.",
           "labels": [{ "id": "app-u33", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -268,7 +268,7 @@
           "slug": "app-u171",
           "title": "A host root that answers its files (`@leyyo/app-web`)",
           "isPlanned": false,
-          "line": 677,
+          "line": 679,
           "body": "**Situation.** A service that is the root of its own host (`https://orders.example.com`) is asked\nfor files it never wrote: browsers ask for `/favicon.ico`, crawlers for `/robots.txt`, language\nmodel agents for `/llms.txt`, security researchers for `/.well-known/security.txt`, API tooling\nfor `/.well-known/api-catalog`. Each is a 404 and a line of noise in the logs; worse, an API that\ndoes not say `Disallow: /` may be crawled, and a researcher who finds a hole has no address to\nreport it to.\n\n**In NestJS.** `@nestjs/serve-static` serves a folder, and a team writes the files by hand, or a\ncontroller per file. The standards' details (the root path outside the global prefix, the\n`Expires` of security.txt, the linkset media type and `Link` header of the API catalog, which API\ndocuments are really served in this environment) are each team's own code.\n\n**What Leyyo offers.** `WebHost` in the container next to `HttpServerHost` serves the six files at\nthe root of the host, outside the context path: Leyyo's icon, a `robots.txt` that keeps crawlers\nout (RFC 9309), an `llms.txt` made from the service's name, `TITLE`, version and its served API\ndocuments (llmstxt.org; `/llms-full.txt` with the documents' text behind `WEB_LLMS_FULL`), a\n`security.txt` (RFC 9116) as soon as `WEB_SECURITY_CONTACT` is set, with an `Expires` that moves\nonce a day, and an API catalog (RFC 9727, a linkset of RFC 9264) with its\n`Link: rel=\"api-catalog\"`. A file of the application in `src/assets/web/` wins over the default\nand is served even where the default is off.\n\n```bash\nWEB_SECURITY_CONTACT=security@example.com,https://example.com/report\nWEB_SECURITY_POLICY=https://example.com/security-policy\n```\n\n**What it brings.**\n\n- No 404s and no log lines for the files every client asks for.\n- An API is not indexed unless the team ships its own `robots.txt`.\n- A security contact with one key; a bare e-mail address becomes `mailto:`.\n- Agents and API tooling find the documents the service really serves, and only those: a\n  document not served in production (`API_DOC_IS_SERVED`) is never named.\n- Public, cached answers (`WEB_MAX_AGE_SECONDS`) with an `ETag` and 304, so a CDN can hold them.\n\n**Why it is shaped this way.** The standards fix the paths at the root of the host, so the files\nsit outside the context path and run no middleware; behind the path of a gateway they would never\nbe read. The links are root-relative, so a forged `Host` header changes nothing. The files of a\nweb application (a manifest, a sitemap) belong to that application, not to a back-end package.",
           "labels": [
             {
@@ -299,7 +299,7 @@
           "slug": "app-u34",
           "title": "At parity with NestJS",
           "isPlanned": true,
-          "line": 721,
+          "line": 723,
           "body": "- **Local events** (`@leyyo/app-events`): `defineLocalEvent`, `localEvents.emit`,\n  `@OnLocalEvent`, attached after the bootstrap hooks and removed after the drain. Leyyo adds a\n  typed event object (the data type travels with the name) and a checked dotted name;\n  `@nestjs/event-emitter` is at least as capable, with wildcards and namespaces that Leyyo does\n  not have.\n- **Prometheus metrics** (`metrics.createCounter(...)`): `@prometheus-io/client`, the\n  successor of the prom-client that `@willsoto/nestjs-prometheus` uses, with the same API; the gains are the token and the labels described above.",
           "labels": [{ "id": "app-u34", "kind": "use-case", "text": null, "tests": [] }]
         }
@@ -4849,7 +4849,7 @@
                   "name": "a scope, a GitHub organization and a written FQN prefix",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 573
+                  "line": 575
                 },
                 {
                   "id": "cli-t508",
@@ -4963,7 +4963,7 @@
                   "name": "an application leaves its port to the server: no config class, nothing read by hand",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 561
+                  "line": 563
                 }
               ]
             }
@@ -5098,14 +5098,14 @@
                   "name": "an application whose src/leyyo/gen/lazy.ts is out of date gets a warning; --fix writes it with types.json",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 646
+                  "line": 679
                 },
                 {
                   "id": "cli-t560",
                   "name": "an application checks the files of leyyo extract in its commit hook and in npm run check; npm run fix writes them",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/new.test.ts",
-                  "line": 493
+                  "line": 495
                 }
               ]
             }
@@ -5960,7 +5960,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 911
+                  "line": 944
                 }
               ]
             },
@@ -5974,7 +5974,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 911
+                  "line": 944
                 }
               ]
             },
@@ -5988,7 +5988,7 @@
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 911
+                  "line": 944
                 }
               ]
             }
@@ -6467,14 +6467,14 @@
                   "name": "command: the options DTO, the @Command class in src/commands, its export, test and note",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 2107
+                  "line": 2092
                 },
                 {
                   "id": "cli-t850",
                   "name": "command without --fields has no options DTO; the name drops a \"command\" suffix; a bad field is refused",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 2172
+                  "line": 2157
                 },
                 {
                   "id": "cli-t851",
@@ -6554,7 +6554,7 @@
                   "name": "the names of a transport are refused with their rule and their fix; a listener may read a .dlq (cli-10)",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/generate.test.ts",
-                  "line": 1361
+                  "line": 1346
                 }
               ]
             }
@@ -13308,7 +13308,7 @@
                   "name": "a disable comment above the decorators silences it",
                   "package": "@leyyo/cli-eslint",
                   "file": "workspaces/eslint/test/rules.test.ts",
-                  "line": 172
+                  "line": 174
                 }
               ]
             },
@@ -14448,14 +14448,14 @@
                   "name": "the error and test rules ship with the plugin; tests may create native errors, assert and call $test",
                   "package": "@leyyo/cli-eslint",
                   "file": "workspaces/eslint/test/rules.test.ts",
-                  "line": 188
+                  "line": 190
                 },
                 {
                   "id": "cli-t554",
                   "name": "a published leyyo package says its stability once, in its keywords and its README",
                   "package": "@leyyo/cli",
                   "file": "workspaces/base/test/doctor.test.ts",
-                  "line": 911
+                  "line": 944
                 }
               ]
             }
@@ -26986,7 +26986,7 @@
           "title": "Levels per logger name, changed while running",
           "isPlanned": true,
           "line": 11,
-          "body": "**Situation.** Orders fail in production. The team wants `debug` lines of `OrderService` only, on\nevery pod, for an hour, without a deploy and without drowning in the debug lines of every library.\n\n**In NestJS.** The built-in logger has one set of levels for the whole application, set at start;\nnestjs-pino has one level per logger instance. Changing levels while running, by name and on every\npod, is the team's own endpoint and broadcast.\n\n**What Leyyo offers.** `@leyyo/log-levels` gives levels by name or FQN prefix, the longest match\nwinning, in layers: default < environment < code < over the air. The central application sets the\nover-the-air layer through the logger area of `@leyyo/app-hub`, signed and opt-in.\n\n```ts\nlogLevels.install(); // once at startup\n\nlogLevels.setLevels({ 'velo.orders.*': 'debug' }); // in code\n```\n\n```text\nLOG_LEVELS_RULES=velo.orders.*=debug;velo.orders.OrderService=trace\n```\n\n**What it brings.**\n\n- Debug lines of one service class, not of the whole process.\n- A level set from the hub reaches every pod and stays after a restart (the pod asks for it at\n  start).\n- `logLevels.match(name)` tells the level and the rule it comes from.\n- A level that is off is one empty function, so changing levels costs nothing per line.\n\n**Why it is shaped this way (2026-11-15).** The over-the-air layer never reaches the audit loggers\n(`leyyo.audit` and below), and a change of levels is written at `warn` through\n`leyyo.audit.LogLevels` before it applies: a `*: silent` sent over the air can hide neither itself\nnor the changes after it. The layer holds at most 1000 rules and 1000 PII keys.",
+          "body": "**Situation.** Orders fail in production. The team wants `debug` lines of `OrderService` only, on\nevery pod, for an hour, without a deploy and without drowning in the debug lines of every library.\n\n**In NestJS.** The built-in logger has one set of levels for the whole application, set at start;\nnestjs-pino has one level per logger instance. Changing levels while running, by name and on every\npod, is the team's own endpoint and broadcast.\n\n**What Leyyo offers.** `@leyyo/log-levels` gives levels by name or FQN prefix, the longest match\nwinning, in layers: default < environment < code < over the air. The central application sets the\nover-the-air layer through the logger area of `@leyyo/app-hub`, signed and opt-in.\n\n```ts\nlogLevels.install(); // once at startup\n\nlogLevels.setLevels({ 'velo.orders.*': 'debug' }); // in code\n```\n\n```text\nLOG_LEVELS_RULES=velo.orders.*=debug;velo.orders.OrderService=trace\n```\n\n**What it brings.**\n\n- Debug lines of one service class, not of the whole process.\n- A level set from the hub reaches every pod and stays after a restart (the pod asks for it at\n  start).\n- `debug` for an hour ends by itself: a level over the air may be `{ level, expiresAt }`, and every pod\n  drops it at that moment, also while the hub is away (log-101).\n- `debug` for the calls of one tenant can be kept to some loggers: `logger: 'velo.orders.*'` in a rule\n  of `setCallLevels` (log-100).\n- `logLevels.match(name)` tells the level and the rule it comes from.\n- A level that is off is one empty function, so changing levels costs nothing per line.\n\n**Why it is shaped this way (2026-11-15).** The over-the-air layer never reaches the audit loggers\n(`leyyo.audit` and below), and a change of levels is written at `warn` through\n`leyyo.audit.LogLevels` before it applies: a `*: silent` sent over the air can hide neither itself\nnor the changes after it. The layer holds at most 1000 rules and 1000 PII keys.",
           "labels": [{ "id": "log-u1", "kind": "use-case", "text": null, "tests": [] }]
         },
         {
@@ -26994,7 +26994,7 @@
           "slug": "log-u2",
           "title": "Shorter stacks in log lines (moved out of the core 2026-11-11)",
           "isPlanned": true,
-          "line": 49,
+          "line": 53,
           "body": "**Situation.** A stack trace of ten frames takes a screen: absolute paths into `node_modules`,\n`dist` folders and Node internals push the line that matters out of view, and log storage pays for\nevery byte.\n\n**In NestJS.** Stacks are written as they are; shortening them is a custom formatter.\n\n**What Leyyo offers.** `@leyyo/log-stack` writes the project's paths as `~/`, `node_modules/` as\n`$/`, npm scopes as `#letter` (`@leyyo` is `#_`), drops `dist` and `src` and the Node internal\nframes, and logs a legend once at start.\n\n```ts\nlogStack.install(); // fills logger.useStackShaper of @leyyo/core\nlogStack.addShortcut('m', 'mercedes'); // @mercedes/ → #m/\n```\n\n**What it brings.**\n\n- The application's own frames stand out; stacks fit a screen.\n- The legend at start makes every short path readable again.\n- Without the package stacks are written as they are, so the core stays small.",
           "labels": [{ "id": "log-u2", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -27003,7 +27003,7 @@
           "slug": "log-u3",
           "title": "Elastic Common Schema with its index template",
           "isPlanned": true,
-          "line": 74,
+          "line": 78,
           "body": "**Situation.** Logs go to Elasticsearch and Kibana. Fields must have the names Kibana knows, an\nindex template must type them, and a log line must join its trace.\n\n**In NestJS.** nestjs-pino with `@elastic/ecs-pino-format` writes ECS lines; the index template and\nthe names of the OpenTelemetry attributes are the team's own.\n\n**What Leyyo offers.** `@leyyo/log-ecs` writes ECS lines (`@timestamp`, `log.level`, `service.*`,\n`error.*`, `event.duration`, `trace.id`, `span.id`) and `buildTemplate()` gives the Elasticsearch\ncomponent template of the fields. The call fields that name an OpenTelemetry attribute are written\nunder that name, the one the span carries.\n\n```ts\nconst ecs = EcsSchemaProvider.create()\n  .schema({\n    context: (read, to) => {\n      to.label('tenant', read(tenant.tokens.id));\n    },\n  })\n  .attach();\nlogger.setFormat('json');\n\necs.buildTemplate(); // attach as e.g. logs@custom\n```\n\n**What it brings.**\n\n- A template that matches what is written, so no field is mapped dynamically by surprise.\n- Kibana joins the logs of a call with its trace.\n- The error's group goes to `event.category` (security → authentication, connection → network).",
           "labels": [{ "id": "log-u3", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -27012,7 +27012,7 @@
           "slug": "log-u4",
           "title": "Writers that neither crash nor fill the memory",
           "isPlanned": true,
-          "line": 108,
+          "line": 112,
           "body": "**Situation.** A log agent blocks, a pipe's reader is slow (`node app | head`), a disk is full. The\nlogger must not take the process down, must not pile lines up in memory, and must not hold the\nshutdown for ever.\n\n**In NestJS.** pino through nestjs-pino is fast and asynchronous; what happens when its transport\nfalls behind (thread-stream keeps what does not fit its shared buffer without a limit) or never\nanswers a flush is left to the team.\n\n**What Leyyo offers.** `@leyyo/log-stdout` buffers lines and writes them together on the next turn\nof the event loop; a stream that does not take more fills a bounded backlog\n(`LOG_STDOUT_MAX_BACKLOG_BYTES`, 16 MiB), and lines beyond it are dropped and counted. A failing\nstream (EPIPE) stops the writer instead of crashing the process. `@leyyo/log-pino` uses pino's\ndestinations and transports with the same bounds (`LOG_PINO_MAX_BUFFER_BYTES`) and a flush limit\n(`LOG_PINO_FLUSH_TIMEOUT_MS`, 10 s).\n\n```ts\nStdoutWriterProvider.create().attach();\n// or several targets through pino transports\nPinoWriterProvider.create()\n  .pino({ transport: { targets: [{ target: 'pino/file', options: { destination: 1 } }] } })\n  .attach();\n```\n\n**What it brings.**\n\n- A slow log path costs dropped lines, counted and reported on stderr at most once a minute, never\n  an out-of-memory pod.\n- A transport whose worker hangs cannot hold the stop of the application or the end of a task.\n- Writers created again (tests, hot reload) add no listeners to `process.stdout`.",
           "labels": [{ "id": "log-u4", "kind": "use-case", "text": null, "tests": [] }]
         },
@@ -27021,7 +27021,7 @@
           "slug": "log-u5",
           "title": "pino's speed without pino's logger",
           "isPlanned": true,
-          "line": 142,
+          "line": 146,
           "body": "**Situation.** A team wants pino's fast destinations and its transports, but the lines must be\nbuilt and masked by the platform: PII masking, limits and the chosen schema.\n\n**In NestJS.** nestjs-pino uses pino's logger; masking is pino's `redact` paths.\n\n**What Leyyo offers.** `@leyyo/log-pino` uses pino's writing machinery only: Leyyo builds and masks\nevery line in the active schema (the core's, or ECS), and pino writes it as it is. pino is\ninstalled by this package and re-exported (`import { pino } from '@leyyo/log-pino'`).\n\n**What it brings.**\n\n- Masking by field and type (`@Pii`, `@Secret`, known personal data) also on pino's fast path.\n- One schema for every writer: switching stdout for pino changes nothing in the lines.\n\n**Why it is shaped this way.** pino's logger was tried first: with its own level field turned off\nit writes broken JSON (`{,\"x\":1}`). Writing finished lines keeps one model of a line, whatever the\nwriter.",
           "labels": [{ "id": "log-u5", "kind": "use-case", "text": null, "tests": [] }]
         }

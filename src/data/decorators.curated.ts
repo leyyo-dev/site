@@ -123,7 +123,7 @@ out('demo', registry.decoratorsOf(DemoRentalService).map((d) => d.def.fqn));`,
         kind: 'run',
         logs: false,
         code: `// src/shared/slug-tool.ts
-import { DeveloperError, FinalClass, Singleton, StaticClass } from '@leyyo/core';
+import { type DeveloperError, FinalClass, Singleton, StaticClass } from '@leyyo/core';
 
 @StaticClass() // only static members; a new is a mistake
 class Currencies {
@@ -170,7 +170,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/jobs/job.decorators.ts
-import { defineNamespace, DeveloperError, registry } from '@leyyo/core';
+import { defineNamespace, type DeveloperError, registry } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

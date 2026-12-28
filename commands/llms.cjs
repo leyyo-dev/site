@@ -25,7 +25,10 @@ const { gfm } = require('turndown-plugin-gfm');
 
 const SITE = path.resolve(__dirname, '..');
 const DIST = path.join(SITE, 'dist');
-const ORIGIN = 'https://leyyo.dev';
+const HOSTS = require('../src/data/hosts.json');
+const ORIGIN = HOSTS.main.origin;
+/** The host of a kind of page (`e-`, `o-`), which may be another one (commands/split.cjs). */
+const originOf = (prefix) => (HOSTS.split.find((h) => h.prefixes.includes(prefix)) ?? HOSTS.main).origin;
 
 /** The parts of a page that are for the eye or the mouse, never for a reader of text. */
 const DROP = [
@@ -301,7 +304,7 @@ function main() {
     byHref.set(page.href, { ...md, text, href: page.href });
   }
 
-  // llms-full.txt: every page in the order of the sidebar, then the rest (not the use cases)
+  // llms-full.txt: every page in the order of the sidebar, then the rest (not the use cases, not the areas of the feature map)
   const listed = new Set();
   const full = [];
   for (const section of sidebarOf()) {
@@ -313,7 +316,7 @@ function main() {
     }
   }
   const rest = [...byHref.values()].filter((p) => !listed.has(p.href)).sort((a, b) => a.href.localeCompare(b.href));
-  for (const page of rest) if (!page.href.startsWith('/u-')) full.push(page.text);
+  for (const page of rest) if (!/^\/[um]-/.test(page.href)) full.push(page.text);
 
   // pages.md: every page with its description, by the sections of the sidebar. `llms.txt` is a
   // definition only (the leyyo rule `llm.1.3`), so the index of the pages lives here and
@@ -325,7 +328,7 @@ function main() {
     '',
     `> Every page of ${ORIGIN} with what it is about, in the order of the site's sidebar. Each link is the page's Markdown twin.`,
     '',
-    `The reference pages are not listed one by one; their addresses follow a form: a developer error or warning key at \`${ORIGIN}/e-<key>.md\`, an object at \`${ORIGIN}/o-<fqn>.md\`, a namespace at \`${ORIGIN}/n-<namespace>.md\`, an environment key at \`${ORIGIN}/c-<ENV_KEY>.md\`, a package at \`${ORIGIN}/p-<name>.md\`, the use cases of a repository at \`${ORIGIN}/u-<repo>.md\`.`,
+    `The reference pages are not listed one by one; their addresses follow a form: a developer error or warning key at \`${originOf('e-')}/e-<key>.md\`, an object at \`${originOf('o-')}/o-<fqn>.md\`, a namespace at \`${originOf('n-')}/n-<namespace>.md\`, an environment key at \`${originOf('c-')}/c-<ENV_KEY>.md\`, a package at \`${ORIGIN}/p-<name>.md\`, the use cases of a repository at \`${ORIGIN}/u-<repo>.md\`, an area of the feature map at \`${ORIGIN}/m-<area>.md\`.`,
     '',
   ];
   const indexed = new Set();
@@ -355,8 +358,9 @@ function main() {
   const stores = memoryStoresOf();
   if (stores.length > 0)
     pageIndex.push('## Stores in memory', '', 'For tests and a first run, nothing to install or start; the pages show them in use.', '', ...stores, '');
-  // the use cases of a repository (/u-<repo>/) follow a form too; /use-cases/ lists them
-  const others = rest.filter((p) => !p.href.startsWith('/u-'));
+  // the use cases of a repository (/u-<repo>/) and the areas of the feature map (/m-<area>/) follow
+  // a form too; /use-cases/ and /feature-map/ list them
+  const others = rest.filter((p) => !/^\/[um]-/.test(p.href));
   if (others.length > 0) pageIndex.push('## Other pages', '', ...others.map((p) => lineOf(p.title, p)), '');
   fs.writeFileSync(path.join(DIST, 'pages.md'), `${pageIndex.join('\n')}\n`);
   const measuredIndex = [
@@ -383,7 +387,7 @@ function main() {
     `- [Pages](${ORIGIN}/pages.md): every page with what it is about`,
     `- [All pages in one file](${ORIGIN}/llms-full.txt)`,
     `- [Package docs](${ORIGIN}/packages.md): every \`@leyyo/<name>\` package has its docs at \`${ORIGIN}/p-<name>.md\``,
-    `- [Developer errors](${ORIGIN}/errors.md): every error key has a page at \`${ORIGIN}/e-<key>.md\``,
+    `- [Developer errors](${ORIGIN}/errors.md): every error key has a page at \`${originOf('e-')}/e-<key>.md\``,
   ];
   fs.writeFileSync(path.join(DIST, 'llms.txt'), `${index.join('\n')}\n`);
   fs.writeFileSync(path.join(DIST, 'llms-full.txt'), `${full.join('\n\n---\n\n')}\n`);

@@ -524,7 +524,7 @@ await app.stop();
           'A partner runs a table store of its own, Acme, with an atomic check-and-write. The driver writes only what is about Acme; `WidecolumnMemory` is a complete one to read. Its test runs the shared suite against a real Acme server.',
         kind: 'code',
         code: `// src/acme/widecolumn-acme.ts
-import { WidecolumnBase, WidecolumnSetup, WidecolumnUnavailableError, type WidecolumnErrorClass, type WidecolumnRawCells, type WidecolumnRawCheck } from '@leyyo/widecolumn';
+import { WidecolumnBase, type WidecolumnSetup, WidecolumnUnavailableError, type WidecolumnErrorClass, type WidecolumnRawCells, type WidecolumnRawCheck } from '@leyyo/widecolumn';
 import { AcmeClient, isConnectionLost, type AcmeOptions } from 'acme-tables';
 
 export interface WidecolumnAcmeOptions extends AcmeOptions {}

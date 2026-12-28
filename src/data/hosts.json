@@ -1,0 +1,6 @@
+{
+  "main": { "origin": "https://leyyo.dev", "out": "dist" },
+  "split": [
+    { "origin": "https://object.leyyo.dev", "out": "dist-object", "prefixes": ["e-", "o-"] }
+  ]
+}

@@ -29,7 +29,7 @@ export const HTTP_API_SECTIONS: readonly PiiSink[] = [
         logs: false,
         code: `// src/fleet/bike.controller.ts
 import { Field, Input, Output } from '@leyyo/core';
-import { Get, HttpFilterRequest, HttpList, httpListFilter, PageQuery, Post } from '@leyyo/common-http';
+import { Get, type HttpFilterRequest, HttpList, httpListFilter, PageQuery, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { testKit } from '@leyyo/test'; // hide

@@ -85,7 +85,7 @@ await app.stop(); // hide`,
         logs: false,
         compiled: 'start-rental',
         code: `// src/rentals/rental.store.ts
-import { defineNamespace, Fqn, Infer, inject, Injectable, ValidationError } from '@leyyo/core';
+import { defineNamespace, Fqn, Infer, inject, Injectable, type ValidationError } from '@leyyo/core';
 import { CqrsCommand, CommandDto, CqrsCommandHandler, cqrsCommands, type CommandExecutor } from '@leyyo/cqrs';
 import type { PlainText } from '@leyyo/rule-types';
 import { testKit } from '@leyyo/test'; // hide
@@ -252,7 +252,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/rentals/end-rental.command.ts
-import { DeveloperError, Field } from '@leyyo/core';
+import { type DeveloperError, Field } from '@leyyo/core';
 import { CqrsCommand, CommandDto } from '@leyyo/cqrs';
 import { testKit } from '@leyyo/test';
 

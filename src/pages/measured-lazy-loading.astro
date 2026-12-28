@@ -10,6 +10,9 @@
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code } from '@astrojs/starlight/components';
+import LeyyoIdea from '../components/LeyyoIdea.astro';
+import MeasuredFeatures from '../components/MeasuredFeatures.astro';
+import MeasuredScoreboard from '../components/MeasuredScoreboard.astro';
 import MeasuredTable from '../components/MeasuredTable.astro';
 import SeeAlso from '../components/SeeAlso.astro';
 import {
@@ -159,6 +162,7 @@ async export(): Promise<void> {
   }}
   headings={[
     { depth: 2, slug: 'glance', text: 'At a glance' },
+    { depth: 2, slug: 'rows', text: 'Row by row, with the reason' },
     { depth: 2, slug: 'how', text: 'How it was measured' },
     { depth: 2, slug: 'two-runs', text: 'Two runs: a busy machine and a quieter one' },
     { depth: 2, slug: 'five-areas', text: 'Five areas: the start and the first call' },
@@ -180,6 +184,7 @@ async export(): Promise<void> {
     what each loaded, what it held and how long it took. Lazy is compared with lazy, eager with
     eager, bundled with bundled.
   </p>
+  <LeyyoIdea isShort />
 
   <h2 id="glance">At a glance</h2>
   <ul>
@@ -238,11 +243,19 @@ async export(): Promise<void> {
     </li>
   </ul>
 
+  <h2 id="rows">Row by row, with the reason</h2>
+  {['lazy', 'lazy-curve'].map((topic) => (
+    <>
+      <MeasuredFeatures topic={topic} />
+      <MeasuredScoreboard topic={topic} />
+    </>
+  ))}
+
   <h2 id="how">How it was measured</h2>
   <ul>
     <li>
-      <strong>The code is public:</strong>{' '}
-      <a href={MEASURED_LAZY_REPO}>leyyo-dev/nest-vs-leyyo-mono</a>, the folders{' '}
+      <strong>The code is public:</strong> <a href={MEASURED_LAZY_REPO}>leyyo-dev/vs-nest-mono</a>,
+      the folders{' '}
       <a href={`${TREE}/lazy`}>
         <code>workspaces/lazy</code>
       </a>{' '}

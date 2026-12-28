@@ -1546,21 +1546,6 @@
       "tested": "2026-12-04, core 2.0.164"
     },
     {
-      "id": "types-typia-compiler",
-      "topic": "types",
-      "title": "Generics and interfaces as DTOs",
-      "page": "/measured-types/",
-      "criterion": "the typia sources built by the repository's `tsc`",
-      "leyyoRow": "leyyo",
-      "nestRow": "nest-typia",
-      "nestKind": "community",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "builds and runs vs exit 1 at the start, `no transform has been configured`",
-      "tests": "nvl-t196",
-      "tested": "2026-12-04, core 2.0.164"
-    },
-    {
       "id": "types-zod-listing",
       "topic": "types",
       "title": "Generics and interfaces as DTOs",
@@ -1871,7 +1856,7 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "at `leyyo gen` (the first step of the build), each class with its file and line, and again when the document is first built vs when the document is first built, naming no file",
+      "figure": "at `leyyo extract` (the first step of the build), each class with its file and line, and again when the document is first built vs when the document is first built, naming no file",
       "tests": "nvl-t265, nvl-t272, nvl-t1144",
       "tested": "2026-12-27, core 2.0.316"
     },
@@ -1976,7 +1961,7 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "clear",
-      "figure": "written, each payload its own `Address` vs no feature; `nestjs-asyncapi` does not install",
+      "figure": "written, each payload its own `Address` vs no feature",
       "tests": "nvl-t275, nvl-t276",
       "tested": "2026-12-12, core 2.0.216"
     },
@@ -2441,7 +2426,7 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "a `leyyo gen` warning, then 500, record stored, list fails vs value lost, goes on",
+      "figure": "a `leyyo extract` warning, then 500, record stored, list fails vs value lost, goes on",
       "tests": "nvl-t351",
       "tested": "2026-12-26, core 2.0.303"
     },
@@ -2849,21 +2834,6 @@
       "figure": "groups run and documented vs no OR, 400",
       "tests": "nvl-t400",
       "tested": "2026-12-03, core 2.0.160"
-    },
-    {
-      "id": "list-or-paginate",
-      "topic": "list",
-      "title": "A list endpoint: paging, filters, sort",
-      "page": "/measured-list/",
-      "criterion": "conditions joined with OR, on the community package",
-      "leyyoRow": "leyyo",
-      "nestRow": "nest-paginate",
-      "nestKind": "community",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "groups run vs `$or` documented, not parsed: 200, no customer, no error",
-      "tests": "nvl-t400, nvl-t1129, nvl-t1134",
-      "tested": "2026-12-25, core 2.0.298"
     },
     {
       "id": "list-filter-cap",
@@ -4016,7 +3986,7 @@
       "nestKind": "documented",
       "ahead": "leyyo",
       "margin": "slight",
-      "figure": "36 vs 45 lines, both what the scaffolder writes (`leyyo new`, `nest new`); 35 without the 1-line `leyyo.lazy.gen.ts`",
+      "figure": "36 vs 45 lines, both what the scaffolder writes (`leyyo new`, `nest new`); 35 without the 1-line `src/leyyo/gen/lazy.ts`",
       "tests": "nvl-t505",
       "tested": "2026-12-27, core 2.0.317"
     },
@@ -4469,21 +4439,6 @@
       "figure": "4 lines, one package vs 6 lines, one package",
       "tests": "nvl-t574, nvl-t575",
       "tested": "2026-12-04, core 2.0.167"
-    },
-    {
-      "id": "idempotency-stability",
-      "topic": "idempotency",
-      "title": "Idempotency: the same POST twice",
-      "page": "/measured-idempotency/",
-      "criterion": "the package's stability",
-      "leyyoRow": "leyyo",
-      "nestRow": "nest-idempotency",
-      "nestKind": "documented",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "0.1.23, experimental vs 1.0.1, stable",
-      "tests": "-",
-      "tested": "2026-12-25, core 2.0.298"
     },
     {
       "id": "idempotency-memory-exception",
@@ -5381,7 +5336,7 @@
       "nestKind": "documented",
       "ahead": "equal",
       "margin": "-",
-      "figure": "31 vs 30 on the same work (54 vs 25 as written)",
+      "figure": "32 vs 30 on the same work (55 vs 25 as written)",
       "tests": "nvl-t639",
       "tested": "2026-12-27, core 2.0.319"
     },
@@ -5551,21 +5506,6 @@
       "tested": "2026-12-26, core 2.0.303"
     },
     {
-      "id": "history-community-package",
-      "topic": "history",
-      "title": "The history of a record",
-      "page": "/measured-history/",
-      "criterion": "a package for the store and the reader",
-      "leyyoRow": "-",
-      "nestRow": "nest-audit-package",
-      "nestKind": "community",
-      "ahead": "nest",
-      "margin": "clear",
-      "figure": "none on PostgreSQL alone vs table, query service, masking in 55 lines",
-      "tests": "-",
-      "tested": "2026-12-03, core 2.0.163"
-    },
-    {
       "id": "history-transaction",
       "topic": "history",
       "title": "The history of a record",
@@ -5713,36 +5653,6 @@
       "margin": "clear",
       "figure": "a protected payload vs in clear",
       "tests": "nvl-t653",
-      "tested": "2026-12-03, core 2.0.163"
-    },
-    {
-      "id": "history-package-start",
-      "topic": "history",
-      "title": "The history of a record",
-      "page": "/measured-history/",
-      "criterion": "the community package set up as its README says",
-      "leyyoRow": "leyyo",
-      "nestRow": "nest-audit-package",
-      "nestKind": "community",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "starts vs does not start",
-      "tests": "nvl-t656, nvl-t657",
-      "tested": "2026-12-03, core 2.0.163"
-    },
-    {
-      "id": "history-delete-entry",
-      "topic": "history",
-      "title": "The history of a record",
-      "page": "/measured-history/",
-      "criterion": "the delete in the history",
-      "leyyoRow": "leyyo",
-      "nestRow": "nest-audit-package",
-      "nestKind": "community",
-      "ahead": "leyyo",
-      "margin": "large",
-      "figure": "four entries vs three, the delete filed under `unknown`",
-      "tests": "nvl-t643",
       "tested": "2026-12-03, core 2.0.163"
     },
     {
@@ -8336,7 +8246,7 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "clear",
-      "figure": "`leyyo gen` before every restart vs no such step",
+      "figure": "`leyyo extract` before every restart vs no such step",
       "tests": "nvl-t890, nvl-t900, nvl-t901",
       "tested": "2026-12-04, core 2.0.167"
     },
@@ -8381,7 +8291,7 @@
       "nestKind": "documented",
       "ahead": "equal",
       "margin": "-",
-      "figure": "1191 vs 1109 ms, overlapping",
+      "figure": "1109 vs 1191 ms, overlapping",
       "tests": "-",
       "tested": "2026-12-04, core 2.0.167"
     },
@@ -9566,7 +9476,7 @@
       "nestKind": "documented",
       "ahead": "nest",
       "margin": "large",
-      "figure": "`leyyo gen` first, a lazy route lost without it vs one command",
+      "figure": "`leyyo extract` first, a lazy route lost without it vs one command",
       "tests": "nvl-t981",
       "tested": "2026-12-12, core 2.0.216"
     },

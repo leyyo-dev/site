@@ -1,0 +1,51 @@
+---
+/**
+ * The idea behind Leyyo and its price, at the top of the comparison pages: without it a reader sees
+ * more lines or a build step and not what they are for (prd.10.7).
+ */
+interface Props {
+  /** The pages of one topic show the short form. */
+  readonly isShort?: boolean;
+}
+
+const { isShort = false } = Astro.props;
+---
+
+{isShort ? (
+  <p class="ly-idea">
+    Leyyo asks you to define and name things that NestJS leaves open, so an application can be read
+    and checked like a database schema. That costs lines and a build step, and some of the figures
+    below are that price. <a href="/measured-vs-nestjs/#idea">The idea, and what it costs</a>
+  </p>
+) : (
+  <>
+    <p>
+      Leyyo is not a faster or shorter NestJS. It is another design: everything in an application is
+      defined and has a name. A DTO, a route, an error, a config key and an event each have one, and
+      each says what it takes and what it gives.
+    </p>
+    <p>
+      So an application can be read the way you read the schema of a relational database, without
+      running it. Its parts point to each other by those names, like the nodes of a graph: which
+      route answers with which type, which listener reads which event. Tools follow these lines.
+      They check the application before it starts, write its documents and its clients, and show
+      which part depends on which.
+    </p>
+    <p>
+      This has a price, and you pay it every day. You write definitions NestJS does not ask for, a
+      step of the build (<code>leyyo extract</code>) reads them into a manifest, and there are more
+      concepts to learn. NestJS is shorter where its defaults are what you want. The tables call
+      such a difference a <em>chosen price</em> and say what it buys. Where Leyyo is slower or
+      weaker and nobody chose it, they say that NestJS is ahead.
+    </p>
+  </>
+)}
+
+<style>
+  .ly-idea {
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--sl-color-accent);
+    background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+    font-size: var(--sl-text-sm);
+  }
+</style>

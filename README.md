@@ -31,13 +31,13 @@ the logo and the colors are in its `docs/brand/`.
 
 ## Commands
 
-| Command           | What it does                                      |
-| ----------------- | ------------------------------------------------- |
-| `npm run dev`     | the site at `http://localhost:4321`, reloading    |
-| `npm run build`   | the static site in `dist/`, with its search index |
-| `npm run preview` | serves `dist/` as it will be published            |
-| `npm run check`   | type check (`astro check`), format check, build   |
-| `npm run fix`     | formats the files                                 |
+| Command           | What it does                                                              |
+| ----------------- | ------------------------------------------------------------------------- |
+| `npm run dev`     | the site at `http://localhost:4321`, reloading                            |
+| `npm run build`   | the static site in `dist/` and `dist-object/`, each with its search index |
+| `npm run preview` | serves `dist/` as it will be published                                    |
+| `npm run check`   | type check (`astro check`), format check, build                           |
+| `npm run fix`     | formats the files                                                         |
 
 ## Where things are
 
@@ -95,3 +95,17 @@ with `npx wrangler deploy` to the Worker `leyyo-site`
 (`https://leyyo-site.mustafayelmer.workers.dev` until `leyyo.dev` is connected); other branches
 get a preview version. The build runs on Node.js 24 (the build variable `NODE_VERSION`). The
 Worker's name in `wrangler.jsonc` must stay the name of the Worker in the dashboard.
+
+A Worker takes at most 20,000 files (Cloudflare's free plan), so the build is split over two hosts
+(`commands/split.cjs`, its hosts and prefixes in `src/data/hosts.json`): the pages of the objects
+(`/o-…`) and the developer error keys (`/e-…`) go to `dist-object/`, the Worker `leyyo-object`
+(`wrangler.object.jsonc`) at `object.leyyo.dev`. `leyyo.dev` redirects their old addresses there
+(301), and the search of each host reads the index of both. The build prints the files of each
+output and fails over the limit; adding a prefix (`"c-"`) to the list moves one more kind of page.
+
+Each Worker has a Workers Builds project of its own on this repository, both with the build command
+`npm run build`: `leyyo-site` deploys with `npx wrangler deploy`, `leyyo-object` with
+`npx wrangler deploy -c wrangler.object.jsonc`. Never put both deploys into one project: Workers
+Builds overrides the Worker's name with the project's (`WRANGLER_CI_OVERRIDE_NAME`), so the second
+deploy would replace the site. `leyyo-object` has to be live before the first deploy of `leyyo-site`
+that redirects to it. When it does not answer, the search of the site leaves its pages out.

@@ -29,7 +29,7 @@ export const TYPES_SECTIONS: readonly PiiSink[] = [
         logs: false,
         compiled: 'rental-plan',
         code: `// src/plans/rental-plan.dto.ts
-import { Field, parseInput, ValidationError } from '@leyyo/core';
+import { Field, parseInput, type ValidationError } from '@leyyo/core';
 
 class RentalPlan {
   @Field("'hourly' | 'daily'")
@@ -118,7 +118,7 @@ out('plan.openHours', plan.openHours);`,
         logs: false,
         compiled: 'page',
         code: `// src/shared/page.dto.ts
-import { Dto, Field, generic, parseInput, ValidationError } from '@leyyo/core';
+import { Dto, Field, generic, parseInput, type ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class BikeDto {
@@ -196,7 +196,7 @@ out('page', page);`,
         logs: false,
         compiled: 'bikes',
         code: `// src/rentals/rental-request.dto.ts
-import { defineNamespace, Field, Fqn, parseInput, ValidationError } from '@leyyo/core';
+import { defineNamespace, Field, Fqn, parseInput, type ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -299,7 +299,7 @@ class OpeningHoursDto {
         kind: 'run',
         logs: false,
         code: `// src/returns/return.dto.ts
-import { DeveloperError, Field, parseInput } from '@leyyo/core';
+import { type DeveloperError, Field, parseInput } from '@leyyo/core';
 
 class ReturnDto {
   @Field('velo.shop.FrameSise')
@@ -375,7 +375,7 @@ try {
           'The frame number of a bike (three letters, a dash, six digits) was checked by a regular expression copied into four services, two of them without the trim. Now it is a type: written upper-case whatever came, masked in every log line by its type alone, and refused at its path when it does not fit.',
         kind: 'run',
         code: `// src/fleet/frame-number.type.ts
-import { defineNamespace, defineType, Field, Fqn, logger, parseInput, ValidationError, type WalkContext } from '@leyyo/core';
+import { defineNamespace, defineType, Field, Fqn, logger, parseInput, type ValidationError, type WalkContext } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 const PATTERN = /^[A-Z]{3}-\\d{6}$/;

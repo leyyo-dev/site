@@ -395,7 +395,7 @@ export class RentalService {
 `;
 
 const BIKES_CONTROLLER_4 = `import { Fqn, Inject } from '@leyyo/core';
-import { Get, HttpList, PageQuery, Post } from '@leyyo/common-http';
+import { Get, HttpList, type PageQuery, Post } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';

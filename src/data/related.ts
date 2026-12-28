@@ -64,6 +64,7 @@ export const RELATED_PAGES: Readonly<Record<string, string>> = {
   '/measured-lazy-loading/': 'Lazy loading, measured against NestJS',
   '/footprint/': 'Install footprint',
   '/cold-start/': 'Cold start',
+  '/feature-map/': 'Feature map',
   '/trade-offs/': 'Deliberate trade-offs',
   '/edge-runtimes/': 'Edge runtimes',
   '/serverless-functions/': 'Serverless functions',
@@ -553,6 +554,16 @@ export const RELATIONS: readonly Relation[] = [
     b: '/dtos/#basics',
     about:
       'a line DTO inside an order checked at its path, and `null` for an optional field, measured against class-validator',
+  },
+  {
+    a: '/feature-map/',
+    b: '/measured-vs-nestjs/',
+    about: 'the features of each topic on both sides, next to what was measured in it',
+  },
+  {
+    a: '/measured-vs-nestjs/',
+    b: '/health-metrics-traces/#traces',
+    about: 'traces to a backend the team picks, next to the hosted service of NestJS',
   },
   {
     a: '/measured-vs-nestjs/',

@@ -267,7 +267,7 @@ export class BikeGrpc {
         kind: 'run',
         logs: false,
         code: `// src/stations/station.api.ts
-import { DeveloperError, Field, Input, Output } from '@leyyo/core';
+import { type DeveloperError, Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, grpcClients, GrpcController, grpcServer, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
@@ -958,7 +958,7 @@ await grpcServer.close(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/main.ts
-import { DeveloperError, provider } from '@leyyo/core';
+import { type DeveloperError, provider } from '@leyyo/core';
 import { GrpcClient } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 import { GrpcJsServerProvider } from '@leyyo/grpc-grpcjs';
@@ -1293,7 +1293,7 @@ await grpcServer.close(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/main.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { grpcTlsTool } from '@leyyo/grpc';
 import type { GrpcTls } from '@leyyo/grpc';
 
@@ -1435,7 +1435,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/pricing/quote.api.ts
-import { DeveloperError, Field, Input, Output } from '@leyyo/core';
+import { type DeveloperError, Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, grpcContract, Rpc, rpcContract } from '@leyyo/grpc';
 import type { ProtoNumbers } from '@leyyo/grpc';
 
@@ -1748,7 +1748,7 @@ out('an address, named', remoteOf('f', '10.0.4.7:50052', 'stock-service'));`,
         kind: 'run',
         logs: false,
         code: `// src/ops/health.api.ts
-import { DeveloperError, Field, Input, Output } from '@leyyo/core';
+import { type DeveloperError, Field, Input, Output } from '@leyyo/core';
 import { GrpcApi, GrpcClient, grpcContract, grpcServer, Health, Rpc, rpcContract } from '@leyyo/grpc';
 import { ConnectClientProvider, ConnectServerProvider } from '@leyyo/grpc-connect';
 

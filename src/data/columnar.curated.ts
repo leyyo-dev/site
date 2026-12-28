@@ -485,7 +485,7 @@ await app.stop();
           'A partner runs its own analytical database, Acme, with a small Node.js client. The driver writes only what is about Acme; `ColumnarDuckdb` is a complete one to read. Its test runs the shared suite against a real Acme server.',
         kind: 'code',
         code: `// src/acme/columnar-acme.ts
-import { ColumnarBase, ColumnarSetup, ColumnarUnavailableError, type ColumnarErrorClass, type ColumnarParams, type ColumnarRow } from '@leyyo/columnar';
+import { ColumnarBase, type ColumnarSetup, ColumnarUnavailableError, type ColumnarErrorClass, type ColumnarParams, type ColumnarRow } from '@leyyo/columnar';
 import { AcmeClient, isConnectionLost, type AcmeOptions } from 'acme-client';
 
 export interface ColumnarAcmeOptions extends AcmeOptions {}

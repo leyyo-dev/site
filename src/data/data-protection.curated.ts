@@ -206,7 +206,7 @@ try {
         kind: 'run',
         logs: false,
         code: `import { randomBytes } from 'node:crypto'; // hide
-import { config, DeveloperError } from '@leyyo/core';
+import { config, type DeveloperError } from '@leyyo/core';
 import { testTool } from '@leyyo/core/testing'; // hide
 import { MemoryRecordStore } from '@leyyo/record/testing'; // hide
 import { dataProtection, keyRing } from '@leyyo/protect';

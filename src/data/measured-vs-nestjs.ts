@@ -1,6 +1,6 @@
 /**
  * The page "Measured against NestJS" (`src/pages/measured-vs-nestjs.astro`): the scenarios of the
- * NestJS-vs-leyyo sample (https://github.com/leyyo-dev/nest-vs-leyyo-mono, public since
+ * NestJS-vs-leyyo sample (https://github.com/leyyo-dev/vs-nest-mono, public since
  * 2026-12-02 and linked from the page), where the same routes of Velo's web shop run on
  * NestJS and on leyyo and one suite sends the same requests to both (samples-t1..t21 and nvl-t1..t5, 2026-11-26;
  * the lazy loading topic is the two runs of 2026-12-02, busy and quiet, in full on `/measured-lazy-loading/`).

@@ -254,7 +254,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// packages/rentals-types/src/report.api.ts
-import { BaseError, Field, Input, Output, Timeout } from '@leyyo/core';
+import { type BaseError, Field, Input, Output, Timeout } from '@leyyo/core';
 import { contract, Get, HttpApi, Path } from '@leyyo/common-http';
 import { Remote } from '@leyyo/http';
 import { Controller, HttpServerHost } from '@leyyo/server';

@@ -130,7 +130,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
           'No `@Input`, no `@Output`: `leyyo extract` records the parameter and the return type of each method, so the producer checks what it sends and the listener what it receives against the interface, which lives in the types package of the rental service. A bug in the app sent a rental without a bike and for zero hours; the producer refuses it before it reaches Kafka, and the caller learns why.',
         kind: 'run',
         compiled: 'rentals',
-        code: `import { defineNamespace, Fqn, ValidationError, logger, type HandlerContext } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn, type ValidationError, logger, type HandlerContext } from '@leyyo/core';
 import { BrokerHost, EVENT_MESSAGE, Listener, OnEvent, Producer, Publish, brokers, published, type ProduceOptions } from '@leyyo/broker';
 import { BrokerMemory } from '@leyyo/broker/testing'; // hide
 import type { Integer, PlainText } from '@leyyo/rule-types';
@@ -1140,7 +1140,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
           'A city partner runs its own message server, Acme, for its station sensors, and Velo must read it. What the driver writes; `BrokerMemory` is a complete one to read.',
         kind: 'code',
         code: `// src/broker-acme.ts
-import { BrokerBase, BrokerSetup, BrokerUnavailableError, type BrokerErrorClass, type WireConsumer, type WireConsumerOptions, type WireMessage } from '@leyyo/broker';
+import { BrokerBase, type BrokerSetup, BrokerUnavailableError, type BrokerErrorClass, type WireConsumer, type WireConsumerOptions, type WireMessage } from '@leyyo/broker';
 
 export class BrokerAcme extends BrokerBase<AcmeClient, BrokerAcmeOptions> {
   static create(name?: string): BrokerSetup<BrokerAcme, BrokerAcmeOptions> { /* the setup */ }

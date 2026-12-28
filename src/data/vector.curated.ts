@@ -523,7 +523,7 @@ await app.stop();
           'A partner runs a hosted vector service, Acme, that answers a similarity where higher is closer. The driver writes only what is about Acme and turns the similarity into a distance; `VectorMemory` is a complete one to read. Its test runs the shared suite against a real Acme account.',
         kind: 'code',
         code: `// src/acme/vector-acme.ts
-import { VectorBase, VectorSetup, VectorUnavailableError, type VectorCollectionShape, type VectorErrorClass, type VectorMetric, type VectorQuery } from '@leyyo/vector';
+import { VectorBase, type VectorSetup, VectorUnavailableError, type VectorCollectionShape, type VectorErrorClass, type VectorMetric, type VectorQuery } from '@leyyo/vector';
 import { AcmeClient, isConnectionLost, type AcmeOptions } from 'acme-vectors';
 
 export interface VectorAcmeOptions extends AcmeOptions {}

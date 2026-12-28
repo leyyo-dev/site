@@ -2,6 +2,7 @@
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import hosts from './src/data/hosts.json' with { type: 'json' };
 import { GROUPS, MOVED } from './src/data/groups.ts';
 import { CLI_CATEGORIES, CLI_COMMANDS } from './src/data/cli/index.ts';
 import { errorKeyTool } from './src/data/error-keys.ts';
@@ -45,6 +46,15 @@ export default defineConfig({
         replacesTitle: true,
       },
       favicon: '/favicon.svg',
+      // The search also reads the index of every other host of the site (commands/split.cjs), well
+      // below the guides: a page about a topic comes before the objects it uses.
+      pagefind: {
+        mergeIndex: hosts.split.map((h) => ({
+          bundlePath: `${h.origin}/pagefind/`,
+          baseUrl: `${h.origin}/`,
+          indexWeight: 0.05,
+        })),
+      },
       expressiveCode: { defaultProps: { wrap: true } },
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
@@ -75,6 +85,8 @@ export default defineConfig({
       // remove this line after the launch to get Starlight's own Banner back.
       // The brand first in every title, "Leyyo | Caches" (src/components/Head.astro).
       components: {
+        // Leaves out a host whose search index does not answer.
+        Search: './src/components/Search.astro',
         Banner: './src/components/LaunchNotice.astro',
         Head: './src/components/Head.astro',
         Hero: './src/components/Hero.astro',
@@ -114,6 +126,7 @@ export default defineConfig({
           items: [
             { label: 'Side by side with NestJS', slug: 'vs-nestjs' },
             { label: 'Coming from NestJS', link: '/from-nestjs/' },
+            { label: 'Feature map', link: '/feature-map/' },
             {
               label: 'Measured',
               collapsed: true,

@@ -1,0 +1,60 @@
+---
+/** What one side has and the other has not, or only through a package (`src/data/one-sided.ts`). */
+import Text from './InlineText.astro';
+import { ONE_SIDED_STATES, type OneSided } from '../data/one-sided';
+
+interface Props {
+  readonly items: readonly OneSided[];
+  /** The side that has them. */
+  readonly side: 'Leyyo' | 'NestJS';
+}
+
+const { items, side } = Astro.props;
+const other = side === 'Leyyo' ? 'NestJS' : 'Leyyo';
+---
+
+<table class="ly-os">
+  <thead>
+    <tr>
+      <th>{side} has</th>
+      <th>On {other}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {items.map((i) => (
+      <tr>
+        <td>
+          <a href={i.href}>
+            <strong>{i.title}</strong>
+          </a>
+          <span class="ly-os-text">
+            <Text text={i.text} />
+          </span>
+        </td>
+        <td>
+          <Text text={i.other} />
+          {i.state !== undefined && <span class="ly-os-state">{ONE_SIDED_STATES[i.state]}</span>}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .ly-os {
+    width: 100%;
+  }
+  .ly-os td {
+    width: 50%;
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-os-text {
+    display: block;
+  }
+  .ly-os-state {
+    display: block;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

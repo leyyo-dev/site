@@ -1,83 +1,83 @@
 {
   "@leyyo/app-analytics": {
-    "version": "2.0.4",
+    "version": "2.0.5",
     "lines": 98.6,
     "statements": 98.8,
     "functions": 97.7,
     "branches": 93.1
   },
   "@leyyo/app-bulk": {
-    "version": "2.0.27",
+    "version": "2.0.28",
     "lines": 95.8,
     "statements": 96.1,
     "functions": 97,
     "branches": 85.8
   },
   "@leyyo/app-config": {
-    "version": "2.0.29",
+    "version": "2.0.30",
     "lines": 96.7,
     "statements": 96.6,
     "functions": 94.9,
     "branches": 89.2
   },
   "@leyyo/app-config-aws": {
-    "version": "2.0.8",
+    "version": "2.0.9",
     "lines": 92.9,
     "statements": 92.9,
     "functions": 100,
     "branches": 92.9
   },
   "@leyyo/app-config-azure": {
-    "version": "2.0.8",
+    "version": "2.0.9",
     "lines": 92.9,
     "statements": 92.9,
     "functions": 100,
     "branches": 83.3
   },
   "@leyyo/app-config-client": {
-    "version": "2.0.25",
+    "version": "2.0.26",
     "lines": 95.7,
     "statements": 96,
     "functions": 94.7,
     "branches": 85.9
   },
   "@leyyo/app-config-gcp": {
-    "version": "2.0.8",
+    "version": "2.0.9",
     "lines": 94.4,
     "statements": 94.4,
     "functions": 100,
     "branches": 90
   },
   "@leyyo/app-config-vault": {
-    "version": "2.0.7",
+    "version": "2.0.8",
     "lines": 94.4,
     "statements": 94.4,
     "functions": 100,
     "branches": 100
   },
   "@leyyo/app-events": {
-    "version": "2.0.20",
+    "version": "2.0.21",
     "lines": 98,
     "statements": 98.1,
     "functions": 96.2,
     "branches": 96.6
   },
   "@leyyo/app-hub": {
-    "version": "2.0.30",
+    "version": "2.0.31",
     "lines": 93.4,
     "statements": 94.2,
     "functions": 98.1,
     "branches": 85
   },
   "@leyyo/app-infra": {
-    "version": "2.0.45",
+    "version": "2.0.46",
     "lines": 98,
     "statements": 98.2,
     "functions": 99,
     "branches": 88.8
   },
   "@leyyo/app-otel": {
-    "version": "2.0.28",
+    "version": "2.0.29",
     "lines": 88.2,
     "statements": 88.9,
     "functions": 86.4,
@@ -91,7 +91,7 @@
     "branches": 100
   },
   "@leyyo/app-web": {
-    "version": "2.0.13",
+    "version": "2.0.14",
     "lines": 94,
     "statements": 94.7,
     "functions": 97.5,
@@ -315,7 +315,7 @@
     "branches": 100
   },
   "@leyyo/build": {
-    "version": "2.0.86",
+    "version": "2.0.88",
     "lines": 95.8,
     "statements": 95.8,
     "functions": 97.1,
@@ -497,42 +497,42 @@
     "branches": 100
   },
   "@leyyo/cli": {
-    "version": "2.0.197",
+    "version": "2.0.200",
     "lines": 92.2,
     "statements": 92.2,
     "functions": 94.5,
     "branches": 80.3
   },
   "@leyyo/cli-eslint": {
-    "version": "2.0.67",
-    "lines": 95.1,
-    "statements": 95.2,
-    "functions": 97.9,
-    "branches": 85.1
+    "version": "2.0.69",
+    "lines": 95.2,
+    "statements": 95.4,
+    "functions": 98.1,
+    "branches": 85.7
   },
   "@leyyo/cli-manifest": {
-    "version": "2.0.132",
-    "lines": 94.1,
-    "statements": 94,
-    "functions": 96.5,
-    "branches": 84.4
+    "version": "2.0.134",
+    "lines": 94.2,
+    "statements": 94.1,
+    "functions": 96.6,
+    "branches": 84.6
   },
   "@leyyo/cli-runner": {
-    "version": "2.0.118",
+    "version": "2.0.120",
     "lines": 100,
     "statements": 100,
     "functions": 100,
     "branches": 100
   },
   "@leyyo/cli-schemas": {
-    "version": "2.0.46",
+    "version": "2.0.48",
     "lines": 87.5,
     "statements": 87.5,
     "functions": 100,
     "branches": 100
   },
   "@leyyo/cli-ts": {
-    "version": "2.0.55",
+    "version": "2.0.57",
     "lines": 91.9,
     "statements": 92.1,
     "functions": 95,
@@ -679,7 +679,7 @@
     "branches": 81.5
   },
   "@leyyo/create": {
-    "version": "2.0.139",
+    "version": "2.0.142",
     "lines": 92.3,
     "statements": 92.3,
     "functions": 100,
@@ -1666,11 +1666,11 @@
     "branches": 80.6
   },
   "@leyyo/log-levels": {
-    "version": "2.0.20",
-    "lines": 98,
-    "statements": 97.8,
-    "functions": 97.1,
-    "branches": 94.3
+    "version": "2.0.21",
+    "lines": 98.3,
+    "statements": 98.2,
+    "functions": 97.5,
+    "branches": 95.8
   },
   "@leyyo/log-otel": {
     "version": "2.0.5",

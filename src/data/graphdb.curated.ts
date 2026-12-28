@@ -539,7 +539,7 @@ await app.stop();
           'A partner runs a graph server of its own, Acme, with an HTTP API. The driver writes only what is about Acme; the ArcadeDB driver is a short one over HTTP to read. Its test runs the shared suite against a real Acme server.',
         kind: 'code',
         code: `// src/acme/graphdb-acme.ts
-import { GraphdbBase, GraphdbSetup, GraphUnavailableError, graphHttp, type GraphErrorClass, type GraphParams } from '@leyyo/graphdb';
+import { GraphdbBase, type GraphdbSetup, GraphUnavailableError, graphHttp, type GraphErrorClass, type GraphParams } from '@leyyo/graphdb';
 import { AcmeClient, isConnectionLost, type AcmeOptions } from 'acme-graph';
 
 export interface GraphdbAcmeOptions extends AcmeOptions {}

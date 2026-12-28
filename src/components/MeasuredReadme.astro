@@ -1,12 +1,14 @@
 ---
 /**
- * A measured topic of leyyo/nest-vs-leyyo-mono as a page: the README of its workspace, section by
+ * A measured topic of leyyo/vs-nest-mono as a page: the README of its workspace, section by
  * section, as `node commands/measured-readme.cjs` copied it (`src/data/measured-<workspace>
  * .generated.json`). The texts, the tables and the messages are the README's own; a page gives
  * only its title, its description and, in the slot, an opening of its own.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import MarkdownText from './MarkdownText.astro';
+import LeyyoIdea from './LeyyoIdea.astro';
+import MeasuredFeatures from './MeasuredFeatures.astro';
 import MeasuredScoreboard from './MeasuredScoreboard.astro';
 import { MEASURED_README_COMMIT, MEASURED_README_REPO } from '../data/measured-readme';
 
@@ -40,6 +42,7 @@ const source = `${MEASURED_README_REPO}/tree/main/workspaces/${workspace}`;
     ...data.sections.map((s) => ({ depth: s.depth, slug: s.slug, text: plain(s.title) })),
   ]}
 >
+  <LeyyoIdea isShort />
   <slot />
   <p>
     The applications, the suite and this text are in
@@ -51,6 +54,7 @@ const source = `${MEASURED_README_REPO}/tree/main/workspaces/${workspace}`;
     page of wins.
   </p>
 
+  <MeasuredFeatures topic={workspace} />
   <MeasuredScoreboard topic={workspace} />
 
   <h2 id="glance">At a glance</h2>

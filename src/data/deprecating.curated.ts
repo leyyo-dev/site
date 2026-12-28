@@ -331,6 +331,7 @@ defineLiteral(RentalHoldItems, 'velo.rentals.RentalHold', {
   deprecated: { 'legacy-hold': { since: '2.4', removeIn: '3.0', use: 'on-hold' } },
 });
 
+// from the SDK of the notice provider: not ours to turn into a literal
 enum NoticeChannel {
   Mail = 'mail',
   Fax = 'fax',

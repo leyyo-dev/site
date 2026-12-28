@@ -1,0 +1,105 @@
+---
+/**
+ * One area of the feature map (`/m-<area>/`): its features by group, on Leyyo and on NestJS, with a
+ * search and a filter by who has them. The data is `src/data/feature-map.ts`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import FeatureMapFilter from '../components/FeatureMapFilter.astro';
+import Text from '../components/InlineText.astro';
+import MapMark from '../components/MapMark.astro';
+import { anchorOf, MAP_AREAS, searchOf, sideOf, type MapArea } from '../data/feature-map';
+
+export function getStaticPaths() {
+  return MAP_AREAS.map((area) => ({ params: { area: area.slug }, props: { area } }));
+}
+
+interface Props {
+  readonly area: MapArea;
+}
+
+const { area } = Astro.props;
+const rows = area.features.map((f, index) => ({ ...f, id: anchorOf(index) }));
+const groups = [...new Set(rows.map((r) => r.group))].map((name, index) => ({
+  name,
+  id: `g${index + 1}`,
+  rows: rows.filter((r) => r.group === name),
+}));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `Feature map: ${area.area}`,
+    description: `The ${area.features.length} features of ${area.area} on Leyyo and on NestJS: what exists, what is partial, what needs a package and what is absent.`,
+  }}
+  headings={groups.map((g) => ({ depth: 2, slug: g.id, text: g.name.replaceAll('`', '') }))}
+>
+  <p>
+    <a href="/feature-map/">All areas</a>
+  </p>
+  <p>
+    <Text text={area.summary} />
+  </p>
+  <FeatureMapFilter features={area.features} />
+  {groups.map((g) => (
+    <section data-map-group>
+      <h2 id={g.id}>
+        <Text text={g.name} />
+      </h2>
+      <table class="ly-marea">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Leyyo</th>
+            <th>NestJS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {g.rows.map((r) => (
+            <tr id={r.id} data-map-row data-side={sideOf(r)} data-search={searchOf(area, r)}>
+              <td>
+                <Text text={r.feature} />
+                <small>
+                  <Text text={r.source} />
+                </small>
+              </td>
+              <td>
+                <MapMark value={r.leyyo} note={r.leyyoNote} />
+              </td>
+              <td>
+                <MapMark value={r.nest} note={r.nestNote} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  ))}
+</StarlightPage>
+
+<style>
+  .ly-marea {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .ly-marea th:first-child {
+    width: 44%;
+  }
+  .ly-marea td {
+    overflow-wrap: anywhere;
+  }
+  .ly-marea td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-marea small {
+    display: block;
+    color: var(--sl-color-gray-3);
+  }
+  .ly-marea tr {
+    scroll-margin-top: 8rem;
+  }
+  .ly-marea tr:target {
+    background: var(--sl-color-accent-low);
+  }
+</style>

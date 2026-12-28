@@ -244,7 +244,7 @@ out('invoice', invoice);`,
         kind: 'run',
         logs: false,
         code: `// src/stock/stock.client.ts
-import { Container, defineNamespace, DeveloperError, Inject, Injectable, token } from '@leyyo/core';
+import { Container, defineNamespace, type DeveloperError, Inject, Injectable, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 const STOCK_URL = token<string>(FQN.of('StockUrl'));
@@ -311,7 +311,7 @@ out('delivered', delivered);`,
         kind: 'run',
         logs: false,
         code: `// a package's providers
-import { Container, defineNamespace, DeveloperError, token } from '@leyyo/core';
+import { Container, defineNamespace, type DeveloperError, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

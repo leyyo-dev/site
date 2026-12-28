@@ -152,7 +152,7 @@ await lifecycle.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/reports/templates.unit.ts
-import { BaseError, catalog, Container, defineNamespace, defineUnit, Lifecycle, Registry, ServiceUnavailableError, token } from '@leyyo/core';
+import { type BaseError, catalog, Container, defineNamespace, defineUnit, Lifecycle, Registry, ServiceUnavailableError, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -326,7 +326,7 @@ for (const line of lines) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderPool
         kind: 'run',
         logs: false,
         code: `// src/invoices/invoices.unit.ts
-import { catalog, defineNamespace, defineUnit, DeveloperError } from '@leyyo/core';
+import { catalog, defineNamespace, defineUnit, type DeveloperError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

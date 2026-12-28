@@ -359,7 +359,7 @@ import { Post } from '@leyyo/common-http';
 import { fileProber } from '@leyyo/file-probe';
 import { Authenticate, HasPermission, LoadPermissions, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
-import { DamagePhotoContent, DamageReportForm } from './damage-report.dto.ts';
+import { DamagePhotoContent, type DamageReportForm } from './damage-report.dto.ts';
 import { FQN } from './leyyo/namespace.ts';
 
 /** Damage reports: a rider who may rent (\`rental:create\`) reports a bike with a photo. */
@@ -509,8 +509,8 @@ import { Controller } from '@leyyo/server';
 import { bikeRepo } from './bike.repo.ts';
 import {
   DamagePhotoContent,
-  DamageReportForm,
-  DamageReportRef,
+  type DamageReportForm,
+  type DamageReportRef,
   type DamageReportView,
 } from './damage-report.dto.ts';
 import type { DamageReport } from './damage-report.entity.ts';

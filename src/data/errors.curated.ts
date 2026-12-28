@@ -288,7 +288,7 @@ if (fromBilling instanceof PaymentRequiredError) out('fromBilling.name', fromBil
         kind: 'run',
         logs: false,
         code: `// src/fleet/bike-import.ts
-import { BaseError, ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError, toErrorResult } from '@leyyo/core';
+import { type BaseError, ConflictError, defineNamespace, ErrorDef, MultipleError, NotFoundError, toErrorResult } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

@@ -713,7 +713,7 @@ out('ExchangeCurrencyItems', ExchangeCurrencyItems); // the currencies the excha
         kind: 'run',
         logs: false,
         code: `// src/billing/address.dto.ts
-import { Field, parseInput, ValidationError } from '@leyyo/core';
+import { Field, parseInput, type ValidationError } from '@leyyo/core';
 import { IsCountry, IsCurrency, IsTimeZone } from '@leyyo/caller-geo';
 
 class AddressDto {

@@ -96,8 +96,6 @@ const headings = [
     title: object.name,
     description: `${object.fqn}: ${ref.summaryOf(object)}`,
     head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' } }],
-    // Out of the site search too: the catalogs list them and link here (Cloudflare's file limit).
-    pagefind: false,
   }}
   headings={headings}
 >

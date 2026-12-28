@@ -1,7 +1,7 @@
 /**
  * The weights of the scoreboard rows of the NestJS comparison (`src/components/MeasuredScoreboard
  * .astro`). Who is ahead comes from the measurements (the scoreboard of the root README of
- * leyyo-dev/nest-vs-leyyo-mono, `measured-scoreboard.generated.json`); the weight is the site's own
+ * leyyo-dev/vs-nest-mono, `measured-scoreboard.generated.json`); the weight is the site's own
  * reading of how much a topic matters, on the scale below (the user, 2026-12-12), with a row of its
  * own only where a row differs from its topic. A weight is an opinion, not a measurement, and the
  * page says so. Every topic of the scoreboard needs a weight: the page refuses to build without one.

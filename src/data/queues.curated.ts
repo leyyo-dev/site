@@ -136,7 +136,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
           'No `@Input`, no `@Output`: `leyyo extract` records the parameter and the return type of each method, so the dispatcher checks a job before it is queued and the worker when it runs it, against the interface. A shop owner typed 13 into the month field of an old form; the job is refused before it reaches the queue, and the answer says why.',
         kind: 'run',
         compiled: 'reports',
-        code: `import { defineNamespace, Fqn, ValidationError, logger, type HandlerContext } from '@leyyo/core';
+        code: `import { defineNamespace, Fqn, type ValidationError, logger, type HandlerContext } from '@leyyo/core';
 import { Dispatcher, Enqueue, OnJob, QUEUE_JOB, QueueHost, Worker, enqueued, queues, type DispatchOptions } from '@leyyo/queue';
 import { QueueMemory } from '@leyyo/queue/testing'; // hide
 import type { Integer, PlainText } from '@leyyo/rule-types';
@@ -951,7 +951,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
           'A partner’s logistics platform has a job system of its own, Acme, and Velo’s battery swaps must run on it. What the driver writes; `QueueMemory` is a complete one to read.',
         kind: 'code',
         code: `// src/queue-acme.ts
-import { QueueBase, QueueSetup, QueueUnavailableError, type QueueErrorClass, type WireJob, type WireProcessOptions, type WireProcessor } from '@leyyo/queue';
+import { QueueBase, type QueueSetup, QueueUnavailableError, type QueueErrorClass, type WireJob, type WireProcessOptions, type WireProcessor } from '@leyyo/queue';
 
 export class QueueAcme extends QueueBase<AcmeClient, QueueAcmeOptions> {
   static create(name?: string): QueueSetup<QueueAcme, QueueAcmeOptions> { /* the setup */ }

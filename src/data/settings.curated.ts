@@ -278,7 +278,7 @@ out('closingHour', settings.get(OpeningSettings).closingHour);`,
         kind: 'run',
         logs: false,
         code: `// assets/settings/default.json, as the load reads it
-import { ConfigLoadError, settings } from '@leyyo/core';
+import { type ConfigLoadError, settings } from '@leyyo/core';
 
 try {
   settings.load({ values: { 'velo.shop.ReturnSettings': { graceMinutes: -1, lateFeeEur: 'high' } } });
@@ -308,7 +308,7 @@ out('warnings', warnings);`,
         kind: 'run',
         logs: false,
         code: `// src/pick-up/pick-up.settings.ts
-import { defineNamespace, DeveloperError, Field, Settings, settings } from '@leyyo/core';
+import { defineNamespace, type DeveloperError, Field, Settings, settings } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

@@ -77,7 +77,7 @@ out('listens to', Object.fromEntries(central.modes));
     level: 'build',
     label: 'A level changed from the central application',
     summary:
-      'What comes down is a signed message on a channel of an area: `logger.levels-changed` with the levels and a reason. Every pod of the service applies it (`broadcast`), without a restart, and keeps it until the next change. A pod that starts later asks for the current levels first, so it does not miss what was set before it (`HUB_LOGGER_SHOULD_FETCH_ON_START`). The change is written before it applies, at `warn`, under `leyyo.audit`, a logger the hub can never silence.',
+      'What comes down is a signed message on a channel of an area: `logger.levels-changed` with the levels and a reason. Every pod of the service applies it (`broadcast`), without a restart, and keeps it until the next change. A level may have an end: with `{ level, expiresAt }` (milliseconds since the epoch) in place of the level every pod ends it itself at that moment, also while the central application is away (`@leyyo/log-levels` 2.0.21 or later; an older one rejects it). The same message carries `callLevels`, the levels for calls that match (`{ when, logger?, level, ttlMs, sample? }`): a list replaces the call rules set before it, and a message without it keeps them. A pod that starts later asks for the current levels first, so it does not miss what was set before it (`HUB_LOGGER_SHOULD_FETCH_ON_START`). The change is written before it applies, at `warn`, under `leyyo.audit`, a logger the hub can never silence.',
     examples: [
       {
         id: 'hub-change',
@@ -440,7 +440,7 @@ scheduler.hook(hooks);`,
         kind: 'run',
         logs: false,
         code: `// @velo/orders-types: src/order-created.topic.ts
-import { DeveloperError, messagingPolicyTool } from '@leyyo/core';
+import { type DeveloperError, messagingPolicyTool } from '@leyyo/core';
 
 const OrderCreated = {
   target: 'orders.order-created',

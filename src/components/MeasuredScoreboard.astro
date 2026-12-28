@@ -5,10 +5,22 @@
  * deciding figure), with the site's weights (`src/data/measured-weights.ts`).
  *
  * Without `topic`: one line per topic, heaviest first, counting the rows each side is ahead in and
- * by how much, then the counts per weight. With `topic`: every row of that topic.
+ * by how much, then the counts per weight. With `topic`: every row of that topic. Every row says
+ * why it came out that way; a row in which the sides do different work stands apart, without "ahead"
+ * (`src/data/measured-reasons.ts`, prd.10.6 to prd.10.13).
  */
-import SCOREBOARD from '../data/measured-scoreboard.generated.json';
 import { partsOf } from './inline';
+import Text from './InlineText.astro';
+import {
+  apartLabelOf,
+  isChosen,
+  marginOf,
+  MEASURED_ROWS,
+  MEASURED_VERDICT_LABELS,
+  reasonOf,
+  verdictOf,
+  type MeasuredRow as Row,
+} from '../data/measured-reasons';
 import {
   MEASURED_ROW_WEIGHTS,
   MEASURED_TOPIC_WEIGHTS,
@@ -21,28 +33,16 @@ interface Props {
   readonly topic?: string;
   /** Every row NestJS is ahead in by a large margin, of all topics, each with its topic. */
   readonly nestAhead?: boolean;
+  /** Every price Leyyo decided on, of all topics, each with its topic. */
+  readonly chosen?: boolean;
+  /** Without the note under the table, for a page that shows it more than once. */
+  readonly isPlain?: boolean;
 }
 
-interface Row {
-  readonly id: string;
-  readonly topic: string;
-  readonly title: string;
-  readonly page: string | null;
-  readonly criterion: string;
-  readonly leyyoRow: string;
-  readonly nestRow: string;
-  readonly nestKind: 'documented' | 'community' | 'both';
-  readonly ahead: string;
-  /** How big the difference is: `-` when equal, else `slight`, `clear` or `large`. */
-  readonly margin: string;
-  readonly figure: string;
-  readonly tests: string;
-  readonly tested: string;
-}
-
-const { topic, nestAhead = false } = Astro.props;
-const isDetail = topic !== undefined || nestAhead;
-const all = SCOREBOARD.rows as readonly Row[];
+const { topic, nestAhead = false, chosen = false, isPlain = false } = Astro.props;
+const isList = nestAhead || chosen;
+const isDetail = topic !== undefined || isList;
+const all = MEASURED_ROWS;
 const topics = [...new Set(all.map((r) => r.topic))];
 const unweighted = topics.filter((t) => MEASURED_TOPIC_WEIGHTS[t] === undefined);
 if (unweighted.length > 0)
@@ -61,44 +61,82 @@ if (stale.length > 0)
 const weightOf = (r: Row): MeasuredWeight =>
   MEASURED_ROW_WEIGHTS[r.id] ?? (MEASURED_TOPIC_WEIGHTS[r.topic] as MeasuredWeight);
 const MARGIN_ORDER: readonly string[] = ['large', 'clear', 'slight', '-'];
+/** What sets a figure neither framework does. */
+const DOMINATED = {
+  node: 'Node.js',
+  network: 'the network',
+  database: 'the database',
+  disk: 'the disk',
+} as const;
 const weights: readonly MeasuredWeight[] = [3, 2, 1];
-const AHEAD: Readonly<Record<string, string>> = { leyyo: 'Leyyo', nest: 'NestJS', equal: 'equal' };
 const KIND: Readonly<Record<string, string>> = {
   documented: 'as documented',
   community: 'a community package',
   both: 'documented and community packages',
 };
 
-/** The rows of one side, with their margins, largest first: "3 (2 large, 1 clear)". */
-const countOf = (rows: readonly Row[], ahead: string): string => {
-  const of = rows.filter((r) => r.ahead === ahead);
-  const parts = MARGIN_ORDER.filter((m) => m !== '-')
-    .map((m) => [m, of.filter((r) => r.margin === m).length] as const)
-    .filter(([, n]) => n > 0)
-    .map(([m, n]) => `${n} ${m}`);
-  return of.length === 0
-    ? '0'
-    : ahead === 'equal'
-      ? `${of.length}`
-      : `${of.length} (${parts.join(', ')})`;
+/** The columns of a count: the verdicts, `none` for the rows without one. */
+const COLUMNS = ['leyyo', 'nest', 'equal', 'none'] as const;
+type Column = (typeof COLUMNS)[number];
+const LABELS: Readonly<Record<Column, string>> = {
+  leyyo: 'Leyyo ahead',
+  nest: 'NestJS ahead',
+  equal: 'Equal',
+  none: 'No verdict: different work',
 };
+const inColumn = (rows: readonly Row[], column: Column): readonly Row[] =>
+  rows.filter((r) => verdictOf(r) === column);
 
-/** The margins of one side's rows, largest first, without the empty ones: [['large', 2], ...]. */
-const marginsOf = (rows: readonly Row[], ahead: string): readonly (readonly [string, number])[] =>
-  MARGIN_ORDER.filter((m) => m !== '-')
-    .map((m) => [m, rows.filter((r) => r.ahead === ahead && r.margin === m).length] as const)
-    .filter(([, n]) => n > 0);
-const SIDES: readonly string[] = ['leyyo', 'equal', 'nest'];
-/** The share of each side in the rows of a topic, in percent, for its bar. */
-const sharesOf = (rows: readonly Row[]): readonly (readonly [string, number])[] =>
-  SIDES.map((s) => [s, (100 * rows.filter((r) => r.ahead === s).length) / rows.length] as const);
+/**
+ * The parts of a column, without the empty ones: its margins, with the prices Leyyo chose apart from
+ * them, or the kinds of the rows without a verdict.
+ */
+const partsIn = (rows: readonly Row[], column: Column): readonly (readonly [string, number])[] => {
+  const counts = new Map<string, number>();
+  const nameOf = (r: Row): string =>
+    column === 'none'
+      ? apartLabelOf(r)
+      : column === 'equal'
+        ? reasonOf(r)?.dominatedBy === undefined
+          ? '-'
+          : 'not set by the frameworks'
+        : isChosen(r)
+          ? 'chosen price'
+          : marginOf(r);
+  for (const r of inColumn(rows, column)) counts.set(nameOf(r), (counts.get(nameOf(r)) ?? 0) + 1);
+  counts.delete('-');
+  return [...counts].toSorted(([a], [b]) => orderOf(a) - orderOf(b));
+};
+/** The margins from the largest, then every other part. */
+const orderOf = (name: string): number =>
+  MARGIN_ORDER.includes(name) ? MARGIN_ORDER.indexOf(name) : MARGIN_ORDER.length;
 
+/** A column in words: "3 (2 large, 1 clear)". */
+const countOf = (rows: readonly Row[], column: Column): string => {
+  const parts = partsIn(rows, column).map(([m, n]) => `${n} ${m}`);
+  const n = inColumn(rows, column).length;
+  return parts.length === 0 ? `${n}` : `${n} (${parts.join(', ')})`;
+};
+const totalOf = (rows: readonly Row[]): string =>
+  `Leyyo ahead in ${countOf(rows, 'leyyo')}, NestJS ahead in ${countOf(rows, 'nest')}, equal in ${countOf(rows, 'equal')}, no verdict in ${countOf(rows, 'none')}`;
+const BAR: readonly Column[] = ['leyyo', 'equal', 'none', 'nest'];
+/** The share of each column in the rows of a topic, in percent, for its bar. */
+const sharesOf = (rows: readonly Row[]): readonly (readonly [Column, number])[] =>
+  BAR.map((c) => [c, (100 * inColumn(rows, c).length) / rows.length] as const);
+
+const isShown = (r: Row): boolean =>
+  nestAhead
+    ? verdictOf(r) === 'nest' && marginOf(r) === 'large' && !isChosen(r)
+    : chosen
+      ? isChosen(r)
+      : r.topic === topic;
 const rows = all
-  .filter((r) => (nestAhead ? r.ahead === 'nest' && r.margin === 'large' : r.topic === topic))
+  .filter(isShown)
   .toSorted(
     (a, b) =>
       weightOf(b) - weightOf(a) || MARGIN_ORDER.indexOf(a.margin) - MARGIN_ORDER.indexOf(b.margin),
-  );
+  )
+  .map((r) => ({ ...r, margin: marginOf(r), reason: reasonOf(r), verdict: verdictOf(r) }));
 const lines = topics
   .map((t) => ({ topic: t, rows: all.filter((r) => r.topic === t) }))
   .map((l) => ({
@@ -117,9 +155,9 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
         <tr>
           <th>Weight</th>
           <th>Topic</th>
-          <th>Leyyo ahead</th>
-          <th>NestJS ahead</th>
-          <th>Equal</th>
+          {COLUMNS.map((c) => (
+            <th>{LABELS[c]}</th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -130,10 +168,7 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
             </td>
             <td class="ly-sb-topic-cell">
               {l.page === null ? l.rows[0]?.title : <a href={l.page}>{l.rows[0]?.title}</a>}
-              <span
-                class="ly-sb-bar"
-                title={`Leyyo ahead in ${countOf(l.rows, 'leyyo')}, NestJS ahead in ${countOf(l.rows, 'nest')}, equal in ${countOf(l.rows, 'equal')}`}
-              >
+              <span class="ly-sb-bar" title={totalOf(l.rows)}>
                 {sharesOf(l.rows)
                   .filter(([, p]) => p > 0)
                   .map(([s, p]) => (
@@ -141,17 +176,18 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
                   ))}
               </span>
             </td>
-            {['leyyo', 'nest', 'equal'].map((s) => {
-              const n = l.rows.filter((r) => r.ahead === s).length;
+            {COLUMNS.map((c) => {
+              const n = inColumn(l.rows, c).length;
               return (
                 <td class="ly-sb-count">
-                  <span class={n === 0 ? 'ly-sb-n ly-sb-n-zero' : `ly-sb-n ly-sb-n-${s}`}>{n}</span>
-                  {s !== 'equal' &&
-                    marginsOf(l.rows, s).map(([m, k]) => (
-                      <span class={`ly-sb-m ly-sb-m-${m} ly-sb-side-${s}`}>
-                        {k} {m}
-                      </span>
-                    ))}
+                  <span class={n === 0 ? 'ly-sb-n ly-sb-n-zero' : `ly-sb-n ly-sb-n-${c}`}>{n}</span>
+                  {partsIn(l.rows, c).map(([m, k]) => (
+                    <span
+                      class={`ly-sb-m ly-sb-m-${MARGIN_ORDER.includes(m) ? m : 'none'} ly-sb-side-${c}`}
+                    >
+                      {k} {m}
+                    </span>
+                  ))}
                 </td>
               );
             })}
@@ -162,11 +198,19 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
     <ul class="ly-sb-counts">
       {weights.map((w) => (
         <li>
-          <strong>Weight {w}</strong> ({MEASURED_WEIGHT_SCALE[w]}):{' '}
-          {`Leyyo ahead in ${countOf(atWeight(w), 'leyyo')}, NestJS ahead in ${countOf(atWeight(w), 'nest')}, equal in ${countOf(atWeight(w), 'equal')} of the rows.`}
+          <strong>Weight {w}</strong> ({MEASURED_WEIGHT_SCALE[w]}): {`${totalOf(atWeight(w))}.`}
         </li>
       ))}
+      <li>
+        <strong>All {all.length} rows</strong>: {`${totalOf(all)}.`}
+      </li>
     </ul>
+    <p>
+      <strong>This is no score.</strong> A row is a question somebody asked, not a point: the topics
+      with more questions weigh more in a sum, and a row in which the sides do different work is
+      counted apart. What only one side has is in no row here; it is{' '}
+      <a href="/measured-vs-nestjs/#one-side">listed on its own</a>.
+    </p>
   </div>
 )}
 {isDetail && rows.length > 0 && (
@@ -176,18 +220,18 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
         <tr>
           <th>Weight</th>
           <th>Criterion</th>
-          <th>Ahead</th>
+          <th>Verdict</th>
           <th>Measured</th>
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
-          <tr class={`ly-sb-row-${r.ahead}`}>
+        {rows.flatMap((r) => [
+          <tr class={`ly-sb-row ly-sb-row-${r.verdict}`}>
             <td class="ly-sb-weight" title={MEASURED_WEIGHT_SCALE[weightOf(r)]}>
               <span class={`ly-sb-w ly-sb-w${weightOf(r)}`}>{weightOf(r)}</span>
             </td>
             <td>
-              {nestAhead && (
+              {isList && (
                 <span class="ly-sb-topic">
                   {r.page === null ? r.title : <a href={r.page}>{r.title}</a>}
                 </span>
@@ -204,9 +248,28 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
               )}
             </td>
             <td>
-              <span class={`ly-mv-verdict ly-mv-${r.ahead}`}>{AHEAD[r.ahead]}</span>
-              {r.margin !== '-' && (
-                <span class={`ly-sb-m ly-sb-m-${r.margin} ly-sb-side-${r.ahead}`}>{r.margin}</span>
+              {r.verdict === 'none' ? (
+                <span
+                  class="ly-mv-verdict ly-mv-none"
+                  title="The two sides do different work in this row, so nobody is ahead"
+                >
+                  {apartLabelOf(r)}
+                </span>
+              ) : (
+                <span
+                  class={`ly-mv-verdict ly-mv-${r.verdict}`}
+                  title={MEASURED_VERDICT_LABELS[r.verdict].title}
+                >
+                  {MEASURED_VERDICT_LABELS[r.verdict].label}
+                </span>
+              )}
+              {r.margin !== '-' && r.verdict !== 'none' && (
+                <span class={`ly-sb-m ly-sb-m-${r.margin} ly-sb-side-${r.verdict}`}>
+                  {r.margin}
+                </span>
+              )}
+              {isChosen(r) && r.verdict !== 'none' && (
+                <span class="ly-sb-m ly-sb-m-none">chosen price</span>
               )}
             </td>
             <td>
@@ -214,26 +277,104 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
               <span class="ly-sb-tests">{r.tests}</span>
               {r.tested !== '-' && <span class="ly-sb-tests">tested {r.tested}</span>}
             </td>
-          </tr>
-        ))}
+          </tr>,
+          <tr class={`ly-sb-why ly-sb-row-${r.verdict}`}>
+            <td colspan="4">
+              {r.reason?.pending !== undefined && (
+                <p>
+                  <strong>Being measured again:</strong> <Text text={r.reason.pending} />
+                </p>
+              )}
+              {r.reason === undefined || r.reason.kind === 'unknown' ? (
+                <p>
+                  <strong>Why:</strong>{' '}
+                  {r.reason === undefined
+                    ? 'not written down yet.'
+                    : 'the reason is not found yet.'}
+                </p>
+              ) : (
+                <>
+                  <p>
+                    <strong>Why:</strong> <Text text={r.reason.why} />
+                  </p>
+                  {r.reason.protects !== undefined && (
+                    <p>
+                      <strong>
+                        {r.verdict === 'nest'
+                          ? 'Behind here, and Leyyo also guards:'
+                          : 'What Leyyo guards here:'}
+                      </strong>{' '}
+                      <Text text={r.reason.protects} />
+                    </p>
+                  )}
+                  {r.reason.nestProtects !== undefined && (
+                    <p>
+                      <strong>
+                        {r.verdict === 'leyyo'
+                          ? 'Behind here, and NestJS also guards:'
+                          : 'What NestJS guards here:'}
+                      </strong>{' '}
+                      <Text text={r.reason.nestProtects} />
+                    </p>
+                  )}
+                  {r.reason.dominatedBy !== undefined && r.reason.verdict === 'equal' && (
+                    <p>
+                      <strong>Set by {DOMINATED[r.reason.dominatedBy]}:</strong> this figure tells
+                      nothing about the frameworks.
+                    </p>
+                  )}
+                  {r.reason.verdictWhy !== undefined && (
+                    <p>
+                      <strong>Why this verdict:</strong> <Text text={r.reason.verdictWhy} />
+                    </p>
+                  )}
+                  {r.reason.sameWork !== undefined && (
+                    <p>
+                      <strong>On the same work:</strong> <Text text={r.reason.sameWork} />{' '}
+                      {r.reason.sameWorkAhead !== undefined && (
+                        <span class={`ly-mv-verdict ly-mv-${r.reason.sameWorkAhead}`}>
+                          {MEASURED_VERDICT_LABELS[r.reason.sameWorkAhead].label}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                  {r.reason.buys !== undefined && (
+                    <p>
+                      <strong>What it buys:</strong> <Text text={r.reason.buys} />
+                    </p>
+                  )}
+                  {r.reason.kind === 'chosen' && (
+                    <p>
+                      <a href="/measured-vs-nestjs/#every-topic">What Leyyo does in every topic</a>
+                    </p>
+                  )}
+                </>
+              )}
+            </td>
+          </tr>,
+        ])}
       </tbody>
     </table>
   </div>
 )}
-{(isDetail ? rows.length > 0 : lines.length > 0) && (
+{!isPlain && (isDetail ? rows.length > 0 : lines.length > 0) && (
   <p class="ly-sb-note">
-    Who is ahead, by how much and the figures are the measurements’ own. The margin: for a number
-    the worse side against the better one (slight below 1.5×, clear to 3×, large from 3×), or the
-    gap itself when the better side is 0 (slight below 5 ms or 5 MB, clear below 50, large from 50);
-    for a behavior large when one side answers wrong, loses data or fails, clear when it needs more
-    code or answers clearly worse, slight when only the form differs. The weight is this site’s
-    reading of how much a topic matters (3: a risk in production, 2: the cost of running, 1: the
-    time of the developer): an opinion, not a measurement, so there is no total score. A count of
-    lines is of code written by hand, without blank lines and comments: generated files are never
-    counted, on either side (what <code>leyyo extract</code> and <code>@leyyo/grpc</code> write, the
-    SDK of nestia, the client of Prisma). Three rows count what a generator writes on purpose and
-    say so: the first endpoint (what each scaffolder writes), the hand-written migration (the 8
-    lines of its generated frame left out) and the CRUD endpoint (the NestJS side is the output of{' '}
+    The figures and their reasons are the measurements’ own. The verdict is the fair reading of a
+    row, not always the lower figure: it needs both sides to do the same work, and a row says so
+    when the two differ. Rows without one name what is behind them: <em>more on Leyyo</em> or
+    <em>more on NestJS</em> when that side does more, <em>chosen price</em> when Leyyo pays the
+    difference on purpose, by a decision written in its design. The margin: for a number the worse
+    side against the better one (slight below 1.5×, clear to 3×, large from 3×), or the gap itself
+    when the better side is 0 (slight below 5 ms or 5 MB, clear below 50, large from 50); for a
+    behavior large when one side answers wrong, loses data or fails, clear when it needs more code
+    or answers clearly worse, slight when only the form differs. The weight is this site’s reading
+    of how much a topic matters (3: a risk in production, 2: the cost of running, 1: the time of the
+    developer): an opinion, not a measurement, so there is no total score. A count of lines is of
+    code written by hand, without blank lines and comments: generated files are never counted, on
+    either side (what <code>leyyo extract</code> and <code>@leyyo/grpc</code> write, the SDK of
+    nestia, the client of Prisma). Three rows count what a generator writes on purpose and say so:
+    the first endpoint (what each scaffolder writes), the hand-written migration (the 8 lines of its
+    generated frame left out) and the CRUD endpoint (the NestJS side is the output of{' '}
     <code>nest g resource</code>, filled in). A NestJS row is the way its documentation writes it,
     its official packages included, unless it says community (a community package) or both; tested
     is the day the figure was written and the Leyyo core then.
@@ -281,6 +422,9 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
   .ly-sb-bar-equal {
     background: var(--sl-color-gray-4);
   }
+  .ly-sb-bar-none {
+    background: var(--sl-color-blue);
+  }
   .ly-sb-bar-nest {
     background: var(--sl-color-red);
   }
@@ -301,6 +445,9 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
   }
   .ly-sb-n-nest {
     color: var(--sl-color-red-high);
+  }
+  .ly-sb-n-none {
+    color: var(--sl-color-blue-high);
   }
   .ly-sb-n-equal {
     color: var(--sl-color-gray-2);
@@ -352,6 +499,26 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
     background: var(--sl-color-red-high);
     font-weight: 600;
   }
+  .ly-sb-m-none {
+    color: var(--sl-color-blue-high);
+    background: var(--sl-color-blue-low);
+    white-space: normal;
+  }
+  /* The reason of a row: under it, over the whole width, without a line between the two. */
+  .ly-sb-row > td {
+    border-bottom: 0;
+  }
+  .ly-sb-why > td {
+    border-top: 0;
+    padding: 0 0 0.6rem 0.9rem;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-sb-why p {
+    margin: 0 0 0.3rem;
+  }
+  .ly-sb-row-none > td:first-child {
+    box-shadow: inset 3px 0 var(--sl-color-blue);
+  }
   /* A row of one criterion: a stripe of the side that is ahead. */
   .ly-sb-row-leyyo > td:first-child {
     box-shadow: inset 3px 0 var(--sl-color-green);
@@ -397,6 +564,10 @@ const atWeight = (w: MeasuredWeight): readonly Row[] => all.filter((r) => weight
   .ly-sb :global(.ly-mv-equal) {
     color: var(--sl-color-gray-2);
     background: var(--sl-color-gray-6);
+  }
+  .ly-sb :global(.ly-mv-none) {
+    color: var(--sl-color-blue-high);
+    background: var(--sl-color-blue-low);
   }
   .ly-sb :global(.ly-mv-nest) {
     color: var(--sl-color-red-high);

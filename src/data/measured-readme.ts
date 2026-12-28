@@ -4,7 +4,7 @@
  */
 
 /** The repository of the measurements, public since 2026-12-02. */
-export const MEASURED_README_REPO = 'https://github.com/leyyo-dev/nest-vs-leyyo-mono';
+export const MEASURED_README_REPO = 'https://github.com/leyyo-dev/vs-nest-mono';
 
 /** The commit the READMEs were copied at. */
 export const MEASURED_README_COMMIT = 'fe33b43';

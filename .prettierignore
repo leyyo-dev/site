@@ -1,4 +1,5 @@
 dist/
+dist-object/
 .astro/
 public/
 src/assets/

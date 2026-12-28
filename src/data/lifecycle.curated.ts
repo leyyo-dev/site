@@ -111,7 +111,7 @@ out('journal', journal);`,
         kind: 'run',
         logs: false,
         code: `// src/search/search-index.ts
-import { BaseError, Container, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
+import { type BaseError, Container, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry } from '@leyyo/core';
 
 const journal: string[] = [];
 
@@ -216,7 +216,7 @@ out('log (error)', { message: failed?.message, error: failed?.error?.name });
         kind: 'run',
         logs: false,
         code: `// src/payments/payments.ts
-import { BaseError, Container, Inject, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry, ServiceUnavailableError } from '@leyyo/core';
+import { type BaseError, Container, Inject, Injectable, Lifecycle, OnBootstrap, OnShutdown, Registry, ServiceUnavailableError } from '@leyyo/core';
 
 const journal: string[] = [];
 

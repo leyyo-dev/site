@@ -192,7 +192,7 @@ out('second', await bigQueryToken());`,
           'Someone copied the access key into the new environment and forgot the line under it. Without the check, the SDK would have ignored the lone key and quietly used another identity from its chain. The driver refuses to open instead, at start, with a key that says what is wrong.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError } from '@leyyo/core';
+        code: `import type { DeveloperError } from '@leyyo/core';
 import { awsCredentials } from '@leyyo/cloud-aws';
 
 // src/jobs/queue.driver.ts: what a driver does as it opens

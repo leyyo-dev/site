@@ -74,7 +74,7 @@ out('garbage', languageToStore('not a tag'));`,
         kind: 'run',
         logs: false,
         code: `// src/main.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { locales } from '@leyyo/i18n-locale';
 
 try {
@@ -459,7 +459,7 @@ out('line', line);`,
         kind: 'run',
         logs: false,
         code: `// src/kiosk/kiosk.service.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { locales } from '@leyyo/i18n-locale';
 
 locales.configure({ allowed: ['en', 'tr'] }); // main.ts

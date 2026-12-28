@@ -1,0 +1,210 @@
+---
+/**
+ * The search of the feature map: a box and a filter by who has the feature. With `src` it searches
+ * every area: the rows come from that address at the first search, and the finds are listed below.
+ * Without it, it filters the rows of the page (`data-map-row`, with `data-side` and `data-search`;
+ * a `data-map-group` without a shown row is hidden). The choice is kept in the address.
+ */
+import { countOf, MAP_SIDES, type MapFeature } from '../data/feature-map';
+
+interface Props {
+  readonly features: readonly MapFeature[];
+  readonly src?: string;
+}
+
+const { features, src } = Astro.props;
+---
+
+<div class="ly-mfilter" data-map-filter data-src={src}>
+  <label>
+    <span>Who has it</span>
+    <select data-map-side>
+      <option value="">All ({features.length})</option>
+      {MAP_SIDES.map(([side, label]) => (
+        <option value={side}>
+          {label} ({countOf(features, side)})
+        </option>
+      ))}
+    </select>
+  </label>
+  <label class="ly-mfilter-q">
+    <span>{src === undefined ? 'Search this area' : 'Search every area'}</span>
+    <input type="search" data-map-q placeholder="retry, OpenAPI, tenant" />
+  </label>
+  <p data-map-status aria-live="polite"></p>
+</div>
+{src !== undefined && (
+  <table class="ly-mfound" data-map-found hidden>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Leyyo</th>
+        <th>NestJS</th>
+      </tr>
+    </thead>
+    <tbody />
+  </table>
+)}
+
+<style is:global>
+  .ly-mfilter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 12px;
+    background: var(--sl-color-bg);
+  }
+  .ly-mfilter label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0;
+    min-width: 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-mfilter-q {
+    flex: 1 1 14rem;
+  }
+  .ly-mfilter select,
+  .ly-mfilter input {
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    max-width: 100%;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 8px;
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-6);
+  }
+  .ly-mfilter p {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .ly-mfilter p:empty {
+    display: none;
+  }
+  .ly-mfound td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-mfound small {
+    display: block;
+    color: var(--sl-color-gray-3);
+  }
+</style>
+
+<script>
+  /** The most finds listed at once; the count always says how many there are. */
+  const LIMIT = 200;
+  type Row = readonly [string, string, string, string, string, string, string, string, string];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-map-filter]')) {
+    const side = root.querySelector<HTMLSelectElement>('[data-map-side]');
+    const query = root.querySelector<HTMLInputElement>('[data-map-q]');
+    const status = root.querySelector<HTMLElement>('[data-map-status]');
+    const found = document.querySelector<HTMLElement>('[data-map-found]');
+    const src = root.dataset.src;
+    if (!side || !query || !status) continue;
+    let rows: Promise<readonly Row[]> | undefined;
+    let turn = 0;
+
+    const cellOf = (value: string, note: string): HTMLElement => {
+      const cell = document.createElement('td');
+      const mark = document.createElement('span');
+      mark.className = `ly-mf-mark ly-mf-${value}`;
+      mark.textContent = value;
+      cell.append(mark, note.replaceAll('`', ''));
+      return cell;
+    };
+    const rowOf = (r: Row): HTMLElement => {
+      const line = document.createElement('tr');
+      const first = document.createElement('td');
+      const link = document.createElement('a');
+      link.href = r[1];
+      link.textContent = r[2].replaceAll('`', '');
+      const where = document.createElement('small');
+      where.textContent = `${r[0]}: ${r[8]}`;
+      first.append(link, where);
+      line.append(first, cellOf(r[3], r[6]), cellOf(r[4], r[7]));
+      return line;
+    };
+
+    const show = async (): Promise<void> => {
+      const mine = ++turn;
+      const words = query.value
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w !== '');
+      const isAll = side.value === '' && words.length === 0;
+      const params = new URLSearchParams();
+      if (side.value !== '') params.set('side', side.value);
+      if (words.length > 0) params.set('q', query.value.trim());
+      const search = params.toString();
+      history.replaceState(
+        null,
+        '',
+        `${location.pathname}${search === '' ? '' : `?${search}`}${location.hash}`,
+      );
+
+      if (src === undefined) {
+        let count = 0;
+        for (const group of document.querySelectorAll<HTMLElement>('[data-map-group]')) {
+          let shown = 0;
+          for (const row of group.querySelectorAll<HTMLElement>('[data-map-row]')) {
+            const text = row.dataset.search ?? '';
+            const isShown =
+              (side.value === '' || row.dataset.side === side.value) &&
+              words.every((w) => text.includes(w));
+            row.hidden = !isShown;
+            if (isShown) shown++;
+          }
+          group.hidden = shown === 0;
+          count += shown;
+        }
+        status.textContent = isAll ? '' : `${count} features`;
+        return;
+      }
+      if (!found) return;
+      if (isAll) {
+        found.hidden = true;
+        status.textContent = '';
+        return;
+      }
+      rows ??= fetch(src).then((r) => r.json() as Promise<readonly Row[]>);
+      let list: readonly Row[];
+      try {
+        list = await rows;
+      } catch {
+        // The next search asks again.
+        rows = undefined;
+        status.textContent = 'The features could not be loaded; the areas below have them all.';
+        return;
+      }
+      if (mine !== turn) return;
+      const hits = list.filter((r) => {
+        const text = [r[0], r[2], r[6], r[7], r[8]].join(' ').toLowerCase();
+        return (side.value === '' || r[5] === side.value) && words.every((w) => text.includes(w));
+      });
+      found.querySelector('tbody')?.replaceChildren(...hits.slice(0, LIMIT).map(rowOf));
+      found.hidden = hits.length === 0;
+      status.textContent =
+        hits.length > LIMIT
+          ? `${hits.length} features, the first ${LIMIT} shown`
+          : `${hits.length} features`;
+    };
+
+    const params = new URLSearchParams(location.search);
+    const from = params.get('side') ?? '';
+    if ([...side.options].some((o) => o.value === from)) side.value = from;
+    query.value = params.get('q') ?? '';
+    side.addEventListener('change', () => void show());
+    query.addEventListener('input', () => void show());
+    if (side.value !== '' || query.value !== '') void show();
+  }
+</script>

@@ -10,6 +10,10 @@
   const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const isAcronym = (w) => /[A-Z].*[A-Z]/.test(w) && !/[a-z]{2}/.test(w);
 
+  // The glossary is on leyyo.dev; on another host of the site the title links there.
+  const title = document.querySelector('a.site-title');
+  const home = title === null ? '' : new URL(title.href).origin;
+
   const mark = (hints) => {
     const root = document.querySelector('.sl-markdown-content');
     if (root === null || hints.length === 0) return;
@@ -42,7 +46,7 @@
         parts.push(text.slice(last, m.index));
         const link = document.createElement('a');
         link.className = 'ly-gref';
-        link.href = `/glossary/#${hint.id}`;
+        link.href = `${home}/glossary/#${hint.id}`;
         link.dataset.meaning = hint.meaning;
         link.dataset.word = hint.word;
         link.textContent = m[1];

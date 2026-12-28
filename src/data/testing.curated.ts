@@ -275,7 +275,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// test/payments/payment-client.test.ts
-import { BaseError } from '@leyyo/core';
+import type { BaseError } from '@leyyo/core';
 import { HttpClient } from '@leyyo/http';
 import { FetchProvider } from '@leyyo/http-fetch';
 import { testKit } from '@leyyo/test';
@@ -547,7 +547,7 @@ import { cacheSuite } from '@leyyo/cache-testing';`,
           'Velo’s greetings package ended up twice in `node_modules`, two versions side by side, and an `instanceof` check failed without a word. Its entry point now registers it, and a second copy fails at its import. A folder of the test stands for the package (hidden).',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, packageGuard } from '@leyyo/core';
+        code: `import { type DeveloperError, packageGuard } from '@leyyo/core';
 import { mkdtempSync } from 'node:fs'; // hide
 import { tmpdir } from 'node:os'; // hide
 import { join } from 'node:path'; // hide

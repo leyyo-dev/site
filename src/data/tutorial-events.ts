@@ -239,7 +239,7 @@ export class ReceiptService {
 `;
 
 const RECEIPTS_CONTROLLER = `import { Fqn, Inject } from '@leyyo/core';
-import { Get, HttpList, PageQuery } from '@leyyo/common-http';
+import { Get, HttpList, type PageQuery } from '@leyyo/common-http';
 import { Public } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { FQN } from './leyyo/namespace.ts';

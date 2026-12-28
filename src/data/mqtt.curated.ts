@@ -735,7 +735,7 @@ for (const line of app.logs) if (line.logger.startsWith('velo.')) out(\`log line
           'A lock vendor ships its own MQTT client library with a proprietary sign-in, and Velo must use it. What the driver writes; `MqttMemory` is a complete one to read.',
         kind: 'code',
         code: `// src/mqtt-acme.ts
-import { MqttBase, MqttSetup, MqttUnavailableError, type MqttErrorClass, type MqttWireFilter, type MqttWireOutgoing } from '@leyyo/mqtt';
+import { MqttBase, type MqttSetup, MqttUnavailableError, type MqttErrorClass, type MqttWireFilter, type MqttWireOutgoing } from '@leyyo/mqtt';
 
 export class MqttAcme extends MqttBase<AcmeClient, MqttAcmeOptions> {
   static create(name?: string): MqttSetup<MqttAcme, MqttAcmeOptions> { /* the setup */ }

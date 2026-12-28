@@ -6,11 +6,11 @@ export const COMMAND: CliCommand = {
   category: 'code',
   order: 60,
   summary:
-    'Writes a new file of a kind (an error, a DTO, a literal, a controller, a listener and 40 more) with its export, its text and its test.',
+    'Writes a new file of a kind (an error, a DTO, a literal, a controller, a listener and 41 more) with its export, its text and its test.',
   usage: [
     'leyyo generate <kind> <Name> [flags] [--dry-run] [-w <workspace>] [--dir <folder>] [--doc "<text>"]',
     'leyyo g <kind> <Name>',
-    'leyyo generate help',
+    'leyyo generate',
   ],
   details: [
     'The file goes into the package of the current folder; at a monorepo root `-w <workspace>` names one. The name may be written `bike-locked`, `BikeLocked` or `BikeLockedError`; the file is named by the rules (`src/errors/bike-locked.error.ts`, `src/rental.dto.ts`, `src/bike-kind.ts`). Besides the file it adds what goes with it: the export in `src/index.ts` (published components only, in the order of the paths), the English text in `src/assets/i18n/en.json` (the message of an error or a validator, one text per value of a literal; written only when the project depends on `@leyyo/common-i18n` or an `@leyyo/i18n*` package, or is a component, so an application without translations gets no language file), and a test in `test/`, which checks the class has its stereotype and FQN: its `describe` is titled without an id and each case `[<id>-t<n>] <name>`, the form the ESLint config of `leyyo new` asks for. `<id>` is the project of the repository’s test ids (the one its tests use, else the root package name without scope, `-mono` and dashes: `bikerental`); `<n>` is one above the highest `[<id>-tN]` of every `*.test.ts` of the repository, or comes from the org’s `docs/ids.json` when there is one (never on `--dry-run`).',
@@ -20,7 +20,7 @@ export const COMMAND: CliCommand = {
     'Fields are written `name:type`, `name:type?` (optional) or `name:type=default`; the type is an `@Field` expression (`text`, `integer`, `number`, `boolean`, `T[]`, an FQN). `text` and `integer` are written as the formats `leyyo.core.PlainText` and `leyyo.core.Integer`.',
   ],
   options: [
-    { name: '<kind>', does: 'one of the kinds below; `leyyo generate help` lists them' },
+    { name: '<kind>', does: 'one of the kinds below; `leyyo generate` alone lists them' },
     { name: '<Name>', does: 'the name, in any case, with or without its suffix' },
     { name: '-w <workspace>', does: 'the workspace at a monorepo root: `base`' },
     { name: '--dry-run', does: 'lists the files and writes nothing' },
@@ -65,11 +65,6 @@ export const COMMAND: CliCommand = {
           '`literal`',
           '`g literal BikeKind --values city,cargo,e-bike [--no-type]`',
           'a literal in its own file (or only its list in `src/constants.ts`), registered in `src/literals.ts`, a text per value',
-        ],
-        [
-          '`enum`',
-          '`g enum PaymentMethod --values credit-card,bank-transfer`',
-          'an enum with string values and its FQN (a literal is preferred)',
         ],
         ['`type`', '`g type Iban`', 'a type usable in `@Field` by its FQN (`defineType`)'],
         [

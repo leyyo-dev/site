@@ -102,7 +102,7 @@ await app.stop(); // hide`,
         id: 'dtos-basics-interface',
         title: 'The same booking as an interface (suggested)',
         intro:
-          "A partner hotel sends bookings for its guests in a nightly file, with the same text values. No class and no decorator this time: the rules are in the types (`Integer<{ min: 1; max: 72 }>`), `leyyo extract` records them, and the booking stays a plain object. An interface has no defaults, so the currency is optional here; a default lives in a class field, or in the `default` option of a format (`PlainText<{ default: 'none' }>`).",
+          'A partner hotel sends bookings for its guests in a nightly file, with the same text values. No class and no decorator this time: the rules are in the types (`Integer<{ min: 1; max: 72 }>`), `leyyo extract` records them, and the booking stays a plain object. An interface has no defaults, so the currency is optional here; a default lives in a class field, or in the `default` option of a format (`PlainText<{ default: \'none\' }>`). In an application `leyyo extract` records only the interfaces that a handler or an `@Infer` class reaches, so one that only `parseInput` reads, like this one, is named in package.json: `"leyyo": { "gen": { "shapes": ["Rental"] } }`, or `"all"` for every exported interface.',
         kind: 'run',
         logs: false,
         compiled: 'rental',
@@ -261,7 +261,7 @@ out('redact(update)', redact(update)); // what the log line of the change shows`
         kind: 'run',
         logs: false,
         code: `// src/riders/rider.dto.ts
-import { Field, parseInput, PartialType, Pii, RequiredType, ValidationError } from '@leyyo/core';
+import { Field, parseInput, PartialType, Pii, RequiredType, type ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class CreateRiderDto {
@@ -326,7 +326,7 @@ out('review', review);`,
         kind: 'run',
         logs: false,
         code: `// src/partners/partner-review.dto.ts
-import { Field, parseInput, Strict, ValidationError } from '@leyyo/core';
+import { Field, parseInput, Strict, type ValidationError } from '@leyyo/core';
 
 @Strict() // the reject mode: an unknown field is an error at its path
 class PartnerReviewDto {

@@ -348,13 +348,24 @@ code {
   line-height: 1.6;
 }
 
-/* A link to an object, a key, a namespace, an env key or a package in running text gets its chip. */
+/*
+ * A link to an object, a key, a namespace, an env key or a package in running text gets its chip.
+ * Their pages may be on another host of the site (src/data/hosts.json): then the link is absolute.
+ */
 .sl-markdown-content
   :is(p, li, dd)
-  > a:is([href^='/o-'], [href^='/e-'], [href^='/n-'], [href^='/c-'], [href^='/p-']):not(
-    .ly-rsmall,
-    .ly-small
-  )::before {
+  > a:is(
+    [href^='/o-'],
+    [href*='leyyo.dev/o-'],
+    [href^='/e-'],
+    [href*='leyyo.dev/e-'],
+    [href^='/n-'],
+    [href*='leyyo.dev/n-'],
+    [href^='/c-'],
+    [href*='leyyo.dev/c-'],
+    [href^='/p-'],
+    [href*='leyyo.dev/p-']
+  ):not(.ly-rsmall, .ly-small)::before {
   display: inline-block;
   margin-inline-end: 0.2rem;
   padding: 0 0.3rem;
@@ -368,49 +379,59 @@ code {
   vertical-align: 0.1em;
   text-decoration: none;
 }
-.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/o-']:not(.ly-k) {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a:is([href^='/o-'], [href*='leyyo.dev/o-']):not(.ly-k) {
   --k-bg: var(--ly-k-object-bg);
   --k-fg: var(--ly-k-object-fg);
 }
 .sl-markdown-content
   :is(p, li, dd):not(.ly-rcrumb)
-  > a[href^='/o-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  > a:is([href^='/o-'], [href*='leyyo.dev/o-']):not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '#';
 }
-.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/e-']:not(.ly-k) {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a:is([href^='/e-'], [href*='leyyo.dev/e-']):not(.ly-k) {
   --k-bg: var(--ly-k-error-bg);
   --k-fg: var(--ly-k-error-fg);
 }
 .sl-markdown-content
   :is(p, li, dd):not(.ly-rcrumb)
-  > a[href^='/e-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  > a:is([href^='/e-'], [href*='leyyo.dev/e-']):not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '!';
 }
-.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/n-']:not(.ly-k) {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a:is([href^='/n-'], [href*='leyyo.dev/n-']):not(.ly-k) {
   --k-bg: var(--ly-k-namespace-bg);
   --k-fg: var(--ly-k-namespace-fg);
 }
 .sl-markdown-content
   :is(p, li, dd):not(.ly-rcrumb)
-  > a[href^='/n-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  > a:is([href^='/n-'], [href*='leyyo.dev/n-']):not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '/';
 }
-.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/c-']:not(.ly-k) {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a:is([href^='/c-'], [href*='leyyo.dev/c-']):not(.ly-k) {
   --k-bg: var(--ly-k-env-bg);
   --k-fg: var(--ly-k-env-fg);
 }
 .sl-markdown-content
   :is(p, li, dd):not(.ly-rcrumb)
-  > a[href^='/c-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  > a:is([href^='/c-'], [href*='leyyo.dev/c-']):not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '$';
 }
-.sl-markdown-content :is(p, li, dd):not(.ly-rcrumb) > a[href^='/p-']:not(.ly-k) {
+.sl-markdown-content
+  :is(p, li, dd):not(.ly-rcrumb)
+  > a:is([href^='/p-'], [href*='leyyo.dev/p-']):not(.ly-k) {
   --k-bg: var(--ly-k-package-bg);
   --k-fg: var(--ly-k-package-fg);
 }
 .sl-markdown-content
   :is(p, li, dd):not(.ly-rcrumb)
-  > a[href^='/p-']:not(.ly-rsmall, .ly-small, .ly-k)::before {
+  > a:is([href^='/p-'], [href*='leyyo.dev/p-']):not(.ly-rsmall, .ly-small, .ly-k)::before {
   content: '@';
 }
 
@@ -434,10 +455,15 @@ code {
     .ly-small,
     .ly-k,
     [href^='/o-'],
+    [href*='leyyo.dev/o-'],
     [href^='/e-'],
+    [href*='leyyo.dev/e-'],
     [href^='/n-'],
+    [href*='leyyo.dev/n-'],
     [href^='/c-'],
-    [href^='/p-']
+    [href*='leyyo.dev/c-'],
+    [href^='/p-'],
+    [href*='leyyo.dev/p-']
   ):not(.ly-see a, .ly-mis a)::before {
   content: '›';
   display: inline-block;
@@ -455,7 +481,10 @@ code {
 }
 .sl-markdown-content
   :is(p, li, dd):not(.ly-rcrumb)
-  > a[href^='http']:not(.ly-rsmall, .ly-small, .ly-k):not(.ly-see a, .ly-mis a)::before {
+  > a[href^='http']:not([href*='//leyyo.dev/'], .ly-rsmall, .ly-small, .ly-k):not(
+    .ly-see a,
+    .ly-mis a
+  )::before {
   background: var(--ly-k-external-bg);
   color: var(--ly-k-external-fg);
 }

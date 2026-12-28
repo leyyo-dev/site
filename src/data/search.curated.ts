@@ -597,7 +597,7 @@ await app.stop(); // hide`,
           'A partner sells a hosted search service, Acme. The driver writes only what is about Acme; `SearchMemory` is a complete one to read. Its test runs the shared suite against a real Acme account.',
         kind: 'code',
         code: `// src/acme/search-acme.ts
-import { SearchBase, SearchSetup, SearchUnavailableError, type SearchErrorClass, type SearchIndexShape, type SearchRequest } from '@leyyo/search';
+import { SearchBase, type SearchSetup, SearchUnavailableError, type SearchErrorClass, type SearchIndexShape, type SearchRequest } from '@leyyo/search';
 import { AcmeClient, isConnectionLost, type AcmeOptions } from 'acme-search';
 
 export interface SearchAcmeOptions extends AcmeOptions {}

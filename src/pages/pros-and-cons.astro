@@ -5,6 +5,7 @@
  * disadvantages in the same layout. The data is `src/data/pros-and-cons.ts`.
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import LeyyoIdea from '../components/LeyyoIdea.astro';
 import { partsOf } from '../components/inline';
 import { MEASURED_VERDICTS } from '../data/measured-vs-nestjs';
 import {
@@ -76,6 +77,8 @@ const items = (list: readonly ProsItem[]) => list.map((i) => ({ ...i, tag: tagOf
     package. The disadvantages are written the same way. The design choices, with their reasons and
     costs, are on <a href="/trade-offs/">Deliberate trade-offs</a>.
   </p>
+
+  <LeyyoIdea isShort />
 
   <h2 id="questions">Why not …?</h2>
   <p>

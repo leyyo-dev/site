@@ -5,6 +5,7 @@
  */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import SeeAlso from '../components/SeeAlso.astro';
+import LeyyoIdea from '../components/LeyyoIdea.astro';
 import { partsOf } from '../components/inline';
 import { TRADE_OFF_GROUPS } from '../data/trade-offs';
 
@@ -38,6 +39,8 @@ const count = TRADE_OFF_GROUPS.reduce((n, g) => n + g.items.length, 0);
     What leyyo does better and worse than NestJS, item by item, is on
     <a href="/pros-and-cons/">Advantages and disadvantages</a>.
   </p>
+
+  <LeyyoIdea isShort />
 
   {TRADE_OFF_GROUPS.map((g) => (
     <section>

@@ -1163,7 +1163,7 @@
       }
     },
     "logging": {
-      "next": 20,
+      "next": 21,
       "examples": {
         "logging-lines": { "n": 1 },
         "logging-inject": { "n": 2 },
@@ -1183,7 +1183,8 @@
         "logging-root-pii": { "n": 16 },
         "logging-own-writer": { "n": 17 },
         "logging-own-schema": { "n": 18 },
-        "logging-causes": { "n": 19 }
+        "logging-causes": { "n": 19 },
+        "logging-levels-end": { "n": 20 }
       }
     },
     "mail-classes": {

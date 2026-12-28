@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * A measurement of leyyo/nest-vs-leyyo-mono as the site shows it: the README of its workspace,
+ * A measurement of leyyo/vs-nest-mono as the site shows it: the README of its workspace,
  * cut into its sections, and the table of the topic in the root README ("at a glance"). The
  * README stays the one source: the page renders these texts as they are and adds no number and no
  * verdict of its own. Writes `src/data/measured-<workspace>.generated.json` for every topic of
@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SITE = path.join(__dirname, '..');
-const REPO = path.join(SITE, '..', 'nest-vs-leyyo-mono');
+const REPO = path.join(SITE, '..', 'vs-nest-mono');
 
 /** The topics the site shows: the workspace and the title of its section in the root README. */
 const TOPICS = {
@@ -306,5 +306,210 @@ const TOPIC_PAGES = {
   graphql: '/measured-vs-nestjs/#graphql',
 };
 results.push(scoreboard());
+
+/** What causes a result: the kinds of `docs/reasons/<topic>.json` of the measurements (prd.10.6, prd.10.7). */
+const REASON_KINDS = ['chosen', 'more-work', 'default', 'behind', 'design', 'nest-design', 'nest-work', 'same', 'unknown'];
+const REASON_FIELDS = ['kind', 'verdict', 'verdictWhy', 'pending', 'protects', 'nestProtects', 'dominatedBy', 'why', 'buys', 'sameWork', 'sameWorkAhead', 'decision', 'source', 'remove'];
+/** What Leyyo does in every topic (prd.10.12): a list of features that belongs to none of them. */
+const COMMON = 'common';
+const FEATURE_FIELDS = ['feature', 'leyyo', 'nest', 'source'];
+const FEATURE_NOTES = ['leyyoNote', 'nestNote'];
+/** Whether a side has a feature; `package`: only with a community package (NestJS only). */
+const FEATURE_VALUES = ['exists', 'partial', 'package', 'absent'];
+
+/**
+ * The reason of every row of the scoreboard (`docs/reasons/<topic>.json` of the measurements) and
+ * what each side gives per topic (`docs/features/<topic>.json`), written into
+ * `src/data/measured-reasons.generated.json`. The measurements own the texts; the site only shows
+ * them. A row without a reason and a topic without features are listed; the page says so in the
+ * row, and `--check` fails until they are there.
+ */
+function reasons() {
+  const OUT = path.join(SITE, 'src', 'data', 'measured-reasons.generated.json');
+  const { rows } = JSON.parse(
+    fs.readFileSync(path.join(SITE, 'src', 'data', 'measured-scoreboard.generated.json'), 'utf8'),
+  );
+  const topics = [...new Set(rows.map((r) => r.topic))];
+  const problems = [];
+  const isText = (v) => typeof v === 'string' && v.trim() !== '';
+  /** The JSON files of `docs/<folder>`, by topic. */
+  const filesOf = (folder) => {
+    const dir = path.join(REPO, 'docs', folder);
+    const found = {};
+    if (!fs.existsSync(dir)) return found;
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+      const topic = file.slice(0, -5);
+      const isCommon = folder === 'features' && topic === COMMON;
+      if (!topics.includes(topic) && !isCommon) problems.push(`${folder}/${file}: no topic of the scoreboard`);
+      try {
+        found[topic] = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+      } catch (e) {
+        problems.push(`${folder}/${file}: ${e.message}`);
+      }
+    }
+    return found;
+  };
+
+  const byRow = {};
+  for (const [topic, entries] of Object.entries(filesOf('reasons'))) {
+    for (const [id, reason] of Object.entries(entries)) {
+      const row = rows.find((r) => r.id === id);
+      const say = (text) => problems.push(`reasons/${topic}.json, ${id}: ${text}`);
+      if (row === undefined) {
+        say('no row of the scoreboard');
+        continue;
+      }
+      if (row.topic !== topic) say(`a row of ${row.topic}`);
+      for (const key of Object.keys(reason)) {
+        if (!REASON_FIELDS.includes(key)) say(`unknown field ${key}`);
+        else if (!isText(reason[key])) say(`${key} is no text`);
+      }
+      if (!REASON_KINDS.includes(reason.kind)) say(`unknown kind ${reason.kind}`);
+      if (!isText(reason.why)) say('no why');
+      if (reason.kind === 'chosen' && !(isText(reason.buys) && isText(reason.decision)))
+        say('chosen needs buys and decision');
+      if (!['leyyo', 'nest', 'equal', 'none'].includes(reason.verdict))
+        say(`verdict is ${reason.verdict}`);
+      else if (reason.verdict !== row.ahead && !isText(reason.verdictWhy))
+        say(`verdict ${reason.verdict}, ahead ${row.ahead}, and no verdictWhy`);
+      if (reason.kind === 'behind' && reason.verdict !== 'nest')
+        say(`behind, but the verdict is ${reason.verdict}`);
+      if (reason.dominatedBy !== undefined) {
+        if (!['node', 'network', 'database', 'disk'].includes(reason.dominatedBy))
+          say(`dominatedBy is ${reason.dominatedBy}`);
+        if (reason.verdict !== 'equal') say(`dominatedBy with the verdict ${reason.verdict}`);
+      }
+      if (reason.kind === 'same' && reason.verdict !== 'equal')
+        say(`same, but the verdict is ${reason.verdict}`);
+      if (reason.sameWorkAhead !== undefined) {
+        if (!['leyyo', 'nest', 'equal'].includes(reason.sameWorkAhead))
+          say(`sameWorkAhead is ${reason.sameWorkAhead}`);
+        if (!isText(reason.sameWork)) say('sameWorkAhead without sameWork');
+      }
+      byRow[id] = reason;
+    }
+  }
+
+  const features = {};
+  for (const [topic, list] of Object.entries(filesOf('features'))) {
+    if (!Array.isArray(list) || list.length === 0) {
+      problems.push(`features/${topic}.json: no list`);
+      continue;
+    }
+    for (const f of list) {
+      const say = (text) => problems.push(`features/${topic}.json, ${f.feature}: ${text}`);
+      for (const key of Object.keys(f)) if (![...FEATURE_FIELDS, ...FEATURE_NOTES].includes(key)) say(`unknown field ${key}`);
+      for (const key of FEATURE_FIELDS) if (!isText(f[key])) say(`no ${key}`);
+      for (const side of ['leyyo', 'nest']) {
+        if (!FEATURE_VALUES.includes(f[side])) say(`${side} is "${f[side]}"`);
+        if (['partial', 'package'].includes(f[side]) && !isText(f[`${side}Note`]))
+          say(`${side} is ${f[side]} without ${side}Note`);
+      }
+      if (f.leyyo === 'package') say('leyyo is "package"');
+    }
+    features[topic] = list;
+  }
+
+  const missing = topics
+    .map((t) => [t, rows.filter((r) => r.topic === t && byRow[r.id] === undefined).length])
+    .filter(([, n]) => n > 0);
+  const bare = [COMMON, ...topics].filter((t) => features[t] === undefined);
+  for (const p of problems) console.error(p);
+  if (missing.length > 0) console.error(`rows without a reason: ${missing.map(([t, n]) => `${t} ${n}`).join(', ')}`);
+  if (bare.length > 0) console.error(`topics without features: ${bare.join(', ')}`);
+  for (const [id, r] of Object.entries(byRow)) if (r.remove !== undefined) console.log(`to remove? ${id}: ${r.remove}`);
+
+  const text = `${JSON.stringify({ reasons: byRow, features }, null, 2)}\n`;
+  if (isCheck) {
+    if (problems.length > 0 || missing.length > 0 || bare.length > 0) return false;
+    if (fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text) return true;
+    console.error('measured-reasons.generated.json is not up to date: run node commands/measured-readme.cjs');
+    return false;
+  }
+  fs.writeFileSync(OUT, text);
+  console.log(`wrote ${Object.keys(byRow).length} of ${rows.length} reasons and ${Object.keys(features).length} of ${topics.length + 1} feature lists`);
+  return problems.length === 0;
+}
+results.push(reasons());
+
+/** Values of a side in the feature map; NestJS may be `unknown` there: not checked, no claim. */
+const MAP_LEYYO = ['exists', 'partial', 'absent'];
+const MAP_NEST = ['exists', 'partial', 'package', 'absent', 'unknown'];
+
+/**
+ * The feature map (prd.10.14): every feature of Leyyo with what NestJS gives for it, area by area
+ * (`docs/map/<area>.json` of the measurements; files with the same `area` are one), written into
+ * `src/data/feature-map.generated.json`. `/feature-map/` and its area pages show it.
+ */
+function featureMap() {
+  const OUT = path.join(SITE, 'src', 'data', 'feature-map.generated.json');
+  const dir = path.join(REPO, 'docs', 'map');
+  const problems = [];
+  const isText = (v) => typeof v === 'string' && v.trim() !== '';
+  const slugOf = (text) =>
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  const files = fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir)
+        .filter((f) => f.endsWith('.json'))
+        .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    : [];
+  const areas = new Map();
+  for (const name of files) {
+    let file;
+    try {
+      file = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    } catch (e) {
+      problems.push(`map/${name}: ${e.message}`);
+      continue;
+    }
+    if (!isText(file.area) || !isText(file.summary) || !Array.isArray(file.features)) {
+      problems.push(`map/${name}: needs area, summary and features`);
+      continue;
+    }
+    const slug = slugOf(file.area);
+    const area = areas.get(slug) ?? { slug, area: file.area, summary: file.summary, features: [] };
+    areas.set(slug, area);
+    for (const f of file.features) {
+      const say = (text) => problems.push(`map/${name}, ${f.feature}: ${text}`);
+      for (const key of ['group', 'feature', 'source']) if (!isText(f[key])) say(`no ${key}`);
+      if (!MAP_LEYYO.includes(f.leyyo)) say(`leyyo is "${f.leyyo}"`);
+      if (!MAP_NEST.includes(f.nest)) say(`nest is "${f.nest}"`);
+      if (f.leyyo === 'absent' && ['absent', 'unknown'].includes(f.nest)) say('on neither side');
+      if (f.leyyo === 'partial' && !isText(f.leyyoNote)) say('partial without leyyoNote');
+      if (['partial', 'package'].includes(f.nest) && !isText(f.nestNote))
+        say(`${f.nest} without nestNote`);
+      if (area.features.some((g) => g.feature === f.feature)) say('twice in its area');
+      const { group, feature, leyyo, leyyoNote, nest, nestNote, source } = f;
+      area.features.push({ group, feature, leyyo, leyyoNote, nest, nestNote, source });
+    }
+  }
+  // The paragraph that says how to read the map is the measurements' own too; its last sentence is
+  // for who edits the map, not for a reader of the site.
+  const guide = path.join(REPO, 'docs', 'feature-map.md');
+  const found = fs.existsSync(guide) ? /^How to read it\. ([\s\S]*?)\n\n/m.exec(fs.readFileSync(guide, 'utf8')) : null;
+  const howToRead = (found?.[1] ?? '')
+    .replace(/\s+/g, ' ')
+    .replace(/ A row that is wrong is a bug of this file.*$/, '')
+    .replace('installed in this repository', 'installed in the repository of the measurements');
+  if (howToRead === '') problems.push('docs/feature-map.md: no paragraph "How to read it."');
+  for (const p of problems) console.error(p);
+  if (areas.size === 0) console.error('the feature map has no area yet (docs/map)');
+  const text = `${JSON.stringify({ howToRead, areas: [...areas.values()] }, null, 2)}\n`;
+  if (isCheck) {
+    if (problems.length > 0 || areas.size === 0) return false;
+    if (fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text) return true;
+    console.error('feature-map.generated.json is not up to date: run node commands/measured-readme.cjs');
+    return false;
+  }
+  fs.writeFileSync(OUT, text);
+  const total = [...areas.values()].reduce((n, a) => n + a.features.length, 0);
+  console.log(`wrote ${total} features in ${areas.size} areas`);
+  return problems.length === 0;
+}
+results.push(featureMap());
 
 if (results.includes(false)) process.exit(1);

@@ -221,7 +221,7 @@ out('audit', audit);`,
         kind: 'run',
         logs: false,
         code: `// src/pricing/pricing.events.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { defineLocalEvent } from '@leyyo/app-events';
 
 try {

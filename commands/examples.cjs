@@ -224,6 +224,8 @@ function split(code, id) {
     if (m[1] !== undefined) continue;
     imports.push({ from: m[3] });
     for (const name of m[2].split(',').map((n) => n.trim()).filter((n) => n !== '')) {
+      // Erased by TypeScript; another example of the page may import the same name as a value.
+      if (name.startsWith('type ')) continue;
       imports.push({ name, from: m[3] });
     }
   }
@@ -367,13 +369,13 @@ function requireNatural() {
 /**
  * Runs `leyyo gen` over the compiled part of an example, in a package of its own next to the linked
  * packages, in a process of its own (ts-morph is large): its namespace (`defineNamespace('velo.x')`
- * of the example) in `src/namespace.ts`, as `leyyo new` writes it. Nothing without a namespace.
+ * of the example) in `src/leyyo/namespace.ts`, as `leyyo new` writes it. Nothing without a namespace.
  */
 function genOf(e, ts) {
   const namespace = /^const FQN = defineNamespace\('([^']+)'\);$/m.exec(ts);
   if (namespace === null) return {};
   const dir = path.join(linkedDir, 'gen', e.id);
-  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'src', 'leyyo'), { recursive: true });
   const deps = Object.fromEntries(
     [...new Set([...e.code.matchAll(/from '(@leyyo\/[^']+)'/g)].map((m) => m[1].split('/').slice(0, 2).join('/')))]
       .sort()
@@ -384,15 +386,17 @@ function genOf(e, ts) {
   if (deps['@leyyo/entity'] !== undefined) deps['@leyyo/entity-types'] = '*';
   fs.writeFileSync(
     path.join(dir, 'package.json'),
-    JSON.stringify({ name: '@velo/rentals', version: '1.0.0', type: 'module', dependencies: deps }),
+    // As a library: an application records only the interfaces its handlers reach, merged with the
+    // types of every package, and the page shows the types of the example alone.
+    JSON.stringify({ name: '@velo/rentals', version: '1.0.0', type: 'module', keywords: ['x-be-component'], dependencies: deps }),
   );
   fs.writeFileSync(
-    path.join(dir, 'src', 'namespace.ts'),
+    path.join(dir, 'src', 'leyyo', 'namespace.ts'),
     `import { defineNamespace } from '@leyyo/core';\n\nexport const FQN = defineNamespace('${namespace[1]}');\n`,
   );
   fs.writeFileSync(
     path.join(dir, 'src', `${e.compiled}.ts`),
-    ts.replace(namespace[0], "import { FQN } from './namespace.ts';"),
+    ts.replace(namespace[0], "import { FQN } from './leyyo/namespace.ts';"),
   );
   const manifest = pathToFileURL(path.join(workspaceMap.get('@leyyo/cli-manifest'), 'dist', 'index.js')).href;
   const script = [

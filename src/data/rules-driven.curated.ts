@@ -29,7 +29,7 @@ export const RULES_DRIVEN_SECTIONS: readonly PiiSink[] = [
           'A shop manager could save a 200-character bike title in the back office, and the rider app cut it off, because the app’s DTO said 120 and the back office’s 255. Each kind of field now has its rules in one place, and every DTO writes one word; a person’s name carries `@Pii` with it, so no DTO forgets to mask it.',
         kind: 'run',
         logs: false,
-        code: `import { Field, parseInput, Pii, Preset, ValidationError } from '@leyyo/core';
+        code: `import { Field, parseInput, Pii, Preset, type ValidationError } from '@leyyo/core';
 import { Max, MaxLength, Min, MinLength } from '@leyyo/rule-validator';
 import { Trim } from '@leyyo/rule-pipe';
 

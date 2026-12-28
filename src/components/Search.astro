@@ -1,0 +1,33 @@
+---
+/**
+ * Starlight's search, which also reads the index of the other hosts of the site
+ * (`pagefind.mergeIndex` of astro.config.mjs). When such an index does not answer, the search box
+ * would wait for it without an end, on every host. So each is asked once when the page is idle, and
+ * one that does not answer is left out: the search then finds the pages of the other hosts only.
+ */
+import Default from '@astrojs/starlight/components/Search.astro';
+---
+
+<Default>
+  <slot />
+</Default>
+
+<script>
+  import { pagefindUserConfig } from 'virtual:starlight/pagefind-config';
+
+  /** The search box reads this very list at its first search, so a host taken out here is not asked. */
+  const others = pagefindUserConfig.mergeIndex ?? [];
+  const isThere = (bundlePath: string): Promise<boolean> =>
+    fetch(`${bundlePath}pagefind-entry.json`, { signal: AbortSignal.timeout(3000) }).then(
+      (r) => r.ok,
+      () => false,
+    );
+  const check = async (): Promise<void> => {
+    for (const other of [...others]) {
+      if (!(await isThere(other.bundlePath))) others.splice(others.indexOf(other), 1);
+    }
+  };
+  if (!import.meta.env.DEV) {
+    (window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 1)))(() => void check());
+  }
+</script>

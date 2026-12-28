@@ -1,0 +1,75 @@
+---
+/**
+ * "What each side gives": the features of a measured topic on Leyyo and on NestJS, shown above its
+ * figures, because a count of lines or a time says nothing before a reader knows what it holds
+ * (prd.10.10). The list is the measurements' own (`docs/features/<topic>.json`).
+ */
+import Text from './InlineText.astro';
+import MapMark from './MapMark.astro';
+import { featuresOf } from '../data/measured-reasons';
+
+interface Props {
+  /** A topic of the scoreboard, or `common`: what holds in every topic (prd.10.12). */
+  readonly topic: string;
+  /** Without the sentence above the table. */
+  readonly isPlain?: boolean;
+}
+
+const { topic, isPlain = false } = Astro.props;
+const features = featuresOf(topic);
+const sides = ['leyyo', 'nest'] as const;
+---
+
+{features.length > 0 && (
+  <div class="ly-mf">
+    {topic !== 'common' && !isPlain && (
+      <p>
+        <strong>What each side gives.</strong> Read this before the figures: lines, times and sizes
+        compare only where both sides do the same work.
+      </p>
+    )}
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Leyyo</th>
+          <th>NestJS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {features.map((f) => (
+          <tr>
+            <td>
+              <Text text={f.feature} />
+              <span class="ly-mf-source">
+                <Text text={f.source} />
+              </span>
+            </td>
+            {sides
+              .map((side) => ({ value: f[side], note: f[`${side}Note`] }))
+              .map((c) => (
+                <td>
+                  <MapMark value={c.value} note={c.note} />
+                </td>
+              ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
+<style>
+  .ly-mf table {
+    width: 100%;
+  }
+  .ly-mf td {
+    vertical-align: top;
+    font-size: var(--sl-text-sm);
+  }
+  .ly-mf-source {
+    display: block;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

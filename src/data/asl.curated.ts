@@ -116,7 +116,7 @@ out('berlin', berlin);`,
         kind: 'run',
         logs: false,
         code: `// src/security/user.context.ts
-import { asl, defineAslRules, defineNamespace, DeveloperError } from '@leyyo/core';
+import { asl, defineAslRules, defineNamespace, type DeveloperError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -328,7 +328,7 @@ out('run.result', run.result);`,
         kind: 'run',
         logs: false,
         code: `// src/db/connection.ts
-import { BaseError, callRunner, Container, Inject, Injectable, type CallScoped } from '@leyyo/core';
+import { type BaseError, callRunner, Container, Inject, Injectable, type CallScoped } from '@leyyo/core';
 
 const journal: string[] = []; // what the database saw
 

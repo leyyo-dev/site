@@ -55,7 +55,7 @@ out('found.name', found.name);`,
         kind: 'run',
         logs: false,
         code: `// src/returns/legacy-return.service.ts
-import { defineNamespace, DeveloperError, Fqn } from '@leyyo/core';
+import { defineNamespace, type DeveloperError, Fqn } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

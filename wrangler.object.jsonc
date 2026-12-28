@@ -1,0 +1,15 @@
+// Cloudflare Workers: the pages of the objects and the developer error keys (`/o-…`, `/e-…`), served
+// from object.leyyo.dev as the static assets of the Worker "leyyo-object". `npm run build` writes
+// them next to the site (commands/split.cjs, src/data/hosts.json), so that each of the two stays
+// under Cloudflare's limit of 20,000 files. Deployed with `wrangler deploy -c wrangler.object.jsonc`
+// by a Workers Builds project of its own, never by the site's (README.md, "Publishing").
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "leyyo-object",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist-object",
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "object.leyyo.dev", "custom_domain": true }],
+}

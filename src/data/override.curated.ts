@@ -140,7 +140,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// node_modules/@acme/booking/booking-rules.ts
-import { DeveloperError, Overridable, Overrider } from '@leyyo/core';
+import { type DeveloperError, Overridable, Overrider } from '@leyyo/core';
 
 class BookingRules {
   @Overridable()

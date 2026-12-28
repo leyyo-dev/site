@@ -256,7 +256,7 @@ export class VeloSecurityProvider extends JwtSecurityProvider {
 `;
 
 const BIKES_CONTROLLER = `import { Fqn, Inject } from '@leyyo/core';
-import { Get, HttpList, PageQuery, Post } from '@leyyo/common-http';
+import { Get, HttpList, type PageQuery, Post } from '@leyyo/common-http';
 import { Authenticate, HasPermission, LoadPermissions, Public, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { BikeService } from './bike.service.ts';
@@ -291,7 +291,7 @@ export class BikesController {
 `;
 
 const RECEIPTS_CONTROLLER = `import { Fqn, Inject } from '@leyyo/core';
-import { Get, HttpList, PageQuery } from '@leyyo/common-http';
+import { Get, HttpList, type PageQuery } from '@leyyo/common-http';
 import { Authenticate, HasPermission, LoadPermissions, Resource } from '@leyyo/security';
 import { Controller } from '@leyyo/server';
 import { FQN } from './leyyo/namespace.ts';
@@ -496,7 +496,7 @@ export interface Rental extends NewRental {
 };
 
 const RENTALS_API = `import { Fqn, NotFoundError } from '@leyyo/core';
-import { contract, Get, HttpApi, HttpList, PageQuery, Post, Throws } from '@leyyo/common-http';
+import { contract, Get, HttpApi, type HttpList, type PageQuery, Post, Throws } from '@leyyo/common-http';
 import type { PlainText } from '@leyyo/rule-types';
 import { BikeTakenError } from './errors/bike-taken.error.ts';
 import { FQN } from './leyyo/namespace.ts';

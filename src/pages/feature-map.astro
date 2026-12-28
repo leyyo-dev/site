@@ -1,0 +1,121 @@
+---
+/**
+ * "Feature map" (`/feature-map/`, prd.10.14): every feature of Leyyo with what NestJS gives for it.
+ * This page has the counts, the search over every area and the list of areas; the rows of an area
+ * are on its own page (`/m-<area>/`), since there are thousands of them. The data is
+ * `src/data/feature-map.ts`.
+ */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import FeatureMapFilter from '../components/FeatureMapFilter.astro';
+import Text from '../components/InlineText.astro';
+import LeyyoIdea from '../components/LeyyoIdea.astro';
+import MapMark from '../components/MapMark.astro';
+import {
+  countOf,
+  hrefOf,
+  MAP_AREAS,
+  MAP_FEATURES,
+  MAP_HOW_TO_READ,
+  MAP_SIDES,
+  MAP_VALUES,
+} from '../data/feature-map';
+
+const having = (side: 'leyyo' | 'nest', value: string): number =>
+  MAP_FEATURES.filter((f) => f[side] === value).length;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Feature map',
+    description:
+      'Every feature of Leyyo, area by area, with what NestJS gives for it: what exists, what is partial, what needs a package, what is absent, and what only NestJS has.',
+  }}
+  headings={
+    MAP_AREAS.length === 0
+      ? []
+      : [
+          { depth: 2, slug: 'how-to-read', text: 'How to read it' },
+          { depth: 2, slug: 'search', text: 'Search' },
+          { depth: 2, slug: 'areas', text: 'The areas' },
+          { depth: 2, slug: 'count', text: 'The count' },
+        ]
+  }
+>
+  <p>
+    What each side gives, without a figure: one row for each thing you get, such as a decorator, an
+    option, a check or a command. What was measured is on
+    <a href="/measured-vs-nestjs/">Measured against NestJS</a>.
+  </p>
+  <LeyyoIdea isShort />
+
+  {MAP_AREAS.length === 0 ? (
+    <p>The map is being written; its areas appear here as they are ready.</p>
+  ) : (
+    <>
+      <h2 id="how-to-read">How to read it</h2>
+      <p>
+        <Text text={MAP_HOW_TO_READ} />
+      </p>
+      <p>
+        A row that is wrong is a bug: <a href="/contact/">tell us</a>.
+      </p>
+
+      <h2 id="search">Search</h2>
+      <FeatureMapFilter features={MAP_FEATURES} src="/feature-map.json" />
+
+      <h2 id="areas">The areas</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>Features</th>
+            {MAP_SIDES.map(([, label]) => (
+              <th>{label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {MAP_AREAS.map((a) => (
+            <tr>
+              <td>
+                <a href={hrefOf(a)}>{a.area}</a>
+              </td>
+              <td>{a.features.length}</td>
+              {MAP_SIDES.map(([side]) => (
+                <td>{countOf(a.features, side)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2 id="count">The count</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Value</th>
+            <th>Leyyo</th>
+            <th>NestJS</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MAP_VALUES.map(([value, meaning]) => (
+            <tr>
+              <td>
+                <MapMark value={value} />
+              </td>
+              <td>{having('leyyo', value)}</td>
+              <td>{having('nest', value)}</td>
+              <td>{meaning}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        <strong>This is no score.</strong> The rows follow what Leyyo has, so Leyyo has most of them
+        by the way the map was made. A map that starts from NestJS would look different.
+      </p>
+    </>
+  )}
+</StarlightPage>

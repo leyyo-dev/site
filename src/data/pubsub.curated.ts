@@ -635,7 +635,7 @@ for (const line of app.logs) if (!['leyyo.core.Lifecycle', 'leyyo.core.ProviderP
           'A partner runs its own messaging server, Acme, and Velo must hear its station alerts. What the driver writes; `PubsubMemory` is a complete one to read.',
         kind: 'code',
         code: `// src/pubsub-acme.ts
-import { PubsubBase, PubsubSetup, PubsubUnavailableError, pubsubEnvelope, type PubsubErrorClass, type WireListenOptions, type WireListener, type WireMessage } from '@leyyo/pubsub';
+import { PubsubBase, type PubsubSetup, PubsubUnavailableError, pubsubEnvelope, type PubsubErrorClass, type WireListenOptions, type WireListener, type WireMessage } from '@leyyo/pubsub';
 
 export class PubsubAcme extends PubsubBase<AcmeClient, PubsubAcmeOptions> {
   static create(name?: string): PubsubSetup<PubsubAcme, PubsubAcmeOptions> { /* the setup */ }

@@ -264,7 +264,7 @@ out('email', email);`,
           'A rider types their email with `(at)`. The 422 answer names the field and the rule, never the value, so the wrong address does not come back in the body, nor in the log.',
         kind: 'run',
         code: `// src/leyyo/namespace.ts
-import { defineNamespace, Field, Fqn, Pii, ValidationError, parseInput } from '@leyyo/core';
+import { defineNamespace, Field, Fqn, Pii, type ValidationError, parseInput } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -428,7 +428,7 @@ asl.run('http', () => {
           'Someone on the team wants the user’s email on every trace, to find a rider’s requests faster. A `pii` field written as a span attribute would send it to the tracing vendor, so the rule is refused when it is defined, before the service serves a call.',
         kind: 'run',
         code: `// src/auth/traced-user.context.ts
-import { DeveloperError, defineAslRules, defineNamespace } from '@leyyo/core';
+import { type DeveloperError, defineAslRules, defineNamespace } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

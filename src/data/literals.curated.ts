@@ -19,7 +19,7 @@ export const LITERALS_SECTIONS: readonly PiiSink[] = [
     level: 'build',
     label: 'A literal of your own',
     summary:
-      "A literal is a list of allowed values with an FQN, used instead of an enum: the list is written once, the type is derived from it, and `{Name}Items` is the list to iterate and to check. Why not an enum? Three reasons. First, zero imports: a literal is a type only, callers write the plain string (`'paid'`) and `import type` it, and TypeScript erases that, so in JavaScript the file that uses a literal imports nothing; an enum is an object at run time, so every file that writes `OrderStatus.Paid` imports the enum's module, one more module at the start and a common way into an import cycle. Second, one name per value: an enum has a key and a value (`BikeKind.Cargo` for `cargo`), a literal only `cargo`, which is also what the wire sends and the key of its text. Third, no second list: the type comes from the list, so a check and the type never drift apart. Only the few places that need the list itself (a select box, a check of an outside value) import `{Name}Items`. That is why `leyyo generate` writes literals only, the ESLint config of `leyyo new` forbids enum declarations, and `leyyo doctor` suggests a literal for an enum it finds. Why `{Name}Items` is typed `readonly [BikeKind, ...BikeKind[]]`: a list that is never empty is what `z.enum(...)` and the env field `f.literal(...)` ask for, and it still shows as plain `BikeKind` in hovers. `ITEMS` stays unexported, so nobody reads around the typed list. `defineLiteral` gives the list its FQN, the name a field writes in its type expression and the key its texts are found under. `leyyo generate literal` writes all of it with the texts of each value. The `// leyyo-define:literal` comment tells people and tools that it is a literal, not just any constant array.\n\n**Values are kebab-case.** `leyyo/value-form` of `@leyyo/cli-eslint` warns about a value of another form; a list that must keep one (the codes of a standard) says why, with `// leyyo-define:value-form -- <reason>` above it or a `@see ISO 4217` in its JSDoc, and `leyyo generate literal` (or `enum`) `--reason <text>` writes that line.",
+      "A literal is a list of allowed values with an FQN, used instead of an enum: the list is written once, the type is derived from it, and `{Name}Items` is the list to iterate and to check. Why not an enum? Three reasons. First, zero imports: a literal is a type only, callers write the plain string (`'paid'`) and `import type` it, and TypeScript erases that, so in JavaScript the file that uses a literal imports nothing; an enum is an object at run time, so every file that writes `OrderStatus.Paid` imports the enum's module, one more module at the start and a common way into an import cycle. Second, one name per value: an enum has a key and a value (`BikeKind.Cargo` for `cargo`), a literal only `cargo`, which is also what the wire sends and the key of its text. Third, no second list: the type comes from the list, so a check and the type never drift apart. Only the few places that need the list itself (a select box, a check of an outside value) import `{Name}Items`. That is why `leyyo generate` writes literals only, the ESLint config of `leyyo new` refuses enum declarations (`leyyo/no-enum`), and `leyyo doctor` reports an enum it finds with the `leyyo generate literal` command that replaces it. Why `{Name}Items` is typed `readonly [BikeKind, ...BikeKind[]]`: a list that is never empty is what `z.enum(...)` and the env field `f.literal(...)` ask for, and it still shows as plain `BikeKind` in hovers. `ITEMS` stays unexported, so nobody reads around the typed list. `defineLiteral` gives the list its FQN, the name a field writes in its type expression and the key its texts are found under. `leyyo generate literal` writes all of it with the texts of each value. The `// leyyo-define:literal` comment tells people and tools that it is a literal, not just any constant array.\n\n**Values are kebab-case.** `leyyo/value-form` of `@leyyo/cli-eslint` warns about a value of another form; a list that must keep one (the codes of a standard) says why, with `// leyyo-define:value-form -- <reason>` above it or a `@see ISO 4217` in its JSDoc, and `leyyo generate literal --reason <text>` writes that line.",
     examples: [
       {
         id: 'literals-define',
@@ -119,7 +119,7 @@ export function canRefund(status) {
         kind: 'run',
         logs: false,
         code: `// src/fleet/bike-kind.ts
-import { defineLiteral, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
+import { defineLiteral, defineNamespace, Field, parseInput, type ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -164,7 +164,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/branches/branch-search.ts
-import { ChoiceMismatchError, defineLiteral, defineNamespace, Field, parseInput, ValidationError } from '@leyyo/core';
+import { ChoiceMismatchError, defineLiteral, defineNamespace, Field, parseInput, type ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -317,7 +317,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/riders/profile.dto.ts
-import { Field, parseInput, ValidationError } from '@leyyo/core';
+import { Field, parseInput, type ValidationError } from '@leyyo/core';
 
 class ProfileDto {
   @Field('leyyo.core.LanguageCode')

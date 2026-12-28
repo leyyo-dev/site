@@ -73,6 +73,16 @@ export const COMMAND: CliCommand = {
           '`error`',
           'no module exports `FQN` or `src/leyyo/namespace.ts` to other packages; another package reads an FQN with `getFqn(cls)`; no fix',
         ],
+        [
+          '`leyyo/no-enum`',
+          '`warn`',
+          'a list of values is a literal, not a TypeScript enum: the type of a literal is erased, so who imports it loads no code, and a front end may use it; the message names the `leyyo generate literal` command; `declare enum` and generated code (`gen/`) are left alone; no fix, since every use changes with it (`@leyyo/cli-eslint` 2.0.68)',
+        ],
+        [
+          '`leyyo/prefer-interface`',
+          '`warn`',
+          'a class of an installed package that is used as a type only is imported as the interface the package exports with it (`SlugToolImpl` becomes `SlugTool`), read from `exports` of the manifest it ships; a class that is extended, created or used as a value is left alone; no fix (`@leyyo/cli-eslint` 2.0.68)',
+        ],
         ['`leyyo/max-methods`', '`warn`, 10', 'the public methods of a service (`@Injectable`)'],
         [
           '`leyyo/max-endpoints`',

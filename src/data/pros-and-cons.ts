@@ -794,7 +794,7 @@ export const CONS_ITEMS: readonly ProsItem[] = [
   {
     id: 'versioning',
     title: 'Versions only by media type',
-    text: 'NestJS versions a route by URI, header, media type or a function of its own; leyyo today only by media type, with URI and header versions planned (server-41).',
+    text: 'NestJS versions a route by URI, header, media type or a function of its own; leyyo only by the media type (`Accept: application/json; version=2`), by decision: a client written before versioning never breaks.',
     nest: { kind: 'built-in', name: 'NestJS versioning' },
     href: '/http-server/#versions',
   },

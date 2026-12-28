@@ -1,0 +1,44 @@
+---
+/** The mark of a value (`exists`, `partial`, `package`, `absent`, `unknown`) with its note. */
+import Text from './InlineText.astro';
+
+interface Props {
+  readonly value: string;
+  readonly note?: string | undefined;
+}
+
+const { value, note } = Astro.props;
+---
+
+<span class={`ly-mf-mark ly-mf-${value}`}>{value}</span>
+{note !== undefined && <Text text={note} />}
+
+<style is:global>
+  .ly-mf-mark {
+    display: inline-block;
+    margin-right: 0.35rem;
+    padding: 0 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ly-mf-exists {
+    color: var(--sl-color-green-high);
+    background: var(--sl-color-green-low);
+  }
+  .ly-mf-partial,
+  .ly-mf-package {
+    color: var(--sl-color-orange-high);
+    background: var(--sl-color-orange-low);
+  }
+  .ly-mf-absent {
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
+  }
+  .ly-mf-unknown {
+    color: var(--sl-color-gray-3);
+    border-style: dashed;
+  }
+</style>

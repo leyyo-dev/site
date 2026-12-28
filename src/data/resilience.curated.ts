@@ -216,7 +216,7 @@ out('grpcLike', grpcLike);`,
           'Velo books bikes of a partner company in another city, and the partner’s API answers 503 with a `Retry-After` when it is busy. The first time it asks for 3 ms, which the client waits as it is; the second time it asks for a minute, which is longer than the rider will wait, so the booking fails at once instead. The partner client is a stand-in; its error keeps the header in its params.',
         kind: 'run',
         code: `// src/partners/partner-booking.ts
-import { BaseError, logger, ServiceUnavailableError } from '@leyyo/core';
+import { type BaseError, logger, ServiceUnavailableError } from '@leyyo/core';
 import { retryTool } from '@leyyo/util-retry';
 
 class PartnerBusyError extends ServiceUnavailableError {}
@@ -446,7 +446,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/fleet/fleet.service.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { Retryable } from '@leyyo/util-retry';
 
 class FleetService {

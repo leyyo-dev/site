@@ -66,6 +66,28 @@
         "code": "{\n  \"level\": \"debug\",\n  \"logger\": \"velo.shop.PriceService\",\n  \"message\": \"price table read\"\n}"
       }
     ],
+    "logging-levels-end": [
+      {
+        "label": "before the end",
+        "code": "\"debug\""
+      },
+      {
+        "label": "after the end",
+        "code": "\"info\""
+      },
+      {
+        "label": "log line (debug)",
+        "code": "{\n  \"level\": \"debug\",\n  \"logger\": \"velo.orders.OrderService\",\n  \"message\": \"order read\",\n  \"fields\": {\n    \"branchId\": \"kadikoy\"\n  },\n  \"context\": {\n    \"kind\": \"http\",\n    \"correlationId\": \"…\"\n  }\n}"
+      },
+      {
+        "label": "log line (warn)",
+        "code": "{\n  \"level\": \"warn\",\n  \"logger\": \"leyyo.audit.LogLevels\",\n  \"message\": \"log levels changed\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"source\": \"ota\",\n    \"actor\": \"ops\",\n    \"reason\": \"ticket 4720\",\n    \"changes\": {\n      \"velo.stock.*\": {\n        \"level\": \"debug\",\n        \"expiresAt\": 1798476916149\n      }\n    }\n  }\n}"
+      },
+      {
+        "label": "log line (info)",
+        "code": "{\n  \"level\": \"info\",\n  \"logger\": \"leyyo.audit.LogLevels\",\n  \"message\": \"log levels ended\",\n  \"tags\": [\n    \"audit\"\n  ],\n  \"fields\": {\n    \"source\": \"ota\",\n    \"keys\": [\n      \"velo.stock.*\"\n    ]\n  }\n}"
+      }
+    ],
     "logging-ecs": [
       {
         "label": "a line of the handler",
@@ -93,7 +115,7 @@
       },
       {
         "label": "every field",
-        "code": "{\n  \"@timestamp\": \"date\",\n  \"log.level\": \"keyword\",\n  \"log.logger\": \"keyword\",\n  \"message\": \"match_only_text\",\n  \"ecs.version\": \"keyword\",\n  \"tags\": \"keyword\",\n  \"service.name\": \"keyword\",\n  \"service.version\": \"keyword\",\n  \"service.environment\": \"keyword\",\n  \"cloud.region\": \"keyword\",\n  \"host.hostname\": \"keyword\",\n  \"process.pid\": \"long\",\n  \"process.thread.id\": \"long\",\n  \"process.command\": \"keyword\",\n  \"process.exit.code\": \"long\",\n  \"event.duration\": \"long\",\n  \"event.category\": \"keyword\",\n  \"error.type\": \"keyword\",\n  \"error.code\": \"keyword\",\n  \"error.message\": \"match_only_text\",\n  \"error.stack_trace\": \"text\",\n  \"trace.id\": \"keyword\",\n  \"span.id\": \"keyword\",\n  \"user.id\": \"keyword\",\n  \"organization.id\": \"keyword\",\n  \"messaging.destination.partition.id\": \"long\",\n  \"messaging.destination.name\": \"keyword\",\n  \"messaging.kafka.offset\": \"keyword\",\n  \"messaging.system\": \"keyword\",\n  \"messaging.consumer.group.name\": \"keyword\",\n  \"messaging.message.id\": \"keyword\",\n  \"ctx.kind\": \"keyword\",\n  \"ctx.correlationId\": \"keyword\",\n  \"ctx.contextId\": \"keyword\",\n  \"ctx.contextPath\": \"keyword\",\n  \"ctx.errorGroup\": \"keyword\",\n  \"ctx.errorWhere\": \"keyword\",\n  \"ctx.alreadyLogged\": \"boolean\",\n  \"ctx.truncated\": \"boolean\",\n  \"ctx.fields\": \"text\",\n  \"ctx.params\": \"text\",\n  \"ctx.custom\": \"text\",\n  \"ctx.causes\": \"text\",\n  \"ctx.errorItems\": \"text\",\n  \"ctx.problems\": \"text\",\n  \"code.function.name\": \"keyword\",\n  \"faas.invocation_id\": \"keyword\",\n  \"faas.coldstart\": \"boolean\",\n  \"http.request.method\": \"keyword\",\n  \"http.route\": \"keyword\",\n  \"url.path\": \"keyword\"\n}"
+        "code": "{\n  \"@timestamp\": \"date\",\n  \"log.level\": \"keyword\",\n  \"log.logger\": \"keyword\",\n  \"message\": \"match_only_text\",\n  \"ecs.version\": \"keyword\",\n  \"tags\": \"keyword\",\n  \"service.name\": \"keyword\",\n  \"service.version\": \"keyword\",\n  \"service.environment\": \"keyword\",\n  \"cloud.region\": \"keyword\",\n  \"host.hostname\": \"keyword\",\n  \"process.pid\": \"long\",\n  \"process.thread.id\": \"long\",\n  \"process.command\": \"keyword\",\n  \"process.exit.code\": \"long\",\n  \"event.duration\": \"long\",\n  \"event.category\": \"keyword\",\n  \"error.type\": \"keyword\",\n  \"error.code\": \"keyword\",\n  \"error.message\": \"match_only_text\",\n  \"error.stack_trace\": \"text\",\n  \"trace.id\": \"keyword\",\n  \"span.id\": \"keyword\",\n  \"user.id\": \"keyword\",\n  \"organization.id\": \"keyword\",\n  \"messaging.destination.partition.id\": \"long\",\n  \"messaging.destination.name\": \"keyword\",\n  \"messaging.kafka.offset\": \"keyword\",\n  \"messaging.system\": \"keyword\",\n  \"messaging.consumer.group.name\": \"keyword\",\n  \"messaging.message.id\": \"keyword\",\n  \"ctx.kind\": \"keyword\",\n  \"ctx.correlationId\": \"keyword\",\n  \"ctx.contextId\": \"keyword\",\n  \"ctx.contextPath\": \"keyword\",\n  \"ctx.errorGroup\": \"keyword\",\n  \"ctx.errorWhere\": \"keyword\",\n  \"ctx.alreadyLogged\": \"boolean\",\n  \"ctx.errorOrigin.kind\": \"keyword\",\n  \"ctx.errorOrigin.contextId\": \"keyword\",\n  \"ctx.errorOrigin.correlationId\": \"keyword\",\n  \"ctx.errorOrigin.traceId\": \"keyword\",\n  \"ctx.errorOrigin.spanId\": \"keyword\",\n  \"ctx.truncated\": \"boolean\",\n  \"ctx.fields\": \"text\",\n  \"ctx.params\": \"text\",\n  \"ctx.custom\": \"text\",\n  \"ctx.causes\": \"text\",\n  \"ctx.errorItems\": \"text\",\n  \"ctx.problems\": \"text\",\n  \"code.function.name\": \"keyword\",\n  \"faas.invocation_id\": \"keyword\",\n  \"faas.coldstart\": \"boolean\",\n  \"http.request.method\": \"keyword\",\n  \"http.route\": \"keyword\",\n  \"url.path\": \"keyword\"\n}"
       }
     ],
     "logging-pressure": [

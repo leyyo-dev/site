@@ -593,7 +593,7 @@ await app.stop();
           'A partner stores sensor data in a database of its own, Acme, that speaks a line protocol and SQL. The driver writes only what is about Acme; `TimeseriesMemory` is a complete one to read. Its test runs the shared suite against a real Acme server.',
         kind: 'code',
         code: `// src/acme/timeseries-acme.ts
-import { TimeseriesBase, TimeseriesSetup, TimeseriesUnavailableError, type TimeseriesErrorClass, type TimeseriesParams, type TimeseriesRange, type TimeseriesStampedPoint } from '@leyyo/timeseries';
+import { TimeseriesBase, type TimeseriesSetup, TimeseriesUnavailableError, type TimeseriesErrorClass, type TimeseriesParams, type TimeseriesRange, type TimeseriesStampedPoint } from '@leyyo/timeseries';
 import { AcmeClient, isConnectionLost, toLineProtocol, type AcmeOptions } from 'acme-sensors';
 
 export interface TimeseriesAcmeOptions extends AcmeOptions {}

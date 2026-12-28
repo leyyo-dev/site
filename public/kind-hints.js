@@ -10,14 +10,15 @@
     'c-': 'Environment key',
     'p-': 'Package',
   };
+  // The pages of one kind may be on another host of the site: such a link is absolute.
+  const OWN = /^https:\/\/(?:[a-z]+\.)?leyyo\.dev(?=\/)/;
   const name = (link) => {
+    const path = (link.getAttribute('href') ?? '').replace(OWN, '');
     for (const [prefix, label] of Object.entries(KINDS)) {
-      const href = link.getAttribute('href') ?? '';
-      if (href.startsWith('/' + prefix)) return `${label}: ${link.textContent.trim()}`;
+      if (path.startsWith('/' + prefix)) return `${label}: ${link.textContent.trim()}`;
     }
-    const href = link.getAttribute('href') ?? '';
-    if (href.startsWith('http')) return `Link to another site: ${link.textContent.trim()}`;
-    if (href.startsWith('/')) return `Link to another page of leyyo.dev: ${link.textContent.trim()}`;
+    if (path.startsWith('http')) return `Link to another site: ${link.textContent.trim()}`;
+    if (path.startsWith('/')) return `Link to another page of leyyo.dev: ${link.textContent.trim()}`;
     return undefined;
   };
   const run = () => {

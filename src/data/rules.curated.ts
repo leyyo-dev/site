@@ -26,7 +26,7 @@ export const RULES_SECTIONS: readonly PiiSink[] = [
         kind: 'run',
         logs: false,
         code: `// src/fleet/frame-size.validator.ts
-import { defineNamespace, DeveloperError, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
+import { defineNamespace, DeveloperError, defineValidator, Field, parseInput, type ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -104,7 +104,7 @@ out('problems', problems);`,
           'A partner sends Velo its bookings with a schema of its own library, and Velo’s admin screens are built with a form library that takes a Standard Schema. The partner’s schema is run as it is, with the errors every other input gives; the forms run the rules of the order DTO itself instead of a copy of them. The partner’s schema is written by hand here, as the interface allows.',
         kind: 'run',
         logs: false,
-        code: `import { defineNamespace, Field, Fqn, ValidationError } from '@leyyo/core';
+        code: `import { defineNamespace, Field, Fqn, type ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 import { standardValidator, type StandardSchema } from '@leyyo/rule-standard';
 
@@ -226,7 +226,7 @@ out('redact(rental)', redact(rental)); // what a log line shows`,
         kind: 'run',
         logs: false,
         code: `// src/fleet/frame-no.format.ts
-import { defineFormat, defineNamespace, definePipe, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
+import { defineFormat, defineNamespace, definePipe, defineValidator, Field, parseInput, type ValidationError } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 
@@ -277,7 +277,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/riders/rider.dto.ts
-import { defineGroup, defineNamespace, Field, Groups, parseInput, ValidationError } from '@leyyo/core';
+import { defineGroup, defineNamespace, Field, Groups, parseInput, type ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.shop');
@@ -308,7 +308,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/accounts/sign-up.dto.ts
-import { Field, parseInput, ValidateIf, ValidationError } from '@leyyo/core';
+import { Field, parseInput, ValidateIf, type ValidationError } from '@leyyo/core';
 import { MinLength } from '@leyyo/rule-validator';
 
 class SignUpDto {
@@ -347,7 +347,7 @@ try {
         logs: false,
         compiled: 'booking',
         code: `// src/bookings/booking.dto.ts
-import { defineNamespace, defineValidator, Field, parseInput, ValidationError } from '@leyyo/core';
+import { defineNamespace, defineValidator, Field, parseInput, type ValidationError } from '@leyyo/core';
 import { RequiresAny } from '@leyyo/rule-validator';
 
 const FQN = defineNamespace('velo.shop');
@@ -394,7 +394,7 @@ try {
         logs: false,
         compiled: 'booking',
         code: `// src/bookings/booking.ts
-import { defineNamespace, parseInput, ValidationError } from '@leyyo/core';
+import { defineNamespace, parseInput, type ValidationError } from '@leyyo/core';
 import type { Email, leyyo, PlainText } from '@leyyo/rule-types';
 
 const FQN = defineNamespace('velo.shop');
@@ -430,7 +430,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/rentals/rental.dto.ts
-import { dynamic, Field, parseInput, ValidationError } from '@leyyo/core';
+import { dynamic, Field, parseInput, type ValidationError } from '@leyyo/core';
 import { Max } from '@leyyo/rule-validator';
 
 const rentalSettings = { maxHours: 48 }; // the settings section of rentals

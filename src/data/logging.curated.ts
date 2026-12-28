@@ -190,7 +190,7 @@ PinoWriterProvider.create()
     level: 'scale',
     label: 'Levels per logger, while running',
     summary:
-      "With `@leyyo/log-levels`, a level is set per logger name or per prefix (`velo.shop.*`); the longest match wins. A prefix covers whole parts and its own name too: `velo.shop.*` is the logger `velo.shop` and `velo.shop.PriceService`, not `velo.shops`. It is `nameMatcher` of `@leyyo/core`, the one name rule the watched errors of the hub and the error reports read too. Layers, later wins: the environment (`LOG_LEVELS_RULES`), the code, and over the air from the hub, so one class can be turned to `debug` on every pod of a running service and back again. An OTA change is written before it applies, at `warn` under `leyyo.audit`, which OTA can never silence.\n\n**Levels per call.** A call whose context matches gets a more verbose level in every logger, with no logger name in the rule: `logLevels.setCallLevels([{ when: { tenant: '42' }, level: 'debug', ttlMs: 3_600_000 }])` is debug for the calls of tenant 42. `when` names fields of the `defineAslRules` sets; every condition must hold, and a list of values means one of them. The rules of the code and of OTA need `ttlMs`, at most one day, and are dropped when it ends; those of the environment (`LOG_LEVELS_CALL`) have no end. A call is matched once, the first time one of its lines asks, and of several matching rules the most verbose holds; a rule only ever makes a logger more verbose, and the audit loggers are left out. A rule on a `propagate` field holds in every service the call passes; on another field only in the service that sets it.\n\n**A part of the calls.** `sample` (0 to 1) holds a rule for part of the matching calls: `sample: 0.1` is one call of tenant 42 in ten (`=debug@0.1` in `LOG_LEVELS_CALL`). The call is rolled once (`0000` to `9999`), at the first line a sampled rule matches, where it enters; the roll goes on in `baggage` (`leyyo.log.Call.levelRoll`, four characters), so the services after it take the same decision and a call has one level all the way. A service that gets no roll, or one that is no roll, rolls itself. A call that logs nothing before it leaves is rolled when it leaves, whenever a sampled rule is loaded (`propagation.onOutbound` of `@leyyo/core`), so it never goes on without one.",
+      "With `@leyyo/log-levels`, a level is set per logger name or per prefix (`velo.shop.*`); the longest match wins. A prefix covers whole parts and its own name too: `velo.shop.*` is the logger `velo.shop` and `velo.shop.PriceService`, not `velo.shops`. It is `nameMatcher` of `@leyyo/core`, the one name rule the watched errors of the hub and the error reports read too. Layers, later wins: the environment (`LOG_LEVELS_RULES`), the code, and over the air from the hub, so one class can be turned to `debug` on every pod of a running service and back again. An OTA change is written before it applies, at `warn` under `leyyo.audit`, which OTA can never silence.\n\n**An end for a level.** A level set over the air may be `{ level, expiresAt }` in place of the level, `expiresAt` in milliseconds since the epoch. Each pod ends it by itself at that moment, also while the hub is away, and the layers below apply again. It is a moment and not a duration, so a pod that starts late never moves it; an end that has passed removes the rule of its key. A key holds one OTA rule: an ending rule replaces one without an end, which does not come back. Only OTA takes an end; `setLevels` in code rejects it. `logLevels.levels()` shows the `expiresAt` of a rule, and the types are `EndingLevel` and `OtaLevelPatch`.\n\n**Levels per call.** A call whose context matches gets a more verbose level in every logger: `logLevels.setCallLevels([{ when: { tenant: '42' }, level: 'debug', ttlMs: 3_600_000 }])` is debug for the calls of tenant 42. `when` names fields of the `defineAslRules` sets; every condition must hold, and a list of values means one of them. The rules of the code and of OTA need `ttlMs`, at most one day, and are dropped when it ends; those of the environment (`LOG_LEVELS_CALL`) have no end. A call is matched once, the first time one of its lines asks, and of several matching rules the most verbose holds; a rule only ever makes a logger more verbose, and the audit loggers are left out. A rule on a `propagate` field holds in every service the call passes; on another field only in the service that sets it.\n\n**Only some loggers.** A call rule may name its loggers: `logger: 'velo.orders.*'` next to `when`, a name or a prefix over whole parts, like the keys above. In `LOG_LEVELS_CALL` it comes last: `tenant:42=debug@0.1/velo.orders.*`. Without it, or with `*`, the rule holds for all loggers. Of several matching rules the most verbose still counts, not the longest pattern.\n\n**A part of the calls.** `sample` (0 to 1) holds a rule for part of the matching calls: `sample: 0.1` is one call of tenant 42 in ten (`=debug@0.1` in `LOG_LEVELS_CALL`). The call is rolled once (`0000` to `9999`), at the first line a sampled rule matches, where it enters; the roll goes on in `baggage` (`leyyo.log.Call.levelRoll`, four characters), so the services after it take the same decision and a call has one level all the way. A service that gets no roll, or one that is no roll, rolls itself. A call that logs nothing before it leaves is rolled when it leaves, whenever a sampled rule is loaded (`propagation.onOutbound` of `@leyyo/core`), so it never goes on without one.",
     examples: [
       {
         id: 'logging-levels',
@@ -216,6 +216,46 @@ logLevels.ota.setLevels({ 'velo.shop.PriceService': 'debug' }, { actor: 'ops', r
 prices.debug('price table read'); // written now
 stock.info('stock counted'); // still quiet
 out('rule', logLevels.match('velo.shop.PriceService')); // which rule decided
+logLevels.resetLevels('ota').resetLevels('code'); // hide`,
+      },
+      {
+        id: 'logging-levels-end',
+        title: 'Debug for one shop’s orders, and a level that ends by itself',
+        intro:
+          'Only the Kadikoy shop saw orders go missing, so `debug` was turned on for its calls, and only in the order loggers: the payment lines of the same call stay out. For the stock count, ops set `debug` over the air with an end, so nobody has to remember to turn it off. The end is an hour away in production; here it is a moment, to show what happens after it.',
+        kind: 'run',
+        code: `// src/shop/branch.context.ts
+import { asl, defineAslRules, defineNamespace, logger } from '@leyyo/core';
+import { logLevels } from '@leyyo/log-levels';
+
+const FQN = defineNamespace('velo.shop');
+const branchCtx = defineAslRules<{ branchId: string }>(FQN.of('BranchCtx'), { branchId: 'leyyo.core.PlainText' });
+
+// src/main.ts
+// logLevels.install() ran once at startup, as above
+logLevels.setLevels({ 'velo.*': 'info' });
+logLevels.setCallLevels([
+  { when: { branchId: 'kadikoy' }, logger: 'velo.orders.*', level: 'debug', ttlMs: 3_600_000 },
+]);
+
+const orders = logger.named('velo.orders.OrderService');
+const payments = logger.named('velo.payments.PaymentService');
+
+for (const branchId of ['kadikoy', 'izmir']) {
+  asl.run('http', () => { // what the HTTP server does for every request
+    branchCtx.set('branchId', branchId);
+    orders.debug('order read', { branchId }); // written for kadikoy only
+    payments.debug('payment read', { branchId }); // never: the rule names the order loggers
+  });
+}
+
+// from the central application, on every pod
+const expiresAt = Date.now() + 200; // in production: Date.now() + 3_600_000
+logLevels.ota.setLevels({ 'velo.stock.*': { level: 'debug', expiresAt } }, { actor: 'ops', reason: 'ticket 4720' });
+out('before the end', logLevels.match('velo.stock.CountService').level);
+
+await new Promise((resolve) => setTimeout(resolve, 400));
+out('after the end', logLevels.match('velo.stock.CountService').level); // the rule of the code again
 logLevels.resetLevels('ota').resetLevels('code'); // hide`,
       },
     ],
@@ -903,6 +943,12 @@ export const ECS_FIELD_NOTES: Readonly<Record<string, string>> = {
   'ctx.contextPath': 'The nested calls, joined with `>`.',
   'ctx.errorGroup': 'The error group: `security`, `connection`, `developer`...',
   'ctx.errorWhere': 'The line of the application’s code a developer error points at.',
+  'ctx.errorOrigin.kind': 'The kind of the call that created the error, when another call logs it.',
+  'ctx.errorOrigin.contextId': 'The context id of that call.',
+  'ctx.errorOrigin.correlationId':
+    'Its correlation id: from the line to the call where it went wrong.',
+  'ctx.errorOrigin.traceId': 'Its trace.',
+  'ctx.errorOrigin.spanId': 'Its span.',
   'ctx.alreadyLogged': 'Set when the error was written before; this line has only its head.',
   'ctx.truncated': 'Set when the line was cut to the limits.',
   'ctx.fields': 'The fields of the line, as a JSON text.',
@@ -949,7 +995,7 @@ export const LOG_ENV_NOTES: Readonly<Record<string, { initial: string; text: str
   LOG_MAX_LINE: { initial: '65536', text: 'Characters of the fields of a line as JSON.' },
   LOG_LEVELS_CALL: {
     initial: 'none',
-    text: 'Levels for the calls that match fields of the context: `tenant:42|44=debug;user.id:7,tenant:42=trace@0.5` (`@0.5` holds a rule for half of the matching calls). These rules have no end.',
+    text: 'Levels for the calls that match fields of the context: `tenant:42|44=debug;user.id:7,tenant:42=trace@0.5` (`@0.5` holds a rule for half of the matching calls); a logger name or prefix comes last and keeps the rule to it (`tenant:42=debug/velo.orders.*`). These rules have no end.',
   },
   LOG_LEVELS_RULES: {
     initial: 'none',

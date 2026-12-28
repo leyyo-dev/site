@@ -29,7 +29,7 @@ export const PITFALLS_SECTIONS: readonly PiiSink[] = [
         kind: 'run',
         logs: false,
         code: `// src/returns/return.worker.ts
-import { BaseError, Container, Injectable, Lifecycle, OnDrain, OnServe, OnShutdown, Registry } from '@leyyo/core';
+import { type BaseError, Container, Injectable, Lifecycle, OnDrain, OnServe, OnShutdown, Registry } from '@leyyo/core';
 
 const journal: string[] = [];
 
@@ -121,7 +121,7 @@ out('journal', [...journal]);`,
         kind: 'run',
         logs: false,
         code: `// src/stations/station-feed.ts
-import { BaseError, Container, Injectable, Lifecycle, OnServe, Registry, type HookCall } from '@leyyo/core';
+import { type BaseError, Container, Injectable, Lifecycle, OnServe, Registry, type HookCall } from '@leyyo/core';
 
 const journal: string[] = [];
 
@@ -286,7 +286,7 @@ out('seen', seen);`,
         kind: 'run',
         logs: false,
         code: `// src/billing/invoice.client.ts
-import { BaseError, Container, defineNamespace, inject, Injectable, Lifecycle, OnBootstrap, Registry, token } from '@leyyo/core';
+import { type BaseError, Container, defineNamespace, inject, Injectable, Lifecycle, OnBootstrap, Registry, token } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.billing');
 const ACCOUNTING_URL = token<string>(FQN.of('AccountingUrl'));

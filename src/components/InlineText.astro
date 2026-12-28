@@ -1,0 +1,12 @@
+---
+/** A text with its `code` parts, inside a sentence of the page. */
+import { partsOf } from './inline';
+
+interface Props {
+  readonly text: string;
+}
+
+const parts = partsOf(Astro.props.text);
+---
+
+{parts.map((p) => (p.isCode ? <code>{p.text}</code> : p.text))}

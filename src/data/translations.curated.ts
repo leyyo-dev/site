@@ -900,7 +900,7 @@ PUT /leyyo/i18n/resources/velo.shop.Helmet/h-7   { "values": { "name": { "en": "
         kind: 'run',
         logs: false,
         code: `// test/support/bike-texts.ts
-import { DeveloperError, testResets } from '@leyyo/core';
+import { type DeveloperError, testResets } from '@leyyo/core';
 import { i18nResolver } from '@leyyo/i18n';
 import { i18nClient } from '@leyyo/i18n-client';
 import { i18nReaderOf } from '@leyyo/i18n-client/testing';

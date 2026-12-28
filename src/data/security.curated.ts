@@ -326,7 +326,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/fleet/fleet.controller.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Gate, gates, RequireScope } from '@leyyo/security';
@@ -744,7 +744,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/rentals/rental.gates.ts
-import { DeveloperError, Injectable } from '@leyyo/core';
+import { type DeveloperError, Injectable } from '@leyyo/core';
 import { Post } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, Gate, GateHandler } from '@leyyo/security';
@@ -1070,7 +1070,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/main.ts
-import { DeveloperError, pipeline, registry } from '@leyyo/core';
+import { type DeveloperError, pipeline, registry } from '@leyyo/core';
 import { Get } from '@leyyo/common-http';
 import { Controller, HttpServerHost } from '@leyyo/server';
 import { Authenticate, AuthorizeQuery, type RecordSubject } from '@leyyo/security';

@@ -29,7 +29,7 @@ export const DEV_ERRORS_SECTIONS: readonly PiiSink[] = [
         kind: 'run',
         logs: false,
         code: `// src/main.ts
-import { DeveloperError, logger, renderText } from '@leyyo/core';
+import { type DeveloperError, logger, renderText } from '@leyyo/core';
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
 
 const lines = logger.$testCapture(); // hide
@@ -238,7 +238,7 @@ rmSync(project, { recursive: true });
           'Velo’s catalog package is used by three teams, and its most common support question was a misspelt unit name. Its error now names the unit that was asked for and lists the right ones, and a shelf that asks for no unit gets a warning (the log line below) the team can silence with `@Suppress` if it is meant.',
         kind: 'run',
         logs: false,
-        code: `import { DeveloperError, developerWarnings, logger, setupError } from '@leyyo/core';
+        code: `import { type DeveloperError, developerWarnings, logger, setupError } from '@leyyo/core';
 
 const lines = logger.$testCapture(); // hide
 // packages/catalog/src/units.ts
@@ -292,7 +292,7 @@ out('the log', lines.map(({ level, logger: name, message, error }) => ({ level, 
           'The monthly report module is loaded only when finance opens it, and someone put `@Nightly` on a class that is not a `@Job`. Before the start it would stop the service; once the service runs, only the load of that report fails, as a `LateSetupError` with the same key, so a search of the logs finds both. `registry.check()` is what the start runs, and what a load on demand runs later.',
         kind: 'run',
         logs: false,
-        code: `import { Container, defineNamespace, DeveloperError, Lifecycle, registry, Registry } from '@leyyo/core';
+        code: `import { Container, defineNamespace, type DeveloperError, Lifecycle, registry, Registry } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

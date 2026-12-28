@@ -321,7 +321,9 @@ const GLOBAL_CLI = `npm i -g @leyyo/cli-runner`;
   <p>
     The <code>review</code> of the log line: a Leyyo log message is a fixed sentence and the
     variable parts are fields, so the support desk can search for every <code>product created</code>{' '}
-    and filter by <code>id</code>.
+    and filter by <code>id</code>. In the same file the DTO becomes an <code>import type</code>, as{' '}
+    <code>leyyo doctor</code> asks: NestJS needed the class at run time to read the parameter's
+    type, and here the service only names it.
   </p>
   <Code
     code={file('tn-resolve', 'src/products.service.ts')}

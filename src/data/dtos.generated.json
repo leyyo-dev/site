@@ -3,7 +3,7 @@
     "dtos-basics": [
       {
         "label": "booked.body",
-        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"RentalDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.lines[0].hours, got string\",\n      \"params\": {\n        \"path\": \"$.lines[0].hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798452045907,\n  \"correlation\": \"2742bc1e-6b53-47ae-8cb9-88bcc0381720\"\n}"
+        "code": "{\n  \"name\": \"leyyo.core.ValidationError\",\n  \"message\": \"Input is not valid\",\n  \"params\": {\n    \"type\": \"RentalDto\"\n  },\n  \"items\": [\n    {\n      \"name\": \"leyyo.core.TypeMismatchError\",\n      \"message\": \"Expected leyyo.core.Integer at $.lines[0].hours, got string\",\n      \"params\": {\n        \"path\": \"$.lines[0].hours\",\n        \"expected\": \"leyyo.core.Integer\",\n        \"actual\": \"string\"\n      }\n    }\n  ],\n  \"status\": 422,\n  \"time\": 1798476595537,\n  \"correlation\": \"dd10e17e-60f2-4bf6-9b09-42e8cccdbe1c\"\n}"
       },
       {
         "label": "refused.status",

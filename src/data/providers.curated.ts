@@ -92,7 +92,7 @@ out('provider.report()', provider.report());`,
         kind: 'run',
         logs: false,
         code: `// src/stock/stock.client.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { HttpClient } from '@leyyo/http';
 
 const tokenProvider = () => 'eyJ-token'; // hide
@@ -127,7 +127,7 @@ const local = new HttpClient({ baseUrl: 'http://localhost:8040', tokenProvider }
         logs: false,
         code: `// src/main.ts
 import { connections, Container, Lifecycle, Registry } from '@leyyo/core';
-import { cache, CacheHost, CacheUnavailableError } from '@leyyo/cache';
+import { cache, CacheHost, type CacheUnavailableError } from '@leyyo/cache';
 import { CacheRedis } from '@leyyo/cache-redis';
 
 CacheRedis.create('sessions').configure({ url: 'redis://127.0.0.1:1', prefix: 'velo' }).optional().attach();
@@ -154,7 +154,7 @@ await app.stop(); // hide`,
         kind: 'run',
         logs: false,
         code: `// src/main.ts
-import { BaseError, Container, Lifecycle, Registry } from '@leyyo/core';
+import { type BaseError, Container, Lifecycle, Registry } from '@leyyo/core';
 import { CacheHost } from '@leyyo/cache';
 import { CacheRedis } from '@leyyo/cache-redis';
 
@@ -237,7 +237,7 @@ out('transportPolicy.exceptions()', transportPolicy.exceptions());`,
         kind: 'run',
         logs: false,
         code: `// src/tariffs/tariff.client.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { config } from '@leyyo/core'; // hide
 import { HttpClient } from '@leyyo/http';
 
@@ -263,7 +263,7 @@ try {
 //     - { name: TRANSPORT_TRUSTED_REASON, value: 'service mesh mTLS (Istio)' }
 
 // src/main.ts
-import { config, DeveloperError, transportPolicy } from '@leyyo/core';
+import { config, type DeveloperError, transportPolicy } from '@leyyo/core';
 import { HttpClient } from '@leyyo/http';
 
 // hide-start
@@ -300,7 +300,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/mail/mail.service.ts
-import { Container, DeveloperError, Injectable } from '@leyyo/core';
+import { Container, type DeveloperError, Injectable } from '@leyyo/core';
 import { StdoutWriterProvider } from '@leyyo/log-stdout';
 
 @Injectable()
@@ -407,7 +407,7 @@ out('(news as ConsoleSms).native', (news as ConsoleSms).native);`,
         kind: 'run',
         logs: false,
         code: `// an SMS gateway driver: src/gateway.host.ts
-import { BaseError, connections, ServiceUnavailableError } from '@leyyo/core';
+import { type BaseError, connections, ServiceUnavailableError } from '@leyyo/core';
 
 let isServerUp = false; // hide
 const receipts = { isListening: false, listen: async () => { receipts.isListening = true; } }; // hide
@@ -457,7 +457,7 @@ connections.stop('sms-gateway'); // at shutdown`,
         kind: 'run',
         logs: false,
         code: `// an SMS gateway driver: src/gateway.host.ts
-import { DeveloperError, transportPolicy, type TransportInsecure, type TransportVerdict } from '@leyyo/core';
+import { type DeveloperError, transportPolicy, type TransportInsecure, type TransportVerdict } from '@leyyo/core';
 
 interface GatewayOptions {
   host: string;
@@ -509,7 +509,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// an SMS gateway package: src/sms-gateway.setup.ts
-import { attachGuard, DeveloperError, setupChecks } from '@leyyo/core';
+import { attachGuard, type DeveloperError, setupChecks } from '@leyyo/core';
 
 class SmsGatewaySetup {
   private _sender: string | undefined;

@@ -178,7 +178,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/main.ts: the US region's variables
-import { config, ConfigLoadError, envSource } from '@leyyo/core';
+import { config, type ConfigLoadError, envSource } from '@leyyo/core';
 
 try {
   config.load({
@@ -293,7 +293,7 @@ out('config.isEnabled(CacheConfig)', config.isEnabled(CacheConfig));`,
         kind: 'run',
         logs: false,
         code: `// src/payments/payments.config.ts
-import { ClearEnv, Config, config, ConfigLoadError, defineNamespace, envSource, Field, Secret } from '@leyyo/core';
+import { ClearEnv, Config, config, type ConfigLoadError, defineNamespace, envSource, Field, Secret } from '@leyyo/core';
 
 const FQN = defineNamespace('velo.shop');
 

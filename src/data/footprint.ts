@@ -1,6 +1,6 @@
 /**
  * The numbers of the page "Install footprint" (`/footprint/`), in one place so a new measure
- * changes only this file. The sizes come from the footprint suite of nest-vs-leyyo-mono (2026-12-27); the cold starts by the same suite, alone on a quiet machine (2026-12-27, core 2.0.319): two
+ * changes only this file. The sizes come from the footprint suite of vs-nest-mono (2026-12-27); the cold starts by the same suite, alone on a quiet machine (2026-12-27, core 2.0.319): two
  * equal apps, twenty cold starts each, alternating. `COLD_START` holds the numbers of the page "Cold start" (`/cold-start/`).
  *
  * Plain TypeScript, so the build and the commands read it as it is.
@@ -18,7 +18,7 @@ export interface FootprintSide {
   readonly first200: string;
 }
 
-/** The day the sizes were measured, and what with (nest-vs-leyyo-mono, footprint). */
+/** The day the sizes were measured, and what with (vs-nest-mono, footprint). */
 export const FOOTPRINT_SIZES_MEASURED = '2026-12-27';
 export const FOOTPRINT_SIZES_ON =
   '`@leyyo/create` 2.0.125 with `@leyyo/core` 2.0.317, and `@nestjs/cli` 12.1.0 with `@nestjs/core` 12.7.6';

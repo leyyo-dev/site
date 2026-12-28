@@ -319,8 +319,13 @@ export class ShopConfig {
 }
 `;
 
-/** The review of the log line: a fixed sentence, the id in the fields. */
+/** The type import the lint asks for, and the review of the log line: a fixed sentence, the id in the fields. */
 const SERVICE_EDIT = edit('src/products.service.ts', [
+  // Only a type here: `import type` costs nothing when the service starts.
+  [
+    "^import \\{ CreateProductDto \\} from './create-product.dto.ts';$",
+    "import type { CreateProductDto } from './create-product.dto.ts';",
+  ],
   [
     '^ *// leyyo-convert#\\d+:start review log-message\\n(?: *// >.*\\n)+ *this\\.logger\\.info\\(`product \\$\\{id\\} created`\\);\\n *// leyyo-convert#\\d+:end\\n',
     "    this.logger.info('product created', { id });\n",

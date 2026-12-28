@@ -103,7 +103,7 @@ out("textCase.detect('RENTAL_ENDED')", textCase.detect('RENTAL_ENDED')); // for 
         kind: 'run',
         logs: false,
         code: `// src/catalog/bike-model.dto.ts
-import { Field, parseInput, ValidationError } from '@leyyo/core';
+import { Field, parseInput, type ValidationError } from '@leyyo/core';
 import { IsCase, ToCase } from '@leyyo/text-case';
 import { IsSlug, ToSlug } from '@leyyo/text-slug';
 
@@ -150,7 +150,7 @@ try {
         kind: 'run',
         logs: false,
         code: `// src/exports/export-names.ts
-import { DeveloperError } from '@leyyo/core';
+import type { DeveloperError } from '@leyyo/core';
 import { textCase, type CaseType } from '@leyyo/text-case';
 
 const fileCase = 'dotted' as CaseType; // from the config, so TypeScript can't check it

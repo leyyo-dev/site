@@ -10,14 +10,29 @@ import { Code } from '@astrojs/starlight/components';
 import { partsOf } from '../components/inline';
 import Kind from '../components/Kind.astro';
 import SeeAlso from '../components/SeeAlso.astro';
+import LeyyoIdea from '../components/LeyyoIdea.astro';
+import MeasuredFeatures from '../components/MeasuredFeatures.astro';
+import OneSidedTable from '../components/OneSidedTable.astro';
 import MeasuredScoreboard from '../components/MeasuredScoreboard.astro';
-import SCOREBOARD from '../data/measured-scoreboard.generated.json';
+import { isChosen, MEASURED_ROWS } from '../data/measured-reasons';
 import { MEASURED_TOPICS, MEASURED_VERDICTS } from '../data/measured-vs-nestjs';
+import { LEYYO_BUILT_IN, ONLY_LEYYO, ONLY_NEST } from '../data/one-sided';
 
 const inline = (text: string) => partsOf(text);
 const scenarios = MEASURED_TOPICS.flatMap((t) => t.scenarios);
 const countOf = (verdict: keyof typeof MEASURED_VERDICTS): number =>
   scenarios.filter((s) => s.verdict === verdict).length;
+/** The scoreboard topics shown in each section of this page, by the id of the section. */
+const topicsOf = (id: string): readonly string[] => [
+  ...new Set(
+    MEASURED_ROWS.filter((r) => r.page === `/measured-vs-nestjs/#${id}`).map((r) => r.topic),
+  ),
+];
+/** The topics without a page: their rows are shown here, so none is only a count. */
+const pageless = [
+  ...new Map(MEASURED_ROWS.filter((r) => r.page === null).map((r) => [r.topic, r.title])),
+];
+const hasChosen = MEASURED_ROWS.some(isChosen);
 const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e) => e.test);
 ---
 
@@ -28,12 +43,16 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
       'The same web shop on NestJS 12 and on leyyo, the same requests sent to both, and what each answered: the pitfalls that held, the ones that did not, and where NestJS is ahead.',
   }}
   headings={[
-    ...(SCOREBOARD.rows.length > 0
-      ? [
-          { depth: 2, slug: 'scoreboard', text: 'The scoreboard' },
-          { depth: 3, slug: 'nestjs-ahead', text: 'Where NestJS is clearly ahead' },
-        ]
-      : []),
+    { depth: 2, slug: 'idea', text: 'The idea behind Leyyo' },
+    { depth: 3, slug: 'every-topic', text: 'What Leyyo does in every topic' },
+    { depth: 2, slug: 'scoreboard', text: 'The scoreboard' },
+    { depth: 3, slug: 'nestjs-ahead', text: 'Where NestJS is clearly ahead' },
+    ...(hasChosen ? [{ depth: 3, slug: 'chosen-prices', text: 'Prices Leyyo chose' }] : []),
+    { depth: 3, slug: 'other-topics', text: 'Topics without a page of their own' },
+    { depth: 2, slug: 'one-side', text: 'What only one side has' },
+    { depth: 3, slug: 'only-leyyo', text: 'Only in Leyyo' },
+    { depth: 3, slug: 'only-nestjs', text: 'Only in NestJS' },
+    { depth: 3, slug: 'with-a-package', text: 'In Leyyo, and in NestJS with a package' },
     { depth: 2, slug: 'how', text: 'How it was measured' },
     { depth: 2, slug: 'results', text: 'The results at a glance' },
     ...MEASURED_TOPICS.flatMap((t) => [
@@ -51,13 +70,27 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
     places leyyo had a defect, one fixed since; the page shows both.
   </p>
 
-  {SCOREBOARD.rows.length > 0 && (
+  <h2 id="idea">The idea behind Leyyo</h2>
+  <LeyyoIdea />
+  <h3 id="every-topic">What Leyyo does in every topic</h3>
+  <p>
+    These hold in every topic below, so no single table shows them, and they are the most common
+    reason of a few more lines or some more time.
+  </p>
+  <MeasuredFeatures topic="common" />
+  <p>
+    <a href="/feature-map/">The feature map</a> lists every feature of Leyyo, with what NestJS gives
+    for it.
+  </p>
+
+  {MEASURED_ROWS.length > 0 && (
     <>
       <h2 id="scoreboard">The scoreboard</h2>
       <p>
         Every measured topic in one line, heaviest first: in how many of its criteria each side came
-        out ahead, and by how much. Each topic links to its page, which opens with its criteria one
-        by one, the figure that decided each, and then the measurement in full.
+        out ahead, and by how much. Each topic links to its page, which opens with what each side
+        gives, then its criteria one by one with the figure and the reason behind it, and then the
+        measurement in full.
       </p>
       <MeasuredScoreboard />
       <h3 id="nestjs-ahead">Where NestJS is clearly ahead</h3>
@@ -65,11 +98,45 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
         Every criterion in which NestJS came out ahead by a large margin, heaviest first, with its
         topic and the figure that decided it. The list is read from the scoreboard, so it changes
         with every measurement: a row that Leyyo fixed after it was measured stays here until it is
-        measured again.
+        measured again. A price Leyyo chose is in the next list instead.
       </p>
-      <MeasuredScoreboard nestAhead />
+      <MeasuredScoreboard nestAhead isPlain />
+      {hasChosen && (
+        <>
+          <h3 id="chosen-prices">Prices Leyyo chose</h3>
+          <p>
+            Rows whose difference comes from a design decision of Leyyo, large or small, each with
+            what it buys. If you don't need what it buys, read the row as NestJS ahead.
+          </p>
+          <MeasuredScoreboard chosen isPlain />
+        </>
+      )}
+      <h3 id="other-topics">Topics without a page of their own</h3>
+      <p>These have no page yet, so their rows are here.</p>
+      {pageless.map(([topic, title]) => (
+        <>
+          <h4>{title}</h4>
+          <MeasuredFeatures topic={topic} />
+          <MeasuredScoreboard topic={topic} isPlain />
+        </>
+      ))}
     </>
   )}
+
+  <h2 id="one-side">What only one side has</h2>
+  <p>
+    A row needs an answer on both sides, so what one framework does not have is in no figure above.
+    Here it is: {ONLY_LEYYO.length} things only Leyyo has, {ONLY_NEST.length} only NestJS has, and{' '}
+    {LEYYO_BUILT_IN.length} that Leyyo has itself and NestJS through a package. They are counted
+    apart from the measured rows. Checked against the packages of NestJS 12.6; tell us when one of
+    them is wrong.
+  </p>
+  <h3 id="only-leyyo">Only in Leyyo</h3>
+  <OneSidedTable items={ONLY_LEYYO} side="Leyyo" />
+  <h3 id="only-nestjs">Only in NestJS</h3>
+  <OneSidedTable items={ONLY_NEST} side="NestJS" />
+  <h3 id="with-a-package">In Leyyo, and in NestJS with a package</h3>
+  <OneSidedTable items={LEYYO_BUILT_IN} side="Leyyo" />
 
   <h2 id="how">How it was measured</h2>
   <ul>
@@ -109,10 +176,9 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
     </li>
     <li>
       The code is excerpted from the two applications. Both, the suite and every measured run are
-      public:{' '}
-      <a href="https://github.com/leyyo-dev/nest-vs-leyyo-mono">leyyo-dev/nest-vs-leyyo-mono</a>.
-      Each topic is a folder under <code>workspaces/</code> with the NestJS application, the leyyo
-      one and the suite that sends both the same requests.
+      public: <a href="https://github.com/leyyo-dev/vs-nest-mono">leyyo-dev/vs-nest-mono</a>. Each
+      topic is a folder under <code>workspaces/</code> with the NestJS application, the leyyo one
+      and the suite that sends both the same requests.
     </li>
   </ul>
   <p>
@@ -161,6 +227,12 @@ const testsOf = (s: (typeof scenarios)[number]): string[] => s.exchanges.map((e)
           <a href="/measured-lazy-loading/">Lazy loading, measured against NestJS</a>.
         </p>
       )}
+      {topicsOf(t.id).map((topic) => (
+        <>
+          <MeasuredFeatures topic={topic} />
+          <MeasuredScoreboard topic={topic} isPlain />
+        </>
+      ))}
       {t.scenarios.map((s) => (
         <article class="ly-mv-card">
           <h3 id={s.id}>{s.title}</h3>
