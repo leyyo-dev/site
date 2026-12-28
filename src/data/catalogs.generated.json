@@ -3199,6 +3199,17 @@
       ]
     },
     {
+      "name": "TaskCalendarUnavailableError",
+      "fqn": "leyyo.flow.engine.TaskCalendarUnavailableError",
+      "package": "@leyyo/flow-engine",
+      "parent": "@leyyo/core/BaseError",
+      "message": "The calendar {{name}} is not available in revision {{revision}}",
+      "params": [
+        "name",
+        "revision"
+      ]
+    },
+    {
       "name": "TaskChangedError",
       "fqn": "leyyo.flow.engine.TaskChangedError",
       "package": "@leyyo/flow-engine",
@@ -49926,6 +49937,21 @@
       "params": [
         "user",
         "id"
+      ]
+    },
+    {
+      "fqn": "leyyo.flow.engine.TaskCalendarUnavailableError",
+      "kind": "error",
+      "name": "TaskCalendarUnavailableError",
+      "package": "@leyyo/flow-engine",
+      "repo": "flow-mono",
+      "source": "workspaces/engine/src/errors/task-calendar-unavailable.error.ts",
+      "line": 8,
+      "parent": "@leyyo/core/BaseError",
+      "message": "The calendar {{name}} is not available in revision {{revision}}",
+      "params": [
+        "name",
+        "revision"
       ]
     },
     {

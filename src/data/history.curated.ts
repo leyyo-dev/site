@@ -429,7 +429,7 @@ try {
     principles: ['privacy-by-design', 'separation-of-concerns'],
     label: 'Who read which records',
     summary:
-      'A history tells who changed a record; for health records, salaries or customers a product may also have to tell who looked at it. Since `@leyyo/entity` 2.0.154 a reader of reads is declared like a history, for the entities where it matters: `entities.hook({ reads: {} }, { models: [Patient, Salary] })`, or `entities.hook({ reads: { except: [Country] } })` for every entity but some. Off by default: without such a reader nothing is kept. The repositories then write who read which records to the outbox, and the product keeps them as it keeps a history, in a consumer of its own.\n\n**One event holds many reads** (`{entity}.records-read`, `EntityReadsData`): `{ kind, ids, by, at, address, permission, isolation, correlationId }`, where `kind` is `record` (by ids or a unique value), `list`, `report` (no record shown) or `raw`. `by.source` names the route (`GET /patients/:id`), `address` is what `entityContext.use({ address })` reads, and `permission` what `entityContext.use({ permission })` reads. What counts: `find`, `get`, `getMany`, `findBy`, `getBy`, `list`, `report`, `raw` and the same of `across()`. A list is one read with the ids it showed, never one per record; a record asked several times in one call is one read; one that was not found, or that the caller may not read, is none, and neither are `exists`, refs, lookups and the repository’s own reads. `await entities.withoutReads(() => ...)` leaves out a route or a job that shows the records to no one.\n\n**Never a value.** Of a filter only the names of its fields go, and whether there was a search text, since the email someone looked for is personal too. The ids, the user and the address are personal data all the same: the product says how long it keeps them.\n\n**A read never waits for its trace.** Reads are kept in the process and written together after a second (at once from 500 on), and when the application stops. A store that takes no write fails no read: they are tried again every 5 s, the newest 10,000 of an entity are kept, and lost ones are logged. A process that is killed loses the reads of its last second, so this is a record of use, not a gate. The outbox collection is made by the schema step once a reader is declared (`leyyo run entity.schema`).',
+      'A history tells who changed a record; for health records, salaries or customers a product may also have to tell who looked at it. Since `@leyyo/entity` 2.0.154 a reader of reads is declared like a history, for the entities where it matters: `entities.hook({ reads: {} }, { models: [Patient, Salary] })`, or `entities.hook({ reads: { except: [Country] } })` for every entity but some. Off by default: without such a reader nothing is kept. The repositories then write who read which records to the outbox, and the product keeps them as it keeps a history, in a consumer of its own.\n\n**One event holds many reads** (`{entity}.records-read`, `EntityReadsData`): `{ kind, ids, by, at, address, permission, isolation, correlationId }`, where `kind` is `record` (by ids or a unique value), `list`, `report` (no record shown) or `raw`. `by.source` names the route (`GET /patients/:id`), `address` is what `entityContext.use({ address })` reads, and `permission` what `entityContext.use({ permission })` reads. What counts: `find`, `get`, `getMany`, `findBy`, `getBy`, `list`, `report`, `raw` and the same of `across()`. A list is one read with the ids it showed, never one per record; a record asked several times in one call is one read; one that was not found, or that the caller may not read, is none, and neither are `exists`, refs, lookups and the repository’s own reads. `await entities.withoutReads(() => ...)` leaves out a route or a job that shows the records to no one.\n\n**Never a value.** Of a filter only the names of its fields go, and whether there was a search text, since the email someone looked for is personal too. The ids, the user and the address are personal data all the same: the product says how long it keeps them.\n\n**A read never waits for its trace.** Reads are kept in the process and written together after a second (at once from 500 on), and when the application stops. A store that takes no write fails no read: they are tried again every 5 s, the newest 10,000 of an entity are kept, and lost ones are counted. This is a record of use, not a gate. The outbox collection is made by the schema step once a reader is declared (`leyyo run entity.schema`).\n\n**Are the reads being written?** A trail with a gap nobody noticed is worse than none, so the reads that wait tell their health without the log. `entities.readsHealth()` answers `{ entity, waiting, oldestAgeMs?, failedWrites, lost, isFailing }` for each entity, and a hook with `readsHealth(health)` is called when a write fails, when reads are lost and when a write works again. Four metrics say the same, with the entity as their only label: `entity_reads_waiting`, `entity_reads_oldest_seconds` (both as of the last try to write), `entity_reads_write_failures_total` and `entity_reads_lost_total`. None tells an id, a user or a filter.\n\n**Two kinds of loss.** A known one is in `lost`: reads past the 10,000, or still waiting at a stop while no store takes them. After an overflow the next event the process writes says it too (`EntityReadsData.lost`), so the trail itself shows the gap. An unknown one is what a killed process still held, usually the reads of its last second, and no count has it. Look for a pod that ended while its `entity_reads_waiting` was above 0; that last value is an estimate, not a count.',
     examples: [
       {
         id: 'history-reads',
@@ -446,6 +446,29 @@ entityContext.use({ address: () => caller.ip }); // where a read came from
 
 // a nightly export that shows the records to no one
 await entities.withoutReads(() => exportPatients());`,
+      },
+      {
+        id: 'history-reads-health',
+        title: 'The outbox was down, and nobody knew the trail had a gap',
+        intro:
+          'The database of the outbox refused writes for an hour. The clinic went on working, as it should, but the auditors later found patients without a single read that hour. Now the on-call is told when writing starts to fail, when reads are lost and when it works again.',
+        source:
+          'entity-mono workspaces/base/README.md, "Who read what" (entity-t1224 to entity-t1227)',
+        kind: 'code',
+        result:
+          'The first failed write calls the hook with `isFailing: true`, the first one that works again with `isFailing: false`; `lost` above its last value means the trail has a gap of that many reads.',
+        code: `// clinic service, src/main.ts
+entities.hook(
+  {
+    reads: {},
+    readsHealth: ({ entity, waiting, lost, isFailing }) =>
+      log.warn(isFailing ? 'reads are not written' : 'reads are written again', { entity, waiting, lost }),
+  },
+  { models: [Patient] },
+);
+
+// GET /admin/reads-health
+return entities.readsHealth();`,
       },
     ],
     nest: 'An interceptor of your own that logs the ids of each answer, with the user and the route; a list, a filter and a failed read are told apart by hand.',

@@ -19922,35 +19922,35 @@
                   "name": "without a reader no read is kept; one declared for an entity keeps only its own",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/reads.test.ts",
-                  "line": 78
+                  "line": 94
                 },
                 {
                   "id": "entity-t1190",
                   "name": "a list is one read with the ids it showed and the names of its filters, never a value",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/reads.test.ts",
-                  "line": 106
+                  "line": 122
                 },
                 {
                   "id": "entity-t1191",
                   "name": "a record asked again in one call is one read; a missing one, a check of existence and what runs in withoutReads are none",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/reads.test.ts",
-                  "line": 116
+                  "line": 132
                 },
                 {
                   "id": "entity-t1192",
                   "name": "a read never waits for its trace: reads are written together a second later",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/reads.test.ts",
-                  "line": 132
+                  "line": 148
                 },
                 {
                   "id": "entity-t1193",
                   "name": "a store that takes no write fails no read, and the reads are written once it does",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/reads.test.ts",
-                  "line": 147
+                  "line": 163
                 }
               ]
             },
@@ -19964,14 +19964,14 @@
                   "name": "without a reader no read is kept; one declared for an entity keeps only its own",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/reads.test.ts",
-                  "line": 78
+                  "line": 94
                 },
                 {
                   "id": "entity-t1190",
                   "name": "a list is one read with the ids it showed and the names of its filters, never a value",
                   "package": "@leyyo/entity",
                   "file": "workspaces/base/test/reads.test.ts",
-                  "line": 106
+                  "line": 122
                 }
               ]
             }

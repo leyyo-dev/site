@@ -366,6 +366,24 @@
         "code": "[\n  \"opened\",\n  \"claimed deniz\",\n  \"released deniz\",\n  \"delegated deniz selin\",\n  \"snoozed selin\",\n  \"answered selin approve\",\n  \"done approve\"\n]"
       }
     ],
+    "engine-task-calendars": [
+      {
+        "label": "first?.calendar",
+        "code": "{\n  \"name\": \"istanbul-office\",\n  \"revision\": \"1\"\n}"
+      },
+      {
+        "label": "second?.calendar",
+        "code": "{\n  \"name\": \"istanbul-office\",\n  \"revision\": \"2\"\n}"
+      },
+      {
+        "label": "lost.status",
+        "code": "\"failed\""
+      },
+      {
+        "label": "lost.error",
+        "code": "{\n  \"name\": \"leyyo.flow.engine.TaskCalendarUnavailableError\",\n  \"message\": \"The calendar istanbul-office is not available in revision 0\",\n  \"node\": \"approve\"\n}"
+      }
+    ],
     "engine-tables": [
       {
         "label": "tax",
@@ -374,6 +392,16 @@
       {
         "label": "discount",
         "code": "{\n  \"percent\": 15\n}"
+      }
+    ],
+    "engine-table-explain": [
+      {
+        "label": "big order",
+        "code": "{\n  \"percent\": 10,\n  \"decision\": {\n    \"table\": \"velo.shop.Discounts@3\",\n    \"hitPolicy\": \"first\",\n    \"rows\": [\n      {\n        \"index\": 1,\n        \"id\": \"big-order\"\n      }\n    ]\n  }\n}"
+      },
+      {
+        "label": "small order",
+        "code": "{\n  \"decision\": {\n    \"table\": \"velo.shop.Discounts@3\",\n    \"hitPolicy\": \"first\",\n    \"rows\": []\n  }\n}"
       }
     ],
     "engine-entity-tables": [

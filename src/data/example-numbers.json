@@ -644,7 +644,7 @@
       }
     },
     "flow-engine": {
-      "next": 90,
+      "next": 92,
       "examples": {
         "engine-attach": { "n": 1 },
         "engine-describe": { "n": 2 },
@@ -734,7 +734,9 @@
         "engine-ids-metrics-counted": { "n": 86 },
         "engine-retries-declined": { "n": 87, "gone": true },
         "engine-retries-timeout": { "n": 88 },
-        "engine-retries-limit": { "n": 89, "gone": true }
+        "engine-retries-limit": { "n": 89, "gone": true },
+        "engine-task-calendars": { "n": 90 },
+        "engine-table-explain": { "n": 91 }
       }
     },
     "from-nestjs": {
@@ -879,7 +881,7 @@
       }
     },
     "history": {
-      "next": 29,
+      "next": 30,
       "examples": {
         "history-record": { "n": 1, "gone": true },
         "history-paging": { "n": 2, "gone": true },
@@ -908,7 +910,8 @@
         "history-duplicate": { "n": 25 },
         "history-late": { "n": 26 },
         "history-unprotected": { "n": 27 },
-        "history-reads": { "n": 28 }
+        "history-reads": { "n": 28 },
+        "history-reads-health": { "n": 29 }
       }
     },
     "host-root": {
