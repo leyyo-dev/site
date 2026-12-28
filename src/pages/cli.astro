@@ -74,7 +74,8 @@ const categories = CLI_CATEGORIES.map((c) => ({
     It brings two commands. <code>leyyo</code> works on the project of the current folder (the
     nearest package.json, usually a monorepo root); <code>leyyo-all</code> runs one command over
     every project of the cluster, in the order of the graph. <code>leyyo help</code> lists the
-    commands, <code>leyyo &lt;command&gt; --help</code> shows one, and{' '}
+    commands, <code>leyyo &lt;command&gt; --help</code> shows one, <code>leyyo --version</code> (and{' '}
+    <code>leyyo-all --version</code>) prints the version of the installed CLI, and{' '}
     <code>leyyo generate help</code>
     lists the kinds of files it writes. <code>leyyo generate</code> also writes the type records of
     the classes it made, so <code>npm run check</code> passes right after it, without a run of{' '}

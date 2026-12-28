@@ -3942,6 +3942,19 @@
       ]
     },
     {
+      "name": "I18nChangedError",
+      "fqn": "leyyo.i18n.I18nChangedError",
+      "package": "@leyyo/i18n",
+      "parent": "leyyo.core.PreconditionFailedError",
+      "status": 412,
+      "isInherited": true,
+      "message": "The text {{kind}} {{name}} changed since it was read",
+      "params": [
+        "kind",
+        "name"
+      ]
+    },
+    {
       "name": "I18nFileVersionError",
       "fqn": "leyyo.i18n.I18nFileVersionError",
       "package": "@leyyo/i18n",
@@ -50560,7 +50573,7 @@
       "package": "@leyyo/i18n",
       "repo": "i18n-mono",
       "source": "workspaces/base/src/api.ts",
-      "line": 280,
+      "line": 298,
       "routes": [
         {
           "member": "list",
@@ -50604,7 +50617,7 @@
       "package": "@leyyo/i18n",
       "repo": "i18n-mono",
       "source": "workspaces/base/src/api.ts",
-      "line": 351,
+      "line": 372,
       "routes": [
         {
           "member": "list",
@@ -50665,7 +50678,7 @@
       "package": "@leyyo/i18n",
       "repo": "i18n-mono",
       "source": "workspaces/base/src/api.ts",
-      "line": 245,
+      "line": 246,
       "routes": [
         {
           "member": "changes",
@@ -50677,6 +50690,23 @@
         }
       ],
       "path": "/leyyo/i18n"
+    },
+    {
+      "fqn": "leyyo.i18n.I18nChangedError",
+      "kind": "error",
+      "name": "I18nChangedError",
+      "package": "@leyyo/i18n",
+      "repo": "i18n-mono",
+      "source": "workspaces/base/src/errors/i18n-changed.error.ts",
+      "line": 10,
+      "status": 412,
+      "isInherited": true,
+      "parent": "leyyo.core.PreconditionFailedError",
+      "message": "The text {{kind}} {{name}} changed since it was read",
+      "params": [
+        "kind",
+        "name"
+      ]
     },
     {
       "fqn": "leyyo.i18n.I18nClientConfig",
@@ -50730,7 +50760,7 @@
       "package": "@leyyo/i18n",
       "repo": "i18n-mono",
       "source": "workspaces/base/src/api.ts",
-      "line": 145,
+      "line": 146,
       "routes": [
         {
           "member": "languages",
@@ -50813,7 +50843,7 @@
       "package": "@leyyo/i18n",
       "repo": "i18n-mono",
       "source": "workspaces/base/src/api.ts",
-      "line": 434,
+      "line": 458,
       "routes": [
         {
           "member": "list",

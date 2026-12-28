@@ -2415,7 +2415,7 @@
     },
     {
       "repo": "i18n-mono",
-      "description": "The i18n client of the Leyyo platform: the contract of a text server and how services read, cache and follow its texts",
+      "description": "The text client of the Leyyo platform: the contract of a text server and how services read, cache and follow its texts",
       "packages": [
         {
           "name": "@leyyo/i18n",
@@ -2448,7 +2448,7 @@
         },
         {
           "name": "@leyyo/i18n-client",
-          "description": "The i18n client of a Leyyo service: texts of a text server through cache-aside, with source modes and changes applied",
+          "description": "The text client of a Leyyo service: texts of a text server through cache-aside, with source modes and changes applied",
           "type": "x-be-component",
           "stability": "stable",
           "tags": [
