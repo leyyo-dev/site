@@ -34,6 +34,7 @@ import { COMMAND as clean } from './clean.ts';
 import { COMMAND as sync } from './sync.ts';
 import { COMMAND as search } from './search.ts';
 import { COMMAND as mcp } from './mcp.ts';
+import { COMMAND as help } from './help.ts';
 import { COMMAND as info } from './info.ts';
 import { COMMAND as leyyoBuild } from './leyyo-build.ts';
 import { COMMAND as proto } from './proto.ts';
@@ -67,6 +68,7 @@ export const CLI_COMMANDS: readonly CliCommand[] = [
   search,
   mcp,
   generate,
+  help,
   info,
   leyyoBuild,
   list,

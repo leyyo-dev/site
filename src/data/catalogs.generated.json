@@ -24472,6 +24472,178 @@
       ]
     },
     {
+      "name": "SmsAltiriaConfig",
+      "fqn": "leyyo.sms.altiria.SmsAltiriaConfig",
+      "package": "@leyyo/sms-altiria",
+      "isNamed": true,
+      "prefix": "SMS_ALTIRIA",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_ALTIRIA_API_KEY",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "username",
+          "env": "SMS_ALTIRIA_USERNAME",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "apiPassword",
+          "env": "SMS_ALTIRIA_API_PASSWORD",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "callbackUrl",
+          "env": "SMS_ALTIRIA_CALLBACK_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_ALTIRIA_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_ALTIRIA_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_ALTIRIA_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_ALTIRIA_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_ALTIRIA_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_ALTIRIA_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_ALTIRIA_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsAspsmsConfig",
+      "fqn": "leyyo.sms.aspsms.SmsAspsmsConfig",
+      "package": "@leyyo/sms-aspsms",
+      "isNamed": true,
+      "prefix": "SMS_ASPSMS",
+      "fields": [
+        {
+          "name": "userKey",
+          "env": "SMS_ASPSMS_USER_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "password",
+          "env": "SMS_ASPSMS_PASSWORD",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "callbackUrl",
+          "env": "SMS_ASPSMS_CALLBACK_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "affiliateId",
+          "env": "SMS_ASPSMS_AFFILIATE_ID",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_ASPSMS_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_ASPSMS_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_ASPSMS_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_ASPSMS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_ASPSMS_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_ASPSMS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_ASPSMS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "SmsAwsConfig",
       "fqn": "leyyo.sms.aws.SmsAwsConfig",
       "package": "@leyyo/sms-aws",
@@ -24874,7 +25046,7 @@
           "env": "SMS_BULKSMSNIGERIA_CALLBACK_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "baseUrl",
@@ -25209,6 +25381,85 @@
       ]
     },
     {
+      "name": "SmsCpsmsConfig",
+      "fqn": "leyyo.sms.cpsms.SmsCpsmsConfig",
+      "package": "@leyyo/sms-cpsms",
+      "isNamed": true,
+      "prefix": "SMS_CPSMS",
+      "fields": [
+        {
+          "name": "username",
+          "env": "SMS_CPSMS_USERNAME",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "apiKey",
+          "env": "SMS_CPSMS_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "callbackUrl",
+          "env": "SMS_CPSMS_CALLBACK_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_CPSMS_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_CPSMS_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_CPSMS_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_CPSMS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_CPSMS_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_CPSMS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_CPSMS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "SmsDexatelConfig",
       "fqn": "leyyo.sms.dexatel.SmsDexatelConfig",
       "package": "@leyyo/sms-dexatel",
@@ -25299,7 +25550,7 @@
           "env": "SMS_ESMS_CALLBACK_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "sandbox",
@@ -25353,6 +25604,85 @@
         {
           "name": "insecure",
           "env": "SMS_ESMS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsFiretextConfig",
+      "fqn": "leyyo.sms.firetext.SmsFiretextConfig",
+      "package": "@leyyo/sms-firetext",
+      "isNamed": true,
+      "prefix": "SMS_FIRETEXT",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_FIRETEXT_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "subaccount",
+          "env": "SMS_FIRETEXT_SUBACCOUNT",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "receiptUrl",
+          "env": "SMS_FIRETEXT_RECEIPT_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_FIRETEXT_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_FIRETEXT_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_FIRETEXT_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_FIRETEXT_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_FIRETEXT_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_FIRETEXT_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_FIRETEXT_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -25478,7 +25808,7 @@
           "env": "SMS_HUAWEI_STATUS_CALLBACK",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "callTimeoutMs",
@@ -25650,7 +25980,7 @@
           "env": "SMS_INFOBIP_NOTIFY_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "entityId",
@@ -25911,6 +26241,143 @@
       ]
     },
     {
+      "name": "SmsKavenegarConfig",
+      "fqn": "leyyo.sms.kavenegar.SmsKavenegarConfig",
+      "package": "@leyyo/sms-kavenegar",
+      "isNamed": true,
+      "prefix": "SMS_KAVENEGAR",
+      "fields": [
+        {
+          "name": "apiKey",
+          "env": "SMS_KAVENEGAR_API_KEY",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_KAVENEGAR_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_KAVENEGAR_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_KAVENEGAR_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_KAVENEGAR_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_KAVENEGAR_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_KAVENEGAR_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsLabsmobileConfig",
+      "fqn": "leyyo.sms.labsmobile.SmsLabsmobileConfig",
+      "package": "@leyyo/sms-labsmobile",
+      "isNamed": true,
+      "prefix": "SMS_LABSMOBILE",
+      "fields": [
+        {
+          "name": "username",
+          "env": "SMS_LABSMOBILE_USERNAME",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": false
+        },
+        {
+          "name": "apiToken",
+          "env": "SMS_LABSMOBILE_API_TOKEN",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "callbackUrl",
+          "env": "SMS_LABSMOBILE_CALLBACK_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_LABSMOBILE_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_LABSMOBILE_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_LABSMOBILE_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_LABSMOBILE_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_LABSMOBILE_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_LABSMOBILE_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_LABSMOBILE_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "SmsMessenteConfig",
       "fqn": "leyyo.sms.messente.SmsMessenteConfig",
       "package": "@leyyo/sms-messente",
@@ -26015,7 +26482,7 @@
           "env": "SMS_MITTO_CALLBACK_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "baseUrl",
@@ -26194,7 +26661,7 @@
           "env": "SMS_MOCEAN_NOTIFY_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "reportSecret",
@@ -26945,7 +27412,7 @@
           "env": "SMS_SINCH_CALLBACK_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "maxParts",
@@ -27210,7 +27677,7 @@
           "env": "SMS_SMSAPI_NOTIFY_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "reportSecret",
@@ -27491,7 +27958,7 @@
           "env": "SMS_SMSTO_CALLBACK_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "bypassOptout",
@@ -27584,7 +28051,7 @@
           "env": "SMS_SPIRIUS_NOTIFY_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "isDryRun",
@@ -27631,6 +28098,64 @@
         {
           "name": "insecure",
           "env": "SMS_SPIRIUS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
+      "name": "SmsTaqnyatConfig",
+      "fqn": "leyyo.sms.taqnyat.SmsTaqnyatConfig",
+      "package": "@leyyo/sms-taqnyat",
+      "isNamed": true,
+      "prefix": "SMS_TAQNYAT",
+      "fields": [
+        {
+          "name": "token",
+          "env": "SMS_TAQNYAT_TOKEN",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_TAQNYAT_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_TAQNYAT_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_TAQNYAT_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_TAQNYAT_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_TAQNYAT_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_TAQNYAT_INSECURE",
           "type": "TransportInsecureConfig",
           "isOptional": false,
           "isSecret": false
@@ -27924,6 +28449,71 @@
       ]
     },
     {
+      "name": "SmsTurbosmsConfig",
+      "fqn": "leyyo.sms.turbosms.SmsTurbosmsConfig",
+      "package": "@leyyo/sms-turbosms",
+      "isNamed": true,
+      "prefix": "SMS_TURBOSMS",
+      "fields": [
+        {
+          "name": "token",
+          "env": "SMS_TURBOSMS_TOKEN",
+          "type": "leyyo.core.PlainText",
+          "isOptional": false,
+          "isSecret": true
+        },
+        {
+          "name": "baseUrl",
+          "env": "SMS_TURBOSMS_BASE_URL",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "from",
+          "env": "SMS_TURBOSMS_FROM",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "callTimeoutMs",
+          "env": "SMS_TURBOSMS_CALL_TIMEOUT_MS",
+          "type": "leyyo.core.Integer | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "eager",
+          "env": "SMS_TURBOSMS_EAGER",
+          "type": "boolean | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "reportSecret",
+          "env": "SMS_TURBOSMS_REPORT_SECRET",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": true
+        },
+        {
+          "name": "insecure.reason",
+          "env": "SMS_TURBOSMS_INSECURE_REASON",
+          "type": "leyyo.core.PlainText | undefined",
+          "isOptional": true,
+          "isSecret": false
+        },
+        {
+          "name": "insecure",
+          "env": "SMS_TURBOSMS_INSECURE",
+          "type": "TransportInsecureConfig",
+          "isOptional": false,
+          "isSecret": false
+        }
+      ]
+    },
+    {
       "name": "SmsTwilioConfig",
       "fqn": "leyyo.sms.twilio.SmsTwilioConfig",
       "package": "@leyyo/sms-twilio",
@@ -28114,7 +28704,7 @@
           "env": "SMS_TYNTEC_CALLBACK_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "baseUrl",
@@ -28407,7 +28997,7 @@
           "env": "SMS_VONAGE_CALLBACK",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "statusReportReq",
@@ -28542,7 +29132,7 @@
           "env": "SMS_WEBSMS_NOTIFY_URL",
           "type": "leyyo.core.PlainText | undefined",
           "isOptional": true,
-          "isSecret": false
+          "isSecret": true
         },
         {
           "name": "isTest",
@@ -37373,6 +37963,30 @@
       "line": 169
     },
     {
+      "name": "SmsAltiria",
+      "package": "@leyyo/sms-altiria",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "Altiria over its REST API (`POST https://api.altiria.com/api/rest/sms`), through `HttpClient` of `@leyyo/http`, without an SDK: one request to every recipient, the API key in `X-Api-Key` or Basic of the username and the API password.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsAltiriaOptions>",
+      "file": "src/altiria.ts",
+      "source": "workspaces/altiria/src/altiria.ts",
+      "line": 111
+    },
+    {
+      "name": "SmsAspsms",
+      "package": "@leyyo/sms-aspsms",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "ASPSMS over its JSON API (`POST /SendTextSMS`), through `HttpClient` of `@leyyo/http`, without an SDK: one request to every recipient, the userkey and the password of the account in its body.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsAspsmsOptions>",
+      "file": "src/aspsms.ts",
+      "source": "workspaces/aspsms/src/aspsms.ts",
+      "line": 117
+    },
+    {
       "name": "SmsAws",
       "package": "@leyyo/sms-aws",
       "repo": "sms-mono",
@@ -37469,6 +38083,18 @@
       "line": 116
     },
     {
+      "name": "SmsCpsms",
+      "package": "@leyyo/sms-cpsms",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "CPSMS.dk over its HTTP API (`POST /v2/send`), through `HttpClient` of `@leyyo/http`, without an SDK: one request to every recipient, Basic of the account's username and API key.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsCpsmsOptions>",
+      "file": "src/cpsms.ts",
+      "source": "workspaces/cpsms/src/cpsms.ts",
+      "line": 85
+    },
+    {
       "name": "SmsDexatel",
       "package": "@leyyo/sms-dexatel",
       "repo": "sms-mono",
@@ -37491,6 +38117,18 @@
       "file": "src/esms.ts",
       "source": "workspaces/esms/src/esms.ts",
       "line": 134
+    },
+    {
+      "name": "SmsFiretext",
+      "package": "@leyyo/sms-firetext",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "FireText (United Kingdom) over its SMS API (`POST /api/sendsms`, a form), through `HttpClient` of `@leyyo/http`, without an SDK: the API key in the form body, never in the address.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsFiretextOptions>",
+      "file": "src/firetext.ts",
+      "source": "workspaces/firetext/src/firetext.ts",
+      "line": 92
     },
     {
       "name": "SmsGatewayapi",
@@ -37562,6 +38200,30 @@
       "file": "src/kaleyra.ts",
       "source": "workspaces/kaleyra/src/kaleyra.ts",
       "line": 128
+    },
+    {
+      "name": "SmsKavenegar",
+      "package": "@leyyo/sms-kavenegar",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "Kavenegar (Iran) over its REST API (`/v1/<key>/sms/send.json`, a form), through `HttpClient` of `@leyyo/http`, without an SDK.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsKavenegarOptions>",
+      "file": "src/kavenegar.ts",
+      "source": "workspaces/kavenegar/src/kavenegar.ts",
+      "line": 134
+    },
+    {
+      "name": "SmsLabsmobile",
+      "package": "@leyyo/sms-labsmobile",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "LabsMobile over its JSON API (`POST https://api.labsmobile.com/json/send`), through `HttpClient` of `@leyyo/http`, without an SDK: one request to every recipient, Basic authentication of the username and an API token.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsLabsmobileOptions>",
+      "file": "src/labsmobile.ts",
+      "source": "workspaces/labsmobile/src/labsmobile.ts",
+      "line": 103
     },
     {
       "name": "SmsMessente",
@@ -37803,6 +38465,18 @@
       "line": 96
     },
     {
+      "name": "SmsTaqnyat",
+      "package": "@leyyo/sms-taqnyat",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "Taqnyat over its SMS API (`POST /v1/messages`), through `HttpClient` of `@leyyo/http`, without an SDK: one JSON message to every recipient, the bearer token of an application of the account in `Authorization`.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsTaqnyatOptions>",
+      "file": "src/taqnyat.ts",
+      "source": "workspaces/taqnyat/src/taqnyat.ts",
+      "line": 125
+    },
+    {
       "name": "SmsTelnyx",
       "package": "@leyyo/sms-telnyx",
       "repo": "sms-mono",
@@ -37837,6 +38511,18 @@
       "file": "src/textmagic.ts",
       "source": "workspaces/textmagic/src/textmagic.ts",
       "line": 99
+    },
+    {
+      "name": "SmsTurbosms",
+      "package": "@leyyo/sms-turbosms",
+      "repo": "sms-mono",
+      "area": "sms",
+      "direction": "outbound",
+      "doc": "TurboSMS over its HTTP API (`POST /message/send.json`), through `HttpClient` of `@leyyo/http`, without an SDK: one JSON request to every recipient, the authentication key of the account as Bearer.",
+      "parent": "@leyyo/sms/SmsBase<HttpClient, SmsTurbosmsOptions>",
+      "file": "src/turbosms.ts",
+      "source": "workspaces/turbosms/src/turbosms.ts",
+      "line": 74
     },
     {
       "name": "SmsTwilio",
@@ -58893,6 +59579,26 @@
       ]
     },
     {
+      "fqn": "leyyo.sms.altiria.SmsAltiriaConfig",
+      "kind": "config",
+      "name": "SmsAltiriaConfig",
+      "package": "@leyyo/sms-altiria",
+      "repo": "sms-mono",
+      "source": "workspaces/altiria/src/config/altiria.config.ts",
+      "line": 41,
+      "prefix": "SMS_ALTIRIA"
+    },
+    {
+      "fqn": "leyyo.sms.aspsms.SmsAspsmsConfig",
+      "kind": "config",
+      "name": "SmsAspsmsConfig",
+      "package": "@leyyo/sms-aspsms",
+      "repo": "sms-mono",
+      "source": "workspaces/aspsms/src/config/aspsms.config.ts",
+      "line": 41,
+      "prefix": "SMS_ASPSMS"
+    },
+    {
       "fqn": "leyyo.sms.aws.SmsAwsConfig",
       "kind": "config",
       "name": "SmsAwsConfig",
@@ -58974,6 +59680,16 @@
       "prefix": "SMS_CM"
     },
     {
+      "fqn": "leyyo.sms.cpsms.SmsCpsmsConfig",
+      "kind": "config",
+      "name": "SmsCpsmsConfig",
+      "package": "@leyyo/sms-cpsms",
+      "repo": "sms-mono",
+      "source": "workspaces/cpsms/src/config/cpsms.config.ts",
+      "line": 38,
+      "prefix": "SMS_CPSMS"
+    },
+    {
       "fqn": "leyyo.sms.dexatel.SmsDexatelConfig",
       "kind": "config",
       "name": "SmsDexatelConfig",
@@ -58992,6 +59708,16 @@
       "source": "workspaces/esms/src/config/esms.config.ts",
       "line": 43,
       "prefix": "SMS_ESMS"
+    },
+    {
+      "fqn": "leyyo.sms.firetext.SmsFiretextConfig",
+      "kind": "config",
+      "name": "SmsFiretextConfig",
+      "package": "@leyyo/sms-firetext",
+      "repo": "sms-mono",
+      "source": "workspaces/firetext/src/config/firetext.config.ts",
+      "line": 38,
+      "prefix": "SMS_FIRETEXT"
     },
     {
       "fqn": "leyyo.sms.gatewayapi.SmsGatewayapiConfig",
@@ -59076,6 +59802,26 @@
       "source": "workspaces/kaleyra/src/config/kaleyra.config.ts",
       "line": 56,
       "prefix": "SMS_KALEYRA"
+    },
+    {
+      "fqn": "leyyo.sms.kavenegar.SmsKavenegarConfig",
+      "kind": "config",
+      "name": "SmsKavenegarConfig",
+      "package": "@leyyo/sms-kavenegar",
+      "repo": "sms-mono",
+      "source": "workspaces/kavenegar/src/config/kavenegar.config.ts",
+      "line": 30,
+      "prefix": "SMS_KAVENEGAR"
+    },
+    {
+      "fqn": "leyyo.sms.labsmobile.SmsLabsmobileConfig",
+      "kind": "config",
+      "name": "SmsLabsmobileConfig",
+      "package": "@leyyo/sms-labsmobile",
+      "repo": "sms-mono",
+      "source": "workspaces/labsmobile/src/config/labsmobile.config.ts",
+      "line": 38,
+      "prefix": "SMS_LABSMOBILE"
     },
     {
       "fqn": "leyyo.sms.messente.SmsMessenteConfig",
@@ -59700,6 +60446,16 @@
       "prefix": "SMS_SPIRIUS"
     },
     {
+      "fqn": "leyyo.sms.taqnyat.SmsTaqnyatConfig",
+      "kind": "config",
+      "name": "SmsTaqnyatConfig",
+      "package": "@leyyo/sms-taqnyat",
+      "repo": "sms-mono",
+      "source": "workspaces/taqnyat/src/config/taqnyat.config.ts",
+      "line": 26,
+      "prefix": "SMS_TAQNYAT"
+    },
+    {
       "fqn": "leyyo.sms.telnyx.SmsTelnyxConfig",
       "kind": "config",
       "name": "SmsTelnyxConfig",
@@ -59728,6 +60484,16 @@
       "source": "workspaces/textmagic/src/config/textmagic.config.ts",
       "line": 33,
       "prefix": "SMS_TEXTMAGIC"
+    },
+    {
+      "fqn": "leyyo.sms.turbosms.SmsTurbosmsConfig",
+      "kind": "config",
+      "name": "SmsTurbosmsConfig",
+      "package": "@leyyo/sms-turbosms",
+      "repo": "sms-mono",
+      "source": "workspaces/turbosms/src/config/turbosms.config.ts",
+      "line": 31,
+      "prefix": "SMS_TURBOSMS"
     },
     {
       "fqn": "leyyo.sms.twilio.SmsTwilioConfig",

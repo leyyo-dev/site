@@ -4746,6 +4746,32 @@
           ]
         },
         {
+          "name": "@leyyo/sms-altiria",
+          "description": "The Altiria driver of the Leyyo SMS senders: its REST JSON API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "altiria",
+            "spain",
+            "latin-america",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-aspsms",
+          "description": "The ASPSMS driver of the Leyyo SMS senders: its JSON gateway through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "aspsms",
+            "switzerland",
+            "europe",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-aws",
           "description": "The AWS End User Messaging SMS driver of the Leyyo SMS senders: SendTextMessage through the AWS SDK",
           "type": "x-be-component",
@@ -4844,6 +4870,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-cpsms",
+          "description": "The CPSMS driver of the Leyyo SMS senders: its v2 REST API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "cpsms",
+            "denmark",
+            "europe",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-dexatel",
           "description": "The Dexatel driver of the Leyyo SMS senders: its Messages API (SMS channel) through HttpClient of @leyyo/http, without an SDK",
           "type": "x-be-component",
@@ -4865,6 +4904,19 @@
             "esms",
             "vietnam",
             "asia",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-firetext",
+          "description": "The FireText driver of the Leyyo SMS senders: its SMS API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "firetext",
+            "united-kingdom",
+            "europe",
             "http"
           ]
         },
@@ -4940,6 +4992,32 @@
             "india",
             "europe",
             "singapore",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-kavenegar",
+          "description": "The Kavenegar driver of the Leyyo SMS senders: its REST API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "kavenegar",
+            "iran",
+            "middle-east",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-labsmobile",
+          "description": "The LabsMobile driver of the Leyyo SMS senders: its JSON API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "labsmobile",
+            "spain",
+            "latin-america",
             "http"
           ]
         },
@@ -5184,6 +5262,19 @@
           ]
         },
         {
+          "name": "@leyyo/sms-taqnyat",
+          "description": "The Taqnyat driver of the Leyyo SMS senders: its v1 messages API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "taqnyat",
+            "saudi-arabia",
+            "middle-east",
+            "http"
+          ]
+        },
+        {
           "name": "@leyyo/sms-telnyx",
           "description": "The Telnyx driver of the Leyyo SMS senders: its Messaging API v2 through HttpClient of @leyyo/http, without the SDK",
           "type": "x-be-component",
@@ -5226,6 +5317,19 @@
             "textmagic",
             "united-kingdom",
             "global",
+            "http"
+          ]
+        },
+        {
+          "name": "@leyyo/sms-turbosms",
+          "description": "The TurboSMS driver of the Leyyo SMS senders: its message/send API through HttpClient of @leyyo/http, without an SDK",
+          "type": "x-be-component",
+          "stability": "experimental",
+          "tags": [
+            "sms",
+            "turbosms",
+            "ukraine",
+            "europe",
             "http"
           ]
         },
