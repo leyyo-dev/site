@@ -19,6 +19,7 @@ export const COMMAND: CliCommand = {
     'leyyo-build coverage [dir] [--summary <file>]',
     'leyyo-build sbom [dir]',
     'leyyo-build lists [dir...] [--check] [--init]',
+    'leyyo-build lint [--fix]',
   ],
   details: [
     '`leyyo-build` is the bin of `@leyyo/build`, a dev dependency of every Leyyo package: the steps its `build` script runs after `tsc`, so a CI needs no CLI installed (`npm ci`, `npm run build`). It reads the static manifest through `@leyyo/cli-manifest`, its peer, so a project that builds with it installs neither the engine of the CLI nor its dependencies. Each step has its function for code: `writeManifest(dir)`, `checkNamespace(dir, isRename)`, `bundleAssets.copy` and `bundleAssets.generate`, `graphqlSchema.write(dir)`, `packageCoverage.write(dir, summary?)`, `packageSbom.write(dir)`.',
@@ -33,6 +34,7 @@ export const COMMAND: CliCommand = {
     '`sbom` writes `dist/leyyo.sbom.json`, the software bill of materials of the package as CycloneDX 1.6 JSON: the package’s own `dependencies` and `optionalDependencies` and their trees (a dependency’s own dependencies, optional ones and peers), never its `peerDependencies` or `devDependencies`, which the application installs itself. Each component has its package URL (`pkg:npm/%40scope/name@version`, also its `bom-ref`), its license as an SPDX id, expression or name, the hashes of its tarball from the `integrity` of the lockfile and the tarball’s URL; `dependencies` says which component needs which. The versions come from the nearest `package-lock.json` that knows the package (a monorepo’s at its root, workspaces followed through their links), else from the installed tree (`node_modules`, resolved as Node.js resolves it). The file holds no timestamp and no serial number, so the same lockfile writes the same file. It fails (exit 1, nothing written) when the package.json has no name or version, or a dependency that is not optional is neither in the lockfile nor installed (`sbom not written: <reason>`).',
     'The SBOM lives in `dist` too, so it goes where the coverage goes: after the last build, in each published package, before a publish that does not build again. No publish tool runs it yet (the support policy page).',
     '`lists [dir...]` writes what a package has into its `README.md`, between the markers `<!-- lists:start -->` and `<!-- lists:end -->`, each on a line of its own: the environment variables (every key of the config sections, with its type, default, `secret` and aliases; the inherited ones and those of a nested class too, and the default of a secret never shown), the exported error classes (status, base, message), the keys of the developer errors the package makes, and the exported literals. Several folders can be given, so one call covers a monorepo (`npx leyyo-build lists workspaces/*`); `--check` writes nothing, fails and names the stale ones. The dependencies must be installed.',
+    '`lint [--fix]` (`@leyyo/build` 2.0.85) is the `lint` script of a Leyyo monorepo, the one `leyyo new` makes too. One ESLint process keeps the type information of every workspace until it ends, so a repository of 71 workspaces ran out of 8 GB. The command keeps each process small: up to 16 workspaces it is one process, the same as `eslint .`; more are linted in parts of at most 16 workspaces, with one more process for the files of the root, side by side, at most half the cores and one for each 4 GB of memory. It uses the ESLint and the config of the project and prints what each process said, one after another. The exit code is the highest of ESLint’s: `1` for errors, `2` when a process could not finish. `projectLint.run(root, { isFix, out })` is the same in code.',
   ],
   options: [
     { name: '[dir]', does: 'the package (or application); the current folder by default' },
@@ -53,6 +55,7 @@ export const COMMAND: CliCommand = {
       name: '--allow-renamed-classes "<reason>"',
       does: '`assets`: lets an eager bundle through whose classes took new names on purpose; the reason is required',
     },
+    { name: '--fix', does: '`lint`: writes the fixes ESLint can make' },
     {
       name: '--summary <file>',
       does: '`coverage`: Vitest’s `coverage-summary.json`, when it is not in `dir` or above it',
@@ -80,6 +83,10 @@ export const COMMAND: CliCommand = {
         ['`leyyo-build coverage [dir] [--summary <file>]`', '`coverage/leyyo.coverage.json`'],
         ['`leyyo-build sbom [dir]`', '`dist/leyyo.sbom.json`, CycloneDX 1.6'],
         ['`leyyo-build lists [dir...] [--check]`', 'the lists in `README.md`'],
+        [
+          '`leyyo-build lint [--fix]`',
+          'nothing: ESLint over the project, in parts when it is large',
+        ],
       ],
     },
   ],

@@ -7,12 +7,18 @@ export const COMMAND: CliCommand = {
   order: 167,
   summary:
     'The ESLint plugin of the Leyyo rules: file names per stereotype, the config folder, topics, the keys of developer errors, FQNs from the namespace and the size of classes, the same in the editor, in leyyo doctor and in CI.',
-  usage: ['npm install --save-dev @leyyo/cli-eslint', 'npx eslint .', 'leyyo doctor'],
+  usage: [
+    'npm install --save-dev @leyyo/cli-eslint',
+    'npx eslint .',
+    'leyyo-build lint [--fix]',
+    'leyyo doctor',
+  ],
   details: [
     'The rules a code review keeps repeating, checked as the code is written. The plugin recognizes classes by the roles the manifest uses (`@leyyo/cli-manifest/roles`), so a service is a service whatever its file is called, and its naming checks are the same functions `leyyo doctor` reports through: one source, three places (the editor, `npx eslint` in CI, `leyyo doctor`). `leyyo new` writes it into a new project’s `eslint.config.ts`; a limit is changed after `leyyo.configs.recommended`, in that file.',
     'A fix changes only what cannot change the meaning (`--fix`); where a name others compare (a topic, a key) or the behaviour (an awaited import) would change, it offers a suggestion, the editor’s quick fix, never applied by `--fix`. Decorators and classes count only when they are the area’s own: a `DeveloperError` or a `@Listener` of another library is not checked. A disable comment above the decorators of a class silences a finding on it, with its reason after `--`.',
     'Test sources are the test files (`*.test.ts`, `*.spec.ts`), the `test/` folders, the `src/testing/` entries of the packages and `workspaces/testing/src` of a monorepo, the `@leyyo/<name>-testing` package of its shared suites: there `node:assert` and `$test` methods are allowed (`leyyo/no-node-assert` and `leyyo/test-only-call` off) and a native error may be created (`leyyo/no-native-error` with `allowCreate`). The limits of length and nesting are off only in the test files.',
     '`leyyo doctor` runs the `leyyo/*` rules with the project’s own ESLint and config over the `src` of every workspace: a finding at `error` fails it, one at `warn` is a recommendation, and `leyyo doctor --fix` writes the fixes. With the plugin installed but missing from the config it still runs them at the recommended levels and warns; without the plugin it says to install it.',
+    'In a monorepo the `lint` script is `leyyo-build lint` (`@leyyo/build`): the same ESLint and config, in one process up to 16 workspaces and in parts above that, since one process that holds the types of every workspace runs out of memory in a large repository.',
   ],
   options: [],
   tables: [
@@ -125,7 +131,7 @@ TS`,
       cleanup: ['rm workspaces/base/src/rental-tools.ts'],
     },
   ],
-  related: ['doctor', 'editor', 'generate'],
+  related: ['doctor', 'editor', 'generate', 'leyyo-build'],
   see: [{ href: '/developer-errors/', label: 'Developer errors' }],
   nest: 'No plugin of its own: the Nest CLI writes an ESLint config with typescript-eslint; naming and folder conventions stay in reviews.',
 };

@@ -2021,6 +2021,163 @@
       }
     },
     {
+      "key": "leyyo.cli.gen.open",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.196",
+      "last": {
+        "key": "leyyo.cli.gen.open",
+        "kind": "error",
+        "message": "{stale} generated files are out of date, {problems} problems found",
+        "hint": "The runtime reads the types of an @Infer class from types.json and starts the @Lazy() classes from the lazy module (src/leyyo/gen/lazy.ts), and the code types its lookups and refs from the models module (src/leyyo/gen/models.ts); an out-of-date file checks the input against old types, starts a lazy class by an old declaration or types a lookup or a ref wrong.",
+        "fix": "Run leyyo gen and commit what it writes: src/assets/leyyo/types.json and the modules in src/leyyo/gen/ (src/leyyo.<name>.gen.ts in a package without a src/leyyo folder). | Fix the problems reported above (each line names its file and line: a class without an FQN, a type without a type expression, a decorator on a target it does not take, a misspelt type name, ...), then run leyyo gen again.",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/commands.ts",
+            "line": 846,
+            "message": "{stale} generated files are out of date, {problems} problems found"
+          }
+        ],
+        "tests": [
+          {
+            "id": "cli-t159",
+            "name": "--check fails until gen writes types.json; then it passes",
+            "package": "@leyyo/cli",
+            "repo": "cli-mono",
+            "file": "workspaces/base/test/fill.test.ts",
+            "line": 73
+          }
+        ],
+        "example": "  test('[cli-t159] --check fails until gen writes types.json; then it passes', async () => {\n    const dir = testKit.tempFolder({\n      'package.json': JSON.stringify({ name: '@acme/orders', version: '1.0.0' }, null, 2),\n      'src/order.dto.ts': `import { Fqn, Infer } from '@leyyo/core';\n@Infer()\n@Fqn('velo.orders.OrderDto')\nexport class OrderDto {\n  total!: number;\n}\n`,\n    }).path;\n    await assert.rejects(\n      cli.one(['gen', '--check'], dir),\n      testMatch.error({ code: 'leyyo.cli.gen.open' }),\n    );\n    await cli.one(['gen', '--dry-run'], dir);\n    assert.equal(fs.existsSync(path.join(dir, 'src/assets/leyyo/types.json')), false);\n    await cli.one(['gen'], dir);\n    const written = JSON.parse(\n      fs.readFileSync(path.join(dir, 'src/assets/leyyo/types.json'), 'utf8'),\n    ) as { types: Record<string, unknown> };\n    testMatch.same(Object.keys(written.types), ['velo.orders.OrderDto']);\n    await cli.one(['gen', '--check'], dir);\n  });",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.cli.texts.invalid-languages",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.196",
+      "last": {
+        "key": "leyyo.cli.texts.invalid-languages",
+        "kind": "error",
+        "message": "leyyo texts export needs the languages of the files",
+        "hint": "Every file holds a text per language; the languages are codes such as en, tr or pt-BR.",
+        "fix": "Name them with commas: leyyo texts export --languages en,tr [--out texts].",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/local/texts.ts",
+            "line": 69,
+            "message": "leyyo texts export needs the languages of the files"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.cli.texts.invalid-url",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.196",
+      "last": {
+        "key": "leyyo.cli.texts.invalid-url",
+        "kind": "error",
+        "message": "The text server URL must be https, or http to this machine: {url}",
+        "hint": "leyyo texts send sends the token of LEYYO_TEXT_SERVER_TOKEN with every call; over plain http to another host anyone on the way could read it.",
+        "fix": "Give an https URL (--url https://texts.example.com), or http://localhost:<port> for a local server.",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/local/texts.ts",
+            "line": 243,
+            "message": "The text server URL must be https, or http to this machine: {url}"
+          }
+        ],
+        "tests": [
+          {
+            "id": "cli-t254",
+            "name": "the token goes only over https or to this machine",
+            "package": "@leyyo/cli",
+            "repo": "cli-mono",
+            "file": "workspaces/base/test/text-catalogs.test.ts",
+            "line": 188
+          }
+        ],
+        "example": "test('[cli-t254] the token goes only over https or to this machine', async () => {\n  const root = makeRepo();\n  await cli.one(['texts', 'export', '--languages', 'en', '--out', 'out'], root);\n  const before = auth.length;\n  for (const target of ['http://texts.example.com', 'ftp://127.0.0.1', 'not a url']) {\n    await assert.rejects(\n      cli.one(['texts', 'send', 'out', '--url', target], root),\n      testMatch.error({ params: { $code: 'leyyo.cli.texts.invalid-url' } }),\n      target,\n    );\n  }\n  assert.equal(auth.length, before);\n});",
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.cli.texts.usage",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.196",
+      "last": {
+        "key": "leyyo.cli.texts.usage",
+        "kind": "error",
+        "message": "leyyo texts takes export or send",
+        "hint": "export writes the catalog files of the project; send adds what a text server lacks from them, never overwriting a text.",
+        "fix": "Run leyyo texts export --languages en,tr, fill the empty texts, then leyyo texts send texts --url https://texts.example.com.",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/commands.ts",
+            "line": 536,
+            "message": "leyyo texts takes export or send"
+          }
+        ],
+        "tests": [],
+        "example": null,
+        "mistakes": []
+      }
+    },
+    {
+      "key": "leyyo.cli.version.unreadable",
+      "package": "@leyyo/cli",
+      "removedIn": "2.0.196",
+      "last": {
+        "key": "leyyo.cli.version.unreadable",
+        "kind": "error",
+        "message": "The version file {file} of {root} is missing or no JSON",
+        "hint": "A reset moves every package of the project to one version; a version file it cannot read would keep its old version unseen.",
+        "fix": "Fix {file} (a merge conflict, a stray character), or take its workspace out of \"workspaces\" of the root package.json, then run the reset again.",
+        "packages": [
+          "@leyyo/cli"
+        ],
+        "sites": [
+          {
+            "repo": "cli-mono",
+            "file": "workspaces/base/src/local/version.ts",
+            "line": 476,
+            "message": "The version file {file} of {root} is missing or no JSON"
+          }
+        ],
+        "tests": [
+          {
+            "id": "cli-t222",
+            "name": "a reset refuses a version file it cannot read instead of leaving its package behind",
+            "package": "@leyyo/cli",
+            "repo": "cli-mono",
+            "file": "workspaces/base/test/local.test.ts",
+            "line": 833
+          }
+        ],
+        "example": "  test('[cli-t222] a reset refuses a version file it cannot read instead of leaving its package behind', () => {\n    const root = makeRepo('4.1.7');\n    write(path.join(root, 'workspaces/b/package.json'), '{ \"name\": \"@leyyo/demo-b\", <<<<<<< HEAD');\n    assert.equal(\n      testTool.codeOf(() => reset(root, '2.0.0')),\n      'leyyo.cli.version.unreadable',\n    );\n    // Nothing was written.\n    assert.equal(read(path.join(root, 'workspaces/a/package.json')).version, '4.1.7');\n  });\n});\n\ndescribe('files', () => {",
+        "mistakes": []
+      }
+    },
+    {
       "key": "leyyo.columnar.migrate.late-source",
       "package": "@leyyo/columnar-migrate",
       "removedIn": "2.0.19",

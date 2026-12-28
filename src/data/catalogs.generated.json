@@ -43100,7 +43100,7 @@
       "package": "@leyyo/cli",
       "repo": "cli-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 8,
+      "line": 9,
       "values": [
         "problem",
         "fix",
@@ -43121,7 +43121,7 @@
       "package": "@leyyo/cli",
       "repo": "cli-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 7,
+      "line": 8,
       "values": [
         "replaced",
         "new",
@@ -43142,7 +43142,7 @@
       "package": "@leyyo/cli",
       "repo": "cli-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 9,
+      "line": 10,
       "values": [
         "input-dto",
         "token-file",
@@ -43253,7 +43253,7 @@
       "package": "@leyyo/cli",
       "repo": "cli-mono",
       "source": "workspaces/base/src/literals.ts",
-      "line": 10,
+      "line": 11,
       "values": [
         "crud",
         "scheduler",
