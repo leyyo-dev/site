@@ -12,6 +12,8 @@
 <!-- banner:end -->
 <!-- prettier-ignore-end -->
 
+_Leyyo’s website and documentation, built with Astro and Starlight._
+
 🟩 leyyo
 🟩 site
 
